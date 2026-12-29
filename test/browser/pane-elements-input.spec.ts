@@ -55,12 +55,15 @@ test.describe('on a touch screen', () => {
       await touch('end', [0, x + 80, y])
       return (await shown(page)).rightOffset
     }
+    // Synthetic PointerEvents make no click.
+    const presses = browserName === 'chromium' ? 1 : 0
+    // Before the swipes: Chromium takes a tap soon after a quick swipe as the end of its fling, and makes no click of it.
+    if (presses) await go(page).tap()
+    expect(await pressed(page)).toBe(presses)
     const { rightOffset } = await shown(page)
     expect(await swipe(await middle(page))).toBe(rightOffset)
     expect(await swipe(await text(page))).toBeLessThan(rightOffset - 5)
-    if (browserName !== 'chromium') return // synthetic PointerEvents make no click
-    await go(page).tap()
-    expect(await pressed(page)).toBe(1)
+    expect(await pressed(page)).toBe(presses)
   })
 })
 

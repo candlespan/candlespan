@@ -6,8 +6,8 @@ history and its live bars. To start from code that works, copy
 HTTP, live bars from one WebSocket that all charts share, and reconnects. It speaks to a
 real exchange. For a server of your own
 [`examples/websocket/datafeed.ts`](../examples/websocket/datafeed.ts) is shorter: it says when
-prices are old, connects again and lets the chart fill the gap. If you
-have a datafeed for the TradingView charting library, see
+prices are old, connects again and lets the chart fill the gap. Then [check your feed](#check-your-feed)
+in four steps. If you have a datafeed for the TradingView charting library, see
 [TradingView-style datafeeds](tradingview.md) instead.
 
 ```ts
@@ -126,7 +126,7 @@ Failures:
 | A price that stands still and looks live | | Nobody called `onDisconnect`: the chart cannot see your connection |
 | "WebGL2 is not available in this browser" | `webgl-unavailable` | Use a [newer browser](../README.md#browsers), and turn its hardware acceleration on |
 | No volume below the candles | | The bars have no `volume` |
-| In React everything loads again and again | | Create the datafeed and the modules [outside of the component](react.md#change-the-chart-with-props) |
+| In React everything loads again and again | | Create the datafeed and the modules once, see [Why does it keep loading again?](react.md#why-does-it-keep-loading-again) |
 
 ## Trading hours
 
@@ -275,6 +275,29 @@ export function cleaned(answer: readonly Bar[]): Bar[] {
 - Throw if nothing is left: an empty array would end the history for good.
 - Log what you leave out. Nobody can see on the chart that a bar is missing.
 - Hand broken live bars on as they are. The chart drops them, and has to count them to say "Not live".
+
+## Check your feed
+
+Do this once with your own server, a symbol that trades now, and the console and the network tab
+of the browser open. When a step fails, look at what stands below it, and then into
+[What you see, and what to do](#what-you-see-and-what-to-do).
+
+1. **Load the chart.** The last candle is the open bar, with the price that your server has now.
+   After a second or two the legend does not say "Not live".
+   - The last candle is missing or old: `getBars` leaves the open bar out, or its answer comes from a cache.
+2. **Wait for a trade in the same interval.** The close in the legend changes, and no candle is added.
+   - Nothing moves: `onBar` is not called, or the console has the error.
+   - The legend says "Not live": `time` has to be when the bar opened, and not when the trade was. Or `getBars` leaves the open bar out.
+3. **Break the connection**: stop the live server, or turn the network off. The legend says "Not live", and the price stays.
+   - It still looks live: nobody calls `onDisconnect`. A connection can also die without a word, so count the
+     seconds without a message, as `examples/websocket/datafeed.ts` does: it waits for 15.
+4. **Connect again, after the price has changed.** Your feed calls `onReconnect`, the chart calls `getBars` with
+   `limit: 100` and without `before`, "Not live" goes away, and the close is the one that your server has now.
+   - There is no such request: `onReconnect` is not called.
+   - "Not live" stays, or the close is an old one: the page lacks a bar or comes from a cache, see [Gaps](#gaps).
+
+With `examples/websocket/datafeed.ts` and a small server the legend had a close of 102, then 103, then 103 and
+"Not live" while the server was stopped, and 107 after it had started again with that price.
 
 ## Gaps
 

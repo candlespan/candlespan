@@ -14,9 +14,11 @@ has every name with its type. Your prices come in through a [datafeed](datafeed.
 npm install @candlespan/core @candlespan/react
 ```
 
+No app yet? [New project](#new-project) begins with an empty folder.
+
 ## Run the complete example
 
-Paste this into a new project, as the whole `src/App.tsx`:
+Paste this as the whole `src/App.tsx`, or into another component of your app:
 
 ```tsx
 import type { Bar, Datafeed } from '@candlespan/core'
@@ -52,6 +54,31 @@ export default function App() {
   return <CandlespanChart symbol="DEMO" interval="1m" datafeed={datafeed} style={{ height: 480 }} />
 }
 ```
+
+You see DEMO with one-minute candles, and a new price each second.
+**Next, connect your data:** [live prices to try it with](#connect-real-prices), or
+[your own server](#your-own-server).
+
+### New project
+
+With [Vite](https://vite.dev/guide/), whose guide says which Node it needs:
+
+```sh
+npm create --yes vite@latest my-chart -- --template react-ts --no-interactive
+cd my-chart
+npm install @candlespan/core @candlespan/react
+```
+
+`--yes` and `--no-interactive` answer the questions of npm and Vite, and the last line installs
+React and Vite too. Replace the whole `src/App.tsx` with the code above, and start it:
+
+```sh
+npm run dev
+```
+
+Open the address in the terminal. You see DEMO with one-minute candles, and a new price each second.
+The style of the template keeps the page at most 1126 pixels wide. For the full width delete
+`import './index.css'` in `src/main.tsx`. Then [connect your data](#connect-real-prices).
 
 ## Connect real prices
 
@@ -142,14 +169,10 @@ builds the chart again. A render in which no option has changed costs nothing.
 Prices go from the datafeed straight to the chart, so a new price renders no
 component. How your page gets them is [below](#show-the-last-price-next-to-the-chart).
 
-- **Create `datafeed` and modules outside of the component or with `useMemo`.** They are compared by identity. A datafeed that depends on something is `useMemo(() => createDatafeed(server), [server])`. A new one loads all data again, a new module starts from the beginning. A function that loads a module and an entry `{ title, load }` are compared too: written inline, they load the module again on every render, and without end if the page keeps in its state what `onError` or `onChange` gives it. A new list with the same modules in it is no change. Keep a `format` in a variable or in `useCallback` too: written inline, it draws the chart again on every render, and that can go on without end if it throws for a price and the page keeps in its state what `onError` gives it. `onChange` and `onError` can be written inline.
+- **Create `datafeed` and modules outside of the component or with `useMemo`.** They are compared by identity. A datafeed that depends on something is `useMemo(() => createDatafeed(server), [server])`. A new one loads all data again, a new module starts from the beginning. A new list with the same modules in it is no change. Keep a function that loads a module, an entry `{ title, load }` and a `format` outside too. `onChange` and `onError` can be written inline. What happens otherwise is in [Why does it keep loading again?](#why-does-it-keep-loading-again)
 - `onReadout` can come with every frame, so do not put what it gives into the state of a component around the chart. Write it to an element through a ref, or keep it in the state of a small component of its own.
-- When `datafeed` changes five times within 10 seconds, a `useMemo` is missing. The console says so once, and from then on the component waits before it asks the newest datafeed for anything: 1 second, then 2, 4 and up to 30. The chart says "Not live" meanwhile. After 10 seconds without a change, or twice the last pause if that is longer, changes are free again. A datafeed that changes together with `symbol` or `interval` does not count, so one datafeed per exchange or per symbol is fine.
-- When `modules` changes five times within 10 seconds, the console gives the same warning. Up to then every new list counts at once, also a "Try again" after a failure. From the fifth on a list that follows a failure (`module-failed` or `module-error`) waits: the chart keeps the list it has and takes the newest one 2 seconds later. Otherwise a page that renders for every error would ask your server for a missing file again and again.
-- Do not define the component around the chart inside another component, and do not give it a `key` that changes with your state. React then creates a new chart every time and loads everything again. Together with `onChange` that never ends, and the console says nothing about it.
 - A prop counts when it changes. If a module changes the symbol, the chart shows the new one and your prop still has the old one, so keep `state.symbol` as in the example. Set it at once, not in a transition or after a request, and send it to a router or a server from there. A symbol that comes back late replaces a newer one, and then the two can take turns without end.
 - Compare before you set it, as in the example. `onChange` also reports a new `status` or `live`, and then `state.symbol` is the one that the chart still has. Your page may have just chosen another symbol that React has not rendered yet, for example in a transition or after a message from a socket. Setting the old one would undo that.
-- What `createChart` or `update` throws, for example for an unknown `timezone` or an empty `symbol`, reaches the nearest error boundary. So do not pass `symbol=""` until your data is there: render the chart when the symbol is known, `{symbol && <CandlespanChart symbol={symbol} ... />}`.
 
 `ref` gives you the chart, typed by its modules, and `null` when it leaves the
 page. It is there before `useEffect` runs in the components around the chart, but
@@ -179,18 +202,16 @@ export function Panel({ datafeed }: { datafeed: Datafeed }) {
 ```
 
 - **A button of your own acts for the trader, so it calls `set`.** `update` is what the page wants as a default, and does nothing for a trader who has already chosen. So does another `volume({ color })` in `modules`.
-- **On a server** the component renders an empty `div`, see [Next.js](#use-the-chart-in-nextjs). If your Content Security Policy forbids inline styles, set its height with `className`: the browser drops the `style` of that `div`, and React does not set it again. If `symbol` or `interval` comes from the storage of the browser, render the chart once you have read it: a first render with a default already asks your datafeed.
-- `StrictMode` creates two charts in development, as it mounts everything twice. One of them is gone at once.
-- A chart that you hide with `display: none` stays. One in a hidden `Activity`, or one that you render only under a condition, is destroyed, which ends its live data, and a new one is created when it is shown.
+- **On a server** the component renders an empty `div`, see [Next.js](#use-the-chart-in-nextjs).
 - A chart in a window that your page has opened, through `createPortal(..., opened.document.body)`, goes on while the page itself is hidden. Menus, the symbol search and dragging do not work completely there yet, see [In another window](options.md#in-another-window).
 - The chart keeps what a trader changes, such as the list of indicators, so the module itself can stay the same: see [Save what a trader sets](#save-what-a-trader-sets). Never put a stored list into the dependencies of `useMemo`: each change by the trader would then replace the module and close the form in which the trader is typing.
 - While something in the same `Suspense` suspends, React hands on no new props. Give the chart a boundary of its own if it should not wait.
 
 ## Use the chart in Next.js
 
-A server component cannot hand over a datafeed or a module, because they have functions. So
-create them in a client component of your own, next to the chart, and give that only texts and
-numbers. This is `app/price-chart.tsx`, with the file of [Real prices](#connect-real-prices) beside it:
+Server rendering (SSR) works. A server component cannot hand over a datafeed or a module, because
+they have functions. So create them in a client component of your own, next to the chart, and give
+that only texts and numbers. This is `app/price-chart.tsx`, with the file of [Real prices](#connect-real-prices) beside it:
 
 ```tsx
 'use client'
@@ -394,5 +415,31 @@ export function LazyChart({ datafeed }: { datafeed: Datafeed }) {
 
 It rejects with an `AbortError` when the chart leaves the page before its modules
 are there, which `StrictMode` causes on every mount. While a new list waits for 2
-seconds, as said above, the chart still has the old one, and `ready()` tells of
+seconds, as said [below](#why-does-it-keep-loading-again), the chart still has the old one, and `ready()` tells of
 that. The sample offers its button 3 seconds after a failure, so it never gets there.
+
+## When something is not right
+
+[What you see, and what to do](datafeed.md#what-you-see-and-what-to-do) explains what the chart itself says.
+The answers here are about the React code around it.
+
+### Why does the history load twice?
+
+- **`StrictMode`** mounts everything twice in development, so there are two charts for a moment. The first one is gone at once, and its request is aborted: your datafeed gets `resolveSymbol` twice, but only one chart goes on to load the history.
+- **A first render with a default.** If `symbol` or `interval` comes from the storage of the browser, render the chart once you have read it: a first render with a default already asks your datafeed.
+- **It may be another request.** One with `before` is for older bars. One with a `limit` of 100 looks for [missed bars](datafeed.md#gaps), for example when no live bar has come 1 second after `subscribeBars`.
+
+### Why does it keep loading again?
+
+- **The datafeed is a new one in every render.** Create it [outside of the component or with `useMemo`](#change-the-chart-with-props). When it changes five times within 10 seconds, the console says so once, and from then on the component waits before it asks the newest datafeed for anything: 1 second, then 2, 4 and up to 30. The chart says "Not live" meanwhile. After 10 seconds without a change, or twice the last pause if that is longer, changes are free again. A datafeed that changes together with `symbol` or `interval` does not count, so one datafeed per exchange or per symbol is fine.
+- **A module is a new one in every render.** The console gives the same warning for five new lists of `modules` within 10 seconds. Up to then every new list counts at once, also a "Try again" after a failure. From the fifth on a list that follows a failure (`module-failed` or `module-error`) waits: the chart keeps the list it has and takes the newest one 2 seconds later. Otherwise a page that renders for every error would ask your server for a missing file again and again.
+- **A loader or a `format` is written inline.** A loader, `() => import(...)` or `{ title, load }`, then loads its module on every render, and without end if the page keeps in its state what `onError` or `onChange` gives it. A `format` draws the chart again on every render, and without end if it throws for a price and the page keeps the error in its state. Keep it in a variable or in `useCallback`.
+- **React makes a new chart every time.** It does so when the component around the chart is defined inside another component, or has a `key` that changes with your state. Together with `onChange` that never ends, and the console says nothing about it.
+- **The chart was away.** One in a hidden `Activity`, or one that you render only under a condition, is destroyed, which ends its live data, and a new one is created when it is shown. One that you hide with `display: none` stays.
+
+### Why is the chart blank?
+
+- **No height.** With `min-height` alone the chart has none, and the console says so. [Height](embedding.md#height) shows what to write, also in a flex column.
+- **A Content Security Policy that forbids inline styles.** In a page from a server the browser drops the `style` of the `div`, and React does not set it again. Set the height with `className`.
+- **An option that the chart refuses**, for example an unknown `timezone` or an empty `symbol`. What `createChart` or `update` throws reaches the nearest error boundary, and without one React takes away all that it has rendered. So do not pass `symbol=""` until your data is there: render the chart when the symbol is known, `{symbol && <CandlespanChart symbol={symbol} ... />}`.
+- **No WebGL2.** The chart says "WebGL2 is not available in this browser" then. It needs a [newer browser](../README.md#browsers), or one with hardware acceleration turned on.

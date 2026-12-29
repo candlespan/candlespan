@@ -8,7 +8,10 @@ The charts of Candlespan as a composable, for Vue 3.5 and newer. No price goes t
 npm install @candlespan/core @candlespan/vue
 ```
 
-A whole `src/App.vue`, to paste into a new project:
+If you have no app yet, [New project](https://candlespan.com/docs/vue/#new-project) begins with an
+empty folder.
+
+A whole `src/App.vue`:
 
 ```vue
 <script setup lang="ts">

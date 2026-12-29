@@ -58,7 +58,7 @@ the page around the frame. While a splitter next to the frame is dragged, set
 ## A Content Security Policy
 
 The library creates no `<style>` and no `<script>`, writes no HTML, and needs no
-policy for Trusted Types. It works with this one:
+policy for Trusted Types. It works with this Content Security Policy (CSP):
 
 ```html
 <meta

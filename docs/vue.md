@@ -14,9 +14,11 @@ has every name with its type. Your prices come in through a [datafeed](datafeed.
 npm install @candlespan/core @candlespan/vue
 ```
 
+No app yet? [New project](#new-project) begins with an empty folder.
+
 ## Run the complete example
 
-Paste this into a new project, as the whole `src/App.vue`:
+Paste this as the whole `src/App.vue`, or into another component of your app:
 
 ```vue
 <script setup lang="ts">
@@ -59,8 +61,33 @@ useChart(box, () => ({ symbol: 'DEMO', interval: '1m', datafeed }))
 </template>
 ```
 
+You see DEMO with one-minute candles, and a new price each second.
+**Next, connect your data:** [live prices to try it with](#connect-real-prices), or
+[your own server](#your-own-server).
+
 The page has the element, so its class, its style and its attributes are yours. Give it a
 height: with `min-height` alone the chart has none, and nothing is shown.
+
+### New project
+
+With [Vite](https://vite.dev/guide/), whose guide says which Node it needs:
+
+```sh
+npm create --yes vite@latest my-chart -- --template vue-ts --no-interactive
+cd my-chart
+npm install @candlespan/core @candlespan/vue
+```
+
+`--yes` and `--no-interactive` answer the questions of npm and Vite, and the last line installs
+Vue and Vite too. Replace the whole `src/App.vue` with the code above, and start it:
+
+```sh
+npm run dev
+```
+
+Open the address in the terminal. You see DEMO with one-minute candles, and a new price each second.
+The style of the template keeps the page at most 1126 pixels wide. For the full width delete
+`import './style.css'` in `src/main.ts`. Then [connect your data](#connect-real-prices).
 
 ## Connect real prices
 
@@ -162,23 +189,21 @@ load, another theme or language one repaint, and nothing builds the chart again.
 changes at once are one. A change of anything else in your component costs nothing.
 
 - **Create `datafeed` and modules outside of `getOptions`.** They are compared by identity. A new datafeed loads all data again, a new module starts from the beginning. One that depends on something is a `computed`: `const datafeed = computed(() => createDatafeed(props.server))`. A module that loads later, `() => import(...)` or `{ title, load }`, belongs outside too. A new list with the same modules in it is no change.
-- **Do not read in `getOptions` what the chart changes**, such as `state.value`, when it makes a new datafeed or module there: a new datafeed changes the status, and that goes on without end. The same happens when a component around this one makes a new datafeed for its prop whenever the chart tells it a status. Nothing slows such a loop down.
+- **Do not read in `getOptions` what the chart changes**, such as `state.value`, when it makes a new datafeed or module there: it would [load without end](#why-does-it-keep-loading-again).
 - **Replace an object, do not change it.** Of a `grid` in a `ref`, write a new one: `grid.value = { ...grid.value, vertical: true }`.
 - **No `ref` or `reactive` around a datafeed or a module.** Vue would make a proxy of it, and a class with private fields does not work through one. Use a plain variable, `shallowRef`, or `markRaw(createDatafeed(...))` before it goes into a store. The chart itself can go into a store as it is.
 - `chart` is there in `onMounted`, and still in `onBeforeUnmount`. For what follows the chart use `watch(chart, (chart, _, onCleanup) => ...)`: its cleanup runs before the chart is destroyed.
 - An option counts when it changes. If a module changes the symbol, the chart shows the new one and your ref still has the old one, so keep `state.symbol` as in the example.
 - **Take the symbol of `onChange` only if it differs from the one in the same options**, as in the example. `onChange` also reports a new `status` or `live`, and then your page may have just chosen another symbol that the chart does not know yet: compared with that one, the old symbol would come back.
 - `onReadout` can come with every frame, so do not put what it gives into a `ref` that a large template reads, see [below](#show-the-last-price-next-to-the-chart).
-- What the chart refuses, for example an unknown `timezone` or an empty `symbol`, reaches `onErrorCaptured` and `app.config.errorHandler`. The chart stays as it was until the options are good again. An option with a wrong name is refused too, and TypeScript does not find that one inside of a function. If the symbol is not known yet, leave the element out with `v-if="symbol"`: without it nobody calls `getOptions`.
 - **A button of your own acts for the trader, so it calls `set`.** `update` is what the page wants as a default, and does nothing for a trader who has already chosen.
-- A chart that you hide with `v-show` stays, and so does one in `KeepAlive`, with its live data. With `v-if` it is destroyed with its element, and a new one is created when that is there again.
 - `useChart` can be called several times in one component, each with an element of its own.
 
 ## Use the chart in Nuxt and on other servers
 
-A server renders the empty element, and calls neither `getOptions` nor the datafeed. The browser
-takes the element over and draws the chart. What stands in `<script setup>` runs on the server
-too, where there is no `window`: write `createDatafeed(globalThis)` there.
+Server rendering (SSR) works: a server renders the empty element, and calls neither `getOptions`
+nor the datafeed. The browser takes the element over and draws the chart. What stands in
+`<script setup>` runs on the server too, where there is no `window`: write `createDatafeed(globalThis)` there.
 
 A symbol or an interval from the storage of the browser is not known on the server. A
 [component that only the browser renders](https://nuxt.com/docs/4.x/api/components/client-only)
@@ -304,3 +329,20 @@ useChart(box, () => ({ symbol: 'DEMO', interval: '1m', datafeed: props.datafeed,
 - In a dialog the first field gets the focus, also when the component loads later.
 - `chart` is what every [content](custom-panel-and-dialog.md#the-content) gets.
 - If the component throws while it is set up, rendered or updated, only the panel shows that, with a button to try again, and `onError` hears of it. An error in a handler of an event, such as `@click`, goes to your app as always, and the panel stays with all that was typed.
+
+## When something is not right
+
+[What you see, and what to do](datafeed.md#what-you-see-and-what-to-do) explains what the chart itself says.
+The answers here are about the Vue code around it.
+
+### Why does it keep loading again?
+
+- **The datafeed or a module is made in `getOptions`.** Each call then makes a new one, and a new datafeed loads all data again. Create them [outside of it](#change-the-chart-with-usechart).
+- **It is a loop.** `getOptions` makes a new datafeed and reads what the chart changes, such as `state.value`: a new datafeed changes the status, and that goes on without end. The same happens when a component around this one makes a new datafeed for its prop whenever the chart tells it a status. Nothing slows such a loop down.
+- **The chart was away.** One that you hide with `v-show` stays, and so does one in `KeepAlive`, with its live data. With `v-if` it is destroyed with its element, and a new one is created when that is there again.
+
+### Why is the chart blank?
+
+- **No height.** With `min-height` alone the chart has none, and the console says so. [Height](embedding.md#height) shows what to write, also in a flex column.
+- **An option that the chart refuses**, for example an unknown `timezone` or an empty `symbol`. The error reaches `onErrorCaptured` and `app.config.errorHandler`. The chart stays as it was until the options are good again. An option with a wrong name is refused too, and TypeScript does not find that one inside of a function. If the symbol is not known yet, leave the element out with `v-if="symbol"`: without it nobody calls `getOptions`.
+- **No WebGL2.** The chart says "WebGL2 is not available in this browser" then. It needs a [newer browser](../README.md#browsers), or one with hardware acceleration turned on.

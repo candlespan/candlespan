@@ -66,6 +66,11 @@ and a new tab begins where the trader was last.
 
 ## A place of your own
 
+For a server of your own, decide first what it has to keep:
+
+- **The settings of one chart.** Read them before you make the chart, and give it an `onSave` that answers at once and puts the writes in a queue: [On your server](#on-your-server).
+- **The same layouts on every device.** Use [layouts](layouts.md#on-your-server), not `saved` and `onSave`. They have such a queue. [An example with two devices](https://candlespan.com/examples/layouts-on-a-server/) shows it.
+
 `saved` and `onSave` are plain options of the chart. With a storage that answers at
 once, such as a file of a desktop app, `together` does what `localSaved` does:
 
@@ -97,13 +102,95 @@ store by now.
 
 **`onSave` has to answer at once.** The chart treats a change as stored as soon as
 `onSave` returns without throwing. An `async` function always does that, and when its
-promise rejects, `onError` is not called. So for a server:
+promise rejects, `onError` is not called. So a server needs a queue in the page.
 
-- Keep the newest text in the page, and send it when it has not changed for a second.
-- Send one request after the other. A slow one could otherwise arrive last, with an old text.
-- Let the server refuse a text that was made from an old one. Then read the new one, and put both together with `together`.
-- Tell the trader yourself when it fails, and try again.
-- Read before you make the chart. A chart that starts without what is stored shows the defaults, but `before` is empty then, so its first change does not delete anything either.
+## On your server
+
+This one sends the newest text a second after a change, and one request after the other: a slow one
+could otherwise arrive last, with an old text. When one fails, it tells you and tries again.
+
+```ts
+import { together, type SavedChart } from '@candlespan/core/storage'
+
+/** What your server has. Each write gives it another `rev`. */
+interface Stored {
+  rev: number
+  saved: SavedChart
+}
+
+/** Reads what is stored, and sends each change. `tell` gets every failure, and null when everything is stored. */
+export async function serverSaved(url: string, tell: (error: unknown) => void) {
+  async function ask(init?: RequestInit) {
+    const response = await fetch(url, { cache: 'no-store', ...init })
+    const isRefused = response.status === 409
+    if (!response.ok && !isRefused) throw new Error(`${response.status}`)
+    return { isRefused, answer: (await response.json()) as Stored }
+  }
+
+  let stored = (await ask()).answer
+  let newest = stored.saved
+  let sending: SavedChart | undefined // the same text until there is an answer: nobody knows whether a lost one has arrived
+  let isBusy = false
+  let hurry = () => {}
+
+  async function send() {
+    if (isBusy) return
+    isBusy = true
+    let failures = 0
+    while (newest !== stored.saved) {
+      await new Promise<void>((go) => {
+        hurry = go
+        setTimeout(go, Math.min(1000 * 2 ** failures, 30_000))
+      })
+      const text = (sending ??= newest)
+      const body = JSON.stringify({ basedOn: stored.rev, saved: text })
+      try {
+        const { isRefused, answer } = await ask({
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body,
+          keepalive: body.length < 20_000, // it goes on when the page closes. Browsers refuse that above 64 KB
+        })
+        // Another tab was first: its changes, then those that were sent, then those since then.
+        if (isRefused) newest = together(text, newest, together(stored.saved, text, answer.saved))
+        stored = isRefused ? answer : { rev: answer.rev, saved: text }
+        sending = undefined
+        failures = 0
+      } catch (error) {
+        failures++
+        tell(error)
+      }
+    }
+    isBusy = false
+    tell(null)
+  }
+
+  document.addEventListener('visibilitychange', () => hurry()) // also when the page closes
+  addEventListener('beforeunload', (event) => {
+    if (newest !== stored.saved) event.preventDefault() // the browser asks whether to leave
+  })
+
+  return {
+    get saved() {
+      return newest
+    },
+    save(now: SavedChart, before: SavedChart) {
+      newest = together(before, now, newest)
+      void send()
+    },
+  }
+}
+```
+
+Wait for `serverSaved` before `createChart`, and pass `saved: mine.saved` and `onSave: mine.save`. It rejects when the
+first read fails. A chart that starts without what is stored shows the defaults, but `before` is empty then, so
+its first change does not delete anything either.
+
+- Call it once for each trader and chart, outside of a component: it goes on sending when the chart is gone.
+- Show the trader what `tell` gets. `onError` hears nothing of it.
+- **Your server checks who has signed in.** It answers `GET` with `{ rev, saved }`, for somebody new `{ rev: 0, saved: {} }`.
+- It stores a `PUT` only if `basedOn` is the `rev` that is there, in one transaction, and answers with the new `{ rev, saved }`. Otherwise it answers 409 with what it has, and the page puts both together.
+- What could not be sent before the page is gone is lost. A computer asks the trader first, a phone often does not. [Layouts](layouts.md#on-your-server) keep it in the browser and send it with the next visit.
 
 ## When it is not saved
 

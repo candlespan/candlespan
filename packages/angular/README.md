@@ -9,7 +9,10 @@ price causes change detection.
 npm install @candlespan/core @candlespan/angular
 ```
 
-A whole `src/app/app.ts`, to paste into a new project:
+If you have no app yet, [New project](https://candlespan.com/docs/angular/#new-project) begins with an
+empty folder.
+
+A whole `src/app/app.ts`:
 
 ```ts
 import { Component } from '@angular/core'

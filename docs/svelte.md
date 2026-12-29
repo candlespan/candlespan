@@ -14,9 +14,11 @@ has every name with its type. Your prices come in through a [datafeed](datafeed.
 npm install @candlespan/core @candlespan/svelte
 ```
 
+No app yet? [New project](#new-project) begins with an empty folder.
+
 ## Run the complete example
 
-Paste this into a new project, as the whole `src/App.svelte`:
+Paste this as the whole `src/App.svelte`, or into another component of your app:
 
 ```svelte
 <script lang="ts">
@@ -55,8 +57,33 @@ Paste this into a new project, as the whole `src/App.svelte`:
 <div style="height: 480px" {@attach attach}></div>
 ```
 
+You see DEMO with one-minute candles, and a new price each second.
+**Next, connect your data:** [live prices to try it with](#connect-real-prices), or
+[your own server](#your-own-server).
+
 The page has the element, so its class, its style and its attributes are yours. Give it a
 height: with `min-height` alone the chart has none, and nothing is shown.
+
+### New project
+
+With [Vite](https://vite.dev/guide/), whose guide says which Node it needs:
+
+```sh
+npm create --yes vite@latest my-chart -- --template svelte-ts --no-interactive
+cd my-chart
+npm install @candlespan/core @candlespan/svelte
+```
+
+`--yes` and `--no-interactive` answer the questions of npm and Vite, and the last line installs
+Svelte and Vite too. Replace the whole `src/App.svelte` with the code above, and start it:
+
+```sh
+npm run dev
+```
+
+Open the address in the terminal. You see DEMO with one-minute candles, and a new price each second.
+The style of the template keeps the page at most 1126 pixels wide. For the full width delete
+`import './app.css'` in `src/main.ts`. Then [connect your data](#connect-real-prices).
 
 ## Connect real prices
 
@@ -152,24 +179,22 @@ load, another theme or language one repaint, and nothing builds the chart again.
 changes at once are one. A change of anything else in your component costs nothing.
 
 - **Create `datafeed` and modules outside of `getOptions`.** They are compared by identity. A new datafeed loads all data again, a new module starts from the beginning. One that depends on something is a `$derived`: `const datafeed = $derived(createDatafeed(server))`. A module that loads later, `() => import(...)` or `{ title, load }`, belongs outside too. A new list with the same modules in it is no change. For a new element Svelte calls `getOptions` twice, so it should do nothing but return the options.
-- **Do not read in `getOptions` what the chart changes**, such as `$now`, when it makes a new datafeed or module there: a new datafeed changes the status, and that goes on without end. The same happens when a component around this one makes a new datafeed for its prop whenever the chart tells it a status.
+- **Do not read in `getOptions` what the chart changes**, such as `$now`, when it makes a new datafeed or module there: it would [load without end](#why-does-it-keep-loading-again).
 - **Replace an object, do not change it.** `grid.vertical = true` does not reach the chart, also with `$state`. `grid = { ...grid, vertical: true }` does. A list in `$state` can change: `modules.push(volume())` is enough, and with `$state.raw` it is `modules = [...modules, volume()]`.
 - **Use a plain variable or `$state.raw` for a datafeed and for modules.** `$state` makes a proxy of a plain object and of each one in a list. The chart works with those of our packages in such a proxy too, but it is another object than the one that you have put in, and all that is read in it takes longer.
 - `chart` is there in `onMount`. For what follows the chart use `$effect(() => $chart?.modules.view?.times.watch(...))`: it runs again for another chart.
 - An option counts when it changes. If a module changes the symbol, the chart shows the new one and your state still has the old one, so keep `state.symbol` as in the example.
 - **Take the symbol of `onChange` only if it differs from the one in the same options**, as in the example. `onChange` also reports a new `status` or `live`, and then your page may have just chosen another symbol that the chart does not know yet: compared with that one, the old symbol would come back.
 - `onReadout` can come with every frame, so do not put what it gives into a `$state` that a large template reads, see [below](#show-the-last-price-next-to-the-chart).
-- What the chart refuses, for example an unknown `timezone` or an empty `symbol`, is an error of the component. A [`<svelte:boundary>`](https://svelte.dev/docs/svelte/svelte-boundary) around it takes the component away and shows what you have for that. Without one the error is in the console, and the chart stays as it was until the options are good again. An option with a wrong name is refused too, and TypeScript does not find that one inside of a function. If the symbol is not known yet, leave the element out with `{#if symbol}`: without it nobody calls `getOptions`.
 - **A button of your own acts for the trader, so it calls `set`.** `update` is what the page wants as a default, and does nothing for a trader who has already chosen.
 - While an element fades out with `out:` or `transition:`, its chart is still there. `onChange`, `onReadout` and the two stores have the one that came after it, and this one again if Svelte brings it back. `onSave` and `onError` hear of both.
-- A chart that you hide with `display: none` stays, with its live data. With `{#if}` it is destroyed with its element, and a new one is created when that is there again.
 - `{@attach (element) => createChart(element, { symbol, ... }).destroy}` without this package builds another chart for every new symbol.
 
 ## Use the chart in SvelteKit and on other servers
 
-A server renders the empty element, and calls neither `getOptions` nor the datafeed. The browser
-takes the element over and draws the chart. What stands in `<script>` runs on the server too,
-where there is no `window`: write `createDatafeed(globalThis)` there, as above.
+Server rendering (SSR) works: a server renders the empty element, and calls neither `getOptions`
+nor the datafeed. The browser takes the element over and draws the chart. What stands in
+`<script>` runs on the server too, where there is no `window`: write `createDatafeed(globalThis)` there, as above.
 
 A symbol or an interval from the storage of the browser is not known on the server. For a page
 with such a chart [turn the server rendering off](https://svelte.dev/docs/kit/page-options#ssr):
@@ -293,3 +318,20 @@ store with its symbol and the rest of its state:
   <News {chart} />
 </svelte:boundary>
 ```
+
+## When something is not right
+
+[What you see, and what to do](datafeed.md#what-you-see-and-what-to-do) explains what the chart itself says.
+The answers here are about the Svelte code around it.
+
+### Why does it keep loading again?
+
+- **The datafeed or a module is made in `getOptions`.** Each call then makes a new one, and a new datafeed loads all data again. Create them [outside of it](#change-the-chart-with-chartattachment).
+- **It is a loop.** `getOptions` makes a new datafeed and reads what the chart changes, such as `$now`: a new datafeed changes the status, and that goes on without end. The same happens when a component around this one makes a new datafeed for its prop whenever the chart tells it a status.
+- **The chart was away.** One that you hide with `display: none` stays, with its live data. With `{#if}` it is destroyed with its element, and a new one is created when that is there again.
+
+### Why is the chart blank?
+
+- **No height.** With `min-height` alone the chart has none, and the console says so. [Height](embedding.md#height) shows what to write, also in a flex column.
+- **An option that the chart refuses**, for example an unknown `timezone` or an empty `symbol`. This is an error of the component. A [`<svelte:boundary>`](https://svelte.dev/docs/svelte/svelte-boundary) around it takes the component away and shows what you have for that. Without one the error is in the console, and the chart stays as it was until the options are good again. An option with a wrong name is refused too, and TypeScript does not find that one inside of a function. If the symbol is not known yet, leave the element out with `{#if symbol}`: without it nobody calls `getOptions`.
+- **No WebGL2.** The chart says "WebGL2 is not available in this browser" then. It needs a [newer browser](../README.md#browsers), or one with hardware acceleration turned on.

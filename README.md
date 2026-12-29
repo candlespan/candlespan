@@ -26,19 +26,14 @@ experimental, and nobody outside of the project has audited [their sandbox](docs
 
 ## Quick start
 
+No app yet? [New project](#new-project) begins with an empty folder. In an app that you have:
+
 ```sh
 npm install @candlespan/core
 ```
 
-The `index.html` of a new project, for example one of Vite:
-
-```html
-<!doctype html>
-<div id="chart" style="height: 480px"></div>
-<script type="module" src="/src/main.ts"></script>
-```
-
-And its `src/main.ts`:
+Put `<div id="chart" style="height: 480px"></div>` into your page, and this into a file that the
+page loads, such as `src/main.ts`:
 
 ```ts
 import { createChart, type Bar, type Datafeed } from '@candlespan/core'
@@ -72,10 +67,41 @@ const datafeed: Datafeed = {
 createChart(document.getElementById('chart')!, { symbol: 'DEMO', interval: '1m', datafeed })
 ```
 
+You see DEMO with one-minute candles, and a new price each second.
+**Next, connect your data:** [live prices to try it with](#real-prices), or [your own server](#your-own-server).
+
 The chart fills its container and follows its size, so give the container a
 height. `min-height` alone is not enough, and in a flex column it takes
 `flex: 1; min-height: 0`. An element that is `inline` has no height, such as the
 host element of an Angular component: make it a `block`.
+
+### New project
+
+With [Vite](https://vite.dev/guide/), whose guide says which Node it needs:
+
+```sh
+npm create --yes vite@latest my-chart -- --template vanilla-ts --no-interactive
+cd my-chart
+npm install @candlespan/core
+```
+
+`--yes` and `--no-interactive` answer the questions of npm and Vite, and the last line installs
+Vite too. Replace the whole `index.html`:
+
+```html
+<!doctype html>
+<div id="chart" style="height: 480px"></div>
+<script type="module" src="/src/main.ts"></script>
+```
+
+Replace the whole `src/main.ts` with the code above, and start it:
+
+```sh
+npm run dev
+```
+
+Open the address in the terminal. You see DEMO with one-minute candles, and a new price each second.
+Then [connect your data](#real-prices).
 
 ## Real prices
 
@@ -139,7 +165,7 @@ export function show(chart: Chart): void {
 ```
 
 Call `destroy()` when you remove the chart from the page. Importing a package
-touches neither `window` nor `document`, so server-side rendering works. Call
+touches neither `window` nor `document`, so server rendering (SSR) works. Call
 `createChart` in the browser only.
 
 ## Datafeed

@@ -14,9 +14,12 @@ has every name with its type. Your prices come in through a [datafeed](datafeed.
 npm install @candlespan/core @candlespan/angular
 ```
 
+No app yet? [New project](#new-project) begins with an empty folder.
+
 ## Run the complete example
 
-Paste this into a new project, as the whole `src/app/app.ts`:
+Paste this as the whole `src/app/app.ts`, or into another component of your app, with a selector and
+a class name of its own:
 
 ```ts
 import { Component } from '@angular/core'
@@ -59,8 +62,34 @@ export class App {
 }
 ```
 
+You see DEMO with one-minute candles, and a new price each second.
+**Next, connect your data:** [live prices to try it with](#connect-real-prices), or
+[your own server](#your-own-server).
+
 The element is a `block`, and its class, its style and its attributes are yours. Give it a
 height: with `min-height` alone the chart has none, and nothing is shown.
+
+### New project
+
+With the [Angular CLI](https://angular.dev/tools/cli). The [versions of Angular](https://angular.dev/reference/versions)
+say which Node it needs:
+
+```sh
+npx --yes @angular/cli@22 new my-chart --defaults
+cd my-chart
+npm install @candlespan/core @candlespan/angular
+```
+
+`--yes` and `--defaults` answer the questions of npm and Angular. Replace the whole
+`src/app/app.ts` with the code above, and delete `app.html`, `app.css` and `app.spec.ts` beside it:
+they belong to the page that was there before. Then start it:
+
+```sh
+npm start
+```
+
+Open the address in the terminal. You see DEMO with one-minute candles, and a new price each second.
+Then [connect your data](#connect-real-prices).
 
 ## Connect real prices
 
@@ -163,16 +192,13 @@ The chart is created once. When `options` changes, the chart gets what is differ
 nothing builds the chart again. A live price causes no change detection.
 
 - **Create `datafeed` and modules once, in a field, and not in a template, a getter or a `computed` that reads other things too.** They are compared by identity. A new datafeed loads all data again, a new module starts from the beginning. One that depends on something is a `computed` of its own: `readonly datafeed = computed(() => createDatafeed(this.server()))`. A new list with the same modules in it is no change.
-- When `datafeed` changes five times within 10 seconds, it is probably made in every check. The console says so once, and from then on the component waits before it asks the newest datafeed for anything: 1 second, then 2, and up to 30. A change of the symbol or the interval waits for nothing. When modules fail, or report errors, a list that changes as often waits 2 seconds.
 - **Write `satisfies ChartOptions` behind the options in a `computed`.** Without it TypeScript finds no option with a wrong name there, and takes `'1m'` for any text. A `ChartOptions` as the type of the field works too, but the chart then does not know its modules.
 - **Replace an object, do not change it.** An option counts when it is another one: `this.grid.update((grid) => ({ ...grid, vertical: true }))`.
 - In a class, `viewChild(CandlespanChart)` is the component. For the types of the modules write `viewChild<CandlespanChart<(typeof this.modules)[number]>>('box')`.
 - If a module changes the symbol, the chart shows the new one and your signal still has the old one, so keep it as in the example.
 - **Take the symbol of `onChange` only if it differs from the one in the same options**, as in the example. `onChange` also reports a new `status` or `live`, and then your page may have just chosen another symbol that the chart does not know yet: compared with that one, the old symbol would come back.
 - `onReadout` can come with every frame. It runs outside of the zone, so write what it gives to an element, see [below](#show-the-last-price-next-to-the-chart).
-- What the chart refuses, for example an unknown `timezone` or an empty `symbol`, reaches the `ErrorHandler` of your app. The chart stays as it was until the options are good again. If the symbol is not known yet, leave the chart out with `@if (symbol())`.
 - **A button of your own acts for the trader, so it calls `set`.** `update` is what the page wants as a default, and does nothing for a trader who has already chosen.
-- A chart that you hide with CSS stays, with its live data. With `@if` it is destroyed, and a new one is created when it is shown again.
 
 ## Use the chart with zone.js
 
@@ -184,8 +210,8 @@ inside, so your page renders for them and never for a price. Two things are up t
 
 ## Render the page on a server
 
-A server renders the empty element, and never asks the datafeed. The browser takes the element
-over and draws the chart. The fields of your component run on the server too, where there is no
+Server rendering (SSR) works: a server renders the empty element, and never asks the datafeed. The
+browser takes the element over and draws the chart. The fields of your component run on the server too, where there is no
 `window`: write `createDatafeed(globalThis)`, as above. A symbol from the storage of the browser is
 not known there: put such a chart into `@defer`, or render the route
 [in the browser only](https://angular.dev/guide/ssr).
@@ -308,3 +334,20 @@ export class ChartWithNews {
 - In a dialog the first field gets the focus.
 - `chart()` is what every [content](custom-panel-and-dialog.md#the-content) gets.
 - If the component throws while it is created or first rendered, only the panel shows that, with a button to try again, and `onError` hears of it. A later error in its template does the same from Angular 22.3 on. Before that, it reaches the `ErrorHandler` of your app. An error in a handler of an event always goes there, and the panel stays with all that was typed.
+
+## When something is not right
+
+[What you see, and what to do](datafeed.md#what-you-see-and-what-to-do) explains what the chart itself says.
+The answers here are about the Angular code around it.
+
+### Why does it keep loading again?
+
+- **The datafeed is made in every check.** Create it [once, in a field](#change-the-chart-with-its-options). When it changes five times within 10 seconds, the console says so once, and from then on the component waits before it asks the newest datafeed for anything: 1 second, then 2, and up to 30. A change of the symbol or the interval waits for nothing.
+- **A list of modules is made in every check.** When modules fail, or report errors, a list that changes as often waits 2 seconds.
+- **The chart was away.** One that you hide with CSS stays, with its live data. With `@if` it is destroyed, and a new one is created when it is shown again.
+
+### Why is the chart blank?
+
+- **No height.** With `min-height` alone the chart has none, and the console says so. [Height](embedding.md#height) shows what to write, also in a flex column.
+- **An option that the chart refuses**, for example an unknown `timezone` or an empty `symbol`. The error reaches the `ErrorHandler` of your app. The chart stays as it was until the options are good again. If the symbol is not known yet, leave the chart out with `@if (symbol())`.
+- **No WebGL2.** The chart says "WebGL2 is not available in this browser" then. It needs a [newer browser](../README.md#browsers), or one with hardware acceleration turned on.

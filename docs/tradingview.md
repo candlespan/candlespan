@@ -94,6 +94,8 @@ A chart has no toolbar, so there is nothing to hide. What else your page has set
 
 ## Move a page over
 
+A migration from the old chart has these parts:
+
 | From the old page | Here |
 |---|---|
 | The datafeed object | Stays as it is. The adapter takes the symbols, the history, the live bars, the search and the trading hours from it. |

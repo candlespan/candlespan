@@ -9,7 +9,10 @@ React.
 npm install @candlespan/core @candlespan/react
 ```
 
-A whole `src/App.tsx`, to paste into a new project:
+If you have no app yet, [New project](https://candlespan.com/docs/react/#new-project) begins with an
+empty folder.
+
+A whole `src/App.tsx`:
 
 ```tsx
 import type { Bar, Datafeed } from '@candlespan/core'

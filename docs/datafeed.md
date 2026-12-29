@@ -126,7 +126,7 @@ Failures:
 | A price that stands still and looks live | | Nobody called `onDisconnect`: the chart cannot see your connection |
 | "WebGL2 is not available in this browser" | `webgl-unavailable` | Use a [newer browser](../README.md#browsers), and turn its hardware acceleration on |
 | No volume below the candles | | The bars have no `volume` |
-| In React everything loads again and again | | Create the datafeed and the modules [outside of the component](react.md#props) |
+| In React everything loads again and again | | Create the datafeed and the modules [outside of the component](react.md#change-the-chart-with-props) |
 
 ## Trading hours
 

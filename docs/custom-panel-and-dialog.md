@@ -85,7 +85,7 @@ each time the panel or the dialog opens, and everything ends when that closes.
 
 The content is one function, so every framework fits:
 
-- **React:** `useChartContent` and `useChartState`, see [A component in a panel or a dialog](react.md#a-component-in-a-panel-or-a-dialog).
-- **Vue:** `useChartContent` and `useChartState`, see [A component in a panel or a dialog](vue.md#a-component-in-a-panel-or-a-dialog).
-- **Svelte:** `chartContent` and `chartState`, see [A component in a panel or a dialog](svelte.md#a-component-in-a-panel-or-a-dialog).
-- **Angular:** `chartContent` and `chartState`, see [A component in a panel or a dialog](angular.md#a-component-in-a-panel-or-a-dialog).
+- **React:** `useChartContent` and `useChartState`, see [Put a React component into a panel or a dialog](react.md#put-a-react-component-into-a-panel-or-a-dialog).
+- **Vue:** `useChartContent` and `useChartState`, see [Put a Vue component into a panel or a dialog](vue.md#put-a-vue-component-into-a-panel-or-a-dialog).
+- **Svelte:** `chartContent` and `chartState`, see [Put a Svelte component into a panel or a dialog](svelte.md#put-a-svelte-component-into-a-panel-or-a-dialog).
+- **Angular:** `chartContent` and `chartState`, see [Put an Angular component into a panel or a dialog](angular.md#put-an-angular-component-into-a-panel-or-a-dialog).

@@ -1,11 +1,22 @@
 # Svelte
 
+`@candlespan/svelte` gives you an attachment, which puts a candlestick chart into an element of your
+component. When something changes that its options read, the chart that runs gets it. It needs
+Svelte 5.32 or newer, which your app has already. No other package needs Svelte.
+
+The package is [on npm](https://www.npmjs.com/package/@candlespan/svelte), and its [API](https://candlespan.com/api/svelte/)
+has every name with its type. Your prices come in through a [datafeed](datafeed.md), and
+[indicators](indicators.md) and [drawing tools](drawings.md) are modules that you add.
+
+## Install the Svelte chart attachment
+
 ```sh
 npm install @candlespan/core @candlespan/svelte
 ```
 
-It needs Svelte 5.32 or newer, which your app has already. No other package needs Svelte. A whole
-`src/App.svelte`, to paste into a new project:
+## Run the complete example
+
+Paste this into a new project, as the whole `src/App.svelte`:
 
 ```svelte
 <script lang="ts">
@@ -47,7 +58,7 @@ It needs Svelte 5.32 or newer, which your app has already. No other package need
 The page has the element, so its class, its style and its attributes are yours. Give it a
 height: with `min-height` alone the chart has none, and nothing is shown.
 
-## Real prices
+## Connect real prices
 
 The core brings a datafeed with live prices of Binance, one file to copy. It needs no key:
 
@@ -75,7 +86,7 @@ terms.** A pair that is halted while the page is open still looks live, see
 For a server of your own copy [`websocket/datafeed.ts`](../examples/websocket/datafeed.ts), and
 read the [rules for a datafeed](datafeed.md).
 
-## chartAttachment
+## Change the chart with chartAttachment
 
 With volume, a symbol that a trader can change on the chart too, and a button that calls the chart:
 
@@ -136,14 +147,14 @@ changes at once are one. A change of anything else in your component costs nothi
 - `chart` is there in `onMount`. For what follows the chart use `$effect(() => $chart?.modules.view?.times.watch(...))`: it runs again for another chart.
 - An option counts when it changes. If a module changes the symbol, the chart shows the new one and your state still has the old one, so keep `state.symbol` as in the example.
 - **Take the symbol of `onChange` only if it differs from the one in the same options**, as in the example. `onChange` also reports a new `status` or `live`, and then your page may have just chosen another symbol that the chart does not know yet: compared with that one, the old symbol would come back.
-- `onReadout` can come with every frame, so do not put what it gives into a `$state` that a large template reads, see [below](#a-price-next-to-the-chart).
+- `onReadout` can come with every frame, so do not put what it gives into a `$state` that a large template reads, see [below](#show-the-last-price-next-to-the-chart).
 - What the chart refuses, for example an unknown `timezone` or an empty `symbol`, is an error of the component. A [`<svelte:boundary>`](https://svelte.dev/docs/svelte/svelte-boundary) around it takes the component away and shows what you have for that. Without one the error is in the console, and the chart stays as it was until the options are good again. An option with a wrong name is refused too, and TypeScript does not find that one inside of a function. If the symbol is not known yet, leave the element out with `{#if symbol}`: without it nobody calls `getOptions`.
 - **A button of your own acts for the trader, so it calls `set`.** `update` is what the page wants as a default, and does nothing for a trader who has already chosen.
 - While an element fades out with `out:` or `transition:`, its chart is still there. `onChange`, `onReadout` and the two stores have the one that came after it, and this one again if Svelte brings it back. `onSave` and `onError` hear of both.
 - A chart that you hide with `display: none` stays, with its live data. With `{#if}` it is destroyed with its element, and a new one is created when that is there again.
 - `{@attach (element) => createChart(element, { symbol, ... }).destroy}` without this package builds another chart for every new symbol.
 
-## SvelteKit and other servers
+## Use the chart in SvelteKit and on other servers
 
 A server renders the empty element, and calls neither `getOptions` nor the datafeed. The browser
 takes the element over and draws the chart. What stands in `<script>` runs on the server too,
@@ -193,7 +204,7 @@ with such a chart [turn the server rendering off](https://svelte.dev/docs/kit/pa
 - Without `onSave` the chart remembers what has changed. An `onSave` that comes later gets all of it. If it throws, `onError` hears of it, and the next change is told together with this one.
 - To store on your own server, hand over your own `saved` and `onSave`, see [A place of your own](saving.md#a-place-of-your-own).
 
-## A price next to the chart
+## Show the last price next to the chart
 
 `onReadout` has the last price that the chart shows, and says whether it is live. Write it to the
 element, so that Svelte has nothing to do for a price:
@@ -219,7 +230,7 @@ element, so that Svelte has nothing to do for a price:
 What it does while nobody sees the chart is in
 [The last price for your page](datafeed.md#the-last-price-for-your-page).
 
-## A component in a panel or a dialog
+## Put a Svelte component into a panel or a dialog
 
 `chartContent` turns a component of yours into the `content` of a
 [panel or a dialog](custom-panel-and-dialog.md). The component gets `chart`, and `chartState` is a

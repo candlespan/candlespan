@@ -1,11 +1,22 @@
 # Angular
 
+`@candlespan/angular` gives you a candlestick chart as a component, `<candlespan-chart>`. Its one input
+has the options of the chart, and changed options change the chart that runs. It needs Angular 20, 21
+or 22, with zone.js or without. No other package needs Angular.
+
+The package is [on npm](https://www.npmjs.com/package/@candlespan/angular), and its [API](https://candlespan.com/api/angular/)
+has every name with its type. Your prices come in through a [datafeed](datafeed.md), and
+[indicators](indicators.md) and [drawing tools](drawings.md) are modules that you add.
+
+## Install the Angular chart component
+
 ```sh
 npm install @candlespan/core @candlespan/angular
 ```
 
-It needs Angular 20, 21 or 22, with zone.js or without. No other package needs Angular. A whole
-`src/app/app.ts`, to paste into a new project:
+## Run the complete example
+
+Paste this into a new project, as the whole `src/app/app.ts`:
 
 ```ts
 import { Component } from '@angular/core'
@@ -51,7 +62,7 @@ export class App {
 The element is a `block`, and its class, its style and its attributes are yours. Give it a
 height: with `min-height` alone the chart has none, and nothing is shown.
 
-## Real prices
+## Connect real prices
 
 The core brings a datafeed with live prices of Binance, one file to copy. It needs no key:
 
@@ -85,7 +96,7 @@ terms.** A pair that is halted while the page is open still looks live, see
 For a server of your own copy [`websocket/datafeed.ts`](../examples/websocket/datafeed.ts), and
 read the [rules for a datafeed](datafeed.md).
 
-## The component
+## Change the chart with its options
 
 With volume, a symbol that a trader can change on the chart too, and a button that calls the chart:
 
@@ -147,12 +158,12 @@ nothing builds the chart again. A live price causes no change detection.
 - In a class, `viewChild(CandlespanChart)` is the component. For the types of the modules write `viewChild<CandlespanChart<(typeof this.modules)[number]>>('box')`.
 - If a module changes the symbol, the chart shows the new one and your signal still has the old one, so keep it as in the example.
 - **Take the symbol of `onChange` only if it differs from the one in the same options**, as in the example. `onChange` also reports a new `status` or `live`, and then your page may have just chosen another symbol that the chart does not know yet: compared with that one, the old symbol would come back.
-- `onReadout` can come with every frame. It runs outside of the zone, so write what it gives to an element, see [below](#a-price-next-to-the-chart).
+- `onReadout` can come with every frame. It runs outside of the zone, so write what it gives to an element, see [below](#show-the-last-price-next-to-the-chart).
 - What the chart refuses, for example an unknown `timezone` or an empty `symbol`, reaches the `ErrorHandler` of your app. The chart stays as it was until the options are good again. If the symbol is not known yet, leave the chart out with `@if (symbol())`.
 - **A button of your own acts for the trader, so it calls `set`.** `update` is what the page wants as a default, and does nothing for a trader who has already chosen.
 - A chart that you hide with CSS stays, with its live data. With `@if` it is destroyed, and a new one is created when it is shown again.
 
-## With zone.js
+## Use the chart with zone.js
 
 The chart and its requests run outside of the zone, and `onChange`, `onError` and `onSave` run
 inside, so your page renders for them and never for a price. Two things are up to you:
@@ -160,7 +171,7 @@ inside, so your page renders for them and never for a price. Two things are up t
 - A connection that your datafeed opens before the chart asks for something, for example in a service that starts with the app, belongs outside too, or each of its messages runs change detection: `inject(NgZone).runOutsideAngular(() => new WebSocket(url))`.
 - `update`, `reload` and `open` of the chart run outside by themselves, also in a button or in a component in a panel. A module that loads something itself does not: `zone.runOutsideAngular(() => chart.modules.compare?.add('ETHUSDT'))`.
 
-## Rendering on a server
+## Render the page on a server
 
 A server renders the empty element, and never asks the datafeed. The browser takes the element
 over and draws the chart. The fields of your component run on the server too, where there is no
@@ -213,7 +224,7 @@ export class SavedChart implements OnInit {
 - Without `onSave` the chart remembers what has changed. An `onSave` that comes later gets all of it. If it throws, `onError` hears of it, and the next change is told together with this one.
 - To store on your own server, hand over your own `saved` and `onSave`, see [A place of your own](saving.md#a-place-of-your-own).
 
-## A price next to the chart
+## Show the last price next to the chart
 
 `onReadout` has the last price that the chart shows, and says whether it is live. Write it to the
 element, so that no component renders for a price:
@@ -246,7 +257,7 @@ export class ChartWithPrice {
 What it does while nobody sees the chart is in
 [The last price for your page](datafeed.md#the-last-price-for-your-page).
 
-## A component in a panel or a dialog
+## Put an Angular component into a panel or a dialog
 
 `chartContent` turns a component of yours into the `content` of a
 [panel or a dialog](custom-panel-and-dialog.md). The component gets the input `chart`, and

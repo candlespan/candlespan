@@ -1,11 +1,22 @@
 # React
 
+`@candlespan/react` gives you a candlestick chart as a component, `<CandlespanChart>`. Its props are
+the options of the chart, and a changed prop changes the chart that runs. It needs React 18 or 19
+with `react-dom`, which your app has already. No other package needs React.
+
+The package is [on npm](https://www.npmjs.com/package/@candlespan/react), and its [API](https://candlespan.com/api/react/)
+has every name with its type. Your prices come in through a [datafeed](datafeed.md), and
+[indicators](indicators.md) and [drawing tools](drawings.md) are modules that you add.
+
+## Install the React chart component
+
 ```sh
 npm install @candlespan/core @candlespan/react
 ```
 
-It needs React 18 or 19 with `react-dom`, which your app has already. No other package needs
-React. A whole `src/App.tsx`, to paste into a new project:
+## Run the complete example
+
+Paste this into a new project, as the whole `src/App.tsx`:
 
 ```tsx
 import type { Bar, Datafeed } from '@candlespan/core'
@@ -42,7 +53,7 @@ export default function App() {
 }
 ```
 
-## Real prices
+## Connect real prices
 
 The core brings a datafeed with live prices of Binance, one file to copy. It needs no key:
 
@@ -69,7 +80,7 @@ terms.** A pair that is halted while the page is open still looks live, see
 For a server of your own copy [`websocket/datafeed.ts`](../examples/websocket/datafeed.ts), and
 read the [rules for a datafeed](datafeed.md).
 
-## Props
+## Change the chart with props
 
 With a theme that switches, volume, and a symbol that a trader can change on the chart too:
 
@@ -117,7 +128,7 @@ The chart is created once. A changed prop does what `chart.update` does with
 it: another symbol is one load, another theme or language one repaint, and nothing
 builds the chart again. A render in which no option has changed costs nothing.
 Prices go from the datafeed straight to the chart, so a new price renders no
-component. How your page gets them is [below](#a-price-next-to-the-chart).
+component. How your page gets them is [below](#show-the-last-price-next-to-the-chart).
 
 - **Create `datafeed` and modules outside of the component or with `useMemo`.** They are compared by identity. A datafeed that depends on something is `useMemo(() => createDatafeed(server), [server])`. A new one loads all data again, a new module starts from the beginning. A function that loads a module and an entry `{ title, load }` are compared too: written inline, they load the module again on every render, and without end if the page keeps in its state what `onError` or `onChange` gives it. A new list with the same modules in it is no change. Keep a `format` in a variable or in `useCallback` too: written inline, it draws the chart again on every render, and that can go on without end if it throws for a price and the page keeps in its state what `onError` gives it. `onChange` and `onError` can be written inline.
 - `onReadout` can come with every frame, so do not put what it gives into the state of a component around the chart. Write it to an element through a ref, or keep it in the state of a small component of its own.
@@ -156,18 +167,18 @@ export function Panel({ datafeed }: { datafeed: Datafeed }) {
 ```
 
 - **A button of your own acts for the trader, so it calls `set`.** `update` is what the page wants as a default, and does nothing for a trader who has already chosen. So does another `volume({ color })` in `modules`.
-- **On a server** the component renders an empty `div`, see [Next.js](#nextjs). If your Content Security Policy forbids inline styles, set its height with `className`: the browser drops the `style` of that `div`, and React does not set it again. If `symbol` or `interval` comes from the storage of the browser, render the chart once you have read it: a first render with a default already asks your datafeed.
+- **On a server** the component renders an empty `div`, see [Next.js](#use-the-chart-in-nextjs). If your Content Security Policy forbids inline styles, set its height with `className`: the browser drops the `style` of that `div`, and React does not set it again. If `symbol` or `interval` comes from the storage of the browser, render the chart once you have read it: a first render with a default already asks your datafeed.
 - `StrictMode` creates two charts in development, as it mounts everything twice. One of them is gone at once.
 - A chart that you hide with `display: none` stays. One in a hidden `Activity`, or one that you render only under a condition, is destroyed, which ends its live data, and a new one is created when it is shown.
 - A chart in a window that your page has opened, through `createPortal(..., opened.document.body)`, goes on while the page itself is hidden. Menus, the symbol search and dragging do not work completely there yet, see [In another window](options.md#in-another-window).
 - The chart keeps what a trader changes, such as the list of indicators, so the module itself can stay the same: see [Save what a trader sets](#save-what-a-trader-sets). Never put a stored list into the dependencies of `useMemo`: each change by the trader would then replace the module and close the form in which the trader is typing.
 - While something in the same `Suspense` suspends, React hands on no new props. Give the chart a boundary of its own if it should not wait.
 
-## Next.js
+## Use the chart in Next.js
 
 A server component cannot hand over a datafeed or a module, because they have functions. So
 create them in a client component of your own, next to the chart, and give that only texts and
-numbers. This is `app/price-chart.tsx`, with the file of [Real prices](#real-prices) beside it:
+numbers. This is `app/price-chart.tsx`, with the file of [Real prices](#connect-real-prices) beside it:
 
 ```tsx
 'use client'
@@ -231,7 +242,7 @@ function TraderChart({ userId, datafeed }: { userId: string; datafeed: Datafeed 
 - A server knows neither the settings nor the last symbol. The component renders an empty `div` there, but a heading with `at.symbol` would differ from the one in the browser: render `TraderChart` only in the browser if it has one.
 - To store on your own server, hand over your own `saved` and `onSave`, see [A place of your own](saving.md#a-place-of-your-own).
 
-## A price next to the chart
+## Show the last price next to the chart
 
 `onReadout` has the last price that the chart shows, and says whether it is live. Write it to an
 element through a ref, so that no component renders for a price:
@@ -263,7 +274,7 @@ export function ChartWithPrice({ symbol, datafeed }: { symbol: string; datafeed:
 What it does while nobody sees the chart is in
 [The last price for your page](datafeed.md#the-last-price-for-your-page).
 
-## What is in sight
+## Show which dates are in sight
 
 [`view`](view.md) tells of each pan and zoom, up to once per frame, and no component renders for it by
 itself. Write it to an element through a ref:
@@ -299,7 +310,7 @@ export function ChartWithRange({ datafeed }: { datafeed: Datafeed }) {
 A table of the bars can keep them in the state of its own small component. The state of a component
 around the chart is the wrong place: it would render with every price.
 
-## A component in a panel or a dialog
+## Put a React component into a panel or a dialog
 
 `useChartContent` turns a component of yours into the `content` of a
 [panel or a dialog](custom-panel-and-dialog.md):
@@ -333,7 +344,7 @@ export function ChartWithNews({ datafeed }: { datafeed: Datafeed }) {
 - `useChartState(chart)` gives symbol, interval and the others, and renders the component when they change. `chart` is what every [content](custom-panel-and-dialog.md#the-content) gets.
 - If the component throws while it renders, only the panel shows that, with a button to try again, and `onError` hears of it.
 
-## Modules that load later
+## Load modules later
 
 The chart says itself what is missing, with the title of the entry. If your page
 has to know too, wait for `chart.ready()`:

@@ -136,7 +136,7 @@ chart and its prices never wait for it.
 - If the entry leaves the list before that, or the chart is destroyed, the module never starts.
 - If loading fails, the legend says `module: error` and `onError` gets `module-failed`. A new function in `update` tries again.
 - With a title the trader can see what is missing: `{ title: 'Drawings', load: () => import('@candlespan/drawings').then(({ drawings, trendLine }) => drawings({ available: [trendLine] })) }`. Until that module is attached the legend says `Drawings: loading`, and `Drawings: error` if it fails, also with `legend: false` and in a chart without prices. The title is [translated](theme-and-language.md) like every other text. `load` is called once per chart. Keep the entry in a variable if you list it again in `update`: a new object loads again, also with the same content, and for an entry that was written in the list itself the types take no other title.
-- An element that arrives late makes room for itself above or beside the chart, which gets a little smaller then. If that is in the way, list the modules with such elements directly. The same goes for [theme and language](theme-and-language.md).
+- An element that arrives late makes room for itself above or beside the chart, which gets a little smaller then. If that is in the way, list the modules with such elements directly. The same goes for a [theme](theme-and-language.md). For a language [wait for its file](theme-and-language.md#load-only-the-language-of-the-trader) before you create the chart.
 - To load the chart itself later, use `await import('@candlespan/core')`. Importing any part of candlespan does nothing on its own.
 
 ## The API of a module

@@ -25,7 +25,7 @@ export function show(container: HTMLElement, datafeed: Datafeed) {
 - What a request has failed with is shown as your datafeed says it, or translated if `texts` has it. The same goes for `no answer within 60 seconds`, which the library says. About data that breaks a rule the chart says only "The data could not be read". `onError` has the details, always in English.
 - The parts that the chart puts into your element have a `lang` attribute: `en`, or the `locale` of a language with `texts`. It is empty if that language has no `locale`, because nobody knows then which language the texts are in.
 - If the list has several themes or languages, the last one counts.
-- List them directly. If their code is loaded later, the chart starts in the default look and changes when the code is there. For themes that are loaded later there is [`themes`](#several-themes). A theme is smaller than 1 kB, and Polish is about 7 kB, with the indicators 14 kB.
+- List a theme directly. If its code is loaded later, the chart starts in the default look and changes when the code is there. For themes that are loaded later there is [`themes`](#several-themes). If your page has several languages, [load only the one of the trader](#load-only-the-language-of-the-trader). A theme is smaller than 1 kB, and Polish is about 7 kB, with the indicators 14 kB.
 
 ## Languages
 
@@ -43,18 +43,55 @@ export function show(container: HTMLElement, datafeed: Datafeed) {
 | Spanish | `@candlespan/core/i18n/es` | `es` |
 | Turkish | `@candlespan/core/i18n/tr` | `tr` |
 
-English needs no file. Each language is a file of its own, so a page can load the one of its trader:
-
-```ts
-import { language } from '@candlespan/core/i18n'
-
-export const german = () => import('@candlespan/core/i18n/de').then(({ de }) => language(de))
-```
+English needs no file. Each other language is a file of its own, and the chart loads none of them by itself.
 
 `locale` decides about numbers and dates alone, so Portuguese for Portugal has its own: `language({ ...ptBR, locale: 'pt-PT' })`.
 
 An AI model has written these texts, and apart from some of the Polish ones no native speaker has checked them yet. Have somebody read
 them before your traders do. You can change any text in your page, and we are glad about corrections. Languages that are written from right to left are not supported yet.
+
+### Load only the language of the trader
+
+A plain `import { de } from '@candlespan/core/i18n/de'` loads German with your page, even if nobody picks it. That is fine for a page in one language. With several, use `import()`, and only the file of the picked one is loaded:
+
+```ts
+import { createChart, type Datafeed } from '@candlespan/core'
+import { language } from '@candlespan/core/i18n'
+import { light, theme } from '@candlespan/core/theme'
+
+// A file is loaded when its function is called, and not before.
+const languages = {
+  en: async () => language({ locale: 'en-GB' }),
+  de: () => import('@candlespan/core/i18n/de').then(({ de }) => language(de)),
+  // With the texts of another package.
+  pl: () =>
+    Promise.all([import('@candlespan/core/i18n/pl'), import('@candlespan/indicators/i18n/pl')]).then(([core, indicators]) =>
+      language(core.pl, indicators.pl),
+    ),
+}
+type Picked = keyof typeof languages
+
+// If the file cannot be loaded, the chart is in English.
+const load = (picked: Picked) => languages[picked]().catch(() => languages.en())
+
+export async function show(container: HTMLElement, datafeed: Datafeed, picked: Picked) {
+  const look = theme(light)
+  // Loaded before the chart is made, so nobody sees English first.
+  const words = await load(picked)
+  const chart = createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [look, words] })
+
+  // For your list of languages.
+  return async (next: Picked) => {
+    picked = next
+    const words = await load(next)
+    // Somebody may have picked another one in the meantime.
+    if (picked === next) chart.update({ modules: [look, words] })
+  }
+}
+```
+
+- The chart waits for the file here, so the prices come a little later. If they matter more, put the function itself into the list: `modules: [look, languages.de]`. The chart is in English then until the file is there.
+- The chart calls every function in `modules` when it starts. So list only the picked language, and not all that you support.
 
 ## Texts of several packages
 
@@ -74,7 +111,7 @@ export const polish = language(pl, ofIndicators)
 | `@candlespan/indicators` | `@candlespan/indicators/i18n/pl` | `IndicatorText` |
 | `@candlespan/scripts` | `@candlespan/scripts/i18n/pl` | `ScriptText` |
 
-What you forget stays English, and nothing breaks.
+What you forget stays English, and nothing breaks. With several languages [load these files later](#load-only-the-language-of-the-trader) too.
 For a language of your own, write `Record<LibraryText | IndicatorText, string>`. `checkTexts` takes the Polish of the other packages in `own`: `checkTexts(texts, [ofIndicators, sma])`.
 
 ## A language of your own

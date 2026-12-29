@@ -1,6 +1,6 @@
 {
   "name": "@candlespan/alerts",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Price alerts of a trader as lines on a Candlespan chart, watched by your server or in the browser.",
   "keywords": [
     "candlespan",
@@ -11,7 +11,7 @@
   ],
   "license": "Apache-2.0",
   "author": "Candlespan contributors",
-  "homepage": "https://github.com/candlespan/candlespan/tree/main/packages/alerts#readme",
+  "homepage": "https://candlespan.com/",
   "bugs": "https://github.com/candlespan/candlespan/issues",
   "repository": {
     "type": "git",
@@ -33,6 +33,6 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.0"
+    "@candlespan/core": "0.1.1"
   }
 }

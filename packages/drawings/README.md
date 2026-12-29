@@ -3,6 +3,8 @@
 Trend lines, levels, rectangles and other drawings of a trader on the charts of Candlespan,
 by mouse and by finger.
 
+[Documentation](https://candlespan.com/docs/drawings/) · [API](https://candlespan.com/api/drawings/) · [Examples](https://candlespan.com/examples/) · [GitHub](https://github.com/candlespan/candlespan)
+
 ```sh
 npm install @candlespan/core @candlespan/drawings
 ```
@@ -22,11 +24,11 @@ export function show(container: HTMLElement, datafeed: Datafeed) {
 }
 ```
 
-`datafeed` gives the chart your prices. A whole page, with made-up prices to begin with, is under
-"Quick start" in `node_modules/@candlespan/core/README.md`.
+`datafeed` gives the chart your prices. A whole page, with made-up
+prices to begin with, is in [A first chart](https://candlespan.com/docs/first-chart/).
 
-All options are in the documents of the core, in `node_modules/@candlespan/core/docs/`:
-`drawings.md`.
+All options are in [Drawings](https://candlespan.com/docs/drawings/).
+The same texts are in `node_modules/@candlespan/core/docs/`.
 
 All packages of Candlespan have the same version, and need exactly that one of
 `@candlespan/core`. Update them together.

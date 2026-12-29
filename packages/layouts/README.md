@@ -3,6 +3,8 @@
 Several setups of the charts of your page, with names, and charts that share the symbol, the
 interval and the crosshair.
 
+[Documentation](https://candlespan.com/docs/layouts/) · [API](https://candlespan.com/api/layouts/) · [Examples](https://candlespan.com/examples/) · [GitHub](https://github.com/candlespan/candlespan)
+
 ```sh
 npm install @candlespan/core @candlespan/layouts @candlespan/indicators
 ```
@@ -30,13 +32,13 @@ export function show(boxes: HTMLElement[], datafeed: Datafeed, user: { id: strin
 }
 ```
 
-`datafeed` gives the chart your prices. A whole page, with made-up prices to begin with, is under
-"Quick start" in `node_modules/@candlespan/core/README.md`.
+`datafeed` gives the chart your prices. A whole page, with made-up
+prices to begin with, is in [A first chart](https://candlespan.com/docs/first-chart/).
 
 - `@candlespan/layouts/linked`: charts that share what they show, also without layouts.
 
-All options are in the documents of the core, in `node_modules/@candlespan/core/docs/`:
-`layouts.md`, `linked-charts.md`.
+All options are in [Layouts](https://candlespan.com/docs/layouts/), [Linked charts](https://candlespan.com/docs/linked-charts/).
+The same texts are in `node_modules/@candlespan/core/docs/`.
 
 All packages of Candlespan have the same version, and need exactly that one of
 `@candlespan/core`. Update them together.

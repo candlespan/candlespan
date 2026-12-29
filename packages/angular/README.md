@@ -3,6 +3,8 @@
 The charts of Candlespan as a component, for Angular 20, 21 and 22, with zone.js or without. No
 price causes change detection.
 
+[Documentation](https://candlespan.com/docs/angular/) · [API](https://candlespan.com/api/angular/) · [Examples](https://candlespan.com/examples/) · [GitHub](https://github.com/candlespan/candlespan)
+
 ```sh
 npm install @candlespan/core @candlespan/angular
 ```
@@ -86,10 +88,11 @@ expects of the server.
 
 ## More
 
-The documents of the core are in `node_modules/@candlespan/core/docs/`. `angular.md` shows how to
+The documentation is at [candlespan.com](https://candlespan.com/docs/), and in
+`node_modules/@candlespan/core/docs/`. [Angular](https://candlespan.com/docs/angular/) shows how to
 add volume and other modules, follow the symbol, call the chart, save what a trader sets, put a
 component of yours into a panel of the chart, and use it with zone.js and on a server.
-`datafeed.md` has the rules for your prices, and what to do when the chart stays empty.
+[Datafeed](https://candlespan.com/docs/datafeed/) has the rules for your prices, and what to do when the chart stays empty.
 
 All packages of Candlespan have the same version, and need exactly that one of
 `@candlespan/core`. Update them together.

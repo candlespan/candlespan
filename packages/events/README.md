@@ -3,6 +3,8 @@
 What a trader has bought and sold, dividends, earnings, splits, news and kinds of your
 own, at the bars of a Candlespan chart.
 
+[Documentation](https://candlespan.com/docs/events/) · [API](https://candlespan.com/api/events/) · [Examples](https://candlespan.com/examples/) · [GitHub](https://github.com/candlespan/candlespan)
+
 ```sh
 npm install @candlespan/core @candlespan/events
 ```
@@ -22,11 +24,11 @@ export const show = (container: HTMLElement, datafeed: Datafeed) =>
   createChart(container, { symbol: 'DEMO', interval: '1D', datafeed, modules: [events({ source })] })
 ```
 
-`datafeed` gives the chart your prices. A whole page, with made-up prices to begin with, is under
-"Quick start" in `node_modules/@candlespan/core/README.md`.
+`datafeed` gives the chart your prices. A whole page, with made-up
+prices to begin with, is in [A first chart](https://candlespan.com/docs/first-chart/).
 
-All options are in the documents of the core, in `node_modules/@candlespan/core/docs/`:
-`events.md`.
+All options are in [Trades and events](https://candlespan.com/docs/events/).
+The same texts are in `node_modules/@candlespan/core/docs/`.
 
 All packages of Candlespan have the same version, and need exactly that one of
 `@candlespan/core`. Update them together.

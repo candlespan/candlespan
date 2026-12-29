@@ -2,6 +2,8 @@
 
 Whether the market of a Candlespan chart is open, its hours, and what else you know about it.
 
+[Documentation](https://candlespan.com/docs/market-info/) · [API](https://candlespan.com/api/market-info/) · [Examples](https://candlespan.com/examples/) · [GitHub](https://github.com/candlespan/candlespan)
+
 ```sh
 npm install @candlespan/core @candlespan/market-info
 ```
@@ -27,11 +29,11 @@ export const show = (container: HTMLElement, datafeed: Datafeed) =>
   createChart(container, { symbol: 'EURUSD', interval: '1h', datafeed, modules: [marketInfo({ source })] })
 ```
 
-`datafeed` gives the chart your prices. A whole page, with made-up prices to begin with, is under
-"Quick start" in `node_modules/@candlespan/core/README.md`.
+`datafeed` gives the chart your prices. A whole page, with made-up
+prices to begin with, is in [A first chart](https://candlespan.com/docs/first-chart/).
 
-All options are in the documents of the core, in `node_modules/@candlespan/core/docs/`:
-`market-info.md`.
+All options are in [Market info](https://candlespan.com/docs/market-info/).
+The same texts are in `node_modules/@candlespan/core/docs/`.
 
 All packages of Candlespan have the same version, and need exactly that one of
 `@candlespan/core`. Update them together.

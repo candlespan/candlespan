@@ -3,6 +3,8 @@
 The charts of Candlespan as a Svelte attachment, for Svelte 5.32 and newer. No price goes through
 Svelte.
 
+[Documentation](https://candlespan.com/docs/svelte/) · [API](https://candlespan.com/api/svelte/) · [Examples](https://candlespan.com/examples/) · [GitHub](https://github.com/candlespan/candlespan)
+
 ```sh
 npm install @candlespan/core @candlespan/svelte
 ```
@@ -76,9 +78,10 @@ expects of the server.
 
 ## More
 
-The documents of the core are in `node_modules/@candlespan/core/docs/`. `svelte.md` shows how to
+The documentation is at [candlespan.com](https://candlespan.com/docs/), and in
+`node_modules/@candlespan/core/docs/`. [Svelte](https://candlespan.com/docs/svelte/) shows how to
 add volume and other modules, follow the symbol, call the chart, save what a trader sets, use it in
-SvelteKit and put a component of yours into a panel. `datafeed.md` has the rules for your prices,
+SvelteKit and put a component of yours into a panel. [Datafeed](https://candlespan.com/docs/datafeed/) has the rules for your prices,
 and what to do when the chart stays empty.
 
 All packages of Candlespan have the same version, and need exactly that one of

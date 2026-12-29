@@ -5,6 +5,10 @@ They follow [semver](https://semver.org): before 1.0 the second number goes up w
 change, as from 0.1 to 0.2, and the third one for what only fixes or adds. Each such change is listed
 here, with what to write in place of the old one.
 
+## 0.1.1
+
+- the README of each package leads to its documentation at [candlespan.com](https://candlespan.com/)
+
 ## 0.1.0
 
 The first version. It has

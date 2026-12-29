@@ -3,6 +3,8 @@
 The charts of Candlespan as a React component, for React 18 and 19. No price goes through
 React.
 
+[Documentation](https://candlespan.com/docs/react/) · [API](https://candlespan.com/api/react/) · [Examples](https://candlespan.com/examples/) · [GitHub](https://github.com/candlespan/candlespan)
+
 ```sh
 npm install @candlespan/core @candlespan/react
 ```
@@ -73,9 +75,10 @@ expects of the server.
 
 ## More
 
-The documents of the core are in `node_modules/@candlespan/core/docs/`. `react.md` shows how to
+The documentation is at [candlespan.com](https://candlespan.com/docs/), and in
+`node_modules/@candlespan/core/docs/`. [React](https://candlespan.com/docs/react/) shows how to
 add volume and other modules, switch the theme, follow the symbol, call the chart through a
-`ref` and use it in Next.js. `datafeed.md` has the rules for your prices, and what to do when
+`ref` and use it in Next.js. [Datafeed](https://candlespan.com/docs/datafeed/) has the rules for your prices, and what to do when
 the chart stays empty.
 
 All packages of Candlespan have the same version, and need exactly that one of

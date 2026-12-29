@@ -2,6 +2,8 @@
 
 The charts of Candlespan as a composable, for Vue 3.5 and newer. No price goes through Vue.
 
+[Documentation](https://candlespan.com/docs/vue/) · [API](https://candlespan.com/api/vue/) · [Examples](https://candlespan.com/examples/) · [GitHub](https://github.com/candlespan/candlespan)
+
 ```sh
 npm install @candlespan/core @candlespan/vue
 ```
@@ -84,9 +86,10 @@ expects of the server.
 
 ## More
 
-The documents of the core are in `node_modules/@candlespan/core/docs/`. `vue.md` shows how to
+The documentation is at [candlespan.com](https://candlespan.com/docs/), and in
+`node_modules/@candlespan/core/docs/`. [Vue](https://candlespan.com/docs/vue/) shows how to
 add volume and other modules, follow the symbol, call the chart, save what a trader sets, put a
-component of yours into a panel of the chart, and use it in Nuxt. `datafeed.md` has the rules
+component of yours into a panel of the chart, and use it in Nuxt. [Datafeed](https://candlespan.com/docs/datafeed/) has the rules
 for your prices, and what to do when the chart stays empty.
 
 All packages of Candlespan have the same version, and need exactly that one of

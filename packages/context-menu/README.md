@@ -3,6 +3,8 @@
 A menu with a right click or a long press on the charts of Candlespan, with items of the
 modules and of your page.
 
+[Documentation](https://candlespan.com/docs/context-menu/) · [API](https://candlespan.com/api/context-menu/) · [Examples](https://candlespan.com/examples/) · [GitHub](https://github.com/candlespan/candlespan)
+
 ```sh
 npm install @candlespan/core @candlespan/context-menu @candlespan/indicators @candlespan/toolbar
 ```
@@ -31,11 +33,11 @@ export function show(container: HTMLElement, datafeed: Datafeed, addAlert: (symb
 }
 ```
 
-`datafeed` gives the chart your prices. A whole page, with made-up prices to begin with, is under
-"Quick start" in `node_modules/@candlespan/core/README.md`.
+`datafeed` gives the chart your prices. A whole page, with made-up
+prices to begin with, is in [A first chart](https://candlespan.com/docs/first-chart/).
 
-All options are in the documents of the core, in `node_modules/@candlespan/core/docs/`:
-`context-menu.md`.
+All options are in [A menu with a right click](https://candlespan.com/docs/context-menu/).
+The same texts are in `node_modules/@candlespan/core/docs/`.
 
 All packages of Candlespan have the same version, and need exactly that one of
 `@candlespan/core`. Update them together.

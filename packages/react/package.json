@@ -1,6 +1,6 @@
 {
   "name": "@candlespan/react",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "React candlestick chart component for live financial charts and stock charts, drawn with WebGL. No price goes through React.",
   "keywords": [
     "candlespan",
@@ -14,7 +14,7 @@
   ],
   "license": "Apache-2.0",
   "author": "Candlespan contributors",
-  "homepage": "https://github.com/candlespan/candlespan/tree/main/packages/react#readme",
+  "homepage": "https://candlespan.com/",
   "bugs": "https://github.com/candlespan/candlespan/issues",
   "repository": {
     "type": "git",
@@ -36,7 +36,7 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.0",
+    "@candlespan/core": "0.1.1",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0"
   }

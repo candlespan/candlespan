@@ -1,6 +1,6 @@
 {
   "name": "@candlespan/toolbar",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Controls around Candlespan charts: intervals, symbol search, last price, dates, settings, and a list for what does not fit.",
   "keywords": [
     "candlespan",
@@ -11,7 +11,7 @@
   ],
   "license": "Apache-2.0",
   "author": "Candlespan contributors",
-  "homepage": "https://github.com/candlespan/candlespan/tree/main/packages/toolbar#readme",
+  "homepage": "https://candlespan.com/",
   "bugs": "https://github.com/candlespan/candlespan/issues",
   "repository": {
     "type": "git",
@@ -57,6 +57,6 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.0"
+    "@candlespan/core": "0.1.1"
   }
 }

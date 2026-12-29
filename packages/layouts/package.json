@@ -1,6 +1,6 @@
 {
   "name": "@candlespan/layouts",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Several setups of the Candlespan charts of a page, with names, and charts that share the symbol, the interval and the crosshair.",
   "keywords": [
     "candlespan",
@@ -10,7 +10,7 @@
   ],
   "license": "Apache-2.0",
   "author": "Candlespan contributors",
-  "homepage": "https://candlespan.com/",
+  "homepage": "https://candlespan.com/docs/layouts/",
   "bugs": "https://github.com/candlespan/candlespan/issues",
   "repository": {
     "type": "git",
@@ -36,6 +36,6 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.1"
+    "@candlespan/core": "0.1.2"
   }
 }

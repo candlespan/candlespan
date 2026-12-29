@@ -1,6 +1,6 @@
 {
   "name": "@candlespan/tradingview",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Uses a datafeed that you have written for the TradingView charting library in Candlespan charts.",
   "keywords": [
     "candlespan",
@@ -9,7 +9,7 @@
   ],
   "license": "Apache-2.0",
   "author": "Candlespan contributors",
-  "homepage": "https://candlespan.com/",
+  "homepage": "https://candlespan.com/docs/feed-adapter/",
   "bugs": "https://github.com/candlespan/candlespan/issues",
   "repository": {
     "type": "git",
@@ -31,6 +31,6 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.1"
+    "@candlespan/core": "0.1.2"
   }
 }

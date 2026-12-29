@@ -1,16 +1,18 @@
 {
   "name": "@candlespan/market-info",
-  "version": "0.1.1",
-  "description": "Whether the market of a Candlespan chart is open, its hours, and what else you know about it.",
+  "version": "0.1.2",
+  "description": "Market status and trading hours for Candlespan charts: open, closed or halted, and rows of your own.",
   "keywords": [
     "candlespan",
     "candlespan-module",
     "trading-hours",
-    "market"
+    "market",
+    "market-hours",
+    "market-status"
   ],
   "license": "Apache-2.0",
   "author": "Candlespan contributors",
-  "homepage": "https://candlespan.com/",
+  "homepage": "https://candlespan.com/docs/market-info/",
   "bugs": "https://github.com/candlespan/candlespan/issues",
   "repository": {
     "type": "git",
@@ -32,6 +34,6 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.1"
+    "@candlespan/core": "0.1.2"
   }
 }

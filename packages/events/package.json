@@ -1,6 +1,6 @@
 {
   "name": "@candlespan/events",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A trader's own trades, dividends, earnings, splits, news and your own events at the bars of a Candlespan chart.",
   "keywords": [
     "candlespan",
@@ -12,7 +12,7 @@
   ],
   "license": "Apache-2.0",
   "author": "Candlespan contributors",
-  "homepage": "https://candlespan.com/",
+  "homepage": "https://candlespan.com/docs/events/",
   "bugs": "https://github.com/candlespan/candlespan/issues",
   "repository": {
     "type": "git",
@@ -34,6 +34,6 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.1"
+    "@candlespan/core": "0.1.2"
   }
 }

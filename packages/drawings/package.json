@@ -1,17 +1,20 @@
 {
   "name": "@candlespan/drawings",
-  "version": "0.1.1",
-  "description": "Trend lines, levels, rectangles and other drawings of a trader on Candlespan charts.",
+  "version": "0.1.2",
+  "description": "Drawing tools for Candlespan candlestick charts: trend lines, Fibonacci levels, channels and rectangles, by mouse and by finger.",
   "keywords": [
     "candlespan",
     "candlespan-module",
     "drawings",
     "trend-line",
-    "technical-analysis"
+    "technical-analysis",
+    "drawing-tools",
+    "fibonacci",
+    "candlestick-chart"
   ],
   "license": "Apache-2.0",
   "author": "Candlespan contributors",
-  "homepage": "https://candlespan.com/",
+  "homepage": "https://candlespan.com/docs/drawings/",
   "bugs": "https://github.com/candlespan/candlespan/issues",
   "repository": {
     "type": "git",
@@ -33,6 +36,6 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.1"
+    "@candlespan/core": "0.1.2"
   }
 }

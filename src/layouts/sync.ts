@@ -132,11 +132,12 @@ export class LayoutSync {
   }
 
   private async loadAll(): Promise<void> {
+    // Before it asks: what is new while the answer is on its way needs another one. After an error `failed` sets it again.
+    this.mustLoad = false
     const rows = rowsOf(await this.ask((call) => this.storage.load(call)), isRow) as readonly LayoutRow[]
     if (this.isOver) return
     this.book.takeAll(rows)
     this.refused.clear()
-    this.mustLoad = false
     this.hasLoaded = true
     this.problem = null
     this.changed()

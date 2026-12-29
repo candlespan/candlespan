@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { applyLayouts } from '../../../src/layouts/rules.ts'
-import type { LayoutRow } from '../../../src/layouts/types.ts'
+import type { LayoutRow, LayoutStorage } from '../../../src/layouts/types.ts'
 import { browserHere, device, heightOf, layoutServer, pageOf, settled, stored, volume } from '../../helpers/layouts-here.ts'
 import { FakeClock } from '../../helpers/fake-clock.ts'
 
@@ -335,4 +335,33 @@ test('the rule of a server', () => {
   expect(user.earlier.get('a')).toEqual([{ at: 2, value: layout('B') }])
   applyLayouts(user, [], 40 * 24 * HOUR)
   expect([user.rows.size, user.earlier.size]).toEqual([0, 0])
+})
+
+test('news that comes while an older answer is on its way is loaded too', async () => {
+  const server = layoutServer()
+  let onItsWay: Promise<void> | undefined
+  const slow: LayoutStorage = {
+    ...server.storage,
+    async load(call) {
+      const answer = await server.storage.load(call)
+      await onItsWay
+      return answer
+    },
+  }
+  const [desk, phone] = [device(server), device(server, browserHere(), slow)]
+  await settled()
+  const [here, there] = [desk.chart('main'), phone.chart('main')]
+  here.set(volume(0.4))
+  await desk.after(1000)
+  let arrive = () => {}
+  onItsWay = new Promise((resolve) => (arrive = resolve))
+  server.tell()
+  await settled()
+  here.set(volume(0.1))
+  await desk.after(1000)
+  server.tell()
+  onItsWay = undefined
+  arrive()
+  await settled()
+  expect([stored(server), heightOf(there)]).toEqual([[{ volume: { height: 0.1 } }], 0.1])
 })

@@ -1,17 +1,19 @@
 {
   "name": "@candlespan/alerts",
-  "version": "0.1.1",
-  "description": "Price alerts of a trader as lines on a Candlespan chart, watched by your server or in the browser.",
+  "version": "0.1.2",
+  "description": "Price alerts for Candlespan candlestick charts: lines that a trader sets, watched by your server or in the browser.",
   "keywords": [
     "candlespan",
     "candlespan-module",
     "price-alerts",
     "alerts",
-    "notifications"
+    "notifications",
+    "candlestick-chart",
+    "trading"
   ],
   "license": "Apache-2.0",
   "author": "Candlespan contributors",
-  "homepage": "https://candlespan.com/",
+  "homepage": "https://candlespan.com/docs/alerts/",
   "bugs": "https://github.com/candlespan/candlespan/issues",
   "repository": {
     "type": "git",
@@ -33,6 +35,6 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.1"
+    "@candlespan/core": "0.1.2"
   }
 }

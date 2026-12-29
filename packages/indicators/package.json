@@ -1,17 +1,22 @@
 {
   "name": "@candlespan/indicators",
-  "version": "0.1.1",
-  "description": "Indicators for Candlespan charts, such as SMA, RSI and MACD, volume, and what you need to write your own.",
+  "version": "0.1.2",
+  "description": "Technical indicators for Candlespan candlestick charts: SMA, EMA, RSI, MACD, Bollinger Bands, volume, and your own in TypeScript.",
   "keywords": [
     "candlespan",
     "candlespan-module",
     "indicators",
     "technical-analysis",
-    "volume"
+    "volume",
+    "sma",
+    "rsi",
+    "macd",
+    "bollinger-bands",
+    "candlestick-chart"
   ],
   "license": "Apache-2.0",
   "author": "Candlespan contributors",
-  "homepage": "https://candlespan.com/",
+  "homepage": "https://candlespan.com/docs/indicators/",
   "bugs": "https://github.com/candlespan/candlespan/issues",
   "repository": {
     "type": "git",
@@ -53,6 +58,6 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.1"
+    "@candlespan/core": "0.1.2"
   }
 }

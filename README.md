@@ -3,6 +3,8 @@
 An open source WebGL candlestick chart library for trading platforms: live
 financial and stock charts in TypeScript, for any web page, for React, Vue, Svelte and Angular.
 
+**[candlespan.com](https://candlespan.com/)** · [Documentation](https://candlespan.com/docs/) · [Examples](https://candlespan.com/examples/) · [API](https://candlespan.com/api/)
+
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/candlespan/candlespan/main/.github/chart-light.png">
   <img src="https://raw.githubusercontent.com/candlespan/candlespan/main/.github/chart-dark.png" alt="A chart with made-up prices of ACME: candles with two averages, volume and an RSI below, drawing tools at the left, and buttons above.">

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>candlespan: live Binance example</title>
+<style>
+  :root { color-scheme: dark; --background: #101114; --border: #2b2c34; --text: #f1f1f5; --error: #ff9aa5; }
+  :root[data-theme='light'] { color-scheme: light; --background: #ffffff; --border: #dedee5; --text: #1a1b22; --error: #a81c2e; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--background);
+    color: var(--text);
+    font: 14px/1.4 system-ui, sans-serif;
+  }
+  header { display: flex; flex-wrap: wrap; align-items: end; gap: 6px; padding: 8px; border-bottom: 1px solid var(--border); }
+  label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+  /* 16px keeps iOS from zooming into a focused field. */
+  select, button {
+    font: inherit; font-size: 16px; height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: 18px;
+    background: var(--background); color: inherit;
+  }
+  #error { display: flex; align-items: center; gap: 8px; padding: 4px 8px; color: var(--error); overflow-wrap: anywhere; }
+  #error[hidden] { display: none; }
+  main { flex: 1; min-height: 0; overflow: auto; display: grid; gap: 1px; background: var(--border); }
+  main[data-charts='4'] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(240px, 1fr); }
+  main > div { min-width: 0; min-height: 0; }
+  footer { padding: 4px 8px; font-size: 12px; border-top: 1px solid var(--border); }
+  a { color: inherit; }
+  @media (max-width: 600px) {
+    main[data-charts='4'] { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+<header>
+  <label>Theme <select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+  <label>Language <select id="language"><option value="en">English</option><option value="pl" lang="pl">Polski</option></select></label>
+  <label>Charts <select id="count"><option>1</option><option>4</option></select></label>
+</header>
+<div id="error" role="alert" hidden><span></span> <button type="button">Dismiss</button></div>
+<main id="charts" data-charts="1"></main>
+<footer>Market data from Binance's public API. Anyone who ships it has to check Binance's terms.
+  More pages: <a href="./gallery/">examples with their code</a>,
+  <a href="./scripts.html">scripts of traders</a>,
+  <a href="./server-study.html">a study from a server</a>.</footer>
+<script type="module" src="./main.ts"></script>

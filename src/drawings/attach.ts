@@ -1,0 +1,211 @@
+import { focusLater } from '../controls/surface.ts'
+import { parseInterval } from '../interval.ts'
+import type { ChartModule } from '../module-types.ts'
+import { percentText } from '../scale/relative.ts'
+import type { ChartState } from '../types.ts'
+import { ChartDrawings } from './chart/chart-drawings.ts'
+import type { Change } from './chart/history.ts'
+import { drawingKeys } from './chart/keys.ts'
+import { DrawingLayer } from './chart/layer.ts'
+import { createSpeech } from './chart/speech.ts'
+import { titleOf } from './chart/words.ts'
+import { createControls } from './controls.ts'
+import { goToDrawing } from './go-to.ts'
+import { menuItems } from './menu-items.ts'
+import { addMissingNote, addSpokenText } from './notes.ts'
+import { withOptions } from './options.ts'
+import { createPanels } from './panels.ts'
+import { readStarts, type DrawingStarts } from './starts.ts'
+import { isPoint, readDrawings } from './stored-list.ts'
+import { checkInputs, type AnyTool } from './tools/define.ts'
+import type { DrawingPoint, DrawingRef, DrawingsApi, DrawingsOptions, NewDrawing, StoredDrawing } from './types.ts'
+import { takeUndo } from './undo-key.ts'
+
+/** What a trader has drawn, for all symbols. */
+export interface DrawingSettings {
+  all: readonly StoredDrawing[]
+  /** What new drawings begin with. */
+  starts: DrawingStarts
+  /** Whether points take the prices of bars. Only while the page has the magnet on. */
+  magnet: boolean
+  /** The tool stays on after a drawing. */
+  keep: boolean
+  /** The bar of tools is only a narrow strip. */
+  folded: boolean
+}
+
+const isOn = (value: unknown): boolean => value === true
+const readMagnet = (value: unknown): boolean => value !== false
+
+/** Lets a trader draw on the chart. The drawings are saved with what a trader has set, for all charts of that trader. Throws for a wrong option. */
+export function drawings<const T extends AnyTool>(options: DrawingsOptions<T>): ChartModule<'drawings', DrawingsApi<T>, DrawingSettings>
+export function drawings(options: DrawingsOptions): ChartModule<'drawings', DrawingsApi, DrawingSettings> {
+  const first = withOptions({}, options)
+  // Charts of one page that have this module as the same object show the same drawings.
+  const charts = new Set<ChartDrawings>()
+  return {
+    name: 'drawings',
+    title: 'Drawings',
+    settings: {
+      all: { default: [], read: readDrawings, home: 'person' },
+      starts: { default: {}, read: readStarts, home: 'person' },
+      magnet: { default: true, read: readMagnet, home: 'person' },
+      keep: { default: false, read: isOn, home: 'person' },
+      folded: { default: false, read: isOn, home: 'person' },
+    },
+    attach(chart) {
+      const { settings, main, reportError } = chart
+      let current = first
+      let state!: ChartState // `watch` calls at once
+      const store = {
+        get now() {
+          return settings.now.all
+        },
+        get isFixed() {
+          return settings.fixed.includes('all')
+        },
+        set: (all: readonly StoredDrawing[]) => settings.set({ all }),
+        get starts() {
+          return settings.now.starts
+        },
+        get setStarts() {
+          return settings.fixed.includes('starts') ? null : (starts: DrawingStarts) => settings.set({ starts })
+        },
+        share(changes: readonly Change[]) {
+          for (const other of [...charts]) if (other !== own) other.take(changes)
+        },
+      }
+      const own: ChartDrawings = new ChartDrawings(chart, store, () => ({ available: current.available, magnet: current.magnet && settings.now.magnet, keep: settings.now.keep }))
+      const panels = createPanels(chart, own, () => state, (key) => layer.missing.includes(key), () => show())
+      const showControls = createControls(chart, own, panels, () => state, () => show())
+      const show = () => {
+        panels.show()
+        showControls(current)
+      }
+      const words = { text: chart.text, format: main.format }
+      const items = (key: string) => menuItems(own, chart.text, key, current.controls ? () => panels.edit(key) : undefined)
+      const layer = new DrawingLayer(own, { ...words, percent: (change) => percentText(change, 2, state.language.locale), reportError, items })
+      chart.addMenu({
+        items({ area }) {
+          const { drawings: all, allHidden: on } = own.state
+          if (area !== 'plot' || !all.length) return null
+          return { about: 'view', items: [{ key: 'hide-drawings', label: chart.text('Hide all drawings'), choice: { is: 'toggle', on }, run: () => own.hideAll(!on) }] }
+        },
+        selected() {
+          const drawing = own.find(own.state.selected ?? '')
+          const tool = drawing && own.toolOf(drawing)
+          return tool ? { title: titleOf(drawing, tool, words), items: items(drawing.key) } : null
+        },
+      })
+      main.addLayer(layer.below)
+      main.addLayer(layer)
+      addMissingNote(chart, {
+        count: () => layer.missing.length,
+        press: () => (current.controls && own.canChange ? () => panels.toggleList(true) : null),
+        changed: () => panels.show(),
+      })
+      const speech = createSpeech(own, { ...words, state: () => state }, addSpokenText(chart))
+      chart.watch((next) => {
+        state = next
+        own.follow(state)
+        show() // because of the language
+      })
+      let { opened } = settings
+      settings.watch(() => {
+        if (opened !== settings.opened) own.forget()
+        ;({ opened } = settings)
+        own.listChanged()
+        show()
+      })
+      own.watch(show)
+      own.opensForm = (key) => current.controls && panels.edit(key)
+      const takeKey = drawingKeys(own, () => current.available, speech)
+      chart.addKeys((event) => current.keyboard && (takeUndo(own, event) || takeKey(event)))
+
+      const toolOf = (id: string): AnyTool => {
+        const tool = own.toolOf({ tool: id })
+        if (tool) return tool
+        throw new RangeError(`drawings: there is no tool "${id}". There are: ${current.available.map((each) => each.id).join(', ')}`)
+      }
+      const keyOf = (drawing: DrawingRef) => (typeof drawing === 'string' ? drawing : drawing.key)
+      const wanted = (ref: DrawingRef): StoredDrawing => {
+        const key = keyOf(ref)
+        const drawing = own.find(key)
+        if (drawing) return drawing
+        throw new RangeError(`drawings: there is no drawing "${key}"`)
+      }
+      const pointsFor = (tool: AnyTool, points: readonly Partial<DrawingPoint>[]): readonly DrawingPoint[] => {
+        const all = points.map(({ time, price, interval: at = state.interval }) => ({ time: time!, price: price!, interval: at }))
+        if (all.length === tool.points && all.every(isPoint)) return all
+        throw new RangeError(`drawings: "${tool.id}" needs ${tool.points} points, each with a time, a price and an interval`)
+      }
+      const api: DrawingsApi = {
+        get now() {
+          return own.state
+        },
+        list: Object.freeze({
+          get isOpen() {
+            return panels.isListOpen
+          },
+          open: () => panels.toggleList(true, focusLater(chart)),
+          close: () => panels.toggleList(false),
+        }),
+        watch: (listener) => own.watch(listener),
+        use: (tool) => own.pick(tool === null ? null : toolOf(tool)),
+        select: (drawing) => own.select(drawing === null ? null : wanted(drawing).key),
+        goTo: (drawing) => goToDrawing(chart, own, wanted(drawing).key),
+        add(drawing: NewDrawing) {
+          const { tool: id, points, inputs = {} } = drawing as { tool: string; points: readonly Partial<DrawingPoint>[]; inputs?: object }
+          const tool = toolOf(id)
+          return own.add(tool, pointsFor(tool, points), { inputs: checkInputs(tool, inputs as Readonly<Record<string, unknown>>) })
+        },
+        change(drawing, { points, inputs, locked, hidden, upTo }) {
+          const { key, tool: id } = wanted(drawing)
+          const tool = toolOf(id)
+          if (inputs) checkInputs(tool, inputs)
+          if (upTo) parseInterval(upTo)
+          own.change(key, { points: points && pointsFor(tool, points), inputs, locked, hidden, upTo })
+        },
+        keepPrices: (drawing) => own.keepPrices(wanted(drawing).key),
+        useAsDefault(drawing) {
+          const { key, tool } = wanted(drawing)
+          toolOf(tool)
+          own.useAsStart(key)
+        },
+        copy(drawing) {
+          const { key, tool } = wanted(drawing)
+          toolOf(tool)
+          return own.copy(key)!
+        },
+        toFront: (drawing) => own.moveTo('front', wanted(drawing).key),
+        toBack: (drawing) => own.moveTo('back', wanted(drawing).key),
+        remove: (drawing) => own.remove(keyOf(drawing)),
+        removeAll: () => own.removeAll(),
+        hideAll: (isOn) => own.hideAll(isOn),
+        edit(drawing) {
+          if (drawing === null) return panels.edit(null)
+          const { key, tool } = wanted(drawing)
+          toolOf(tool)
+          panels.edit(key)
+        },
+        undo: () => own.go('undo'),
+        redo: () => own.go('redo'),
+        update(changes) {
+          current = withOptions(current, changes)
+          const { tool } = own.state
+          if (tool !== null && !current.available.some(({ id }) => id === tool)) own.pick(null)
+          own.listChanged()
+          show()
+        },
+      }
+      charts.add(own)
+      return {
+        api,
+        cleanup() {
+          charts.delete(own)
+          speech.end()
+        },
+      }
+    },
+  }
+}

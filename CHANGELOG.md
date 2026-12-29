@@ -1,0 +1,24 @@
+# Changelog
+
+All packages of Candlespan have the same version, and each release has all of them.
+They follow [semver](https://semver.org): before 1.0 the second number goes up when names or options
+change, as from 0.1 to 0.2, and the third one for what only fixes or adds. Each such change is listed
+here, with what to write in place of the old one.
+
+## 0.1.0
+
+The first version. It has
+
+- a candlestick chart in WebGL with live prices, older history on demand, pan, zoom and a
+  crosshair, by mouse, touch and keyboard, with no runtime dependencies
+- 69 indicators, volume, volume profiles, and what you need to write your own
+- other chart types and scales, and other symbols for comparison
+- experimental: indicators that traders write in TypeScript, in a sandbox that nobody outside of the
+  project has audited yet, and an editor for them
+- drawings, price alerts, and events at their bars, such as dividends and news
+- controls around the chart: intervals, symbol search, settings, dates, pictures and menus
+- several charts with a shared symbol, saved layouts, and storage in the browser or on your
+  server
+- themes, English and eleven other languages, a React component, a Vue composable, a Svelte attachment, an Angular component, and an adapter for a datafeed that you have
+  written for the TradingView charting library
+- two templates of a whole page, and an example for each part

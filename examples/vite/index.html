@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The server of the history, for datafeed.ts: connecting starts before the code has loaded. -->
+<link rel="preconnect" href="https://data-api.binance.vision" crossorigin>
+<title>candlespan: Vite</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: #101114; color: #f1f1f5; font: 14px/1.4 system-ui, sans-serif; }
+  header { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding: 8px; }
+  label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+  /* 16px keeps iOS from zooming into a focused field. */
+  select, button { font: inherit; font-size: 16px; min-height: 36px; }
+  p { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0 8px 4px; overflow-wrap: anywhere; }
+  [role='alert'] { color: #ff9aa5; }
+  .chart { flex: 1; min-height: 0; }
+  footer { padding: 4px 8px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <label>Symbol <select id="symbol"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option></select></label>
+  <label>Interval <select id="interval"><option>1m</option><option>5m</option><option>15m</option><option>1h</option><option>4h</option><option>1D</option><option>1W</option></select></label>
+  <button type="button" id="toggle" disabled>Hide chart</button>
+</header>
+<p><span id="state" role="status">Loading</span><span id="error" role="alert"></span></p>
+<div id="chart" class="chart"></div>
+<footer>Market data from Binance's public API. Anyone who ships it has to check Binance's terms.</footer>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

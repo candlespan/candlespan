@@ -1,0 +1,62 @@
+{
+  "name": "@candlespan/toolbar",
+  "version": "0.1.0",
+  "description": "Controls around Candlespan charts: intervals, symbol search, last price, dates, settings, and a list for what does not fit.",
+  "keywords": [
+    "candlespan",
+    "candlespan-module",
+    "toolbar",
+    "symbol-search",
+    "interval"
+  ],
+  "license": "Apache-2.0",
+  "author": "Candlespan contributors",
+  "homepage": "https://github.com/candlespan/candlespan/tree/main/packages/toolbar#readme",
+  "bugs": "https://github.com/candlespan/candlespan/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/candlespan/candlespan.git",
+    "directory": "packages/toolbar"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./interval-menu": {
+      "types": "./dist/menus/interval-menu.d.ts",
+      "default": "./dist/menus/interval-menu.js"
+    },
+    "./chart-settings": {
+      "types": "./dist/menus/chart-settings.d.ts",
+      "default": "./dist/menus/chart-settings.js"
+    },
+    "./symbol-search": {
+      "types": "./dist/symbol-search.d.ts",
+      "default": "./dist/symbol-search.js"
+    },
+    "./navigation": {
+      "types": "./dist/navigation.d.ts",
+      "default": "./dist/navigation.js"
+    },
+    "./quote": {
+      "types": "./dist/quote.d.ts",
+      "default": "./dist/quote.js"
+    },
+    "./picture": {
+      "types": "./dist/picture.d.ts",
+      "default": "./dist/picture.js"
+    },
+    "./more": {
+      "types": "./dist/more.d.ts",
+      "default": "./dist/more.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "peerDependencies": {
+    "@candlespan/core": "0.1.0"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "name": "@candlespan/scripts",
+  "version": "0.1.0",
+  "description": "Scripts of traders for Candlespan charts: indicators in TypeScript that run in a sandbox, and an editor for them.",
+  "keywords": [
+    "candlespan",
+    "candlespan-module",
+    "indicators",
+    "scripting",
+    "sandbox"
+  ],
+  "license": "Apache-2.0",
+  "author": "Candlespan contributors",
+  "homepage": "https://github.com/candlespan/candlespan/tree/main/packages/scripts#readme",
+  "bugs": "https://github.com/candlespan/candlespan/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/candlespan/candlespan.git",
+    "directory": "packages/scripts"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/scripts.d.ts",
+      "default": "./dist/scripts.js"
+    },
+    "./editor": {
+      "types": "./dist/scripts/editor.d.ts",
+      "default": "./dist/scripts/editor.js"
+    },
+    "./files": {
+      "types": "./dist/scripts/files.d.ts",
+      "default": "./dist/scripts/files.js"
+    },
+    "./run": {
+      "types": "./dist/script/run.d.ts",
+      "default": "./dist/script/run.js"
+    },
+    "./sdk": {
+      "types": "./dist/sdk.d.ts"
+    },
+    "./script-globals": {
+      "types": "./dist/script-globals.d.ts"
+    },
+    "./i18n/*": {
+      "types": "./dist/i18n/*/scripts.d.ts",
+      "default": "./dist/i18n/*/scripts.js"
+    },
+    "./sandbox.html": "./dist/sandbox.html"
+  },
+  "files": [
+    "dist"
+  ],
+  "peerDependencies": {
+    "@candlespan/core": "0.1.0"
+  }
+}

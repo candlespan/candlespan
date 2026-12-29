@@ -1,0 +1,37 @@
+{
+  "name": "@candlespan/market-info",
+  "version": "0.1.0",
+  "description": "Whether the market of a Candlespan chart is open, its hours, and what else you know about it.",
+  "keywords": [
+    "candlespan",
+    "candlespan-module",
+    "trading-hours",
+    "market"
+  ],
+  "license": "Apache-2.0",
+  "author": "Candlespan contributors",
+  "homepage": "https://github.com/candlespan/candlespan/tree/main/packages/market-info#readme",
+  "bugs": "https://github.com/candlespan/candlespan/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/candlespan/candlespan.git",
+    "directory": "packages/market-info"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/market-info.d.ts",
+      "default": "./dist/market-info.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "peerDependencies": {
+    "@candlespan/core": "0.1.0"
+  }
+}

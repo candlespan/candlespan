@@ -1,0 +1,42 @@
+{
+  "name": "@candlespan/angular",
+  "version": "0.1.0",
+  "description": "Angular candlestick chart component for live financial charts and stock charts, drawn with WebGL. No price causes change detection.",
+  "keywords": [
+    "candlespan",
+    "angular",
+    "angular-component",
+    "angular-chart",
+    "candlestick-chart",
+    "financial-charts",
+    "stock-chart",
+    "typescript"
+  ],
+  "license": "Apache-2.0",
+  "author": "Candlespan contributors",
+  "homepage": "https://github.com/candlespan/candlespan/tree/main/packages/angular#readme",
+  "bugs": "https://github.com/candlespan/candlespan/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/candlespan/candlespan.git",
+    "directory": "packages/angular"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/angular.d.ts",
+      "default": "./dist/angular.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "peerDependencies": {
+    "@angular/core": "^20.0.0 || ^21.0.0 || ^22.0.0",
+    "@candlespan/core": "0.1.0"
+  }
+}

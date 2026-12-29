@@ -1,0 +1,42 @@
+{
+  "name": "@candlespan/chart-types",
+  "version": "0.1.0",
+  "description": "Bars, lines, areas, Heikin Ashi and other chart types for Candlespan charts, and logarithmic, percent and index scales.",
+  "keywords": [
+    "candlespan",
+    "candlespan-module",
+    "heikin-ashi",
+    "line-chart",
+    "logarithmic-scale"
+  ],
+  "license": "Apache-2.0",
+  "author": "Candlespan contributors",
+  "homepage": "https://github.com/candlespan/candlespan/tree/main/packages/chart-types#readme",
+  "bugs": "https://github.com/candlespan/candlespan/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/candlespan/candlespan.git",
+    "directory": "packages/chart-types"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/chart-types.d.ts",
+      "default": "./dist/chart-types.js"
+    },
+    "./scales": {
+      "types": "./dist/scales.d.ts",
+      "default": "./dist/scales.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "peerDependencies": {
+    "@candlespan/core": "0.1.0"
+  }
+}

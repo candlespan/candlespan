@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "description": "The first Angular 20, for test/package-angular.ts.",
+  "devDependencies": {
+    "@angular/compiler": "20.0.0",
+    "@angular/compiler-cli": "20.0.0",
+    "@angular/core": "20.0.0",
+    "rxjs": "~7.8.2",
+    "typescript": "~5.8.0"
+  }
+}

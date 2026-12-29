@@ -1,0 +1,196 @@
+# Drawings
+
+Lets a trader draw on the chart, with a mouse and with a finger.
+
+```ts
+import { createChart, type Datafeed } from '@candlespan/core'
+import { channel, drawings, fibonacci, horizontalLine, measure, ray, rectangle, regressionChannel, text, trendLine, verticalLine } from '@candlespan/drawings'
+import { localSaved } from '@candlespan/core/storage'
+
+export function show(container: HTMLElement, datafeed: Datafeed) {
+  const { saved, save, moved } = localSaved('person-1', 'main')
+  const chart = createChart(container, {
+    ...{ symbol: 'DEMO', interval: '1m', datafeed, saved, onSave: save, onChange: moved },
+    modules: [drawings({ available: [trendLine, horizontalLine, verticalLine, ray, channel, regressionChannel, rectangle, fibonacci, measure, text] })],
+  })
+  chart.modules.drawings?.use('trend-line') // what the menu does
+}
+```
+
+A bar with the tools stands left of the chart.
+
+| Tool | |
+|---|---|
+| `trendLine` | From one place to another. |
+| `ray` | A trend line that goes on to the right. |
+| `horizontalLine` | One price, on every interval, with the price at its right end. |
+| `verticalLine` | One moment, at every price. |
+| `channel` | A line, and one beside it that always goes the same way. The third point gives the width. |
+| `regressionChannel` | The straight line of least squares through the closes from one bar to another, and a line on both sides of it, 2 standard deviations away or as many as the trader wants. It follows its bars: a new or a corrected price moves it. It can go on to the right. |
+| `rectangle` | Between two corners, with its inside below the candles. |
+| `fibonacci` | How far a move has gone back: 0, 0.236, 0.382, 0.5, 0.618, 0.786 and 1, or levels of the trader's own, each with its price. Draw it from where the move began to where it ended. |
+| `measure` | How far the price has gone from one place to another, in percent too, and in how many bars. |
+| `text` | Words at a place, in five sizes. The settings open with it, to write them. |
+
+The standard deviation of `regressionChannel` is that of the closes from the line, divided by their number. Only
+the two bars count, and not how high somebody clicks. On a logarithmic scale the line is bent, because it is straight in prices.
+
+After a tool is picked:
+
+- **mouse:** click where the line begins and where it ends, or press, drag and release. Shift keeps the line level. A horizontal or a vertical line and a text need one click, a channel three.
+- **finger:** tap the two places. For an exact place slide anywhere: the crosshair goes the same way, and the next tap sets the point there. Two fingers move the chart, so a line can be longer than the picture.
+- **keys:** the arrows move the crosshair by a bar or a price step, with Shift by ten, and Enter sets a point. A screen reader hears where the crosshair has come to rest, each point and what was drawn. Alt+T picks the trend line, Alt+H the horizontal line, Alt+V the vertical one, Alt+Shift+R the rectangle and Alt+F Fibonacci.
+- **Escape**, or the same tool again, ends it.
+
+**The magnet:** a point near the open, high, low or close of its bar takes that
+price, and a dot marks it. Ctrl, on a Mac Cmd, turns the magnet off while it is held.
+
+The time axis goes on to the right of the last bar, so a line can end there. A
+`≈` stands in front of these times: the chart takes the hours of the weeks that
+are loaded, and knows no holidays.
+
+A click or a tap on a line selects it. Then a drag moves it, a drag at one of
+its ends moves that end, and Escape puts it back while it is held. A small bar at
+the top of the chart has its color, its width, solid or dashed, whether it goes on
+beyond its ends, buttons to lock, copy and delete it, and a menu with its settings, "Bring to front",
+"Send to back" and "Hide". `Delete`
+and `Backspace` delete it too, and the arrow keys move the drawing. A drag on a line that
+is not selected moves the chart. A rectangle can be taken at all four corners, and its
+inside only selects it.
+
+**The settings** have the exact price, date and time of each point, on the clock of the
+time axis. A time goes to its bar. The lines have a text there, and Fibonacci its levels.
+With "Show on" a drawing is only seen up to an interval, such as a line for 5 minutes that says
+nothing on a day. While it is selected it is seen in any case, and the list has it always.
+"Use as default" gives its colors, its width and its "Show on" to every new one of the same tool.
+
+**The bar** stands left of the chart: the tools, then three switches. "Magnet" can be
+turned off, "Keep the tool on" draws one after the other, and "Hide all" leaves only the
+selected drawing. Below them are the undo and the list. The arrow at the bottom folds
+the bar into a narrow strip, and a press on that brings it back. The keys of the tools
+work with a folded bar too. What a trader has chosen there is saved for all charts of
+that trader. A chart that is narrower than 640 px, as on a phone, has the tools in a menu in the row of buttons below it.
+
+**The list** has all drawings of the symbol, also those that are hidden or out of the
+picture. A press on one selects it and brings it into the plot, with older bars if it needs them. One that is locked can be selected and not moved, and "Delete all" leaves it. One
+that is hidden is only seen while it is selected. "Hide all" is for this chart, is not
+saved, and ends with the next new drawing.
+
+**Undo:** Ctrl+Z, on a Mac Cmd+Z, and with Shift the other way. The two buttons for
+it know the last
+100 changes of drawings in this symbol, until the page is closed. While a line is being drawn
+they take back its last point.
+
+If a module of yours draws something that must not be moved by mistake, mark it as
+[`guarded`](modules.md#something-that-can-be-pressed-or-dragged). Then a press near it and a line opens the list of both, and a
+drag there moves neither, unless one of them is selected.
+
+## Options
+
+| Option | Default | |
+|---|---|---|
+| `available` | | What can be drawn, in this order. A drawing of a tool that is missing here is kept and not shown. |
+| `controls` | `true` | `false` for a page with buttons of its own. |
+| `magnet` | `true` | `false`: a point is where the pointer is, and Ctrl turns the magnet on while it is held. |
+| `keyboard` | `true` | `false` leaves all keys but Escape to your page. |
+| `place` | `'left'` | `'left'`: a bar beside the chart. `'top'`, `'end'` or an element of the page: a menu there, as for every module. |
+
+`chart.modules.drawings.update({ controls: false })` changes them later.
+
+## What is saved
+
+The drawings are part of what [a trader has set](options.md): they belong to the
+trader and not to one chart, each with the `id` of its symbol. An end of a line
+is a time and a price, never a place in the picture, so a line stands where it
+was drawn after a reload, with older bars and in another interval.
+
+A dotted line says that one of its ends is only about right: it is in the
+future, or it was set on a shorter interval than the one that is shown. A trend
+line, a ray or a regression channel that starts before the bars that are loaded loads some more, at
+most five pages. It is not drawn as long as its first bar is missing, because its
+slope is not known, and a note at the left edge counts those. The other tools need no bar
+at their start.
+
+**After a split** all candles have other prices, and the drawing still stands at the old
+ones. The chart never moves it by itself. It compares the opening price of the bar that
+was the last one when it was drawn, and more than 3 % outside of what that time has now
+means "Prices have changed": at the drawing, in its bar and in the list. "Keep it as it is"
+takes that away, as `keepPrices(drawing)` does. Smaller changes, as most dividends make them,
+are not found. If that bar is not loaded, the bar of the drawing says that nobody has checked.
+
+**Several charts on one page** show the same drawings at once if you give all of them the same module:
+
+```ts
+import { createChart, type Datafeed } from '@candlespan/core'
+import { drawings, trendLine } from '@candlespan/drawings'
+
+export function pair(left: HTMLElement, right: HTMLElement, datafeed: Datafeed) {
+  const modules = [drawings({ available: [trendLine] })]
+  createChart(left, { symbol: 'DEMO', interval: '1h', datafeed, modules })
+  createChart(right, { symbol: 'DEMO', interval: '1D', datafeed, modules })
+}
+```
+
+Each chart takes back only what was drawn in it. If the other one has changed that
+drawing since, it says so and does nothing.
+
+`fixed: ['drawings.all']` lets nobody draw, move or delete.
+
+## From code
+
+```ts
+import type { DrawingsApi } from '@candlespan/drawings'
+
+export function mark(drawings: DrawingsApi, from: number, to: number) {
+  const stop = drawings.watch(() => console.log(drawings.now.tool, drawings.now.selected))
+  const range = drawings.add({
+    tool: 'trend-line',
+    points: [{ time: from, price: 101.5 }, { time: to, price: 104 }],
+    inputs: { color: '#c47f17', width: 2 },
+  })
+  return () => {
+    stop()
+    drawings.remove(range)
+  }
+}
+```
+
+`now` is the same object until something changes. `use`, `select`, `add`, `change`,
+`copy`, `toFront`, `toBack`, `remove`, `removeAll`, `hideAll`, `undo` and `redo` do what the buttons and the
+keys do. `add` and `copy` return the drawing, and each of the others takes it, or its `key`. `goTo(drawing)` brings a drawing into the plot, as a press in the list does. `edit` opens our settings of a drawing, also for a page with buttons of its own.
+`list.open()`, `list.close()` and `list.isOpen` are for our list of all drawings.
+`change(drawing, { locked: true })` locks one, `hidden` hides it, and `upTo: '5m'` hides it on longer
+intervals, `null` shows it everywhere again. `useAsDefault(drawing)` is the button.
+`prices` of each drawing in `now.drawings` is `'changed'` after a split.
+
+## A tool of your own
+
+A tool says what stands where, in CSS pixels. The picture and what can be grabbed
+both follow from it.
+
+```ts
+import { defineDrawing } from '@candlespan/drawings'
+
+export const zone = defineDrawing({
+  id: 'acme/zone', // stored, so it must never change
+  name: 'Zone',
+  points: 2,
+  time: 'ends', // it has no slope, so its start needs no bar
+  inputs: { color: { type: 'color', label: 'Color', default: '#0d9488' } },
+  shapes: ({ points: [[x0, y0], [x1, y1]], prices: [price], inputs: { color }, format }) => [
+    { fill: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], color },
+    { text: `Zone from ${format(price)}`, at: [Math.min(x0, x1) + 6, Math.min(y0, y1) + 12], color },
+  ],
+})
+```
+
+A shape is a `line`, a `fill` with three or four corners, or a `text`. Fills lie
+below the candles. `points` has the places of the points, `prices` their prices,
+`bars` the numbers of their bars, to count them, `barAt(number)` the prices of such a bar (the same function until a bar changes, so a `WeakMap` can keep for it what you have counted), `y(price)` the place of any other price,
+and `width` and `height` are those of the pane. `format(price)` writes a price, `percent(4.5)`
+a percentage, and `text('Bars: {count}', { count })` takes the language of the chart. Each of the `inputs` gets a control: an `integer`, a `color` and a `choice` in the bar
+of the selected drawing, a `text` and `numbers` in its settings. `numbersIn` reads the numbers.
+`handles` is only for a tool that can be taken somewhere else than at its points: a corner
+with the time of the first point and the price of the second one is `[0, 1]`. `opensForm` opens the
+settings once it is drawn, for a tool that begins with words, and `price: 'none'` is for one whose
+prices say nothing. If such a tool stands at prices that it has worked out, `pointsAt` says where, and its points are seen and dragged there.

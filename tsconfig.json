@@ -1,0 +1,43 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2022", "dom", "dom.iterable", "esnext.temporal"],
+    "module": "nodenext",
+    "types": ["node"],
+    "jsx": "react-jsx",
+    "experimentalDecorators": true, // as Angular has them
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "verbatimModuleSyntax": true,
+    "rewriteRelativeImportExtensions": true,
+    "noEmit": true,
+    // So that tests can import the example datafeeds, and test/bundle/ the modules, before dist/ is built.
+    "paths": {
+      "@candlespan/core": ["./src/index.ts"],
+      "@candlespan/core/*": ["./src/*.ts"],
+      "@candlespan/toolbar/*": ["./src/*.ts"],
+      "@candlespan/*": ["./src/*.ts"],
+      // Where the place in a package is not that in src/.
+      "@candlespan/toolbar/interval-menu": ["./src/menus/interval-menu.ts"],
+      "@candlespan/toolbar/chart-settings": ["./src/menus/chart-settings.ts"],
+      "@candlespan/chart-types/scales": ["./src/scales.ts"],
+      "@candlespan/indicators/volume": ["./src/volume.ts"],
+      "@candlespan/layouts/linked": ["./src/linked.ts"],
+      "@candlespan/scripts/run": ["./src/script/run.ts"],
+      "@candlespan/scripts/i18n/*": ["./src/i18n/*/scripts.ts"],
+      "@candlespan/indicators/i18n/*": ["./src/i18n/*/indicators.ts"]
+    }
+  },
+  "include": [
+    "monaco",
+    "src", "test", "examples", "templates", "build", "*.config.ts"
+  ],
+  "exclude": [
+    "examples/script-project",
+    "**/node_modules", "examples/plain-js", "examples/vite", "examples/react", "examples/svelte", "examples/vue", "examples/angular", "test/types/exact"
+  ]
+}

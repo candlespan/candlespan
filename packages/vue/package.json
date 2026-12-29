@@ -1,0 +1,42 @@
+{
+  "name": "@candlespan/vue",
+  "version": "0.1.0",
+  "description": "Candlespan charts as a Vue composable: candlestick charts for trading and finance. No price goes through Vue.",
+  "keywords": [
+    "candlespan",
+    "vue",
+    "vue3",
+    "vue-composable",
+    "vue-chart",
+    "candlestick-chart",
+    "financial-charts",
+    "stock-chart"
+  ],
+  "license": "Apache-2.0",
+  "author": "Candlespan contributors",
+  "homepage": "https://github.com/candlespan/candlespan/tree/main/packages/vue#readme",
+  "bugs": "https://github.com/candlespan/candlespan/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/candlespan/candlespan.git",
+    "directory": "packages/vue"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/vue.d.ts",
+      "default": "./dist/vue.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "peerDependencies": {
+    "@candlespan/core": "0.1.0",
+    "vue": "^3.5.0"
+  }
+}

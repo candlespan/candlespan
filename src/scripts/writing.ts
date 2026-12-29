@@ -1,0 +1,219 @@
+import { newKey } from '../new-key.ts'
+import { because, isObject } from '../tell-page.ts'
+import { KeptTexts, type KeptTextsAround } from './kept-texts.ts'
+import type { SavingAround } from './saving.ts'
+import { texts } from './texts.ts'
+import type { EarlierText, NotStored, RemoveResult, SaveResult, ScriptEditing, ScriptId, StoredScript, Trial, UnsavedText } from './types.ts'
+
+export interface WritingAround extends Omit<SavingAround, 'signal'>, KeptTextsAround {
+  /** Unix milliseconds, for the ids. */
+  readonly time: () => number
+  /** The newest version that this page knows. */
+  readonly storedOf: (id: ScriptId) => StoredScript | undefined
+  /** It is stored now. */
+  readonly put: (script: StoredScript) => void
+  /** It is stored no longer. */
+  readonly drop: (id: ScriptId) => void
+  /** Another version is stored than this page knows. */
+  readonly reload: () => void
+  /** `unsaved` is another object now. */
+  readonly changed: () => void
+}
+
+/** Milliseconds. A browser can still count a tab that was closed just now. */
+const SECOND_LOOK = 1000
+
+const isEarlier = (text: unknown): text is EarlierText => {
+  const { version, at: time, source } = Object(text) as Record<keyof EarlierText, unknown>
+  return Number.isInteger(version) && Number.isFinite(time) && typeof source === 'string'
+}
+
+/** The texts that are not saved, and one save of a script after the other. What a save does is loaded with the first one. */
+export class ScriptWriting implements ScriptEditing {
+  unsaved: Readonly<Record<ScriptId, UnsavedText>> = {}
+  private readonly saves = new Map<ScriptId, Promise<unknown>>()
+  private readonly end = new AbortController()
+  private readonly kept: KeptTexts
+  /** What nobody has changed yet of the examples. */
+  private readonly examples = new Map<ScriptId, string>()
+  /** Texts of tabs that are gone. */
+  private readonly arrived = new Set<ScriptId>()
+
+  constructor(private readonly around: WritingAround) {
+    this.kept = new KeptTexts(around)
+  }
+
+  get keepsUnsaved(): boolean {
+    return this.kept.hasAll
+  }
+
+  /** With the first list. */
+  takeOver(): void {
+    const look = async () => {
+      const before = this.unsaved
+      await this.kept.takeOver((id, text) => this.arrive(id, text))
+      if (this.unsaved === before) return
+      this.listed()
+      this.around.changed()
+    }
+    void look()
+    const stop = this.around.clock.after(SECOND_LOOK, () => void look())
+    this.end.signal.addEventListener('abort', stop)
+  }
+
+  /** The list is another one. A text that arrived can be stored already: its page ended before it knew. */
+  listed(): void {
+    for (const id of this.arrived) {
+      const source = this.unsaved[id]?.source
+      if (source !== undefined && (source !== this.around.storedOf(id)?.source || this.saves.has(id))) continue
+      this.arrived.delete(id)
+      if (source !== undefined) this.keep(id, null)
+    }
+  }
+
+  create(source: string, isExample = false): ScriptId {
+    const id = this.newId()
+    if (isExample) this.examples.set(id, source)
+    this.set(id, { source, basedOn: null })
+    return id
+  }
+
+  write(id: ScriptId, source: string | null, madeFrom?: string | null): void {
+    const stored = this.around.storedOf(id)
+    if (stored?.author !== undefined) throw new Error(`scripts: "${id}" belongs to ${stored.author}`)
+    const before = this.unsaved[id]
+    // With a version it was there, and has been deleted somewhere else: the next save says so.
+    if (!before && !stored && !madeFrom) throw new RangeError(`scripts: there is no "${id}"`)
+    const basedOn = before ? before.basedOn : (madeFrom ?? stored!.versionId)
+    // A save on its way can store another text, and then this one is the newer one.
+    if (source === null || (!this.saves.has(id) && this.isStored(id, { source, basedOn }))) this.set(id, null)
+    else if (source !== before?.source) this.set(id, { source, basedOn })
+  }
+
+  save(id: ScriptId, trial: Trial): Promise<SaveResult> {
+    // The text of the press, whatever is typed while an earlier save is on its way.
+    const source = this.unsaved[id]?.source ?? this.around.storedOf(id)?.source
+    if (typeof source !== 'string') return Promise.reject(new RangeError(`scripts: there is no text of "${id}"`))
+    return this.inTurn(id, () => this.saveNow(id, source, trial))
+  }
+
+  async remove(id: ScriptId): Promise<RemoveResult> {
+    const { storage, storedOf } = this.around
+    const stored = storedOf(id)
+    if (stored?.author !== undefined) throw new Error(`scripts: "${id}" belongs to ${stored.author}`)
+    if (!stored && !this.unsaved[id]) throw new RangeError(`scripts: there is no "${id}"`)
+    if (stored && !storage.remove) throw new Error('scripts: "storage" has no "remove"')
+    return this.inTurn(id, () => this.removeNow(id))
+  }
+
+  async earlier(id: ScriptId, signal: AbortSignal): Promise<readonly EarlierText[]> {
+    const { storage, storedOf } = this.around
+    if (!storage.earlier) throw new Error('scripts: "storage" has no "earlier"')
+    const texts: unknown = await storage.earlier(id, signal)
+    this.end.signal.throwIfAborted()
+    signal.throwIfAborted()
+    if (!Array.isArray(texts) || !texts.every(isEarlier)) throw new TypeError('it gave no list of texts with "version", "at" and "source"')
+    const sorted = texts.map(({ version, at: time, source }) => ({ version, at: time, source })).sort((a, b) => b.version - a.version)
+    // The text of now can be there too, also more than once.
+    const first = sorted.findIndex(({ source }) => source !== storedOf(id)?.source)
+    return first < 0 ? [] : sorted.slice(first)
+  }
+
+  /** Saves and deletes of one script wait for each other. */
+  private inTurn<T>(id: ScriptId, work: () => Promise<T>): Promise<T> {
+    const done = (this.saves.get(id) ?? Promise.resolve()).then(work, work).finally(() => {
+      if (this.saves.get(id) !== done) return
+      this.saves.delete(id)
+      const now = this.unsaved[id]
+      if (now && this.isStored(id, now)) this.set(id, null)
+    })
+    this.saves.set(id, done)
+    return done
+  }
+
+  destroy(): void {
+    this.end.abort(new Error('scripts: used after destroy()'))
+    this.kept.end()
+  }
+
+  private async removeNow(id: ScriptId): Promise<RemoveResult> {
+    const stored = this.around.storedOf(id)
+    const wrong = stored && (await this.asks((saving, around) => saving.removeScript(stored, around)))
+    if (wrong) return wrong
+    // Of this moment: somebody can have typed while the storage was asked.
+    const unsaved = this.unsaved[id]
+    this.keep(id, null)
+    if (stored) this.around.drop(id)
+    else this.around.changed()
+    const undo = async (): Promise<{ type: 'back' } | NotStored> => {
+      const script = stored && { ...stored, basedOn: null }
+      const wrong = script && (await this.asks((saving, around) => saving.bringBack(script, around)))
+      if (wrong) return wrong
+      if (unsaved && !this.unsaved[id]) this.keep(id, unsaved)
+      if (script) this.around.put(script)
+      else this.around.changed()
+      return { type: 'back' }
+    }
+    return { type: 'removed', undo: () => this.inTurn(id, undo) }
+  }
+
+  /** One question to the storage, in words of `saving.ts`, which is loaded with the first one. */
+  private async asks<T>(ask: (saving: typeof import('./saving.ts'), around: SavingAround) => Promise<T | NotStored>): Promise<T | NotStored> {
+    const { signal } = this.end
+    signal.throwIfAborted()
+    let result: T | NotStored
+    try {
+      result = await ask(await import('./saving.ts'), { ...this.around, signal })
+    } catch (cause) {
+      signal.throwIfAborted()
+      this.around.report(because('saving could not be loaded', cause))
+      return { type: 'failed', problem: { text: texts.noEditor } }
+    }
+    signal.throwIfAborted()
+    if (isObject(result) && 'type' in result && result.type === 'newer') this.around.reload()
+    return result
+  }
+
+  private async saveNow(id: ScriptId, source: string, trial: Trial): Promise<SaveResult> {
+    const stored = this.around.storedOf(id)
+    const text = { source, basedOn: this.unsaved[id]?.basedOn ?? stored?.versionId ?? null }
+    const result = await this.asks<SaveResult>((saving, around) => saving.saveScript({ id, text, stored, trial }, around))
+    if (result.type !== 'saved') return result
+    const { script } = result
+    // What was typed meanwhile goes on from here.
+    const now = this.unsaved[id]
+    if (now) this.keep(id, now.source === source ? null : { source: now.source, basedOn: script.versionId })
+    this.around.put(script)
+    return result
+  }
+
+  private isStored(id: ScriptId, { source, basedOn }: UnsavedText): boolean {
+    const stored = this.around.storedOf(id)
+    return stored !== undefined && basedOn === stored.versionId && source === stored.source
+  }
+
+  private set(id: ScriptId, text: UnsavedText | null): void {
+    this.keep(id, text)
+    this.around.changed()
+  }
+
+  /** True: this tab keeps it now. */
+  private arrive(id: ScriptId, text: UnsavedText): boolean {
+    const here = this.unsaved[id]
+    if (here?.source === text.source) return true
+    // Of two texts of one script the second one becomes a script of its own.
+    const own = here ? this.newId() : id
+    this.arrived.add(own)
+    return this.keep(own, here ? { source: text.source, basedOn: null } : text)
+  }
+
+  private newId(): ScriptId {
+    return `script:${this.around.time().toString(36)}${newKey()}`
+  }
+
+  private keep(id: ScriptId, text: UnsavedText | null): boolean {
+    const { [id]: _, ...others } = this.unsaved
+    this.unsaved = Object.freeze(text ? { ...others, [id]: Object.freeze(text) } : others)
+    return this.kept.keep(id, text && text.source !== this.examples.get(id) ? text : null)
+  }
+}

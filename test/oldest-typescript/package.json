@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "The oldest TypeScript that the README promises, for test/package.ts. Not in the package.json above, where it would take the place of our own tsc.",
+  "devDependencies": {
+    "typescript": "~5.4"
+  }
+}

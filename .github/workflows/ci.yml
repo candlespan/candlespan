@@ -1,0 +1,107 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call: # release.yml runs all of it first
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  package:
+    name: types, build, size, package
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      - run: npm run check
+      - run: npm run size
+      - run: npx playwright install --with-deps chromium
+      - run: npm run bundle # builds first
+      - run: npm run package
+      - run: npm run gallery
+
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run examples
+
+  units:
+    name: units ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1/3, 2/3, 3/3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      - run: npm test -- --shard=${{ matrix.shard }}
+
+  browsers:
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # A part takes 6 to 8 minutes in Chromium and WebKit, and 10 to 15 in Firefox, on five threads.
+        part:
+          - chromium 1/6
+          - chromium 2/6
+          - chromium 3/6
+          - chromium 4/6
+          - chromium 5/6
+          - chromium 6/6
+          - firefox 1/14
+          - firefox 2/14
+          - firefox 3/14
+          - firefox 4/14
+          - firefox 5/14
+          - firefox 6/14
+          - firefox 7/14
+          - firefox 8/14
+          - firefox 9/14
+          - firefox 10/14
+          - firefox 11/14
+          - firefox 12/14
+          - firefox 13/14
+          - firefox 14/14
+          - webkit 1/6
+          - webkit 2/6
+          - webkit 3/6
+          - webkit 4/6
+          - webkit 5/6
+          - webkit 6/6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      # In the container of test/container.sh, as on every other machine.
+      - run: npm run test:container -- --project=${PART% *} --shard=${PART#* }
+        env: { PART: '${{ matrix.part }}' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: pictures-${{ strategy.job-index }}
+          path: test-results/
+          retention-days: 7

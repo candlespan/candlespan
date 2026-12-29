@@ -1,0 +1,36 @@
+{
+  "name": "@candlespan/context-menu",
+  "version": "0.1.0",
+  "description": "A menu with a right click or a long press on Candlespan charts, with items of the modules and of your page.",
+  "keywords": [
+    "candlespan",
+    "candlespan-module",
+    "context-menu"
+  ],
+  "license": "Apache-2.0",
+  "author": "Candlespan contributors",
+  "homepage": "https://github.com/candlespan/candlespan/tree/main/packages/context-menu#readme",
+  "bugs": "https://github.com/candlespan/candlespan/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/candlespan/candlespan.git",
+    "directory": "packages/context-menu"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/context-menu.d.ts",
+      "default": "./dist/context-menu.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "peerDependencies": {
+    "@candlespan/core": "0.1.0"
+  }
+}

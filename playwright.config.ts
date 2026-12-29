@@ -1,0 +1,30 @@
+import { defineConfig, devices } from '@playwright/test'
+
+const url = 'http://localhost:5179'
+/** The same pages with React 18. */
+export const react18 = 'http://localhost:5180'
+
+export default defineConfig({
+  testDir: 'test/browser',
+  // Only ends a test that hangs, for a busy machine needs long for many steps. What fails is told after the 5 s of `expect`.
+  timeout: 60_000,
+  globalTimeout: 4 * 3_600_000,
+  // Fonts and graphics are part of a picture. There are some of macOS and of the container, see test/container.sh.
+  ignoreSnapshots: process.platform !== 'darwin' && !process.env.TEST_CONTAINER,
+  use: { baseURL: url },
+  // Pictures of Firefox and WebKit have no blur behind glass. On the screen it is there: their videos show it.
+  projects: [
+    { name: 'chromium', use: devices['Desktop Chrome'] },
+    // After an hour or so of tests it takes localhost for a tracker, warns in the console and may clear its storage. 0: off.
+    { name: 'firefox', use: { ...devices['Desktop Firefox'], launchOptions: { firefoxUserPrefs: { 'privacy.bounceTrackingProtection.mode': 0 } } } },
+    { name: 'webkit', use: devices['Desktop Safari'] },
+  ],
+  webServer: [
+    { command: 'vite --port 5179 --strictPort', url: `${url}/test/browser/page.html`, timeout: 30_000 },
+    {
+      command: 'vite --config test/react18.vite.config.ts --port 5180 --strictPort',
+      url: `${react18}/test/browser/react.html`,
+      timeout: 30_000,
+    },
+  ],
+})

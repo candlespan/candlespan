@@ -1,0 +1,27 @@
+# @candlespan/tradingview
+
+Uses a datafeed that you have written for the TradingView charting library in the charts of
+Candlespan.
+
+```sh
+npm install @candlespan/core @candlespan/tradingview
+```
+
+```ts
+import { createChart } from '@candlespan/core'
+import { fromTradingViewDatafeed, type ForeignDatafeed } from '@candlespan/tradingview'
+
+export function show(container: HTMLElement, existing: ForeignDatafeed) {
+  return createChart(container, {
+    symbol: 'AAPL',
+    interval: '1D',
+    datafeed: fromTradingViewDatafeed(existing),
+  })
+}
+```
+
+All options are in the documents of the core, in `node_modules/@candlespan/core/docs/`:
+`tradingview.md`.
+
+All packages of Candlespan have the same version, and need exactly that one of
+`@candlespan/core`. Update them together.

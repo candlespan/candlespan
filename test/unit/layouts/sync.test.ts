@@ -1,0 +1,338 @@
+import { expect, test } from 'vitest'
+import { applyLayouts } from '../../../src/layouts/rules.ts'
+import type { LayoutRow } from '../../../src/layouts/types.ts'
+import { browserHere, device, heightOf, layoutServer, pageOf, settled, stored, volume } from '../../helpers/layouts-here.ts'
+import { FakeClock } from '../../helpers/fake-clock.ts'
+
+const HOUR = 3_600_000
+test('a change goes to the server after a second, and a new device begins with it', async () => {
+  const server = layoutServer()
+  const desk = device(server)
+  await settled()
+  const main = desk.chart('main')
+  main.set(volume(0.4))
+  main.set({ person: { chartSettings: { grid: false } } })
+  expect([desk.store.state.saving, server.rows.size]).toEqual(['saving', 0])
+  await desk.after(1000)
+  expect([desk.store.state.saving, server.rows.size, server.on.saves]).toEqual(['saved', 2, 1])
+
+  const phone = device(server)
+  expect(phone.store.state).toMatchObject({ loading: 'loading', onlyHere: false })
+  await phone.store.ready()
+  const there = phone.chart('main')
+  expect(there.own.saved).toEqual({ ...volume(0.4), person: { chartSettings: { grid: false } } })
+
+  // Later changes show up in both, and the symbol of each one stays.
+  there.go({ symbol: 'ZETA' })
+  there.set({ layout: { levels: { width: 5 } } })
+  main.set(volume(0.1))
+  await phone.after(1000)
+  await desk.after(1000)
+  server.tell()
+  await settled()
+  expect([main, there].map(({ own, at }) => [own.saved.layout, at.symbol])).toEqual([
+    [{ volume: { height: 0.1 }, levels: { width: 5 } }, 'ACME'],
+    [{ volume: { height: 0.1 }, levels: { width: 5 } }, 'ZETA'],
+  ])
+  expect([desk.errors, phone.errors]).toEqual([[], []])
+})
+
+test('what is set while the first answer is on its way goes into the layout that opens', async () => {
+  const server = layoutServer()
+  const desk = device(server)
+  desk.chart('main').set(volume(0.4))
+  await desk.after(1000)
+  const phone = device(server)
+  const main = phone.chart('main')
+  main.set({ layout: { levels: { width: 5 } } })
+  expect(phone.store.state.layouts).toEqual([])
+  await phone.after(1000)
+  expect(main.own.saved.layout).toEqual({ volume: { height: 0.4 }, levels: { width: 5 } })
+  expect(stored(server)).toEqual([{ volume: { height: 0.4 }, levels: { width: 5 } }])
+})
+
+test('what this browser had before there was a server goes there, and for the person the server counts', async () => {
+  const [server, browser] = [layoutServer(), browserHere()]
+  const before = pageOf(browser.tab()).chart('main')
+  before.set({ ...volume(0.4), person: { chartSettings: { grid: false, zone: 'UTC' } } })
+  server.rows.set('person', { id: 'person', rev: 3, at: 1, value: { version: 1, settings: { chartSettings: { grid: true } } } })
+  const page = device(server, browser)
+  const main = page.chart('main')
+  await page.after(1000)
+  expect(stored(server)).toEqual([{ volume: { height: 0.4 } }])
+  expect(server.rows.get('person')).toMatchObject({ rev: 4, value: { settings: { chartSettings: { grid: true, zone: 'UTC' } } } })
+  expect(main.own.saved.person).toEqual({ chartSettings: { grid: true, zone: 'UTC' } })
+})
+
+test('without a connection it says so, tries again, and a page that was closed sends it the next time', async () => {
+  const [server, browser] = [layoutServer(), browserHere()]
+  server.on.loses = 'request'
+  const page = device(server, browser)
+  await settled()
+  expect(page.store.state).toMatchObject({ loading: 'not-loaded', saving: 'saved' })
+  page.chart('main').set(volume(0.4))
+  await page.after(30_000)
+  await page.after(30_000)
+  expect(page.store.state).toMatchObject({ saving: 'waiting', onlyOnThisPage: false })
+  expect(page.errors).toHaveLength(1)
+  expect(await page.store.flush()).toBe(1)
+  page.store.destroy()
+
+  server.on.loses = null
+  const next = device(server, browser)
+  expect(heightOf(next.chart('main'))).toBe(0.4)
+  await next.after(1000)
+  expect([stored(server), next.store.state.saving]).toEqual([[{ volume: { height: 0.4 } }], 'saved'])
+})
+
+test('an answer that was lost: what the trader has taken back meanwhile stays taken back', async () => {
+  const server = layoutServer()
+  const page = device(server)
+  const main = page.chart('main')
+  main.set(volume(0.2))
+  await page.after(1000)
+  server.on.loses = 'answer'
+  main.set(volume(0.4))
+  await page.after(1000)
+  expect(stored(server)).toEqual([{ volume: { height: 0.4 } }])
+  main.set(volume(0.2))
+  server.on.loses = null
+  await page.after(30_000)
+  expect([stored(server), heightOf(main), page.store.state.saving]).toEqual([[{ volume: { height: 0.2 } }], 0.2, 'saved'])
+})
+
+test('a save that never ends: after 15 s it counts as lost', async () => {
+  const server = layoutServer()
+  const page = device(server)
+  await settled()
+  page.chart('main').set(volume(0.2))
+  server.on.wait = () => new Promise(() => {})
+  await page.after(1000)
+  expect(page.store.state.saving).toBe('saving')
+  server.on.wait = () => Promise.resolve()
+  await page.after(15_000)
+  expect(page.store.state.saving).toBe('waiting')
+  await page.after(1000)
+  expect([page.store.state.saving, server.rows.size]).toEqual(['saved', 1])
+})
+
+test('made-up days of three devices with lost requests and lost answers: no change that one device alone has made is lost', async () => {
+  for (let day = 0; day < 40; day++) {
+    let seed = day + 1
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+    const server = layoutServer()
+    const first = device(server)
+    first.chart('main').set({ layout: { start: { at: 0 } } })
+    await first.after(1000)
+    const pages = [first, device(server), device(server)]
+    await settled()
+    const charts = pages.map((page, i) => (i ? page.chart('main') : null))
+    const main = (i: number) => charts[i] ?? (charts[i] = pages[i]!.chart('second'))
+    const mine: Record<string, number>[] = [{}, {}, {}]
+    for (let step = 0; step < 40; step++) {
+      const i = Math.floor(random() * 3)
+      server.on.loses = random() < 0.3 ? 'request' : random() < 0.4 ? 'answer' : null
+      const name = `key${Math.floor(random() * 3)}`
+      mine[i]![name] = Math.floor(random() * 3)
+      main(i).set({ layout: { [`of${i}`]: { ...mine[i] } } })
+      await pages[Math.floor(random() * 3)]!.after(random() * 3000)
+      if (random() < 0.2) server.tell()
+    }
+    server.on.loses = null
+    for (let round = 0; round < 3; round++) for (const page of pages) await page.after(10_000)
+    server.tell()
+    await settled()
+    const { charts: all } = [...server.rows.values()][0]!.value as any
+    expect({ ...all.main.settings, ...all.second?.settings }, `day ${day}`).toMatchObject(Object.fromEntries(mine.flatMap((own, i) => (Object.keys(own).length ? [[`of${i}`, own]] : []))))
+    for (const page of pages) expect(page.store.state).toMatchObject({ saving: 'saved', loading: 'loaded' })
+    for (const page of pages) page.store.destroy()
+  }
+})
+
+test('a layout that the server does not want stays here with the reason, and is sent again after a change', async () => {
+  const server = layoutServer()
+  let asked = 0
+  const refused = { text: 'You have too many layouts' }
+  const page = device(server, browserHere(), {
+    ...server.storage,
+    save: async (changes) => {
+      asked++
+      return changes.map(({ id }) => ({ id, refused }))
+    },
+  })
+  const main = page.chart('main')
+  main.set(volume(0.4))
+  await page.after(1000)
+  await page.after(30_000)
+  expect(page.store.state).toMatchObject({ saving: 'waiting', problem: refused })
+  expect([asked, heightOf(main)]).toEqual([1, 0.4])
+  main.set(volume(0.5))
+  await page.after(1000)
+  expect(asked).toBe(2)
+})
+
+test('answers that make no sense change nothing, and are told once', async () => {
+  const server = layoutServer()
+  for (const wrong of [null, 'no', {}, [null], [{ id: 'a' }], [{ id: 5, rev: 1, at: 1, value: null }], [{ id: 'a', rev: 1, at: 1, value: 'b' }]]) {
+    const page = device(server, browserHere(), { ...server.storage, load: async () => wrong as any })
+    const main = page.chart('main')
+    main.set(volume(0.4))
+    await page.after(5000)
+    expect([page.store.state.loading, page.errors.length, heightOf(main)]).toEqual(['not-loaded', 1, 0.4])
+  }
+  // It gives the old one again and again, and stores nothing.
+  let row: LayoutRow | undefined
+  const page = device(server, browserHere(), { ...server.storage, save: async (changes, call) => (row ? [row] : ([row] = (await server.storage.save(changes, call)) as LayoutRow[])) })
+  await settled()
+  const main = page.chart('main')
+  main.set(volume(0.4))
+  await page.after(1000)
+  main.set(volume(0.5))
+  await page.after(1000)
+  expect([page.store.state.saving, page.errors.length, heightOf(main)]).toEqual(['waiting', 1, 0.5])
+})
+
+test('a removed layout goes everywhere, "Undo" brings it back, and one that the server has lost is sent again', async () => {
+  const server = layoutServer()
+  const [desk, phone] = [device(server), device(server)]
+  await settled()
+  const main = desk.chart('main')
+  main.set(volume(0.4))
+  desk.store.create('Second')
+  await desk.after(1000)
+  server.tell()
+  await settled()
+  expect(phone.names()).toEqual([null, 'Second'])
+  desk.store.remove(desk.store.state.open!)
+  await desk.after(1000)
+  server.tell()
+  await settled()
+  expect(phone.names()).toEqual([null])
+  desk.store.undo()
+  await desk.after(1000)
+  server.tell()
+  await settled()
+  expect(phone.names()).toEqual([null, 'Second'])
+  server.rows.clear()
+  server.tell()
+  await settled()
+  expect([server.rows.size, phone.names()]).toEqual([2, [null, 'Second']])
+})
+
+test('earlier versions come from the server, and what was there before a way back stays among them', async () => {
+  const clock = { now: 0 }
+  const server = layoutServer(() => clock.now)
+  const page = device(server)
+  const main = page.chart('main')
+  for (const [i, height] of [0.1, 0.2, 0.3].entries()) {
+    clock.now = i * 5 * HOUR
+    main.set(volume(height))
+    await page.after(1000)
+  }
+  const id = page.store.state.open!
+  const all = await page.store.earlier(id)
+  expect(all.map(({ at }) => at / HOUR)).toEqual([5, 0])
+  page.store.goBack(id, all[1]!.at)
+  await page.after(1000)
+  expect(heightOf(main)).toBe(0.1)
+  expect((await page.store.earlier(id)).map(({ at }) => at / HOUR)).toEqual([10, 5, 0])
+})
+
+test('a way back and "Undo" never take away silently what another device has changed meanwhile', async () => {
+  const clock = { now: 0 }
+  const server = layoutServer(() => clock.now)
+  const [desk, phone] = [device(server), device(server)]
+  const both = async () => {
+    for (const { store } of [phone, desk, phone]) await store.flush()
+    server.tell()
+    await settled()
+  }
+  const chart = desk.chart('main')
+  chart.set(volume(0.1))
+  await desk.after(1000)
+  clock.now = 5 * HOUR
+  chart.set(volume(0.2))
+  await both()
+  const other = phone.chart('main')
+  const id = desk.store.state.open!
+  phone.store.open(id)
+  // The desk goes back without having heard of the phone.
+  other.set({ layout: { volume: { height: 0.3 }, rsi: { length: 7 } } })
+  await phone.store.flush()
+  desk.store.goBack(id, (await desk.store.earlier(id)).at(-1)!.at)
+  await both()
+  expect(chart.own.saved.layout).toEqual({ volume: { height: 0.1 }, rsi: { length: 7 } })
+  expect(server.earlier.get(id)!.map(({ value }) => value.charts.main!.settings)).toContainEqual({ volume: { height: 0.3 }, rsi: { length: 7 } })
+  // It takes that back after the phone has changed something again.
+  other.set({ layout: { rsi: { length: 9 } } })
+  await both()
+  desk.store.undo()
+  await both()
+  expect(chart.own.saved.layout).toEqual({ volume: { height: 0.2 }, rsi: { length: 9 } })
+  // A removed one that somebody goes on with is there already.
+  desk.store.remove(id)
+  await both()
+  other.set({ layout: { rsi: { length: 11 } } })
+  await both()
+  desk.store.undo()
+  await both()
+  expect(other.own.saved.layout!.rsi).toEqual({ length: 11 })
+})
+
+test('a page that is closed sends at once and waits for nothing', async () => {
+  const [server, browser] = [layoutServer(), browserHere()]
+  const leaving: boolean[] = []
+  let seen = (_: boolean) => {}
+  const here = { ...browser.tab(), page: { watch: (hears: typeof seen) => ((seen = hears), () => {}), whenFree: (run: () => void) => run() } }
+  const timers = new FakeClock()
+  const page = pageOf(here, { now: 1 }, { ...server.storage, save: (changes, call) => (leaving.push(call.leaving), server.storage.save(changes, call)) }, timers)
+  await settled()
+  page.chart('main').set(volume(0.4))
+  seen(false)
+  await settled()
+  expect([leaving, stored(server)]).toEqual([[true], [{ volume: { height: 0.4 } }]])
+  seen(true)
+  await settled()
+  expect([page.store.state.saving, server.on.saves]).toEqual(['saved', 1])
+})
+
+test('what arrives waits until nothing is in use', async () => {
+  const server = layoutServer()
+  const desk = device(server)
+  const deskMain = desk.chart('main')
+  deskMain.set(volume(0.4))
+  await desk.after(1000)
+  // Before there is a chart nothing waits for it.
+  let free: (() => void) | null = () => {}
+  const here = { ...browserHere().tab(), page: { watch: () => () => {}, whenFree: (run: () => void) => void (free ? (free = run) : run()) } }
+  const phone = pageOf(here, { now: 1 }, server.storage, new FakeClock())
+  await phone.store.ready()
+  const main = phone.chart('main')
+  expect(heightOf(main)).toBe(0.4)
+  deskMain.set(volume(0.1))
+  await desk.after(1000)
+  server.tell()
+  await settled()
+  expect(heightOf(main)).toBe(0.4)
+  // What is set meanwhile is put together with it.
+  main.set({ layout: { levels: { width: 5 } } })
+  free()
+  expect(main.own.saved.layout).toEqual({ volume: { height: 0.1 }, levels: { width: 5 } })
+})
+
+test('the rule of a server', () => {
+  const layout = (name: string) => ({ version: 1 as const, name, charts: {} })
+  const user = { rows: new Map<string, LayoutRow>(), earlier: new Map() }
+  const [first] = applyLayouts(user, [{ id: 'a', basedOn: 0, value: layout('A') }], 1)
+  expect(first).toEqual({ id: 'a', rev: 1, value: layout('A'), at: 1 })
+  // Of two devices that begin with the same one only the first is stored, and the other one gets it.
+  expect(applyLayouts(user, [{ id: 'a', basedOn: 1, value: layout('B') }], 2)).toMatchObject([{ rev: 2 }])
+  expect(applyLayouts(user, [{ id: 'a', basedOn: 1, value: layout('C') }], 3)).toMatchObject([{ rev: 2, value: { name: 'B' } }])
+  expect(applyLayouts(user, [{ id: 'a', basedOn: 1, value: layout('B') }], 4)).toMatchObject([{ rev: 2, at: 2 }])
+  expect(applyLayouts(user, [{ id: 'gone', basedOn: 7, value: layout('C') }], 5)).toEqual([{ id: 'gone', rev: 0, value: null, at: 5 }])
+  expect(user.earlier.size).toBe(0)
+  applyLayouts(user, [{ id: 'a', basedOn: 2, value: null }], 5 * HOUR)
+  expect(user.earlier.get('a')).toEqual([{ at: 2, value: layout('B') }])
+  applyLayouts(user, [], 40 * 24 * HOUR)
+  expect([user.rows.size, user.earlier.size]).toEqual([0, 0])
+})

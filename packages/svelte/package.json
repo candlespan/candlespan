@@ -1,0 +1,42 @@
+{
+  "name": "@candlespan/svelte",
+  "version": "0.1.0",
+  "description": "Candlespan charts as a Svelte attachment: candlestick charts for trading and finance. No price goes through Svelte.",
+  "keywords": [
+    "candlespan",
+    "svelte",
+    "svelte5",
+    "svelte-attachment",
+    "svelte-chart",
+    "candlestick-chart",
+    "financial-charts",
+    "stock-chart"
+  ],
+  "license": "Apache-2.0",
+  "author": "Candlespan contributors",
+  "homepage": "https://github.com/candlespan/candlespan/tree/main/packages/svelte#readme",
+  "bugs": "https://github.com/candlespan/candlespan/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/candlespan/candlespan.git",
+    "directory": "packages/svelte"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/svelte.d.ts",
+      "default": "./dist/svelte.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "peerDependencies": {
+    "@candlespan/core": "0.1.0",
+    "svelte": "^5.32.0"
+  }
+}

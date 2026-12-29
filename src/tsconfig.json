@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.json",
+  // No Node types: the library runs in browsers.
+  "compilerOptions": { "types": [] },
+  "include": ["."]
+}

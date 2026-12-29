@@ -1,0 +1,58 @@
+{
+  "name": "@candlespan/indicators",
+  "version": "0.1.0",
+  "description": "Indicators for Candlespan charts, such as SMA, RSI and MACD, volume, and what you need to write your own.",
+  "keywords": [
+    "candlespan",
+    "candlespan-module",
+    "indicators",
+    "technical-analysis",
+    "volume"
+  ],
+  "license": "Apache-2.0",
+  "author": "Candlespan contributors",
+  "homepage": "https://github.com/candlespan/candlespan/tree/main/packages/indicators#readme",
+  "bugs": "https://github.com/candlespan/candlespan/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/candlespan/candlespan.git",
+    "directory": "packages/indicators"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/indicators.d.ts",
+      "default": "./dist/indicators.js"
+    },
+    "./math": {
+      "types": "./dist/indicators/math.d.ts",
+      "default": "./dist/indicators/math.js"
+    },
+    "./sets": {
+      "types": "./dist/indicators/sets.d.ts",
+      "default": "./dist/indicators/sets.js"
+    },
+    "./volume-studies": {
+      "types": "./dist/indicators/volume-studies.d.ts",
+      "default": "./dist/indicators/volume-studies.js"
+    },
+    "./volume": {
+      "types": "./dist/volume.d.ts",
+      "default": "./dist/volume.js"
+    },
+    "./i18n/*": {
+      "types": "./dist/i18n/*/indicators.d.ts",
+      "default": "./dist/i18n/*/indicators.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "peerDependencies": {
+    "@candlespan/core": "0.1.0"
+  }
+}

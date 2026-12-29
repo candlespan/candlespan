@@ -1,0 +1,30 @@
+{
+  "candlespan/ann/chart/main": {
+    "version": 1,
+    "settings": {
+      "volume": { "pane": "main", "color": "direction", "height": 0.4, "opacity": 0.8, "legend": false },
+      "indicators": {
+        "active": [
+          { "id": "sma", "key": "sma~0", "inputs": { "length": 50, "color": "#ff8800" } },
+          { "id": "rsi", "key": "k3x9", "inputs": { "length": 7 } }
+        ]
+      },
+      "chartType": { "now": { "id": "line" } },
+      "priceScale": { "now": { "scale": "logarithmic" } }
+    }
+  },
+  "candlespan/ann/person": {
+    "version": 1,
+    "settings": {
+      "chartSettings": {
+        "upOnDark": "#11aa55",
+        "downOnDark": "#dd3344",
+        "upOnLight": "#118844",
+        "downOnLight": "#bb2233",
+        "grid": false,
+        "legend": false,
+        "timezone": "Asia/Tokyo"
+      }
+    }
+  }
+}

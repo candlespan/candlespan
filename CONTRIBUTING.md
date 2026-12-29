@@ -1,0 +1,72 @@
+# Contributing
+
+Bugs, ideas and changes are welcome. For anything larger than a fix please open an issue
+first, so that we agree on what it should do before you write it.
+
+## Setup
+
+You need Node 22.18 or newer.
+
+```sh
+npm install
+npm run dev # http://localhost:5173/examples/gallery/ and http://localhost:5173/examples/
+```
+
+The core is the root of the repository, and each folder of `packages/` is a package that a
+page can leave out. All sources are in `src/`. One build makes all packages:
+`build/packages.ts` gives each file to its package.
+
+## Tests
+
+```sh
+npm run check                  # types, and a linter that only knows mistakes (.oxlintrc.jsonc), no style
+npm test                       # unit tests, and the samples and links in the documents
+npm run build                  # writes dist/ and packages/*/dist/
+npx playwright install         # once, for the commands below
+npm run test:browser           # Chromium, Firefox, WebKit. Compares pictures on macOS only
+npm run test:container         # the same with Docker, with pictures too: equal on every machine
+npm run size                   # of every entry point, fails when the core is above 65 kB gzip
+npm run bundle                 # what an app loads: fails when code of a module comes too early, twice or unused
+npm run package                # after a build: installs the packages in empty apps and checks types and imports
+npm run api                    # builds and writes api/, the types that pages use
+npm run examples               # builds and checks the six examples. Angular needs Node 22.22.3, 24.15 or 26
+npm run gallery                # writes the example pages as static files to dist-gallery/
+npm run perf -- chart chromium # performance report
+npm run mutation -- --mutate src/scale/view.ts # breaks the code in small ways and lists what no unit test notices
+```
+
+`npm test -- test/unit/docs.test.ts` and `npm run test:browser -- input-pointer.spec.ts --project=chromium`
+run one file. On GitHub each pull request runs all of it but the last two.
+
+`npm run package` fails with a diff when a type that pages use is not as in `api/`. If you meant
+the change, run `npm run api` and commit what it writes.
+
+A picture that a test compares has a `-darwin.png` from macOS and a `-linux.png` from the
+container. A change of the look needs both. `npm run test:container -- --update-snapshots`
+writes the second one. Without a Mac say so in the pull request, and we add the first.
+
+## Rules for the code
+
+Tests check many of these.
+
+- Everything besides the candles is a module with an entry point of its own, `src/x.ts` and
+  `src/x/`. The core imports no module, and a module imports only what an author outside of
+  this repository gets, the pure helpers, `src/controls/` and its own files.
+- What touches the outside world, such as a datafeed, a clock, `fetch` or WebGL, comes in
+  through the constructor or a parameter.
+- One reason to change per file, and at most 500 lines in it, tests included.
+- TypeScript in strict mode, ES modules, `.ts` in relative imports, no runtime dependency.
+- No `eval`, no injected `<style>` or `<script>`. Importing a module touches neither
+  `window` nor `document`.
+- A wrong price, a silent gap or an old price that looks live is the worst that can happen.
+  Prefer an error that can be seen.
+- Each new text has a translation in the table of its package, in every language of `src/i18n/`: the compiler finds what is missing.
+- A fix comes with a test that fails without it.
+- Write all of it yourself or take it from a source whose license allows that. Copy nothing
+  from other charting libraries, neither code nor types nor documents.
+- Code, comments and documents are in plain English with short sentences.
+
+## License of what you send
+
+Candlespan is under the [Apache License 2.0](LICENSE). By sending a change you say that you may
+give it away, and that it comes under the same license, as its section 5 says.

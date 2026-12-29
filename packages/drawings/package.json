@@ -1,0 +1,38 @@
+{
+  "name": "@candlespan/drawings",
+  "version": "0.1.0",
+  "description": "Trend lines, levels, rectangles and other drawings of a trader on Candlespan charts.",
+  "keywords": [
+    "candlespan",
+    "candlespan-module",
+    "drawings",
+    "trend-line",
+    "technical-analysis"
+  ],
+  "license": "Apache-2.0",
+  "author": "Candlespan contributors",
+  "homepage": "https://github.com/candlespan/candlespan/tree/main/packages/drawings#readme",
+  "bugs": "https://github.com/candlespan/candlespan/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/candlespan/candlespan.git",
+    "directory": "packages/drawings"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/drawings.d.ts",
+      "default": "./dist/drawings.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "peerDependencies": {
+    "@candlespan/core": "0.1.0"
+  }
+}

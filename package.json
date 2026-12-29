@@ -1,0 +1,171 @@
+{
+  "name": "@candlespan/core",
+  "version": "0.1.0",
+  "description": "Open source WebGL candlestick chart library: fast financial charts and stock charts for trading platforms, in TypeScript.",
+  "keywords": [
+    "candlespan",
+    "candlestick-chart",
+    "candlestick",
+    "financial-charts",
+    "stock-chart",
+    "charting-library",
+    "chart",
+    "trading",
+    "technical-analysis",
+    "indicators",
+    "webgl",
+    "typescript"
+  ],
+  "license": "Apache-2.0",
+  "author": "Candlespan contributors",
+  "homepage": "https://github.com/candlespan/candlespan#readme",
+  "bugs": "https://github.com/candlespan/candlespan/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/candlespan/candlespan.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./hit-list": {
+      "types": "./dist/hit-list.d.ts",
+      "default": "./dist/hit-list.js"
+    },
+    "./legend-rows": {
+      "types": "./dist/legend-rows.d.ts",
+      "default": "./dist/legend-rows.js"
+    },
+    "./links": {
+      "types": "./dist/links.d.ts",
+      "default": "./dist/links.js"
+    },
+    "./places": {
+      "types": "./dist/places.d.ts",
+      "default": "./dist/places.js"
+    },
+    "./other-symbols": {
+      "types": "./dist/other-symbols.d.ts",
+      "default": "./dist/other-symbols.js"
+    },
+    "./point-input": {
+      "types": "./dist/point-input.d.ts",
+      "default": "./dist/point-input.js"
+    },
+    "./storage": {
+      "types": "./dist/storage.d.ts",
+      "default": "./dist/storage.js"
+    },
+    "./theme": {
+      "types": "./dist/theme.d.ts",
+      "default": "./dist/theme.js"
+    },
+    "./theme/ledger": {
+      "types": "./dist/theme/ledger.d.ts",
+      "default": "./dist/theme/ledger.js"
+    },
+    "./custom-button": {
+      "types": "./dist/custom-button.d.ts",
+      "default": "./dist/custom-button.js"
+    },
+    "./custom-panel": {
+      "types": "./dist/custom-panel.d.ts",
+      "default": "./dist/custom-panel.js"
+    },
+    "./custom-dialog": {
+      "types": "./dist/custom-dialog.d.ts",
+      "default": "./dist/custom-dialog.js"
+    },
+    "./built-intervals": {
+      "types": "./dist/built-intervals.d.ts",
+      "default": "./dist/built-intervals.js"
+    },
+    "./view": {
+      "types": "./dist/view.d.ts",
+      "default": "./dist/view.js"
+    },
+    "./i18n": {
+      "types": "./dist/i18n.d.ts",
+      "default": "./dist/i18n.js"
+    },
+    "./i18n/*": {
+      "types": "./dist/i18n/*.d.ts",
+      "default": "./dist/i18n/*.js"
+    },
+    "./internal/*.js": {
+      "types": "./dist/internal/*.d.ts",
+      "default": "./dist/internal/*.js"
+    }
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "docs/*.md",
+    "templates/*/*",
+    "examples/README.md",
+    "examples/*/*.{html,js,json,ts}",
+    "examples/*/src/*",
+    "!examples/*/package-lock.json",
+    "!examples/gallery",
+    "!examples/script-project"
+  ],
+  "scripts": {
+    "build": "tsdown && node build/packages.ts && node build/sandbox-file.ts && node build/monaco-files.ts && node build/script-types.ts",
+    "raise": "node build/raise-version.ts",
+    "release": "node build/release.ts",
+    "gallery": "node build/gallery.ts",
+    "check": "tsc -p src && tsc -p src/run && tsc && tsc -p test/types/exact && oxlint",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "test:container": "bash test/container.sh playwright test",
+    "mutation": "stryker run",
+    "dev": "vite",
+    "perf": "node test/perf/run.ts",
+    "size": "node test/size.ts",
+    "bundle": "npm run build && node test/bundle.ts",
+    "api": "npm run build && node test/package-api.ts --renew",
+    "package": "node test/package-api.ts && node test/package.ts && node test/package-angular.ts && node test/package-install.ts && node test/package-apart.ts && node test/package-docs.ts && node test/package-scripts.ts",
+    "examples": "node test/examples.ts"
+  },
+  "devDependencies": {
+    "@angular/compiler": "~22.3.4",
+    "@angular/core": "~22.3.4",
+    "@angular/platform-browser": "~22.3.4",
+    "@angular/platform-server": "~22.3.4",
+    "@playwright/test": "~1.66",
+    "@stryker-mutator/core": "~10.2",
+    "@stryker-mutator/vitest-runner": "~10.2",
+    "@sveltejs/vite-plugin-svelte": "~7.4",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-vue": "~6.1",
+    "monaco-editor": "^0.58.0",
+    "oxlint": "~1.100",
+    "oxlint-tsgolint": "~7.1.2000",
+    "react": "^19.3.1",
+    "react-18": "npm:react@^18.3.1",
+    "react-dom": "^19.3.1",
+    "react-dom-18": "npm:react-dom@^18.3.1",
+    "ses": "2.4.1",
+    "sucrase": "~3.35.1",
+    "svelte": "^5.63.0",
+    "tsdown": "~0.23",
+    "typescript": "~7.1",
+    "vite": "~8.4",
+    "vitest": "~5.1",
+    "vue": "^3.5.48",
+    "zone.js": "~0.16.4"
+  },
+  "overrides": {
+    "react-dom-18": {
+      "react": "$react"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+/* The names that begin with --candlespan- are colors of the chart, so the form changes with its theme. */
+.deposit { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 8px; margin: 0; }
+.deposit label { grid-column: 1 / -1; display: grid; gap: 6px; color: var(--candlespan-muted-foreground); }
+.deposit input, .deposit button { box-sizing: border-box; min-height: 44px; font: inherit; color: inherit; border-radius: 99px; }
+.deposit input { width: 100%; padding: 0 16px; font-size: 16px; color: var(--candlespan-text); background: var(--candlespan-field); border: 1px solid var(--candlespan-input); }
+.deposit button { border: 0; background: none; font-weight: 600; cursor: pointer; }
+.deposit button:last-child { color: var(--candlespan-primary-foreground); background: var(--candlespan-primary); }
+.deposit :focus-visible { outline: 2px solid var(--candlespan-ring); outline-offset: 1px; }

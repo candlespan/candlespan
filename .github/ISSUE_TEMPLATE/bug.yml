@@ -1,0 +1,24 @@
+name: Bug
+description: Something does not work as the documents say
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happens, and what did you expect?
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: A small example
+      description: The options of `createChart` and a datafeed with made-up bars are often enough. The quick start of the README is a good start.
+      render: ts
+    validations: { required: true }
+  - type: input
+    attributes:
+      label: Version of Candlespan
+      placeholder: 0.1.0
+    validations: { required: true }
+  - type: input
+    attributes:
+      label: Browser and system
+      placeholder: Safari 27 on an iPhone
+    validations: { required: true }

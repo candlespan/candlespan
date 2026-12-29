@@ -1,0 +1,7 @@
+{
+  "extends": "../../../tsconfig.json",
+  // The strictest page: an option that may be left out must not be undefined there, unless its type says so.
+  "compilerOptions": { "exactOptionalPropertyTypes": true },
+  "include": ["."],
+  "exclude": []
+}

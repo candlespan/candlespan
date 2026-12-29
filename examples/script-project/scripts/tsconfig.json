@@ -1,0 +1,12 @@
+{
+  // What a script finds where it runs, and nothing else: no page, no network, no clock. The editor on the page of a broker marks the same.
+  "compilerOptions": {
+    "noLib": true,
+    "types": ["@candlespan/scripts/script-globals"],
+    "target": "es2022",
+    "module": "preserve",
+    "strict": true,
+    "noEmit": true
+  },
+  "include": ["*.ts"]
+}

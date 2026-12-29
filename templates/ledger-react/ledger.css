@@ -1,0 +1,80 @@
+/* All colors come from the theme of the chart, see `applyTheme` in Ledger.tsx. */
+.ledger {
+  position: relative;
+  display: grid;
+  grid-template: 'bar' auto 'plot' minmax(0, 1fr) / minmax(0, 1fr);
+  height: 100%;
+  background: var(--candlespan-background);
+  color: var(--candlespan-text);
+  font: 13px/20px system-ui, sans-serif;
+}
+
+/* Lists open down from here, over the plot. */
+.ledger-bar {
+  position: relative;
+  z-index: 1;
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+}
+
+.ledger-symbol,
+.ledger-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ledger-symbol {
+  flex: 1;
+  min-width: 0;
+}
+
+.ledger-plot {
+  grid-area: plot;
+  min-width: 0;
+}
+
+/* A phone: symbol and price stay on top, and the buttons go below the chart, for the thumb. */
+@media (max-width: 639px) {
+  .ledger {
+    grid-template: 'symbol' auto 'plot' minmax(0, 1fr) 'tools' auto / minmax(0, 1fr);
+  }
+
+  .ledger-bar {
+    display: contents;
+  }
+
+  .ledger-symbol,
+  .ledger-tools {
+    position: relative;
+    z-index: 1;
+    padding: 6px 8px;
+  }
+
+  .ledger-symbol {
+    grid-area: symbol;
+    z-index: 2;
+  }
+
+  /* Lists open upwards from here. */
+  .ledger-tools {
+    --candlespan-popup-top: auto;
+    --candlespan-popup-bottom: calc(100% - 2px);
+    --candlespan-button: 1.375;
+    grid-area: tools;
+    min-width: 0;
+  }
+
+  /* One line that can be pushed sideways. Without a `position`, or it would cut the lists off. */
+  .ledger-buttons {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ledger-buttons > * {
+    flex: none;
+  }
+}

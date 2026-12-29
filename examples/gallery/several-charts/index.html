@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Several charts</title>
+<meta name="description" content="Four charts share the symbol and the crosshair, and one row of buttons works on the one that you have pressed. On a phone one chart at a time.">
+<style>
+  :root { color-scheme: dark; font: 14px system-ui, sans-serif; }
+  body { margin: 0; background: #101114; color: #e8e8ea; height: 100dvh; display: flex; flex-direction: column; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 8px; }
+  #row { flex: 1 0 100%; min-width: 0; }
+  #charts { flex: 1; min-height: 0; display: grid; grid: 1fr 1fr / 1fr 1fr; gap: 4px; }
+  #charts > div { min-width: 0; min-height: 0; }
+  #pages { display: none; gap: 8px; }
+  header > :not(#row) button { font: inherit; padding: 6px 12px; border: 1px solid #ffffff24; border-radius: 99px; background: #1f2024; }
+  header > :not(#row) button[aria-pressed=true] { background: #393a40; }
+  @media (max-width: 700px) {
+    #charts { grid: 1fr / 1fr; }
+    #pages { display: flex; }
+  }
+</style>
+<header>
+  <!-- A list of symbols of your page. It sets the symbol of the chart that is in use. -->
+  <div id="watchlist"><button>ACME</button> <button>ZETA</button></div>
+  <nav id="pages" aria-label="Chart"></nav>
+  <output id="in-use"></output>
+  <div id="row"></div>
+</header>
+<div id="charts"></div>
+<script type="module" src="./main.ts"></script>

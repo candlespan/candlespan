@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.json",
+  // No DOM: a server of a broker runs this too, and what a Worker gives has to come in.
+  "compilerOptions": { "lib": ["es2022"] },
+  "include": ["."]
+}

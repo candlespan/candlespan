@@ -1,0 +1,23 @@
+{
+  "name": "my-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "check": "tsc -p scripts && tsc",
+    "test": "node --test",
+    "build": "npm run check && node tools/build.ts",
+    "values": "node tools/values.ts"
+  },
+  "dependencies": {
+    "@candlespan/core": "file:../..",
+    "@candlespan/indicators": "file:../../packages/indicators",
+    "@candlespan/scripts": "file:../../packages/scripts",
+    "sucrase": "~3.35.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "~7.1",
+    "vite": "~8.4"
+  }
+}

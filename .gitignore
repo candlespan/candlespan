@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.idea/
+.DS_Store
+*.tsbuildinfo
+test-results/
+playwright-report/
+*.tgz
+.angular/
+reports/
+.stryker-tmp*/
+dist-gallery/
+packages/*/LICENSE

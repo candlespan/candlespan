@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "description": "The compilers that check a template, which need TypeScript 6. Not in the package.json above, where its tsc would take the place of our own.",
+  "devDependencies": {
+    "@angular/compiler": "~22.3.4",
+    "@angular/compiler-cli": "~22.3.4",
+    "svelte-check": "~4.8",
+    "typescript": "~6.0",
+    "vue-tsc": "~3.4"
+  }
+}

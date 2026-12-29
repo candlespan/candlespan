@@ -1,0 +1,6 @@
+{
+  "candlespan/ann/person": {
+    "version": 1,
+    "settings": { "intervalMenu": { "favorites": [{ "key": "1h" }, { "key": "2h" }, { "key": "1W" }] } }
+  }
+}

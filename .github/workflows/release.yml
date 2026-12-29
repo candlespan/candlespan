@@ -1,0 +1,32 @@
+# A tag such as v0.1.1 publishes all packages to npm. It does nothing before the variable PUBLISH of the repository is "on".
+# npm knows this file by its name (trusted publishing), so there is no token, and somebody has to approve the environment "npm".
+name: Release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    if: vars.PUBLISH == 'on'
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # npm takes it in place of a token, and signs where the packages come from
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, registry-url: 'https://registry.npmjs.org', package-manager-cache: false }
+      - run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm ci
+      - run: npm run build
+      - run: npm run release

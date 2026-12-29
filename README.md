@@ -99,8 +99,19 @@ createChart(document.getElementById('chart')!, { symbol: 'BTCUSDT', interval: '1
 **The prices come from Binance's public API. Anyone who ships it has to check Binance's
 terms.** A pair that is halted while the page is open still looks live, see
 [what to know before you copy it](examples/README.md#moving-a-folder-into-your-own-project).
-For a server of your own copy [`websocket/datafeed.ts`](examples/websocket/datafeed.ts), whose
-first lines say what it expects.
+
+### Your own server
+
+Copy this file in place of the one above:
+
+```sh
+cp node_modules/@candlespan/core/examples/websocket/datafeed.ts src/datafeed.ts
+```
+
+The import stays, but this `createDatafeed` takes the address of your server:
+`createDatafeed('https://prices.example')`. Its first lines say what it expects of the server.
+Change `BTCUSDT` to a symbol that your server knows, and read the
+[rules for a datafeed](docs/datafeed.md#rules).
 
 ## Work with the chart
 

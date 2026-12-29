@@ -27,9 +27,11 @@ export function samplesOf({ path, text }: Document): Sample[] {
   }))
 }
 
-/** What the `cp` lines of a document take out of the installed core, and where in `src` it is then, or in the `src/app` of Angular. */
+/** What the `cp` lines of a document take out of the installed core, and where in `src` it is then, or in the `src/app` of Angular. The first one for a place counts: a later one is another way, and the samples are for the first. */
 export const copiesOf = ({ text }: Document) =>
-  [...text.matchAll(/^cp (?:-r )?node_modules\/@candlespan\/core\/(\S+) src\/(?:app\/)?(\S+)$/gm)].map(([, from, to]) => ({ from: from!, to: to! }))
+  [...text.matchAll(/^cp (?:-r )?node_modules\/@candlespan\/core\/(\S+) src\/(?:app\/)?(\S+)$/gm)]
+    .map(([, from, to]) => ({ from: from!, to: to! }))
+    .filter(({ to }, i, all) => all.findIndex((each) => each.to === to) === i)
 
 const withoutCode = (text: string) => text.replace(/^```.*?^```$/gms, '').replace(/`[^`\n]+`/g, (code) => code.replace(/[[\]]/g, ''))
 

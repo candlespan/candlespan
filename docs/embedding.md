@@ -63,11 +63,12 @@ policy for Trusted Types. It works with this one:
 ```html
 <meta
   http-equiv="Content-Security-Policy"
-  content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://prices.example.com; require-trusted-types-for 'script'; trusted-types 'none'"
+  content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://prices.example.com wss://prices.example.com; require-trusted-types-for 'script'; trusted-types 'none'"
 />
 ```
 
-`connect-src` is for your datafeed. `worker-src`, `img-src` and `font-src` are not
+`connect-src` is for your datafeed: `https:` for its history, and `wss:` for a WebSocket with live
+bars, which `https:` does not cover. `worker-src`, `img-src` and `font-src` are not
 needed. The browser ignores a `style` attribute in your HTML then, so the height of
 the chart belongs into a CSS file. Test it with a build: the development server of
 Vite needs inline styles.

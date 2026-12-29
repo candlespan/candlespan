@@ -70,14 +70,14 @@ cp -r node_modules/@candlespan/core/examples/react my-chart
 ```
 
 `file:../..` in its `package.json` points nowhere there. So run one of these in the new folder,
-and it takes the packages from npm:
+and it takes the packages from npm. Without `@latest` npm keeps those paths:
 
 ```sh
-npm install @candlespan/core @candlespan/indicators # vite
-npm install @candlespan/core @candlespan/react @candlespan/indicators # react
-npm install @candlespan/core @candlespan/vue @candlespan/indicators # vue
-npm install @candlespan/core @candlespan/svelte @candlespan/indicators # svelte
-npm install @candlespan/core @candlespan/angular @candlespan/indicators # angular
+npm install @candlespan/core@latest @candlespan/indicators@latest # vite
+npm install @candlespan/core@latest @candlespan/react@latest @candlespan/indicators@latest # react
+npm install @candlespan/core@latest @candlespan/vue@latest @candlespan/indicators@latest # vue
+npm install @candlespan/core@latest @candlespan/svelte@latest @candlespan/indicators@latest # svelte
+npm install @candlespan/core@latest @candlespan/angular@latest @candlespan/indicators@latest # angular
 ```
 
 Then `npm run dev` shows it, and `npm start` the one for Angular. If the folder comes from a

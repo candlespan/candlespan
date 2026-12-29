@@ -84,7 +84,7 @@ export class App {
 terms.** A pair that is halted while the page is open still looks live. What else to know is in
 `node_modules/@candlespan/core/examples/README.md`. For a server of your own copy
 `node_modules/@candlespan/core/examples/websocket/datafeed.ts`: its first lines say what it
-expects of the server.
+expects of the server, and it gets the address: `createDatafeed('https://prices.example')`.
 
 ## More
 

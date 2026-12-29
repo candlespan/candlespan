@@ -9,7 +9,7 @@ version=$(sed -n '/"node_modules\/@playwright\/test"/,/"version"/s/.*"version": 
 packages=candlespan-modules-$(cksum < package-lock.json | cut -d ' ' -f 1)
 # shellcheck disable=SC2086 # the options are several words
 exec docker run --rm --init --shm-size=1g ${CONTAINER_OPTIONS:-} \
-  -v "$PWD:/work" -v "$packages:/work/node_modules" -w /work -e CI=1 -e TEST_CONTAINER=1 \
+  -v "$PWD:/work" -v "$packages:/work/node_modules" -w /work -e CI=1 -e TEST_CONTAINER=1 -e GITHUB_ACTIONS \
   "mcr.microsoft.com/playwright:v$version-noble" bash -c '
     [ -e node_modules/.ready ] || { npm ci --no-audit --no-fund && touch node_modules/.ready; } || exit
     # Firefox has no WebGL 2 without a screen.

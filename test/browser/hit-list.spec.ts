@@ -64,9 +64,11 @@ test.describe('with a finger', () => {
     const y = await mountBoth(page, { menu: true, ...small })
     const touch = await toucher(page, browserName)
     for (const [rest, heard] of [[0, ['press line']], [600, ['menu line']]] as const) {
-      await touch('start', [0, 100, y])
-      await page.waitForTimeout(rest)
-      await touch('end', [0, 100, y])
+      if (rest) {
+        await touch('start', [0, 100, y])
+        await page.waitForTimeout(rest)
+        await touch('end', [0, 100, y])
+      } else await tap(touch, 100, y)
       await expect(items(page)).toHaveCount(2)
       expect((await items(page).first().boundingBox())!.height).toBeGreaterThanOrEqual(44)
       await waitForPicks(page)

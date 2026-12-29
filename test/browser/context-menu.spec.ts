@@ -7,7 +7,7 @@ import { chartHasFocus } from './hit-list-setup.ts'
 import { watchMenus } from './hits-setup.ts'
 import { at, layout } from './input-setup.ts'
 import { errors } from './modules-setup.ts'
-import { toucher } from './touch.ts'
+import { tap, toucher } from './touch.ts'
 
 declare global {
   interface Window {
@@ -225,8 +225,7 @@ test.describe('with a finger', () => {
     await giveFinger(page, browserName)
     await mountMenu(page, { width: 390, height: 500, polish: true })
     const touch = await toucher(page, browserName)
-    await touch('start', [0, 150, 400])
-    await touch('end', [0, 150, 400])
+    await tap(touch, 150, 400)
     await expect(menu(page)).toHaveCount(0)
     await touch('start', [0, 150, 400])
     await page.waitForTimeout(600)

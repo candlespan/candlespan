@@ -11,6 +11,8 @@ export default defineConfig({
   globalTimeout: 4 * 3_600_000,
   // Fonts and graphics are part of a picture. There are some of macOS and of the container, see test/container.sh.
   ignoreSnapshots: process.platform !== 'darwin' && !process.env.TEST_CONTAINER,
+  // On GitHub the logs need a login, and annotations do not: they name each test that failed.
+  reporter: process.env.GITHUB_ACTIONS ? [['dot'], ['github']] : undefined,
   use: { baseURL: url },
   // Pictures of Firefox and WebKit have no blur behind glass. On the screen it is there: their videos show it.
   projects: [

@@ -51,7 +51,7 @@ for (const sample of samples.filter((each) => guide.includes(each) || isWhole(ea
     if (sample.code.includes('createDatafeed(window)')) await fakeBinance(page)
     await open(page)
     const url = await serve(page, sample)
-    // What the page gives beside the element and the prices: a list or a button of its own, a function that finds symbols, a user, a storage, a second datafeed, a price or trading hours.
+    // What the page gives beside the element and the prices: a list or a button of its own, a function that finds symbols, a user, a storage, a second datafeed, a price, trading hours or a language.
     const withSelect = sample.code.includes('HTMLSelectElement')
     const withShell = sample.code.includes('shell.querySelector')
     const withSecond = sample.code.includes('indexes: Datafeed')
@@ -62,7 +62,8 @@ for (const sample of samples.filter((each) => guide.includes(each) || isWhole(ea
     const withUser = /\buser(Id)?: string\)/.test(sample.code)
     const withButton = sample.code.includes('button: HTMLButtonElement')
     const withHours = sample.code.includes('builtIntervals(')
-    await page.evaluate(async ([url, withSelect, withShell, withSecond, withPrice, withPlace, withBoxes, withHeader, withUser, withButton, withHours]) => {
+    const withLanguage = sample.code.includes('picked: Picked')
+    await page.evaluate(async ([url, withSelect, withShell, withSecond, withPrice, withPlace, withBoxes, withHeader, withUser, withButton, withHours, withLanguage]) => {
       const { harness } = window
       const feed = new harness.FakeDatafeed()
       feed.pages = [harness.generateBars(300)]
@@ -77,14 +78,14 @@ for (const sample of samples.filter((each) => guide.includes(each) || isWhole(ea
         const other = Object.assign(async () => [], { id: 'ann', read: () => ({}), write() {} })
         // Several charts, and the row above them.
         if (withHeader) return void value([box], box.parentElement!.insertBefore(document.createElement('div'), box), feed)
-        return void (await value(withBoxes ? [box] : box, feed, withSelect ? document.createElement('select') : withSecond ? feed : withPrice ? 100 : withUser ? 'ann' : withButton ? document.createElement('button') : other))
+        return void (await value(withBoxes ? [box] : box, feed, withSelect ? document.createElement('select') : withSecond ? feed : withPrice ? 100 : withUser ? 'ann' : withButton ? document.createElement('button') : withLanguage ? 'pl' : other))
       }
       if (name === 'pair') return void value(box, box.parentElement!.appendChild(box.cloneNode()), feed)
       if (name === 'PriceView') return new value(box, feed).setLook('light')
       const made = typeof value === 'function' ? (withPlace ? value(document.body.appendChild(document.createElement('div'))) : value()) : value
       const module = 'calculate' in made ? harness.indicators({ available: [made], initial: [{ id: made.id }] }) : made
       harness.createChart(box, { symbol: 'DEMO', interval: '1m', datafeed: feed, modules: [module] })
-    }, [url, withSelect, withShell, withSecond, withPrice, withPlace, withBoxes, withHeader, withUser, withButton, withHours] as const)
+    }, [url, withSelect, withShell, withSecond, withPrice, withPlace, withBoxes, withHeader, withUser, withButton, withHours, withLanguage] as const)
     // Prices, and with Polish or a format of the page other ones than usual.
     await expect(page.locator('[data-part=legend]').first()).toContainText(/(Close|Zamkn\.)\s.*\d/)
     await nextFrame(page)

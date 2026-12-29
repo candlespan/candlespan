@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { control, nextFrame } from './chart-setup.ts'
 import { at, drag, layout, move, ready, shown, wheel } from './input-setup.ts'
-import { toucher } from './touch.ts'
+import { tap, toucher } from './touch.ts'
 
 test('dragging in an extra pane pans in time only, dragging its axis does nothing', async ({ page }) => {
   await ready(page, { extraPanes: 1 })
@@ -108,8 +108,7 @@ test.describe('zoom', () => {
     await ready(page, { extraPanes: 1 })
     const { panes } = await layout(page)
     const touch = await toucher(page, browserName)
-    await touch('start', [0, 300, panes[1]!.top + 20])
-    await touch('end', [0, 300, panes[1]!.top + 20])
+    await tap(touch, 300, panes[1]!.top + 20)
     expect((await shown(page)).crosshair).not.toBeNull()
   })
 })

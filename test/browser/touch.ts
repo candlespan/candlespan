@@ -14,7 +14,22 @@ export async function toucher(page: Page, browserName: string) {
   let primary: number | undefined
   const session = browserName === 'chromium' ? await page.context().newCDPSession(page) : null
   const types = { start: 'pointerdown', move: 'pointermove', end: 'pointerup', cancel: 'pointercancel' }
-  return async (phase: Phase, ...fingers: Finger[]) => {
+  const tap = async (x: number, y: number) => {
+    const point = await at(page, x, y)
+    if (session) {
+      const touchPoints = [{ id: 0, x: point[0], y: point[1] }]
+      await Promise.all((['touchStart', 'touchEnd'] as const).map((type) => session.send('Input.dispatchTouchEvent', { type, touchPoints })))
+      return
+    }
+    await page.evaluate(([clientX, clientY]) => {
+      const target = document.elementFromPoint(clientX, clientY) ?? window.chart.canvas('overlay')
+      const init = { pointerId: 10, pointerType: 'touch', isPrimary: true, button: 0, clientX, clientY }
+      for (const type of ['pointerdown', 'pointerup']) {
+        target.dispatchEvent(new PointerEvent(type, { ...init, bubbles: true, cancelable: true, composed: true }))
+      }
+    }, point)
+  }
+  const touch = async (phase: Phase, ...fingers: Finger[]) => {
     const lifted: [number, [number, number]][] = []
     for (const [id, x, y] of fingers) {
       const point = await at(page, x, y)
@@ -44,9 +59,11 @@ export async function toucher(page: Page, browserName: string) {
       touchPoints: (named ?? lifted).map(([id, [x, y]]) => ({ id, x, y })),
     })
   }
+  return Object.assign(touch, { tap })
 }
 
-export async function tap(touch: Awaited<ReturnType<typeof toucher>>, x: number, y: number): Promise<void> {
-  await touch('start', [0, x, y])
-  await touch('end', [0, x, y])
-}
+/**
+ * Both steps in one go. A finger that is down for 500 ms asks for a menu, and on a busy machine two steps that wait for each
+ * other can take that long.
+ */
+export const tap = (touch: Awaited<ReturnType<typeof toucher>>, x: number, y: number): Promise<void> => touch.tap(x, y)

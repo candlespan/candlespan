@@ -1,7 +1,7 @@
 // A finger on something that a module lets it drag. How the touches are made: see touch.ts.
 import { expect, test, type Page } from '@playwright/test'
 import type { GrabLineOptions } from '../helpers/grab-line.ts'
-import { colored, nextFrame } from './chart-setup.ts'
+import { colored, nextFrame, pressAt } from './chart-setup.ts'
 import { heard, heightOf, mountLine, seen, sendMenu, view, watchMenus } from './hits-setup.ts'
 import { shown } from './input-setup.ts'
 import { tap, toucher } from './touch.ts'
@@ -214,13 +214,11 @@ test('600 ms and up: menu, and a press only if it is not taken', async ({ page, 
 
 test('499 ms and up: press, from 500 ms on: menu', async ({ page, browserName }) => {
   const { touch, y } = await setup(page, browserName, { menu: true })
-  const at = (now: number) =>
-    page.evaluate((now) => void Object.defineProperty(Event.prototype, 'timeStamp', { configurable: true, get: () => now }), now)
   for (const [ms, calls] of [[300, ['press']], [499, ['press']], [500, ['menu']]] as const) {
     await page.evaluate(() => void (window.line.seen.calls.length = 0))
-    await at(1000)
+    await pressAt(page, 0)
     await touch('start', [0, 300, y])
-    await at(1000 + ms)
+    await pressAt(page, ms)
     await touch('end', [0, 300, y])
     expect(await heard(page)).toEqual(calls)
   }
@@ -265,6 +263,7 @@ test('the menu event that a browser sends for a finger asks nobody, and is preve
   const send = async () => {
     for (const off of [20, 24]) await sendMenu(page, 300, y + off, { pointerType: 'touch' })
   }
+  await pressAt(page, 0) // the finger is up at once, however long the steps between take
   await touch('start', [0, 300, y])
   await send()
   expect([await menus(), await heard(page)]).toEqual([[true, false], []])

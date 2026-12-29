@@ -44,7 +44,7 @@ async function chartOf(page: Page, name: string) {
   const url = new RegExp(`/${name}/`)
   await expect.poll(() => page.frame({ url }), name).not.toBeNull()
   // The favorites of the interval menu are a group too.
-  return page.frame({ url })!.locator('[role=group][aria-label*="ACME, "]').first()
+  return page.frame({ url })!.locator(':is([role=group][aria-label*="ACME, "], [role=group][aria-label^="My file, "])').first()
 }
 
 test('each example runs next to its code, and nothing is there of what is left out', async ({ page }, info) => {
@@ -55,7 +55,7 @@ test('each example runs next to its code, and nothing is there of what is left o
   await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(names.length)
   for (const name of names) {
     await page.locator(`nav a[href="#${name}"]`).click()
-    await expect(await chartOf(page, name), name).toHaveAttribute('aria-label', /ACME, \w+, \d/, { timeout: 15_000 })
+    await expect(await chartOf(page, name), name).toHaveAttribute('aria-label', /(ACME|My file), \w+, \d/, { timeout: 15_000 })
     await page.getByRole('tab', { name: 'main.ts' }).click()
     expect(await page.locator('#code').textContent()).toBe(readFileSync(`examples/gallery/${name}/main.ts`, 'utf8'))
   }

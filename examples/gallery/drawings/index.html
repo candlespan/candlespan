@@ -3,10 +3,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drawings</title>
-<meta name="description" content="A trader draws lines, boxes and Fibonacci levels, changes them, and finds them again after a reload.">
+<meta name="description" content="Draw lines, boxes and Fibonacci levels, and see the time and the price that are stored of each end. Reload the page, and they are the same.">
 <style>
-  body { margin: 0; background: #101114; }
-  #chart { height: 100dvh; }
+  :root { color-scheme: dark; font: 14px system-ui, sans-serif; }
+  body { margin: 0; background: #101114; color: #e8e8ea; height: 100dvh; display: grid; grid: 1fr / 1fr 300px; }
+  #chart { min-width: 0; min-height: 0; }
+  aside { min-height: 0; overflow: auto; padding: 12px; border-left: 1px solid #8883; }
+  h1 { margin: 16px 0 0; font: 600 14px system-ui, sans-serif; }
+  button { font: inherit; color: inherit; padding: 6px 12px; border: 1px solid #8886; border-radius: 99px; background: #8882; }
+  button[aria-pressed=true] { background: #8886; }
+  table { width: 100%; margin: 8px 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 4px 0; font-weight: 400; text-align: right; vertical-align: top; }
+  th:first-child { text-align: left; }
+  thead th { font-size: 12px; opacity: 0.75; }
+  tbody th { border-top: 1px solid #8884; }
+  tbody th ~ td { border-top: 1px solid #8884; }
+  label { display: block; margin: 12px 0; }
+  p { margin: 8px 0; line-height: 1.4; }
+  @media (max-width: 700px) {
+    body { grid: minmax(0, 1fr) minmax(0, 42%) / 1fr; }
+    aside { padding: 8px 12px; border: 0; border-top: 1px solid #8883; }
+    h1 { margin-top: 8px; }
+  }
 </style>
 <div id="chart"></div>
+<aside aria-label="What is stored">
+  <div id="symbols" role="group" aria-label="Symbol"><button>ACME</button> <button>ZETA</button></div>
+  <h1>Drawings of this symbol</h1>
+  <p id="empty">None yet. Pick a tool of the chart and set its two ends.</p>
+  <table id="list" hidden>
+    <thead><tr><th scope="col">Drawing</th><th scope="col">Day</th><th scope="col">Price</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <button id="reload">Reload the page</button>
+  <label><input type="checkbox" id="fail" autocomplete="off"> Simulate a failed save</label>
+  <p id="stored" role="status"></p>
+</aside>
 <script type="module" src="./main.ts"></script>

@@ -77,7 +77,7 @@ History:
 - `limit` is 1000, or 100 for the newest page when the chart fills a [gap](#gaps). It may return fewer bars. If you cap the answer, keep the newest bars, not the oldest.
 - **An empty array means there is no older history.** The chart stops asking. If a request fails, reject instead. If your data has a hole, return the bars from before it.
 - The chart can ask for the same bars again, also for those that came live: above [`view.maxBars`](options.md#look-and-input) it lets the oldest ones go.
-- Every price and time is a finite number, `high` is not below `low`, `closed` is `true`, `false` or missing, and times are strictly ascending. A page that breaks this is rejected as a whole, also for one bar of 1000: see [A server with bad bars](#a-server-with-bad-bars). The chart does not check that a price is above 0, or that `open` and `close` lie between `high` and `low`.
+- Every price and time is a finite number, `high` is not below `low`, `closed` is `true`, `false` or missing, and times are strictly ascending. A page that breaks this is rejected as a whole, also for one bar of 1000: see [A server with bad bars](#a-server-with-bad-bars). The chart does not check that a price is above 0, or that `open` and `close` lie between `high` and `low`. [Check timestamps in a CSV file](https://candlespan.com/examples/csv-candlestick-chart/) shows such mistakes with their line.
 - A `volume` that is no finite number, such as `null` or `"100"`, counts as none, also in a live bar. The bar itself stays, and nothing reports it.
 - If you send `closed` with live bars, send it in your history too. A page without it leaves a closed bar closed as long as its prices and its volume are the same. But when a page replaces all bars, as after `reload()` or a [gap](#gaps) that is too long, only the page counts, and without the field the last bar of a closed market counts as open.
 
@@ -177,6 +177,8 @@ export function showChart(container: HTMLElement, datafeed: Datafeed) {
 }
 ```
 
+[Inspect the minutes inside a five-minute candle](https://candlespan.com/examples/built-intervals/) shows it with the rows of a server.
+
 A symbol gets an interval when it has the smaller one and not yet that one. So one table
 does for all symbols, and what your server learns later is taken from there.
 
@@ -192,7 +194,7 @@ Any other pair throws, and so does one that is built from a built one: name `1m`
 - What trades outside of `hours` is in no built bar. So put the closing auction and extended hours into them if you send those bars.
 - The smaller bars must not reach over the start of a session. With a session from 09:30, `4h` needs `30m` or less, and from `1h` it is not offered. The console says that too.
 - `1D` has the date of its trading day, also when the session begins on the evening before. A week begins on Monday, and on Sunday where the market is open on Sunday and closed on Saturday.
-- A live bar of yours can correct one of the last ten closed bars too. An older one counts after the next load.
+- A live bar of yours can also correct one of the last ten bars that have closed since the chart began to get live prices. An older one counts after the next load, such as `chart.reload()`.
 - One page can take many requests to your server: `4h` from `1m` has 240 of its bars in one. Choose the largest one that fits.
 - All [rules](#rules) count for the smaller bars, above all to return the open bar and nothing from a cache.
 - A wrapper of yours around it has to hand on the same `SymbolInfo` object, and is made with a spread: `{ ...built, getBars }`.
@@ -313,6 +315,9 @@ for the newest 100 bars, which mostly closes the gap, and then for older pages o
 bars replace the old ones, and older history loads again on demand. Until the gap
 is filled the chart shows "Not live" and the last price tag is gray. So in a quiet
 market each load has that for as long as this one request takes.
+
+[Replay a WebSocket disconnect](https://candlespan.com/examples/websocket-reconnect/) step by step, and see what the
+server knows, what the chart asks for and what it has.
 
 **Return the open bar too, closed bars at once, and nothing from a cache.** Then
 the chart is live as soon as it has your answer. If the page of 100 bars is empty

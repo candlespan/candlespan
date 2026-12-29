@@ -33,7 +33,7 @@ export function show(boxes: HTMLElement[], datafeed: Datafeed, user: { id: strin
 - All [settings of the modules](modules.md#settings-of-a-trader) of each chart: indicators, chart type, scale, volume, links.
 - The interval of each chart, as this browser has left it. Looking around in another interval or symbol changes nothing for other tabs.
 - **The symbol stays** when another layout is opened. A trader can tick "Always open with ACME" for a layout. Of [linked charts](linked-charts.md) one that does not share its symbol comes back with its own.
-- What belongs to the person, such as the colors of the candles and the drawings, is the same in all layouts, and in all charts of the page at once.
+- What belongs to the person, such as the colors of the candles and the drawings, is the same in all layouts, and in all charts of the page at once. [See which drawings follow a symbol](https://candlespan.com/examples/drawings/).
 - The theme and the language are never in it.
 
 The first change makes the first layout, "My layout". Until then a chart has what

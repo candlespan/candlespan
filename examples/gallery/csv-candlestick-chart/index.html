@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A chart from a CSV file</title>
+<meta name="description" content="Paste rows or choose a file. Every row is checked, a mistake is told with its line, and the candles come from an array in the browser.">
+<style>
+  :root { color-scheme: dark; --wrong: #ff9a8f; }
+  :root[data-theme=light] { --wrong: #b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; display: flex; flex-direction: column; min-height: 100dvh; background: #101114; color: #e6e6e8; font: 14px/1.4 system-ui, sans-serif; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; }
+  header > label:first-child, textarea, p { flex: 1 0 100%; margin: 0; }
+  textarea { min-width: 0; height: 104px; padding: 8px 10px; border: 1px solid #80828c; border-radius: 10px; background: none; color: inherit; font: 13px/1.5 ui-monospace, monospace; white-space: pre; resize: vertical; }
+  textarea[aria-invalid=true] { border-color: var(--wrong); }
+  button { min-height: 36px; padding: 0 14px; border: 1px solid #2b2c34; border-radius: 18px; background: #1a1b20; color: inherit; font: inherit; cursor: pointer; }
+  button:hover { filter: brightness(1.2); }
+  :focus-visible { outline: 2px solid #6bb0ff; outline-offset: 1px; }
+  label:has(input) { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 4px; }
+  .quiet { opacity: 0.75; }
+  #result { min-height: 1.4em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  #result.wrong { color: var(--wrong); }
+  #chart { flex: 1 0 300px; height: 300px; }
+  /* Room for a longer message, so that the chart does not jump. */
+  @media (max-width: 700px) { #result { min-height: 4.2em; } }
+</style>
+<header>
+  <label for="rows">Rows of the file</label>
+  <textarea id="rows" spellcheck="false" autocomplete="off" aria-describedby="result"></textarea>
+  <button id="plot">Plot</button>
+  <button id="choose">Choose a file</button>
+  <label><input type="checkbox" id="in-seconds" autocomplete="off"> Times are in seconds</label>
+  <input type="file" id="file" accept=".csv,.txt,text/csv,text/plain" aria-label="CSV file" hidden>
+  <button id="sample">Load sample</button>
+  <button id="seconds">Use seconds</button>
+  <button id="duplicate">Try duplicate time</button>
+  <button id="reset">Reset</button>
+  <p class="quiet">Historical file, no live updates. The rows stay in this browser.</p>
+  <p id="result" role="status"></p>
+</header>
+<div id="chart"></div>
+<script type="module" src="./main.ts"></script>

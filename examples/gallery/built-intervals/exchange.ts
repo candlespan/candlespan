@@ -45,6 +45,18 @@ setInterval(() => {
   for (const [{ onBar }, interval] of listeners) onBar(barsOf(interval).at(-1)!)
 }, 500)
 
+/** Another volume for a minute that is over, as when a trade is reported late. The minute takes the place of the one before. */
+export function correct(time: number, volume: number): void {
+  const i = minutes.findIndex((bar) => bar.time === time)
+  const day = days.findIndex((bar) => bar.time === dayOf(time))
+  days[day] = { ...days[day]!, volume: days[day]!.volume! + volume - minutes[i]!.volume! }
+  minutes[i] = { ...minutes[i]!, volume }
+}
+
+/** The last five minutes that were complete when you came. Little was traded, so their volumes are easy to add up. */
+export const quiet = Math.floor(Date.now() / (5 * MINUTE)) * 5 * MINUTE - 5 * MINUTE
+for (const [i, volume] of [2, 3, 5, 7, 11].entries()) correct(quiet + i * MINUTE, volume)
+
 const session = ['09:30-16:00']
 
 /** Your server: it knows bars of a minute and of a day, and when the market is open. */

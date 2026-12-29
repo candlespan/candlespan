@@ -22,6 +22,8 @@ a bar, for example `1.2K`, written as in the language of the chart. Zoomed out
 until bars are narrower than a pixel, neighbors share a column, that of the
 largest volume.
 
+These columns stand under their time. You can also [show volume by price instead of time](https://candlespan.com/examples/volume-studies/).
+
 A symbol whose bars have no volume, or only 0, has no pane: the prices get its
 room.
 

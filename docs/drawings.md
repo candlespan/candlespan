@@ -103,6 +103,7 @@ The drawings are part of what [a trader has set](options.md): they belong to the
 trader and not to one chart, each with the `id` of its symbol. An end of a line
 is a time and a price, never a place in the picture, so a line stands where it
 was drawn after a reload, with older bars and in another interval.
+[Compare a line before and after a reload](https://candlespan.com/examples/drawings/).
 
 A dotted line says that one of its ends is only about right: it is in the
 future, or it was set on a shorter interval than the one that is shown. A trend

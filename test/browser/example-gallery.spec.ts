@@ -15,7 +15,7 @@ for (const name of names) {
     const link = page.getByRole('navigation').locator('[aria-current]')
     await expect(link).toHaveAttribute('href', `#${name}`)
     // An example can have several charts, and other groups in front of them.
-    const chart = page.frameLocator('#example').getByRole('group', { name: /ACME, (5s|5m|1D|1W), \d/ }).first()
+    const chart = page.frameLocator('#example').getByRole('group', { name: /(ACME, (5s|1m|5m|1D|1W)|My file, 1m), \d/ }).first()
     await expect(chart).toBeVisible({ timeout: 15_000 })
     await page.getByRole('tab', { name: 'main.ts' }).click()
     expect(await page.locator('#code').textContent()).toBe(readFileSync(`${folder}/${name}/main.ts`, 'utf8'))

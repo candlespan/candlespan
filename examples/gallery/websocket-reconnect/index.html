@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A lost connection</title>
+<meta name="description" content="Disconnect a live chart, let it miss two candles and connect again. See what the server knows, what the chart asks for and what it has.">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #101114; color: #e6e6e8; font: 14px/1.45 system-ui, sans-serif; }
+  main { display: grid; grid-template: auto 1fr / minmax(0, 1fr) 400px; height: 100dvh; }
+  .controls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px 0; }
+  .controls > div { display: flex; flex-wrap: wrap; gap: 8px; }
+  .controls > div + div { margin-left: auto; }
+  #next { flex: 1 0 100%; min-height: 2.9em; margin: 0; font-size: 15px; }
+  button { min-height: 36px; padding: 0 14px; border: 1px solid #8886; border-radius: 18px; background: #8882; color: inherit; font: inherit; cursor: pointer; }
+  button:hover { background: #8884; }
+  button:focus-visible { outline: 2px solid #6bb0ff; outline-offset: 2px; }
+  [data-step][aria-disabled=false] { border-color: #2f6fdb; background: #2f6fdb; color: #fff; }
+  [aria-disabled=true] { opacity: .5; cursor: default; }
+  [aria-pressed=true] { border-color: #6bb0ff; background: #6bb0ff33; }
+  #chart { min-height: 0; padding-top: 10px; }
+  #chart > div { height: 100%; }
+  aside { display: flex; flex-direction: column; min-height: 0; padding: 12px 14px; gap: 10px; }
+  aside p { margin: 0; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  caption { padding-bottom: 4px; text-align: left; font-weight: 600; }
+  th, td { width: 24%; padding: 5px 8px 5px 0; border-bottom: 1px solid #8884; text-align: left; vertical-align: bottom; font-weight: 400; }
+  thead th { font-size: 12px; opacity: .75; }
+  tbody tr { height: 31px; }
+  td:last-child { font-weight: 600; }
+  .wrong { color: light-dark(#9a5200, #f0a03c); }
+  h2 { margin: 0; font-size: 14px; }
+  #log { flex: 1; min-height: 90px; margin: 0; padding-left: 26px; overflow: auto; font-size: 13px; }
+  @media (max-width: 760px) {
+    main { display: block; height: auto; }
+    .controls > div + div { margin-left: 0; }
+    #chart { height: 170px; }
+    #next { min-height: 5.8em; }
+    #log { overflow: visible; }
+  }
+</style>
+<main>
+  <div class="controls">
+    <p id="next" role="status">The chart loads.</p>
+    <div role="group" aria-label="Steps">
+      <button type="button" data-step="disconnect">Disconnect</button>
+      <button type="button" data-step="advance">Advance two minutes</button>
+      <button type="button" data-step="reconnect">Reconnect</button>
+      <button type="button" data-step="release">Release history</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+    <div role="group" aria-label="What goes wrong">
+      <button type="button" data-failures="0" aria-pressed="true">History works</button>
+      <button type="button" data-failures="3" aria-pressed="false">Three requests fail</button>
+    </div>
+  </div>
+  <div id="chart"></div>
+  <aside>
+    <p id="state"></p>
+    <table>
+      <caption>The close of each candle, simulated connection</caption>
+      <thead><tr><th scope="col">Opens, UTC</th><th scope="col">Server knows</th><th scope="col" id="answer">Last history answer</th><th scope="col">Chart has</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <h2>What happens</h2>
+    <ol id="log" tabindex="0" aria-label="What happens"></ol>
+  </aside>
+</main>
+<script type="module" src="./main.ts"></script>

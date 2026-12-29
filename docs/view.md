@@ -39,6 +39,8 @@ see [A press on the chart](#a-press-on-the-chart).
 - The promise is true once the range is seen. It is false if not all of it is there: the bars begin later, or the zoom does not go so far. Then the chart shows as much as it can. It is false too if somebody moves the chart meanwhile, and then the chart stays with them.
 - A few bars take the middle of the plot and not all of it, where `view.maxBarWidth` is reached.
 
+These are the times of one chart. To show the time under the pointer in others too, [link crosshairs across timeframes](https://candlespan.com/examples/several-charts/).
+
 ## Prices
 
 | `chart.modules.view.prices` | |

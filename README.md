@@ -105,6 +105,9 @@ Then [connect your data](#real-prices).
 
 ## Real prices
 
+Do you have a file and no server? [Start with an OHLC file](https://candlespan.com/examples/csv-candlestick-chart/):
+it becomes a chart without a request.
+
 The package brings a datafeed with live prices of Binance, one file to copy. It needs no key:
 
 ```sh

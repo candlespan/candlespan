@@ -1,7 +1,8 @@
 import { createChart, type Chart, type Interval } from '@candlespan/core'
 import { linked } from '@candlespan/layouts/linked'
 import { localSaved } from '@candlespan/core/storage'
-import { datafeed } from '../made-up-exchange.ts'
+import { datafeed as exchange } from '../made-up-exchange.ts'
+import { startExercise, withExercise } from './exercise.ts'
 import { createModules } from './modules.ts'
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
@@ -12,6 +13,9 @@ const [box, pages, inUse, watchlist] = [element('charts'), element('pages'), ele
 const link = linked()
 // One row for all charts: its buttons belong to the chart in use. Without this line each chart has its own row.
 link.placeRow(element('row'))
+
+// Only for this page: two more symbols, for the exercise.
+const datafeed = withExercise(exchange)
 
 const PLACES: { name: string; interval: Interval }[] = [
   { name: 'first', interval: '5s' },
@@ -65,3 +69,5 @@ link.watch(() => {
   inUse.textContent = link.activeChart ? `Chart in use: ${link.activeChart.symbol}` : ''
   for (const button of watchlist.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.textContent === link.activeChart?.symbol))
 })
+
+startExercise(link, () => charts)

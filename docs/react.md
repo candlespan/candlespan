@@ -115,6 +115,7 @@ cp node_modules/@candlespan/core/examples/websocket/datafeed.ts src/datafeed.ts
 
 The import stays, but this `createDatafeed` takes the address of your server:
 `createDatafeed('https://prices.example')`. Its first lines say what it expects of the server.
+[See what happens when the socket reconnects](https://candlespan.com/examples/websocket-reconnect/), with a server to try it on.
 Change `BTCUSDT` to a symbol that your server knows, and read the
 [rules for a datafeed](datafeed.md#rules).
 

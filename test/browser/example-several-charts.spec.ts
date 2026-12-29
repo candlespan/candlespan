@@ -69,3 +69,46 @@ test('on a phone one chart at a time, and the symbol stays', async ({ page }) =>
   // Nothing is wider than the phone.
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
 })
+
+test('the exercise: one time in bars of four widths, with another symbol, and where a bar is missing', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await open(page)
+  const exercise = page.getByRole('button', { name: 'Exercise' })
+  await exercise.click()
+  await expect(legends(page)).toHaveText([/FIXED.*\d/s, /FIXED.*\d/s, /FIXED.*\d/s, /FIXED.*\d/s], { timeout: 15_000 })
+  const plot = (i: number) => charts(page).nth(i).locator('[aria-roledescription=chart]')
+  const left = async (count: number) => {
+    for (let i = 0; i < count; i++) await page.keyboard.press('Shift+ArrowLeft')
+  }
+  /** Null: this chart has no crosshair, and says its latest bar. */
+  const bars = (...times: (string | null)[]) => expect(legends(page)).toHaveText(times.map((time) => (time ? new RegExp(`Selected.* ${time} UTC`) : /Latest/)))
+
+  // The first press shows the last bar, 10:02:55.
+  await plot(0).focus()
+  await left(24)
+  await bars('10:01:00', '10:01:00', '10:01:00', '10:01')
+  await left(1)
+  await bars('10:00:55', '10:00:45', '10:00:30', '10:00')
+  await left(4)
+  await bars('10:00:35', '10:00:30', '10:00:30', '10:00')
+  await page.keyboard.press('Escape')
+  // The other way the first of the shorter bars counts.
+  await plot(3).focus()
+  await left(3)
+  await bars('10:00:00', '10:00:00', '10:00:00', '10:00')
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('checkbox', { name: /another symbol/ }).check()
+  await expect(legends(page)).toHaveText([/FIXED/, /FIXED/, /FIXED/, /QUIET.*\d/s])
+  await plot(0).focus()
+  await left(24)
+  await bars('10:01:00', '10:01:00', '10:01:00', '10:01')
+  await left(5)
+  await bars('10:00:35', '10:00:30', '10:00:30', null)
+
+  // The watchlist puts all four together again.
+  await page.getByRole('button', { name: 'ZETA', exact: true }).click()
+  await expect(legends(page)).toHaveText([/ZETA.*\d/s, /ZETA.*\d/s, /ZETA.*\d/s, /ZETA.*\d/s])
+  await expect(page.getByRole('checkbox', { name: /another symbol/ })).toBeHidden()
+  await expect(exercise).toHaveAttribute('aria-pressed', 'false')
+})

@@ -231,6 +231,64 @@ test('what a chart has kept before there were layouts is the start, until there 
   expect([next.at.symbol, heightOf(next)]).toEqual(['ZETA', undefined]);
 });
 
+const drawn = (...keys: string[]) => ({ person: { drawings: { all: keys.map((key) => ({ key })) } } }) as SavedChart;
+const drawnIn = ({ own }: { own: { saved: SavedChart } }) =>
+  (own.saved.person as any).drawings.all.map(({ key }: { key: string }) => key).sort();
+
+test('what waits for room is put together with what another tab has stored meanwhile', () => {
+  const browser = browserHere();
+  const [a, b] = [pageOf(browser.tab()), pageOf(browser.tab())];
+  const [inA, inB] = [a.chart('main'), b.chart('main')];
+  inA.set(drawn('x', 'y'));
+  browser.on.isFull = true;
+  inA.set(drawn('x', 'y', 'a'));
+  inA.set(drawn('x', 'a'));
+  expect(a.store.state.onlyOnThisPage).toBe(true);
+  browser.on.isFull = false;
+  inB.set(drawn('x', 'y', 'b'));
+  // It shows that at once, and has its own as well.
+  expect(drawnIn(inA)).toEqual(['a', 'b', 'x']);
+  inA.set(volume(0.4));
+  expect(a.store.state.onlyOnThisPage).toBe(false);
+  for (const chart of [inA, inB, pageOf(browser.tab()).chart('main')]) expect(drawnIn(chart)).toEqual(['a', 'b', 'x']);
+});
+
+test('earlier versions and a removed layout that wait for room take nothing away from another tab', async () => {
+  const clock = { now: 0 };
+  const browser = browserHere();
+  const a = pageOf(browser.tab(), clock);
+  const inA = a.chart('main');
+  inA.set({ layout: { volume: { height: 0.1 }, levels: { width: 1 } } });
+  const id = a.store.state.open!;
+  const b = pageOf(browser.tab(), clock);
+  const inB = b.chart('main');
+  // Each of them keeps another earlier version.
+  browser.on.isFull = true;
+  clock.now = 5 * HOUR;
+  inA.set(volume(0.2));
+  browser.on.isFull = false;
+  clock.now = 6 * HOUR;
+  inB.set({ layout: { levels: { width: 5 } } });
+  b.store.goBack(id, 0);
+  a.store.create('Second');
+  const times = async (page: typeof a) => (await page.store.earlier(id)).map(({ at }) => at / HOUR);
+  expect([await times(a), await times(b)]).toEqual(Array(2).fill([6, 0]));
+  // Removed here while there is no room, and changed there: the change counts.
+  browser.on.isFull = true;
+  a.store.remove(id);
+  browser.on.isFull = false;
+  inB.set({ layout: { levels: { width: 7 } } });
+  a.store.create('Third');
+  expect(pageOf(browser.tab()).names()).toEqual([null, 'Second', 'Third']);
+  // Removed there, and nothing new here.
+  browser.on.isFull = true;
+  a.store.rename(a.store.state.open!, 'Other');
+  browser.on.isFull = false;
+  b.store.remove(id);
+  a.store.create('Fourth');
+  expect(pageOf(browser.tab()).names()).toEqual(['Fourth', 'Other', 'Second']);
+});
+
 /** Two charts that `localSaved` has kept: each one has its settings and its place, and both have the same drawings. */
 const drawings = ['x', 'y'].map((key) => ({ key, tool: 'line' }));
 const keptBefore = (chart: string) => ({

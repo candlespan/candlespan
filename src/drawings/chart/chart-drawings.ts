@@ -121,6 +121,12 @@ export class ChartDrawings {
     return points && points.length !== found?.points ? undefined : found;
   }
 
+  /** Without one it is nowhere to be seen. */
+  private hasTool(key: string): boolean {
+    const drawing = this.find(key);
+    return drawing !== undefined && this.toolOf(drawing) !== undefined;
+  }
+
   /** In the order in which they are drawn, the selected one last. That one is seen in any case, or a press on it would point at nothing. */
   shown(): readonly ShownInPicture[] {
     const all = this.ofSymbol().flatMap((stored) => {
@@ -165,7 +171,7 @@ export class ChartDrawings {
 
   listChanged(): void {
     this.together(() => {
-      if (this.selected !== null && !this.find(this.selected)) this.select(null);
+      if (this.selected !== null && !this.hasTool(this.selected)) this.select(null);
     });
   }
 
@@ -176,7 +182,7 @@ export class ChartDrawings {
 
   /** `isChosen`: by hand, with a press or out of the list "Several things here". */
   select(key: string | null, isChosen = false): void {
-    if (key !== null && !this.find(key)) return;
+    if (key !== null && !this.hasTool(key)) return;
     this.together(() => {
       const before = this.selected;
       this.isChosen = key !== null && (isChosen || (this.isChosen && key === before));
@@ -277,7 +283,7 @@ export class ChartDrawings {
       ...(isHidden && { hidden: true }),
       ...(limit && { upTo: limit }),
     };
-    const tool = this.toolOf({ tool: drawing.tool });
+    const tool = this.toolOf({ ...drawing, points });
     const after = {
       ...before,
       points: tool ? withTimes(points, tool) : points,

@@ -130,15 +130,66 @@ test('one without an end asks for older bars also when all of its points are bef
   expect(historyOf(defineDrawing({ id: 'b', name: 'B', endless: true, ...lines }))).toBe(true);
 });
 
-test('a stored drawing with another number of points than its tool is kept and not shown', () => {
+test('a stored drawing with another number of points than its tool is kept as it is, and not shown', () => {
   const old = chartWith(trendLine);
   const { key } = old.api.add({ tool: 'trend-line', points: LINE });
-  const other = defineDrawing({ id: 'trend-line', name: 'Other', points: 3, inputs: {}, shapes: () => [] });
+  const other = defineDrawing({
+    id: 'trend-line',
+    name: 'Other',
+    points: 3,
+    timeFrom: { 1: 0 },
+    inputs: {},
+    shapes: () => [],
+  });
   const chart = chartWith(other);
   chart.host.kept.replace(old.saved)();
   chart.paint();
   expect(chart.api.now.drawings).toEqual([]);
-  chart.api.select(null);
+  chart.api.select(key);
+  expect(chart.api.now.selected).toBe(null);
+  // Its times are not those of the other tool.
+  expect(() => chart.api.change(key, { locked: true })).toThrow('no tool "trend-line" for 2 points');
   chart.api.removeAll();
-  expect(JSON.stringify(chart.saved)).toContain(key);
+  expect(chart.saved).toEqual(old.saved);
+  old.api.select(key);
+  old.api.update({ available: [other] });
+  expect(old.api.now.selected).toBe(null);
+});
+
+test('a point can only take the time of one that has its own', () => {
+  const lines = { points: 3, inputs: {}, shapes: () => [] } as const;
+  for (const timeFrom of [{ 0: 0 }, { 1: 0, 2: 1 }, { 0: 1, 1: 0 }, { 2: 3 }, { 3: 0 }]) {
+    expect(() => chartWith(defineDrawing({ id: 'a', name: 'A', timeFrom, ...lines }))).toThrow(
+      'drawings: "timeFrom" of "a" has to take times from points that have their own',
+    );
+  }
+  expect(() => chartWith(defineDrawing({ id: 'a', name: 'A', timeFrom: { 0: 2, 1: 2 }, ...lines }))).not.toThrow();
+});
+
+test('no older bars for a time that a point does not use', () => {
+  const lines = { points: 3, inputs: {}, shapes: () => [] } as const;
+  const chart = chartWith(defineDrawing({ id: 'a', name: 'A', ...lines }));
+  chart.api.add({ tool: 'a', points: [at(80, 50), at(85, 51), { ...at(0, 52), time: TIMES[0]! - 1e9 }] } as never);
+  chart.paint();
+  expect(chart.history).toBeGreaterThan(0);
+  // The same drawing, once the tool says that the third point has the time of the second one.
+  chart.api.update({ available: [defineDrawing({ id: 'a', name: 'A', timeFrom: { 2: 1 }, ...lines })] });
+  chart.paint();
+  expect(chart.history).toBe(0);
+});
+
+test('a text without a place cannot be pressed', () => {
+  const lost = defineDrawing({
+    id: 'a',
+    name: 'A',
+    points: 1,
+    inputs: {},
+    // As the level of an extension below 0 on a logarithm.
+    shapes: ({ points: [[x]] }) => [{ text: 'A level', at: [x, NaN], color }],
+  });
+  const chart = chartWith(lost);
+  chart.api.add({ tool: 'a', points: [at(80, 50)] });
+  chart.paint();
+  chart.click(360, 20);
+  expect(chart.api.now.selected).toBe(null);
 });

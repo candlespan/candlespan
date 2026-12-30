@@ -26,6 +26,13 @@ export function withOptions(
     throw new TypeError('drawings: "available" must be a list of tools');
   const twice = available.find(({ id }, i) => available.findIndex((each) => each.id === id) !== i);
   if (twice) throw new TypeError(`drawings: "${twice.id}" is in "available" twice`);
+  const lost = available.find(({ points, timeFrom = {} }) =>
+    Object.entries(timeFrom).some(
+      ([to, from]) => Number(to) >= points || from! >= points || timeFrom[from!] !== undefined,
+    ),
+  );
+  if (lost)
+    throw new TypeError(`drawings: "timeFrom" of "${lost.id}" has to take times from points that have their own`);
   for (const [name, value] of Object.entries({ controls, magnet, keyboard })) {
     if (typeof value !== 'boolean') throw new TypeError(`drawings: "${name}" must be a boolean, got ${typeof value}`);
   }

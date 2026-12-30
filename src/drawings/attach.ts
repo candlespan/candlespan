@@ -209,8 +209,8 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
           });
         },
         change(drawing, { points, inputs, locked, hidden, upTo }) {
-          const { key, tool: id } = wanted(drawing);
-          const tool = toolOf(id);
+          const { key, tool: id, points: stored } = wanted(drawing);
+          const tool = toolOf(id, stored);
           if (inputs) checkInputs(tool, inputs);
           if (upTo) parseInterval(upTo);
           own.change(key, { points: points && pointsFor(tool, points), inputs, locked, hidden, upTo });

@@ -72,7 +72,8 @@ export function placed(
   return {
     strokes: strokesOf(drawn, frame),
     fills: drawn.filter((shape) => 'fill' in shape),
-    texts: drawn.filter((shape) => 'text' in shape),
+    // One without a place, as a level below 0 on a logarithm, would be under every pointer.
+    texts: drawn.flatMap((shape) => ('text' in shape && shape.at.every(Number.isFinite) ? [shape] : [])),
     points: seen,
     handles: isWhole ? handlesOf(tool).map(([time, price]): Px => [seen[time]![0], seen[price]![1]]) : [],
     approximate: time !== 'none' && found.some((place) => place?.approximate),
@@ -92,17 +93,18 @@ export function needsOlder(
   { places }: Scene,
 ): boolean {
   if (timeOf(tool) !== 'slope') return false;
-  const isMissing = points.map(({ time, interval }) => places.indexOf(time, interval) === null);
+  const isMissing = withTimes(points, tool).map(({ time, interval }) => places.indexOf(time, interval) === null);
   return isMissing.includes(true) && (isMissing.includes(false) || goesOn(inputs, tool));
 }
 
 /** Whether it would be cut, or gone from the picture, without the bars before `time`. A bar can stand up to one interval beside its date. */
 export function startsBefore(
   time: number,
-  { points, inputs }: Pick<StoredDrawing, 'points' | 'inputs'>,
+  { points: given, inputs }: Pick<StoredDrawing, 'points' | 'inputs'>,
   tool: AnyTool,
 ): boolean {
   if (timeOf(tool) !== 'slope') return false;
+  const points = withTimes(given, tool);
   const mayLose = points.some((point) => point.time - intervalMs(point.interval) < time);
   return mayLose && (goesOn(inputs, tool) || points.some((point) => point.time + intervalMs(point.interval) > time));
 }

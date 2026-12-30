@@ -191,6 +191,29 @@ export function mark(drawings: DrawingsApi, from: number, to: number) {
 }
 ```
 
+`add` throws until the chart knows its symbol, and `chart.ready()` waits only for the modules. So wait for `info` in
+[`onChange`](options.md#state) too:
+
+```ts
+import { createChart, type Datafeed } from '@candlespan/core';
+import { drawings, horizontalLine } from '@candlespan/drawings';
+
+export async function showWithLevel(container: HTMLElement, datafeed: Datafeed) {
+  let known = () => {};
+  const symbolKnown = new Promise<void>((resolve) => (known = resolve));
+  const chart = createChart(container, {
+    symbol: 'DEMO',
+    interval: '1m',
+    datafeed,
+    modules: [drawings({ available: [horizontalLine] })],
+    onChange: ({ info }) => info && known(),
+  });
+  const apis = await chart.ready();
+  await symbolKnown;
+  apis.drawings.add({ tool: 'horizontal-line', points: [{ time: Date.now(), price: 104 }] });
+}
+```
+
 `now` is the same object until something changes. `use`, `select`, `add`, `change`,
 `copy`, `toFront`, `toBack`, `remove`, `removeAll`, `hideAll`, `undo` and `redo` do what the buttons and the
 keys do. `add` and `copy` return the drawing, and each of the others takes it, or its `key`. `goTo(drawing)` brings a drawing into the plot, as a press in the list does. `edit` opens our settings of a drawing, also for a page with buttons of its own.

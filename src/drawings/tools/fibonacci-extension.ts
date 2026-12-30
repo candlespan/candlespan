@@ -4,6 +4,7 @@ import { COLOR, defineDrawing, EXTEND, numbersIn } from './define.ts';
 export const fibonacciExtension = /* @__PURE__ */ defineDrawing({
   id: 'fibonacci-extension',
   name: 'Fibonacci extension',
+  group: 'Fibonacci',
   icon: 'M3 20l5-9 4 5M15 4h6M15 9h6M15 14h6M15 19h6',
   points: 3,
   time: 'ends',

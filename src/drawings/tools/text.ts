@@ -4,6 +4,7 @@ import { COLOR, defineDrawing, SIZE, TEXT } from './define.ts';
 export const text = /* @__PURE__ */ defineDrawing({
   id: 'text',
   name: 'Text',
+  group: 'Notes',
   icon: 'M5 7V5h14v2M12 5v14M9 19h6',
   points: 1,
   opensForm: true,

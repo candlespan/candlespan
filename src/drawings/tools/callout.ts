@@ -4,6 +4,7 @@ import { COLOR, defineDrawing, SIZE, TEXT } from './define.ts';
 export const callout = /* @__PURE__ */ defineDrawing({
   id: 'callout',
   name: 'Callout',
+  group: 'Notes',
   icon: 'M4 5h16v10h-9l-5 4v-4H4z',
   points: 2,
   opensForm: true,

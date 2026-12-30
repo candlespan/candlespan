@@ -4,6 +4,7 @@ import { COLOR, defineDrawing, EXTEND, STYLE, WIDTH, type Px } from './define.ts
 export const channel = /* @__PURE__ */ defineDrawing({
   id: 'channel',
   name: 'Channel',
+  group: 'Lines',
   icon: 'M5 13L15 3M9 21L19 11M3 15a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M12 16a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
   points: 3,
   inputs: { color: COLOR, width: WIDTH, style: STYLE, extend: EXTEND },

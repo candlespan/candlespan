@@ -73,6 +73,7 @@ export const longPosition = /* @__PURE__ */ defineDrawing({
   ...PLAN,
   id: 'long-position',
   name: 'Long position',
+  group: 'Positions and measure',
   icon: 'M4 4h16v16H4zM4 14h16M12 11V7M9.5 9.5L12 7l2.5 2.5',
   shapes: (drawing) => shapes(drawing, 1),
 });
@@ -81,6 +82,7 @@ export const shortPosition = /* @__PURE__ */ defineDrawing({
   ...PLAN,
   id: 'short-position',
   name: 'Short position',
+  group: 'Positions and measure',
   icon: 'M4 4h16v16H4zM4 10h16M12 13v4M9.5 14.5L12 17l2.5-2.5',
   shapes: (drawing) => shapes(drawing, -1),
 });

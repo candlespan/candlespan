@@ -4,6 +4,7 @@ import { COLOR, defineDrawing } from './define.ts';
 export const measure = /* @__PURE__ */ defineDrawing({
   id: 'measure',
   name: 'Measure',
+  group: 'Positions and measure',
   icon: 'M3 16L16 3l5 5L8 21zM7 12l2 2M10 9l3 3M13 6l2 2',
   points: 2,
   handles: [

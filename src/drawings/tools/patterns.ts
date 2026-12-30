@@ -32,6 +32,7 @@ function joined(
 export const xabcd = /* @__PURE__ */ defineDrawing({
   id: 'xabcd',
   name: 'XABCD pattern',
+  group: 'Patterns',
   icon: 'M2 19L7 4L12 14L17 7L22 20L12 14L2 19',
   points: 5,
   inputs: INPUTS,
@@ -66,6 +67,7 @@ export const xabcd = /* @__PURE__ */ defineDrawing({
 export const headAndShoulders = /* @__PURE__ */ defineDrawing({
   id: 'head-and-shoulders',
   name: 'Head and shoulders',
+  group: 'Patterns',
   icon: 'M2 19L5 9L8 16L12 3L16 16L19 9L22 19M2 16H22',
   points: 7,
   inputs: INPUTS,
@@ -86,6 +88,7 @@ export const headAndShoulders = /* @__PURE__ */ defineDrawing({
 export const elliottImpulse = /* @__PURE__ */ defineDrawing({
   id: 'elliott-impulse',
   name: 'Elliott impulse wave',
+  group: 'Patterns',
   icon: 'M2 21L6 13L9 17L14 6L17 10L22 2',
   points: 6,
   inputs: INPUTS,
@@ -97,6 +100,7 @@ export const elliottImpulse = /* @__PURE__ */ defineDrawing({
 export const elliottCorrection = /* @__PURE__ */ defineDrawing({
   id: 'elliott-correction',
   name: 'Elliott correction wave',
+  group: 'Patterns',
   icon: 'M2 4L9 15L15 9L22 21',
   points: 4,
   inputs: INPUTS,

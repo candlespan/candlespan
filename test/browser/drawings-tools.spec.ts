@@ -25,6 +25,38 @@ test('a tool out of the menu, and out of it again', async ({ page }) => {
   expect(await errors(page)).toEqual([]);
 });
 
+test('the menu has the groups as headings', async ({ page }) => {
+  await mountDrawings(page, {}, true);
+  await page.getByRole('button', { name: 'Draw', exact: true }).click();
+  const menu = page.getByRole('menu', { name: 'Draw' });
+  const groups = await menu
+    .getByRole('group')
+    .evaluateAll((all) =>
+      all.map((group) => [group.firstElementChild!.textContent, group.querySelectorAll('button').length]),
+    );
+  expect(groups).toEqual([
+    ['Lines', 8],
+    ['Fibonacci', 3],
+    ['Shapes', 2],
+    ['Patterns', 4],
+    ['Positions and measure', 3],
+    ['Notes', 2],
+  ]);
+  // Tools without a group get a line and no name.
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => {
+    const { drawingTools, drawings } = window.harness;
+    const own = { ...drawingTools[0]!, id: 'acme/line', name: 'Own', group: undefined };
+    window.chart.chart.update({
+      modules: [drawings({ available: [...drawingTools.slice(0, 3), own], place: 'top' })],
+    });
+  });
+  await page.getByRole('button', { name: 'Draw', exact: true }).click();
+  await expect(menu.getByRole('separator')).toHaveCount(1);
+  await expect(menu.getByRole('group')).toHaveCount(2);
+  await expect(menu.getByRole('group').last()).toHaveText('Own');
+});
+
 test('a horizontal line with one click, and a drag anywhere on it moves it', async ({ page }) => {
   await mountDrawings(page, {}, true);
   await pick(page, 'Horizontal line');

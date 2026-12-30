@@ -8,6 +8,7 @@ import type { ChartState } from '../types.ts';
 import { createBar } from './bar.ts';
 import { WARNING } from './chart/changed-prices.ts';
 import type { ChartDrawings } from './chart/chart-drawings.ts';
+import { groupsOf } from './groups.ts';
 import { HIDDEN, KEEP, LIST, MAGNET } from './icons.ts';
 import type { DrawingSettings } from './attach.ts';
 import type { Panels } from './panels.ts';
@@ -62,12 +63,17 @@ export function createControls(
       caption: name,
       label: on ? `${name}: ${text(on.name)}` : name,
       icon: on?.icon ?? PENCIL,
-      items: tools.map(({ id, name, icon }) => ({
-        key: id,
-        label: text(name),
-        icon,
-        choice: { is: 'one', on: id === tool },
-      })),
+      items: groupsOf(tools).flatMap(({ name: group, tools }, i, all) =>
+        tools.map(({ id, name, icon }, at) => ({
+          key: id,
+          label: text(name),
+          icon,
+          choice: { is: 'one', on: id === tool },
+          ...(group !== null && !at && { heading: text(group) }),
+          // Or it would seem to be one of the group before.
+          line: group === null && i > 0 && all[i - 1]!.name !== null,
+        })),
+      ),
     };
   };
 

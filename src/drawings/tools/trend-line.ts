@@ -33,6 +33,7 @@ const shapes = ({ points, inputs: { color, width, style, extend, text }, width: 
 export const trendLine = /* @__PURE__ */ defineDrawing({
   id: 'trend-line',
   name: 'Trend line',
+  group: 'Lines',
   icon: 'M6.8 17.2L17.2 6.8M3 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
   key: 'KeyT',
   points: 2,
@@ -44,6 +45,7 @@ export const trendLine = /* @__PURE__ */ defineDrawing({
 export const ray = /* @__PURE__ */ defineDrawing({
   id: 'ray',
   name: 'Ray',
+  group: 'Lines',
   icon: 'M6.8 17.2L20 4M14 4h6v6M3 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
   points: 2,
   inputs: { ...INPUTS, extend: { ...EXTEND, default: 'right' } },
@@ -65,6 +67,7 @@ function headOf([[x0, y0], [x1, y1]]: Line['points'], width: number): readonly (
 export const arrow = /* @__PURE__ */ defineDrawing({
   id: 'arrow',
   name: 'Arrow',
+  group: 'Lines',
   icon: 'M4 20L20 4M10 4h10v10',
   points: 2,
   inputs: { text: TEXT, color: COLOR, width: WIDTH, style: STYLE },

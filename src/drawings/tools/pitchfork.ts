@@ -4,6 +4,7 @@ import { COLOR, defineDrawing, STYLE, WIDTH, type Px } from './define.ts';
 export const pitchfork = /* @__PURE__ */ defineDrawing({
   id: 'pitchfork',
   name: 'Pitchfork',
+  group: 'Fibonacci',
   icon: 'M3 21L21 3M5 11l8 8M5 11l7-7M13 19l7-7',
   points: 3,
   endless: true,

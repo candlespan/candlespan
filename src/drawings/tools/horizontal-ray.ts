@@ -4,6 +4,7 @@ import { COLOR, defineDrawing, STYLE, TEXT, WIDTH } from './define.ts';
 export const horizontalRay = /* @__PURE__ */ defineDrawing({
   id: 'horizontal-ray',
   name: 'Horizontal ray',
+  group: 'Lines',
   icon: 'M7 12h14M17 8l4 4-4 4M3 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
   points: 1,
   inputs: { text: TEXT, color: COLOR, width: WIDTH, style: STYLE },

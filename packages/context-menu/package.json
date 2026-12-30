@@ -21,6 +21,7 @@
   },
   "type": "module",
   "sideEffects": false,
+  "types": "./dist/context-menu.d.ts",
   "exports": {
     ".": {
       "types": "./dist/context-menu.d.ts",

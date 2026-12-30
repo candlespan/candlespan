@@ -28,6 +28,7 @@
   },
   "type": "module",
   "sideEffects": false,
+  "types": "./dist/indicators.d.ts",
   "exports": {
     ".": {
       "types": "./dist/indicators.d.ts",

@@ -10,6 +10,8 @@
     "svelte-chart",
     "candlestick-chart",
     "financial-charts",
+    "trading-chart",
+    "financial-chart",
     "stock-chart"
   ],
   "license": "Apache-2.0",
@@ -26,6 +28,7 @@
   },
   "type": "module",
   "sideEffects": false,
+  "types": "./dist/svelte.d.ts",
   "exports": {
     ".": {
       "types": "./dist/svelte.d.ts",

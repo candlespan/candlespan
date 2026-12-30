@@ -26,6 +26,7 @@
   },
   "type": "module",
   "sideEffects": false,
+  "types": "./dist/drawings.d.ts",
   "exports": {
     ".": {
       "types": "./dist/drawings.d.ts",

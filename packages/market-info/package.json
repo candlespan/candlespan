@@ -24,6 +24,7 @@
   },
   "type": "module",
   "sideEffects": false,
+  "types": "./dist/market-info.d.ts",
   "exports": {
     ".": {
       "types": "./dist/market-info.d.ts",

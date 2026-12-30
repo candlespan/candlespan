@@ -9,6 +9,9 @@
     "react-chart",
     "candlestick-chart",
     "financial-charts",
+    "react-charts",
+    "trading-chart",
+    "financial-chart",
     "stock-chart",
     "typescript"
   ],
@@ -26,6 +29,7 @@
   },
   "type": "module",
   "sideEffects": false,
+  "types": "./dist/react.d.ts",
   "exports": {
     ".": {
       "types": "./dist/react.d.ts",

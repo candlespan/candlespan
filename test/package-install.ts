@@ -109,7 +109,10 @@ try {
     ['CHANGELOG.md', ...parts.slice(0, 3), 'docs', 'examples', 'package.json', 'templates'],
     'what is in the core',
   );
-  for (const { name } of packages) {
+  for (const { name, types, exports } of packages) {
+    // Sites such as npm.io read only this one to say that a package has types.
+    const root = exports['.'];
+    assert.equal(types, typeof root === 'object' ? root.types : undefined, `"types" of ${name}`);
     if (name !== core.name) assert.deepEqual(readdirSync(placeOf(name)).sort(), parts, `what is in ${name}`);
     assert.deepEqual(deadLinks(placeOf(name)), [], `documents of ${name} point to files that are not in it`);
     assert.deepEqual(deadEnds(placeOf(name)), [], `declaration files of ${name} point to files that are not in it`);

@@ -1,6 +1,7 @@
 import { actionButton, type ActionContent } from '../controls/action-button.ts';
 import { setKind } from '../controls/capsule.ts';
 import { menuInRow, type MenuButtonContent } from '../controls/menu-button.ts';
+import type { MenuItem } from '../controls/menu.ts';
 import type { ControlPlace } from '../controls/place.ts';
 import { popoverColors } from '../controls/values.ts';
 import type { ModuleChart } from '../module-types.ts';
@@ -8,12 +9,13 @@ import type { ChartState } from '../types.ts';
 import { createBar } from './bar.ts';
 import { WARNING } from './chart/changed-prices.ts';
 import type { ChartDrawings } from './chart/chart-drawings.ts';
-import { groupsOf } from './groups.ts';
+import { groupsOf, type ToolGroup } from './groups.ts';
 import { HIDDEN, KEEP, LIST, MAGNET } from './icons.ts';
 import type { DrawingSettings } from './attach.ts';
 import type { Panels } from './panels.ts';
 import { inputsOf } from './stored-list.ts';
 import { createToolBar, type BarItem, type ToolBar } from './tool-bar.ts';
+import type { AnyTool } from './tools/define.ts';
 import type { DrawingsLiveOptions } from './types.ts';
 
 const UNDO = 'M8 5L3.5 9.5L8 14M3.5 9.5H15a5 5 0 0 1 0 10H9';
@@ -48,11 +50,36 @@ export function createControls(
   let at: string | undefined; // the row that they are for
   let bar: ReturnType<typeof createBar> | undefined;
   let left: (ToolBar & { hasRoom: boolean; remove(): void }) | null = null;
+  const used = new Map<string, string>(); // the last tool of each group, which its button shows
 
   // The one that is on ends.
   const press = (id: string) =>
     drawings.pick(drawings.state.tool === id ? null : (drawings.toolOf({ tool: id }) ?? null));
   const menu = menuInRow(chart, { width: MENU, phone: true, kind: 'word', pick: press });
+
+  /** In a list of tools. */
+  const toolItem = ({ id, name, icon }: AnyTool, tool: string | null): MenuItem => ({
+    key: id,
+    label: text(name),
+    icon,
+    choice: { is: 'one', on: id === tool },
+  });
+
+  /** The button of a group is the tool of it that was used last, however it was picked. */
+  const groupItem = ({ name: group, tools }: ToolGroup, tool: string | null): BarItem => {
+    if (group !== null && tools.some(({ id }) => id === tool)) used.set(group, tool!);
+    const { id, name, icon } = tools.find(({ id }) => id === used.get(group ?? '')) ?? tools[0]!;
+    return {
+      key: group === null ? `tool/${id}` : `group/${group}`,
+      label: text(name),
+      icon,
+      pressed: tool === id,
+      press: () => press(id),
+      ...(group !== null && {
+        more: { label: text(group), items: tools.map((each) => toolItem(each, tool)), pick: press },
+      }),
+    };
+  };
 
   const menuOf = (tools: Tools): MenuButtonContent => {
     const { tool } = drawings.state;
@@ -64,11 +91,8 @@ export function createControls(
       label: on ? `${name}: ${text(on.name)}` : name,
       icon: on?.icon ?? PENCIL,
       items: groupsOf(tools).flatMap(({ name: group, tools }, i, all) =>
-        tools.map(({ id, name, icon }, at) => ({
-          key: id,
-          label: text(name),
-          icon,
-          choice: { is: 'one', on: id === tool },
+        tools.map((each, at) => ({
+          ...toolItem(each, tool),
           ...(group !== null && !at && { heading: text(group) }),
           // Or it would seem to be one of the group before.
           line: group === null && i > 0 && all[i - 1]!.name !== null,
@@ -103,6 +127,8 @@ export function createControls(
       // Without a chart around it nobody has asked for it any more.
       if (left !== made || !made.element.isConnected || hasRoom === made.hasRoom) return;
       made.hasRoom = hasRoom;
+      // Or it would be there again together with the bar.
+      if (!hasRoom) made.close();
       changed();
     };
     // In the next frame: the row above changes with it, and the browser reports a size that changes while sizes are told as an error.
@@ -111,6 +137,7 @@ export function createControls(
     const remove = addElement('left', made.element);
     made.remove = () => {
       sizes.disconnect();
+      made.close();
       remove();
     };
     return made;
@@ -136,13 +163,7 @@ export function createControls(
     left.show(
       text('Drawing tools'),
       [
-        tools.map(({ id, name, icon }) => ({
-          key: `tool/${id}`,
-          label: text(name),
-          icon,
-          pressed: tool === id,
-          press: () => press(id),
-        })),
+        groupsOf(tools).map((group) => groupItem(group, tool)),
         [
           ...(hasMagnet ? [toggle('magnet', text('Magnet: points take the prices of bars'), MAGNET)] : []),
           toggle('keep', text('Keep the tool on'), KEEP),

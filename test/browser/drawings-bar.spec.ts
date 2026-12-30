@@ -79,7 +79,7 @@ test('one stop for Tab, with the arrows inside', async ({ page }) => {
   ).toBe(1);
   await tool(page, 'Trend line').focus();
   await page.keyboard.press('ArrowDown');
-  await expect(tool(page, 'Horizontal line')).toBeFocused();
+  await expect(tool(page, 'Fibonacci retracement')).toBeFocused();
   await page.keyboard.press('End');
   await expect(tool(page, 'Hide the drawing tools')).toBeFocused();
   // The focus stays in the bar when what had it is another button now.

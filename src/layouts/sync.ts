@@ -166,19 +166,20 @@ export class LayoutSync {
   private async saveAll(): Promise<void> {
     const sent = this.toSend();
     if (!sent.length || this.isOver) return;
-    for (const row of sent) this.book.sending(row);
+    const asked = sent.map((row) => this.book.sending(row));
     const answers = rowsOf(
       await this.ask((call) => this.storage.save(sent.map(changeOf), call)),
       (each) => isRow(each) || isObject((each as { refused?: unknown } | null)?.refused),
     );
     if (this.isOver) return;
-    for (const { id, value } of sent) {
+    for (const row of asked) {
+      const { id, value } = row;
       const answer = answers.find((each) => each.id === id);
       if (!answer) throw new TypeError(`layouts: the storage has no answer for "${id}"`);
       if ('refused' in answer) this.refused.set(id, { value, shown: answer.refused });
       else {
         this.refused.delete(id);
-        this.book.take(answer);
+        this.book.take(answer, row);
       }
     }
     // What has changed meanwhile, or was put together with something newer.

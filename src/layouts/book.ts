@@ -1,7 +1,7 @@
 import { sameJson } from '../json.ts';
 import { layoutTogether } from '../keeping/together.ts';
 import { isObject } from '../tell-page.ts';
-import { baseOf, rowsTogether, type Row } from './row.ts';
+import { asSent, baseOf, rowsTogether, sentOf, type Row } from './row.ts';
 import { earlierTogether, isForgotten, isLayout, withEarlier } from './rules.ts';
 import type { EarlierLayout, LayoutRow, LayoutsHere, TextsHere } from './types.ts';
 
@@ -178,13 +178,13 @@ export class LayoutBook {
     const [at, there] = [this.now(), this.row(id)];
     const earlier = withEarlier(this.earlier(id), there, at, keep);
     if (earlier) this.texts.write(EARLIER + id, JSON.stringify(earlier));
-    const { rev, sent } = there ?? {};
+    const { rev } = there ?? {};
     const base = there && baseOf(there);
     this.write(id, {
       value,
       at,
       rev,
-      sent,
+      ...(there && asSent(sentOf(there))),
       ...(rev !== undefined && !sameJson(base, value) && { base }),
       ...((keep || there?.keep) && { keep: true }),
     });
@@ -213,22 +213,28 @@ export class LayoutBook {
     return this.rows.filter(isUnsent);
   }
 
-  /** It is on its way as it is now. */
-  sending(row: Row): void {
-    this.write(row.id, { ...row, sent: row.value });
+  /** It is on its way as it is now. Gives what its answer belongs to. */
+  sending(row: Row): Row {
+    this.write(row.id, { ...row, ...asSent([...sentOf(row), row.value]) });
+    return { ...row, sent: row.value };
   }
 
-  /** What the storage has. Changes that it does not have yet stay, and are unsent. */
-  take({ id, rev, value, at }: LayoutRow): void {
+  /**
+   * What the storage has. Changes that it does not have yet stay, and are unsent. `asked`: the row when the storage was asked, with what was
+   * sent then. By now another tab can have sent something else, or have a later answer.
+   */
+  take({ id, rev, value, at }: LayoutRow, asked: Row | null): void {
     const there = this.row(id);
+    // A lower number counts too, as after a backup, but only if nobody has heard of the storage since.
+    if (there?.rev !== asked?.rev && !(there && rev > (there.rev ?? 0))) return;
     if (!there) {
       if (value !== null) this.write(id, { value, at, rev, ...(id === PERSON && { isGiven: true }) });
       return;
     }
-    const hasSent = 'sent' in there;
-    if (there.rev === rev && !hasSent) return;
-    const hasArrived = hasSent && sameJson(there.sent, value);
-    const base = hasArrived ? value : there.rev === undefined ? there.sent : baseOf(there);
+    if (there.rev === rev && !('sent' in there)) return;
+    const sent = [...sentOf(there), ...(asked ? sentOf(asked) : [])];
+    const hasArrived = sent.some((each) => sameJson(each, value));
+    const base = hasArrived ? value : there.rev === undefined ? sent[0] : baseOf(there);
     // Only this id is the same in every browser. For what both have the storage counts, or a phone from last year would bring back its time zone.
     const isOfOthers = id === PERSON && there.rev === undefined && !hasArrived;
     const now = isOfOthers ? layoutTogether(NOTHING, value, there.value) : layoutTogether(base, there.value, value);
@@ -250,7 +256,7 @@ export class LayoutBook {
       if (value === null) this.forget(id);
       else this.write(id, { value, at, isGiven });
     }
-    for (const row of rows) this.take(row);
+    for (const row of rows) this.take(row, this.row(row.id));
   }
 
   private write(id: string, row: ToStore): void {

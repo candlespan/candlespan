@@ -441,3 +441,85 @@ test('two tabs without room that have heard of the server: neither one sends bac
   const all = { volume: { height: 0.3 }, levels: { width: 5 }, rsi: { length: 1 } };
   expect([inA.own.saved.layout, inB.own.saved.layout, stored(server)]).toEqual([all, all, [all]]);
 });
+
+/** The storage of a server whose answers wait until `arrive()`, in the order that the test wants. `late`: also the request does. */
+function slow(storage: LayoutStorage, asks: 'load' | 'save') {
+  const waiting: (() => void)[] = [];
+  const on = { isSlow: false, isLate: false };
+  const wait = () => new Promise<void>((resolve) => waiting.push(resolve));
+  const run = async <T>(ask: () => Promise<T>) => {
+    const isSlow = on.isSlow;
+    if (isSlow && on.isLate) await wait();
+    const answer = await ask();
+    if (isSlow && !on.isLate) await wait();
+    return answer;
+  };
+  const slowly: LayoutStorage = {
+    ...storage,
+    load: (call) => (asks === 'load' ? run(() => storage.load(call)) : storage.load(call)),
+    save: (changes, call) => (asks === 'save' ? run(() => storage.save(changes, call)) : storage.save(changes, call)),
+  };
+  return {
+    on,
+    storage: slowly,
+    async arrive() {
+      on.isSlow = false;
+      for (const go of waiting.splice(0)) go();
+      await settled();
+    },
+  };
+}
+
+test('two tabs send at the same time: the answer to an older request takes nothing back', async () => {
+  // `last`: also the way back to what the server had before.
+  for (const start of [undefined, 0.1])
+    for (const last of [0.4, 0.1])
+      for (const isLate of [false, true])
+        for (const isFirst of [false, true]) {
+          const [server, browser] = [layoutServer(), browserHere()];
+          const line = slow(server.storage, 'save');
+          const a = device(server, browser, line.storage);
+          await settled();
+          const inA = a.chart('main');
+          if (start) {
+            inA.set(volume(start));
+            await a.after(1000);
+          }
+          const b = device(server, browser);
+          await settled();
+          const inB = b.chart('main');
+          Object.assign(line.on, { isSlow: true, isLate });
+          inA.set(volume(0.2));
+          await a.after(1000);
+          inA.set(volume(last));
+          // The answer to A comes before or after the one to B.
+          if (isFirst) await line.arrive();
+          await b.after(5000);
+          await line.arrive();
+          await a.after(5000);
+          await b.after(5000);
+          server.tell();
+          await settled();
+          expect(
+            [heightOf(inA), heightOf(inB), stored(server), a.store.state.saving, b.store.state.saving],
+            JSON.stringify({ start, last, isLate, isFirst }),
+          ).toEqual([last, last, [volume(last).layout], 'saved', 'saved']);
+        }
+});
+
+test('a page that is closed while two of its requests are on their way: the last change counts at the next visit', async () => {
+  const [server, browser] = [layoutServer(), browserHere()];
+  const line = slow(server.storage, 'save');
+  const page = device(server, browser, line.storage);
+  await settled();
+  const main = page.chart('main');
+  line.on.isSlow = true;
+  main.set(volume(0.2));
+  await page.after(1000);
+  main.set(volume(0.4));
+  page.store.destroy();
+  await line.arrive();
+  const next = device(server, browser);
+  await next.after(5000);
+  expect([heightOf(next.chart('main')), stored(server)]).toEqual([0.4, [volume(0.4).layout]]);
+});

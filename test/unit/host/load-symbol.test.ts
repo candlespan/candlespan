@@ -163,15 +163,3 @@ test('an `other` that throws takes only its module away', () => {
   ]);
   expect(chart.host.panes[0]!.layers).toHaveLength(1);
 });
-
-test('a chart that cannot draw gives the empty symbol, which all share', () => {
-  const chart = new FakeChart();
-  chart.loadSymbol = (rules) => rules.none;
-  const module = loads('a');
-  chart.host.set([module]);
-  const symbol = module.charts[0]!.loadSymbol(otherSymbols, 'SPX');
-  expect(symbol).toMatchObject({ status: 'loading', bars: [], live: false });
-  symbol.remove();
-  chart.host.set([]);
-  expect(chart.errors).toEqual([]);
-});

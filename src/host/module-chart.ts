@@ -216,8 +216,8 @@ export function createModuleChart(
       if (module.left) return rules.none;
       let loaded!: OtherSymbol;
       const remove = untilItLeaves(module, () => (loaded = chart.loadSymbol(rules, module, symbol, datafeed)).remove);
-      // With this one the module forgets it too, and nothing holds its bars any more. `none` is shared by all, and frozen.
-      return loaded === rules.none ? loaded : Object.assign(loaded, { remove });
+      // With this one the module forgets it too, and nothing holds its bars any more.
+      return Object.assign(loaded, { remove });
     },
     datafeed: () => chart.datafeed(),
     scope: () => (module.left ? Object.freeze({ signal: AbortSignal.abort() }) : chart.scope()),

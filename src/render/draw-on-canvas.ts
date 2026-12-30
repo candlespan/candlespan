@@ -17,8 +17,8 @@ const paints: Record<Batch['shape'], Paint> = {
   },
 
   // One stroke for all segments of a width, because a translucent line has to cover each pixel once.
-  // shortcut: WebKit covers some twice where a line has more points than pixels. If that is seen, draw it opaque on a
-  // canvas of its own and copy that with the alpha.
+  // shortcut: WebKit covers some twice where a line has more points than pixels, and every browser does where two widths
+  // of one color cross. If that is seen, draw the batch opaque on a canvas of its own and copy that with the alpha.
   line(context, { line: { floats, words, stride } }, first, end) {
     context.strokeStyle = css(words[first * stride + 4]!);
     context.lineCap = context.lineJoin = 'round';
@@ -35,11 +35,13 @@ const paints: Record<Batch['shape'], Paint> = {
         // Chromium and WebKit draw no round ends for a line without a length.
         context.lineTo(isDot ? x + 0.01 : x, y);
       }
-      context.stroke();
+      // A width that is 0 as a float32 is ignored above, and the line would be as wide as the one before.
+      if (width) context.stroke();
     }
   },
 
-  // Neighbours are one outline: each on its own has soft edges, which would leave a seam between them.
+  // Neighbours are one outline: each on its own has soft edges, which would leave a seam between them. An area that comes
+  // back the same way is another one, or the two would cancel each other out.
   strip(context, { strip: { floats, words, stride } }, first, end) {
     for (let i = first * stride; i < end * stride;) {
       const from = i;
@@ -50,6 +52,7 @@ const paints: Record<Batch['shape'], Paint> = {
         floats[i] === floats[i - stride + 3] &&
         floats[i + 1] === floats[i - stride + 5] &&
         floats[i + 2] === floats[i - stride + 6] &&
+        (floats[i + 3]! - floats[i]!) * (floats[i]! - floats[from]!) >= 0 &&
         words[i + 4] === rgba &&
         floats[i + 7] === slope &&
         floats[i + 8] === start
@@ -76,24 +79,28 @@ const paints: Record<Batch['shape'], Paint> = {
 /** The same picture without WebGL. Only the edges of lines and areas are a little softer or harder. */
 export const drawOnCanvas: Renderer['draw'] = (target, width, height, background, { batches, buffers }) => {
   target.save();
-  target.fillStyle = cssColor(background, 1);
-  target.fillRect(0, 0, width, height);
-  let clip: Batch['clip'] | undefined;
-  for (const { shape, clip: next, first, count } of batches) {
-    if (next !== clip) {
-      clip = next;
-      target.restore(); // the only way out of a clip
-      target.save();
-      target.beginPath();
-      target.rect(
-        clip.left,
-        clip.top,
-        Math.min(width, clip.right) - clip.left,
-        Math.min(height, clip.bottom) - clip.top,
-      );
-      target.clip();
+  try {
+    target.fillStyle = cssColor(background, 1);
+    target.fillRect(0, 0, width, height);
+    let clip: Batch['clip'] | undefined;
+    for (const { shape, clip: next, first, count } of batches) {
+      if (next !== clip) {
+        clip = next;
+        target.restore(); // the only way out of a clip
+        target.save();
+        target.beginPath();
+        // With a negative size it would go to the other side.
+        target.rect(
+          clip.left,
+          clip.top,
+          Math.max(0, Math.min(width, clip.right) - clip.left),
+          Math.max(0, Math.min(height, clip.bottom) - clip.top),
+        );
+        target.clip();
+      }
+      paints[shape](target, buffers, first, first + count);
     }
-    paints[shape](target, buffers, first, first + count);
+  } finally {
+    target.restore();
   }
-  target.restore();
 };

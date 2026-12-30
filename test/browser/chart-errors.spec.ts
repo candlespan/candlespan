@@ -155,6 +155,17 @@ test('while the context is lost the chart goes on without it, and after the rest
   await nextFrame(page);
   const before = await shown(page);
   const withWebGl = await picture(page);
+  // Without WebGL the picture is the same, so only the calls tell which of the two has drawn it.
+  await page.evaluate(() => {
+    const { sharedContext: gl } = window as unknown as { sharedContext: WebGL2RenderingContext };
+    const { clear } = gl;
+    const counted = Object.assign(window, { clears: 0 });
+    gl.clear = (mask) => {
+      counted.clears++;
+      clear.call(gl, mask);
+    };
+  });
+  const clears = () => page.evaluate(() => (window as unknown as { clears: number }).clears);
   for (let i = 0; i < 2; i++) {
     await loseContext(page);
     // Whatever is still there would not be a new picture.
@@ -163,8 +174,10 @@ test('while the context is lost the chart goes on without it, and after the rest
     await nextFrame(page);
     expect(await shown(page)).toEqual(before);
     expect(await colored(page, '#00ff00')).toBeGreaterThan(0);
+    const without = await clears();
     await restoreContext(page);
     await nextFrame(page);
+    expect(await clears()).toBeGreaterThan(without);
     expect(await shown(page)).toEqual(before);
     expect((await picture(page)) === withWebGl).toBe(true);
   }

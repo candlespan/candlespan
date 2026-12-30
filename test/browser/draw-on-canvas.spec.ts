@@ -1,6 +1,6 @@
 // The same shapes without WebGL: what a chart shows where the browser has none, or has lost it.
 import { expect, test } from '@playwright/test';
-import { open } from './chart-setup.ts';
+import { exposeContext, open } from './chart-setup.ts';
 
 for (const dpr of [1, 1.5, 2]) {
   test(`the same picture as with WebGL everywhere but at the edges, at a density of ${dpr}`, async ({ page }) => {
@@ -22,10 +22,14 @@ for (const dpr of [1, 1.5, 2]) {
         painter.fill(wave(100, 20), wave(200, 0), 'red', 0.8, { full: 90, none: 160 });
         painter.fill(wave(20, 5), wave(60, 0), 'blue', 1, { full: 60, none: 20 });
         painter.fill(wave(140, 0), wave(150, 0), 'white', 1, { full: 20, none: 30 });
+        // There and back, which covers it twice.
+        painter.fill([200, 120, 280, 120], [200, 150, 280, 150], 'white', 0.3);
+        painter.fill([280, 120, 200, 120], [280, 150, 200, 150], 'white', 0.3);
         // Over itself, with a gap, out of the pane, and a dot.
         painter.line([10, 150, 150, 10, 150, 150, 10, 10], 12, 'white', 0.5);
         painter.line([160, 80, 200, 80, NaN, NaN, 220, 80, 400, 300], 9, 'yellow');
         painter.line([250, 30, 250, 30], 16, 'cyan');
+        painter.line([210, 60, 270, 60], 1e-300, 'cyan'); // 0 as a float32
         painter.line(wave(110, 30), 6, '#f0f');
         return show(renderer);
       };
@@ -95,3 +99,82 @@ test('whatever a module passes, nothing throws or leaves the pane, and the next 
   });
   expect(result).toEqual({ outside: 0, same: true });
 });
+
+test('a draw that fails leaves no clip behind', async ({ page }) => {
+  await open(page);
+  const pixel = await page.evaluate(() => {
+    const { DrawList, onCanvas } = window.harness;
+    const target = document.createElement('canvas').getContext('2d')!;
+    const draw = (size: number) => {
+      const list = new DrawList();
+      list.clip(0, 0, size, size);
+      list.rect(0, 0, 100, 100, 0xff00ff00);
+      onCanvas.draw(target, 100, 100, 0xff000000, list);
+    };
+    const { fillRect } = target;
+    let calls = 0;
+    // The background is the first one.
+    target.fillRect = (...args) => {
+      if (++calls === 2) throw new Error('boom');
+      fillRect.apply(target, args);
+    };
+    try {
+      draw(40);
+    } catch {}
+    draw(100);
+    return [calls, ...target.getImageData(80, 80, 1, 1).data];
+  });
+  expect(pixel).toEqual([4, 0, 255, 0, 255]);
+});
+
+test('nothing is drawn in a clip of a negative size', async ({ page }) => {
+  await open(page);
+  const pixels = await page.evaluate(() => {
+    const { createWebGlRenderer, DrawList, onCanvas } = window.harness;
+    const list = new DrawList();
+    list.clip(65, 0, -40, 100);
+    list.segment(50, 50, 50, 50, 100, 0xffffffff);
+    return [createWebGlRenderer(), onCanvas].map((renderer) => {
+      const target = document.createElement('canvas').getContext('2d')!;
+      renderer.draw(target, 100, 100, 0xff000000, list);
+      return [...target.getImageData(50, 50, 1, 1).data];
+    });
+  });
+  expect(pixels).toEqual([
+    [0, 0, 0, 255],
+    [0, 0, 0, 255],
+  ]);
+});
+
+for (const moment of ['tells its size', 'is copied'] as const) {
+  test(`a context that is lost while it ${moment}: the picture is there, and no error`, async ({ page }) => {
+    await exposeContext(page);
+    await open(page);
+    const pixel = await page.evaluate((moment) => {
+      const { createWebGlRenderer, DrawList } = window.harness;
+      const renderer = createWebGlRenderer();
+      const gl = (window as unknown as { sharedContext: WebGL2RenderingContext }).sharedContext;
+      const extension = gl.getExtension('WEBGL_lose_context')!;
+      const target = document.createElement('canvas').getContext('2d')!;
+      if (moment === 'tells its size') {
+        Object.defineProperty(gl, 'drawingBufferWidth', {
+          get() {
+            if (!gl.isContextLost()) extension.loseContext();
+            return Reflect.get(WebGL2RenderingContext.prototype, 'drawingBufferWidth', gl);
+          },
+        });
+      } else {
+        const { drawImage } = target;
+        target.drawImage = (...args: unknown[]) => {
+          extension.loseContext();
+          Reflect.apply(drawImage, target, args);
+        };
+      }
+      const list = new DrawList();
+      list.rect(0, 0, 100, 100, 0xff00ff00);
+      renderer.draw(target, 100, 100, 0xff000000, list);
+      return [gl.isContextLost(), ...target.getImageData(50, 50, 1, 1).data];
+    }, moment);
+    expect(pixel).toEqual([true, 0, 255, 0, 255]);
+  });
+}

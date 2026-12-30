@@ -190,9 +190,12 @@ export function createWebGlRenderer(): Renderer {
       if (!hasFullBuffer()) {
         canvas.width = width;
         canvas.height = height;
-        // The size is not in the text, because that is translated.
-        if (!hasFullBuffer())
+        if (!hasFullBuffer()) {
+          // A lost context has no buffer at all.
+          if (gl.isContextLost()) return withoutWebGl();
+          // The size is not in the text, because that is translated.
           throw new Error('the chart is too large for this browser', { cause: `${width} x ${height} pixels` });
+        }
       }
       const bottom = canvas.height - height;
       gl.viewport(0, bottom, width, height);
@@ -230,9 +233,9 @@ export function createWebGlRenderer(): Renderer {
         blend(gl.FUNC_ADD, gl.ONE_MINUS_DST_ALPHA, gl.DST_ALPHA, gl.ONE, gl.ZERO);
         paint();
       }
-      // Lost on the way, it has nothing to copy.
-      if (gl.isContextLost()) return withoutWebGl();
       target.drawImage(canvas, 0, 0, width, height, 0, 0, width, height);
+      // Lost on the way, it has copied nothing.
+      if (gl.isContextLost()) withoutWebGl();
     },
     onRestore(callback) {
       restoreCallbacks.add(callback);

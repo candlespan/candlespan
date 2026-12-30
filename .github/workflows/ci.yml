@@ -1,9 +1,7 @@
 name: CI
 on:
-  push:
-    branches: [main]
   pull_request:
-  merge_group: # the merge queue waits for CI ok of what main would become
+  merge_group: # the merge queue waits for CI ok of the commit that main gets, so there is no run on main after it
   workflow_call: # release.yml runs all of it first
 
 permissions:

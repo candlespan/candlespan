@@ -1,6 +1,6 @@
 // Two states of one layout in one browser: what a tab found no room for, and what another tab has stored meanwhile.
 import { expect, test } from 'vitest';
-import { rowsTogether, type Row } from '../../../src/layouts/row.ts';
+import { asSent, rowsTogether, sentOf, type Row } from '../../../src/layouts/row.ts';
 import { earlierTogether } from '../../../src/layouts/rules.ts';
 import type { StoredLayout } from '../../../src/layouts/types.ts';
 
@@ -47,6 +47,21 @@ test('both have a later answer: the last one counts, with what the other one has
 test('two that the storage never had: nothing says that it has one of them', () => {
   const [mine, theirs] = [2, 3].map((at) => ({ id: 'a', value: layout('Old', at), at })) as [Row, Row];
   expect(rowsTogether({ ...mine, value: old }, mine, theirs)).toEqual({ id: 'a', value: mine.value, at: 3 });
+});
+
+test('what was sent and has no answer stays known, as long as both speak of the same state of the storage', () => {
+  const [mine, theirs] = [2, 3].map((height) => ({ ...before, sent: layout('Old', height) })) as [Row, Row];
+  expect(sentOf(rowsTogether(before, mine, theirs))).toEqual([layout('Old', 2), layout('Old', 3)]);
+  expect(sentOf(rowsTogether(before, mine, mine))).toEqual([layout('Old', 2)]);
+  expect(sentOf(rowsTogether(before, mine, { ...before, rev: 2 }))).toEqual([]);
+});
+
+test('of what was sent the first one and the last four are remembered, each once and where it was sent last', () => {
+  expect(asSent([])).toEqual({});
+  expect(asSent([1])).toEqual({ sent: 1 });
+  expect(asSent([1, 2, 1])).toEqual({ sent: 1, sentBefore: [2] });
+  expect(asSent([1, 2, 3, 4, 5])).toEqual({ sent: 5, sentBefore: [1, 2, 3, 4] });
+  expect(asSent([1, 2, 3, 4, 5, 6, 7])).toEqual({ sent: 7, sentBefore: [1, 4, 5, 6] });
 });
 
 test('one that goes to the earlier versions still does, and one that lacks what was there before only if both do', () => {

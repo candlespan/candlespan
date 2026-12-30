@@ -277,6 +277,8 @@ test('the page hears what is opened and closed, also by the trader', async ({ pa
   await page.goto('/test/browser/csp.html?editor')
   const said = page.locator('body')
   await expect(said).toHaveAttribute('data-editor', 'closed: none, open: none, open: new', SLOW)
+  // Until Monaco is there the chart still changes its size, and the row leaves the mouse.
+  await expect(monaco(page).locator('.view-lines')).toContainText('export', SLOW)
   const stored = page.locator('[data-part=legend-row]').filter({ has: page.getByRole('button', { name: /^Edit / }) }).first()
   await stored.hover({ force: true }) // the chart hears the mouse, not the row
   await stored.getByRole('button', { name: /^Edit / }).click()

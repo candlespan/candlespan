@@ -239,6 +239,16 @@ describe('not saved: the text stays', () => {
   });
 });
 
+test('a text that was made from nothing is not one of the version that is stored now', async () => {
+  const theirs = storedScript();
+  const { writing, save } = setup({ list: [theirs] });
+  // As "Undo" does after the trader has looked at the other version.
+  writing.write(theirs.id, 'mine', null);
+  expect(writing.unsaved).toEqual({ [theirs.id]: { source: 'mine', basedOn: null } });
+  expect(await writing.save(theirs.id, trial)).toEqual({ type: 'newer', script: theirs });
+  expect(save).not.toHaveBeenCalled();
+});
+
 test('an answer got lost: the next press finds its own text there, and that is saved', async () => {
   const before = storedScript({ id: 'script:one', source: 'before' });
   const mine = { ...before, versionId: 'mine', version: before.version + 1, source: sourceOf() };

@@ -94,7 +94,8 @@ export class ScriptWriting implements ScriptEditing {
     const before = this.unsaved[id];
     // With a version it was there, and has been deleted somewhere else: the next save says so.
     if (!before && !stored && !madeFrom) throw new RangeError(`scripts: there is no "${id}"`);
-    const basedOn = before ? before.basedOn : (madeFrom ?? stored!.versionId);
+    // null is an answer too: made from nothing, whatever is stored now.
+    const basedOn = before ? before.basedOn : madeFrom === undefined ? stored!.versionId : madeFrom;
     // A save on its way can store another text, and then this one is the newer one.
     if (source === null || (!this.saves.has(id) && this.isStored(id, { source, basedOn }))) this.set(id, null);
     else if (source !== before?.source) this.set(id, { source, basedOn });
@@ -191,7 +192,9 @@ export class ScriptWriting implements ScriptEditing {
 
   private async saveNow(id: ScriptId, source: string, trial: Trial): Promise<SaveResult> {
     const stored = this.around.storedOf(id);
-    const text = { source, basedOn: this.unsaved[id]?.basedOn ?? stored?.versionId ?? null };
+    const unsaved = this.unsaved[id];
+    // Its own null counts: it was made from nothing, and does not know what is stored now.
+    const text = { source, basedOn: unsaved ? unsaved.basedOn : (stored?.versionId ?? null) };
     const result = await this.asks<SaveResult>((saving, around) =>
       saving.saveScript({ id, text, stored, trial }, around),
     );

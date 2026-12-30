@@ -98,12 +98,23 @@ test('gives up with an error after 20 requests, so no history is cut off and not
   expect(t.feed.requests).toHaveLength(20);
 });
 
-test('a datafeed that ignores before ends history', async () => {
+test('a datafeed that ignores before is an error, not the end of history', async () => {
   const t = setup([], '1h');
   const bars = minutes('10:20', '10:40');
   t.feed.getBars = async () => bars;
-  expect(await t.times(at('11:00'))).toEqual(['10:00']);
-  expect(await t.times(at('10:00'))).toEqual([]);
+  for (const before of [undefined, at('11:00'), at('10:00')]) {
+    await expect(t.page(before)).rejects.toMatchObject({
+      code: 'invalid-data',
+      message: expect.stringContaining('newer than `before`'),
+    });
+  }
+});
+
+test('a page with only the bar at before itself ends history', async () => {
+  const t = setup([], '1h');
+  t.feed.getBars = async ({ before = Infinity }) => minutes('10:20', '10:40').filter(({ time }) => time <= before);
+  expect(await t.times()).toEqual(['10:00']);
+  expect(await t.times(at('10:20'))).toEqual([]);
 });
 
 test('a bar is whole when an older small bar shows that nothing is missing before its first one', async () => {

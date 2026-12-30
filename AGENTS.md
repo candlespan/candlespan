@@ -9,5 +9,5 @@ To use the library in a project of your own, read [docs/coding-agents.md](docs/c
 - After a change of a type that pages use, run `npm run api` and commit what it writes.
 - A sample in `docs/` or `README.md` is compiled and run by the tests. Change it together with the code.
 - A new text on the chart needs its translation in every language of `src/i18n/`.
-- At most 500 lines per file. No new runtime dependency.
+- No new runtime dependency.
 - Do not make a test pass with a longer timeout, a retry or a skip. Find out what it waits for.

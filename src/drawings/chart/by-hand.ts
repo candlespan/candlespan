@@ -27,6 +27,7 @@ export class ByHand {
   private readonly on: ByHandEvents;
   private readonly taken: TakenInput;
   private isAimed = false; // by a finger, so its next tap counts at the crosshair
+  private said: string | null = null; // above the prices
 
   constructor(chart: Pick<ModuleChart, 'takeInput' | 'notice' | 'text'>, tool: AnyTool, on: ByHandEvents) {
     this.chart = chart;
@@ -43,6 +44,7 @@ export class ByHand {
         cancel: () => this.finish(null),
       }),
     );
+    this.say();
   }
 
   end(): void {
@@ -54,6 +56,7 @@ export class ByHand {
   back(): boolean {
     if (!this.draft.set.length) return false;
     this.draft = { ...this.draft, set: this.draft.set.slice(0, -1) };
+    this.say();
     this.on.changed();
     return true;
   }
@@ -85,8 +88,22 @@ export class ByHand {
     else if (this.draft.next) this.set(this.draft.next);
   }
 
+  /** What comes next: a finger that has aimed has to tap, and a point can have a name. */
+  private say(): void {
+    const { text } = this.chart;
+    const name: string | undefined = this.tool.pointNames?.[this.draft.set.length];
+    const next = name === undefined ? null : text('Next: {name}', { name: text(name) });
+    this.tell(this.isAimed ? text('Tap anywhere to set the point') : next);
+  }
+
+  private tell(said: string | null): void {
+    if (said !== this.said) this.chart.notice(said);
+    this.said = said;
+  }
+
   private follow(next: Draft['next']): void {
     this.draft = { ...this.draft, next };
+    this.say();
     this.on.changed();
   }
 
@@ -133,7 +150,7 @@ export class ByHand {
       },
       release: () => {
         this.isAimed = this.cross !== null;
-        if (this.isAimed) this.chart.notice(this.chart.text('Tap anywhere to set the point'));
+        this.say();
       },
       // A second finger, or the browser has taken it. Nobody has aimed at where it was.
       cancel: () => {
@@ -174,7 +191,7 @@ export class ByHand {
     this.cross = null;
     this.isAimed = false;
     this.taken.cross(null);
-    this.chart.notice(null);
+    this.say();
   }
 
   private set(at: NonNullable<Draft['next']>, frame?: Frame): void {
@@ -185,13 +202,16 @@ export class ByHand {
     if (!point || (last && isSamePlace(last, point, scene))) return;
     const points = [...set, point];
     this.draft = { set: points, next: at };
-    if (points.length < this.tool.points) return this.on.changed();
+    if (points.length < this.tool.points) {
+      this.say();
+      return this.on.changed();
+    }
     this.taken.end();
     this.finish(points);
   }
 
   private finish(points: readonly DrawingPoint[] | null): void {
-    if (this.isAimed) this.chart.notice(null);
+    this.tell(null);
     this.on.done(points);
   }
 }

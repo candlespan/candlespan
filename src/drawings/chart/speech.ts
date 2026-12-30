@@ -1,5 +1,5 @@
 import type { ChartState } from '../../types.ts';
-import type { AnyTool } from '../tools/define.ts';
+import { ofOwnTimes, type AnyTool } from '../tools/define.ts';
 import type { DrawingPoint, StoredDrawing } from '../types.ts';
 import type { ByHand } from './by-hand.ts';
 import type { ChartDrawings } from './chart-drawings.ts';
@@ -47,9 +47,12 @@ export function createSpeech(
     },
     pointSet({ draft: { set }, tool }) {
       const values = { number: set.length, count: tool.points, ...placeOf(set.at(-1)!) };
+      const name: string | undefined = tool.pointNames?.[set.length - 1];
+      if (name !== undefined) return later(SOON, `${text(name)}: ${values.time}, ${values.price}`);
       later(SOON, text('Point {number} of {count}: {time}, {price}', values));
     },
-    added({ points }, tool) {
+    added({ points: all }, tool) {
+      const points = ofOwnTimes(all, tool);
       const saidOf = (point: DrawingPoint) => placeOf(point)[tool.price === 'none' ? 'time' : 'price'];
       const [name, from, to] = [text(tool.name), saidOf(points[0]!), saidOf(points.at(-1)!)];
       later(

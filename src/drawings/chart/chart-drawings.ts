@@ -10,7 +10,7 @@ import type { DrawingChanges, DrawingPoint, DrawingsLiveOptions, DrawingsNow, St
 import { ByHand } from './by-hand.ts';
 import { ChangedPrices, type PricesNow } from './changed-prices.ts';
 import { dragged, gripAt, type Scene } from './dragged.ts';
-import { priceStep, shifted, toTick } from './points.ts';
+import { priceStep, shifted, toTick, withTimes } from './points.ts';
 import { History, put, type Change, type Part } from './history.ts';
 
 /** From a drawing to its copy, in CSS pixels. */
@@ -115,8 +115,10 @@ export class ChartDrawings {
     return this.ofSymbol().find((each) => each.key === key);
   }
 
-  toolOf({ tool }: Pick<StoredDrawing, 'tool'>): AnyTool | undefined {
-    return this.options().available.find(({ id }) => id === tool);
+  /** Not for a stored one with another number of points: the page has had another tool with this `id`. */
+  toolOf({ tool, points }: Pick<StoredDrawing, 'tool'> & Partial<StoredDrawing>): AnyTool | undefined {
+    const found = this.options().available.find(({ id }) => id === tool);
+    return points && points.length !== found?.points ? undefined : found;
   }
 
   /** In the order in which they are drawn, the selected one last. That one is seen in any case, or a press on it would point at nothing. */
@@ -229,7 +231,7 @@ export class ChartDrawings {
       key: newKey(),
       symbolId: this.symbolId,
       tool: tool.id,
-      points,
+      points: withTimes(points, tool),
       inputs,
       ...(upTo && { upTo }),
       ...(lastBar && { lastBar }),
@@ -275,7 +277,13 @@ export class ChartDrawings {
       ...(isHidden && { hidden: true }),
       ...(limit && { upTo: limit }),
     };
-    const after = { ...before, points, inputs: { ...before.inputs, ...inputs }, ...rest };
+    const tool = this.toolOf({ tool: drawing.tool });
+    const after = {
+      ...before,
+      points: tool ? withTimes(points, tool) : points,
+      inputs: { ...before.inputs, ...inputs },
+      ...rest,
+    };
     this.commit([[key, after]], gesture);
   }
 

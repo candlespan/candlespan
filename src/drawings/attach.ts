@@ -156,11 +156,12 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
       const takeKey = drawingKeys(own, () => current.available, speech);
       chart.addKeys((event) => current.keyboard && (takeUndo(own, event) || takeKey(event)));
 
-      const toolOf = (id: string): AnyTool => {
-        const tool = own.toolOf({ tool: id });
+      const toolOf = (id: string, points?: StoredDrawing['points']): AnyTool => {
+        const tool = own.toolOf({ tool: id, ...(points && { points }) });
         if (tool) return tool;
+        const wanted = own.toolOf({ tool: id }) ? ` for ${points!.length} points` : '';
         throw new RangeError(
-          `drawings: there is no tool "${id}". There are: ${current.available.map((each) => each.id).join(', ')}`,
+          `drawings: there is no tool "${id}"${wanted}. There are: ${current.available.map((each) => each.id).join(', ')}`,
         );
       };
       const keyOf = (drawing: DrawingRef) => (typeof drawing === 'string' ? drawing : drawing.key);
@@ -216,13 +217,13 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
         },
         keepPrices: (drawing) => own.keepPrices(wanted(drawing).key),
         useAsDefault(drawing) {
-          const { key, tool } = wanted(drawing);
-          toolOf(tool);
+          const { key, tool, points } = wanted(drawing);
+          toolOf(tool, points);
           own.useAsStart(key);
         },
         copy(drawing) {
-          const { key, tool } = wanted(drawing);
-          toolOf(tool);
+          const { key, tool, points } = wanted(drawing);
+          toolOf(tool, points);
           return own.copy(key)!;
         },
         toFront: (drawing) => own.moveTo('front', wanted(drawing).key),
@@ -232,8 +233,8 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
         hideAll: (isOn) => own.hideAll(isOn),
         edit(drawing) {
           if (drawing === null) return panels.edit(null);
-          const { key, tool } = wanted(drawing);
-          toolOf(tool);
+          const { key, tool, points } = wanted(drawing);
+          toolOf(tool, points);
           panels.edit(key);
         },
         undo: () => own.go('undo'),

@@ -5,6 +5,7 @@ import { endOf } from '../../time/periods.ts';
 import type { Frame } from '../../module-types.ts';
 import type { Places } from '../../time/places.ts';
 import type { Interval } from '../../types.ts';
+import type { AnyTool } from '../tools/define.ts';
 import type { DrawingPoint } from '../types.ts';
 
 const DAY = 86_400_000;
@@ -28,6 +29,15 @@ export function pointAt(index: number, price: number, places: Places, { interval
   const time = places.timeOf(Math.max(0, index));
   return time === null || !Number.isFinite(price) ? null : { time, price, interval };
 }
+
+/** The points with the times that some of them take from others. */
+export const withTimes = (points: readonly DrawingPoint[], { timeFrom }: AnyTool): readonly DrawingPoint[] =>
+  timeFrom
+    ? points.map((point, i) => {
+        const { time, interval } = points[timeFrom[i] ?? i] ?? point;
+        return { ...point, time, interval };
+      })
+    : points;
 
 /** The point `bars` farther, for a move of the whole drawing. Null: it has no place, or would have none there. */
 export function shifted(

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { ViewState } from '../../../src/chart/view-state.ts';
 import { visibleRange } from '../../../src/scale/view.ts';
 import type { Bar } from '../../../src/types.ts';
@@ -203,4 +203,109 @@ test('a view that is scrolled back stays at its time when a gap before it is fil
   t.feed.getBars = async () => range(1, 200);
   await tick(4);
   expect([t.loader.bars.length, seen()]).toEqual([200, [151, 190]]);
+});
+
+// A server that sends its last message once more after a reconnect, although its history has more by then.
+
+/** The bar of minute 10, which the stream has said at 100. */
+const ten = (low: number, high: number, close: number, more: Partial<Bar> = {}): Bar => ({
+  time: 10 * M,
+  open: 100,
+  high,
+  low,
+  close,
+  ...more,
+});
+const saidLast = ten(100, 100, 100);
+
+/** The stream was down, and then `page` is taken. The repeat comes after the page, or while it is on its way. */
+async function repeated(page: Bar, isAfter: boolean, repeat = saidLast): Promise<Loaded> {
+  const t = await loaded(range(1, 9));
+  t.feed.emit(at(9));
+  t.feed.emit(repeat);
+  t.feed.disconnect();
+  t.feed.getBars = async () => [...range(1, 9), page];
+  t.feed.reconnect();
+  if (isAfter) await tick(0);
+  t.feed.emit(repeat);
+  await tick(0);
+  return t;
+}
+
+const moments = [
+  ['after the page', true],
+  ['while the page is on its way', false],
+] as const;
+
+describe.each(moments)('the last message once more %s', (_name, isAfter) => {
+  test.each<[string, Bar, Bar]>([
+    ['closed with a wider range', ten(100, 110, 110, { closed: true }), saidLast],
+    ['open with a higher high', ten(100, 110, 110), saidLast],
+    ['open with a lower low', ten(90, 100, 90), saidLast],
+    ['closed in the same range', ten(90, 110, 105, { closed: true }), ten(90, 110, 100)],
+    ['with more volume', ten(90, 110, 105, { volume: 9 }), ten(90, 110, 100, { volume: 5 })],
+  ])('brings no old price back: the page has the bar %s', async (_how, page, repeat) => {
+    const t = await repeated(page, isAfter, repeat);
+    expect([t.loader.bars.at(-1), t.states.at(-1), t.errors]).toEqual([page, live, []]);
+    const next = ten(80, 120, 85);
+    t.feed.emit(next);
+    expect(t.loader.bars.at(-1)).toEqual(next);
+  });
+
+  test.each<[string, Bar, Bar]>([
+    ['with a smaller range', ten(95, 100, 95), ten(90, 100, 100)],
+    ['with a smaller range, and closed', ten(95, 100, 95, { closed: true }), ten(90, 100, 100)],
+    ['with less volume', ten(90, 110, 105, { volume: 5 }), ten(90, 110, 100, { volume: 9 })],
+    ['with a higher high and a higher low', ten(95, 110, 110), ten(90, 100, 100)],
+    ['in the same range', ten(90, 110, 105), ten(90, 110, 100)],
+    ['open with a wider range, but the stream has closed it', ten(100, 110, 110), { ...saidLast, closed: true }],
+  ])('wins over a history that is not provably later: it has the bar %s', async (_how, page, repeat) => {
+    const t = await repeated(page, isAfter, repeat);
+    expect([t.loader.bars.at(-1), t.states.at(-1), t.errors]).toEqual([repeat, live, []]);
+  });
+});
+
+const corrected = ten(100, 110, 110, { closed: true });
+
+test('a new state since the reconnect wins over the page, also when it is said twice', async () => {
+  const t = await loaded(range(1, 9));
+  t.feed.emit(saidLast);
+  t.feed.pages = [[...range(1, 9), corrected]];
+  t.feed.reconnect();
+  const news = ten(100, 105, 105);
+  for (const each of [saidLast, news, news]) t.feed.emit(each);
+  await tick(0);
+  expect([t.loader.bars.at(-1), t.states.at(-1)]).toEqual([news, live]);
+});
+
+test('a repeated bar before a newer one does not win over the page that ends with it', async () => {
+  const t = await loaded(range(1, 9));
+  t.feed.emit(saidLast);
+  t.feed.getBars = async () => [...range(1, 9), corrected];
+  t.feed.reconnect();
+  t.feed.emit(saidLast);
+  t.feed.emit(at(11));
+  await tick(7);
+  expect([t.loader.bars.slice(-2), t.states.at(-1)]).toEqual([[corrected, at(11)], live]);
+});
+
+test('a repeated bar after three bad ones makes the chart live again, and brings no old price back', async () => {
+  const t = await repeated(corrected, true);
+  for (let i = 0; i < 3; i++) t.feed.emit({ ...saidLast, low: NaN });
+  expect(t.states.at(-1)).toEqual(stale);
+  t.feed.emit(saidLast);
+  expect(t.loader.bars.at(-1)).toEqual(corrected);
+  await tick(1);
+  expect([t.loader.bars.at(-1), t.states.at(-1)]).toEqual([corrected, live]);
+});
+
+test('a repeat over a page that lacked the last bar proves that its price is live', async () => {
+  const t = await loaded(range(1, 9));
+  t.feed.emit(saidLast);
+  t.feed.getBars = async () => range(1, 9);
+  t.feed.reconnect();
+  await tick(7);
+  expect(t.states.at(-1)).toEqual(stale);
+  t.feed.emit(saidLast);
+  expect([t.loader.bars.at(-1), t.states.at(-1)]).toEqual([saidLast, live]);
 });

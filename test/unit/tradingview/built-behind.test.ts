@@ -50,6 +50,51 @@ test('after rejected small bars a page that lacks the live one is asked for agai
   expect(await page).toEqual([built(0, 10, 30, 10, 10)]);
 });
 
+// A server that sends its last small bar once more after a reconnect, although its history has more by then.
+
+const corrected = { ...at(5), high: 30, close: 25, volume: 2 };
+
+test.each([
+  ['after the page', true],
+  ['while the page is on its way', false],
+])('the last small bar once more %s brings no old price back, now or with the next one', async (_name, isAfter) => {
+  const t = await setup().chart(upTo(5));
+  const said = { ...at(5), volume: 1 };
+  t.source.onBar(said);
+  t.source.onDisconnect();
+  t.source.onReconnect();
+  t.take();
+  const page = deferred();
+  const load = t.load(page.promise);
+  if (!isAfter) t.source.onBar(said);
+  page.resolve([...upTo(4), corrected]);
+  await load;
+  if (isAfter) t.source.onBar(said);
+  expect(t.take()).toMatchObject([{ high: 30, close: 25 }]);
+  t.source.onBar(at(6, 12));
+  expect(t.take()).toMatchObject([{ high: 30, close: 12 }]);
+});
+
+test('the last small bar once more wins over a history that is behind, and so does news that is said twice', async () => {
+  const t = await setup().chart(upTo(5));
+  const said = { ...at(5, 20), high: 40 };
+  t.source.onBar(said);
+  t.source.onDisconnect();
+  t.source.onReconnect();
+  const page = deferred();
+  const load = t.load(page.promise);
+  t.source.onBar(said);
+  page.resolve([...upTo(4), corrected]);
+  expect(await load).toMatchObject([{ high: 40, close: 20 }]);
+  t.source.onDisconnect();
+  t.source.onReconnect();
+  const next = deferred();
+  const again = t.load(next.promise);
+  for (let i = 0; i < 2; i++) t.source.onBar(at(5, 21));
+  next.resolve([...upTo(4), corrected]);
+  expect(await again).toMatchObject([{ close: 21 }]);
+});
+
 test.each([[], [at(5, 13)], [at(6, 14)]])(
   'a page that lacks only the last small bar from before a gap is used after 1, 2 and 4 s: then %j',
   async (...after) => {

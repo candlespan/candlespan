@@ -2,6 +2,7 @@ import {
   applyLiveBar,
   checkBar,
   copyBar,
+  isLaterState,
   MAX_REJECTED,
   mergeBars,
   repeatCheck,
@@ -19,6 +20,7 @@ type StartOf = (time: number) => number | null;
 export interface Reload {
   live: Bar[]; // the live bars that may belong on top of the page
   before: ReadonlySet<Bar>; // those of them from before the request
+  repeated: Set<Bar>; // those that only said the last state again since then
   known: number; // the page is stale when it ends before this small bar
   least: number; // an earlier one: a page that reaches only this one is used when nothing newer comes
   seen: readonly Bar[]; // the newest small bars from before the last gap, as they were seen
@@ -131,7 +133,7 @@ export class LiveBuilder implements Handlers {
     const previous = this.known.at(this.known.at(-3)?.time === this.shortEnd ? -3 : -2);
     const known = whole ? (live[0]?.time ?? -Infinity) : newest(this.known);
     const least = Math.min(known, previous?.time ?? known);
-    const reload = { live: [...live], before: new Set(live), known, least, seen: this.known };
+    const reload = { live: [...live], before: new Set(live), repeated: new Set<Bar>(), known, least, seen: this.known };
     this.reloads.add(reload);
     return reload;
   }
@@ -163,7 +165,13 @@ export class LiveBuilder implements Handlers {
     // Older periods are not in the page, and a single small bar would start an incomplete one.
     const first = page.length ? this.startOf(page[0]!.time)! : -Infinity;
     const inPage = new Map(page.map((bar) => [bar.time, bar]));
-    const wins = (bar: Bar) => behind || !reload.before.has(bar) || isLater(bar, inPage.get(bar.time));
+    const wins = (bar: Bar) => {
+      const loaded = inPage.get(bar.time);
+      if (behind || !loaded) return true;
+      // The history can be behind a repeated bar, so that one loses only to a state that is provably later.
+      if (reload.repeated.has(bar)) return !isLaterState(loaded, bar);
+      return !reload.before.has(bar) || isLater(bar, loaded);
+    };
     const onTop = reload.live.filter((bar) => wins(bar) && this.startOf(bar.time)! >= first);
     // A price that stands still is worse than one small bar in its last seen state.
     const kept = short ? reload.seen.filter((bar) => bar.time > end) : [];
@@ -206,11 +214,20 @@ export class LiveBuilder implements Handlers {
     this.reloads.delete(reload);
   }
 
-  private take(bar: Bar): void {
-    const repeated = this.repeats(bar);
+  private take(incoming: Bar): void {
+    const repeated = this.repeats(incoming);
+    const last = this.open.at(-1);
+    // A page can have corrected it since it was first said.
+    const isOld = repeated && last?.time === incoming.time && isLaterState(last, incoming);
+    const bar = isOld ? copyBar(last) : incoming;
     const broken = this.state === 'broken';
-    const jumped = this.jumped(bar, (broken ? this.waiting : this.open).at(-1));
-    for (const reload of this.reloads) reload.live = withBar(reload.live, bar);
+    const jumped = this.jumped(bar, broken ? this.waiting.at(-1) : last);
+    for (const reload of this.reloads) {
+      const there = reload.live.find(({ time }) => time === bar.time);
+      if (repeated && there && !reload.before.has(there)) continue; // news stays news
+      reload.live = withBar(reload.live, bar);
+      if (repeated) reload.repeated.add(bar);
+    }
     if (jumped) {
       this.reloads.clear(); // a page requested before now may miss them too
       return this.askForRepair(bar);
@@ -219,7 +236,6 @@ export class LiveBuilder implements Handlers {
       this.waiting = withBar(this.waiting, bar);
       return;
     }
-    const last = this.open.at(-1);
     const unproven = this.state === 'unproven';
     if ((this.state === 'unchecked' || unproven) && bar.time !== last?.time) return this.askForRepair(bar);
     this.state = 'whole';

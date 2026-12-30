@@ -19,7 +19,7 @@ export function searchFromTradingViewDatafeed(
     if (!Array.isArray(items)) return items;
     return items.map((item?: ForeignSearchItem) => ({
       // The short name alone can be another instrument on another exchange.
-      symbol: item?.ticker || item?.full_name || item?.symbol!,
+      symbol: (item?.ticker || item?.full_name || item?.symbol) as string,
       name: item?.symbol,
       description: item?.description,
       exchange: item?.exchange,

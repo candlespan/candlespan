@@ -35,7 +35,7 @@ export function readInfo(raw: unknown, isAnyLink: boolean, flaw: (reason: string
   };
   for (const name of TEXTS) if (name in given) read[name] = textIn(given, name);
   if ('hours' in given) {
-    const { hours = undefined } = given;
+    const { hours } = given;
     const reason = hours === null ? null : checkMarketHours(hours);
     if (reason) flaw(`"hours": ${reason}`);
     read.hours = reason ? null : hours ? plain(hours) : undefined;

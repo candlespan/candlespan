@@ -216,8 +216,9 @@ export function createBar(
       const { locked = false } = drawing;
       setState(lock, 'aria-pressed', locked);
       if (locked !== isLocked) {
+        isLocked = locked;
         lock.replaceChildren();
-        icon(lock, (isLocked = locked) ? LOCK : UNLOCKED, { pointerEvents: 'none' });
+        icon(lock, isLocked ? LOCK : UNLOCKED, { pointerEvents: 'none' });
       }
       nameButton(copy, text('Copy'));
       nameButton(bin, text('Delete'));

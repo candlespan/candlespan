@@ -53,7 +53,10 @@ try {
     (path) => !packages.some((each) => fileOf(each) === path.replaceAll('\\', '/')),
   )) {
     if (isRenewal) rmSync(path);
-    else ((process.exitCode = 1), console.log(`FAILED ${path}: there is no such package`));
+    else {
+      process.exitCode = 1;
+      console.log(`FAILED ${path}: there is no such package`);
+    }
   }
 } finally {
   rmSync(folder, { recursive: true });

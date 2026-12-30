@@ -1,7 +1,7 @@
 import { isInterval } from '../interval.ts';
 import { reasonOf } from '../reason-of.ts';
 import { isObject } from '../tell-page.ts';
-import type { Alert, AlertBar, AlertList, Crossing } from './types.ts';
+import type { Alert, AlertBar, Crossing } from './types.ts';
 
 export const CROSSINGS: readonly Crossing[] = ['reaches', 'up', 'down'];
 
@@ -71,7 +71,7 @@ export interface ReadList {
 }
 
 /** All of them, or a throw: a part of a list would look like all of it. */
-export function readList(raw: AlertList | unknown): ReadList {
+export function readList(raw: unknown): ReadList {
   const { alerts, rev } = (isObject(raw) ? raw : {}) as Record<string, unknown>;
   if (!Array.isArray(alerts)) throw new TypeError('expected { alerts } with a list');
   need(isRevision(rev ?? undefined), '"rev" of the list must be a whole number from 0 on');

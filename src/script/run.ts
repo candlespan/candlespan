@@ -41,6 +41,7 @@ const FIRST = 1_000_000;
 const PADDING = '\n'.repeat(FIRST - 3);
 
 function compiled(code: string): RunnableProgram {
+  // oxlint-disable-next-line typescript/no-implied-eval -- this is the one place where the text of a script becomes code
   return Function('exports', 'require', PADDING + code) as RunnableProgram;
 }
 

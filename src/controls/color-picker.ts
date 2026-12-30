@@ -194,7 +194,10 @@ export function openColorPicker(
     const typed = readHex(code.value);
     setState(code, 'aria-invalid', false);
     // Three digits can be the first half of six.
-    if (typed && code.value.replace('#', '').trim().length === 6) ((hsv = toHsv(typed, hsv)), use(typed));
+    if (typed && code.value.replace('#', '').trim().length === 6) {
+      hsv = toHsv(typed, hsv);
+      use(typed);
+    }
   });
   const finish = () => {
     const typed = readHex(code.value);

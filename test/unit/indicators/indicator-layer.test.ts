@@ -392,7 +392,7 @@ describe('changes of the list', () => {
         list,
         { isShown: () => true, actions: () => undefined, canRemove: () => true, remove() {}, reload() {} },
         { clock: new FakeClock(), random: () => 0.5 },
-      ).end;
+      );
     });
     const chart = new IndicatorChart(module);
     const labels = () => chart.frame({ bars }).map(({ layers }) => layers.map(({ label }) => label));

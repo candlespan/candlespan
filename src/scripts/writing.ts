@@ -60,9 +60,9 @@ export class ScriptWriting implements ScriptEditing {
   /** With the first list. */
   takeOver(): void {
     const look = async () => {
-      const before = this.unsaved;
-      await this.kept.takeOver((id, text) => this.arrive(id, text));
-      if (this.unsaved === before) return;
+      const [before, keptAll] = [this.unsaved, this.keepsUnsaved];
+      await this.kept.takeOver((id, text, isHere) => this.arrive(id, text, isHere));
+      if (this.unsaved === before && this.keepsUnsaved === keptAll) return;
       this.listed();
       this.around.changed();
     };
@@ -214,14 +214,18 @@ export class ScriptWriting implements ScriptEditing {
     this.around.changed();
   }
 
-  /** True: this tab keeps it now. */
-  private arrive(id: ScriptId, text: UnsavedText): boolean {
+  /** Gives the script that it is now. `isHere`: it has come before, and there was no room for it. */
+  private arrive(id: ScriptId, text: UnsavedText, isHere: boolean): ScriptId {
     const here = this.unsaved[id];
-    if (here?.source === text.source) return true;
+    if (here && (isHere || here.source === text.source)) {
+      this.kept.keep(id, here);
+      return id;
+    }
     // Of two texts of one script the second one becomes a script of its own.
     const own = here ? this.newId() : id;
     this.arrived.add(own);
-    return this.keep(own, here ? { source: text.source, basedOn: null } : text);
+    this.keep(own, here ? { source: text.source, basedOn: null } : text);
+    return own;
   }
 
   private newId(): ScriptId {

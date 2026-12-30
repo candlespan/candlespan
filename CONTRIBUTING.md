@@ -54,7 +54,7 @@ Tests check many of these.
   this repository gets, the pure helpers, `src/controls/` and its own files.
 - What touches the outside world, such as a datafeed, a clock, `fetch` or WebGL, comes in
   through the constructor or a parameter.
-- One reason to change per file, and at most 500 lines in it, tests included.
+- One reason to change per file, tests included.
 - TypeScript in strict mode, ES modules, `.ts` in relative imports, no runtime dependency.
 - No `eval`, no injected `<style>` or `<script>`. Importing a module touches neither
   `window` nor `document`.

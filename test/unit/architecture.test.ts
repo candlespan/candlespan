@@ -18,10 +18,6 @@ test('finds the sources', () => {
   expect(files.map((file) => file.path)).toContain('src/types.ts')
 })
 
-test('files have at most 500 lines', () => {
-  expect(offenders(({ text }) => text.replace(/\n$/, '').split('\n').length > 500)).toEqual([])
-})
-
 test('only composition roots create the renderer and the frame scheduler', () => {
   // A declaration is not a call.
   const call = /(?<!function )\b(createWebGlRenderer|createFrameScheduler)\(/

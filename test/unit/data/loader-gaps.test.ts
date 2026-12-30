@@ -511,3 +511,14 @@ test('the first live bar while an empty newest page is on its way: the bars befo
   expect([t.loader.bars, t.states.at(-1), t.errors]).toEqual([both, live, []]);
   expect(asked(t)).toEqual(['bars latest', 'bars latest', `bars before ${M}`]);
 });
+
+test('a chart that is destroyed when the bars before the first live one come asks for nothing more', async () => {
+  const older = deferred();
+  const t = await loaded([], older.promise);
+  t.feed.emit(at(4));
+  await flush();
+  t.onBars.mockImplementation(() => t.loader.destroy());
+  older.resolve([at(0)]);
+  await tick(60);
+  expect([asked(t).length, t.errors, vi.getTimerCount()]).toEqual([2, [], 0]);
+});

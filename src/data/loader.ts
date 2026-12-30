@@ -204,6 +204,7 @@ export class Loader implements BarLoader {
 
   private async loadOlder(signal: AbortSignal, isNew: boolean): Promise<void> {
     let page: Bar[];
+    const load = this.controller.signal;
     this.all.askOlder();
     try {
       page = await this.history!.page(signal, this.list[0]!.time);
@@ -223,7 +224,7 @@ export class Loader implements BarLoader {
     this.list = this.all.bars;
     this.events.onBars(0);
     // The history may be some seconds late. Without a connection the next repair goes back to the hole.
-    if (hole && !signal.aborted && !this.disconnected && this.rejected < MAX_REJECTED)
+    if (hole && !load.aborted && !this.disconnected && this.rejected < MAX_REJECTED)
       this.startRepair(false, barUpTo(this.all.bars, first), false, page.at(-1)!.time);
   }
 

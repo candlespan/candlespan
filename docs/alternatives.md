@@ -51,8 +51,27 @@ We measured the 62 and the 53 kB in the same way: a page that draws candles and 
 already loads older bars and knows the state of the connection. Each module adds to it, and
 [Packages](../README.md#packages) says how much.
 
-We have not compared the speed. [Performance](performance.md) has our own times and how to repeat
-them, so that you can measure with your data.
+## Speed
+
+Candles alone, with no indicator, in a chart of 1600 × 900 pixels with 200 or 2,800 bars in view. The time is what JavaScript
+needs for one frame on average, in milliseconds. We measured on a Mac with an Apple M5 and a screen with 60 Hz, and a frame
+there has 16.7 ms.
+
+|                                       | Candlespan | Lightweight Charts 5.4 |
+| ------------------------------------- | ---------- | ---------------------- |
+| Moving the chart, 10,000 bars loaded  | 0.7 to 2.2 | 0.4 to 1.8             |
+| Moving the chart, 100,000 bars loaded | 0.7 to 1.9 | 0.5 to 1.6             |
+| A new price, 10,000 bars loaded       | 0.8 to 2   | 2.4 to 4.4             |
+| A new price, 100,000 bars loaded      | 1.2 to 1.9 | 16 to 39               |
+
+- **Up to some 10,000 bars you will see no difference.** Both drew 60 frames per second, and moving the chart takes
+  Lightweight Charts a little less time.
+- **With 100,000 bars a new price takes Lightweight Charts longer**, because it goes through all loaded bars each time. With a new price in
+  every frame it drew 56 frames per second in Chromium and 27 to 29 in Firefox, and Candlespan 60. Most feeds send fewer prices.
+
+Each number has the lowest and the highest of two runs in Chromium and two in Firefox. What the graphics card does is
+not in them. In a copy of our repository `npm run perf -- versus chromium` measures it again, and [Performance](performance.md)
+has the times of Candlespan with indicators and many charts. We have not measured Advanced Charts.
 
 ## What works differently
 

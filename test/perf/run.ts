@@ -1,6 +1,7 @@
 // Usage: node test/perf/run.ts <page> <chromium|firefox|safari> [charts]
 import { chromium, firefox } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 
 const [page, browser, charts = '4'] = process.argv.slice(2);
@@ -19,6 +20,17 @@ const result = new Promise<string>((done) => (resolve = done));
 // A benchmark tab left open must not reload itself or answer a later run.
 const run = String(Date.now());
 const server = await createServer({
+  // Without it the server gives the pages the slower build of Lightweight Charts that is for development.
+  resolve: {
+    alias: [
+      {
+        find: /^lightweight-charts$/,
+        replacement: fileURLToPath(
+          new URL('../../node_modules/lightweight-charts/dist/lightweight-charts.production.mjs', import.meta.url),
+        ),
+      },
+    ],
+  },
   server: { port: 5200 + Math.floor(Math.random() * 500), hmr: false },
   plugins: [
     {
@@ -53,8 +65,15 @@ if (browser === 'safari') {
 } else {
   // The chart benchmark is defined at 1600x900 and a pixel density of 2, whatever screen this runs on.
   const args =
-    page === 'chart' && browser === 'chromium' ? ['--force-device-scale-factor=2', '--window-size=1600,1000'] : [];
-  const instance = await (browser === 'chromium' ? chromium : firefox).launch({ headless: false, args });
+    ['chart', 'versus'].includes(page) && browser === 'chromium'
+      ? ['--force-device-scale-factor=2', '--window-size=1600,1000']
+      : [];
+  const firefoxUserPrefs = { ...(page === 'versus' && { 'layout.css.devPixelsPerPx': '2' }) };
+  const instance = await (browser === 'chromium' ? chromium : firefox).launch({
+    headless: false,
+    args,
+    firefoxUserPrefs,
+  });
   const tab = await instance.newPage({ viewport: null });
   await tab.goto(url);
   await tab.bringToFront();

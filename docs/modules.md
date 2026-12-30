@@ -71,7 +71,7 @@ All fields are in [Write an indicator](indicators.md#write-an-indicator). For
 everything else, such as lines at a price, elements above the chart or a change
 of the symbol, read on.
 
-Not possible yet: text in the picture, and labels of your own on the time axis.
+Not possible yet: labels of your own on the time axis.
 
 ## Start
 

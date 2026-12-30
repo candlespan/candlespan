@@ -217,6 +217,32 @@ test('a first change of the person: the settings of before stay, with symbol and
   expect(both.map(({ own }) => own.saved.person)).toEqual(Array(2).fill({ drawings: { all: [drawings[0]] } }));
 });
 
+test('no room for the first layout: what the charts had before still counts on the next page', () => {
+  const browser = browserHere(keptBefore);
+  const here = browser.tab();
+  const { write } = here.all;
+  const on = { isFull: true };
+  // There is room for a few characters.
+  here.all.write = (name, text) => {
+    if (on.isFull && (text?.length ?? 0) > 50) throw new DOMException('full', 'QuotaExceededError');
+    write(name, text);
+  };
+  const page = pageOf(here);
+  const main = page.chart('main');
+  main.set(volume(0.5));
+  const next = pageOf(browser.tab()).chart('main');
+  expect([heightOf(next), next.at, next.own.saved.person]).toEqual([
+    0.35,
+    keptBefore('main').last,
+    { drawings: { all: drawings } },
+  ]);
+  // With room it is stored after all, and the settings of before count in there.
+  on.isFull = false;
+  main.set({ layout: { levels: { width: 5 } } });
+  const later = pageOf(browser.tab());
+  expect([heightOf(later.chart('main')), heightOf(later.chart('late'))]).toEqual([0.5, 0.6]);
+});
+
 test('an empty layout as the first thing: what the charts had before is in one of its own', () => {
   const browser = browserHere(keptBefore);
   const { store, chart, names } = pageOf(browser.tab());

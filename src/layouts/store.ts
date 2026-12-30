@@ -353,7 +353,10 @@ export class Layouts implements LayoutStore {
     const id = newKey();
     this.isFirst(id);
     this.book.put(id, { version: 1, name: null, charts: this.present() } satisfies StoredLayout);
-    for (const chart of this.charts.keys()) this.first.set(chart, id);
+    for (const chart of this.charts.keys()) {
+      this.first.set(chart, id);
+      this.addBefore(chart);
+    }
     this.enter(id);
   }
 

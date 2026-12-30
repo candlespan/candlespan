@@ -50,6 +50,10 @@ class Texts implements TextsHere {
     return this.missing.size > 0;
   }
 
+  waits(name: string): boolean {
+    return this.missing.has(name);
+  }
+
   names(): string[] {
     let stored: readonly string[] = [];
     try {
@@ -83,6 +87,8 @@ export class LayoutBook {
   private readonly texts: Texts;
   /** Read once for each text. */
   private readonly read = new Map<string, { readonly text: string; readonly row: Row | null }>();
+  /** The first layout, as long as the browser has not taken it. Without it nothing else would have what the charts had before. */
+  private waiting: string | null = null;
 
   constructor(
     here: LayoutsHere['all'],
@@ -101,11 +107,20 @@ export class LayoutBook {
 
   /** The layout in which that goes on what charts had before there were layouts. Null: no layout yet, or nobody knows. */
   get first(): string | null {
-    return this.texts.read(BEFORE);
+    return this.waiting ?? this.texts.read(BEFORE);
   }
 
   setFirst(id: string): void {
-    if (this.first === null) this.texts.write(BEFORE, id);
+    if (this.first !== null) return;
+    this.waiting = id;
+    this.storeFirst();
+  }
+
+  private storeFirst(): void {
+    const id = this.waiting;
+    if (id === null || !this.row(id) || this.texts.waits(ROW + id)) return;
+    this.texts.write(BEFORE, id);
+    this.waiting = null;
   }
 
   get hasLayouts(): boolean {
@@ -155,11 +170,15 @@ export class LayoutBook {
     return Array.isArray(all) ? all.filter((each) => Number.isFinite(each?.at) && isLayout(each.value)) : [];
   }
 
-  /** What belongs to the person since before there were layouts. For what both have the storage counts. False: it is in there already. */
+  /**
+   * What belongs to the person since before there were layouts, once there is one. For what both have the storage counts.
+   * False: it is in there already.
+   */
   addBefore(value: unknown): boolean {
     const there = this.row(PERSON);
-    if (there?.isGiven) this.put(PERSON, layoutTogether(NOTHING, there.value, value));
-    return !!there?.isGiven;
+    const isNew = there ? !!there.isGiven : this.hasLayouts;
+    if (isNew) this.put(PERSON, there ? layoutTogether(NOTHING, there.value, value) : value);
+    return isNew;
   }
 
   // What a storage outside of this browser has.
@@ -213,6 +232,7 @@ export class LayoutBook {
     { id: _, ...row }: Omit<Row, 'id' | 'rev'> & { readonly id?: string; readonly rev?: number | undefined },
   ): void {
     this.texts.write(ROW + id, JSON.stringify(row));
+    this.storeFirst();
   }
 
   private forget(id: string): void {

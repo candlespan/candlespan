@@ -89,6 +89,21 @@ test('the drawings of before there were layouts come to those that the server ha
   }
 });
 
+test('the drawings of before there were layouts go to a server that has none, with the first change of anything', async () => {
+  const kept = { saved: { person: { drawings: { all: [{ key: 'old' }] } } } as SavedChart, last: null };
+  const server = layoutServer();
+  const page = device(
+    server,
+    browserHere(() => kept),
+  );
+  await page.store.ready();
+  page.chart('main').set(volume(0.4));
+  await page.after(1000);
+  const phone = device(server);
+  await phone.store.ready();
+  expect(phone.chart('main').own.saved).toEqual({ ...volume(0.4), person: kept.saved.person });
+});
+
 test('a layout of the server counts for its charts, and one that it does not have goes on with what it had before', async () => {
   const kept = { saved: volume(0.35), last: null };
   const [server, browser] = [layoutServer(), browserHere(() => kept)];

@@ -55,7 +55,9 @@ export class KeptTexts {
       await tabs.oneAtATime((isGone) => {
         if (this.isEnded) return;
         for (const [key, entry] of Object.entries<unknown>(unsent.read())) {
-          const [tab = '', id = ''] = key.split('/', 2);
+          // The name of a tab has no slash, and an id can have some.
+          const [tab = '', ...rest] = key.split('/');
+          const id = rest.join('/');
           if (tab === tabs.tab || !isGone(tab)) continue;
           if (!isText(entry) || !id.startsWith('script:')) this.tell(`a text in "unsent" cannot be read: ${key}`);
           else if (take(id as ScriptId, { source: entry.source, basedOn: entry.basedOn })) unsent.write(key, null);

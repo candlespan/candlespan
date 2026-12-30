@@ -66,6 +66,17 @@ test('a text that is not saved is there on the next page, and goes when it is sa
   expect([texts(), next.writing.unsaved, tabs.held.size, next.errors]).toEqual([[], {}, 0, []]);
 });
 
+test('a slash in the id of a script belongs to the id', async () => {
+  const desk = stored({ id: 'script:desk/one/a', source: 'one' });
+  const { page, texts } = browser({ list: [desk] });
+  const first = await page();
+  first.writing.write(desk.id, 'one, more');
+  first.crash();
+  const next = await page();
+  const text = { source: 'one, more', basedOn: desk.versionId };
+  expect([next.writing.unsaved, texts()]).toEqual([{ [desk.id]: text }, [text]]);
+});
+
 test('the text of a tab that is still open stays there', async () => {
   const { page } = browser();
   const open = await page();

@@ -11,7 +11,7 @@ We make Candlespan, so read this page with that in mind. What it says about the 
 ## Which one fits
 
 **Take Lightweight Charts** when you want to show prices, and the rest of the page is yours. It
-is smaller, has been in use for years, and has wrappers for iOS and Android. Its charts need no WebGL.
+is smaller, has been in use for years, and has wrappers for iOS and Android.
 
 **Take Advanced Charts** when you are a company with a public website, its license fits you, and your
 traders want as many tools as possible. It has far more drawing tools and chart types than Candlespan.

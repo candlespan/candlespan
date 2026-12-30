@@ -31,6 +31,8 @@ for (const dpr of [1, 1.5, 2]) {
         painter.line([250, 30, 250, 30], 16, 'cyan');
         painter.line([210, 60, 270, 60], 1e-300, 'cyan'); // 0 as a float32
         painter.line(wave(110, 30), 6, '#f0f');
+        // One line that is wider in every other piece.
+        for (let i = 0; i < 8; i++) painter.line([20 + i * 20, 140, 40 + i * 20, 140], i % 2 ? 14 : 8, 'white', 0.5);
         return show(renderer);
       };
       const [expected, found] = [read(createWebGlRenderer()), read(onCanvas)];

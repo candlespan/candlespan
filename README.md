@@ -370,8 +370,10 @@ uses. The library was not run on these old versions.
 Where a browser has no `Temporal` yet, such as Safari before 27.3, a day is picked in
 the date field of the browser in place of our calendar.
 
-The chart is drawn with WebGL2, and on a 2D canvas where a browser has none or has lost it. In native
-mobile apps it runs in a WebView (iOS 17 or newer).
+The chart is drawn with WebGL2. Where a browser has none, or has lost it, the same chart is drawn on a
+2D canvas. That needs no setting, and all modules work there too.
+
+In native mobile apps the chart runs in a WebView (iOS 17 or newer).
 
 [Performance](docs/performance.md) has measured times with 100,000 bars, and says what many charts
 cost in Firefox.

@@ -1,10 +1,38 @@
 import type { Batch, DrawList } from './draw-list.ts';
+import type { LineBuffer } from './line-buffer.ts';
 import { cssColor } from './rgba.ts';
 import type { Renderer } from './renderer.ts';
 
 const css = (rgba: number, share = 1) => cssColor(rgba, ((rgba >>> 24) / 255) * share);
 
 type Paint = (context: CanvasRenderingContext2D, buffers: DrawList['buffers'], first: number, end: number) => void;
+
+// One stroke for all segments of a width, because a translucent line has to cover each pixel once.
+// shortcut: WebKit covers some twice where a line has more points than pixels. If that is seen, draw it over `mask` too.
+function stroke(context: CanvasRenderingContext2D, line: LineBuffer, color: string, first: number, end: number): void {
+  const { floats, stride } = line;
+  context.strokeStyle = color;
+  context.lineCap = context.lineJoin = 'round';
+  for (let i = first * stride; i < end * stride;) {
+    const width = (context.lineWidth = floats[i + 5]!);
+    let x = NaN;
+    let y = NaN;
+    context.beginPath();
+    for (; i < end * stride && floats[i + 5] === width; i += stride) {
+      const isDot = floats[i] === floats[i + 2] && floats[i + 1] === floats[i + 3];
+      if (floats[i] !== x || floats[i + 1] !== y) context.moveTo(floats[i]!, floats[i + 1]!);
+      x = floats[i + 2]!;
+      y = floats[i + 3]!;
+      // Chromium and WebKit draw no round ends for a line without a length.
+      context.lineTo(isDot ? x + 0.01 : x, y);
+    }
+    // A width that is 0 as a float32 is ignored above, and the line would be as wide as the one before.
+    if (width) context.stroke();
+  }
+}
+
+/** Made for the first translucent line of several widths, because most charts have none. */
+let mask: CanvasRenderingContext2D | undefined;
 
 /** Each paints the instances of its buffer from `first` to before `end`. The buffers say what the numbers are. */
 const paints: Record<Batch['shape'], Paint> = {
@@ -16,28 +44,21 @@ const paints: Record<Batch['shape'], Paint> = {
     }
   },
 
-  // One stroke for all segments of a width, because a translucent line has to cover each pixel once.
-  // shortcut: WebKit covers some twice where a line has more points than pixels, and every browser does where two widths
-  // of one color cross. If that is seen, draw the batch opaque on a canvas of its own and copy that with the alpha.
-  line(context, { line: { floats, words, stride } }, first, end) {
-    context.strokeStyle = css(words[first * stride + 4]!);
-    context.lineCap = context.lineJoin = 'round';
-    for (let i = first * stride; i < end * stride;) {
-      const width = (context.lineWidth = floats[i + 5]!);
-      let x = NaN;
-      let y = NaN;
-      context.beginPath();
-      for (; i < end * stride && floats[i + 5] === width; i += stride) {
-        const isDot = floats[i] === floats[i + 2] && floats[i + 1] === floats[i + 3];
-        if (floats[i] !== x || floats[i + 1] !== y) context.moveTo(floats[i]!, floats[i + 1]!);
-        x = floats[i + 2]!;
-        y = floats[i + 3]!;
-        // Chromium and WebKit draw no round ends for a line without a length.
-        context.lineTo(isDot ? x + 0.01 : x, y);
-      }
-      // A width that is 0 as a float32 is ignored above, and the line would be as wide as the one before.
-      if (width) context.stroke();
-    }
+  line(context, { line }, first, end) {
+    const { floats, words, stride } = line;
+    const rgba = words[first * stride + 4]!;
+    const alpha = (rgba >>> 24) / 255;
+    let same = first + 1;
+    while (same < end && floats[same * stride + 5] === floats[first * stride + 5]) same++;
+    if (same === end || alpha === 1) return stroke(context, line, css(rgba), first, end);
+    // Each width is a stroke of its own. A translucent line has to cover each pixel once, so they are drawn opaque first.
+    mask ??= document.createElement('canvas').getContext('2d')!;
+    const { width, height } = context.canvas;
+    Object.assign(mask.canvas, { width, height }); // clears it too
+    stroke(mask, line, cssColor(rgba, 1), first, end);
+    context.globalAlpha = alpha;
+    context.drawImage(mask.canvas, 0, 0);
+    context.globalAlpha = 1;
   },
 
   // Neighbours are one outline: each on its own has soft edges, which would leave a seam between them. An area that comes

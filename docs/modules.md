@@ -341,6 +341,7 @@ corner of the pane, and what is outside of the pane is cut off.
 - Labels on the axis lie above each other in the same order. Half of a number can be read as another one, so where labels meet, only the one on top has a text: the later one, or the last price. A value that must be readable in any case belongs into the legend too. With `priceAxis: false` there are no labels, and none in a pane that is lower than 18 pixels.
 - A color is any CSS color except `var(...)`. `opacity`, 0 to 1 and by default 1, goes on top of the alpha of the color. A candle needs an opaque one, or its wick can be seen through the body. A color that cannot be read and another opacity are errors, see [When a module fails](#when-a-module-fails).
 - Pieces of a line in one color that follow each other are painted as one line. Where they cross, a translucent color does not get darker.
+- Your layer needs nothing for a browser without WebGL2. The same painter draws on a [2D canvas](../README.md#browsers) there, with the same rules.
 
 ## In the place of the candles
 

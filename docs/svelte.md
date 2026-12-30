@@ -1,7 +1,7 @@
 # Svelte
 
 Candlespan is an open source candlestick chart library, and `@candlespan/svelte` is its Svelte
-attachment. It puts a chart of live prices, drawn with WebGL2, into an element of your component. When something changes that its options read, the chart that runs gets it. It needs
+attachment. It puts a chart of live prices into an element of your component, drawn with WebGL2, or on a [2D canvas](../README.md#browsers) in a browser without it. When something changes that its options read, the chart that runs gets it. It needs
 Svelte 5.32 or newer, which your app has already. No other package needs Svelte.
 
 The package is [on npm](https://www.npmjs.com/package/@candlespan/svelte), and its [API](https://candlespan.com/api/svelte/)

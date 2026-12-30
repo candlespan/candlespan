@@ -1,7 +1,7 @@
 # Vue
 
 Candlespan is an open source candlestick chart library, and `@candlespan/vue` is its Vue composable,
-`useChart`. It puts a chart of live prices, drawn with WebGL2, into an element of your component. When something changes that its options read, the chart that runs gets it. It needs
+`useChart`. It puts a chart of live prices into an element of your component, drawn with WebGL2, or on a [2D canvas](../README.md#browsers) in a browser without it. When something changes that its options read, the chart that runs gets it. It needs
 Vue 3.5 or newer, which your app has already. No other package needs Vue.
 
 The package is [on npm](https://www.npmjs.com/package/@candlespan/vue), and its [API](https://candlespan.com/api/vue/)

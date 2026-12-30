@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import type { SavedChart } from '../../../src/module-apis.ts';
 import { browserHere, heightOf, pageOf, volume } from '../../helpers/layouts-here.ts';
 
 const HOUR = 3_600_000;
@@ -171,6 +172,83 @@ test('what a chart has kept before there were layouts is the start, until there 
   store.remove(store.state.open!);
   const next = pageOf(browser.tab()).chart('main');
   expect([next.at.symbol, heightOf(next)]).toEqual(['ACME', undefined]);
+});
+
+/** Two charts that `localSaved` has kept: each one has its settings and its place, and both have the same drawings. */
+const drawings = ['x', 'y'].map((key) => ({ key, tool: 'line' }));
+const keptBefore = (chart: string) => ({
+  saved: {
+    layout: { volume: { height: chart === 'main' ? 0.35 : 0.6 } },
+    person: { drawings: { all: drawings } },
+  } as SavedChart,
+  last: { symbol: chart === 'main' ? 'OLD' : 'GOLD', interval: '4h' as const },
+});
+
+test('a first change of the settings: the drawings of before and the charts that come later stay', () => {
+  const browser = browserHere(keptBefore);
+  const main = pageOf(browser.tab()).chart('main');
+  main.set(volume(0.5));
+  const next = pageOf(browser.tab());
+  const [again, late] = [next.chart('main'), next.chart('late')];
+  expect([heightOf(again), again.own.saved.person]).toEqual([0.5, { drawings: { all: drawings } }]);
+  expect(late.own.saved).toEqual(keptBefore('late').saved);
+  expect(late.at).toEqual(keptBefore('late').last);
+  // What it changes then goes on from there.
+  late.set({ layout: { levels: { width: 5 } } });
+  expect(pageOf(browser.tab()).chart('late').own.saved.layout).toEqual({
+    volume: { height: 0.6 },
+    levels: { width: 5 },
+  });
+  // Another layout has nothing of before.
+  next.store.create('Empty', 'page');
+  expect([heightOf(again), heightOf(late)]).toEqual([undefined, undefined]);
+});
+
+test('a first change of the person: the settings of before stay, with symbol and interval', () => {
+  const browser = browserHere(keptBefore);
+  const first = pageOf(browser.tab());
+  const [main] = [first.chart('main'), first.chart('second')];
+  main.set({ person: { drawings: { all: [drawings[0]] } } } as SavedChart);
+  const next = pageOf(browser.tab());
+  const both = [next.chart('main'), next.chart('second')];
+  expect(both.map(heightOf)).toEqual([0.35, 0.6]);
+  expect(both.map(({ at }) => at)).toEqual([keptBefore('main').last, keptBefore('second').last]);
+  // A drawing that was removed does not come back.
+  expect(both.map(({ own }) => own.saved.person)).toEqual(Array(2).fill({ drawings: { all: [drawings[0]] } }));
+});
+
+test('an empty layout as the first thing: what the charts had before is in one of its own', () => {
+  const browser = browserHere(keptBefore);
+  const { store, chart, names } = pageOf(browser.tab());
+  const main = chart('main');
+  store.create('Empty', 'page');
+  expect([names(), heightOf(main)]).toEqual([[null, 'Empty'], undefined]);
+  store.open(store.state.layouts[0]!.id);
+  expect(heightOf(main)).toBe(0.35);
+});
+
+test('a deleted first layout does not bring back the settings of before, also when nothing is left of it', () => {
+  const clock = { now: 0 };
+  const browser = browserHere(keptBefore);
+  const { store, chart } = pageOf(browser.tab(), clock);
+  const main = chart('main');
+  main.set(volume(0.5));
+  store.remove(store.state.open!);
+  clock.now = 31 * 24 * HOUR;
+  main.set({ person: { chartSettings: { grid: false } } });
+  expect([...browser.all.keys()].filter((name) => name.startsWith('row/'))).toEqual(['row/person']);
+  expect(heightOf(pageOf(browser.tab(), clock).chart('main'))).toBe(undefined);
+});
+
+test('another tab without a layout keeps its settings on the screen when the person changes', () => {
+  const browser = browserHere(keptBefore);
+  const [a, b] = [pageOf(browser.tab()).chart('main'), pageOf(browser.tab()).chart('main')];
+  a.set(volume(0.5));
+  a.set({ person: { chartSettings: { grid: false } } });
+  expect(b.own.saved).toEqual({
+    layout: { volume: { height: 0.35 } },
+    person: { drawings: { all: drawings }, chartSettings: { grid: false } },
+  });
 });
 
 test('one of a newer version is in the list and cannot be opened, and junk is not there', () => {

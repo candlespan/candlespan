@@ -3,6 +3,7 @@ import { sameJson } from '../json.ts';
 import { placeIn } from '../keeping/place-in.ts';
 import type { SavedChart, SavedModules } from '../module-apis.ts';
 import { newKey } from '../new-key.ts';
+import { isObject } from '../tell-page.ts';
 import type { ChartState, Interval, LastView } from '../types.ts';
 import { LayoutBook, PERSON } from './book.ts';
 import { isLayout } from './rules.ts';
@@ -122,7 +123,7 @@ export class Layouts implements LayoutStore {
   }
 
   last(chart: string): LastView | null {
-    const place = this.placeOf(chart) ?? (this.isEmpty ? (this.here.before?.(chart).last ?? null) : null);
+    const place = this.placeOf(chart) ?? this.before(chart).last;
     const always = this.known?.always;
     return place && always ? { ...place, symbol: always } : place;
   }
@@ -131,6 +132,7 @@ export class Layouts implements LayoutStore {
     if (this.charts.has(chart)) throw new Error(`layouts: two charts have the name "${chart}"`);
     this.charts.set(chart, to);
     this.first.delete(chart);
+    if (this.addBefore(chart)) this.wrote();
     return {
       saved: this.savedOf(chart),
       changed: (saved, before) => this.changed(chart, saved, before),
@@ -157,6 +159,10 @@ export class Layouts implements LayoutStore {
       ...(page !== undefined && { page }),
     };
     this.undoable = null;
+    // An empty one has nothing of what the charts had before, so that gets a layout of its own.
+    if (from === 'page' && !this.openId && [...this.charts.keys()].some((chart) => this.before(chart).layout))
+      this.begin();
+    this.isFirst(id);
     this.book.put(id, value);
     if (from === 'page') this.show(id);
     else this.enter(id);
@@ -290,6 +296,8 @@ export class Layouts implements LayoutStore {
   // What comes from another tab or device.
 
   private arrived(): void {
+    // At once: a change of the person goes on from there.
+    for (const chart of this.charts.keys()) this.addBefore(chart);
     const run = () => {
       if (!this.isLoading) this.useEarly();
       this.follow();
@@ -313,6 +321,7 @@ export class Layouts implements LayoutStore {
     if (!id) return early.length ? this.begin() : undefined;
     this.openId = id;
     this.known = this.layout(id);
+    if (this.here.before) this.book.setFirst(id);
     for (const [chart, before] of early) this.keep(chart, before, this.charts.get(chart)!.settings().layout);
     for (const [chart, to] of this.charts) to.show(this.savedOf(chart));
     this.enter(id);
@@ -326,7 +335,8 @@ export class Layouts implements LayoutStore {
     for (const [chart, to] of [...this.charts]) {
       const [now, saved] = [to.settings(), this.savedOf(chart)];
       const isOther = next && !sameJson(now.layout ?? {}, saved.layout ?? {});
-      if (isOther || !sameJson(now.person ?? {}, saved.person ?? {})) to.show(saved);
+      if (isOther || !sameJson(now.person ?? {}, saved.person ?? {}))
+        to.show(next ? saved : { ...saved, layout: now.layout });
     }
     if (!sameJson(was, this.known)) this.tell();
   }
@@ -341,6 +351,7 @@ export class Layouts implements LayoutStore {
   /** The first change makes the first layout, with all charts as they are. */
   private begin(): void {
     const id = newKey();
+    this.isFirst(id);
     this.book.put(id, { version: 1, name: null, charts: this.present() } satisfies StoredLayout);
     for (const chart of this.charts.keys()) this.first.set(chart, id);
     this.enter(id);
@@ -392,8 +403,28 @@ export class Layouts implements LayoutStore {
 
   // What is stored.
 
-  private get isEmpty(): boolean {
-    return this.book.rows.length === 0;
+  /** What `localSaved` has kept for this chart, as long as it counts: until there is a layout, and then in that one. */
+  private before(chart: string) {
+    const { first, hasLayouts, rows } = this.book;
+    const { saved, last } = this.here.before?.(chart) ?? { saved: {}, last: null };
+    const counts = first === null ? !hasLayouts : first === this.openId;
+    // Of what is no text of ours the chart tells at its first start.
+    const usable = (settings: SavedModules | undefined) => (!rows.length || isObject(settings) ? settings : undefined);
+    return {
+      last: counts ? last : null,
+      layout: counts ? usable(saved.layout) : undefined,
+      person: usable(saved.person),
+    };
+  }
+
+  /** Before the first layout is stored. */
+  private isFirst(id: string): void {
+    if (this.here.before && !this.book.hasLayouts) this.book.setFirst(id);
+  }
+
+  private addBefore(chart: string): boolean {
+    const { person } = this.before(chart);
+    return !!person && this.book.addBefore(personOf(person));
   }
 
   private layout(id: string | null): StoredLayout | null {
@@ -413,11 +444,11 @@ export class Layouts implements LayoutStore {
   }
 
   private savedOf(chart: string): SavedChart {
-    const before = this.isEmpty ? this.here.before?.(chart).saved : undefined;
+    const before = this.before(chart);
     const person = this.book.row(PERSON)?.value as { settings?: SavedModules } | undefined;
     return {
-      layout: this.known?.charts[chart]?.settings ?? before?.layout,
-      person: person?.settings ?? before?.person,
+      layout: this.known?.charts[chart]?.settings ?? before.layout,
+      person: person?.settings ?? before.person,
     };
   }
 

@@ -18,12 +18,17 @@ export interface Row {
   readonly sent?: unknown;
   /** As in LayoutChange. */
   readonly keep?: true;
+  /** It came to a browser that had none: what was there before there were layouts is not in it yet. */
+  readonly isGiven?: true | undefined;
 }
 
 /** The id of the row with what belongs to the person. */
 export const PERSON = 'person';
 
 const [ROW, EARLIER] = ['row/', 'earlier/'];
+/** The id of the layout in which that goes on what charts had before there were layouts. */
+const BEFORE = 'before';
+const NOTHING = { version: 1, settings: {} };
 /** Something that nobody has sent yet, or whose answer was lost. */
 const isUnsent = (row: Row) => 'sent' in row || (row.rev === undefined ? row.value !== null : 'base' in row);
 
@@ -94,6 +99,19 @@ export class LayoutBook {
     return this.texts.names().flatMap((name) => (name.startsWith(ROW) ? (this.row(name.slice(ROW.length)) ?? []) : []));
   }
 
+  /** The layout in which that goes on what charts had before there were layouts. Null: no layout yet, or nobody knows. */
+  get first(): string | null {
+    return this.texts.read(BEFORE);
+  }
+
+  setFirst(id: string): void {
+    if (this.first === null) this.texts.write(BEFORE, id);
+  }
+
+  get hasLayouts(): boolean {
+    return this.rows.some(({ id }) => id !== PERSON);
+  }
+
   row(id: string): Row | null {
     const text = this.texts.read(ROW + id);
     if (text === null) return null;
@@ -137,6 +155,13 @@ export class LayoutBook {
     return Array.isArray(all) ? all.filter((each) => Number.isFinite(each?.at) && isLayout(each.value)) : [];
   }
 
+  /** What belongs to the person since before there were layouts. For what both have the storage counts. False: it is in there already. */
+  addBefore(value: unknown): boolean {
+    const there = this.row(PERSON);
+    if (there?.isGiven) this.put(PERSON, layoutTogether(NOTHING, there.value, value));
+    return !!there?.isGiven;
+  }
+
   // What a storage outside of this browser has.
 
   get unsent(): readonly Row[] {
@@ -151,21 +176,23 @@ export class LayoutBook {
   /** What the storage has. Changes that it does not have yet stay, and are unsent. */
   take({ id, rev, value, at }: LayoutRow): void {
     const there = this.row(id);
-    if (!there) return value === null ? undefined : this.write(id, { value, at, rev });
+    if (!there) {
+      if (value !== null) this.write(id, { value, at, rev, ...(id === PERSON && { isGiven: true }) });
+      return;
+    }
     const hasSent = 'sent' in there;
     if (there.rev === rev && !hasSent) return;
     const hasArrived = hasSent && sameJson(there.sent, value);
     const base = hasArrived ? value : there.rev === undefined ? there.sent : 'base' in there ? there.base : there.value;
     // Only this id is the same in every browser. For what both have the storage counts, or a phone from last year would bring back its time zone.
     const isOfOthers = id === PERSON && there.rev === undefined && !hasArrived;
-    const now = isOfOthers
-      ? layoutTogether({ version: 1, settings: {} }, value, there.value)
-      : layoutTogether(base, there.value, value);
+    const now = isOfOthers ? layoutTogether(NOTHING, value, there.value) : layoutTogether(base, there.value, value);
     const isSame = sameJson(now, value);
     this.write(id, {
       value: now,
       rev,
       at: isSame ? at : there.at,
+      isGiven: there.isGiven,
       ...(!isSame && { base: value, ...(there.keep && { keep: true }) }),
     });
   }
@@ -173,10 +200,10 @@ export class LayoutBook {
   /** All that the storage has. What it once had and has no more is sent again: better a deleted layout comes back than one is lost. */
   takeAll(rows: readonly LayoutRow[]): void {
     const ids = new Set(rows.map(({ id }) => id));
-    for (const { id, value, at, rev } of this.rows) {
+    for (const { id, value, at, rev, isGiven } of this.rows) {
       if (rev === undefined || ids.has(id)) continue;
       if (value === null) this.forget(id);
-      else this.write(id, { value, at });
+      else this.write(id, { value, at, isGiven });
     }
     for (const row of rows) this.take(row);
   }

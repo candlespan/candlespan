@@ -154,9 +154,10 @@ export class LayoutSync {
   private async loadAll(): Promise<void> {
     // Before it asks: what is new while the answer is on its way needs another one. After an error `failed` sets it again.
     this.mustLoad = false;
+    const before = this.book.rows;
     const rows = rowsOf(await this.ask((call) => this.storage.load(call)), isRow) as readonly LayoutRow[];
     if (this.isOver) return;
-    this.book.takeAll(rows);
+    this.book.takeAll(rows, before);
     this.refused.clear();
     this.hasLoaded = true;
     this.problem = null;

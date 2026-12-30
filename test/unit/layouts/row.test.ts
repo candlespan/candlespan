@@ -1,8 +1,10 @@
 // Two states of one layout in one browser: what a tab found no room for, and what another tab has stored meanwhile.
 import { expect, test } from 'vitest';
+import { LayoutBook } from '../../../src/layouts/book.ts';
 import { asSent, rowsTogether, sentOf, type Row } from '../../../src/layouts/row.ts';
 import { earlierTogether } from '../../../src/layouts/rules.ts';
 import type { StoredLayout } from '../../../src/layouts/types.ts';
+import { browserHere } from '../../helpers/layouts-here.ts';
 
 const layout = (name: string, height: number): StoredLayout => ({
   version: 1,
@@ -91,4 +93,17 @@ test('the earlier versions of two tabs: the seven newest, each time once', () =>
   ]);
   const all = earlierTogether(versions('Mine', 9, 7, 5, 3, 1), versions('Theirs', 8, 6, 4, 2));
   expect(all.map(({ at }) => at)).toEqual([9, 8, 7, 6, 5, 4, 3]);
+});
+
+test('an answer that was asked for before a request says nothing about what that has sent', () => {
+  const book = new LayoutBook(browserHere().tab().all, () => 1);
+  const { id, rev, at } = before as Required<Row>;
+  book.take({ id, rev, value: old, at }, null);
+  book.change(id, old, layout('New', 1));
+  const [asked, sent] = [book.row(id)!, book.sending(book.row(id)!)];
+  book.take({ id, rev, value: old, at }, asked);
+  expect(sentOf(book.row(id)!)).toEqual([layout('New', 1)]);
+  // Its own answer does: the storage has refused it.
+  book.take({ id, rev, value: old, at }, sent);
+  expect([sentOf(book.row(id)!), book.row(id)!.value]).toEqual([[], layout('New', 1)]);
 });

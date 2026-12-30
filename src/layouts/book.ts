@@ -239,7 +239,8 @@ export class LayoutBook {
       if (value !== null) this.write(id, { value, at, rev, ...(id === PERSON && { isGiven: true }) });
       return;
     }
-    if (there.rev === rev && !('sent' in there)) return;
+    // It says nothing about what was sent after it was asked.
+    if (there.rev === rev && !(asked && 'sent' in asked && sameJson(asked.sent, there.sent))) return;
     const sent = [...sentOf(there), ...(asked ? sentOf(asked) : [])];
     const hasArrived = sent.some((each) => sameJson(each, value));
     const base = hasArrived ? value : there.rev === undefined ? sent[0] : baseOf(there);
@@ -256,15 +257,16 @@ export class LayoutBook {
     });
   }
 
-  /** All that the storage has. What it once had and has no more is sent again: better a deleted layout comes back than one is lost. */
-  takeAll(rows: readonly LayoutRow[]): void {
+  /** All that the storage has. `before`: the rows when it was asked. What it once had and has no more is sent again: better a deleted layout comes back than one is lost. */
+  takeAll(rows: readonly LayoutRow[], before: readonly Row[]): void {
+    const asked = new Map(before.map((row) => [row.id, row]));
     const ids = new Set(rows.map(({ id }) => id));
     for (const { id, value, at, rev, isGiven } of this.rows) {
-      if (rev === undefined || ids.has(id)) continue;
+      if (rev === undefined || ids.has(id) || rev !== asked.get(id)?.rev) continue;
       if (value === null) this.forget(id);
       else this.write(id, { value, at, isGiven });
     }
-    for (const row of rows) this.take(row, this.row(row.id));
+    for (const row of rows) this.take(row, asked.get(row.id) ?? null);
   }
 
   private write(id: string, row: ToStore): void {

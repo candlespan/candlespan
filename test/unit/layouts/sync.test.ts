@@ -137,40 +137,56 @@ test('a save that never ends: after 15 s it counts as lost', async () => {
   expect([page.store.state.saving, server.rows.size]).toEqual(['saved', 1]);
 });
 
-test('made-up days of three devices with lost requests and lost answers: no change that one device alone has made is lost', async () => {
-  for (let day = 0; day < 40; day++) {
-    let seed = day + 1;
-    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const server = layoutServer();
-    const first = device(server);
-    first.chart('main').set({ layout: { start: { at: 0 } } });
-    await first.after(1000);
-    const pages = [first, device(server), device(server)];
-    await settled();
-    const charts = pages.map((page, i) => (i ? page.chart('main') : null));
-    const main = (i: number) => charts[i] ?? (charts[i] = pages[i]!.chart('second'));
-    const mine: Record<string, number>[] = [{}, {}, {}];
-    for (let step = 0; step < 40; step++) {
-      const i = Math.floor(random() * 3);
-      server.on.loses = random() < 0.3 ? 'request' : random() < 0.4 ? 'answer' : null;
-      const name = `key${Math.floor(random() * 3)}`;
-      mine[i]![name] = Math.floor(random() * 3);
-      main(i).set({ layout: { [`of${i}`]: { ...mine[i] } } });
-      await pages[Math.floor(random() * 3)]!.after(random() * 3000);
-      if (random() < 0.2) server.tell();
+test.each([
+  ['three devices', false],
+  ['three devices, one with two tabs, and answers that come late', true],
+])(
+  'made-up days of %s with lost requests and lost answers: no change that one device alone has made is lost',
+  async (_, hasTabs) => {
+    for (let day = 0; day < 40; day++) {
+      let seed = day + 1;
+      const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const server = layoutServer();
+      const first = device(server);
+      first.chart('main').set({ layout: { start: { at: 0 } } });
+      await first.after(1000);
+      const shared = browserHere();
+      const pages = [first, device(server), device(server, shared), ...(hasTabs ? [device(server, shared)] : [])];
+      const any = () => Math.floor(random() * pages.length);
+      await settled();
+      const charts = pages.map((page, i) => (i ? page.chart('main') : null));
+      const main = (i: number) => charts[i] ?? (charts[i] = pages[i]!.chart('second'));
+      const mine: Record<string, number>[] = pages.map(() => ({}));
+      for (let step = 0; step < 40; step++) {
+        const i = any();
+        server.on.loses = random() < 0.3 ? 'request' : random() < 0.4 ? 'answer' : null;
+        const name = `key${Math.floor(random() * 3)}`;
+        mine[i]![name] = hasTabs ? step : Math.floor(random() * 3);
+        main(i).set({ layout: { [`of${i}`]: { ...mine[i] } } });
+        let arrive = () => {};
+        if (hasTabs && random() < 0.3) {
+          const arrived = new Promise<void>((resolve) => (arrive = resolve));
+          server.on.wait = () => arrived;
+          await pages[any()]!.after(random() * 3000);
+          server.on.wait = () => Promise.resolve();
+        }
+        await pages[any()]!.after(random() * 3000);
+        arrive();
+        if (random() < 0.2) server.tell();
+      }
+      server.on.loses = null;
+      for (let round = 0; round < 3; round++) for (const page of pages) await page.after(10_000);
+      server.tell();
+      await settled();
+      const { charts: all } = [...server.rows.values()][0]!.value as any;
+      expect({ ...all.main.settings, ...all.second?.settings }, `day ${day}`).toMatchObject(
+        Object.fromEntries(mine.flatMap((own, i) => (Object.keys(own).length ? [[`of${i}`, own]] : []))),
+      );
+      for (const page of pages) expect(page.store.state).toMatchObject({ saving: 'saved', loading: 'loaded' });
+      for (const page of pages) page.store.destroy();
     }
-    server.on.loses = null;
-    for (let round = 0; round < 3; round++) for (const page of pages) await page.after(10_000);
-    server.tell();
-    await settled();
-    const { charts: all } = [...server.rows.values()][0]!.value as any;
-    expect({ ...all.main.settings, ...all.second?.settings }, `day ${day}`).toMatchObject(
-      Object.fromEntries(mine.flatMap((own, i) => (Object.keys(own).length ? [[`of${i}`, own]] : []))),
-    );
-    for (const page of pages) expect(page.store.state).toMatchObject({ saving: 'saved', loading: 'loaded' });
-    for (const page of pages) page.store.destroy();
-  }
-});
+  },
+);
 
 test('a layout that the server does not want stays here with the reason, and is sent again after a change', async () => {
   const server = layoutServer();
@@ -554,4 +570,72 @@ test('a page that is closed while two of its requests are on their way: the last
   const next = device(server, browser);
   await next.after(5000);
   expect([heightOf(next.chart('main')), stored(server)]).toEqual([0.4, [volume(0.4).layout]]);
+});
+
+/** Two tabs of one browser, with a layout that the server has. The second one can wait for what it loads. */
+async function twoTabs() {
+  const [server, browser] = [layoutServer(), browserHere()];
+  const line = slow(server.storage, 'load');
+  const [a, b] = [device(server, browser), device(server, browser, line.storage)];
+  await settled();
+  const [inA, inB] = [a.chart('main'), b.chart('main')];
+  inA.set(volume(0.1));
+  await a.after(1000);
+  await b.after(5000);
+  const id = a.store.state.open!;
+  return { server, browser, line, a, b, inA, inB, id };
+}
+
+test('an answer that is older than what another tab has stored meanwhile takes nothing back', async () => {
+  const { server, line, a, b, inA, inB, id } = await twoTabs();
+  line.on.isSlow = true;
+  const loaded = b.store.flush();
+  server.tell();
+  await settled();
+  inA.set(volume(0.2));
+  const second = a.store.create('Second');
+  await a.after(1000);
+  const before = [...server.rows];
+  await line.arrive();
+  await loaded;
+  // `Second` is no layout that the server has lost.
+  expect([heightOf(inA), a.names(), b.names()]).toEqual([0.2, [null, 'Second'], [null, 'Second']]);
+  for (const page of [a, b]) await page.after(5000);
+  expect([...server.rows]).toEqual(before);
+  b.store.open(id);
+  expect(heightOf(inB)).toBe(0.2);
+
+  // Removed and stored while the answer is on its way.
+  line.on.isSlow = true;
+  server.tell();
+  await settled();
+  a.store.remove(second);
+  await a.after(1000);
+  await line.arrive();
+  for (const page of [a, b]) await page.after(5000);
+  expect([a.names(), b.names(), server.rows.get(second)!.value]).toEqual([[null], [null], null]);
+});
+
+test('a server that was set back to a backup: its lower numbers count, and saving goes on', async () => {
+  for (const isChanged of [false, true]) {
+    const { server, a, b, inA, inB, id } = await twoTabs();
+    const backup = new Map(server.rows);
+    for (const height of [0.2, 0.3]) {
+      inA.set({ layout: { volume: { height }, levels: { width: 1 } } });
+      await a.after(1000);
+    }
+    expect(server.rows.get(id)!.rev).toBe(3);
+    server.rows.clear();
+    for (const [name, row] of backup) server.rows.set(name, row);
+    // One tab saves before anybody has asked, or both only ask.
+    if (isChanged) inA.set({ layout: { levels: { width: 5 } } });
+    else server.tell();
+    for (const page of [a, b]) await page.after(5000);
+    const all = isChanged ? { volume: { height: 0.1 }, levels: { width: 5 } } : { volume: { height: 0.1 } };
+    expect([inA.own.saved.layout, inB.own.saved.layout, stored(server)]).toEqual([all, all, [all]]);
+    inB.set(volume(0.4));
+    for (const page of [b, a]) await page.after(5000);
+    expect([stored(server), a.errors, b.errors]).toEqual([[{ ...all, ...volume(0.4).layout }], [], []]);
+    expect([a.store.state.saving, b.store.state.saving]).toEqual(['saved', 'saved']);
+  }
 });

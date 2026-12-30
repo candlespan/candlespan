@@ -45,9 +45,17 @@ export function valueStep(range: PriceRange, smallest: number): number {
 
 export function formatNumber(value: number, decimals: number, locale: string | undefined): string {
   const look = { minimumFractionDigits: decimals, maximumFractionDigits: decimals };
-  const format = keptFormat(`${locale} ${decimals}`, () => new Intl.NumberFormat(locale, look));
-  // -0.001 would be written as "-0.00".
-  return format.format(Math.abs(value) < 0.5 / 10 ** decimals ? 0 : value);
+  const { format, texts } = keptFormat(`${locale} ${decimals}`, () => ({
+    format: new Intl.NumberFormat(locale, look),
+    texts: new Map<number, string>(),
+  }));
+  let text = texts.get(value);
+  if (text === undefined) {
+    if (texts.size > 999) texts.clear();
+    // -0.001 would be written as "-0.00".
+    texts.set(value, (text = format.format(Math.abs(value) < 0.5 / 10 ** decimals ? 0 : value)));
+  }
+  return text;
 }
 
 /** Without a tick size rounding could make another price of it. So all digits but the float error, and no "-0". */

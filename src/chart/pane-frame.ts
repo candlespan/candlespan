@@ -16,6 +16,16 @@ export interface Drawn {
   readonly texts: readonly PlacedText[]; // in the panes, in the same order
 }
 
+const measured = new WeakMap<object, () => number>();
+// One function for all frames. V8 keeps a getter of an object longer than the object, and with it all that the getter
+// can reach: that was the last chart with its bars, also after `destroy`.
+const legendHeightOf = {
+  enumerable: true,
+  get(this: object) {
+    return measured.get(this)!();
+  },
+};
+
 /** Frozen: the layers of a pane share one. */
 export function paneFrames(
   { view, width, visible, panes }: FrameLayout,
@@ -29,16 +39,12 @@ export function paneFrames(
 ): readonly Frame[] {
   if (!visible) return [];
   const { bars, theme, bodyWidth, wickWidth, legendHeight } = look;
-  return panes.map(({ height, axis }, i) =>
-    Object.freeze({
+  return panes.map(({ height, axis }, i) => {
+    const frame = {
       ...visible,
       bars,
       width,
       height,
-      // Only a module that asks for it needs a legend that is measured.
-      get legendHeight() {
-        return legendHeight(i);
-      },
       theme,
       barWidth: view.barWidth,
       bodyWidth,
@@ -49,6 +55,9 @@ export function paneFrames(
       value: (y: number) => (axis ? axis.value(y) : NaN),
       // Never -0, which a test of a module would take for another number.
       index: (x: number) => Math.round(indexAtX(view, width, bars.length, x)) + 0,
-    }),
-  );
+    };
+    // Only a module that asks for it needs a legend that is measured.
+    measured.set(frame, () => legendHeight(i));
+    return Object.freeze(Object.defineProperty(frame, 'legendHeight', legendHeightOf)) as Frame;
+  });
 }

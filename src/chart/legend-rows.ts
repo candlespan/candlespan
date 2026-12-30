@@ -14,7 +14,7 @@ import {
 import { spokenText } from '../controls/spoken.ts';
 import type { ChartDom } from './chart-dom.ts';
 import { LegendFade, type Box, type Crosshair } from './legend-fade.ts';
-import { LegendFit } from './legend-fit.ts';
+import { asWide, LegendFit } from './legend-fit.ts';
 
 /** What the chart says itself, in a line of its own. */
 export interface Note {
@@ -113,8 +113,7 @@ export class LegendRows {
     const { root, header, legend, stale } = this.dom;
     const { notes, panes, look } = this.shown;
     const places = panes.map(({ top, height }) => [top, height]);
-    // All digits are equally wide, so a price that ticks changes nothing.
-    const text = JSON.stringify([notes, this.view?.written, legend.textContent, stale.textContent]).replace(/\d/g, '0');
+    const text = asWide(JSON.stringify([notes, this.view?.written, legend.textContent, stale.textContent]));
     const key = JSON.stringify([look, places, text, root.style.fontFamily]);
     if (key === this.measured.key) return this.measured;
     const picture = this.picture.slice(0, notes.picture.length);

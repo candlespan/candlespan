@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { BarSnapshot } from '../../src/bar-snapshot.ts';
+import { BarSnapshot, highestOf } from '../../src/bar-snapshot.ts';
 import { applyLiveBar } from '../../src/data/bars.ts';
 import type { Bar } from '../../src/types.ts';
 import { bar } from '../helpers/bars.ts';
@@ -64,4 +64,29 @@ test('it says which bars are those of the copy before', () => {
   expect([read(list), read(list, 2), read(list, 1, 2), read(list, 2, undefined, 2)]).toEqual([0, 2, 1, 0]);
   // Another list, whatever is said of it.
   expect([read(list, 2), read([...list], 2), read(list, 2)]).toEqual([2, 0, 0]);
+});
+
+test('the highest price is right after a new price, a new bar, a corrected bar and another list', () => {
+  const snapshot = new BarSnapshot();
+  const list = [bar(1, 10), bar(2, 50), bar(3, 10)];
+  const highest = (bars: readonly Bar[] = list) => highestOf(snapshot.read(bars));
+  const change = (from: number, value: Bar) => {
+    list[from] = value;
+    snapshot.invalidate(from);
+  };
+  const { high } = bar(0, 50);
+  expect(highest()).toBe(high);
+  change(2, bar(3, 60));
+  expect(highest()).toBe(bar(0, 60).high);
+  change(3, bar(4, 10));
+  expect(highest()).toBe(bar(0, 60).high);
+  // Corrections of closed bars, to a higher price and to a lower one.
+  change(0, bar(1, 90));
+  expect(highest()).toBe(bar(0, 90).high);
+  change(0, bar(1, 10));
+  expect(highest()).toBe(bar(0, 60).high);
+  // Another list with the same first bar.
+  expect(highest(list.slice(0, 2))).toBe(high);
+  // And lists of one bar.
+  expect([highest([bar(1, 80)]), highest([bar(1, 20)])]).toEqual([bar(0, 80).high, bar(0, 20).high]);
 });

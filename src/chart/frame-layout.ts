@@ -1,3 +1,4 @@
+import { highestOf } from '../bar-snapshot.ts';
 import { GUESS, PADDING } from '../render/overlay.ts';
 import type { PriceRange } from '../scale/price-axis.ts';
 import type { ScaleInUse } from '../scale/scale-in-use.ts';
@@ -5,6 +6,7 @@ import { TICK_SPACING, timeTicks, type Times, type TimeTick } from '../scale/tim
 import { visibleRange, xOfIndex, type View } from '../scale/view.ts';
 import type { Bar, Interval } from '../types.ts';
 import type { ChartConfig } from './config.ts';
+import { KeptTicks } from './kept-ticks.ts';
 import type { Box } from './legend-fade.ts';
 import { futureOf, layersOf, layoutPanes, type PaneLayout, type PanesInput } from './panes.ts';
 
@@ -61,6 +63,7 @@ function timeLabels(
   width: number,
   measure: Measure,
   spacing: LabelSpacing,
+  kept: KeptTicks,
 ): TimeTick[] {
   const { bars, view, interval, timezone, language, config } = input;
   const ahead = futureOf(input.panes);
@@ -72,31 +75,29 @@ function timeLabels(
   };
   const last = visibleRange(view, width, bars.length, times.length - 1)!.to;
   const format = config.timeAxis && config.timeAxis.format;
-  const ticks = (spacing?: number): TimeTick[] => {
-    const own = timeTicks(times, from, last, view.barWidth, interval, timezone, language.locale, spacing);
-    return own.map(({ index, label }) => ({
+  const between = (from: number, to: number, spacing?: number) =>
+    timeTicks(times, from, to, view.barWidth, interval, timezone, language.locale, spacing);
+  const written = (ticks: TimeTick[]): TimeTick[] =>
+    ticks.map(({ index, label }) => ({
       index,
       label: (index < bars.length ? '' : GUESS) + (format ? String(format(times.at(index)!.time, 'tick')) : label),
     }));
-  };
-  const usual = ticks();
+  // What the times follow from. Not the list itself: with each price it is another one, and only its last bar has changed.
+  const ofBars = [bars[0], bars.length, bars.at(-1)!.time, view.barWidth, interval, timezone, language.locale];
+  const ofPlaces = places ? [places, times.at(bars.length)!.time, times.at(times.length - 1)!.time] : [];
+  const usual = written(kept.between(from, last, times.length, between, ...ofBars, ...ofPlaces));
   if (!format) return usual;
   const widest = Math.max(...usual.map(({ label }) => measure(label))) + LABEL_GAP;
   const needed = spacing.atLeast(widest, format, interval, view.barWidth);
-  return needed > TICK_SPACING ? ticks(Math.min(needed, width)) : usual;
+  return needed > TICK_SPACING ? written(between(from, last, Math.min(needed, width))) : usual;
 }
 
-const highs = new WeakMap<readonly Bar[], { from: number; high: number }>();
-
-/** Of all bars. Live ones change the same list, so a frame reads only the last bar that it has seen and those after it. */
-function highestOf(bars: readonly Bar[]): number {
-  let { from, high } = highs.get(bars) ?? { from: 0, high: -Infinity };
-  for (; from < bars.length; from++) high = Math.max(high, bars[from]!.high);
-  highs.set(bars, { from: Math.max(0, bars.length - 1), high });
-  return high;
-}
-
-export function layoutFrame(input: LayoutInput, measure: Measure, spacing = new LabelSpacing()): FrameLayout {
+export function layoutFrame(
+  input: LayoutInput,
+  measure: Measure,
+  spacing = new LabelSpacing(),
+  kept = new KeptTicks(),
+): FrameLayout {
   const { size, bars, view } = input;
   const { priceAxis, timeAxis, lastPrice } = input.config;
   const height = Math.max(0, size.height - (timeAxis ? TIME_AXIS_HEIGHT : 0));
@@ -149,7 +150,7 @@ export function layoutFrame(input: LayoutInput, measure: Measure, spacing = new 
     width,
     height,
     visible,
-    timeTicks: visible ? timeLabels(input, visible, width, measure, spacing) : [],
+    timeTicks: visible ? timeLabels(input, visible, width, measure, spacing, kept) : [],
     panes,
     auto,
     scale,

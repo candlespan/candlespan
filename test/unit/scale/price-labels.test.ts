@@ -2,6 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { decimalsOf, formatPrice, formatValue, priceTicks, valueStep } from '../../../src/scale/price-labels.ts';
 
 describe('price labels', () => {
+  it('writes a price like Intl, also the second time and after many others', () => {
+    const usual = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const prices = Array.from({ length: 2500 }, (_, i) => i * 1.37);
+    for (const price of [...prices, ...prices]) expect(formatPrice(price, 0.01, 'en-US')).toBe(usual.format(price));
+    expect([formatPrice(1.5, 0.01, 'de-DE'), formatPrice(1.5, 0.001, 'en-US'), formatPrice(-0, 0.01, 'en-US')]).toEqual(
+      ['1,50', '1.500', '0.00'],
+    );
+  });
+
   it('counts decimals', () => {
     expect([0.01, 0.25, 1, 5, 1e-8].map(decimalsOf)).toEqual([2, 2, 0, 0, 8]);
     // No browser formats more than 20 everywhere.

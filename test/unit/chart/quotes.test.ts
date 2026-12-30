@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { quotesOf, type Quoted } from '../../../src/chart/quotes.ts';
+import { KeptQuotes, quotesOf, type Quoted } from '../../../src/chart/quotes.ts';
 import { settingsOf } from '../../../src/chart/settings.ts';
 import type { ChartOptions } from '../../../src/types.ts';
 
@@ -69,4 +69,52 @@ test('the format of the page that throws is no text', () => {
     throw new Error('no');
   };
   expect(() => quotesOf(chart({}, { priceAxis: { format: fail } } as never), null)).toThrow();
+});
+
+/** How often the texts of a chart are measured, which is only done when they are made. */
+function counted(options: Partial<ChartOptions> = {}) {
+  const measureText = vi.fn((text: string) => ({ width: 10 * text.length }) as TextMetrics);
+  const kept = new KeptQuotes();
+  const given = chart({ isRead: false, overlay: { font: '11px serif', measureText } }, options);
+  const made = (changes: Partial<Quoted> = {}, index: number | null = null, digits = 70) => {
+    measureText.mockClear();
+    const now = { ...given, ...changes };
+    const { quote, ...quotes } = kept.of(now, index, digits);
+    const { quote: _, ...fresh } = quotesOf(now, index);
+    expect(quotes).toEqual(fresh);
+    // Once for the comparison above.
+    const each = measureText.mock.calls.length;
+    measureText.mockClear();
+    quotesOf(now, index);
+    return each > measureText.mock.calls.length;
+  };
+  return { given, made, measureText };
+}
+
+test('the texts are made again only when something in them can be another one, and the time of the price is always new', () => {
+  const { given, made, measureText } = counted();
+  expect([made(), made(), made({ bars: [...given.bars], now: () => 6 })]).toEqual([true, false, false]);
+  const [first, last] = given.bars;
+  const changes: [Partial<Quoted>, (number | null)?, number?][] = [
+    [{ bars: [first!, { ...last!, close: 12 }] }],
+    [{}, 0],
+    [{ symbol: { ...symbol, tickSize: 0.001 } }],
+    [{ options: settingsOf({ symbol: 'A', interval: '1h', datafeed: {} as never }) }],
+    [{ state: { kind: 'ready', live: false } }],
+    [{ language: { locale: 'de-DE' } }],
+    [{ plot: 120 }],
+    [{ overlay: { font: '12px serif', measureText } }],
+    [{}, null, 71],
+  ];
+  for (const [i, change] of changes.entries()) {
+    expect([made(...change), made(...change)], `change ${i}`).toEqual([true, false]);
+    made();
+  }
+});
+
+test('a format of the page is asked every time', () => {
+  for (const options of [{ priceAxis: { format: String } }, { timeAxis: { format: String } }]) {
+    const { made } = counted(options);
+    expect([made(), made()]).toEqual([true, true]);
+  }
 });

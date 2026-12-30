@@ -62,3 +62,24 @@ export function quotesOf(
     read: bar && last && isRead ? barReadout(quote, { symbol: options.symbol, bar, last, live }) : null,
   };
 }
+
+/** The texts of the last frame. A chart that is moved has the same ones, and they were a tenth of the time of its frame. */
+export class KeptQuotes {
+  private reason: readonly unknown[] = [];
+  private quotes: Quotes | null = null;
+
+  /** `digits` is their width, which tells another font from the one before. */
+  of(given: Quoted, index: number | null, digits: number): Quotes {
+    const { bars, symbol, options, state, language, now, isRead, overlay, plot } = given;
+    const { priceAxis, timeAxis } = options;
+    // Only the page knows when its format says something else, so that is asked in every frame.
+    if (isRead || (priceAxis && priceAxis.format) || (timeAxis && timeAxis.format)) return quotesOf(given, index);
+    const reason = [bars.at(index ?? -1), bars.at(-1), symbol, options, state, language, plot, overlay.font, digits];
+    if (!this.quotes || reason.some((value, i) => value !== this.reason[i])) {
+      this.quotes = quotesOf(given, index);
+      this.reason = reason;
+    }
+    const { name } = this.quotes;
+    return { ...this.quotes, name: { ...name, price: name.price && { ...name.price, time: now() } } };
+  }
+}

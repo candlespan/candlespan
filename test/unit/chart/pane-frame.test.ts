@@ -58,6 +58,16 @@ test('every pane knows what its legend covers', () => {
   expect(frames.map((frame) => frame.legendHeight)).toEqual([40, 0]);
 });
 
+test('all frames have the same getter, because V8 would keep the chart of the last one in memory', () => {
+  const getters = [layout(), layout()]
+    .flatMap((each) => paneFrames(each, look))
+    .map((frame) => Object.getOwnPropertyDescriptor(frame, 'legendHeight')!.get);
+  expect(getters).toHaveLength(4);
+  expect(new Set(getters).size).toBe(1);
+  // A copy has the number.
+  expect({ ...paneFrames(layout(), look)[0]! }.legendHeight).toBe(40);
+});
+
 test('a pane without a range has no place for a value', () => {
   const frame = paneFrames(layout(null), look)[1]!;
   expect([frame.y(5), frame.value(5)]).toEqual([NaN, NaN]);

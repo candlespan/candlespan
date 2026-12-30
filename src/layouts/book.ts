@@ -18,12 +18,17 @@ export interface Row {
   readonly sent?: unknown;
   /** As in LayoutChange. */
   readonly keep?: true;
+  /** It came to a browser that had none: what was there before there were layouts is not in it yet. */
+  readonly isGiven?: true | undefined;
 }
 
 /** The id of the row with what belongs to the person. */
 export const PERSON = 'person';
 
 const [ROW, EARLIER] = ['row/', 'earlier/'];
+/** The id of the layout in which that goes on what charts had before there were layouts. */
+const BEFORE = 'before';
+const NOTHING = { version: 1, settings: {} };
 /** Something that nobody has sent yet, or whose answer was lost. */
 const isUnsent = (row: Row) => 'sent' in row || (row.rev === undefined ? row.value !== null : 'base' in row);
 
@@ -43,6 +48,10 @@ class Texts implements TextsHere {
 
   get hasMissing(): boolean {
     return this.missing.size > 0;
+  }
+
+  waits(name: string): boolean {
+    return this.missing.has(name);
   }
 
   names(): string[] {
@@ -78,6 +87,8 @@ export class LayoutBook {
   private readonly texts: Texts;
   /** Read once for each text. */
   private readonly read = new Map<string, { readonly text: string; readonly row: Row | null }>();
+  /** The first layout, as long as the browser has not taken it. Without it nothing else would have what the charts had before. */
+  private waiting: string | null = null;
 
   constructor(
     here: LayoutsHere['all'],
@@ -92,6 +103,28 @@ export class LayoutBook {
 
   get rows(): readonly Row[] {
     return this.texts.names().flatMap((name) => (name.startsWith(ROW) ? (this.row(name.slice(ROW.length)) ?? []) : []));
+  }
+
+  /** The layout in which that goes on what charts had before there were layouts. Null: no layout yet, or nobody knows. */
+  get first(): string | null {
+    return this.waiting ?? this.texts.read(BEFORE);
+  }
+
+  setFirst(id: string): void {
+    if (this.first !== null) return;
+    this.waiting = id;
+    this.storeFirst();
+  }
+
+  private storeFirst(): void {
+    const id = this.waiting;
+    if (id === null || !this.row(id) || this.texts.waits(ROW + id)) return;
+    this.texts.write(BEFORE, id);
+    this.waiting = null;
+  }
+
+  get hasLayouts(): boolean {
+    return this.rows.some(({ id }) => id !== PERSON);
   }
 
   row(id: string): Row | null {
@@ -137,6 +170,17 @@ export class LayoutBook {
     return Array.isArray(all) ? all.filter((each) => Number.isFinite(each?.at) && isLayout(each.value)) : [];
   }
 
+  /**
+   * What belongs to the person since before there were layouts, once there is one. For what both have the storage counts.
+   * False: it is in there already.
+   */
+  addBefore(value: unknown): boolean {
+    const there = this.row(PERSON);
+    const isNew = there ? !!there.isGiven : this.hasLayouts;
+    if (isNew) this.put(PERSON, there ? layoutTogether(NOTHING, there.value, value) : value);
+    return isNew;
+  }
+
   // What a storage outside of this browser has.
 
   get unsent(): readonly Row[] {
@@ -151,21 +195,23 @@ export class LayoutBook {
   /** What the storage has. Changes that it does not have yet stay, and are unsent. */
   take({ id, rev, value, at }: LayoutRow): void {
     const there = this.row(id);
-    if (!there) return value === null ? undefined : this.write(id, { value, at, rev });
+    if (!there) {
+      if (value !== null) this.write(id, { value, at, rev, ...(id === PERSON && { isGiven: true }) });
+      return;
+    }
     const hasSent = 'sent' in there;
     if (there.rev === rev && !hasSent) return;
     const hasArrived = hasSent && sameJson(there.sent, value);
     const base = hasArrived ? value : there.rev === undefined ? there.sent : 'base' in there ? there.base : there.value;
     // Only this id is the same in every browser. For what both have the storage counts, or a phone from last year would bring back its time zone.
     const isOfOthers = id === PERSON && there.rev === undefined && !hasArrived;
-    const now = isOfOthers
-      ? layoutTogether({ version: 1, settings: {} }, value, there.value)
-      : layoutTogether(base, there.value, value);
+    const now = isOfOthers ? layoutTogether(NOTHING, value, there.value) : layoutTogether(base, there.value, value);
     const isSame = sameJson(now, value);
     this.write(id, {
       value: now,
       rev,
       at: isSame ? at : there.at,
+      isGiven: there.isGiven,
       ...(!isSame && { base: value, ...(there.keep && { keep: true }) }),
     });
   }
@@ -173,10 +219,10 @@ export class LayoutBook {
   /** All that the storage has. What it once had and has no more is sent again: better a deleted layout comes back than one is lost. */
   takeAll(rows: readonly LayoutRow[]): void {
     const ids = new Set(rows.map(({ id }) => id));
-    for (const { id, value, at, rev } of this.rows) {
+    for (const { id, value, at, rev, isGiven } of this.rows) {
       if (rev === undefined || ids.has(id)) continue;
       if (value === null) this.forget(id);
-      else this.write(id, { value, at });
+      else this.write(id, { value, at, isGiven });
     }
     for (const row of rows) this.take(row);
   }
@@ -186,6 +232,7 @@ export class LayoutBook {
     { id: _, ...row }: Omit<Row, 'id' | 'rev'> & { readonly id?: string; readonly rev?: number | undefined },
   ): void {
     this.texts.write(ROW + id, JSON.stringify(row));
+    this.storeFirst();
   }
 
   private forget(id: string): void {

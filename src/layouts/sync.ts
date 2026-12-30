@@ -180,9 +180,10 @@ export class LayoutSync {
         this.book.take(answer);
       }
     }
+    // First: with the first row of a person the store adds what the charts had before.
+    this.changed();
     // What has changed meanwhile, or was put together with something newer.
     if (this.toSend().length) this.isAgain = true;
-    this.changed();
   }
 
   private toSend(): readonly Row[] {

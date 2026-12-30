@@ -2,6 +2,7 @@
 import { expect, test } from 'vitest';
 import { applyLayouts } from '../../../src/layouts/rules.ts';
 import type { LayoutRow, StoredLayout } from '../../../src/layouts/types.ts';
+import type { SavedChart } from '../../../src/module-apis.ts';
 import {
   browserHere,
   device,
@@ -55,6 +56,78 @@ test('the colors of a person on two devices: what only one of them has changed c
     settings: { chartSettings: { grid: true, zone: 'Asia/Tokyo' } },
   });
   expect(main.own.saved.person).toEqual({ chartSettings: { grid: true, zone: 'Asia/Tokyo' } });
+});
+
+test('the drawings of before there were layouts come to those that the server has, once', async () => {
+  const kept = {
+    saved: { person: { drawings: { all: [{ key: 'old' }, { key: 'gone' }] } } } as SavedChart,
+    last: null,
+  };
+  const keys = (saved: SavedChart) => (saved.person as any).drawings.all.map(({ key }: { key: string }) => key).sort();
+  for (const isReady of [true, false]) {
+    const [server, browser] = [layoutServer(), browserHere(() => kept)];
+    server.rows.set('person', {
+      id: 'person',
+      rev: 3,
+      at: 1,
+      value: { version: 1, settings: { chartSettings: { grid: true }, drawings: { all: [{ key: 'theirs' }] } } },
+    });
+    const page = device(server, browser);
+    // With `ready` there is no chart yet when the answer comes.
+    if (isReady) await page.store.ready();
+    const main = page.chart('main');
+    await page.after(1000);
+    expect(keys(main.own.saved)).toEqual(['gone', 'old', 'theirs']);
+    expect(keys({ person: (server.rows.get('person')!.value as any).settings })).toEqual(['gone', 'old', 'theirs']);
+    const { drawings } = main.own.saved.person as any;
+    main.set({ person: { drawings: { all: drawings.all.filter(({ key }: any) => key !== 'gone') } } } as SavedChart);
+    await page.after(1000);
+    const next = device(server, browser);
+    const again = next.chart('main');
+    await next.after(1000);
+    expect(keys(again.own.saved)).toEqual(['old', 'theirs']);
+  }
+});
+
+test('the drawings of before there were layouts go to a server that has none, with the first change of anything', async () => {
+  const kept = { saved: { person: { drawings: { all: [{ key: 'old' }] } } } as SavedChart, last: null };
+  const server = layoutServer();
+  const page = device(
+    server,
+    browserHere(() => kept),
+  );
+  await page.store.ready();
+  page.chart('main').set(volume(0.4));
+  await page.after(1000);
+  const phone = device(server);
+  await phone.store.ready();
+  expect(phone.chart('main').own.saved).toEqual({ ...volume(0.4), person: kept.saved.person });
+});
+
+test('they go there too when the first thing is a new layout with a name', async () => {
+  const kept = { saved: { person: { drawings: { all: [{ key: 'old' }] } } } as SavedChart, last: null };
+  const server = layoutServer();
+  const page = device(
+    server,
+    browserHere(() => kept),
+  );
+  await page.store.ready();
+  page.chart('main');
+  page.store.create('Desk');
+  await page.after(1000);
+  expect(server.rows.get('person')?.value).toEqual({ version: 1, settings: kept.saved.person });
+  expect(page.store.state.saving).toBe('saved');
+});
+
+test('a layout of the server counts for its charts, and one that it does not have goes on with what it had before', async () => {
+  const kept = { saved: volume(0.35), last: null };
+  const [server, browser] = [layoutServer(), browserHere(() => kept)];
+  const other = device(server);
+  other.chart('main').set(volume(0.1));
+  await other.after(1000);
+  const page = device(server, browser);
+  await page.store.ready();
+  expect([page.chart('main'), page.chart('second')].map(heightOf)).toEqual([0.1, 0.35]);
 });
 
 test('several changes before the first answer all count', async () => {

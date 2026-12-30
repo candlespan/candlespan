@@ -5,6 +5,16 @@ They follow [semver](https://semver.org): before 1.0 the second number goes up w
 change, as from 0.1 to 0.2, and the third one for what only fixes or adds. Each such change is listed
 here, with what to write in place of the old one.
 
+## Unreleased
+
+- 12 new [drawing tools](https://candlespan.com/docs/drawings/): long and short position, Fibonacci extension, pitchfork, horizontal ray,
+  arrow, triangle, callout, XABCD pattern, head and shoulders, and two Elliott waves
+- the bar beside the chart has one button for each group of tools, with a list beside it. The menu in a narrow chart has the groups too
+- a page gets only the drawing tools that it imports. Until now it got all of them
+- a tool of your own can stand in a group (`group`), name its points (`pointNames`), give one of them the time of another one
+  (`timeFrom`), and have lines without an end (`endless`)
+- a stored drawing whose number of points does not fit its tool is kept and not shown, as one whose tool is missing
+
 ## 0.1.4
 
 - the candles no longer move to the side when the digits of the last price change, and the price axis has room before a price

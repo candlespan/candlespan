@@ -61,7 +61,7 @@ export const ja: Language = Object.freeze({
     'Short position': 'ショートポジション',
     'XABCD pattern': 'XABCDパターン',
     'Head and shoulders': 'ヘッドアンドショルダー',
-    'Elliott impulse wave': 'エリオット推進波',
+    'Elliott impulse wave': 'エリオット・インパルス波',
     'Elliott correction wave': 'エリオット修正波',
     Lines: 'ライン',
     Fibonacci: 'フィボナッチ',

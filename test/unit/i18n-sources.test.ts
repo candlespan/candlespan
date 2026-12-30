@@ -137,6 +137,7 @@ const DYNAMIC = [
   'drawings/chart/by-hand.ts: text(name)',
   'drawings/chart/speech.ts: text(name)',
   'drawings/controls.ts: text(group)',
+  'drawings/controls.ts: text(group)',
   'drawings/form.ts: text(own)',
   'drawings/bar.ts: text(input.label)',
   'drawings/bar.ts: text(input.label)',

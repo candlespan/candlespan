@@ -5,17 +5,29 @@ Lets a trader draw on the chart, with a mouse and with a finger.
 ```ts
 import { createChart, type Datafeed } from '@candlespan/core';
 import {
+  arrow,
+  callout,
   channel,
   drawings,
+  elliottCorrection,
+  elliottImpulse,
   fibonacci,
+  fibonacciExtension,
+  headAndShoulders,
   horizontalLine,
+  horizontalRay,
+  longPosition,
   measure,
+  pitchfork,
   ray,
   rectangle,
   regressionChannel,
+  shortPosition,
   text,
   trendLine,
+  triangle,
   verticalLine,
+  xabcd,
 } from '@candlespan/drawings';
 import { localSaved } from '@candlespan/core/storage';
 
@@ -35,12 +47,24 @@ export function show(container: HTMLElement, datafeed: Datafeed) {
           horizontalLine,
           verticalLine,
           ray,
+          horizontalRay,
+          arrow,
           channel,
           regressionChannel,
-          rectangle,
           fibonacci,
+          fibonacciExtension,
+          pitchfork,
+          rectangle,
+          triangle,
+          xabcd,
+          headAndShoulders,
+          elliottImpulse,
+          elliottCorrection,
+          longPosition,
+          shortPosition,
           measure,
           text,
+          callout,
         ],
       }),
     ],
@@ -49,27 +73,39 @@ export function show(container: HTMLElement, datafeed: Datafeed) {
 }
 ```
 
-A bar with the tools stands left of the chart.
+A bar with the tools stands left of the chart. Your page loads only the tools that you import.
 
-| Tool                |                                                                                                                                                                                                                                                                |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `trendLine`         | From one place to another.                                                                                                                                                                                                                                     |
-| `ray`               | A trend line that goes on to the right.                                                                                                                                                                                                                        |
-| `horizontalLine`    | One price, on every interval, with the price at its right end.                                                                                                                                                                                                 |
-| `verticalLine`      | One moment, at every price.                                                                                                                                                                                                                                    |
-| `channel`           | A line, and one beside it that always goes the same way. The third point gives the width.                                                                                                                                                                      |
-| `regressionChannel` | The straight line of least squares through the closes from one bar to another, and a line on both sides of it, 2 standard deviations away or as many as the trader wants. It follows its bars: a new or a corrected price moves it. It can go on to the right. |
-| `rectangle`         | Between two corners, with its inside below the candles.                                                                                                                                                                                                        |
-| `fibonacci`         | How far a move has gone back: 0, 0.236, 0.382, 0.5, 0.618, 0.786 and 1, or levels of the trader's own, each with its price. Draw it from where the move began to where it ended.                                                                               |
-| `measure`           | How far the price has gone from one place to another, in percent too, and in how many bars.                                                                                                                                                                    |
-| `text`              | Words at a place, in five sizes. The settings open with it, to write them.                                                                                                                                                                                     |
+| Tool                 |                                                                                                                                                                                                                                                                |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `trendLine`          | From one place to another.                                                                                                                                                                                                                                     |
+| `ray`                | A trend line that goes on to the right.                                                                                                                                                                                                                        |
+| `arrow`              | To a place, with a head at its end and words on it.                                                                                                                                                                                                            |
+| `horizontalLine`     | One price, on every interval, with the price at its right end.                                                                                                                                                                                                 |
+| `horizontalRay`      | A horizontal line that begins at a bar.                                                                                                                                                                                                                        |
+| `verticalLine`       | One moment, at every price.                                                                                                                                                                                                                                    |
+| `channel`            | A line, and one beside it that always goes the same way. The third point gives the width.                                                                                                                                                                      |
+| `regressionChannel`  | The straight line of least squares through the closes from one bar to another, and a line on both sides of it, 2 standard deviations away or as many as the trader wants. It follows its bars: a new or a corrected price moves it. It can go on to the right. |
+| `rectangle`          | Between two corners, with its inside below the candles.                                                                                                                                                                                                        |
+| `triangle`           | Between three corners, with its inside below the candles.                                                                                                                                                                                                      |
+| `fibonacci`          | How far a move has gone back: 0, 0.236, 0.382, 0.5, 0.618, 0.786 and 1, or levels of the trader's own, each with its price. Draw it from where the move began to where it ended.                                                                               |
+| `fibonacciExtension` | How far the next move could go. The first two points are a move, and the third one is where the way back ended: 0, 0.618, 1, 1.272, 1.618 and 2.618 of the move from there, or levels of the trader's own.                                                     |
+| `pitchfork`          | A line from the first point through the middle between the other two, and one beside it through each of these. They go on beyond the picture.                                                                                                                  |
+| `longPosition`       | A trade that is planned: the entry, the target and the stop. It has the change in percent to both, and the reward for a risk of 1. The ratio is left out while the target or the stop is on the wrong side of the entry.                                       |
+| `shortPosition`      | The same for a price that goes down.                                                                                                                                                                                                                           |
+| `xabcd`              | Five points of a harmonic pattern, with the ratios of its legs: AB to XA, BC to AB, CD to BC, and AD to XA. It does not say whether they fit a pattern with a name.                                                                                            |
+| `headAndShoulders`   | Seven points, with the names of the shoulders and of the head, and the neckline through the two points between them. It can stand upside down.                                                                                                                 |
+| `elliottImpulse`     | Six points, with 1 to 5 at the ends of the waves.                                                                                                                                                                                                              |
+| `elliottCorrection`  | Four points, with A, B and C at the ends of the waves.                                                                                                                                                                                                         |
+| `measure`            | How far the price has gone from one place to another, in percent too, and in how many bars.                                                                                                                                                                    |
+| `text`               | Words at a place, in five sizes. The settings open with it, to write them.                                                                                                                                                                                     |
+| `callout`            | Words about a place: the first point is the place, and the words stand at the second one, with a line between them. The settings open with it too.                                                                                                             |
 
 The standard deviation of `regressionChannel` is that of the closes from the line, divided by their number. Only
 the two bars count, and not how high somebody clicks. On a logarithmic scale the line is bent, because it is straight in prices.
 
 After a tool is picked:
 
-- **mouse:** click where the line begins and where it ends, or press, drag and release. Shift keeps the line level. A horizontal or a vertical line and a text need one click, a channel three.
+- **mouse:** click where the line begins and where it ends, or press, drag and release. Shift keeps the line level. A tool with one point needs one click, and one with more points a click for each. For a position the name of the point that comes next stands at the top of the chart.
 - **finger:** tap the two places. For an exact place slide anywhere: the crosshair goes the same way, and the next tap sets the point there. Two fingers move the chart, so a line can be longer than the picture.
 - **keys:** the arrows move the crosshair by a bar or a price step, with Shift by ten, and Enter sets a point. A screen reader hears where the crosshair has come to rest, each point and what was drawn. Alt+T picks the trend line, Alt+H the horizontal line, Alt+V the vertical one, Alt+Shift+R the rectangle and Alt+F Fibonacci.
 - **Escape**, or the same tool again, ends it.
@@ -96,7 +132,7 @@ With "Show on" a drawing is only seen up to an interval, such as a line for 5 mi
 nothing on a day. While it is selected it is seen in any case, and the list has it always.
 "Use as default" gives its colors, its width and its "Show on" to every new one of the same tool.
 
-**The bar** stands left of the chart: the tools, then three switches. "Magnet" can be
+**The bar** stands left of the chart: the tools, then three switches. Tools of one kind share a button, which shows the one that was used last. The narrow arrow beside it opens the list of all of them, and with the keys the right arrow does. "Magnet" can be
 turned off, "Keep the tool on" draws one after the other, and "Hide all" leaves only the
 selected drawing. Below them are the undo and the list. The arrow at the bottom folds
 the bar into a narrow strip, and a press on that brings it back. The keys of the tools
@@ -138,11 +174,11 @@ was drawn after a reload, with older bars and in another interval.
 [Compare a line before and after a reload](https://candlespan.com/examples/drawings/).
 
 A dotted line says that one of its ends is only about right: it is in the
-future, or it was set on a shorter interval than the one that is shown. A trend
-line, a ray or a regression channel that starts before the bars that are loaded loads some more, at
-most five pages. It is not drawn as long as its first bar is missing, because its
-slope is not known, and a note at the left edge counts those. The other tools need no bar
-at their start.
+future, or it was set on a shorter interval and the chart shows days or longer. A drawing with a
+slope, such as a trend line, a channel, a pitchfork or a pattern, that starts before the bars that are loaded loads some more, at
+most five pages. It is not drawn as long as one of its bars is missing, because its
+slope is not known, and a note at the left edge counts those. Horizontal and vertical lines, rectangles, Fibonacci
+levels, positions and texts need no bar at their start.
 
 **After a split** all candles have other prices, and the drawing still stands at the old
 ones. The chart never moves it by itself. It compares the opening price of the bar that
@@ -238,3 +274,16 @@ of the selected drawing, a `text` and `numbers` in its settings. `numbersIn` rea
 with the time of the first point and the price of the second one is `[0, 1]`. `opensForm` opens the
 settings once it is drawn, for a tool that begins with words, and `price: 'none'` is for one whose
 prices say nothing. If such a tool stands at prices that it has worked out, `pointsAt` says where, and its points are seen and dragged there.
+
+Four more fields are for some tools only:
+
+| Field        |                                                                                                                                                                                                                                |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `group`      | Tools with the same one share a button in the bar. Ours are in `'Lines'`, `'Fibonacci'`, `'Shapes'`, `'Patterns'`, `'Positions and measure'` and `'Notes'`. Without it, or alone in its group, a tool has a button of its own. |
+| `pointNames` | `['Entry', 'Target', 'Stop']`: what its points are called while it is drawn and in its settings.                                                                                                                               |
+| `timeFrom`   | `{ 2: 1 }`: the third point always has the time of the second one, so nobody is asked for it.                                                                                                                                  |
+| `endless`    | `true` for lines that go on beyond the points without an input `extend`. Then older bars are loaded for them too.                                                                                                              |
+
+While somebody draws, `shapes` is called from the second point on, and each point that is missing has the place and the price of
+the last one. An `id` without a `/` is for tools of ours. Begin yours with your name, as `acme/zone`, or a later version of
+Candlespan could have a tool with the same one. A stored drawing whose number of points does not fit its tool is kept and not shown.

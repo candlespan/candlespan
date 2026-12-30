@@ -147,6 +147,18 @@ test('there is no room for the bar any more while a list is open', async ({ page
   expect(await errors(page)).toEqual([]);
 });
 
+test('how the bar and a list look', async ({ page }) => {
+  await mount(page);
+  await page.evaluate(() => window.chart.setLook({ theme: 'light' }));
+  await tool(page, 'Rectangle').click();
+  await tool(page, 'Positions and measure').click();
+  await expect(item(page, 'Long position')).toBeFocused();
+  // Its first moments are transparent.
+  await expect.poll(() => list(page).evaluate((menu) => menu.getAnimations().length)).toBe(0);
+  const { left, top, height } = await boxOf(bar(page));
+  await expect(page).toHaveScreenshot('drawing-groups.png', { clip: { x: left, y: top, width: 340, height } });
+});
+
 test.describe('with a finger', () => {
   test.use({ hasTouch: true });
 

@@ -1,7 +1,7 @@
-import type { Language } from '../types.ts'
-import type { LibraryText } from './pl.ts'
+import type { Language } from '../types.ts';
+import type { LibraryText } from './pl.ts';
 
-export type { Language } from '../types.ts'
+export type { Language } from '../types.ts';
 
 /** The German texts of the chart and of the small packages. */
 export const de: Language = Object.freeze({
@@ -84,7 +84,8 @@ export const de: Language = Object.freeze({
     'Hide all': 'Alle ausblenden',
     'Hide all drawings': 'Alle Zeichnungen ausblenden',
     'Delete all': 'Alle löschen',
-    'Delete all drawings of this symbol? Locked ones stay.': 'Alle Zeichnungen dieses Symbols löschen? Gesperrte bleiben erhalten.',
+    'Delete all drawings of this symbol? Locked ones stay.':
+      'Alle Zeichnungen dieses Symbols löschen? Gesperrte bleiben erhalten.',
     Cancel: 'Abbrechen',
     Lock: 'Sperren',
     Unlock: 'Entsperren',
@@ -195,24 +196,33 @@ export const de: Language = Object.freeze({
     'This alert has fired': 'Dieser Alarm wurde ausgelöst',
     'This alert is gone': 'Diesen Alarm gibt es nicht mehr',
     'Not saved. Try it again': 'Nicht gespeichert. Versuchen Sie es erneut',
-    'No answer. The alert can still appear in the list, so do not add it again yet': 'Keine Antwort. Der Alarm kann noch in der Liste erscheinen, fügen Sie ihn deshalb vorerst nicht noch einmal hinzu',
+    'No answer. The alert can still appear in the list, so do not add it again yet':
+      'Keine Antwort. Der Alarm kann noch in der Liste erscheinen, fügen Sie ihn deshalb vorerst nicht noch einmal hinzu',
     'Saved, but the list does not show it yet': 'Gespeichert, aber in der Liste noch nicht zu sehen',
     'This form is closed': 'Dieses Formular ist geschlossen',
     'Open the chart of this symbol first': 'Öffnen Sie zuerst den Chart dieses Symbols',
-    'The chart shows the alerts of another account, or none': 'Der Chart zeigt die Alarme eines anderen Kontos oder keine',
+    'The chart shows the alerts of another account, or none':
+      'Der Chart zeigt die Alarme eines anderen Kontos oder keine',
     Reaches: 'Erreicht',
     'Crosses up': 'Kreuzt nach oben',
     'Crosses down': 'Kreuzt nach unten',
-    'Only while this page is open and shows this symbol. Prices can be missed.': 'Nur solange diese Seite geöffnet ist und dieses Symbol zeigt. Kurse können verpasst werden.',
+    'Only while this page is open and shows this symbol. Prices can be missed.':
+      'Nur solange diese Seite geöffnet ist und dieses Symbol zeigt. Kurse können verpasst werden.',
     'Prices have changed since. Check the price': 'Die Kurse haben sich seitdem geändert. Prüfen Sie den Kurs',
     'Waiting for prices': 'Wartet auf Kurse',
-    'Cannot be compared with the prices of then. Check the price': 'Vergleich mit den damaligen Kursen nicht möglich. Prüfen Sie den Kurs',
+    'Cannot be compared with the prices of then. Check the price':
+      'Vergleich mit den damaligen Kursen nicht möglich. Prüfen Sie den Kurs',
     'Not watched: no prices come. Trying again': 'Nicht überwacht: Es kommen keine Kurse. Neuer Versuch läuft',
-    'Has reached its price, but this cannot be saved. Trying again': 'Kurs erreicht, aber das kann nicht gespeichert werden. Neuer Versuch läuft',
-    'The price was there while nobody watched. Waits for the next time': 'Der Kurs wurde erreicht, während nicht überwacht wurde. Wartet auf das nächste Mal',
-    'A price was reached while nobody watched. The list says which': 'Ein Alarmkurs wurde erreicht, während nicht überwacht wurde. Welcher, steht in der Liste',
-    'An alert is not watched now. The list says why': 'Ein Alarm wird gerade nicht überwacht. Warum, steht in der Liste',
-    '{symbol} reached {price}, but this cannot be saved. Trying again': '{symbol} hat {price} erreicht, aber das kann nicht gespeichert werden. Neuer Versuch läuft',
+    'Has reached its price, but this cannot be saved. Trying again':
+      'Kurs erreicht, aber das kann nicht gespeichert werden. Neuer Versuch läuft',
+    'The price was there while nobody watched. Waits for the next time':
+      'Der Kurs wurde erreicht, während nicht überwacht wurde. Wartet auf das nächste Mal',
+    'A price was reached while nobody watched. The list says which':
+      'Ein Alarmkurs wurde erreicht, während nicht überwacht wurde. Welcher, steht in der Liste',
+    'An alert is not watched now. The list says why':
+      'Ein Alarm wird gerade nicht überwacht. Warum, steht in der Liste',
+    '{symbol} reached {price}, but this cannot be saved. Trying again':
+      '{symbol} hat {price} erreicht, aber das kann nicht gespeichert werden. Neuer Versuch läuft',
     'Open this chart to watch here': 'Öffnen Sie diesen Chart, um hier zu überwachen',
     '{symbol} reached {price}': '{symbol} hat {price} erreicht',
     'At {price}, {time}': 'Bei {price}, {time}',
@@ -252,12 +262,14 @@ export const de: Language = Object.freeze({
     'Saved {time}': 'Gespeichert {time}',
     Saving: 'Wird gespeichert',
     'Not saved. Trying again': 'Nicht gespeichert. Neuer Versuch läuft',
-    'Layouts are not loaded. Nothing was deleted. Trying again': 'Layouts sind nicht geladen. Es wurde nichts gelöscht. Neuer Versuch läuft',
+    'Layouts are not loaded. Nothing was deleted. Trying again':
+      'Layouts sind nicht geladen. Es wurde nichts gelöscht. Neuer Versuch läuft',
     'Deleted on another device': 'Auf einem anderen Gerät gelöscht',
     'Layouts may be old. Trying again': 'Layouts sind möglicherweise veraltet. Neuer Versuch läuft',
     'Layout {name} deleted': 'Layout {name} gelöscht',
     'Layout {name} is an earlier version now': 'Layout {name} ist jetzt eine frühere Version',
-    'From before each break of 4 hours. There is none yet': 'Stand vor jeder Pause von 4 Stunden. Noch keiner vorhanden',
+    'From before each break of 4 hours. There is none yet':
+      'Stand vor jeder Pause von 4 Stunden. Noch keiner vorhanden',
     'Not a color like #e0a030': 'Keine Farbe wie #e0a030',
     'Not a number': 'Keine gültige Zahl',
     'Whole numbers only': 'Nur ganze Zahlen',
@@ -329,7 +341,8 @@ export const de: Language = Object.freeze({
     'Trading hours': 'Handelszeiten',
     'Hours are not known': 'Handelszeiten nicht bekannt',
     'Other hours than usual': 'Andere Handelszeiten als üblich',
-    '≈ Not certain: a holiday or a halt could be missing': '≈ Nicht sicher: Ein Feiertag oder eine Aussetzung könnte fehlen',
+    '≈ Not certain: a holiday or a halt could be missing':
+      '≈ Nicht sicher: Ein Feiertag oder eine Aussetzung könnte fehlen',
     'Market info could not be loaded': 'Marktinformationen konnten nicht geladen werden',
     'From {time}, could not be loaded again': 'Stand {time}, konnte nicht erneut geladen werden',
     'Not known': 'Nicht bekannt',
@@ -435,4 +448,4 @@ export const de: Language = Object.freeze({
     Color: 'Farbe',
     'Line width': 'Linienstärke',
   } satisfies Record<LibraryText, string>),
-})
+});

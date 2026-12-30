@@ -1,11 +1,11 @@
 # Interval menu
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { intervalMenu } from '@candlespan/toolbar/interval-menu'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { intervalMenu } from '@candlespan/toolbar/interval-menu';
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
-  return createChart(container, { symbol: 'DEMO', interval: '1h', datafeed, modules: [intervalMenu()] })
+  return createChart(container, { symbol: 'DEMO', interval: '1h', datafeed, modules: [intervalMenu()] });
 }
 ```
 
@@ -13,14 +13,14 @@ A button with the interval of the chart. It opens a list of all intervals that t
 symbol has, and a press changes the chart. Beside it stand the favorites as short
 buttons. A star in the list makes an interval a favorite.
 
-| Option | Default | |
-|---|---|---|
-| `available` | all that the symbol has | What is offered of them, as in `['1m', '1h', '1D']`. |
-| `denied` | none | Intervals that this customer does not have, each with the reason: `{ '1s': 'Not for your account' }`. See [below](#lock-some-for-a-customer). |
-| `onDenied` | none | Called with the interval when a trader presses a denied one. |
-| `favorites` | `1m`, `5m`, `15m`, `1h`, `4h`, `1D` | The favorites until the trader sets a star. |
-| `place` | `'end'` | `'top'`, `'end'` or [an element of your page](using-modules.md#in-your-own-page). |
-| `controls` | `true` | `false`: no buttons, and the stars stay in `now`. Your page chooses with `chart.update({ interval })`, or [opens our list](using-modules.md#open-our-lists-from-your-own-button) with `open()`. |
+| Option      | Default                             |                                                                                                                                                                                                 |
+| ----------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `available` | all that the symbol has             | What is offered of them, as in `['1m', '1h', '1D']`.                                                                                                                                            |
+| `denied`    | none                                | Intervals that this customer does not have, each with the reason: `{ '1s': 'Not for your account' }`. See [below](#lock-some-for-a-customer).                                                   |
+| `onDenied`  | none                                | Called with the interval when a trader presses a denied one.                                                                                                                                    |
+| `favorites` | `1m`, `5m`, `15m`, `1h`, `4h`, `1D` | The favorites until the trader sets a star.                                                                                                                                                     |
+| `place`     | `'end'`                             | `'top'`, `'end'` or [an element of your page](using-modules.md#in-your-own-page).                                                                                                               |
+| `controls`  | `true`                              | `false`: no buttons, and the stars stay in `now`. Your page chooses with `chart.update({ interval })`, or [opens our list](using-modules.md#open-our-lists-from-your-own-button) with `open()`. |
 
 A wrong value throws.
 
@@ -41,17 +41,17 @@ If only some accounts have seconds, name them in `denied`, with the reason that 
 reads:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { intervalMenu } from '@candlespan/toolbar/interval-menu'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { intervalMenu } from '@candlespan/toolbar/interval-menu';
 
-const reason = 'Not for your account'
+const reason = 'Not for your account';
 
 export function show(container: HTMLElement, datafeed: Datafeed, hasSeconds: boolean) {
   const intervals = intervalMenu({
     denied: hasSeconds ? {} : { '1s': reason, '5s': reason },
     onDenied: (interval) => location.assign(`/help?about=${interval}`),
-  })
-  return createChart(container, { symbol: 'DEMO', interval: '1h', datafeed, modules: [intervals] })
+  });
+  return createChart(container, { symbol: 'DEMO', interval: '1h', datafeed, modules: [intervals] });
 }
 ```
 
@@ -73,14 +73,14 @@ too.
 
 `chart.modules.intervalMenu` has:
 
-| | |
-|---|---|
-| `now.favorites` | What counts, as in `[{ key: '1h' }, { key: '1D' }]`. |
-| `from.favorites` | `'page'`, or `'person'` once the trader has set a star. Then the list ends with "Default". |
-| `watch(listener)` | Calls it now and after every change, whoever made it. Returns the end of it. |
-| `set({ favorites })` | For the trader, as a star does. `undefined` is "Default". |
-| `isOpen`, `open(button)`, `close()` | The list, [from a button of yours](using-modules.md#open-our-lists-from-your-own-button). |
-| `update(options)` | Any of the options above. What you leave out stays as it is, and `undefined` puts an option back to its default. The `favorites` count until the trader sets a star. |
+|                                     |                                                                                                                                                                      |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `now.favorites`                     | What counts, as in `[{ key: '1h' }, { key: '1D' }]`.                                                                                                                 |
+| `from.favorites`                    | `'page'`, or `'person'` once the trader has set a star. Then the list ends with "Default".                                                                           |
+| `watch(listener)`                   | Calls it now and after every change, whoever made it. Returns the end of it.                                                                                         |
+| `set({ favorites })`                | For the trader, as a star does. `undefined` is "Default".                                                                                                            |
+| `isOpen`, `open(button)`, `close()` | The list, [from a button of yours](using-modules.md#open-our-lists-from-your-own-button).                                                                            |
+| `update(options)`                   | Any of the options above. What you leave out stays as it is, and `undefined` puts an option back to its default. The `favorites` count until the trader sets a star. |
 
 For a control of your own you need no module: `chart.state.info` has the `intervals` of
 the symbol, and `chart.update({ interval })` changes the chart.

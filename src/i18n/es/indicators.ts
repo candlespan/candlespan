@@ -1,7 +1,7 @@
-import type { Language } from '../../types.ts'
-import type { IndicatorText } from '../pl/indicators.ts'
+import type { Language } from '../../types.ts';
+import type { IndicatorText } from '../pl/indicators.ts';
 
-export type { Language } from '../../types.ts'
+export type { Language } from '../../types.ts';
 
 /** The Spanish names, descriptions, inputs and rows of the indicators. A page lists it after the texts of the chart. */
 export const es: Language = Object.freeze({
@@ -380,7 +380,8 @@ export const es: Language = Object.freeze({
     '{name} is saved': '{name} guardado',
     '{name} is deleted': '{name} eliminado',
     'the indicator has changed': 'el indicador ha cambiado',
-    'the indicator has changed, and its last working version runs': 'el indicador ha cambiado y se ejecuta su última versión que funciona',
+    'the indicator has changed, and its last working version runs':
+      'el indicador ha cambiado y se ejecuta su última versión que funciona',
     'nobody can tell whether the indicator has changed': 'no se puede saber si el indicador ha cambiado',
     Clear: 'Limpiar',
     'For new charts': 'Para gráficos nuevos',
@@ -393,7 +394,8 @@ export const es: Language = Object.freeze({
     'There is a set with this name': 'Ya hay un conjunto con este nombre',
     'This set was changed or deleted on another device': 'Este conjunto se modificó o eliminó en otro dispositivo',
     'Your sets cannot be read. Nothing was deleted': 'No se pueden leer sus conjuntos. No se eliminó nada',
-    'An indicator on this chart has settings that cannot be saved': 'Un indicador de este gráfico tiene ajustes que no se pueden guardar',
+    'An indicator on this chart has settings that cannot be saved':
+      'Un indicador de este gráfico tiene ajustes que no se pueden guardar',
     'Something has changed meanwhile. Try again': 'Algo ha cambiado mientras tanto. Inténtelo de nuevo',
     'it came too late': 'llegó demasiado tarde',
     'your layouts have not loaded yet': 'sus diseños aún no se han cargado',
@@ -434,7 +436,8 @@ export const es: Language = Object.freeze({
     FRVP: 'FRVP',
     'fixed range': 'rango fijo',
     'Anchored VWAP': 'VWAP anclado',
-    'Volume weighted average price from a bar that you pick': 'Precio medio ponderado por volumen desde una vela que usted elige',
+    'Volume weighted average price from a bar that you pick':
+      'Precio medio ponderado por volumen desde una vela que usted elige',
     AVWAP: 'AVWAP',
     anchor: 'ancla',
     'pick the first bar': 'elija la primera vela',
@@ -470,4 +473,4 @@ export const es: Language = Object.freeze({
     'no volume': 'sin volumen',
     'values have changed with older bars': 'los valores han cambiado con las velas anteriores',
   } satisfies Record<IndicatorText, string>),
-})
+});

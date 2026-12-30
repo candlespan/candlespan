@@ -1,52 +1,155 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Built intervals</title>
-<meta name="description" content="The exchange has bars of a minute and of a day, and the browser builds the others, also live. Press a candle to see the minutes that it is made of.">
-<style>
-  :root { color-scheme: dark; font: 14px system-ui, sans-serif; }
-  body { margin: 0; background: #101114; color: #e8e8ea; height: 100dvh; display: grid; grid: 1fr / 1fr 360px; }
-  #chart { min-width: 0; min-height: 0; }
-  aside { min-height: 0; overflow: auto; padding: 12px; border-left: 1px solid #8883; }
-  nav, .do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  #candle { flex: 1; font: 600 14px system-ui, sans-serif; margin: 0; }
-  button { font: inherit; color: inherit; padding: 6px 12px; border: 1px solid #8886; border-radius: 99px; background: #8882; }
-  button:disabled { opacity: 0.4; }
-  table { width: 100%; margin: 8px 0; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
-  th, td { padding: 3px 0; text-align: right; font-weight: 400; }
-  th:first-child { text-align: left; }
-  td span { opacity: 0.65; }
-  thead th, .rule > * { font-size: 12px; opacity: 0.75; }
-  tfoot { border-top: 1px solid #8886; }
-  tfoot tr:last-child > * { font-weight: 700; }
-  label { padding: 6px 0; }
-  p { margin: 8px 0 0; line-height: 1.4; }
-  p:empty { display: none; }
-  @media (max-width: 700px) {
-    body { grid: minmax(0, 1fr) minmax(0, 50%) / 1fr; }
-    aside { padding: 8px 12px; border: 0; border-top: 1px solid #8883; }
-    th, td { padding: 1px 0; }
-    table { margin: 4px 0; }
-  }
-</style>
-<div id="chart"></div>
-<aside aria-label="What this candle is made of">
-  <nav aria-label="Candle">
-    <h1 id="candle"></h1>
-    <button id="earlier" aria-label="The candle before">←</button>
-    <button id="later" aria-label="The next candle">→</button>
-  </nav>
-  <table id="minutes" hidden>
-    <thead><tr><th scope="col">Time</th><th scope="col">Open</th><th scope="col">High</th><th scope="col">Low</th><th scope="col">Close</th><th scope="col">Volume</th></tr></thead>
-    <tbody></tbody>
-    <tfoot><tr class="rule"><th scope="row">Takes</th><td>first</td><td>highest</td><td>lowest</td><td>last</td><td>sum</td></tr></tfoot>
-  </table>
-  <div class="do">
-    <button id="update">Update last minute</button>
-    <label><input type="checkbox" id="hide-hours" autocomplete="off"> Hide session hours</label>
-  </div>
-  <p id="told" role="status"></p>
-  <p id="note" role="status"></p>
-</aside>
-<script type="module" src="./main.ts"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Built intervals</title>
+  <meta
+    name="description"
+    content="The exchange has bars of a minute and of a day, and the browser builds the others, also live. Press a candle to see the minutes that it is made of."
+  />
+  <style>
+    :root {
+      color-scheme: dark;
+      font:
+        14px system-ui,
+        sans-serif;
+    }
+    body {
+      margin: 0;
+      background: #101114;
+      color: #e8e8ea;
+      height: 100dvh;
+      display: grid;
+      grid: 1fr / 1fr 360px;
+    }
+    #chart {
+      min-width: 0;
+      min-height: 0;
+    }
+    aside {
+      min-height: 0;
+      overflow: auto;
+      padding: 12px;
+      border-left: 1px solid #8883;
+    }
+    nav,
+    .do {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    #candle {
+      flex: 1;
+      font:
+        600 14px system-ui,
+        sans-serif;
+      margin: 0;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      padding: 6px 12px;
+      border: 1px solid #8886;
+      border-radius: 99px;
+      background: #8882;
+    }
+    button:disabled {
+      opacity: 0.4;
+    }
+    table {
+      width: 100%;
+      margin: 8px 0;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    th,
+    td {
+      padding: 3px 0;
+      text-align: right;
+      font-weight: 400;
+    }
+    th:first-child {
+      text-align: left;
+    }
+    td span {
+      opacity: 0.65;
+    }
+    thead th,
+    .rule > * {
+      font-size: 12px;
+      opacity: 0.75;
+    }
+    tfoot {
+      border-top: 1px solid #8886;
+    }
+    tfoot tr:last-child > * {
+      font-weight: 700;
+    }
+    label {
+      padding: 6px 0;
+    }
+    p {
+      margin: 8px 0 0;
+      line-height: 1.4;
+    }
+    p:empty {
+      display: none;
+    }
+    @media (max-width: 700px) {
+      body {
+        grid: minmax(0, 1fr) minmax(0, 50%) / 1fr;
+      }
+      aside {
+        padding: 8px 12px;
+        border: 0;
+        border-top: 1px solid #8883;
+      }
+      th,
+      td {
+        padding: 1px 0;
+      }
+      table {
+        margin: 4px 0;
+      }
+    }
+  </style>
+  <div id="chart"></div>
+  <aside aria-label="What this candle is made of">
+    <nav aria-label="Candle">
+      <h1 id="candle"></h1>
+      <button id="earlier" aria-label="The candle before">←</button>
+      <button id="later" aria-label="The next candle">→</button>
+    </nav>
+    <table id="minutes" hidden>
+      <thead>
+        <tr>
+          <th scope="col">Time</th>
+          <th scope="col">Open</th>
+          <th scope="col">High</th>
+          <th scope="col">Low</th>
+          <th scope="col">Close</th>
+          <th scope="col">Volume</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+      <tfoot>
+        <tr class="rule">
+          <th scope="row">Takes</th>
+          <td>first</td>
+          <td>highest</td>
+          <td>lowest</td>
+          <td>last</td>
+          <td>sum</td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="do">
+      <button id="update">Update last minute</button>
+      <label><input type="checkbox" id="hide-hours" autocomplete="off" /> Hide session hours</label>
+    </div>
+    <p id="told" role="status"></p>
+    <p id="note" role="status"></p>
+  </aside>
+  <script type="module" src="./main.ts"></script>

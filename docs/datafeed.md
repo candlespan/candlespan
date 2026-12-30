@@ -11,38 +11,38 @@ in four steps. If you have a datafeed for the TradingView charting library, see
 [TradingView-style datafeeds](tradingview.md) instead.
 
 ```ts
-import type { Interval, SymbolInfo } from '@candlespan/core'
+import type { Interval, SymbolInfo } from '@candlespan/core';
 
 export interface Datafeed {
-  resolveSymbol(symbol: string, signal: AbortSignal): Promise<SymbolInfo>
-  getBars(request: BarsRequest, signal: AbortSignal): Promise<readonly Bar[]> // oldest first, the open bar too
-  subscribeBars(request: LiveRequest, handlers: LiveHandlers): () => void // returns unsubscribe, and no promise
+  resolveSymbol(symbol: string, signal: AbortSignal): Promise<SymbolInfo>;
+  getBars(request: BarsRequest, signal: AbortSignal): Promise<readonly Bar[]>; // oldest first, the open bar too
+  subscribeBars(request: LiveRequest, handlers: LiveHandlers): () => void; // returns unsubscribe, and no promise
 }
 
 export interface Bar {
-  time: number // when the bar opens, in milliseconds UTC
-  open: number
-  high: number
-  low: number
-  close: number
-  volume?: number | undefined
-  closed?: boolean | undefined // true: nothing of it changes any more
+  time: number; // when the bar opens, in milliseconds UTC
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume?: number | undefined;
+  closed?: boolean | undefined; // true: nothing of it changes any more
 }
 
 export interface LiveRequest {
-  symbol: SymbolInfo
-  interval: Interval
+  symbol: SymbolInfo;
+  interval: Interval;
 }
 
 export interface BarsRequest extends LiveRequest {
-  before?: number | undefined // only bars that opened earlier. Missing: the newest ones
-  limit: number
+  before?: number | undefined; // only bars that opened earlier. Missing: the newest ones
+  limit: number;
 }
 
 export interface LiveHandlers {
-  onBar(bar: Bar): void // the whole bar as it is now, with each change
-  onDisconnect(): void // the chart says "Not live"
-  onReconnect(): void // the chart asks `getBars` for what it has missed
+  onBar(bar: Bar): void; // the whole bar as it is now, with each change
+  onDisconnect(): void; // the chart says "Not live"
+  onReconnect(): void; // the chart asks `getBars` for what it has missed
 }
 ```
 
@@ -113,39 +113,39 @@ Failures:
 `onError` gets each error with a `code` and a `message`, which says what was wrong. Without
 `onError` it goes to the console. [Errors](options.md#errors) has all codes.
 
-| You see | `code` | What to do |
-|---|---|---|
-| Nothing, and the console says that the chart has no height | | Give its element a `height`: [Height](embedding.md#height) |
-| `Invalid interval: "1d"` | thrown | Write days, weeks and months as `1D`, `1W` and `1M`. `1m` is a minute |
-| "Interval not available" | `interval-unavailable` | Name it in `intervals` of `resolveSymbol`, or [build it](#intervals-that-you-do-not-have) |
-| "The data could not be read" | `invalid-data` | Send bars oldest first, each time once, and with `before` only older ones. All [rules](#rules) |
-| A text of yours, and Retry | `datafeed` | A function of the datafeed has thrown, rejected or not answered. The text is the message of its `Error` |
-| "No data" | | The first `getBars` gave `[]`, which means that there is no history. Reject when a request has failed |
-| Bars in January 1970 | | `time` is in seconds. Multiply it by 1000 |
-| "Not live" | | `onDisconnect` was called and `onReconnect` was not, or the newest page [lacks a bar](#gaps) |
-| "Not live" again and again | `invalid-data` | Live bars are older than the last one or broken. Send the whole bar, with the time when it opened |
-| A price that stands still and looks live | | Nobody called `onDisconnect`: the chart cannot see your connection |
-| "WebGL2 is not available in this browser" | `webgl-unavailable` | Use a [newer browser](../README.md#browsers), and turn its hardware acceleration on |
-| No volume below the candles | | The bars have no `volume` |
-| In React everything loads again and again | | Create the datafeed and the modules once, see [Why does it keep loading again?](react.md#why-does-it-keep-loading-again) |
+| You see                                                    | `code`                 | What to do                                                                                                               |
+| ---------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Nothing, and the console says that the chart has no height |                        | Give its element a `height`: [Height](embedding.md#height)                                                               |
+| `Invalid interval: "1d"`                                   | thrown                 | Write days, weeks and months as `1D`, `1W` and `1M`. `1m` is a minute                                                    |
+| "Interval not available"                                   | `interval-unavailable` | Name it in `intervals` of `resolveSymbol`, or [build it](#intervals-that-you-do-not-have)                                |
+| "The data could not be read"                               | `invalid-data`         | Send bars oldest first, each time once, and with `before` only older ones. All [rules](#rules)                           |
+| A text of yours, and Retry                                 | `datafeed`             | A function of the datafeed has thrown, rejected or not answered. The text is the message of its `Error`                  |
+| "No data"                                                  |                        | The first `getBars` gave `[]`, which means that there is no history. Reject when a request has failed                    |
+| Bars in January 1970                                       |                        | `time` is in seconds. Multiply it by 1000                                                                                |
+| "Not live"                                                 |                        | `onDisconnect` was called and `onReconnect` was not, or the newest page [lacks a bar](#gaps)                             |
+| "Not live" again and again                                 | `invalid-data`         | Live bars are older than the last one or broken. Send the whole bar, with the time when it opened                        |
+| A price that stands still and looks live                   |                        | Nobody called `onDisconnect`: the chart cannot see your connection                                                       |
+| "WebGL2 is not available in this browser"                  | `webgl-unavailable`    | Use a [newer browser](../README.md#browsers), and turn its hardware acceleration on                                      |
+| No volume below the candles                                |                        | The bars have no `volume`                                                                                                |
+| In React everything loads again and again                  |                        | Create the datafeed and the modules once, see [Why does it keep loading again?](react.md#why-does-it-keep-loading-again) |
 
 ## Trading hours
 
 `hours` of a `SymbolInfo` is optional and says when the symbol has bars. The chart itself
 does without it, and hands it to modules in `state.info`. A table on your server is enough:
 
-| Market | `timezone` | `week` |
-|---|---|---|
-| Share in New York | `America/New_York` | `mon` to `fri`: `['09:30-16:00']` |
-| Share in Tokyo, with a break | `Asia/Tokyo` | `mon` to `fri`: `['09:00-11:30', '12:30-15:30']` |
-| Future that begins on the evening before | `America/New_York` | `mon` to `fri`: `['18:00-17:00']` |
-| Currency pair | `America/New_York` | `mon` to `fri`: `['17:00-17:00']` |
-| Crypto | any | `hours: '24/7'` in place of a week |
+| Market                                   | `timezone`         | `week`                                           |
+| ---------------------------------------- | ------------------ | ------------------------------------------------ |
+| Share in New York                        | `America/New_York` | `mon` to `fri`: `['09:30-16:00']`                |
+| Share in Tokyo, with a break             | `Asia/Tokyo`       | `mon` to `fri`: `['09:00-11:30', '12:30-15:30']` |
+| Future that begins on the evening before | `America/New_York` | `mon` to `fri`: `['18:00-17:00']`                |
+| Currency pair                            | `America/New_York` | `mon` to `fri`: `['17:00-17:00']`                |
+| Crypto                                   | any                | `hours: '24/7'` in place of a week               |
 
 ```ts
-import type { SymbolInfo } from '@candlespan/core'
+import type { SymbolInfo } from '@candlespan/core';
 
-const day = ['09:30-16:00']
+const day = ['09:30-16:00'];
 
 export const acme: SymbolInfo = {
   ...{ id: 'ACME', name: 'ACME', tickSize: 0.01, timezone: 'America/New_York', intervals: ['1m', '1h', '1D'] },
@@ -153,7 +153,7 @@ export const acme: SymbolInfo = {
     week: { mon: day, tue: day, wed: day, thu: day, fri: day },
     exceptions: { '2026-12-24': ['09:30-13:00'], '2026-12-25': [] },
   },
-}
+};
 ```
 
 - A day is the trading day. An end that is not after its start makes the session begin on the evening before, and one after midnight goes on from 24:00: `'09:00-25:30'`.
@@ -166,15 +166,15 @@ If your server has only some intervals, the chart offers only those. To build th
 the browser, ask for it: `builtIntervals` returns the same datafeed with more of them, each built from the one that you name:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { builtIntervals } from '@candlespan/core/built-intervals'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { builtIntervals } from '@candlespan/core/built-intervals';
 
 export function showChart(container: HTMLElement, datafeed: Datafeed) {
   return createChart(container, {
     symbol: 'ACME',
     interval: '5m',
     datafeed: builtIntervals(datafeed, { '5m': '1m', '15m': '1m', '4h': '30m', '1W': '1D', '1M': '1D' }),
-  })
+  });
 }
 ```
 
@@ -183,11 +183,11 @@ export function showChart(container: HTMLElement, datafeed: Datafeed) {
 A symbol gets an interval when it has the smaller one and not yet that one. So one table
 does for all symbols, and what your server learns later is taken from there.
 
-| Built | From |
-|---|---|
+| Built                         | From                                     |
+| ----------------------------- | ---------------------------------------- |
 | Up to a day: `5m`, `4h`, `1D` | Seconds, minutes or hours that divide it |
-| `1W` | `1D` |
-| Months: `1M`, `3M` | `1D`, or months that divide them |
+| `1W`                          | `1D`                                     |
+| Months: `1M`, `3M`            | `1D`, or months that divide them         |
 
 Any other pair throws, and so does one that is built from a built one: name `1m` for both `5m` and `15m`.
 
@@ -233,19 +233,19 @@ It gives what the chart itself shows: the last price of its symbol, whether that
 and nothing for a symbol that still loads.
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
+import { createChart, type Datafeed } from '@candlespan/core';
 
 export function showWithPrice(container: HTMLElement, datafeed: Datafeed) {
-  const price = document.createElement('p')
-  container.before(price)
+  const price = document.createElement('p');
+  container.before(price);
   return createChart(container, {
     symbol: 'ACME',
     interval: '1m',
     datafeed,
     onReadout(readout) {
-      price.textContent = readout && `${readout.symbol} ${readout.last.text}${readout.live ? '' : ' (not live)'}`
+      price.textContent = readout && `${readout.symbol} ${readout.last.text}${readout.live ? '' : ' (not live)'}`;
     },
-  })
+  });
 }
 ```
 
@@ -258,7 +258,7 @@ export function showWithPrice(container: HTMLElement, datafeed: Datafeed) {
 If your server can send a bar twice, out of order or broken, clean its answer:
 
 ```ts
-import type { Bar } from '@candlespan/core'
+import type { Bar } from '@candlespan/core';
 
 /** Oldest first and without broken bars. Of two with the same time the later one counts. */
 export function cleaned(answer: readonly Bar[]): Bar[] {
@@ -266,12 +266,12 @@ export function cleaned(answer: readonly Bar[]): Bar[] {
     !!bar &&
     [bar.time, bar.open, bar.high, bar.low, bar.close].every(Number.isFinite) &&
     bar.high >= bar.low &&
-    bar.low > 0 // leave this line out for what can cost 0 or less, such as a spread or some futures
+    bar.low > 0; // leave this line out for what can cost 0 or less, such as a spread or some futures
   // `closed` can be true, false or missing. Anything else, such as "false" or null, would spoil the whole page.
-  const known = (bar: Bar): Bar => (typeof bar.closed === 'boolean' ? bar : { ...bar, closed: undefined })
-  const good = new Map(answer.filter(isGood).map((bar) => [bar.time, known(bar)]))
-  if (answer.length && !good.size) throw new Error('No prices at the moment')
-  return [...good.values()].sort((a, b) => a.time - b.time)
+  const known = (bar: Bar): Bar => (typeof bar.closed === 'boolean' ? bar : { ...bar, closed: undefined });
+  const good = new Map(answer.filter(isGood).map((bar) => [bar.time, known(bar)]));
+  if (answer.length && !good.size) throw new Error('No prices at the moment');
+  return [...good.values()].sort((a, b) => a.time - b.time);
 }
 ```
 
@@ -285,41 +285,41 @@ Many streams send the open bar about once a second and never say how it ended. T
 the bar before as soon as the next one begins, and corrects it:
 
 ```ts
-import type { Datafeed } from '@candlespan/core'
+import type { Datafeed } from '@candlespan/core';
 
 export function withClosedBars(datafeed: Datafeed): Datafeed {
   return {
     resolveSymbol: (symbol, signal) => datafeed.resolveSymbol(symbol, signal),
     getBars: (request, signal) => datafeed.getBars(request, signal),
     subscribeBars(request, handlers) {
-      const ended = new AbortController()
-      let newest = Infinity
+      const ended = new AbortController();
+      let newest = Infinity;
       const stop = datafeed.subscribeBars(request, {
         ...handlers,
         onBar(bar) {
-          handlers.onBar(bar)
-          const isNext = bar.time > newest
-          newest = bar.time
-          if (isNext) void correct(bar.time)
+          handlers.onBar(bar);
+          const isNext = bar.time > newest;
+          newest = bar.time;
+          if (isNext) void correct(bar.time);
         },
-      })
+      });
       async function correct(before: number) {
         try {
-          const last = (await datafeed.getBars({ ...request, before, limit: 1 }, ended.signal)).at(-1)
-          if (last && !ended.signal.aborted) handlers.onBar({ ...last, closed: true })
+          const last = (await datafeed.getBars({ ...request, before, limit: 1 }, ended.signal)).at(-1);
+          if (last && !ended.signal.aborted) handlers.onBar({ ...last, closed: true });
         } catch {
-          if (ended.signal.aborted) return
+          if (ended.signal.aborted) return;
           // The chart asks for what it has missed, and again until there is an answer.
-          handlers.onDisconnect()
-          handlers.onReconnect()
+          handlers.onDisconnect();
+          handlers.onReconnect();
         }
       }
       return () => {
-        ended.abort()
-        stop()
-      }
+        ended.abort();
+        stop();
+      };
     },
-  }
+  };
 }
 ```
 
@@ -375,12 +375,12 @@ the chart is live as soon as it has your answer. If the page of 100 bars is empt
 or ends before the last loaded bar, the chart asks for one with 1000 at once.
 What the newest page lacks then decides what a trader sees:
 
-| Your newest page lacks | A trader sees |
-|---|---|
-| the last loaded bar | "Not live" for 7 seconds, while the chart asks again after 1, 2 and 4 seconds. Then it uses the page as it is, because a price that stands still is worse. The missing bar keeps the state that the chart has seen last, and `onError` gets one `invalid-data`. If a live bar has come since the gap, the chart is live now. If not, your market may have closed at another price during the gap. So the chart stays "Not live" until a live bar comes that is not older than the newest one on the chart, and that can take all night. |
-| a live bar that has come since the gap | "Not live" for the same 7 seconds, then a live chart. If the page ends more than one interval before that live bar, bars between them may be missing: `onError` gets one `invalid-data` that says after which time. An interval without a trade looks the same to the chart. |
-| more loaded bars than the last one, or it is empty | "Not live" until a better page comes. This one is `invalid-data` and is retried like a failed call. It does not end history. |
-| newer bars, but ends with the last loaded one, for example because it is from a cache | An old price that looks live until the next live bar comes. The chart cannot tell this page from a current one, so it uses the bars and is live. |
+| Your newest page lacks                                                                | A trader sees                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| the last loaded bar                                                                   | "Not live" for 7 seconds, while the chart asks again after 1, 2 and 4 seconds. Then it uses the page as it is, because a price that stands still is worse. The missing bar keeps the state that the chart has seen last, and `onError` gets one `invalid-data`. If a live bar has come since the gap, the chart is live now. If not, your market may have closed at another price during the gap. So the chart stays "Not live" until a live bar comes that is not older than the newest one on the chart, and that can take all night. |
+| a live bar that has come since the gap                                                | "Not live" for the same 7 seconds, then a live chart. If the page ends more than one interval before that live bar, bars between them may be missing: `onError` gets one `invalid-data` that says after which time. An interval without a trade looks the same to the chart.                                                                                                                                                                                                                                                            |
+| more loaded bars than the last one, or it is empty                                    | "Not live" until a better page comes. This one is `invalid-data` and is retried like a failed call. It does not end history.                                                                                                                                                                                                                                                                                                                                                                                                            |
+| newer bars, but ends with the last loaded one, for example because it is from a cache | An old price that looks live until the next live bar comes. The chart cannot tell this page from a current one, so it uses the bars and is live.                                                                                                                                                                                                                                                                                                                                                                                        |
 
 - If `getBars` fails three times during a gap, the live bars are shown without what is missing before them, because a price that stands still is worse. The chart stays "Not live" and asks on. The next good page fills the hole.
 - A later page that has the missing bars puts them right: when the chart fills the next gap or loads again. It does not ask for them on its own. The request for the next gap goes back to the hole, or to a loaded bar that the last page lacked, so it can take more pages. A hole among bars that the chart has let go counts again once they are back.

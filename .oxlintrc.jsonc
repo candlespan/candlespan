@@ -12,15 +12,21 @@
     // A new kind of something that a switch has forgotten.
     "typescript/switch-exhaustiveness-check": ["error", { "considerDefaultExhaustiveForUnions": true }],
     // Which file runs first depends on who imports it.
-    "import/no-cycle": "error"
+    "import/no-cycle": "error",
   },
   "overrides": [
     // Tests do it on purpose, and in an example the browser says what has failed.
-    { "files": ["test/**", "examples/**"], "rules": { "typescript/no-misused-promises": "off" } }
+    { "files": ["test/**", "examples/**"], "rules": { "typescript/no-misused-promises": "off" } },
   ],
   // As in tsconfig.json: these have types of their own.
   "ignorePatterns": [
     "examples/script-project",
-    "examples/plain-js", "examples/vite", "examples/react", "examples/svelte", "examples/vue", "examples/angular", "**/dist"
-  ]
+    "examples/plain-js",
+    "examples/vite",
+    "examples/react",
+    "examples/svelte",
+    "examples/vue",
+    "examples/angular",
+    "**/dist",
+  ],
 }

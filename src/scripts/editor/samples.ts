@@ -1,4 +1,4 @@
-import { EXAMPLE } from './example.ts'
+import { EXAMPLE } from './example.ts';
 
 const average = `import { ema, script, sma, wma } from '@candlespan/scripts/sdk'
 
@@ -31,7 +31,7 @@ export default script({
     }
   },
 })
-`
+`;
 
 const strength = `import { ema, rsi, script } from '@candlespan/scripts/sdk'
 
@@ -62,7 +62,7 @@ export default script({
     }
   },
 })
-`
+`;
 
 const channel = `import { highest, lowest, script } from '@candlespan/scripts/sdk'
 
@@ -89,7 +89,7 @@ export default script({
     }
   },
 })
-`
+`;
 
 const bands = `import { deviation, script, sma } from '@candlespan/scripts/sdk'
 
@@ -120,7 +120,7 @@ export default script({
     }
   },
 })
-`
+`;
 
 const day = `import { script } from '@candlespan/scripts/sdk'
 
@@ -148,7 +148,7 @@ export default script({
     }
   },
 })
-`
+`;
 
 const stop = `import { atr, script } from '@candlespan/scripts/sdk'
 
@@ -183,7 +183,7 @@ export default script({
     }
   },
 })
-`
+`;
 
 const turns = `import { ema, script, swingHigh, swingLow } from '@candlespan/scripts/sdk'
 
@@ -223,7 +223,7 @@ export default script({
     }
   },
 })
-`
+`;
 
 /** What a trader can begin with. A new script has the first one. Each one works as it is. */
-export const SAMPLES: readonly string[] = [EXAMPLE, average, strength, channel, bands, day, stop, turns]
+export const SAMPLES: readonly string[] = [EXAMPLE, average, strength, channel, bands, day, stop, turns];

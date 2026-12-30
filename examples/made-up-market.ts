@@ -1,1 +1,1 @@
-export * from './gallery/made-up-market.ts'
+export * from './gallery/made-up-market.ts';

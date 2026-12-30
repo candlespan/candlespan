@@ -1,7 +1,8 @@
-import { expect, test } from 'vitest'
-import { customButton } from '../../src/custom-button.ts'
+import { expect, test } from 'vitest';
+import { customButton } from '../../src/custom-button.ts';
 
-const button = (options: object) => () => customButton({ name: 'help', label: 'Help', onPress() {}, ...options } as never)
+const button = (options: object) => () =>
+  customButton({ name: 'help', label: 'Help', onPress() {}, ...options } as never);
 
 test.each([
   [{ name: '' }, 'customButton: "name" must be a text'],
@@ -15,10 +16,17 @@ test.each([
   [{ disabled: 1 }, 'customButton "help": "disabled" must be true or false'],
   [{ onClick() {} }, 'customButton "help": unknown option "onClick"'],
 ])('%o is a TypeError', (options, message) => {
-  expect(button(options)).toThrow(new TypeError(message))
-})
+  expect(button(options)).toThrow(new TypeError(message));
+});
 
 test('undefined is the default', () => {
-  const options = { icon: undefined, iconOnly: undefined, place: undefined, look: undefined, disabled: undefined, pressed: undefined }
-  expect(button(options)().name).toBe('help')
-})
+  const options = {
+    icon: undefined,
+    iconOnly: undefined,
+    place: undefined,
+    look: undefined,
+    disabled: undefined,
+    pressed: undefined,
+  };
+  expect(button(options)().name).toBe('help');
+});

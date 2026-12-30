@@ -1,19 +1,19 @@
 <!doctype html>
-<meta charset="utf-8">
+<meta charset="utf-8" />
 <title>candlespan test harness</title>
 <script>
   // A date of this year is written without the year, and the bars of the tests are of 2026: in later years it goes on.
-  const Clock = Date
-  let ahead = 0
-  while (new Clock(Clock.now() - ahead).getFullYear() > 2026) ahead += 364 * 86_400_000
+  const Clock = Date;
+  let ahead = 0;
+  while (new Clock(Clock.now() - ahead).getFullYear() > 2026) ahead += 364 * 86_400_000;
   if (ahead)
     window.Date = class extends Clock {
       constructor(...given) {
-        super(...(given.length ? given : [Clock.now() - ahead]))
+        super(...(given.length ? given : [Clock.now() - ahead]));
       }
       static now() {
-        return Clock.now() - ahead
+        return Clock.now() - ahead;
       }
-    }
+    };
 </script>
 <script type="module" src="./page.ts"></script>

@@ -1,7 +1,7 @@
-import type { Language } from '../types.ts'
-import type { LibraryText } from './pl.ts'
+import type { Language } from '../types.ts';
+import type { LibraryText } from './pl.ts';
 
-export type { Language } from '../types.ts'
+export type { Language } from '../types.ts';
 
 /** The Spanish texts of the chart and of the small packages. */
 export const es: Language = Object.freeze({
@@ -84,7 +84,8 @@ export const es: Language = Object.freeze({
     'Hide all': 'Ocultar todos',
     'Hide all drawings': 'Ocultar todos los dibujos',
     'Delete all': 'Eliminar todos',
-    'Delete all drawings of this symbol? Locked ones stay.': '¿Eliminar todos los dibujos de este símbolo? Los bloqueados se conservan.',
+    'Delete all drawings of this symbol? Locked ones stay.':
+      '¿Eliminar todos los dibujos de este símbolo? Los bloqueados se conservan.',
     Cancel: 'Cancelar',
     Lock: 'Bloquear',
     Unlock: 'Desbloquear',
@@ -99,7 +100,8 @@ export const es: Language = Object.freeze({
     Date: 'Fecha',
     Time: 'Hora',
     'Not a time': 'No es una hora válida',
-    'Approximate: worked out from the bars, without holidays': 'Aproximado: calculado a partir de las velas, sin contar festivos',
+    'Approximate: worked out from the bars, without holidays':
+      'Aproximado: calculado a partir de las velas, sin contar festivos',
     'Undo drawing': 'Deshacer cambio del dibujo',
     'Redo drawing': 'Rehacer cambio del dibujo',
     'Line style': 'Estilo de línea',
@@ -200,7 +202,8 @@ export const es: Language = Object.freeze({
     'Saved, but the list does not show it yet': 'Guardado, pero la lista aún no lo muestra',
     'This form is closed': 'Este formulario está cerrado',
     'Open the chart of this symbol first': 'Abra primero el gráfico de este símbolo',
-    'The chart shows the alerts of another account, or none': 'El gráfico muestra las alertas de otra cuenta, o ninguna',
+    'The chart shows the alerts of another account, or none':
+      'El gráfico muestra las alertas de otra cuenta, o ninguna',
     Reaches: 'Alcanza',
     'Crosses up': 'Cruza al alza',
     'Crosses down': 'Cruza a la baja',
@@ -208,13 +211,19 @@ export const es: Language = Object.freeze({
       'Solo mientras esta página está abierta y muestra este símbolo. Es posible que algunos precios no se detecten.',
     'Prices have changed since. Check the price': 'Los precios han cambiado desde entonces. Compruebe el precio',
     'Waiting for prices': 'Esperando precios',
-    'Cannot be compared with the prices of then. Check the price': 'No se puede comparar con los precios de entonces. Compruebe el precio',
+    'Cannot be compared with the prices of then. Check the price':
+      'No se puede comparar con los precios de entonces. Compruebe el precio',
     'Not watched: no prices come. Trying again': 'Sin vigilancia: no llegan precios. Reintentando',
-    'Has reached its price, but this cannot be saved. Trying again': 'Alcanzó su precio, pero no se puede guardar. Reintentando',
-    'The price was there while nobody watched. Waits for the next time': 'El precio pasó por ahí mientras nadie vigilaba. Espera a la próxima vez',
-    'A price was reached while nobody watched. The list says which': 'Se alcanzó un precio mientras nadie vigilaba. La lista indica cuál',
-    'An alert is not watched now. The list says why': 'Hay una alerta sin vigilancia en este momento. La lista indica el motivo',
-    '{symbol} reached {price}, but this cannot be saved. Trying again': '{symbol} alcanzó {price}, pero no se puede guardar. Reintentando',
+    'Has reached its price, but this cannot be saved. Trying again':
+      'Alcanzó su precio, pero no se puede guardar. Reintentando',
+    'The price was there while nobody watched. Waits for the next time':
+      'El precio pasó por ahí mientras nadie vigilaba. Espera a la próxima vez',
+    'A price was reached while nobody watched. The list says which':
+      'Se alcanzó un precio mientras nadie vigilaba. La lista indica cuál',
+    'An alert is not watched now. The list says why':
+      'Hay una alerta sin vigilancia en este momento. La lista indica el motivo',
+    '{symbol} reached {price}, but this cannot be saved. Trying again':
+      '{symbol} alcanzó {price}, pero no se puede guardar. Reintentando',
     'Open this chart to watch here': 'Abra este gráfico para vigilar aquí',
     '{symbol} reached {price}': '{symbol} alcanzó {price}',
     'At {price}, {time}': 'En {price}, {time}',
@@ -254,12 +263,14 @@ export const es: Language = Object.freeze({
     'Saved {time}': 'Guardado: {time}',
     Saving: 'Guardando',
     'Not saved. Trying again': 'No se guardó. Reintentando',
-    'Layouts are not loaded. Nothing was deleted. Trying again': 'Los diseños no se han cargado. No se eliminó nada. Reintentando',
+    'Layouts are not loaded. Nothing was deleted. Trying again':
+      'Los diseños no se han cargado. No se eliminó nada. Reintentando',
     'Deleted on another device': 'Eliminado en otro dispositivo',
     'Layouts may be old. Trying again': 'Es posible que los diseños no estén al día. Reintentando',
     'Layout {name} deleted': 'Diseño {name} eliminado',
     'Layout {name} is an earlier version now': 'El diseño {name} está ahora en una versión anterior',
-    'From before each break of 4 hours. There is none yet': 'Versiones de antes de cada pausa de 4 horas. Aún no hay ninguna',
+    'From before each break of 4 hours. There is none yet':
+      'Versiones de antes de cada pausa de 4 horas. Aún no hay ninguna',
     'Not a color like #e0a030': 'No es un color como #e0a030',
     'Not a number': 'No es un número',
     'Whole numbers only': 'Solo números enteros',
@@ -437,4 +448,4 @@ export const es: Language = Object.freeze({
     Color: 'Color',
     'Line width': 'Grosor de línea',
   } satisfies Record<LibraryText, string>),
-})
+});

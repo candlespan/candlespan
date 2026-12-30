@@ -5,17 +5,17 @@ that do not fit can be pushed into view. With this module they go into a list be
 button "More" at the end of that line:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { chartType, candles, line } from '@candlespan/chart-types'
-import { indicators, rsi, sma } from '@candlespan/indicators'
-import { more } from '@candlespan/toolbar/more'
-import { navigation } from '@candlespan/toolbar/navigation'
-import { priceScale } from '@candlespan/chart-types/scales'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { chartType, candles, line } from '@candlespan/chart-types';
+import { indicators, rsi, sma } from '@candlespan/indicators';
+import { more } from '@candlespan/toolbar/more';
+import { navigation } from '@candlespan/toolbar/navigation';
+import { priceScale } from '@candlespan/chart-types/scales';
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
-  const types = chartType({ available: [candles, line] })
-  const modules = [types, indicators({ available: [sma, rsi] }), priceScale(), navigation(), more()]
-  return createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules })
+  const types = chartType({ available: [candles, line] });
+  const modules = [types, indicators({ available: [sma, rsi] }), priceScale(), navigation(), more()];
+  return createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules });
 }
 ```
 

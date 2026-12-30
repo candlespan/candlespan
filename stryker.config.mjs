@@ -41,4 +41,4 @@ export default {
   concurrency: 3,
   // The names of hundreds of tests would hide the mutants that survived.
   clearTextReporter: { logTests: false, reportTests: false },
-}
+};

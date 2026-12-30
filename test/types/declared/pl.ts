@@ -1,3 +1,3 @@
-import { pl } from '../../../src/i18n/pl.ts'
+import { pl } from '../../../src/i18n/pl.ts';
 
-export const polish = pl
+export const polish = pl;

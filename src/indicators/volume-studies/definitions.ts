@@ -1,25 +1,31 @@
-import { checkInputs, english, type Indicator, type InputValues } from '../define.ts'
-import { colorOf, PINK, VOLUME } from '../parts.ts'
-import type { PickedId, ProfileStyle, Study, VwapStyle } from './types.ts'
+import { checkInputs, english, type Indicator, type InputValues } from '../define.ts';
+import { colorOf, PINK, VOLUME } from '../parts.ts';
+import type { PickedId, ProfileStyle, Study, VwapStyle } from './types.ts';
 
 /** Neither up nor down, and seen on the dark and on the light background. */
-const GRAY = '#8189a0'
+const GRAY = '#8189a0';
 
 const profile = {
   color: colorOf('Color', GRAY),
-  side: { type: 'choice', label: 'Side', options: ['left', 'right'], labels: { left: 'On the left', right: 'On the right' }, default: 'right' },
+  side: {
+    type: 'choice',
+    label: 'Side',
+    options: ['left', 'right'],
+    labels: { left: 'On the left', right: 'On the right' },
+    default: 'right',
+  },
   width: { type: 'integer', label: 'Width in percent', default: 25, min: 5, max: 50 },
   rows: { type: 'integer', label: 'Rows', default: 48, min: 2, max: 200 },
   area: { type: 'integer', label: 'Value area in percent', default: 70, min: 1, max: 100 },
   lines: { type: 'switch', label: 'Lines at the levels', default: true },
-} as const
+} as const;
 
 /** Where its bars begin: at their end it would lie behind the newest candles, and behind the profile of all in view. */
-const atItsBars = { ...profile, side: { ...profile.side, default: 'left' } } as const
+const atItsBars = { ...profile, side: { ...profile.side, default: 'left' } } as const;
 
 /** For the list, the menu and the form of the indicators. What it shows comes from its layer. */
-type StudyDefinition = Indicator & { readonly id: Study['id'] }
-const inList = { group: VOLUME, pane: 'main', plots: {}, warmup: () => 0, calculate: () => ({}) } as const
+type StudyDefinition = Indicator & { readonly id: Study['id'] };
+const inList = { group: VOLUME, pane: 'main', plots: {}, warmup: () => 0, calculate: () => ({}) } as const;
 
 /** In the order of the menu. */
 export const STUDIES: readonly StudyDefinition[] = [
@@ -46,29 +52,34 @@ export const STUDIES: readonly StudyDefinition[] = [
   },
   {
     ...{ ...inList, id: 'anchoredVwap' },
-    inputs: { color: colorOf('Color', PINK), lineWidth: { type: 'number', label: 'Line width', default: 2, min: 0.5, max: 10 } },
+    inputs: {
+      color: colorOf('Color', PINK),
+      lineWidth: { type: 'number', label: 'Line width', default: 2, min: 0.5, max: 10 },
+    },
     name: 'Anchored VWAP',
     description: 'Volume weighted average price from a bar that you pick',
     keywords: ['AVWAP', 'VWAP', 'anchor'],
     icon: 'M6 20.5v-17M6 16.5c5 0 5-8 9.5-8 2.5 0 3.5 2 5.5 2M4 16.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
   },
-]
+];
 
-export const IDS = STUDIES.map(({ id }) => id)
+export const IDS = STUDIES.map(({ id }) => id);
 
 /** Whether a trader picks its bars. */
-export const isPicked = (id: string): id is PickedId => id === 'fixed' || id === 'anchoredVwap'
+export const isPicked = (id: string): id is PickedId => id === 'fixed' || id === 'anchoredVwap';
 
 /** With what the page wants new ones to look like. Throws for what does not fit. */
 export function studiesWith(defaults: ProfileStyle = {}, vwap: VwapStyle = {}): readonly StudyDefinition[] {
   return STUDIES.map((study) => {
-    const own = study.id === 'anchoredVwap' ? vwap : defaults
-    const checked = checkInputs(study, own as InputValues, english)
+    const own = study.id === 'anchoredVwap' ? vwap : defaults;
+    const checked = checkInputs(study, own as InputValues, english);
     if ('errors' in checked) {
-      const [[name, reason]] = Object.entries(checked.errors) as [[string, string]]
-      throw new RangeError(`volumeStudies: "${name}" of "${own === vwap ? 'vwap' : 'defaults'}": ${reason}`)
+      const [[name, reason]] = Object.entries(checked.errors) as [[string, string]];
+      throw new RangeError(`volumeStudies: "${name}" of "${own === vwap ? 'vwap' : 'defaults'}": ${reason}`);
     }
-    const inputs = Object.fromEntries(Object.entries(study.inputs).map(([name, input]) => [name, { ...input, default: checked.values[name] }]))
-    return { ...study, inputs: inputs as typeof study.inputs }
-  })
+    const inputs = Object.fromEntries(
+      Object.entries(study.inputs).map(([name, input]) => [name, { ...input, default: checked.values[name] }]),
+    );
+    return { ...study, inputs: inputs as typeof study.inputs };
+  });
 }

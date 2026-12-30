@@ -3,13 +3,13 @@
 Lets a trader see the same prices in another way than as candles.
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { bars, candles, chartType, line } from '@candlespan/chart-types'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { bars, candles, chartType, line } from '@candlespan/chart-types';
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
-  const types = chartType({ available: [candles, bars, line] })
-  const chart = createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [types] })
-  chart.modules.chartType?.use('line') // 'area' would be a compile error here
+  const types = chartType({ available: [candles, bars, line] });
+  const chart = createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [types] });
+  chart.modules.chartType?.use('line'); // 'area' would be a compile error here
 }
 ```
 
@@ -19,15 +19,15 @@ keyboard, in the colors and the language of the chart. In a chart below 480 px
 the button is only its icon. A type that you do not import is not in the code
 that your page loads.
 
-| Type | `id` | What it shows |
-|---|---|---|
-| `candles` | `'candles'` | The candles that every chart has without this module, with the look from [`candles`](options.md#look-and-input). |
-| `bars` | `'bars'` | A stem from the lowest to the highest price, with a tick at the open on the left and one at the close on the right. In the up and down colors of the theme. Zoomed out, the ticks go. With `candles: { wicks: false }` bars keep their high and low, because there would be nothing left of a bar without them. |
-| `line` | `'line'` | A line through the closes, in the text color of the theme. What was traded between two closes cannot be seen in it, so the legend keeps open, high and low. |
-| `area` | `'area'` | The same line, with a color below it that is strongest at the top of the chart and gone at its lower edge. |
-| `baseline` | `'baseline'` | The line in the up color above [a price that the trader gives](#the-baseline) and in the down color below it, for example around their entry. |
-| `hollowCandles` | `'hollow-candles'` | Candles that tell two things. The color says whether the close is above the close before, or the same, and a hollow body says that it is above its own open. One without room for its hole is filled, and its color still tells the close before. |
-| `heikinAshi` | `'heikin-ashi'` | [Averages](#heikin-ashi) in the shape of candles, and no prices. |
+| Type            | `id`               | What it shows                                                                                                                                                                                                                                                                                                   |
+| --------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `candles`       | `'candles'`        | The candles that every chart has without this module, with the look from [`candles`](options.md#look-and-input).                                                                                                                                                                                                |
+| `bars`          | `'bars'`           | A stem from the lowest to the highest price, with a tick at the open on the left and one at the close on the right. In the up and down colors of the theme. Zoomed out, the ticks go. With `candles: { wicks: false }` bars keep their high and low, because there would be nothing left of a bar without them. |
+| `line`          | `'line'`           | A line through the closes, in the text color of the theme. What was traded between two closes cannot be seen in it, so the legend keeps open, high and low.                                                                                                                                                     |
+| `area`          | `'area'`           | The same line, with a color below it that is strongest at the top of the chart and gone at its lower edge.                                                                                                                                                                                                      |
+| `baseline`      | `'baseline'`       | The line in the up color above [a price that the trader gives](#the-baseline) and in the down color below it, for example around their entry.                                                                                                                                                                   |
+| `hollowCandles` | `'hollow-candles'` | Candles that tell two things. The color says whether the close is above the close before, or the same, and a hollow body says that it is above its own open. One without room for its hole is filled, and its color still tells the close before.                                                               |
+| `heikinAshi`    | `'heikin-ashi'`    | [Averages](#heikin-ashi) in the shape of candles, and no prices.                                                                                                                                                                                                                                                |
 
 ## A type changes no number
 
@@ -50,22 +50,22 @@ legend says the price, and its button opens the form again.
 Your code can give the price too, here that of a position:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { baseline, candles, chartType } from '@candlespan/chart-types'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { baseline, candles, chartType } from '@candlespan/chart-types';
 
 export function show(container: HTMLElement, datafeed: Datafeed, entry: number) {
-  const types = chartType({ available: [candles, baseline] })
-  const chart = createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [types] })
-  chart.modules.chartType?.use('baseline', { level: entry })
+  const types = chartType({ available: [candles, baseline] });
+  const chart = createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [types] });
+  chart.modules.chartType?.use('baseline', { level: entry });
 }
 ```
 
 A price belongs to a symbol, and to the prices of that time. So the line has one
 color, and the row says why, in two cases:
 
-| Row | When |
-|---|---|
-| `Baseline: no price for BTC` | No price was given, or it is one of another symbol. It is there again with that symbol. |
+| Row                             | When                                                                                                    |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `Baseline: no price for BTC`    | No price was given, or it is one of another symbol. It is there again with that symbol.                 |
 | `Baseline: prices have changed` | The bar that was the last one when the price was given has other prices now, for example after a split. |
 
 - Prices have changed if the open of that bar is more than 3% outside of what it shows now. A smaller change, as most dividends make one, is not found.
@@ -101,8 +101,8 @@ The chart keeps the type with everything else that a trader sets. Store what
 ## A type of your own
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { candles, chartType, defineChartType } from '@candlespan/chart-types'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { candles, chartType, defineChartType } from '@candlespan/chart-types';
 
 /** A dot at every close. */
 const dots = defineChartType({
@@ -110,14 +110,14 @@ const dots = defineChartType({
   name: 'Dots',
   layer: ({ color }) => ({
     draw(painter, { bars, from, to, x, y, theme }) {
-      for (let i = from; i <= to; i++) painter.rect(x(i) - 1.5, y(bars[i]!.close) - 1.5, 3, 3, color ?? theme.text)
+      for (let i = from; i <= to; i++) painter.rect(x(i) - 1.5, y(bars[i]!.close) - 1.5, 3, 3, color ?? theme.text);
     },
   }),
-})
+});
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
-  const types = chartType({ available: [candles, dots] })
-  return createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [types] })
+  const types = chartType({ available: [candles, dots] });
+  return createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [types] });
 }
 ```
 
@@ -140,29 +140,29 @@ With `controls: false` nothing of this module is above the chart, and your butto
 call `use`:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { bars, candles, chartType, line } from '@candlespan/chart-types'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { bars, candles, chartType, line } from '@candlespan/chart-types';
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
-  const available = [candles, bars, line]
+  const available = [candles, bars, line];
   const buttons = available.map(({ id, name }) => {
-    const button = document.createElement('button')
-    button.textContent = name
-    button.onclick = () => chart.modules.chartType?.use(id)
-    return button
-  })
+    const button = document.createElement('button');
+    button.textContent = name;
+    button.onclick = () => chart.modules.chartType?.use(id);
+    return button;
+  });
   const showChosen = () => {
-    const chosen = chart.modules.chartType?.now.id
-    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(available[i]!.id === chosen)))
-  }
+    const chosen = chart.modules.chartType?.now.id;
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(available[i]!.id === chosen)));
+  };
   const chart = createChart(container, {
     symbol: 'DEMO',
     interval: '1m',
     datafeed,
     modules: [chartType({ available, controls: false, onChange: showChosen })],
-  })
-  container.before(...buttons)
-  showChosen() // `onChange` begins with the first change
+  });
+  container.before(...buttons);
+  showChosen(); // `onChange` begins with the first change
 }
 ```
 
@@ -173,15 +173,15 @@ later, and [`onChange` of the chart](options.md#state) hears of it then.
 
 ## Options
 
-| Option | Default | |
-|---|---|---|
-| `available` | required | What can be picked, in the order of the menu. |
-| `initial` | the first one | What a chart starts with: an `id`, or a saved choice such as `{ id: 'line' }`. It counts until the trader has picked something. |
-| `onChange` | none | Gets the choice as `{ id }`, with a `level` for the baseline, after every change, whoever made it, not for `initial`. |
-| `controls` | `true` | Whether there is a button above the chart. With one type in `available` there is none, unless that type needs a price. |
-| `place` | `'end'` | Where the button stands: `'top'`, `'end'` or [an element of your page](using-modules.md#in-your-own-page). |
-| `color` | the text color of the theme | Of the line, the area and the baseline between its two colors, as a CSS color. |
-| `lineWidth` | 2 | Of the line, also on the area and the baseline, 0.5 to 10 px. |
+| Option      | Default                     |                                                                                                                                 |
+| ----------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `available` | required                    | What can be picked, in the order of the menu.                                                                                   |
+| `initial`   | the first one               | What a chart starts with: an `id`, or a saved choice such as `{ id: 'line' }`. It counts until the trader has picked something. |
+| `onChange`  | none                        | Gets the choice as `{ id }`, with a `level` for the baseline, after every change, whoever made it, not for `initial`.           |
+| `controls`  | `true`                      | Whether there is a button above the chart. With one type in `available` there is none, unless that type needs a price.          |
+| `place`     | `'end'`                     | Where the button stands: `'top'`, `'end'` or [an element of your page](using-modules.md#in-your-own-page).                      |
+| `color`     | the text color of the theme | Of the line, the area and the baseline between its two colors, as a CSS color.                                                  |
+| `lineWidth` | 2                           | Of the line, also on the area and the baseline, 0.5 to 10 px.                                                                   |
 
 A wrong value or an unknown name throws.
 

@@ -42,13 +42,13 @@ and it can import only `@candlespan/scripts/sdk`.
 
 ## Commands
 
-| | |
-|---|---|
-| `npm run dev` | A chart with the bars of `bars.csv` and your scripts. They run in the same sandbox as on the page of a broker. |
-| `npm run check` | The types of all files. |
-| `npm test` | Tests without a browser, see `test/trend.test.ts`. |
-| `npm run build` | Checks and tries each script, and writes `dist/scripts.json`. |
-| `npm run values -- scripts/trend.ts` | The value of each plot at each bar, for a spreadsheet. |
+|                                      |                                                                                                                |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                        | A chart with the bars of `bars.csv` and your scripts. They run in the same sandbox as on the page of a broker. |
+| `npm run check`                      | The types of all files.                                                                                        |
+| `npm test`                           | Tests without a browser, see `test/trend.test.ts`.                                                             |
+| `npm run build`                      | Checks and tries each script, and writes `dist/scripts.json`.                                                  |
+| `npm run values -- scripts/trend.ts` | The value of each plot at each bar, for a spreadsheet.                                                         |
 
 `npm test`, `npm run build` and `npm run values` run a script in Node, where nothing
 keeps it away from your files. That is right for scripts of your own. Never run one there
@@ -67,12 +67,12 @@ const ours = scripts({
   sandbox: '/sandbox.html',
   storage: {
     async load(signal) {
-      const answer = await fetch('/scripts.json', { signal })
-      const { scripts } = await answer.json()
-      return scripts.map((script) => ({ ...script, author: 'ACME Broker' }))
+      const answer = await fetch('/scripts.json', { signal });
+      const { scripts } = await answer.json();
+      return scripts.map((script) => ({ ...script, author: 'ACME Broker' }));
     },
   },
-})
+});
 ```
 
 The id of a script is the name of its file, and charts are saved with it. So do not rename

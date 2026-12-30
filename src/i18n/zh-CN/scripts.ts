@@ -1,7 +1,7 @@
-import type { Language } from '../../types.ts'
-import type { ScriptText } from '../pl/scripts.ts'
+import type { Language } from '../../types.ts';
+import type { ScriptText } from '../pl/scripts.ts';
 
-export type { Language } from '../../types.ts'
+export type { Language } from '../../types.ts';
 
 /** What only the scripts say, in simplified Chinese. A page puts it over the texts of the chart. */
 export const zhCN: Language = Object.freeze({
@@ -69,26 +69,32 @@ export const zhCN: Language = Object.freeze({
     'On this chart {input} stays at {value}': '在此图表上，{input}仍为 {value}',
     'Exported: {count}': '已导出：{count}',
     '{name}() needs a number, for example bar.close': '{name}() 需要一个数字，例如 bar.close',
-    'line {line}: {name}() needs a number, for example bar.close': '第 {line} 行：{name}() 需要一个数字，例如 bar.close',
+    'line {line}: {name}() needs a number, for example bar.close':
+      '第 {line} 行：{name}() 需要一个数字，例如 bar.close',
     '{name}() needs a whole number from 1 on as its length': '{name}() 的周期数必须是不小于 1 的整数',
-    'line {line}: {name}() needs a whole number from 1 on as its length': '第 {line} 行：{name}() 的周期数必须是不小于 1 的整数',
-    '{name}() needs two whole numbers from 1 on, for example {name}(10, 5)': '{name}() 需要两个不小于 1 的整数，例如 {name}(10, 5)',
+    'line {line}: {name}() needs a whole number from 1 on as its length':
+      '第 {line} 行：{name}() 的周期数必须是不小于 1 的整数',
+    '{name}() needs two whole numbers from 1 on, for example {name}(10, 5)':
+      '{name}() 需要两个不小于 1 的整数，例如 {name}(10, 5)',
     'line {line}: {name}() needs two whole numbers from 1 on, for example {name}(10, 5)':
       '第 {line} 行：{name}() 需要两个不小于 1 的整数，例如 {name}(10, 5)',
     '{name}() takes no length': '{name}() 不接受周期数',
     'line {line}: {name}() takes no length': '第 {line} 行：{name}() 不接受周期数',
     '{name}() needs the whole bar, not one price': '{name}() 需要整根K线，而不是单个价格',
     'line {line}: {name}() needs the whole bar, not one price': '第 {line} 行：{name}() 需要整根K线，而不是单个价格',
-    '{name}() needs two numbers, for example bar.close and an average': '{name}() 需要两个数字，例如 bar.close 和一个均值',
+    '{name}() needs two numbers, for example bar.close and an average':
+      '{name}() 需要两个数字，例如 bar.close 和一个均值',
     'line {line}: {name}() needs two numbers, for example bar.close and an average':
       '第 {line} 行：{name}() 需要两个数字，例如 bar.close 和一个均值',
-    '{name}() needs true or false first, for example bar.close > bar.open': '{name}() 的第一个参数必须是 true 或 false，例如 bar.close > bar.open',
+    '{name}() needs true or false first, for example bar.close > bar.open':
+      '{name}() 的第一个参数必须是 true 或 false，例如 bar.close > bar.open',
     'line {line}: {name}() needs true or false first, for example bar.close > bar.open':
       '第 {line} 行：{name}() 的第一个参数必须是 true 或 false，例如 bar.close > bar.open',
     "{name}() needs history: 'all' in the script": "{name}() 要求脚本中有 history: 'all'",
     "line {line}: {name}() needs history: 'all' in the script": "第 {line} 行：{name}() 要求脚本中有 history: 'all'",
     '{name}() has to be called exactly once for every bar': '每根K线必须恰好调用一次 {name}()',
-    'line {line}: {name}() has to be called exactly once for every bar': '第 {line} 行：每根K线必须恰好调用一次 {name}()',
+    'line {line}: {name}() has to be called exactly once for every bar':
+      '第 {line} 行：每根K线必须恰好调用一次 {name}()',
     '{name}() has to be made in "start"': '{name}() 必须在 "start" 中创建',
     'line {line}: {name}() has to be made in "start"': '第 {line} 行：{name}() 必须在 "start" 中创建',
     '"start" has to return a function': '"start" 必须返回一个函数',
@@ -107,13 +113,15 @@ export const zhCN: Language = Object.freeze({
     'line {line}: has a hidden sign, so something else could run than what is shown':
       '第 {line} 行：含有隐藏字符，实际运行的内容可能与显示的不同',
     'a comment begins here, write a space after "<"': '此处会被当作注释开头，请在 "<" 后加一个空格',
-    'line {line}: a comment begins here, write a space after "<"': '第 {line} 行：此处会被当作注释开头，请在 "<" 后加一个空格',
+    'line {line}: a comment begins here, write a space after "<"':
+      '第 {line} 行：此处会被当作注释开头，请在 "<" 后加一个空格',
     'becomes a program of more than {size}': '生成的程序超过 {size}',
     'line {line}: becomes a program of more than {size}': '第 {line} 行：生成的程序超过 {size}',
     'its settings are not those of its text, save it again': '其设置与文本不一致，请重新保存',
     'line {line}: {problem}': '第 {line} 行：{problem}',
     'stopped, too slow': '已停止，运行过慢',
-    'cannot be read, look for a name that is declared twice or a bracket': '无法读取，请检查是否有重复声明的名称或括号问题',
+    'cannot be read, look for a name that is declared twice or a bracket':
+      '无法读取，请检查是否有重复声明的名称或括号问题',
     'stopped by your broker': '已被您的经纪商停止',
     '{script} was running when the page closed. Start it again?': '页面关闭时 {script} 正在运行。要重新启动吗？',
     'scripts are not available': '脚本不可用',
@@ -121,4 +129,4 @@ export const zhCN: Language = Object.freeze({
     'script by {author}': '脚本，作者：{author}',
     'no longer in your scripts': '已不在您的脚本中',
   } satisfies Record<ScriptText, string>),
-})
+});

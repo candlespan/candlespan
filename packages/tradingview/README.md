@@ -10,15 +10,15 @@ npm install @candlespan/core @candlespan/tradingview
 ```
 
 ```ts
-import { createChart } from '@candlespan/core'
-import { fromTradingViewDatafeed, type ForeignDatafeed } from '@candlespan/tradingview'
+import { createChart } from '@candlespan/core';
+import { fromTradingViewDatafeed, type ForeignDatafeed } from '@candlespan/tradingview';
 
 export function show(container: HTMLElement, existing: ForeignDatafeed) {
   return createChart(container, {
     symbol: 'AAPL',
     interval: '1D',
     datafeed: fromTradingViewDatafeed(existing),
-  })
+  });
 }
 ```
 

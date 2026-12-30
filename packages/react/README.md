@@ -15,37 +15,38 @@ empty folder.
 A whole `src/App.tsx`:
 
 ```tsx
-import type { Bar, Datafeed } from '@candlespan/core'
-import { CandlespanChart } from '@candlespan/react'
+import type { Bar, Datafeed } from '@candlespan/core';
+import { CandlespanChart } from '@candlespan/react';
 
 // Made-up prices, so that it runs as it is.
-const SPANS: Record<string, number> = { '1m': 60_000, '1h': 3_600_000 }
-const priceAt = (time: number) => 100 + 9 * Math.sin(time / 4e7) + 2 * Math.sin(time / 5e5) + 0.3 * Math.sin(time / 7000)
+const SPANS: Record<string, number> = { '1m': 60_000, '1h': 3_600_000 };
+const priceAt = (time: number) =>
+  100 + 9 * Math.sin(time / 4e7) + 2 * Math.sin(time / 5e5) + 0.3 * Math.sin(time / 7000);
 const barAt = (time: number, span: number): Bar => {
-  const end = Math.min(time + span, Date.now())
-  const prices = Array.from({ length: 61 }, (_, i) => priceAt(time + (i * (end - time)) / 60))
-  return { time, open: prices[0]!, high: Math.max(...prices), low: Math.min(...prices), close: prices[60]! }
-}
-const openBar = (span: number) => Math.floor(Date.now() / span) * span // when it began
+  const end = Math.min(time + span, Date.now());
+  const prices = Array.from({ length: 61 }, (_, i) => priceAt(time + (i * (end - time)) / 60));
+  return { time, open: prices[0]!, high: Math.max(...prices), low: Math.min(...prices), close: prices[60]! };
+};
+const openBar = (span: number) => Math.floor(Date.now() / span) * span; // when it began
 
 const datafeed: Datafeed = {
   async resolveSymbol(symbol) {
-    return { id: symbol, name: symbol, tickSize: 0.01, timezone: 'UTC', intervals: ['1m', '1h'] }
+    return { id: symbol, name: symbol, tickSize: 0.01, timezone: 'UTC', intervals: ['1m', '1h'] };
   },
   async getBars({ interval, before, limit }) {
-    const span = SPANS[interval]!
-    const end = before ?? openBar(span) + span
-    return Array.from({ length: limit }, (_, i) => barAt(end - (limit - i) * span, span))
+    const span = SPANS[interval]!;
+    const end = before ?? openBar(span) + span;
+    return Array.from({ length: limit }, (_, i) => barAt(end - (limit - i) * span, span));
   },
   subscribeBars({ interval }, { onBar }) {
-    const span = SPANS[interval]!
-    const timer = setInterval(() => onBar(barAt(openBar(span), span)), 1000)
-    return () => clearInterval(timer)
+    const span = SPANS[interval]!;
+    const timer = setInterval(() => onBar(barAt(openBar(span), span)), 1000);
+    return () => clearInterval(timer);
   },
-}
+};
 
 export default function App() {
-  return <CandlespanChart symbol="DEMO" interval="1m" datafeed={datafeed} style={{ height: 480 }} />
+  return <CandlespanChart symbol="DEMO" interval="1m" datafeed={datafeed} style={{ height: 480 }} />;
 }
 ```
 
@@ -60,13 +61,13 @@ cp node_modules/@candlespan/core/examples/react/src/datafeed.ts src/datafeed.ts
 Then `src/App.tsx` is only this:
 
 ```tsx
-import { CandlespanChart } from '@candlespan/react'
-import { createDatafeed } from './datafeed'
+import { CandlespanChart } from '@candlespan/react';
+import { createDatafeed } from './datafeed';
 
-const datafeed = createDatafeed(window) // once, outside of the component
+const datafeed = createDatafeed(window); // once, outside of the component
 
 export default function App() {
-  return <CandlespanChart symbol="BTCUSDT" interval="1m" datafeed={datafeed} style={{ height: 480 }} />
+  return <CandlespanChart symbol="BTCUSDT" interval="1m" datafeed={datafeed} style={{ height: 480 }} />;
 }
 ```
 

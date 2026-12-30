@@ -1,5 +1,5 @@
-import { defineConfig } from 'tsdown'
-import { INTERNAL, isPeer } from './build/packages.ts'
+import { defineConfig } from 'tsdown';
+import { INTERNAL, isPeer } from './build/packages.ts';
 
 export default defineConfig({
   entry: [
@@ -61,4 +61,4 @@ export default defineConfig({
   outputOptions: { chunkFileNames: `${INTERNAL}/[name]-[hash].js` },
   // It warns about 'use client' in src/react.ts, but keeps it. test/examples.ts checks that.
   inputOptions: { checks: { moduleLevelDirective: false } },
-})
+});

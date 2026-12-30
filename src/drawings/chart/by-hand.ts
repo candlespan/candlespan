@@ -1,61 +1,61 @@
-import type { Frame, Hold, ModuleChart, PointerAt, TakenInput } from '../../module-types.ts'
-import { pointInput } from '../../point-input.ts'
-import type { AnyTool } from '../tools/define.ts'
-import type { DrawingPoint } from '../types.ts'
-import { EMPTY, isSamePlace, pointOf, type Draft } from './draft.ts'
-import { inPane, type Scene } from './dragged.ts'
-import { aimOf } from './magnet.ts'
-import { priceStep, toTick } from './points.ts'
+import type { Frame, Hold, ModuleChart, PointerAt, TakenInput } from '../../module-types.ts';
+import { pointInput } from '../../point-input.ts';
+import type { AnyTool } from '../tools/define.ts';
+import type { DrawingPoint } from '../types.ts';
+import { EMPTY, isSamePlace, pointOf, type Draft } from './draft.ts';
+import { inPane, type Scene } from './dragged.ts';
+import { aimOf } from './magnet.ts';
+import { priceStep, toTick } from './points.ts';
 
 export interface ByHandEvents {
   /** Of the last picture. `frame`: the one that a press was read from, if it is another one. Null before the first picture. */
-  scene(frame?: Frame): Scene | null
+  scene(frame?: Frame): Scene | null;
   /** Whether the magnet is on. */
-  magnet(): boolean
-  changed(): void
+  magnet(): boolean;
+  changed(): void;
   /** Once, at the end. Null: the trader does not want it, or somebody else has taken the input. */
-  done(points: readonly DrawingPoint[] | null): void
+  done(points: readonly DrawingPoint[] | null): void;
 }
 
 /** The use of one tool, from its start to its last point or its end. */
 export class ByHand {
-  readonly tool: AnyTool
-  draft: Draft = EMPTY
+  readonly tool: AnyTool;
+  draft: Draft = EMPTY;
   /** Where the crosshair stands that the keys or a finger beside it have moved. */
-  cross: DrawingPoint | null = null
-  private readonly chart: Pick<ModuleChart, 'notice' | 'text'>
-  private readonly on: ByHandEvents
-  private readonly taken: TakenInput
-  private isAimed = false // by a finger, so its next tap counts at the crosshair
+  cross: DrawingPoint | null = null;
+  private readonly chart: Pick<ModuleChart, 'notice' | 'text'>;
+  private readonly on: ByHandEvents;
+  private readonly taken: TakenInput;
+  private isAimed = false; // by a finger, so its next tap counts at the crosshair
 
   constructor(chart: Pick<ModuleChart, 'takeInput' | 'notice' | 'text'>, tool: AnyTool, on: ByHandEvents) {
-    this.chart = chart
-    this.tool = tool
-    this.on = on
+    this.chart = chart;
+    this.tool = tool;
+    this.on = on;
     this.taken = chart.takeInput(
       pointInput({
         move: (at) => {
-          this.letGo()
-          this.follow(at && aimOf(at, on.magnet()))
+          this.letGo();
+          this.follow(at && aimOf(at, on.magnet()));
         },
         press: (at, frame) => this.press(at, frame),
         drag: (at, frame) => this.drag(at, frame),
         cancel: () => this.finish(null),
       }),
-    )
+    );
   }
 
   end(): void {
-    this.taken.end()
-    this.finish(null)
+    this.taken.end();
+    this.finish(null);
   }
 
   /** Takes the last point away. False: none is set. */
   back(): boolean {
-    if (!this.draft.set.length) return false
-    this.draft = { ...this.draft, set: this.draft.set.slice(0, -1) }
-    this.on.changed()
-    return true
+    if (!this.draft.set.length) return false;
+    this.draft = { ...this.draft, set: this.draft.set.slice(0, -1) };
+    this.on.changed();
+    return true;
   }
 
   /**
@@ -63,132 +63,135 @@ export class ByHand {
    * shortcut: it stays in the picture, bring the bar into view once a module can move the chart.
    */
   moveCross(bars: number, steps: number): void {
-    const scene = this.on.scene()
-    const from = scene && this.crossPlace(scene)
-    if (!from) return
-    const { frame, places, series } = scene
-    const last = frame.index(frame.width - 1)
-    const index = Math.max(frame.index(0), Math.min(last, from.index + bars))
-    const price = steps ? toTick(from.price + steps * priceStep(from.price, frame, series), series.tickSize) : from.price
-    const y = frame.y(price)
-    const time = places.timeOf(Math.max(0, index))
-    if (time === null || !(y >= 0 && y <= frame.height)) return
-    this.aim({ time, price, interval: series.interval }, scene)
+    const scene = this.on.scene();
+    const from = scene && this.crossPlace(scene);
+    if (!from) return;
+    const { frame, places, series } = scene;
+    const last = frame.index(frame.width - 1);
+    const index = Math.max(frame.index(0), Math.min(last, from.index + bars));
+    const price = steps
+      ? toTick(from.price + steps * priceStep(from.price, frame, series), series.tickSize)
+      : from.price;
+    const y = frame.y(price);
+    const time = places.timeOf(Math.max(0, index));
+    if (time === null || !(y >= 0 && y <= frame.height)) return;
+    this.aim({ time, price, interval: series.interval }, scene);
   }
 
   /** Enter. */
   setAtCross(): void {
-    const { cross } = this
-    if (cross) this.set(cross)
-    else if (this.draft.next) this.set(this.draft.next)
+    const { cross } = this;
+    if (cross) this.set(cross);
+    else if (this.draft.next) this.set(this.draft.next);
   }
 
   private follow(next: Draft['next']): void {
-    this.draft = { ...this.draft, next }
-    this.on.changed()
+    this.draft = { ...this.draft, next };
+    this.on.changed();
   }
 
   private press(at: PointerAt, frame: Frame): void {
-    const aimed = at.touch && this.isAimed ? this.cross : null
-    this.letGo()
-    this.set(aimed ?? aimOf(at, this.on.magnet()), frame)
+    const aimed = at.touch && this.isAimed ? this.cross : null;
+    this.letGo();
+    this.set(aimed ?? aimOf(at, this.on.magnet()), frame);
     // A finger is nowhere once it is up.
-    if (at.touch) this.follow(null)
+    if (at.touch) this.follow(null);
   }
 
   /** As the first gesture of a mouse a drag draws the whole line. After the first point it moves the chart, so the second one can lie outside of the picture. */
   private drag(at: PointerAt, frame: Frame): Hold | null {
-    if (at.touch) return this.slide(at)
-    if (this.draft.set.length || this.tool.points !== 2) return null
-    this.letGo()
-    const aim = (at: PointerAt) => aimOf(at, this.on.magnet())
-    this.set(aim(at), frame)
-    if (!this.draft.set.length) return null
+    if (at.touch) return this.slide(at);
+    if (this.draft.set.length || this.tool.points !== 2) return null;
+    this.letGo();
+    const aim = (at: PointerAt) => aimOf(at, this.on.magnet());
+    this.set(aim(at), frame);
+    if (!this.draft.set.length) return null;
     return {
       move: (at) => this.follow(aim(at)),
       release: (at) => this.set(aim(at)),
       cancel: () => {
-        this.draft = EMPTY
-        this.on.changed()
+        this.draft = EMPTY;
+        this.on.changed();
       },
-    }
+    };
   }
 
   /** A finger that slides moves the crosshair the same way and never covers it. Two fingers move the chart. */
   private slide(start: PointerAt): Hold | null {
-    const scene = this.on.scene()
-    const from = scene && this.crossPlace(scene)
-    if (!from) return null
-    const [x, y] = [scene.frame.x(from.index), scene.frame.y(from.price)]
-    const before = this.cross
+    const scene = this.on.scene();
+    const from = scene && this.crossPlace(scene);
+    if (!from) return null;
+    const [x, y] = [scene.frame.x(from.index), scene.frame.y(from.price)];
+    const before = this.cross;
     return {
       move: (at) => {
-        const now = this.on.scene()
+        const now = this.on.scene();
         // The price of a finger that lies still a few pixels beside the magnet has to be reached too: as near as with a mouse.
-        const aim = aimOf({ ...at, x: x + at.x - start.x, y: y + at.y - start.y, touch: false }, this.on.magnet())
-        const point = now && pointOf(aim, undefined, now)
-        if (point) this.aim(point, now)
+        const aim = aimOf({ ...at, x: x + at.x - start.x, y: y + at.y - start.y, touch: false }, this.on.magnet());
+        const point = now && pointOf(aim, undefined, now);
+        if (point) this.aim(point, now);
       },
       release: () => {
-        this.isAimed = this.cross !== null
-        if (this.isAimed) this.chart.notice(this.chart.text('Tap anywhere to set the point'))
+        this.isAimed = this.cross !== null;
+        if (this.isAimed) this.chart.notice(this.chart.text('Tap anywhere to set the point'));
       },
       // A second finger, or the browser has taken it. Nobody has aimed at where it was.
       cancel: () => {
-        const now = this.on.scene()
-        if (before && now) return this.aim(before, now)
-        this.letGo()
-        this.follow(null)
+        const now = this.on.scene();
+        if (before && now) return this.aim(before, now);
+        this.letGo();
+        this.follow(null);
       },
-    }
+    };
   }
 
   private crossPlace(scene: Scene): { readonly index: number; readonly price: number } | null {
-    const { frame, places } = scene
-    const { set, next } = this.draft
-    const from = this.cross ?? (next && pointOf(next, set.at(-1), scene)) ?? set.at(-1)
-    const place = from && places.indexOf(from.time, from.interval)
-    const last = frame.bars[frame.to]
-    const at = from && place ? { index: place.index, price: from.price } : last && { index: frame.to, price: last.close }
-    if (!at) return null
+    const { frame, places } = scene;
+    const { set, next } = this.draft;
+    const from = this.cross ?? (next && pointOf(next, set.at(-1), scene)) ?? set.at(-1);
+    const place = from && places.indexOf(from.time, from.interval);
+    const last = frame.bars[frame.to];
+    const at =
+      from && place ? { index: place.index, price: from.price } : last && { index: frame.to, price: last.close };
+    if (!at) return null;
     // The last point can have left the picture meanwhile.
-    const { x, y } = inPane({ x: frame.x(at.index), y: frame.y(at.price) }, frame)
-    const isIn = x === frame.x(at.index) && y === frame.y(at.price)
-    return isIn ? at : { index: frame.index(x), price: toTick(frame.value(y), scene.series.tickSize) }
+    const { x, y } = inPane({ x: frame.x(at.index), y: frame.y(at.price) }, frame);
+    const isIn = x === frame.x(at.index) && y === frame.y(at.price);
+    return isIn ? at : { index: frame.index(x), price: toTick(frame.value(y), scene.series.tickSize) };
   }
 
   private aim(point: DrawingPoint, { places }: Scene): void {
-    const place = places.indexOf(point.time, point.interval)
-    if (!place) return
-    this.cross = point
-    this.taken.cross({ index: place.index, value: point.price })
-    this.follow(point)
+    const place = places.indexOf(point.time, point.interval);
+    if (!place) return;
+    this.cross = point;
+    this.taken.cross({ index: place.index, value: point.price });
+    this.follow(point);
   }
 
   /** The crosshair is at the pointer again. */
   private letGo(): void {
-    if (!this.cross) return
-    this.cross = null
-    this.isAimed = false
-    this.taken.cross(null)
-    this.chart.notice(null)
+    if (!this.cross) return;
+    this.cross = null;
+    this.isAimed = false;
+    this.taken.cross(null);
+    this.chart.notice(null);
   }
 
   private set(at: NonNullable<Draft['next']>, frame?: Frame): void {
-    const scene = this.on.scene(frame)
-    const { set } = this.draft
-    const last = set.at(-1)
-    const point = scene && pointOf(at, last, scene)
-    if (!point || (last && isSamePlace(last, point, scene))) return
-    const points = [...set, point]
-    this.draft = { set: points, next: at }
-    if (points.length < this.tool.points) return this.on.changed()
-    this.taken.end()
-    this.finish(points)
+    const scene = this.on.scene(frame);
+    const { set } = this.draft;
+    const last = set.at(-1);
+    const point = scene && pointOf(at, last, scene);
+    if (!point || (last && isSamePlace(last, point, scene))) return;
+    const points = [...set, point];
+    this.draft = { set: points, next: at };
+    if (points.length < this.tool.points) return this.on.changed();
+    this.taken.end();
+    this.finish(points);
   }
 
   private finish(points: readonly DrawingPoint[] | null): void {
-    if (this.isAimed) this.chart.notice(null)
-    this.on.done(points)
+    if (this.isAimed) this.chart.notice(null);
+    this.on.done(points);
   }
 }

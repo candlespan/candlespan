@@ -1,7 +1,7 @@
-import type { Language } from '../types.ts'
-import type { LibraryText } from './pl.ts'
+import type { Language } from '../types.ts';
+import type { LibraryText } from './pl.ts';
 
-export type { Language } from '../types.ts'
+export type { Language } from '../types.ts';
 
 /** The Russian texts of the chart and of the small packages. */
 export const ru: Language = Object.freeze({
@@ -84,7 +84,8 @@ export const ru: Language = Object.freeze({
     'Hide all': 'Скрыть все',
     'Hide all drawings': 'Скрыть все объекты',
     'Delete all': 'Удалить все',
-    'Delete all drawings of this symbol? Locked ones stay.': 'Удалить все объекты этого инструмента? Заблокированные останутся.',
+    'Delete all drawings of this symbol? Locked ones stay.':
+      'Удалить все объекты этого инструмента? Заблокированные останутся.',
     Cancel: 'Отмена',
     Lock: 'Заблокировать',
     Unlock: 'Разблокировать',
@@ -99,7 +100,8 @@ export const ru: Language = Object.freeze({
     Date: 'Дата',
     Time: 'Время',
     'Not a time': 'Это не время',
-    'Approximate: worked out from the bars, without holidays': 'Приблизительно: рассчитано по барам, без учета праздников',
+    'Approximate: worked out from the bars, without holidays':
+      'Приблизительно: рассчитано по барам, без учета праздников',
     'Undo drawing': 'Отменить изменение объекта',
     'Redo drawing': 'Вернуть изменение объекта',
     'Line style': 'Стиль линии',
@@ -139,7 +141,8 @@ export const ru: Language = Object.freeze({
     'WebGL2 is not available in this browser': 'Этот браузер не поддерживает WebGL2',
     'Cannot draw the chart: {reason}': 'Не удается нарисовать график: {reason}',
     'unknown reason': 'неизвестная причина',
-    'the browser lost its graphics context. If the chart does not come back, reload the page': 'браузер потерял графический контекст. Если график не появится снова, обновите страницу',
+    'the browser lost its graphics context. If the chart does not come back, reload the page':
+      'браузер потерял графический контекст. Если график не появится снова, обновите страницу',
     'the graphics driver rejected the shader': 'графический драйвер отклонил шейдер',
     'the chart is too large for this browser': 'график слишком большой для этого браузера',
     Trades: 'Сделки',
@@ -194,24 +197,33 @@ export const ru: Language = Object.freeze({
     'This alert has fired': 'Этот алерт уже сработал',
     'This alert is gone': 'Этого алерта больше нет',
     'Not saved. Try it again': 'Не сохранено. Попробуйте еще раз',
-    'No answer. The alert can still appear in the list, so do not add it again yet': 'Нет ответа. Алерт еще может появиться в списке, поэтому пока не добавляйте его снова',
+    'No answer. The alert can still appear in the list, so do not add it again yet':
+      'Нет ответа. Алерт еще может появиться в списке, поэтому пока не добавляйте его снова',
     'Saved, but the list does not show it yet': 'Сохранено, но в списке этого пока не видно',
     'This form is closed': 'Эта форма закрыта',
     'Open the chart of this symbol first': 'Сначала откройте график этого инструмента',
-    'The chart shows the alerts of another account, or none': 'График показывает алерты другого аккаунта или не показывает никаких',
+    'The chart shows the alerts of another account, or none':
+      'График показывает алерты другого аккаунта или не показывает никаких',
     Reaches: 'Достигает',
     'Crosses up': 'Пересекает вверх',
     'Crosses down': 'Пересекает вниз',
-    'Only while this page is open and shows this symbol. Prices can be missed.': 'Только пока эта страница открыта и показывает этот инструмент. Некоторые цены могут быть пропущены.',
+    'Only while this page is open and shows this symbol. Prices can be missed.':
+      'Только пока эта страница открыта и показывает этот инструмент. Некоторые цены могут быть пропущены.',
     'Prices have changed since. Check the price': 'С тех пор цены изменились. Проверьте цену',
     'Waiting for prices': 'Ожидание цен',
-    'Cannot be compared with the prices of then. Check the price': 'Невозможно сравнить с ценами того времени. Проверьте цену',
+    'Cannot be compared with the prices of then. Check the price':
+      'Невозможно сравнить с ценами того времени. Проверьте цену',
     'Not watched: no prices come. Trying again': 'Не отслеживается: цены не поступают. Пробуем снова',
-    'Has reached its price, but this cannot be saved. Trying again': 'Цена достигнута, но сохранить это не удается. Пробуем снова',
-    'The price was there while nobody watched. Waits for the next time': 'Цена уже была здесь, пока никто не следил. Алерт ждет следующего раза',
-    'A price was reached while nobody watched. The list says which': 'Цена алерта была достигнута, пока никто не следил. Какая именно, видно в списке',
-    'An alert is not watched now. The list says why': 'Один из алертов сейчас не отслеживается. Причина указана в списке',
-    '{symbol} reached {price}, but this cannot be saved. Trying again': '{symbol}: достигнута цена {price}, но сохранить это не удается. Пробуем снова',
+    'Has reached its price, but this cannot be saved. Trying again':
+      'Цена достигнута, но сохранить это не удается. Пробуем снова',
+    'The price was there while nobody watched. Waits for the next time':
+      'Цена уже была здесь, пока никто не следил. Алерт ждет следующего раза',
+    'A price was reached while nobody watched. The list says which':
+      'Цена алерта была достигнута, пока никто не следил. Какая именно, видно в списке',
+    'An alert is not watched now. The list says why':
+      'Один из алертов сейчас не отслеживается. Причина указана в списке',
+    '{symbol} reached {price}, but this cannot be saved. Trying again':
+      '{symbol}: достигнута цена {price}, но сохранить это не удается. Пробуем снова',
     'Open this chart to watch here': 'Откройте этот график, чтобы следить здесь',
     '{symbol} reached {price}': '{symbol}: достигнута цена {price}',
     'At {price}, {time}': 'По {price}, {time}',
@@ -251,12 +263,14 @@ export const ru: Language = Object.freeze({
     'Saved {time}': 'Сохранено {time}',
     Saving: 'Сохранение',
     'Not saved. Trying again': 'Не сохранено. Пробуем снова',
-    'Layouts are not loaded. Nothing was deleted. Trying again': 'Макеты не загружены. Ничего не удалено. Пробуем снова',
+    'Layouts are not loaded. Nothing was deleted. Trying again':
+      'Макеты не загружены. Ничего не удалено. Пробуем снова',
     'Deleted on another device': 'Удален на другом устройстве',
     'Layouts may be old. Trying again': 'Макеты могут быть устаревшими. Пробуем снова',
     'Layout {name} deleted': 'Макет {name} удален',
     'Layout {name} is an earlier version now': 'Макет {name} теперь в более ранней версии',
-    'From before each break of 4 hours. There is none yet': 'Сохраняются перед каждым перерывом от 4 часов. Пока ни одной нет',
+    'From before each break of 4 hours. There is none yet':
+      'Сохраняются перед каждым перерывом от 4 часов. Пока ни одной нет',
     'Not a color like #e0a030': 'Это не цвет вида #e0a030',
     'Not a number': 'Это не число',
     'Whole numbers only': 'Только целые числа',
@@ -328,7 +342,8 @@ export const ru: Language = Object.freeze({
     'Trading hours': 'Часы торгов',
     'Hours are not known': 'Часы торгов неизвестны',
     'Other hours than usual': 'Необычные часы торгов',
-    '≈ Not certain: a holiday or a halt could be missing': '≈ Неточно: праздник или приостановка торгов могут быть не учтены',
+    '≈ Not certain: a holiday or a halt could be missing':
+      '≈ Неточно: праздник или приостановка торгов могут быть не учтены',
     'Market info could not be loaded': 'Не удалось загрузить сведения о рынке',
     'From {time}, could not be loaded again': 'Данные от {time}, загрузить заново не удалось',
     'Not known': 'Неизвестно',
@@ -434,4 +449,4 @@ export const ru: Language = Object.freeze({
     Color: 'Цвет',
     'Line width': 'Толщина линии',
   } satisfies Record<LibraryText, string>),
-})
+});

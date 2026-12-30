@@ -1,41 +1,50 @@
-import { applyLiveBar, checkBar, copyBar, MAX_REJECTED, mergeBars, repeatCheck, sameBar, sameBarAndVolume } from '../data/bars.ts'
-import { justOpened, StalePage } from '../data/history-source.ts'
-import type { Bar } from '../types.ts'
-import type { BarFeed } from './bar-feed.ts'
+import {
+  applyLiveBar,
+  checkBar,
+  copyBar,
+  MAX_REJECTED,
+  mergeBars,
+  repeatCheck,
+  sameBar,
+  sameBarAndVolume,
+} from '../data/bars.ts';
+import { justOpened, StalePage } from '../data/history-source.ts';
+import type { Bar } from '../types.ts';
+import type { BarFeed } from './bar-feed.ts';
 
-type Handlers = Parameters<BarFeed['subscribeBars']>[1]
-type StartOf = (time: number) => number | null
+type Handlers = Parameters<BarFeed['subscribeBars']>[1];
+type StartOf = (time: number) => number | null;
 
 /** A request for the latest page. */
 export interface Reload {
-  live: Bar[] // the live bars that may belong on top of the page
-  before: ReadonlySet<Bar> // those of them from before the request
-  known: number // the page is stale when it ends before this small bar
-  least: number // an earlier one: a page that reaches only this one is used when nothing newer comes
-  seen: readonly Bar[] // the newest small bars from before the last gap, as they were seen
+  live: Bar[]; // the live bars that may belong on top of the page
+  before: ReadonlySet<Bar>; // those of them from before the request
+  known: number; // the page is stale when it ends before this small bar
+  least: number; // an earlier one: a page that reaches only this one is used when nothing newer comes
+  seen: readonly Bar[]; // the newest small bars from before the last gap, as they were seen
 }
 
 /** So many closed periods can still be corrected. */
-const CORRECTABLE = 10
+const CORRECTABLE = 10;
 
 /** Copies of the small bars in the newest periods, the oldest one first. */
 function newestPeriods(bars: readonly Bar[], startOf: StartOf, most: number): Bar[][] {
-  const periods: Bar[][] = []
-  let start: number | null = null
+  const periods: Bar[][] = [];
+  let start: number | null = null;
   for (let i = bars.length - 1; i >= 0; i--) {
-    const own = startOf(bars[i]!.time)
+    const own = startOf(bars[i]!.time);
     if (own !== start || !periods.length) {
-      if (periods.length === most) break
-      periods.push([])
-      start = own
+      if (periods.length === most) break;
+      periods.push([]);
+      start = own;
     }
-    periods.at(-1)!.push(copyBar(bars[i]!))
+    periods.at(-1)!.push(copyBar(bars[i]!));
   }
-  return periods.map((period) => period.reverse()).reverse()
+  return periods.map((period) => period.reverse()).reverse();
 }
 
 /** Copies of the small bars in the newest period. */
-export const newestPeriod = (bars: readonly Bar[], startOf: StartOf): Bar[] => newestPeriods(bars, startOf, 1)[0] ?? []
+export const newestPeriod = (bars: readonly Bar[], startOf: StartOf): Bar[] => newestPeriods(bars, startOf, 1)[0] ?? [];
 
 /**
  * Live state of one subscription. It keeps all small bars of the open period and emits the bar built from them,
@@ -43,28 +52,28 @@ export const newestPeriod = (bars: readonly Bar[], startOf: StartOf): Bar[] => n
  * When some small bars may be missing it emits nothing and asks for a repair, until a page tells what they were.
  */
 export class LiveBuilder implements Handlers {
-  private readonly startOf: StartOf
-  private readonly build: (small: readonly Bar[]) => Bar
-  private readonly handlers: Handlers
-  private readonly onLate: (closed: boolean) => void
-  private readonly jumped: (bar: Bar, last: Bar | undefined) => boolean
+  private readonly startOf: StartOf;
+  private readonly build: (small: readonly Bar[]) => Bar;
+  private readonly handlers: Handlers;
+  private readonly onLate: (closed: boolean) => void;
+  private readonly jumped: (bar: Bar, last: Bar | undefined) => boolean;
 
-  private open: Bar[] // small bars of the open period
-  private closed: Bar[][] = [] // those of the periods before it, as far as none is missing
+  private open: Bar[]; // small bars of the open period
+  private closed: Bar[][] = []; // those of the periods before it, as far as none is missing
   // unchecked: no live bar yet, so some may have been missed since the page. broken: some are missing.
   // unproven: like unchecked, but the page lacked the newest one, so the loader counts as disconnected until a live bar.
-  private state: 'unchecked' | 'unproven' | 'whole' | 'broken' | 'offline' = 'unchecked'
-  private known: readonly Bar[] // the three newest small bars from before the last gap
-  private waiting: Bar[] = [] // live bars since the gap
-  private shortEnd = Infinity // of the last page, if it lacked the newest small bar from before the gap
-  private readonly reloads = new Set<Reload>() // those that started after the last gap
-  private late = 0 // small bars in a row that are older than the newest one
-  private readonly repeats = repeatCheck(sameBarAndVolume)
-  private rejected = 0 // bars in a row that the loader got only to reject them, as it counts them
-  private first = Infinity // time of the first built bar that the loader got
+  private state: 'unchecked' | 'unproven' | 'whole' | 'broken' | 'offline' = 'unchecked';
+  private known: readonly Bar[]; // the three newest small bars from before the last gap
+  private waiting: Bar[] = []; // live bars since the gap
+  private shortEnd = Infinity; // of the last page, if it lacked the newest small bar from before the gap
+  private readonly reloads = new Set<Reload>(); // those that started after the last gap
+  private late = 0; // small bars in a row that are older than the newest one
+  private readonly repeats = repeatCheck(sameBarAndVolume);
+  private rejected = 0; // bars in a row that the loader got only to reject them, as it counts them
+  private first = Infinity; // time of the first built bar that the loader got
   // Whether a page that lacks a live bar is asked for again. In a quiet market nearly every bar looks like one after a
   // gap, and some histories never have the open one. So a gap that only a jump tells of does not wait for it each time.
-  private patient = true
+  private patient = true;
 
   /**
    * `onLate` is called when live bars are too old: of a closed period, or the third in a row in the open one.
@@ -78,66 +87,66 @@ export class LiveBuilder implements Handlers {
     onLate: (closed: boolean) => void,
     jumped: (bar: Bar, last: Bar | undefined) => boolean,
   ) {
-    this.open = [...open]
-    this.known = open.slice(-3)
-    this.startOf = startOf
-    this.build = build
-    this.handlers = handlers
-    this.onLate = onLate
-    this.jumped = jumped
+    this.open = [...open];
+    this.known = open.slice(-3);
+    this.startOf = startOf;
+    this.build = build;
+    this.handlers = handlers;
+    this.onLate = onLate;
+    this.jumped = jumped;
   }
 
   onBar(incoming: Bar): void {
     // The loader reports it.
-    if (checkBar(incoming) !== null) return this.reject(incoming)
-    if (this.state !== 'offline' && this.startOf(incoming.time) !== null) this.take(copyBar(incoming))
+    if (checkBar(incoming) !== null) return this.reject(incoming);
+    if (this.state !== 'offline' && this.startOf(incoming.time) !== null) this.take(copyBar(incoming));
   }
 
   onDisconnect(): void {
-    this.state = 'offline'
-    this.handlers.onDisconnect()
+    this.state = 'offline';
+    this.handlers.onDisconnect();
   }
 
   onReconnect(): void {
-    this.state = 'broken'
-    this.closed = []
-    this.known = newestThree(this.known, this.waiting)
-    this.waiting = []
-    this.rejected = 0
-    this.patient = true
-    this.reloads.clear() // a page requested before now may miss the bars of the gap
-    this.handlers.onReconnect()
+    this.state = 'broken';
+    this.closed = [];
+    this.known = newestThree(this.known, this.waiting);
+    this.waiting = [];
+    this.rejected = 0;
+    this.patient = true;
+    this.reloads.clear(); // a page requested before now may miss the bars of the gap
+    this.handlers.onReconnect();
   }
 
   close(): void {
-    this.state = 'offline'
-    this.reloads.clear()
+    this.state = 'offline';
+    this.reloads.clear();
   }
 
   startReload(): Reload {
     // A whole period has all its small bars, so a page only has to reach the first of them.
-    const whole = this.state === 'whole'
-    const live = whole ? this.open : this.waiting
+    const whole = this.state === 'whole';
+    const live = whole ? this.open : this.waiting;
     // The bar that the last page lacked may be missing still, next to the open one.
-    const previous = this.known.at(this.known.at(-3)?.time === this.shortEnd ? -3 : -2)
-    const known = whole ? (live[0]?.time ?? -Infinity) : newest(this.known)
-    const least = Math.min(known, previous?.time ?? known)
-    const reload = { live: [...live], before: new Set(live), known, least, seen: this.known }
-    this.reloads.add(reload)
-    return reload
+    const previous = this.known.at(this.known.at(-3)?.time === this.shortEnd ? -3 : -2);
+    const known = whole ? (live[0]?.time ?? -Infinity) : newest(this.known);
+    const least = Math.min(known, previous?.time ?? known);
+    const reload = { live: [...live], before: new Set(live), known, least, seen: this.known };
+    this.reloads.add(reload);
+    return reload;
   }
 
   /** Whether the page has to be asked for again, because a live bar proves it too old. */
   isBehind(reload: Reload, page: readonly Bar[]): boolean {
-    return this.isShort(reload, page) || (this.patient && this.reloads.has(reload) && lacksLive(reload, page))
+    return this.isShort(reload, page) || (this.patient && this.reloads.has(reload) && lacksLive(reload, page));
   }
 
   /** Whether the page lacks the newest small bar from before the last gap, but is still usable. */
   isShort(reload: Reload, page: readonly Bar[]): boolean {
-    const end = newest(page)
+    const end = newest(page);
     // While only older live bars come, no new price waits, and that small bar may be from the future.
-    const older = reload.live.length > 0 && newest(reload.live) < reload.known
-    return this.reloads.has(reload) && end >= reload.least && end < reload.known && !older
+    const older = reload.live.length > 0 && newest(reload.live) < reload.known;
+    return this.reloads.has(reload) && end >= reload.least && end < reload.known && !older;
   }
 
   /**
@@ -145,39 +154,41 @@ export class LiveBuilder implements Handlers {
    * where the history itself ends: another chart of the same symbol may have put its bars on the page.
    */
   finishReload(reload: Reload, page: readonly Bar[], reached = newest(page)): readonly Bar[] {
-    const short = this.isShort(reload, page)
-    if (!this.reloads.delete(reload)) return page
-    const end = newest(page)
-    if (end < reload.known && !short) throw new StalePage()
+    const short = this.isShort(reload, page);
+    if (!this.reloads.delete(reload)) return page;
+    const end = newest(page);
+    if (end < reload.known && !short) throw new StalePage();
     // A page is fresher than the live bars from before its request, unless it ends before one of them or is from a cache.
-    const behind = newest([...reload.before]) > end
+    const behind = newest([...reload.before]) > end;
     // Older periods are not in the page, and a single small bar would start an incomplete one.
-    const first = page.length ? this.startOf(page[0]!.time)! : -Infinity
-    const inPage = new Map(page.map((bar) => [bar.time, bar]))
-    const wins = (bar: Bar) => behind || !reload.before.has(bar) || isLater(bar, inPage.get(bar.time))
-    const onTop = reload.live.filter((bar) => wins(bar) && this.startOf(bar.time)! >= first)
+    const first = page.length ? this.startOf(page[0]!.time)! : -Infinity;
+    const inPage = new Map(page.map((bar) => [bar.time, bar]));
+    const wins = (bar: Bar) => behind || !reload.before.has(bar) || isLater(bar, inPage.get(bar.time));
+    const onTop = reload.live.filter((bar) => wins(bar) && this.startOf(bar.time)! >= first);
     // A price that stands still is worse than one small bar in its last seen state.
-    const kept = short ? reload.seen.filter((bar) => bar.time > end) : []
-    this.shortEnd = reached < newest(this.known) ? reached : Infinity
-    const bars = mergeBars(page, [...kept, ...onTop])
-    const whole = this.state === 'whole'
+    const kept = short ? reload.seen.filter((bar) => bar.time > end) : [];
+    this.shortEnd = reached < newest(this.known) ? reached : Infinity;
+    const bars = mergeBars(page, [...kept, ...onTop]);
+    const whole = this.state === 'whole';
     // It needs nothing from the page, which may hold a next period while live bars of the open one still arrive.
-    if (!whole) this.open = newestPeriod(bars, this.startOf)
-    const openStart = this.open[0] ? this.startOf(this.open[0].time)! : -Infinity
-    this.closed = newestPeriods(bars, this.startOf, CORRECTABLE + 1).filter(([one]) => this.startOf(one!.time)! < openStart)
-    if (whole) return bars
-    this.known = bars.slice(-3).map(copyBar)
-    this.patient = !lacksLive(reload, page, reached)
+    if (!whole) this.open = newestPeriod(bars, this.startOf);
+    const openStart = this.open[0] ? this.startOf(this.open[0].time)! : -Infinity;
+    this.closed = newestPeriods(bars, this.startOf, CORRECTABLE + 1).filter(
+      ([one]) => this.startOf(one!.time)! < openStart,
+    );
+    if (whole) return bars;
+    this.known = bars.slice(-3).map(copyBar);
+    this.patient = !lacksLive(reload, page, reached);
     // Without a live bar nothing has told yet whether the page is too old. The next one does.
-    const checked = this.waiting.length > 0
-    this.waiting = []
-    if (this.state === 'offline') return bars
-    if (checked || !page.length) this.state = 'whole'
-    else if (this.state === 'broken') this.state = 'unchecked'
+    const checked = this.waiting.length > 0;
+    this.waiting = [];
+    if (this.state === 'offline') return bars;
+    if (checked || !page.length) this.state = 'whole';
+    else if (this.state === 'broken') this.state = 'unchecked';
     // The loader has got no live bar since the gap. Without this one it would check the next period again.
     // It got the bad ones too: after three of them the price stands still, and the next good one asks for a repair.
-    if (checked && this.rejected < MAX_REJECTED) this.emit()
-    return bars
+    if (checked && this.rejected < MAX_REJECTED) this.emit();
+    return bars;
   }
 
   /**
@@ -185,61 +196,61 @@ export class LiveBuilder implements Handlers {
    * one comes: the market may have closed at another one meanwhile.
    */
   doubt(): void {
-    if (this.state !== 'unchecked') return
-    this.state = 'unproven'
-    this.handlers.onDisconnect()
+    if (this.state !== 'unchecked') return;
+    this.state = 'unproven';
+    this.handlers.onDisconnect();
   }
 
   /** Does nothing after finishReload. */
   cancelReload(reload: Reload): void {
-    this.reloads.delete(reload)
+    this.reloads.delete(reload);
   }
 
   private take(bar: Bar): void {
-    const repeated = this.repeats(bar)
-    const broken = this.state === 'broken'
-    const jumped = this.jumped(bar, (broken ? this.waiting : this.open).at(-1))
-    for (const reload of this.reloads) reload.live = withBar(reload.live, bar)
+    const repeated = this.repeats(bar);
+    const broken = this.state === 'broken';
+    const jumped = this.jumped(bar, (broken ? this.waiting : this.open).at(-1));
+    for (const reload of this.reloads) reload.live = withBar(reload.live, bar);
     if (jumped) {
-      this.reloads.clear() // a page requested before now may miss them too
-      return this.askForRepair(bar)
+      this.reloads.clear(); // a page requested before now may miss them too
+      return this.askForRepair(bar);
     }
     if (broken) {
-      this.waiting = withBar(this.waiting, bar)
-      return
+      this.waiting = withBar(this.waiting, bar);
+      return;
     }
-    const last = this.open.at(-1)
-    const unproven = this.state === 'unproven'
-    if ((this.state === 'unchecked' || unproven) && bar.time !== last?.time) return this.askForRepair(bar)
-    this.state = 'whole'
+    const last = this.open.at(-1);
+    const unproven = this.state === 'unproven';
+    if ((this.state === 'unchecked' || unproven) && bar.time !== last?.time) return this.askForRepair(bar);
+    this.state = 'whole';
     // Some datafeeds send their last bars again with every update. Nothing is lost then.
-    if (repeated && last && bar.time < last.time) return
-    const [start, openStart] = [this.startOf(bar.time)!, last ? this.startOf(last.time)! : -Infinity]
-    this.late = last && bar.time < last.time ? this.late + 1 : 0
-    if (start < openStart) return this.takeLate(bar, start, openStart)
+    if (repeated && last && bar.time < last.time) return;
+    const [start, openStart] = [this.startOf(bar.time)!, last ? this.startOf(last.time)! : -Infinity];
+    this.late = last && bar.time < last.time ? this.late + 1 : 0;
+    if (start < openStart) return this.takeLate(bar, start, openStart);
     if (!this.late && this.rejected >= MAX_REJECTED) {
       // Some of the rejected bars may belong into the open one, and a page from before them has a hole too.
-      this.reloads.clear()
-      this.patient = true
-      return this.askForRepair(bar)
+      this.reloads.clear();
+      this.patient = true;
+      return this.askForRepair(bar);
     }
-    if (last && start > openStart) this.closed = [...this.closed, this.open].slice(-CORRECTABLE)
-    this.open = withBar(start > openStart ? [] : this.open, bar)
-    this.known = newestThree(this.known, [bar])
+    if (last && start > openStart) this.closed = [...this.closed, this.open].slice(-CORRECTABLE);
+    this.open = withBar(start > openStart ? [] : this.open, bar);
+    this.known = newestThree(this.known, [bar]);
     // The newest small bar gives the price. It stands still while only earlier ones arrive.
     if (this.late >= MAX_REJECTED) {
-      this.onLate(false)
-      return this.countLate({ ...bar, time: openStart - 1 }, openStart)
+      this.onLate(false);
+      return this.countLate({ ...bar, time: openStart - 1 }, openStart);
     }
-    this.rejected = 0
-    if (unproven) this.handlers.onReconnect()
-    this.emit()
+    this.rejected = 0;
+    if (unproven) this.handlers.onReconnect();
+    this.emit();
   }
 
   private emit(): void {
-    const built = this.build(this.open)
-    this.first = Math.min(this.first, built.time)
-    this.handlers.onBar(built)
+    const built = this.build(this.open);
+    this.first = Math.min(this.first, built.time);
+    this.handlers.onBar(built);
   }
 
   /**
@@ -247,22 +258,22 @@ export class LiveBuilder implements Handlers {
    * drops what is older than the first one that it has got.
    */
   private takeLate(bar: Bar, start: number, openStart: number): void {
-    const at = start < this.first ? -1 : this.closed.findIndex(([first]) => this.startOf(first!.time) === start)
+    const at = start < this.first ? -1 : this.closed.findIndex(([first]) => this.startOf(first!.time) === start);
     if (at < 0) {
-      this.onLate(true)
-      return this.countLate(bar, openStart)
+      this.onLate(true);
+      return this.countLate(bar, openStart);
     }
-    const small = this.closed[at]!
-    const known = small.find(({ time }) => time === bar.time)
-    if (known && sameBarAndVolume(known, bar)) return
-    const before = this.build(small)
-    this.closed[at] = withBar(small, bar)
+    const small = this.closed[at]!;
+    const known = small.find(({ time }) => time === bar.time);
+    if (known && sameBarAndVolume(known, bar)) return;
+    const before = this.build(small);
+    this.closed[at] = withBar(small, bar);
     // It is on top of the page that loads.
-    if (this.reloads.size) return
-    const now = this.build(this.closed[at])
-    if (!sameBar(before, now)) return this.reject(now)
-    if (!sameBarAndVolume(before, now)) this.handlers.onBar(now)
-    this.countLate(bar, openStart)
+    if (this.reloads.size) return;
+    const now = this.build(this.closed[at]);
+    if (!sameBar(before, now)) return this.reject(now);
+    if (!sameBarAndVolume(before, now)) this.handlers.onBar(now);
+    this.countLate(bar, openStart);
   }
 
   /**
@@ -271,48 +282,49 @@ export class LiveBuilder implements Handlers {
    * built ones, so it is moved back to there.
    */
   private countLate(bar: Bar, openStart: number): void {
-    if (!this.reloads.size) this.reject({ ...bar, time: Math.min(bar.time, openStart - 1) - Math.max(0, openStart - this.first) })
+    if (!this.reloads.size)
+      this.reject({ ...bar, time: Math.min(bar.time, openStart - 1) - Math.max(0, openStart - this.first) });
   }
 
   private reject(bar: Bar): void {
-    this.rejected++
-    this.handlers.onBar(bar)
+    this.rejected++;
+    this.handlers.onBar(bar);
   }
 
   private askForRepair(bar: Bar): void {
-    this.patient ||= justOpened(bar)
-    this.state = 'broken'
-    this.closed = []
-    this.known = newestThree(this.known, this.waiting)
-    this.rejected = 0
-    this.waiting = [bar]
-    this.handlers.onDisconnect()
+    this.patient ||= justOpened(bar);
+    this.state = 'broken';
+    this.closed = [];
+    this.known = newestThree(this.known, this.waiting);
+    this.rejected = 0;
+    this.waiting = [bar];
+    this.handlers.onDisconnect();
     // The chart may have unsubscribed.
-    if (this.state === 'broken') this.handlers.onReconnect()
+    if (this.state === 'broken') this.handlers.onReconnect();
   }
 }
 
 function newest(bars: readonly Bar[]): number {
-  return bars.at(-1)?.time ?? -Infinity
+  return bars.at(-1)?.time ?? -Infinity;
 }
 
 function newestThree(known: readonly Bar[], later: readonly Bar[]): readonly Bar[] {
-  return mergeBars(known, later).slice(-3)
+  return mergeBars(known, later).slice(-3);
 }
 
 /** What came between the page and the first live bar since the gap is missing. */
 function lacksLive({ live, least }: Reload, page: readonly Bar[], end = newest(page)): boolean {
   // An empty page is the start of a new listing, and finishReload throws for a stale one.
-  return page.length > 0 && end >= least && end < (live[0]?.time ?? -Infinity)
+  return page.length > 0 && end >= least && end < (live[0]?.time ?? -Infinity);
 }
 
 /** Whether `bar` is not the older state of the two: while a bar is open, its range and its volume only grow. */
 function isLater(bar: Bar, other: Bar | undefined): boolean {
-  if (!other) return true
-  return bar.high >= other.high && bar.low <= other.low && (bar.volume ?? Infinity) >= (other.volume ?? 0)
+  if (!other) return true;
+  return bar.high >= other.high && bar.low <= other.low && (bar.volume ?? Infinity) >= (other.volume ?? 0);
 }
 
 /** The live bar replaces the one with the same time, also an earlier one that it corrects. */
 function withBar(bars: Bar[], bar: Bar): Bar[] {
-  return applyLiveBar(bars, bar) === 'dropped' ? mergeBars(bars, [bar]) : bars
+  return applyLiveBar(bars, bar) === 'dropped' ? mergeBars(bars, [bar]) : bars;
 }

@@ -1,7 +1,7 @@
-import type { Language } from '../../types.ts'
-import type { IndicatorText } from '../pl/indicators.ts'
+import type { Language } from '../../types.ts';
+import type { IndicatorText } from '../pl/indicators.ts';
 
-export type { Language } from '../../types.ts'
+export type { Language } from '../../types.ts';
 
 /** The Italian names, descriptions, inputs and rows of the indicators. A page lists it after the texts of the chart. */
 export const it: Language = Object.freeze({
@@ -380,7 +380,8 @@ export const it: Language = Object.freeze({
     '{name} is saved': 'Salvato: {name}',
     '{name} is deleted': 'Eliminato: {name}',
     'the indicator has changed': "l'indicatore è cambiato",
-    'the indicator has changed, and its last working version runs': "l'indicatore è cambiato ed è in uso la sua ultima versione funzionante",
+    'the indicator has changed, and its last working version runs':
+      "l'indicatore è cambiato ed è in uso la sua ultima versione funzionante",
     'nobody can tell whether the indicator has changed': "impossibile sapere se l'indicatore è cambiato",
     Clear: 'Cancella',
     'For new charts': 'Per i nuovi grafici',
@@ -391,9 +392,11 @@ export const it: Language = Object.freeze({
     '{name} is not on this chart: {reason}': '{name} non è su questo grafico: {reason}',
     'A set needs a name': 'Un set deve avere un nome',
     'There is a set with this name': 'Esiste già un set con questo nome',
-    'This set was changed or deleted on another device': 'Questo set è stato modificato o eliminato su un altro dispositivo',
+    'This set was changed or deleted on another device':
+      'Questo set è stato modificato o eliminato su un altro dispositivo',
     'Your sets cannot be read. Nothing was deleted': 'Impossibile leggere i tuoi set. Non è stato eliminato nulla',
-    'An indicator on this chart has settings that cannot be saved': 'Un indicatore su questo grafico ha impostazioni che non si possono salvare',
+    'An indicator on this chart has settings that cannot be saved':
+      'Un indicatore su questo grafico ha impostazioni che non si possono salvare',
     'Something has changed meanwhile. Try again': 'Nel frattempo qualcosa è cambiato. Riprova',
     'it came too late': 'arrivato troppo tardi',
     'your layouts have not loaded yet': 'i tuoi layout non sono ancora caricati',
@@ -434,7 +437,8 @@ export const it: Language = Object.freeze({
     FRVP: 'FRVP',
     'fixed range': 'intervallo fisso',
     'Anchored VWAP': 'VWAP ancorato',
-    'Volume weighted average price from a bar that you pick': 'Prezzo medio ponderato per i volumi da una candela a tua scelta',
+    'Volume weighted average price from a bar that you pick':
+      'Prezzo medio ponderato per i volumi da una candela a tua scelta',
     AVWAP: 'AVWAP',
     anchor: 'ancora',
     'pick the first bar': 'scegli la prima candela',
@@ -470,4 +474,4 @@ export const it: Language = Object.freeze({
     'no volume': 'nessun volume',
     'values have changed with older bars': 'valori cambiati con candele meno recenti',
   } satisfies Record<IndicatorText, string>),
-})
+});

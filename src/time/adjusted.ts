@@ -1,24 +1,28 @@
-import { intervalMs, isCalendarInterval } from '../interval.ts'
-import { toZoned } from '../scale/time-zone.ts'
-import type { Bar, Interval } from '../types.ts'
-import { countFirst } from './count.ts'
-import { endOf, startOf } from './periods.ts'
+import { intervalMs, isCalendarInterval } from '../interval.ts';
+import { toZoned } from '../scale/time-zone.ts';
+import type { Bar, Interval } from '../types.ts';
+import { countFirst } from './count.ts';
+import { endOf, startOf } from './periods.ts';
 
 /** A bar as it was when something was put on the chart at a price. */
 export interface LastBar {
-  readonly time: number
-  readonly interval: Interval
-  readonly open: number
+  readonly time: number;
+  readonly interval: Interval;
+  readonly open: number;
 }
 
 /** More than this, as a share of the price, and it is no longer the same market or the same count of shares. */
-const OUTSIDE = 0.03
+const OUTSIDE = 0.03;
 
 /** On the clock of the exchange. Days are stamped with a date there, and hours with a moment. */
-export function periodOf(time: number, interval: Interval, timezone: string): { readonly start: number; readonly end: number } {
-  if (isCalendarInterval(interval)) return { start: startOf(time, interval), end: endOf(time, interval) }
-  const start = toZoned(time, timezone)
-  return { start, end: start + intervalMs(interval) }
+export function periodOf(
+  time: number,
+  interval: Interval,
+  timezone: string,
+): { readonly start: number; readonly end: number } {
+  if (isCalendarInterval(interval)) return { start: startOf(time, interval), end: endOf(time, interval) };
+  const start = toZoned(time, timezone);
+  return { start, end: start + intervalMs(interval) };
 }
 
 /**
@@ -28,19 +32,23 @@ export function periodOf(time: number, interval: Interval, timezone: string): { 
 export function pricesSince(
   lastBar: LastBar,
   bars: readonly Bar[],
-  { interval, timezone, complete }: { readonly interval: Interval; readonly timezone: string; readonly complete: boolean },
+  {
+    interval,
+    timezone,
+    complete,
+  }: { readonly interval: Interval; readonly timezone: string; readonly complete: boolean },
 ): 'same' | 'changed' | 'unknown' {
-  const then = periodOf(lastBar.time, lastBar.interval, timezone)
-  const at = (index: number) => periodOf(bars[index]!.time, interval, timezone)
-  const first = countFirst(bars.length, (index) => at(index).end <= then.start)
-  let [low, high] = [Infinity, -Infinity]
+  const then = periodOf(lastBar.time, lastBar.interval, timezone);
+  const at = (index: number) => periodOf(bars[index]!.time, interval, timezone);
+  const first = countFirst(bars.length, (index) => at(index).end <= then.start);
+  let [low, high] = [Infinity, -Infinity];
   for (let i = first; i < bars.length && at(i).start < then.end; i++) {
-    low = Math.min(low, bars[i]!.low)
-    high = Math.max(high, bars[i]!.high)
+    low = Math.min(low, bars[i]!.low);
+    high = Math.max(high, bars[i]!.high);
   }
   // Half of a day says nothing about its open.
-  const isWhole = first > 0 || complete || (bars.length > 0 && at(0).start <= then.start)
-  if (low > high || !isWhole) return 'unknown'
-  const { open } = lastBar
-  return open > high + OUTSIDE * Math.abs(high) || open < low - OUTSIDE * Math.abs(low) ? 'changed' : 'same'
+  const isWhole = first > 0 || complete || (bars.length > 0 && at(0).start <= then.start);
+  if (low > high || !isWhole) return 'unknown';
+  const { open } = lastBar;
+  return open > high + OUTSIDE * Math.abs(high) || open < low - OUTSIDE * Math.abs(low) ? 'changed' : 'same';
 }

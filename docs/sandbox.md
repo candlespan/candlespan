@@ -19,12 +19,12 @@ This page is for whoever runs the servers. You need not know the library.
 Copy `node_modules/@candlespan/scripts/dist/sandbox.html` to your server, for example with
 every build. Then four things have to be right:
 
-| What | How | If it is wrong |
-|---|---|---|
-| The file is a page | `Content-Type: text/html`, and `Cache-Control: no-cache`, so that a new release arrives | An old file runs, or none |
-| Your page may open it | `frame-src 'self'` in the Content Security Policy of **the page**, if it has one | The browser refuses the address, and the console names the policy |
-| The file has no other policy | Send **no** `Content-Security-Policy` of your site with it, no `X-Frame-Options: DENY` and no `frame-ancestors 'none'`. It brings its own policy, which is stricter | No script starts |
-| An isolated page | Only if your page sends `Cross-Origin-Embedder-Policy`: send with the file `Cross-Origin-Embedder-Policy: require-corp` and `Cross-Origin-Resource-Policy: cross-origin` | Nothing answers |
+| What                         | How                                                                                                                                                                      | If it is wrong                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| The file is a page           | `Content-Type: text/html`, and `Cache-Control: no-cache`, so that a new release arrives                                                                                  | An old file runs, or none                                         |
+| Your page may open it        | `frame-src 'self'` in the Content Security Policy of **the page**, if it has one                                                                                         | The browser refuses the address, and the console names the policy |
+| The file has no other policy | Send **no** `Content-Security-Policy` of your site with it, no `X-Frame-Options: DENY` and no `frame-ancestors 'none'`. It brings its own policy, which is stricter      | No script starts                                                  |
+| An isolated page             | Only if your page sends `Cross-Origin-Embedder-Policy`: send with the file `Cross-Origin-Embedder-Policy: require-corp` and `Cross-Origin-Resource-Policy: cross-origin` | Nothing answers                                                   |
 
 A trader reads "scripts are not available" in each of these cases, and the prices
 and all other indicators go on.
@@ -51,25 +51,25 @@ Tried with the engines of Chrome, Firefox and Safari that Playwright 1.66 has, n
 with Safari itself. "Strict" is `default-src 'none'; script-src 'self'; connect-src
 'self'`.
 
-| Your page | The file | Scripts run |
-|---|---|---|
-| no policy | nothing | yes |
-| strict | nothing | **no**, `frame-src` is missing |
-| strict with `frame-src 'self'` | nothing | yes |
-| the same with `require-trusted-types-for 'script'; trusted-types 'none'` | nothing | yes |
-| strict with `frame-src 'self'` | the policy of the page | **no** |
-| | `script-src 'self' 'unsafe-inline'`, or `worker-src 'self'` | **no** |
-| | `X-Frame-Options: DENY`, or `frame-ancestors 'none'` | **no** |
-| | `X-Frame-Options: SAMEORIGIN`, or `frame-ancestors 'self'` | yes |
-| | `require-trusted-types-for 'script'`, alone or with `trusted-types candlespan` | yes |
-| | the same with `trusted-types 'none'` | **no** |
-| | the other usual headers of `helmet` | yes |
-| isolated, with `Cross-Origin-Embedder-Policy: require-corp` | nothing | **no** |
-| | `Cross-Origin-Embedder-Policy: require-corp` | yes, but **not in Firefox** |
-| | the same and `Cross-Origin-Resource-Policy: cross-origin` | yes |
-| allows another host in `frame-src` | nothing, on that host | yes |
-| the same, isolated | `Cross-Origin-Embedder-Policy: require-corp`, on that host | **no** |
-| | the same and `Cross-Origin-Resource-Policy: cross-origin` | yes |
+| Your page                                                                | The file                                                                       | Scripts run                    |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------ | ------------------------------ |
+| no policy                                                                | nothing                                                                        | yes                            |
+| strict                                                                   | nothing                                                                        | **no**, `frame-src` is missing |
+| strict with `frame-src 'self'`                                           | nothing                                                                        | yes                            |
+| the same with `require-trusted-types-for 'script'; trusted-types 'none'` | nothing                                                                        | yes                            |
+| strict with `frame-src 'self'`                                           | the policy of the page                                                         | **no**                         |
+|                                                                          | `script-src 'self' 'unsafe-inline'`, or `worker-src 'self'`                    | **no**                         |
+|                                                                          | `X-Frame-Options: DENY`, or `frame-ancestors 'none'`                           | **no**                         |
+|                                                                          | `X-Frame-Options: SAMEORIGIN`, or `frame-ancestors 'self'`                     | yes                            |
+|                                                                          | `require-trusted-types-for 'script'`, alone or with `trusted-types candlespan` | yes                            |
+|                                                                          | the same with `trusted-types 'none'`                                           | **no**                         |
+|                                                                          | the other usual headers of `helmet`                                            | yes                            |
+| isolated, with `Cross-Origin-Embedder-Policy: require-corp`              | nothing                                                                        | **no**                         |
+|                                                                          | `Cross-Origin-Embedder-Policy: require-corp`                                   | yes, but **not in Firefox**    |
+|                                                                          | the same and `Cross-Origin-Resource-Policy: cross-origin`                      | yes                            |
+| allows another host in `frame-src`                                       | nothing, on that host                                                          | yes                            |
+| the same, isolated                                                       | `Cross-Origin-Embedder-Policy: require-corp`, on that host                     | **no**                         |
+|                                                                          | the same and `Cross-Origin-Resource-Policy: cross-origin`                      | yes                            |
 
 ### Try it on your page
 
@@ -77,14 +77,14 @@ Paste this into the console of the browser while your page is open. The library 
 not needed for it.
 
 ```ts
-const frame = document.createElement('iframe')
-frame.setAttribute('sandbox', 'allow-scripts')
-frame.hidden = true
+const frame = document.createElement('iframe');
+frame.setAttribute('sandbox', 'allow-scripts');
+frame.hidden = true;
 addEventListener('message', ({ source, data }) => {
-  if (source === frame.contentWindow) console.log(data.is, data.why ?? '')
-})
-frame.src = '/sandbox.html'
-document.body.append(frame)
+  if (source === frame.contentWindow) console.log(data.is, data.why ?? '');
+});
+frame.src = '/sandbox.html';
+document.body.append(frame);
 ```
 
 - `hello` within a second: all is right.
@@ -150,7 +150,7 @@ All of these are options of `scripts()`:
 - `crashNote`: remembers which script was on its first run when the page ended.
 
 ```ts
-import { scripts } from '@candlespan/scripts'
+import { scripts } from '@candlespan/scripts';
 
 export const mine = scripts({
   sandbox: '/sandbox.html',
@@ -160,5 +160,5 @@ export const mine = scripts({
     write: (note) => (note === null ? sessionStorage.removeItem('scripts') : sessionStorage.setItem('scripts', note)),
   },
   onScriptError: ({ id, line, text }) => console.info(id, line, text),
-})
+});
 ```

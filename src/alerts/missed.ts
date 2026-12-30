@@ -1,18 +1,18 @@
-import { intervalMs, isCalendarInterval } from '../interval.ts'
-import { fromZoned } from '../scale/time-zone.ts'
-import { periodOf, type LastBar } from '../time/adjusted.ts'
-import { countFirst } from '../time/count.ts'
-import { startOf } from '../time/periods.ts'
-import type { ChartData } from './seat.ts'
-import type { PriceRule } from './types.ts'
+import { intervalMs, isCalendarInterval } from '../interval.ts';
+import { fromZoned } from '../scale/time-zone.ts';
+import { periodOf, type LastBar } from '../time/adjusted.ts';
+import { countFirst } from '../time/count.ts';
+import { startOf } from '../time/periods.ts';
+import type { ChartData } from './seat.ts';
+import type { PriceRule } from './types.ts';
 
 /** The place of the first bar that begins after the one of `then` has ended. */
 function firstAfter(then: LastBar, { bars, interval, symbol: { timezone } }: ChartData): number {
-  const { end } = periodOf(then.time, then.interval, timezone)
-  if (isCalendarInterval(interval)) return countFirst(bars.length, (at) => startOf(bars[at]!.time, interval) < end)
+  const { end } = periodOf(then.time, then.interval, timezone);
+  if (isCalendarInterval(interval)) return countFirst(bars.length, (at) => startOf(bars[at]!.time, interval) < end);
   // As a moment: the clock of the exchange goes back once a year, and shows an hour twice.
-  const moment = isCalendarInterval(then.interval) ? fromZoned(end, timezone) : then.time + intervalMs(then.interval)
-  return countFirst(bars.length, (at) => bars[at]!.time < moment)
+  const moment = isCalendarInterval(then.interval) ? fromZoned(end, timezone) : then.time + intervalMs(then.interval);
+  return countFirst(bars.length, (at) => bars[at]!.time < moment);
 }
 
 /**
@@ -21,12 +21,12 @@ function firstAfter(then: LastBar, { bars, interval, symbol: { timezone } }: Cha
  * being watched. `known`: so many bars were there when it was last asked and said no.
  */
 export function wasMissed({ price, when }: PriceRule, then: LastBar, data: ChartData, known = 0): boolean {
-  const { bars } = data
+  const { bars } = data;
   for (let i = Math.max(1, known - 1, firstAfter(then, data)); i < bars.length - 1; i++) {
-    const { high, low, close } = bars[i]!
-    const before = bars[i - 1]!.close
-    if (when !== 'down' && high >= price && (before < price || (low < price && close >= price))) return true
-    if (when !== 'up' && low <= price && (before > price || (high > price && close <= price))) return true
+    const { high, low, close } = bars[i]!;
+    const before = bars[i - 1]!.close;
+    if (when !== 'down' && high >= price && (before < price || (low < price && close >= price))) return true;
+    if (when !== 'up' && low <= price && (before > price || (high > price && close <= price))) return true;
   }
-  return false
+  return false;
 }

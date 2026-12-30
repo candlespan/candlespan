@@ -4,9 +4,9 @@ Shows other symbols over that of the chart, as lines in percent. A trader adds
 and removes them.
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { compare } from '@candlespan/compare'
-import { symbolSearch, type SymbolSearch } from '@candlespan/toolbar/symbol-search'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { compare } from '@candlespan/compare';
+import { symbolSearch, type SymbolSearch } from '@candlespan/toolbar/symbol-search';
 
 export function show(container: HTMLElement, datafeed: Datafeed, search: SymbolSearch) {
   const chart = createChart(container, {
@@ -14,8 +14,8 @@ export function show(container: HTMLElement, datafeed: Datafeed, search: SymbolS
     interval: '1D',
     datafeed,
     modules: [symbolSearch({ search }), compare({ search })],
-  })
-  chart.modules.compare?.add({ symbol: 'SPX' })
+  });
+  chart.modules.compare?.add({ symbol: 'SPX' });
 }
 ```
 
@@ -44,16 +44,16 @@ another daily close than the last one before that moment on `5m`.
 
 ## Options
 
-| Option | Default | |
-|---|---|---|
-| `search` | none | The field above the chart. Without it there is none. |
-| `initial` | none | What is compared for a trader who has never changed the list: `[{ symbol: 'SPX' }]`. |
-| `max` | 5 | How many can be added, 1 to 20. Each one loads its own history and has its own subscription. |
-| `colors` | five of ours | Given out in this order. One that cannot be seen on the background is mixed with the color of the text. |
-| `datafeeds` | none | See below. |
-| `onChange` | none | Gets the whole list after every change. |
-| `controls` | `true` | The field, the buttons in the rows and the undo. |
-| `legend` | `true` | `false`: a symbol has a row only while something is wrong or missing. |
+| Option      | Default      |                                                                                                         |
+| ----------- | ------------ | ------------------------------------------------------------------------------------------------------- |
+| `search`    | none         | The field above the chart. Without it there is none.                                                    |
+| `initial`   | none         | What is compared for a trader who has never changed the list: `[{ symbol: 'SPX' }]`.                    |
+| `max`       | 5            | How many can be added, 1 to 20. Each one loads its own history and has its own subscription.            |
+| `colors`    | five of ours | Given out in this order. One that cannot be seen on the background is mixed with the color of the text. |
+| `datafeeds` | none         | See below.                                                                                              |
+| `onChange`  | none         | Gets the whole list after every change.                                                                 |
+| `controls`  | `true`       | The field, the buttons in the rows and the undo.                                                        |
+| `legend`    | `true`       | `false`: a symbol has a row only while something is wrong or missing.                                   |
 
 `chart.modules.compare` has `active`, `add`, `change`, `remove`, and `update` for all
 options except `initial`. An item has a `symbol`, a `color` and a `pane`. With
@@ -76,12 +76,12 @@ and has a button that loads it from the new one. If the symbols of a page come f
 too. A match, an entry of `initial` and `add` then say from which one a symbol is:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { compare } from '@candlespan/compare'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { compare } from '@candlespan/compare';
 
 export function show(container: HTMLElement, stocks: Datafeed, indexes: Datafeed) {
-  const compared = compare({ datafeeds: { stocks, indexes }, initial: [{ symbol: 'SPX', datafeed: 'indexes' }] })
-  return createChart(container, { symbol: 'ACME', interval: '1D', datafeed: stocks, modules: [compared] })
+  const compared = compare({ datafeeds: { stocks, indexes }, initial: [{ symbol: 'SPX', datafeed: 'indexes' }] });
+  return createChart(container, { symbol: 'ACME', interval: '1D', datafeed: stocks, modules: [compared] });
 }
 ```
 

@@ -1,6 +1,6 @@
-import type { Language } from '../../types.ts'
+import type { Language } from '../../types.ts';
 
-export type { Language } from '../../types.ts'
+export type { Language } from '../../types.ts';
 
 const polish = Object.freeze({
   locale: 'pl',
@@ -378,7 +378,8 @@ const polish = Object.freeze({
     '{name} is saved': 'Zapisano {name}',
     '{name} is deleted': 'Usunięto {name}',
     'the indicator has changed': 'wskaźnik się zmienił',
-    'the indicator has changed, and its last working version runs': 'wskaźnik się zmienił, a działa jego ostatnia sprawna wersja',
+    'the indicator has changed, and its last working version runs':
+      'wskaźnik się zmienił, a działa jego ostatnia sprawna wersja',
     'nobody can tell whether the indicator has changed': 'nie wiadomo, czy wskaźnik się zmienił',
     Clear: 'Wyczyść',
     'For new charts': 'Dla nowych wykresów',
@@ -391,7 +392,8 @@ const polish = Object.freeze({
     'There is a set with this name': 'Jest już zestaw o tej nazwie',
     'This set was changed or deleted on another device': 'Ten zestaw zmieniono lub usunięto na innym urządzeniu',
     'Your sets cannot be read. Nothing was deleted': 'Nie można odczytać Twoich zestawów. Nic nie zostało usunięte',
-    'An indicator on this chart has settings that cannot be saved': 'Wskaźnik na tym wykresie ma ustawienia, których nie można zapisać',
+    'An indicator on this chart has settings that cannot be saved':
+      'Wskaźnik na tym wykresie ma ustawienia, których nie można zapisać',
     'Something has changed meanwhile. Try again': 'Coś się w międzyczasie zmieniło. Spróbuj ponownie',
     'it came too late': 'dotarł zbyt późno',
     'your layouts have not loaded yet': 'Twoje układy jeszcze się nie wczytały',
@@ -468,10 +470,10 @@ const polish = Object.freeze({
     'no volume': 'brak wolumenu',
     'values have changed with older bars': 'wartości zmieniły się po wczytaniu starszych świec',
   }),
-})
+});
 
 /** The Polish names, descriptions, inputs and rows of the indicators. A page lists it after the texts of the chart. */
-export const pl: Language = polish
+export const pl: Language = polish;
 
 /** Each text of the indicators that the chart has not, in English: a key of `texts` in a `Language`. */
-export type IndicatorText = keyof typeof polish.texts
+export type IndicatorText = keyof typeof polish.texts;

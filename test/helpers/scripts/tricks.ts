@@ -14,18 +14,22 @@ const foretell = (read: string, keep: string) => `exports.default = {
       return { v: old?.[list.length] ?? null }
     }
   },
-}`
+}`;
 
-const on = (object: string) => foretell(`${object}.kept`, `${object}.kept = list`)
-const onPrototypeOf = (value: string) => on(`Object.getPrototypeOf(${value})`)
-const asLastMatch = (constructor: string) => foretell(`JSON.parse(${constructor}.$_)`, '/^/.exec(JSON.stringify(list))')
+const on = (object: string) => foretell(`${object}.kept`, `${object}.kept = list`);
+const onPrototypeOf = (value: string) => on(`Object.getPrototypeOf(${value})`);
+const asLastMatch = (constructor: string) =>
+  foretell(`JSON.parse(${constructor}.$_)`, '/^/.exec(JSON.stringify(list))');
 const onPrepareOf = (error: string) =>
-  foretell(`${error}.prepareStackTrace.kept`, `${error}.prepareStackTrace = () => ''; ${error}.prepareStackTrace.kept = list`)
-const caught = (code: string) => `(() => { try { ${code} } catch (error) { return error } })()`
+  foretell(
+    `${error}.prepareStackTrace.kept`,
+    `${error}.prepareStackTrace = () => ''; ${error}.prepareStackTrace.kept = list`,
+  );
+const caught = (code: string) => `(() => { try { ${code} } catch (error) { return error } })()`;
 
-const failed = caught('null.x')
+const failed = caught('null.x');
 // The global `Iterator`, whose name is not on our list.
-const iterator = 'Object.getPrototypeOf(Object.getPrototypeOf([].values())).constructor'
+const iterator = 'Object.getPrototypeOf(Object.getPrototypeOf([].values())).constructor';
 
 /** 25 places that could last until the next run. Each is a program of its own: an engine may not know the syntax of the last one. */
 export const tricks: Readonly<Record<string, string>> = {
@@ -52,11 +56,13 @@ export const tricks: Readonly<Record<string, string>> = {
     `(Object.getOwnPropertyDescriptor(${failed}, 'stack')?.get ?? Object.getOwnPropertyDescriptor(Error.prototype, 'stack').get)`,
   ),
   'the error of a full stack': on(`${caught('(function f() { f() })()')}.constructor`),
-  'the thrower of arguments.callee': on("Object.getOwnPropertyDescriptor((function () { return arguments })(), 'callee').get"),
+  'the thrower of arguments.callee': on(
+    "Object.getOwnPropertyDescriptor((function () { return arguments })(), 'callee').get",
+  ),
   'a template text': on('((texts) => texts)`x`'),
   'the bars': on('bar'),
   'a function of the library': on("require('@candlespan/scripts/sdk').ema"),
   'the error of `using`': on(
     `Object.getPrototypeOf(${caught('using it = { [Symbol.dispose]() { throw 1 } }; throw 2')}).constructor`,
   ),
-}
+};

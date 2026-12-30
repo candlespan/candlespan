@@ -16,18 +16,21 @@ cp -r node_modules/@candlespan/scripts/dist/monaco public/candlespan-monaco
 ```
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { indicators, sma } from '@candlespan/indicators'
-import { localScripts } from '@candlespan/core/storage'
-import { scripts } from '@candlespan/scripts'
-import { scriptEditor } from '@candlespan/scripts/editor'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { indicators, sma } from '@candlespan/indicators';
+import { localScripts } from '@candlespan/core/storage';
+import { scripts } from '@candlespan/scripts';
+import { scriptEditor } from '@candlespan/scripts/editor';
 
 export function show(container: HTMLElement, datafeed: Datafeed, user: { id: string }) {
-  const mine = scripts({ sandbox: '/sandbox.html', ...localScripts(user.id) })
+  const mine = scripts({ sandbox: '/sandbox.html', ...localScripts(user.id) });
   return createChart(container, {
     ...{ symbol: 'DEMO', interval: '1m', datafeed },
-    modules: [indicators({ available: [sma, mine] }), scriptEditor({ scripts: mine, monaco: '/candlespan-monaco/index.html' })],
-  })
+    modules: [
+      indicators({ available: [sma, mine] }),
+      scriptEditor({ scripts: mine, monaco: '/candlespan-monaco/index.html' }),
+    ],
+  });
 }
 ```
 

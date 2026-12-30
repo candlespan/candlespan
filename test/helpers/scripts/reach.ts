@@ -1,4 +1,4 @@
-import { NAMES } from '../../../src/run/globals.ts'
+import { NAMES } from '../../../src/run/globals.ts';
 
 /**
  * Walks over everything that a program can get hold of: by properties, prototypes and getters, and by calling each function without a
@@ -108,4 +108,4 @@ while (queue.length > 0) {
 exports.default = {
   plots: { reached: { type: 'line' }, open: { type: 'line' }, kept: { type: 'line' }, odd: { type: 'line' } },
   start: () => () => ({ reached: seen.size, open, kept, odd }),
-}`
+}`;

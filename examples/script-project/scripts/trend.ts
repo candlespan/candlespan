@@ -1,4 +1,4 @@
-import { ema, script, sma } from '@candlespan/scripts/sdk'
+import { ema, script, sma } from '@candlespan/scripts/sdk';
 
 export default script({
   name: 'Trend',
@@ -14,11 +14,11 @@ export default script({
   },
   // Runs once, before the first bar.
   start({ fast, slow }) {
-    const quick = ema(fast)
-    const calm = sma(slow)
+    const quick = ema(fast);
+    const calm = sma(slow);
     // Runs for each bar, the oldest first, and gives each plot a value.
     return (bar) => {
-      return { quick: quick(bar.close), calm: calm(bar.close) }
-    }
+      return { quick: quick(bar.close), calm: calm(bar.close) };
+    };
   },
-})
+});

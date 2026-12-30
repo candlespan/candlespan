@@ -10,15 +10,15 @@ npm install @candlespan/core @candlespan/toolbar
 ```
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { intervalMenu } from '@candlespan/toolbar/interval-menu'
-import { navigation } from '@candlespan/toolbar/navigation'
-import { quote } from '@candlespan/toolbar/quote'
-import { symbolSearch, type SymbolSearch } from '@candlespan/toolbar/symbol-search'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { intervalMenu } from '@candlespan/toolbar/interval-menu';
+import { navigation } from '@candlespan/toolbar/navigation';
+import { quote } from '@candlespan/toolbar/quote';
+import { symbolSearch, type SymbolSearch } from '@candlespan/toolbar/symbol-search';
 
 export function show(container: HTMLElement, datafeed: Datafeed, search: SymbolSearch) {
-  const modules = [symbolSearch({ search }), quote(), intervalMenu(), navigation()]
-  return createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules })
+  const modules = [symbolSearch({ search }), quote(), intervalMenu(), navigation()];
+  return createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules });
 }
 ```
 

@@ -12,21 +12,22 @@ The second file has live prices of Binance, to begin with. **Anyone who ships th
 Binance's terms.** Then `src/App.tsx` is:
 
 ```tsx
-import type { SymbolSearch } from '@candlespan/toolbar/symbol-search'
-import { Ledger } from './chart/Ledger'
-import { createDatafeed } from './datafeed'
+import type { SymbolSearch } from '@candlespan/toolbar/symbol-search';
+import { Ledger } from './chart/Ledger';
+import { createDatafeed } from './datafeed';
 
-const datafeed = createDatafeed(window)
+const datafeed = createDatafeed(window);
 // Yours asks your server. These are three pairs that the datafeed knows.
-const pairs = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT']
-const search: SymbolSearch = async (text) => pairs.filter((symbol) => symbol.includes(text.toUpperCase())).map((symbol) => ({ symbol }))
+const pairs = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT'];
+const search: SymbolSearch = async (text) =>
+  pairs.filter((symbol) => symbol.includes(text.toUpperCase())).map((symbol) => ({ symbol }));
 
 export default function App() {
   return (
     <div style={{ height: '100dvh' }}>
       <Ledger datafeed={datafeed} search={search} symbol="BTCUSDT" />
     </div>
-  )
+  );
 }
 ```
 

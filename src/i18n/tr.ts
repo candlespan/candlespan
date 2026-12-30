@@ -1,7 +1,7 @@
-import type { Language } from '../types.ts'
-import type { LibraryText } from './pl.ts'
+import type { Language } from '../types.ts';
+import type { LibraryText } from './pl.ts';
 
-export type { Language } from '../types.ts'
+export type { Language } from '../types.ts';
 
 /** The Turkish texts of the chart and of the small packages. */
 export const tr: Language = Object.freeze({
@@ -84,7 +84,8 @@ export const tr: Language = Object.freeze({
     'Hide all': 'Tümünü gizle',
     'Hide all drawings': 'Tüm çizimleri gizle',
     'Delete all': 'Tümünü sil',
-    'Delete all drawings of this symbol? Locked ones stay.': 'Bu sembolün tüm çizimleri silinsin mi? Kilitli olanlar kalır.',
+    'Delete all drawings of this symbol? Locked ones stay.':
+      'Bu sembolün tüm çizimleri silinsin mi? Kilitli olanlar kalır.',
     Cancel: 'İptal',
     Lock: 'Kilitle',
     Unlock: 'Kilidi aç',
@@ -99,7 +100,8 @@ export const tr: Language = Object.freeze({
     Date: 'Tarih',
     Time: 'Saat',
     'Not a time': 'Geçerli bir saat değil',
-    'Approximate: worked out from the bars, without holidays': 'Yaklaşık: mumlardan hesaplandı, tatiller hesaba katılmadı',
+    'Approximate: worked out from the bars, without holidays':
+      'Yaklaşık: mumlardan hesaplandı, tatiller hesaba katılmadı',
     'Undo drawing': 'Çizimi geri al',
     'Redo drawing': 'Çizimi yinele',
     'Line style': 'Çizgi stili',
@@ -195,24 +197,32 @@ export const tr: Language = Object.freeze({
     'This alert has fired': 'Bu alarm tetiklendi',
     'This alert is gone': 'Bu alarm artık yok',
     'Not saved. Try it again': 'Kaydedilmedi. Tekrar deneyin',
-    'No answer. The alert can still appear in the list, so do not add it again yet': 'Yanıt yok. Alarm yine de listede görünebilir, bu yüzden şimdilik yeniden eklemeyin',
+    'No answer. The alert can still appear in the list, so do not add it again yet':
+      'Yanıt yok. Alarm yine de listede görünebilir, bu yüzden şimdilik yeniden eklemeyin',
     'Saved, but the list does not show it yet': 'Kaydedildi, ancak listede henüz görünmüyor',
     'This form is closed': 'Bu form kapalı',
     'Open the chart of this symbol first': 'Önce bu sembolün grafiğini açın',
-    'The chart shows the alerts of another account, or none': 'Grafik başka bir hesabın alarmlarını gösteriyor veya hiç göstermiyor',
+    'The chart shows the alerts of another account, or none':
+      'Grafik başka bir hesabın alarmlarını gösteriyor veya hiç göstermiyor',
     Reaches: 'Ulaşır',
     'Crosses up': 'Yukarı keser',
     'Crosses down': 'Aşağı keser',
-    'Only while this page is open and shows this symbol. Prices can be missed.': 'Yalnızca bu sayfa açıkken ve bu sembolü gösterirken. Bazı fiyatlar kaçırılabilir.',
+    'Only while this page is open and shows this symbol. Prices can be missed.':
+      'Yalnızca bu sayfa açıkken ve bu sembolü gösterirken. Bazı fiyatlar kaçırılabilir.',
     'Prices have changed since. Check the price': 'Fiyatlar o zamandan beri değişti. Fiyatı kontrol edin',
     'Waiting for prices': 'Fiyat bekleniyor',
-    'Cannot be compared with the prices of then. Check the price': 'O zamanki fiyatlarla karşılaştırılamıyor. Fiyatı kontrol edin',
+    'Cannot be compared with the prices of then. Check the price':
+      'O zamanki fiyatlarla karşılaştırılamıyor. Fiyatı kontrol edin',
     'Not watched: no prices come. Trying again': 'İzlenmiyor: fiyat gelmiyor. Yeniden deneniyor',
-    'Has reached its price, but this cannot be saved. Trying again': 'Fiyatına ulaştı, ancak bu kaydedilemiyor. Yeniden deneniyor',
-    'The price was there while nobody watched. Waits for the next time': 'Fiyat, izlenmediği sırada buraya geldi. Bir sonraki sefer bekleniyor',
-    'A price was reached while nobody watched. The list says which': 'İzlenmediği sırada bir alarm fiyatına ulaşıldı. Hangisi olduğu listede yazıyor',
+    'Has reached its price, but this cannot be saved. Trying again':
+      'Fiyatına ulaştı, ancak bu kaydedilemiyor. Yeniden deneniyor',
+    'The price was there while nobody watched. Waits for the next time':
+      'Fiyat, izlenmediği sırada buraya geldi. Bir sonraki sefer bekleniyor',
+    'A price was reached while nobody watched. The list says which':
+      'İzlenmediği sırada bir alarm fiyatına ulaşıldı. Hangisi olduğu listede yazıyor',
     'An alert is not watched now. The list says why': 'Bir alarm şu anda izlenmiyor. Nedeni listede yazıyor',
-    '{symbol} reached {price}, but this cannot be saved. Trying again': '{symbol}: {price} fiyatına ulaştı, ancak bu kaydedilemiyor. Yeniden deneniyor',
+    '{symbol} reached {price}, but this cannot be saved. Trying again':
+      '{symbol}: {price} fiyatına ulaştı, ancak bu kaydedilemiyor. Yeniden deneniyor',
     'Open this chart to watch here': 'Burada izlemek için bu grafiği açın',
     '{symbol} reached {price}': '{symbol}: {price} fiyatına ulaştı',
     'At {price}, {time}': 'Fiyat: {price}, {time}',
@@ -252,7 +262,8 @@ export const tr: Language = Object.freeze({
     'Saved {time}': 'Kaydedildi: {time}',
     Saving: 'Kaydediliyor',
     'Not saved. Trying again': 'Kaydedilmedi. Yeniden deneniyor',
-    'Layouts are not loaded. Nothing was deleted. Trying again': 'Düzenler yüklenmedi. Hiçbir şey silinmedi. Yeniden deneniyor',
+    'Layouts are not loaded. Nothing was deleted. Trying again':
+      'Düzenler yüklenmedi. Hiçbir şey silinmedi. Yeniden deneniyor',
     'Deleted on another device': 'Başka bir cihazda silindi',
     'Layouts may be old. Trying again': 'Düzenler eski olabilir. Yeniden deneniyor',
     'Layout {name} deleted': '{name} düzeni silindi',
@@ -435,4 +446,4 @@ export const tr: Language = Object.freeze({
     Color: 'Renk',
     'Line width': 'Çizgi kalınlığı',
   } satisfies Record<LibraryText, string>),
-})
+});

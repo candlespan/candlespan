@@ -1,4 +1,4 @@
-import type { Datafeed, LiveHandlers, LiveRequest } from '../types.ts'
+import type { Datafeed, LiveHandlers, LiveRequest } from '../types.ts';
 
 /**
  * Subscribes, and returns what ends it, which never throws. The handlers hear nothing after `signal` is aborted, and
@@ -10,32 +10,32 @@ export function openSubscription(
   handlers: LiveHandlers,
   signal: AbortSignal,
 ): () => void {
-  let threw = false
-  const ignored = () => threw || signal.aborted
+  let threw = false;
+  const ignored = () => threw || signal.aborted;
   try {
     const unsubscribe = datafeed.subscribeBars(request, {
       onBar(bar) {
-        if (!ignored()) handlers.onBar(bar)
+        if (!ignored()) handlers.onBar(bar);
       },
       onDisconnect() {
-        if (!ignored()) handlers.onDisconnect()
+        if (!ignored()) handlers.onDisconnect();
       },
       onReconnect() {
-        if (!ignored()) handlers.onReconnect()
+        if (!ignored()) handlers.onReconnect();
       },
-    })
+    });
     if (typeof unsubscribe !== 'function') {
-      throw new TypeError('subscribeBars has to return a function that ends the subscription, and not a promise')
+      throw new TypeError('subscribeBars has to return a function that ends the subscription, and not a promise');
     }
     return () => {
       try {
-        unsubscribe()
+        unsubscribe();
       } catch (error) {
-        console.warn('candlespan: unsubscribe failed', error)
+        console.warn('candlespan: unsubscribe failed', error);
       }
-    }
+    };
   } catch (cause) {
-    threw = true
-    throw cause
+    threw = true;
+    throw cause;
   }
 }

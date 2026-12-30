@@ -1,4 +1,4 @@
-import { COLOR, defineDrawing, STYLE, TEXT, WIDTH } from './define.ts'
+import { COLOR, defineDrawing, STYLE, TEXT, WIDTH } from './define.ts';
 
 /** One moment, at every price. */
 export const verticalLine = defineDrawing({
@@ -10,8 +10,16 @@ export const verticalLine = defineDrawing({
   price: 'none',
   inputs: { text: TEXT, color: COLOR, width: WIDTH, style: STYLE },
   shapes: ({ points: [[x]], inputs: { color, width, style, text }, height }) => [
-    { line: [[x, 0], [x, height]], color, width, dashed: style === 'dashed' },
+    {
+      line: [
+        [x, 0],
+        [x, height],
+      ],
+      color,
+      width,
+      dashed: style === 'dashed',
+    },
     // At the bottom: the prices and the buttons of the chart are at the top.
     ...(text ? [{ text, at: [x + 6 + width / 2, height - 12], color } as const] : []),
   ],
-})
+});

@@ -2,9 +2,9 @@
 export function runAll(steps: readonly (() => void)[]): void {
   for (const step of steps) {
     try {
-      step()
+      step();
     } catch (error) {
-      console.error('candlespan: a part of the chart has failed', error)
+      console.error('candlespan: a part of the chart has failed', error);
     }
   }
 }

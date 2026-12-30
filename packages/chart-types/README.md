@@ -10,13 +10,13 @@ npm install @candlespan/core @candlespan/chart-types
 ```
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { bars, candles, chartType, line } from '@candlespan/chart-types'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { bars, candles, chartType, line } from '@candlespan/chart-types';
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
-  const types = chartType({ available: [candles, bars, line] })
-  const chart = createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [types] })
-  chart.modules.chartType?.use('line') // 'area' would be a compile error here
+  const types = chartType({ available: [candles, bars, line] });
+  const chart = createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [types] });
+  chart.modules.chartType?.use('line'); // 'area' would be a compile error here
 }
 ```
 

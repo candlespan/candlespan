@@ -6,26 +6,31 @@ button opens a panel beside the chart, or below a narrow one. On a phone it can 
 the list [More](more.md), with that line below its name.
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { marketInfo, type MarketInfo, type MarketSource } from '@candlespan/market-info'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { marketInfo, type MarketInfo, type MarketSource } from '@candlespan/market-info';
 
-declare const api: { get(url: string, init: { signal: AbortSignal }): Promise<any> }
+declare const api: { get(url: string, init: { signal: AbortSignal }): Promise<any> };
 
 class Markets implements MarketSource {
   async info(symbolId: string, signal: AbortSignal): Promise<MarketInfo> {
-    const market = await api.get(`/markets/${encodeURIComponent(symbolId)}`, { signal })
+    const market = await api.get(`/markets/${encodeURIComponent(symbolId)}`, { signal });
     return {
       description: market.name,
       exchange: market.exchange,
       base: market.base,
       hours: market.hours,
       status: market.halted ? { state: 'halted', reason: market.reason } : null,
-    }
+    };
   }
 }
 
 export const show = (container: HTMLElement, datafeed: Datafeed) =>
-  createChart(container, { symbol: 'EURUSD', interval: '1h', datafeed, modules: [marketInfo({ source: new Markets() })] })
+  createChart(container, {
+    symbol: 'EURUSD',
+    interval: '1h',
+    datafeed,
+    modules: [marketInfo({ source: new Markets() })],
+  });
 ```
 
 Every field is optional, and `{}` is an answer too. What you do not mention has no row. The
@@ -36,9 +41,9 @@ module only shows: it allows and blocks no order.
 As in [the datafeed](datafeed.md#trading-hours), and a day can have phases and a name:
 
 ```ts
-import type { DayPhases, MarketHours } from '@candlespan/market-info'
+import type { DayPhases, MarketHours } from '@candlespan/market-info';
 
-const day: DayPhases = { before: ['04:00-09:30'], main: ['09:30-16:00'], after: ['16:00-20:00'] }
+const day: DayPhases = { before: ['04:00-09:30'], main: ['09:30-16:00'], after: ['16:00-20:00'] };
 
 export const hours: MarketHours = {
   week: { mon: day, tue: day, wed: day, thu: day, fri: day },
@@ -46,7 +51,7 @@ export const hours: MarketHours = {
     '2026-12-24': { name: 'Christmas Eve', main: ['09:30-13:00'] },
     '2026-12-25': { name: 'Christmas', main: [] },
   },
-}
+};
 ```
 
 There is a fourth phase, `night`. `timezone` is the clock that they are written in, and
@@ -70,12 +75,12 @@ Else the chart says "Market state not certain".
 
 `status` counts more than the hours:
 
-| `status` | |
-|---|---|
-| `null` | Nothing special. The hours count. |
-| `{ state: 'halted', reason, back }` | Until you say something else, also after `back`. |
-| `{ state: 'closed', reason, back }` | The same, for a storm or a contract that has expired. |
-| `{ state: 'open', until, closes, reason }` | Until `until`, and then the hours count again. |
+| `status`                                   |                                                       |
+| ------------------------------------------ | ----------------------------------------------------- |
+| `null`                                     | Nothing special. The hours count.                     |
+| `{ state: 'halted', reason, back }`        | Until you say something else, also after `back`.      |
+| `{ state: 'closed', reason, back }`        | The same, for a storm or a contract that has expired. |
+| `{ state: 'open', until, closes, reason }` | Until `until`, and then the hours count again.        |
 
 Times are Unix milliseconds. Give your class a `time()` if your server knows the time better
 than the devices of your traders: a clock that is wrong by an hour makes the state wrong too.
@@ -85,18 +90,18 @@ than the devices of your traders: a clock that is wrong by an hour makes the sta
 Without `watch` a halt comes with the next answer. With it at once:
 
 ```ts
-import type { MarketInfo, MarketSource } from '@candlespan/market-info'
+import type { MarketInfo, MarketSource } from '@candlespan/market-info';
 
-declare const socket: { on(name: string, on: { message(message: any): void; close(): void }): () => void }
+declare const socket: { on(name: string, on: { message(message: any): void; close(): void }): () => void };
 
 export class LiveMarkets implements MarketSource {
-  info = (): MarketInfo => ({})
+  info = (): MarketInfo => ({});
   // Your server sends the present state first, and again when the connection is back.
   watch = (symbolId: string, tell: (changed: MarketInfo) => void, lost: () => void) =>
     socket.on(`halt:${symbolId}`, {
       message: ({ halt }) => tell({ status: halt ? { state: 'halted', reason: halt.reason } : null }),
       close: lost,
-    })
+    });
 }
 ```
 
@@ -106,7 +111,7 @@ again, or until a later answer of `info` names it.
 ## Rows of yours
 
 ```ts
-import type { FactGroup } from '@candlespan/market-info'
+import type { FactGroup } from '@candlespan/market-info';
 
 export const groups: FactGroup[] = [
   {
@@ -119,7 +124,7 @@ export const groups: FactGroup[] = [
       { label: 'Key information document', value: 'PDF', link: 'https://example.com/kid.pdf' },
     ],
   },
-]
+];
 ```
 
 A number is written in the language of the chart, a `Date` on its clock. A `day` has no time
@@ -129,16 +134,16 @@ and only `https:` and `http:` are links.
 
 ## Options
 
-| | |
-|---|---|
-| `source` | Your class. One object serves all charts of a page. |
-| `place` | `'side'` or an element of the page. Default `'side'`. |
+|            |                                                                                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `source`   | Your class. One object serves all charts of a page.                                                                                                          |
+| `place`    | `'side'` or an element of the page. Default `'side'`.                                                                                                        |
 | `controls` | `false`: only your code opens the panel, with `chart.modules.marketInfo.open(button)`, [as our lists](using-modules.md#open-our-lists-from-your-own-button). |
-| `notice` | `false`: no line on the chart. Then nobody sees a halt while the panel is shut. |
-| `without` | What the panel leaves out: `'state'`, `'hours'`, `'base'`, `'currency'`, `'step'`. |
-| `pinned` | A text or an element that is always seen at the lower end of the panel, for a risk warning. |
-| `again` | Milliseconds until it asks again. Default 300000. 0: never by the clock. |
-| `onLink` | Gets the press on a link in place of ours: in an app, or for a document behind a sign-in. |
+| `notice`   | `false`: no line on the chart. Then nobody sees a halt while the panel is shut.                                                                              |
+| `without`  | What the panel leaves out: `'state'`, `'hours'`, `'base'`, `'currency'`, `'step'`.                                                                           |
+| `pinned`   | A text or an element that is always seen at the lower end of the panel, for a risk warning.                                                                  |
+| `again`    | Milliseconds until it asks again. Default 300000. 0: never by the clock.                                                                                     |
+| `onLink`   | Gets the press on a link in place of ours: in an app, or for a document behind a sign-in.                                                                    |
 
 `chart.modules.marketInfo.update({ notice: false })` changes them later.
 
@@ -150,13 +155,13 @@ all facts leave first. `reload()` keeps what is there, and that can be the margi
 `now` has everything as data, and `watch` calls you at every change:
 
 ```ts
-import type { MarketInfoApi } from '@candlespan/market-info'
+import type { MarketInfoApi } from '@candlespan/market-info';
 
 export const light = (market: MarketInfoApi, element: HTMLElement) =>
   market.watch(() => {
-    const { state } = market.now
-    element.textContent = state ? `${state.certain ? '' : '≈ '}${state.is}` : '…'
-  })
+    const { state } = market.now;
+    element.textContent = state ? `${state.certain ? '' : '≈ '}${state.is}` : '…';
+  });
 ```
 
 With `controls: false` and `notice: false` the module shows nothing itself.

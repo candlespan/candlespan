@@ -4,10 +4,11 @@
  * the next run counts how deep each one gets. Plot `v`: that depth.
  */
 export function warmth(bits: number): string {
-  const names = Array.from({ length: bits + 2 }, (_, i) => `f${i}`)
+  const names = Array.from({ length: bits + 2 }, (_, i) => `f${i}`);
   const functions = names.map(
-    (name) => `const ${name} = (n, stop) => { deep = n; if (n === stop) return 0; const a = n * 3, b = a + n, c = b - a, d = c * b; return ${name}(n + 1, stop) + a + b + c + d }`,
-  )
+    (name) =>
+      `const ${name} = (n, stop) => { deep = n; if (n === stop) return 0; const a = n * 3, b = a + n, c = b - a, d = c * b; return ${name}(n + 1, stop) + a + b + c + d }`,
+  );
   return `let deep = 0
 ${functions.join('\n')}
 const all = [${names.join()}]
@@ -26,5 +27,5 @@ exports.default = {
       return { v: found[i] }
     }
   },
-}`
+}`;
 }

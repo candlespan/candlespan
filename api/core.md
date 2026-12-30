@@ -692,9 +692,9 @@ type FieldFor<T> = IsAny_2<T> extends true ? Field : [T] extends [number] ? Extr
   default: number;
 }> : [T] extends [boolean] ? Extract<Field, {
   default: boolean;
-}> : [T] extends [string] ? (string extends T ? Extract<Field, {
+}> : [T] extends [string] ? string extends T ? Extract<Field, {
   type: 'color' | 'text';
-}> | ChoiceField<string> : ChoiceField<T>) : never;
+}> | ChoiceField<string> : ChoiceField<T> : never;
 type IsAny<T> = 0 extends 1 & T ? true : false;
 type IsAny_2<T> = 0 extends 1 & T ? true : false;
 type ModuleOf<E> = E extends AnyModule ? E : E extends (() => Promise<infer M>) | {

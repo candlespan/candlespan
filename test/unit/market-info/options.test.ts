@@ -1,8 +1,8 @@
-import { expect, test } from 'vitest'
-import { marketInfo } from '../../../src/market-info.ts'
-import { settingsWith } from '../../../src/market-info/options.ts'
+import { expect, test } from 'vitest';
+import { marketInfo } from '../../../src/market-info.ts';
+import { settingsWith } from '../../../src/market-info/options.ts';
 
-const source = { info: () => ({}) }
+const source = { info: () => ({}) };
 
 test.each<[object, string]>([
   [{ source: undefined }, '"source" must be an object with an "info" method'],
@@ -17,10 +17,10 @@ test.each<[object, string]>([
   [{ clock: {} }, '"clock" must have "now" and "after"'],
   [{ open: true }, 'unknown option "open"'],
 ])('%o is a TypeError', (options, message) => {
-  expect(() => marketInfo({ source, ...options })).toThrow(new TypeError(`marketInfo: ${message}`))
-})
+  expect(() => marketInfo({ source, ...options })).toThrow(new TypeError(`marketInfo: ${message}`));
+});
 
 test('undefined is the default, and what is missing stays', () => {
-  const settings = settingsWith({ source, controls: false, again: 5 }, { again: undefined })
-  expect(settings).toMatchObject({ source, place: 'side', controls: false, notice: true, without: [], again: 300_000 })
-})
+  const settings = settingsWith({ source, controls: false, again: 5 }, { again: undefined });
+  expect(settings).toMatchObject({ source, place: 'side', controls: false, notice: true, without: [], again: 300_000 });
+});

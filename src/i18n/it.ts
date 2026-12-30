@@ -1,7 +1,7 @@
-import type { Language } from '../types.ts'
-import type { LibraryText } from './pl.ts'
+import type { Language } from '../types.ts';
+import type { LibraryText } from './pl.ts';
 
-export type { Language } from '../types.ts'
+export type { Language } from '../types.ts';
 
 /** The Italian texts of the chart and of the small packages. */
 export const it: Language = Object.freeze({
@@ -84,7 +84,8 @@ export const it: Language = Object.freeze({
     'Hide all': 'Nascondi tutto',
     'Hide all drawings': 'Nascondi tutti i disegni',
     'Delete all': 'Elimina tutto',
-    'Delete all drawings of this symbol? Locked ones stay.': 'Eliminare tutti i disegni di questo simbolo? Quelli bloccati restano.',
+    'Delete all drawings of this symbol? Locked ones stay.':
+      'Eliminare tutti i disegni di questo simbolo? Quelli bloccati restano.',
     Cancel: 'Annulla',
     Lock: 'Blocca',
     Unlock: 'Sblocca',
@@ -99,7 +100,8 @@ export const it: Language = Object.freeze({
     Date: 'Data',
     Time: 'Ora',
     'Not a time': 'Ora non valida',
-    'Approximate: worked out from the bars, without holidays': 'Approssimativo: calcolato dalle candele, senza i giorni festivi',
+    'Approximate: worked out from the bars, without holidays':
+      'Approssimativo: calcolato dalle candele, senza i giorni festivi',
     'Undo drawing': 'Annulla modifica al disegno',
     'Redo drawing': 'Ripeti modifica al disegno',
     'Line style': 'Stile linea',
@@ -139,7 +141,8 @@ export const it: Language = Object.freeze({
     'WebGL2 is not available in this browser': 'WebGL2 non è disponibile in questo browser',
     'Cannot draw the chart: {reason}': 'Impossibile disegnare il grafico: {reason}',
     'unknown reason': 'motivo sconosciuto',
-    'the browser lost its graphics context. If the chart does not come back, reload the page': 'il browser ha perso il contesto grafico. Se il grafico non ricompare, ricarica la pagina',
+    'the browser lost its graphics context. If the chart does not come back, reload the page':
+      'il browser ha perso il contesto grafico. Se il grafico non ricompare, ricarica la pagina',
     'the graphics driver rejected the shader': 'il driver grafico ha rifiutato lo shader',
     'the chart is too large for this browser': 'il grafico è troppo grande per questo browser',
     Trades: 'Operazioni',
@@ -194,24 +197,32 @@ export const it: Language = Object.freeze({
     'This alert has fired': 'Questo avviso è scattato',
     'This alert is gone': 'Questo avviso non esiste più',
     'Not saved. Try it again': 'Non salvato. Riprova',
-    'No answer. The alert can still appear in the list, so do not add it again yet': "Nessuna risposta. L'avviso può ancora comparire nell'elenco, quindi per ora non aggiungerlo di nuovo",
+    'No answer. The alert can still appear in the list, so do not add it again yet':
+      "Nessuna risposta. L'avviso può ancora comparire nell'elenco, quindi per ora non aggiungerlo di nuovo",
     'Saved, but the list does not show it yet': "Salvato, ma l'elenco non lo mostra ancora",
     'This form is closed': 'Questo modulo è chiuso',
     'Open the chart of this symbol first': 'Apri prima il grafico di questo simbolo',
-    'The chart shows the alerts of another account, or none': 'Il grafico mostra gli avvisi di un altro account, o nessuno',
+    'The chart shows the alerts of another account, or none':
+      'Il grafico mostra gli avvisi di un altro account, o nessuno',
     Reaches: 'Raggiunge',
     'Crosses up': 'Incrocia al rialzo',
     'Crosses down': 'Incrocia al ribasso',
-    'Only while this page is open and shows this symbol. Prices can be missed.': 'Solo finché questa pagina è aperta e mostra questo simbolo. Alcuni prezzi possono sfuggire.',
+    'Only while this page is open and shows this symbol. Prices can be missed.':
+      'Solo finché questa pagina è aperta e mostra questo simbolo. Alcuni prezzi possono sfuggire.',
     'Prices have changed since. Check the price': 'Da allora i prezzi sono cambiati. Controlla il prezzo',
     'Waiting for prices': 'In attesa dei prezzi',
-    'Cannot be compared with the prices of then. Check the price': 'Impossibile confrontare con i prezzi di allora. Controlla il prezzo',
+    'Cannot be compared with the prices of then. Check the price':
+      'Impossibile confrontare con i prezzi di allora. Controlla il prezzo',
     'Not watched: no prices come. Trying again': 'Non monitorato: non arrivano prezzi. Nuovo tentativo in corso',
-    'Has reached its price, but this cannot be saved. Trying again': 'Prezzo raggiunto, ma impossibile salvarlo. Nuovo tentativo in corso',
-    'The price was there while nobody watched. Waits for the next time': "Il prezzo è stato raggiunto senza monitoraggio. L'avviso attende la prossima volta",
-    'A price was reached while nobody watched. The list says which': "Un prezzo è stato raggiunto senza monitoraggio. L'elenco indica quale",
+    'Has reached its price, but this cannot be saved. Trying again':
+      'Prezzo raggiunto, ma impossibile salvarlo. Nuovo tentativo in corso',
+    'The price was there while nobody watched. Waits for the next time':
+      "Il prezzo è stato raggiunto senza monitoraggio. L'avviso attende la prossima volta",
+    'A price was reached while nobody watched. The list says which':
+      "Un prezzo è stato raggiunto senza monitoraggio. L'elenco indica quale",
     'An alert is not watched now. The list says why': "Un avviso ora non è monitorato. L'elenco indica il motivo",
-    '{symbol} reached {price}, but this cannot be saved. Trying again': '{symbol} ha raggiunto {price}, ma impossibile salvarlo. Nuovo tentativo in corso',
+    '{symbol} reached {price}, but this cannot be saved. Trying again':
+      '{symbol} ha raggiunto {price}, ma impossibile salvarlo. Nuovo tentativo in corso',
     'Open this chart to watch here': 'Apri questo grafico per monitorare qui',
     '{symbol} reached {price}': '{symbol} ha raggiunto {price}',
     'At {price}, {time}': 'A {price}, {time}',
@@ -251,12 +262,14 @@ export const it: Language = Object.freeze({
     'Saved {time}': 'Salvato {time}',
     Saving: 'Salvataggio',
     'Not saved. Trying again': 'Non salvato. Nuovo tentativo in corso',
-    'Layouts are not loaded. Nothing was deleted. Trying again': 'I layout non sono caricati. Non è stato eliminato nulla. Nuovo tentativo in corso',
+    'Layouts are not loaded. Nothing was deleted. Trying again':
+      'I layout non sono caricati. Non è stato eliminato nulla. Nuovo tentativo in corso',
     'Deleted on another device': 'Eliminato su un altro dispositivo',
     'Layouts may be old. Trying again': 'I layout potrebbero non essere aggiornati. Nuovo tentativo in corso',
     'Layout {name} deleted': 'Layout {name} eliminato',
     'Layout {name} is an earlier version now': 'Il layout {name} è ora una versione precedente',
-    'From before each break of 4 hours. There is none yet': "Versioni di prima di ogni pausa di 4 ore. Non ce n'è ancora nessuna",
+    'From before each break of 4 hours. There is none yet':
+      "Versioni di prima di ogni pausa di 4 ore. Non ce n'è ancora nessuna",
     'Not a color like #e0a030': 'Non è un colore come #e0a030',
     'Not a number': 'Numero non valido',
     'Whole numbers only': 'Solo numeri interi',
@@ -328,7 +341,8 @@ export const it: Language = Object.freeze({
     'Trading hours': 'Orari di negoziazione',
     'Hours are not known': 'Orari non noti',
     'Other hours than usual': 'Orari diversi dal solito',
-    '≈ Not certain: a holiday or a halt could be missing': '≈ Incerto: potrebbe mancare una festività o una sospensione',
+    '≈ Not certain: a holiday or a halt could be missing':
+      '≈ Incerto: potrebbe mancare una festività o una sospensione',
     'Market info could not be loaded': 'Impossibile caricare le info sul mercato',
     'From {time}, could not be loaded again': 'Dati: {time}, impossibile ricaricare',
     'Not known': 'Non noto',
@@ -434,4 +448,4 @@ export const it: Language = Object.freeze({
     Color: 'Colore',
     'Line width': 'Spessore linea',
   } satisfies Record<LibraryText, string>),
-})
+});

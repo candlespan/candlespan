@@ -16,36 +16,37 @@ A whole `src/App.svelte`:
 
 ```svelte
 <script lang="ts">
-  import type { Bar, Datafeed } from '@candlespan/core'
-  import { chartAttachment } from '@candlespan/svelte'
+  import type { Bar, Datafeed } from '@candlespan/core';
+  import { chartAttachment } from '@candlespan/svelte';
 
   // Made-up prices, so that it runs as it is.
-  const SPANS: Record<string, number> = { '1m': 60_000, '1h': 3_600_000 }
-  const priceAt = (time: number) => 100 + 9 * Math.sin(time / 4e7) + 2 * Math.sin(time / 5e5) + 0.3 * Math.sin(time / 7000)
+  const SPANS: Record<string, number> = { '1m': 60_000, '1h': 3_600_000 };
+  const priceAt = (time: number) =>
+    100 + 9 * Math.sin(time / 4e7) + 2 * Math.sin(time / 5e5) + 0.3 * Math.sin(time / 7000);
   const barAt = (time: number, span: number): Bar => {
-    const end = Math.min(time + span, Date.now())
-    const prices = Array.from({ length: 61 }, (_, i) => priceAt(time + (i * (end - time)) / 60))
-    return { time, open: prices[0]!, high: Math.max(...prices), low: Math.min(...prices), close: prices[60]! }
-  }
-  const openBar = (span: number) => Math.floor(Date.now() / span) * span // when it began
+    const end = Math.min(time + span, Date.now());
+    const prices = Array.from({ length: 61 }, (_, i) => priceAt(time + (i * (end - time)) / 60));
+    return { time, open: prices[0]!, high: Math.max(...prices), low: Math.min(...prices), close: prices[60]! };
+  };
+  const openBar = (span: number) => Math.floor(Date.now() / span) * span; // when it began
 
   const datafeed: Datafeed = {
     async resolveSymbol(symbol) {
-      return { id: symbol, name: symbol, tickSize: 0.01, timezone: 'UTC', intervals: ['1m', '1h'] }
+      return { id: symbol, name: symbol, tickSize: 0.01, timezone: 'UTC', intervals: ['1m', '1h'] };
     },
     async getBars({ interval, before, limit }) {
-      const span = SPANS[interval]!
-      const end = before ?? openBar(span) + span
-      return Array.from({ length: limit }, (_, i) => barAt(end - (limit - i) * span, span))
+      const span = SPANS[interval]!;
+      const end = before ?? openBar(span) + span;
+      return Array.from({ length: limit }, (_, i) => barAt(end - (limit - i) * span, span));
     },
     subscribeBars({ interval }, { onBar }) {
-      const span = SPANS[interval]!
-      const timer = setInterval(() => onBar(barAt(openBar(span), span)), 1000)
-      return () => clearInterval(timer)
+      const span = SPANS[interval]!;
+      const timer = setInterval(() => onBar(barAt(openBar(span), span)), 1000);
+      return () => clearInterval(timer);
     },
-  }
+  };
 
-  const { attach } = chartAttachment(() => ({ symbol: 'DEMO', interval: '1m', datafeed }))
+  const { attach } = chartAttachment(() => ({ symbol: 'DEMO', interval: '1m', datafeed }));
 </script>
 
 <div style="height: 480px" {@attach attach}></div>
@@ -63,11 +64,11 @@ Then `src/App.svelte` is only this:
 
 ```svelte
 <script lang="ts">
-  import { chartAttachment } from '@candlespan/svelte'
-  import { createDatafeed } from './datafeed'
+  import { chartAttachment } from '@candlespan/svelte';
+  import { createDatafeed } from './datafeed';
 
-  const datafeed = createDatafeed(globalThis) // one for all charts of the page
-  const { attach } = chartAttachment(() => ({ symbol: 'BTCUSDT', interval: '1m', datafeed }))
+  const datafeed = createDatafeed(globalThis); // one for all charts of the page
+  const { attach } = chartAttachment(() => ({ symbol: 'BTCUSDT', interval: '1m', datafeed }));
 </script>
 
 <div style="height: 480px" {@attach attach}></div>

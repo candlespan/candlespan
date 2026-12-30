@@ -7,14 +7,14 @@ can see at once. Measure with your own page before you rely on it.
 The time is what JavaScript needs for one frame, and 95 of 100 frames were at least as fast.
 A frame on a screen with 60 Hz has 16.7 ms. A chart draws only when something has changed.
 
-| | Chromium | Firefox |
-|---|---|---|
-| Moving a chart with candles only | 59 to 60 frames per second, 2.6 to 4.4 ms | 57 to 58, 6 to 7 ms |
-| Moving a chart with volume, SMA, EMA, RSI and MACD | 59, 7 to 11 ms | 59 to 60, 6 to 9 ms |
-| A new price in that chart | 8 to 11 ms | 7 to 14 ms |
-| A new bar in that chart | 8 to 9 ms | 8 to 18 ms |
-| A new price, with four indicators of your own that calculate the same | 37 to 48 ms | 28 to 39 ms |
-| Eight charts of 1,000 bars on one page, each with 10 prices per second | 60 frames per second, 12 ms | 51 to 60, 20 to 28 ms |
+|                                                                        | Chromium                                  | Firefox               |
+| ---------------------------------------------------------------------- | ----------------------------------------- | --------------------- |
+| Moving a chart with candles only                                       | 59 to 60 frames per second, 2.6 to 4.4 ms | 57 to 58, 6 to 7 ms   |
+| Moving a chart with volume, SMA, EMA, RSI and MACD                     | 59, 7 to 11 ms                            | 59 to 60, 6 to 9 ms   |
+| A new price in that chart                                              | 8 to 11 ms                                | 7 to 14 ms            |
+| A new bar in that chart                                                | 8 to 9 ms                                 | 8 to 18 ms            |
+| A new price, with four indicators of your own that calculate the same  | 37 to 48 ms                               | 28 to 39 ms           |
+| Eight charts of 1,000 bars on one page, each with 10 prices per second | 60 frames per second, 12 ms               | 51 to 60, 20 to 28 ms |
 
 ## Good to know
 

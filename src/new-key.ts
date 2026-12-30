@@ -2,4 +2,4 @@
 export const newKey = (): string =>
   btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(12))))
     .replaceAll('+', '-')
-    .replaceAll('/', '_')
+    .replaceAll('/', '_');

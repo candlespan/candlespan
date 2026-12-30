@@ -12,4 +12,4 @@ export const texts = {
   formClosed: 'This form is closed',
   otherSymbol: 'Open the chart of this symbol first',
   otherList: 'The chart shows the alerts of another account, or none',
-}
+};

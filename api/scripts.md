@@ -390,149 +390,165 @@ export function runWithoutSandbox({ code }: Pick<Program, 'format' | 'code'>, { 
 
 ```ts
 export interface ChoiceInput {
-  readonly type: 'choice'
-  readonly label: string
-  readonly options: readonly string[]
-  readonly default: string
-  readonly labels?: Readonly<Record<string, string>> | undefined
+  readonly type: 'choice';
+  readonly label: string;
+  readonly options: readonly string[];
+  readonly default: string;
+  readonly labels?: Readonly<Record<string, string>> | undefined;
 }
 export interface ColorInput {
-  readonly type: 'color'
-  readonly label: string
-  readonly default: string
+  readonly type: 'color';
+  readonly label: string;
+  readonly default: string;
 }
 export interface ColumnsPlot<Color extends string> {
-  readonly type: 'columns'
-  readonly color?: Color | undefined
+  readonly type: 'columns';
+  readonly color?: Color | undefined;
 }
-export type InputDefinition = NumberInput | ColorInput | SwitchInput | ChoiceInput | SourceInput
-export type InputDefinitions = Readonly<Record<string, InputDefinition>>
+export type InputDefinition = NumberInput | ColorInput | SwitchInput | ChoiceInput | SourceInput;
+export type InputDefinitions = Readonly<Record<string, InputDefinition>>;
 export interface LinePlot<Color extends string, Size extends string> {
-  readonly type: 'line'
-  readonly color: Color
-  readonly width?: Size | undefined
-  readonly ahead?: number | Size | undefined
-  readonly back?: number | Size | undefined
+  readonly type: 'line';
+  readonly color: Color;
+  readonly width?: Size | undefined;
+  readonly ahead?: number | Size | undefined;
+  readonly back?: number | Size | undefined;
 }
 export interface MarkPlot<Color extends string, Size extends string> {
-  readonly type: 'mark'
-  readonly place: 'above' | 'below'
-  readonly color: Color
-  readonly back?: number | Size | undefined
+  readonly type: 'mark';
+  readonly place: 'above' | 'below';
+  readonly color: Color;
+  readonly back?: number | Size | undefined;
 }
-export type MarkValue<Color extends string> = string | null | { readonly text: string | null; readonly color?: Color | null | undefined }
+export type MarkValue<Color extends string> =
+  | string
+  | null
+  | { readonly text: string | null; readonly color?: Color | null | undefined };
 export interface NumberInput {
-  readonly type: 'integer' | 'number'
-  readonly label: string
-  readonly default: number
-  readonly min?: number | undefined
-  readonly max?: number | undefined
+  readonly type: 'integer' | 'number';
+  readonly label: string;
+  readonly default: number;
+  readonly min?: number | undefined;
+  readonly max?: number | undefined;
 }
-export type PlotValue<Color extends string> = number | null | { readonly value: number | null; readonly color?: Color | null | undefined }
+export type PlotValue<Color extends string> =
+  | number
+  | null
+  | { readonly value: number | null; readonly color?: Color | null | undefined };
 export interface PointsPlot<Color extends string, Size extends string> {
-  readonly type: 'points'
-  readonly color: Color
-  readonly width?: Size | undefined
-  readonly ahead?: number | Size | undefined
-  readonly back?: number | Size | undefined
+  readonly type: 'points';
+  readonly color: Color;
+  readonly width?: Size | undefined;
+  readonly ahead?: number | Size | undefined;
+  readonly back?: number | Size | undefined;
 }
-export type PriceName = 'open' | 'high' | 'low' | 'close' | 'median' | 'typical' | 'mean'
+export type PriceName = 'open' | 'high' | 'low' | 'close' | 'median' | 'typical' | 'mean';
 export interface Script<D extends InputDefinitions, P> {
-  readonly name: string
-  readonly description?: string | undefined
-  readonly inputs: D
-  readonly pane?: 'main' | 'own' | undefined
-  readonly range?: { readonly min: number; readonly max: number } | undefined
-  readonly levels?: readonly number[] | undefined
-  readonly decimals?: number | undefined
-  readonly plots: P
-  readonly fills?: readonly ScriptFill<keyof P & string, ColorsOf<D>, NumbersOf<D>>[] | undefined
-  readonly history?: 'all' | undefined
-  validate?(inputs: Given<D>): string | null
-  start(inputs: Given<D>, market: ScriptMarket): (bar: ScriptBar) => { readonly [N in keyof P]: P[N] extends { type: 'mark' } ? MarkValue<ColorsOf<D>> : PlotValue<ColorsOf<D>> }
+  readonly name: string;
+  readonly description?: string | undefined;
+  readonly inputs: D;
+  readonly pane?: 'main' | 'own' | undefined;
+  readonly range?: { readonly min: number; readonly max: number } | undefined;
+  readonly levels?: readonly number[] | undefined;
+  readonly decimals?: number | undefined;
+  readonly plots: P;
+  readonly fills?: readonly ScriptFill<keyof P & string, ColorsOf<D>, NumbersOf<D>>[] | undefined;
+  readonly history?: 'all' | undefined;
+  validate?(inputs: Given<D>): string | null;
+  start(
+    inputs: Given<D>,
+    market: ScriptMarket,
+  ): (bar: ScriptBar) => {
+    readonly [N in keyof P]: P[N] extends { type: 'mark' } ? MarkValue<ColorsOf<D>> : PlotValue<ColorsOf<D>>;
+  };
 }
 export interface ScriptBar {
-  readonly time: number
-  readonly open: number
-  readonly high: number
-  readonly low: number
-  readonly close: number
-  readonly volume: number
-  readonly median: number
-  readonly typical: number
-  readonly mean: number
-  readonly closed: boolean
-  readonly date: string
-  readonly hour: number
-  readonly minute: number
-  readonly weekday: number
-  readonly newDay: boolean
-  readonly newWeek: boolean
-  readonly newMonth: boolean
+  readonly time: number;
+  readonly open: number;
+  readonly high: number;
+  readonly low: number;
+  readonly close: number;
+  readonly volume: number;
+  readonly median: number;
+  readonly typical: number;
+  readonly mean: number;
+  readonly closed: boolean;
+  readonly date: string;
+  readonly hour: number;
+  readonly minute: number;
+  readonly weekday: number;
+  readonly newDay: boolean;
+  readonly newWeek: boolean;
+  readonly newMonth: boolean;
 }
 export interface ScriptFill<Name extends string, Color extends string, Size extends string> {
-  readonly between: readonly [plot: Name, other: Name]
-  readonly color: Color
-  readonly below?: Color | undefined
-  readonly opacity?: Size | undefined
+  readonly between: readonly [plot: Name, other: Name];
+  readonly color: Color;
+  readonly below?: Color | undefined;
+  readonly opacity?: Size | undefined;
 }
 export interface ScriptMarket {
-  readonly symbol: string
-  readonly tickSize: number
-  readonly timezone: string
-  readonly interval: Interval_2
+  readonly symbol: string;
+  readonly tickSize: number;
+  readonly timezone: string;
+  readonly interval: Interval_2;
 }
 export type ScriptPlot<Color extends string, Size extends string> =
   | LinePlot<Color, Size>
   | PointsPlot<Color, Size>
   | ColumnsPlot<Color>
-  | MarkPlot<Color, Size>
+  | MarkPlot<Color, Size>;
 export interface SourceInput {
-  readonly type: 'source'
-  readonly label: string
-  readonly default: PriceName
+  readonly type: 'source';
+  readonly label: string;
+  readonly default: PriceName;
 }
 export interface SwitchInput {
-  readonly type: 'switch'
-  readonly label: string
-  readonly default: boolean
+  readonly type: 'switch';
+  readonly label: string;
+  readonly default: boolean;
 }
-export type ValueOf<I extends InputDefinition> =
-  I extends { type: 'integer' | 'number' } ? number
-  : I extends { type: 'switch' } ? boolean
-  : I extends { type: 'choice'; options: readonly (infer Option)[] } ? Option
-  : I extends { type: 'source' } ? PriceName
-  : string
-export function atr(length: number): (bar: ScriptBar) => number
-export function barsAgo(): (condition: boolean) => number
-export function change(length?: number): (value: number) => number
-export function crosses(): (a: number, b: number) => boolean
-export function crossesAbove(): (a: number, b: number) => boolean
-export function crossesBelow(): (a: number, b: number) => boolean
-export function deviation(length: number): (value: number) => number
-export function ema(length: number): (value: number) => number
-export function highest(length: number): (value: number) => number
-export function keep(): (condition: boolean, value: number) => number
-export function lowest(length: number): (value: number) => number
-export function regression(length: number): (value: number) => number
-export function rsi(length: number): (value: number) => number
+export type ValueOf<I extends InputDefinition> = I extends { type: 'integer' | 'number' }
+  ? number
+  : I extends { type: 'switch' }
+    ? boolean
+    : I extends { type: 'choice'; options: readonly (infer Option)[] }
+      ? Option
+      : I extends { type: 'source' }
+        ? PriceName
+        : string;
+export function atr(length: number): (bar: ScriptBar) => number;
+export function barsAgo(): (condition: boolean) => number;
+export function change(length?: number): (value: number) => number;
+export function crosses(): (a: number, b: number) => boolean;
+export function crossesAbove(): (a: number, b: number) => boolean;
+export function crossesBelow(): (a: number, b: number) => boolean;
+export function deviation(length: number): (value: number) => number;
+export function ema(length: number): (value: number) => number;
+export function highest(length: number): (value: number) => number;
+export function keep(): (condition: boolean, value: number) => number;
+export function lowest(length: number): (value: number) => number;
+export function regression(length: number): (value: number) => number;
+export function rsi(length: number): (value: number) => number;
 export function script<
   const D extends InputDefinitions,
   const P extends { readonly [N in keyof P]: ScriptPlot<ColorsOf<D>, NumbersOf<D>> },
->(definition: Script<D, P>): Script<D, P>
-export function sma(length: number): (value: number) => number
-export function sum(length: number): (value: number) => number
-export function swingHigh(left: number, right: number): (value: number) => number
-export function swingLow(left: number, right: number): (value: number) => number
-export function total(): (value: number) => number
-export function trueRange(): (bar: ScriptBar) => number
-export function wilder(length: number): (value: number) => number
-export function wma(length: number): (value: number) => number
+>(definition: Script<D, P>): Script<D, P>;
+export function sma(length: number): (value: number) => number;
+export function sum(length: number): (value: number) => number;
+export function swingHigh(left: number, right: number): (value: number) => number;
+export function swingLow(left: number, right: number): (value: number) => number;
+export function total(): (value: number) => number;
+export function trueRange(): (bar: ScriptBar) => number;
+export function wilder(length: number): (value: number) => number;
+export function wma(length: number): (value: number) => number;
 // Not exported by @candlespan/scripts/sdk, but part of the types above:
-type ColorsOf<D> = { [N in keyof D]: D[N] extends { type: 'color' } ? N : never }[keyof D] & string
-type Given<D extends InputDefinitions> = { readonly [N in keyof D as D[N] extends { type: 'color' } ? never : N]: ValueOf<D[N]> }
-type Interval_2 = `${number}${'s' | 'm' | 'h' | 'D' | 'W' | 'M'}`
-type NumbersOf<D> = { [N in keyof D]: D[N] extends { type: 'integer' | 'number' } ? N : never }[keyof D] & string
+type ColorsOf<D> = { [N in keyof D]: D[N] extends { type: 'color' } ? N : never }[keyof D] & string;
+type Given<D extends InputDefinitions> = {
+  readonly [N in keyof D as D[N] extends { type: 'color' } ? never : N]: ValueOf<D[N]>;
+};
+type Interval_2 = `${number}${'s' | 'm' | 'h' | 'D' | 'W' | 'M'}`;
+type NumbersOf<D> = { [N in keyof D]: D[N] extends { type: 'integer' | 'number' } ? N : never }[keyof D] & string;
 ```
 
 ## @candlespan/scripts/script-globals

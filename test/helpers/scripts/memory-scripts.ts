@@ -1,4 +1,4 @@
-import { scriptOf } from './program.ts'
+import { scriptOf } from './program.ts';
 
 /** Scripts that keep what they want in variables of their own, so nobody can read out of them how far back they see. */
 export const MEMORY_SCRIPTS = {
@@ -35,8 +35,10 @@ export const MEMORY_SCRIPTS = {
       return { value: since }
     }
   }`),
-  'the true range over 14': scriptOf('start() { const size = _script.atr(14); return (bar) => ({ value: size(bar) }) }'),
-}
+  'the true range over 14': scriptOf(
+    'start() { const size = _script.atr(14); return (bar) => ({ value: size(bar) }) }',
+  ),
+};
 
 export const UPS_MINUS_DOWNS = scriptOf(`start() {
   let sum = 0, before = NaN
@@ -46,7 +48,7 @@ export const UPS_MINUS_DOWNS = scriptOf(`start() {
     before = close
     return { value: sum }
   }
-}`)
+}`);
 
 /** Two ways to write it. Only the text of the first one names the day. */
 export const HIGH_OF_YESTERDAY = scriptOf(`start() {
@@ -56,4 +58,4 @@ export const HIGH_OF_YESTERDAY = scriptOf(`start() {
     today = Math.max(today, high)
     return { value: yesterday }
   }
-}`)
+}`);

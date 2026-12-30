@@ -1,31 +1,45 @@
 // Which texts the sources show to a trader, and whether each has a translation.
-import { globSync, readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { expect, test } from 'vitest'
-import { texts as alertTexts } from '../../src/alerts/texts.ts'
-import { PRICES } from '../../src/controls/inputs.ts'
-import { texts as priceTexts } from '../../src/controls/price-text.ts'
-import { texts as dataTexts } from '../../src/data/texts.ts'
-import type { Fact, MarketInfo } from '../../src/market-info.ts'
-import { channel, drawings, fibonacci, horizontalLine, measure, ray, rectangle, regressionChannel, text, trendLine, verticalLine, type AnyTool, type DrawingInputs } from '../../src/drawings.ts'
-import { pl } from '../../src/i18n/pl.ts'
-import { builtIn, correlation, type Indicator } from '../../src/indicators.ts'
-import { STUDIES } from '../../src/indicators/volume-studies/definitions.ts'
-import { steps as studySteps, texts as studyTexts } from '../../src/indicators/volume-studies/texts.ts'
-import { pl as ofIndicators } from '../../src/i18n/pl/indicators.ts'
-import { pl as ofScripts } from '../../src/i18n/pl/scripts.ts'
-import { compare } from '../../src/compare.ts'
-import { linked } from '../../src/linked.ts'
-import { chartSettings } from '../../src/menus/chart-settings.ts'
-import type { AnyModule } from '../../src/module-types.ts'
-import { RUN_TEXTS } from '../../src/run/problem.ts'
-import { texts as scriptTexts } from '../../src/scripts/texts.ts'
-import { texts as storageTexts } from '../../src/storage/texts.ts'
-import { texts as setTexts } from '../../src/indicators/sets/texts.ts'
-import { volume } from '../../src/volume.ts'
-import { packageOf } from '../helpers/sources.ts'
+import { globSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { expect, test } from 'vitest';
+import { texts as alertTexts } from '../../src/alerts/texts.ts';
+import { PRICES } from '../../src/controls/inputs.ts';
+import { texts as priceTexts } from '../../src/controls/price-text.ts';
+import { texts as dataTexts } from '../../src/data/texts.ts';
+import type { Fact, MarketInfo } from '../../src/market-info.ts';
+import {
+  channel,
+  drawings,
+  fibonacci,
+  horizontalLine,
+  measure,
+  ray,
+  rectangle,
+  regressionChannel,
+  text,
+  trendLine,
+  verticalLine,
+  type AnyTool,
+  type DrawingInputs,
+} from '../../src/drawings.ts';
+import { pl } from '../../src/i18n/pl.ts';
+import { builtIn, correlation, type Indicator } from '../../src/indicators.ts';
+import { STUDIES } from '../../src/indicators/volume-studies/definitions.ts';
+import { steps as studySteps, texts as studyTexts } from '../../src/indicators/volume-studies/texts.ts';
+import { pl as ofIndicators } from '../../src/i18n/pl/indicators.ts';
+import { pl as ofScripts } from '../../src/i18n/pl/scripts.ts';
+import { compare } from '../../src/compare.ts';
+import { linked } from '../../src/linked.ts';
+import { chartSettings } from '../../src/menus/chart-settings.ts';
+import type { AnyModule } from '../../src/module-types.ts';
+import { RUN_TEXTS } from '../../src/run/problem.ts';
+import { texts as scriptTexts } from '../../src/scripts/texts.ts';
+import { texts as storageTexts } from '../../src/storage/texts.ts';
+import { texts as setTexts } from '../../src/indicators/sets/texts.ts';
+import { volume } from '../../src/volume.ts';
+import { packageOf } from '../helpers/sources.ts';
 
-const src = fileURLToPath(new URL('../../src/', import.meta.url))
+const src = fileURLToPath(new URL('../../src/', import.meta.url));
 
 /** Where a source has a text for traders. Some reach the chart as the message of an error. */
 const callsOf = (path: string): RegExp[] => [
@@ -34,37 +48,51 @@ const callsOf = (path: string): RegExp[] => [
   // Why a frame cannot be drawn.
   ...(path.endsWith('webgl-renderer.ts') ? [/\bnew Error\(/g] : []),
   ...(path.endsWith('reason-of.ts') ? [/\breturn (?=['"`])/g] : []),
-]
+];
 
-const BEFORE_TEXT = /(?:text\(|translate\((?:[^,()'"`]|\(\))+,|new Error\(|ChartError\(\s*'[\w-]+',|finding\((?:[^,()]+,){2}|return)\s*/
-const PLAIN_TEXT = /(?:'([^'\\]+)'|"([^"\\]+)"|`([^`\\$]+)`)\s*[,)}]/
-const READABLE = new RegExp(`^${BEFORE_TEXT.source}${PLAIN_TEXT.source}`)
+const BEFORE_TEXT =
+  /(?:text\(|translate\((?:[^,()'"`]|\(\))+,|new Error\(|ChartError\(\s*'[\w-]+',|finding\((?:[^,()]+,){2}|return)\s*/;
+const PLAIN_TEXT = /(?:'([^'\\]+)'|"([^"\\]+)"|`([^`\\$]+)`)\s*[,)};]/;
+const READABLE = new RegExp(`^${BEFORE_TEXT.source}${PLAIN_TEXT.source}`);
 /** To its end, or to a call in it that has arguments. */
-const CALL = /^.+?\((?:[^()]|\(\))*\)?/s
+const CALL = /^.+?\((?:[^()]|\(\))*\)?/s;
 
 /** The texts in a source, and the calls that pass anything but a plain text. */
 function textsOf(path: string, source: string): { texts: string[]; unread: string[] } {
-  const calls = callsOf(path).flatMap((call) => [...source.matchAll(call)].map(({ index }) => source.slice(index)))
-  const texts = calls.map((call) => READABLE.exec(call)?.slice(1).find(Boolean))
-  const unread = calls.filter((_, i) => !texts[i]).map((call) => `${path}: ${CALL.exec(call)![0].replace(/\s+/g, ' ')}`)
-  return { texts: texts.filter((text) => text !== undefined), unread }
+  const calls = callsOf(path).flatMap((call) => [...source.matchAll(call)].map(({ index }) => source.slice(index)));
+  const texts = calls.map((call) => READABLE.exec(call)?.slice(1).find(Boolean));
+  const unread = calls
+    .filter((_, i) => !texts[i])
+    .map((call) => `${path}: ${CALL.exec(call)![0].replace(/\s+/g, ' ').replace('( ', '(')}`);
+  return { texts: texts.filter((text) => text !== undefined), unread };
 }
 
 /** The names of our indicators and the labels of their inputs. The chart translates them when it shows them. */
-const namesAndLabels = [...(builtIn as readonly Indicator[]), correlation(['SPX']) as Indicator, ...STUDIES].flatMap(({ name, description, keywords = [], group, inputs }) => [
-  ...[name, description!, ...keywords, group!, ...Object.values(inputs).map(({ label }) => label)],
-  ...Object.values(inputs).flatMap((input) => (input.type === 'choice' ? Object.values(input.labels ?? {}) : [])),
-])
+const namesAndLabels = [...(builtIn as readonly Indicator[]), correlation(['SPX']) as Indicator, ...STUDIES].flatMap(
+  ({ name, description, keywords = [], group, inputs }) => [
+    ...[name, description!, ...keywords, group!, ...Object.values(inputs).map(({ label }) => label)],
+    ...Object.values(inputs).flatMap((input) => (input.type === 'choice' ? Object.values(input.labels ?? {}) : [])),
+  ],
+);
 
 /** What the editor suggests to a broker who writes facts about a market. */
 const marketTexts: (Fact['label'] | MarketInfo['kind'])[] = [
-  ...['Base currency', 'Price currency', 'Price step', 'Contract size', 'Smallest order', 'Largest order', 'Order step', 'Smallest stop distance'],
+  ...[
+    'Base currency',
+    'Price currency',
+    'Price step',
+    'Contract size',
+    'Smallest order',
+    'Largest order',
+    'Order step',
+    'Smallest stop distance',
+  ],
   ...['Margin', 'Commission', 'Overnight, long', 'Overnight, short', 'Expires', 'Country', 'Sector', 'ISIN'],
   ...['Share', 'Fund', 'Index', 'Currency pair', 'Crypto', 'Commodity', 'Future', 'Option', 'CFD'],
-]
+];
 
 /** What a script did wrong, alone and with the line. */
-const runTexts = Object.values(RUN_TEXTS).flatMap((text) => [text, `line {line}: ${text}`])
+const runTexts = Object.values(RUN_TEXTS).flatMap((text) => [text, `line {line}: ${text}`]);
 
 /** Their text comes from a call that is read, from `ChartError`, from the datafeed or from an indicator. */
 const DYNAMIC = [
@@ -122,7 +150,8 @@ const DYNAMIC = [
   // Why a typed price is none.
   'drawings/form.ts: text(read.reason.text, read.reason.values)',
   'drawings/form.ts: text(tool.name)',
-  'drawings/controls.ts: text(name)', 'drawings/controls.ts: text(name)',
+  'drawings/controls.ts: text(name)',
+  'drawings/controls.ts: text(name)',
   'drawings/controls.ts: text(name)',
   'drawings/controls.ts: text(on.name)',
   // A text in the plot, which its module has translated.
@@ -234,46 +263,93 @@ const DYNAMIC = [
   'time-travel.ts: text(interval)',
   "other-symbols/other-layers.ts: text(frame.width - NAME_GAP, y, name, { color, align: 'right', background })",
   'module-types.ts: text(english: string, values?: Record<string, string | number>)',
-  'text.ts: translate( language: Language | undefined, english: string, values: Record<string, string | number> = {}, )',
-]
+  'text.ts: translate(language: Language | undefined, english: string, values: Record<string, string | number> = {}, )',
+];
 
 /** What the form shows of the settings of a module. */
 const textsOfTable = ({ settings }: AnyModule) =>
-  Object.values(settings!).flatMap((each) => ('type' in each ? [each.label, ...(each.type === 'choice' ? Object.values(each.labels ?? {}) : [])] : []))
+  Object.values(settings!).flatMap((each) =>
+    'type' in each ? [each.label, ...(each.type === 'choice' ? Object.values(each.labels ?? {}) : [])] : [],
+  );
 
 /** The name of a tool, and what its settings and their options are called. */
 const textsOfTool = ({ name, inputs }: AnyTool) => [
   name,
-  ...Object.values(inputs as DrawingInputs).flatMap((input) => [input.label, ...(input.type === 'choice' ? Object.values(input.labels ?? {}) : [])]),
-]
+  ...Object.values(inputs as DrawingInputs).flatMap((input) => [
+    input.label,
+    ...(input.type === 'choice' ? Object.values(input.labels ?? {}) : []),
+  ]),
+];
 
 test('text(), translate(), names and labels: every text has a Polish translation', () => {
-  const found = globSync('**/*.ts', { cwd: src }).map((path) => ({ owner: packageOf(`src/${path}`), ...textsOf(path, readFileSync(src + path, 'utf8')) }))
+  const found = globSync('**/*.ts', { cwd: src }).map((path) => ({
+    owner: packageOf(`src/${path}`),
+    ...textsOf(path, readFileSync(src + path, 'utf8')),
+  }));
   // A call that is not in the list has to pass a plain text: `on ? text('Hide') : text('Show')`.
-  expect(found.flatMap(({ unread }) => unread).sort()).toEqual([...DYNAMIC].sort())
-  const constants = [alertTexts, dataTexts, PRICES, priceTexts, storageTexts].flatMap((each) => Object.values(each))
+  expect(found.flatMap(({ unread }) => unread).sort()).toEqual([...DYNAMIC].sort());
+  const constants = [alertTexts, dataTexts, PRICES, priceTexts, storageTexts].flatMap((each) => Object.values(each));
   // Its title is shown while it loads and when it has failed, and nowhere else.
-  const available = [trendLine, horizontalLine, verticalLine, ray, channel, regressionChannel, rectangle, fibonacci, measure, text]
-  const titles = [chartSettings().title!, linked().title!, compare().title!, drawings({ available }).title!, ...available.flatMap(textsOfTool)]
-  const ofChart = ['Chart', 'Colors only in this chart', 'Time zone', 'Exchange', 'This computer']
-  const settings = [...ofChart, ...[chartSettings(), linked()].flatMap(textsOfTable)]
-  const textsIn = (has: (owner: string) => boolean) => found.filter(({ owner }) => has(owner)).flatMap(({ texts }) => texts)
+  const available = [
+    trendLine,
+    horizontalLine,
+    verticalLine,
+    ray,
+    channel,
+    regressionChannel,
+    rectangle,
+    fibonacci,
+    measure,
+    text,
+  ];
+  const titles = [
+    chartSettings().title!,
+    linked().title!,
+    compare().title!,
+    drawings({ available }).title!,
+    ...available.flatMap(textsOfTool),
+  ];
+  const ofChart = ['Chart', 'Colors only in this chart', 'Time zone', 'Exchange', 'This computer'];
+  const settings = [...ofChart, ...[chartSettings(), linked()].flatMap(textsOfTable)];
+  const textsIn = (has: (owner: string) => boolean) =>
+    found.filter(({ owner }) => has(owner)).flatMap(({ texts }) => texts);
   // The packages with a table of their own. The texts of the others are less than 1 kB each, so they stand in the core.
   const own = {
-    indicators: { table: ofIndicators, texts: [...namesAndLabels, volume().name, ...textsOfTable(volume()), ...Object.values(setTexts), ...Object.values(studyTexts), ...Object.values(studySteps)] },
+    indicators: {
+      table: ofIndicators,
+      texts: [
+        ...namesAndLabels,
+        volume().name,
+        ...textsOfTable(volume()),
+        ...Object.values(setTexts),
+        ...Object.values(studyTexts),
+        ...Object.values(studySteps),
+      ],
+    },
     scripts: { table: ofScripts, texts: [...Object.values(scriptTexts), ...runTexts] },
-  }
-  const sets = Object.entries(own).map(([name, { table, texts }]) => ({ table, texts: new Set([...texts, ...textsIn((owner) => owner === name)]) }))
-  const texts = new Set([...titles, ...settings, ...textsIn((owner) => !(owner in own)), ...constants, ...marketTexts.map(String)])
+  };
+  const sets = Object.entries(own).map(([name, { table, texts }]) => ({
+    table,
+    texts: new Set([...texts, ...textsIn((owner) => owner === name)]),
+  }));
+  const texts = new Set([
+    ...titles,
+    ...settings,
+    ...textsIn((owner) => !(owner in own)),
+    ...constants,
+    ...marketTexts.map(String),
+  ]);
   // What two packages say has one translation, in the core. These could come from any of them, so they stand there too.
-  for (const text of ['on', 'off', 'Not loaded. Try again', 'needs more history than this page allows']) texts.add(text)
-  for (const { texts: some } of sets) for (const text of some) if (sets.some((other) => other.texts !== some && other.texts.has(text))) texts.add(text)
-  expect([...texts]).toEqual(expect.arrayContaining(['Loading', 'Logarithmic']))
+  for (const text of ['on', 'off', 'Not loaded. Try again', 'needs more history than this page allows'])
+    texts.add(text);
+  for (const { texts: some } of sets)
+    for (const text of some) if (sets.some((other) => other.texts !== some && other.texts.has(text))) texts.add(text);
+  expect([...texts]).toEqual(expect.arrayContaining(['Loading', 'Logarithmic']));
   // Each in the table of its package, and none is left over from a text that is gone.
-  expect(Object.keys(pl.texts!).sort()).toEqual([...texts].sort())
-  for (const each of sets) expect(Object.keys(each.table.texts!).sort()).toEqual([...each.texts].filter((text) => !texts.has(text)).sort())
-})
-
+  expect(Object.keys(pl.texts!).sort()).toEqual([...texts].sort());
+  for (const each of sets)
+    expect(Object.keys(each.table.texts!).sort()).toEqual([...each.texts].filter((text) => !texts.has(text)).sort());
+});
 
 test('the search for texts finds them in every form, and says which it cannot read', () => {
   const source = `
@@ -299,7 +375,7 @@ test('the search for texts finds them in every form, and says which it cannot re
     label = text(\`No \${name}\`)
     label = text('Nobody\\'s')
     label = translate(pick(a, 'no'), 'no')
-    throw new ChartError('webgl-unavailable', reason)`
+    throw new ChartError('webgl-unavailable', reason)`;
   expect(textsOf('volume.ts', source)).toEqual({
     texts: ['One', "Two's {count}", 'Three', 'Seven', 'Eight', 'Four'],
     unread: [
@@ -312,7 +388,7 @@ test('the search for texts finds them in every form, and says which it cannot re
       'volume.ts: translate(pick',
       "volume.ts: ChartError('webgl-unavailable', reason)",
     ],
-  })
-  expect(textsOf('render/webgl-renderer.ts', source).texts).toContain('Five')
-  expect(textsOf('reason-of.ts', source).texts).toContain('Six')
-})
+  });
+  expect(textsOf('render/webgl-renderer.ts', source).texts).toContain('Five');
+  expect(textsOf('reason-of.ts', source).texts).toContain('Six');
+});

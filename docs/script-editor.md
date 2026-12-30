@@ -6,20 +6,20 @@ With `@candlespan/scripts/editor` a trader writes an indicator in TypeScript, se
 the chart, changes it, and has it again after a reload.
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { indicators, sma } from '@candlespan/indicators'
-import { scripts } from '@candlespan/scripts'
-import { scriptEditor } from '@candlespan/scripts/editor'
-import { localScripts } from '@candlespan/core/storage'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { indicators, sma } from '@candlespan/indicators';
+import { scripts } from '@candlespan/scripts';
+import { scriptEditor } from '@candlespan/scripts/editor';
+import { localScripts } from '@candlespan/core/storage';
 
-declare const container: HTMLElement
-declare const datafeed: Datafeed
-declare const user: { id: string }
+declare const container: HTMLElement;
+declare const datafeed: Datafeed;
+declare const user: { id: string };
 
 const mine = scripts({
   sandbox: '/sandbox.html',
   ...localScripts(user.id),
-})
+});
 const chart = createChart(container, {
   symbol: 'ACME',
   interval: '1m',
@@ -28,8 +28,8 @@ const chart = createChart(container, {
     indicators({ available: [sma, mine] }),
     scriptEditor({ scripts: mine, monaco: '/candlespan-monaco/index.html' }),
   ],
-})
-chart.modules.scriptEditor?.open() // a new script, or open(id) for one of `mine.state.scripts`
+});
+chart.modules.scriptEditor?.open(); // a new script, or open(id) for one of `mine.state.scripts`
 ```
 
 - `@candlespan/scripts` is a package of its own, always in the same version as `@candlespan/core`. Its Polish texts are
@@ -49,10 +49,10 @@ chart.modules.scriptEditor?.open() // a new script, or open(id) for one of `mine
   `watch(listener)` tells of a change of both, whoever made it. So a `place` in your page can go when the trader closes the editor:
 
 ```ts
-import type { ScriptEditorApi } from '@candlespan/scripts/editor'
+import type { ScriptEditorApi } from '@candlespan/scripts/editor';
 
 export function follow(editor: ScriptEditorApi, place: HTMLElement) {
-  return editor.watch(() => (place.hidden = !editor.isOpen)) // returns what ends it
+  return editor.watch(() => (place.hidden = !editor.isOpen)); // returns what ends it
 }
 ```
 
@@ -88,13 +88,13 @@ With `examples: [first, second]` they are your own texts: a new script begins wi
 The editor shows what each function does, with an example. All of them come from
 `@candlespan/scripts/sdk`, are made in `start` and are called once for every bar:
 
-| | |
-|---|---|
-| Averages | `sma` `ema` `wma` `wilder` `regression` |
-| The last values | `sum` `highest` `lowest` `deviation` `change` `swingHigh` `swingLow` |
-| Strength and range | `rsi` `trueRange` `atr` |
-| Events | `crosses` `crossesAbove` `crossesBelow` `barsAgo` `keep` |
-| From the first bar on | `total`, only with `history: 'all'` in the script |
+|                       |                                                                      |
+| --------------------- | -------------------------------------------------------------------- |
+| Averages              | `sma` `ema` `wma` `wilder` `regression`                              |
+| The last values       | `sum` `highest` `lowest` `deviation` `change` `swingHigh` `swingLow` |
+| Strength and range    | `rsi` `trueRange` `atr`                                              |
+| Events                | `crosses` `crossesAbove` `crossesBelow` `barsAgo` `keep`             |
+| From the first bar on | `total`, only with `history: 'all'` in the script                    |
 
 They give NaN, or false, until they have seen enough values. A script that calls one in an
 `if`, twice, or with something else than it needs, stops with the line and the reason, and
@@ -133,12 +133,12 @@ they are written by hand.
 
 Each entry of `plots` is one of these, in the colors that the trader has picked:
 
-| | |
-|---|---|
-| `line` | A line through the values. |
-| `points` | A dot for each value, for a stop that follows the price. |
-| `columns` | From the zero line, for a pane of its own. |
-| `mark` | An arrow above or below a bar, with a text of up to 40 characters: `return { turn: isHigh ? 'High' : null }`. |
+|           |                                                                                                               |
+| --------- | ------------------------------------------------------------------------------------------------------------- |
+| `line`    | A line through the values.                                                                                    |
+| `points`  | A dot for each value, for a stop that follows the price.                                                      |
+| `columns` | From the zero line, for a pane of its own.                                                                    |
+| `mark`    | An arrow above or below a bar, with a text of up to 40 characters: `return { turn: isHigh ? 'High' : null }`. |
 
 `ahead` and `back` draw a line or dots some bars later or earlier. A mark for what is known
 only later, as `swingHigh` is, has `back`, and the row says that it was drawn later. While the
@@ -170,15 +170,21 @@ a day rather than each try of it. After "Delete" they stay until another script 
 scripts. Without `remove` there is no "Delete", and without `earlier` no "Earlier versions".
 
 ```ts
-import { scripts, type EarlierText, type ScriptStorage, type StoreAnswer, type StoredScript } from '@candlespan/scripts'
-import { localScripts } from '@candlespan/core/storage'
+import {
+  scripts,
+  type EarlierText,
+  type ScriptStorage,
+  type StoreAnswer,
+  type StoredScript,
+} from '@candlespan/scripts';
+import { localScripts } from '@candlespan/core/storage';
 
-declare const user: { id: string }
+declare const user: { id: string };
 
 async function ask<T>(method: string, path = '', script?: StoredScript, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(`/users/${user.id}/scripts${path}`, { method, body: JSON.stringify(script), signal })
-  if (!response.ok) throw new Error(`${response.status}`)
-  return (await response.json()) as T
+  const response = await fetch(`/users/${user.id}/scripts${path}`, { method, body: JSON.stringify(script), signal });
+  if (!response.ok) throw new Error(`${response.status}`);
+  return (await response.json()) as T;
 }
 
 const storage: ScriptStorage = {
@@ -187,13 +193,13 @@ const storage: ScriptStorage = {
   remove: (id, versionId) => ask<StoreAnswer>('DELETE', `/${id}?version=${versionId}`),
   // [{ version, at, source }] of what was saved, `at` in Unix milliseconds.
   earlier: (id, signal) => ask<EarlierText[]>('GET', `/${id}/history`, undefined, signal),
-}
+};
 export const onServer = scripts({
   sandbox: '/sandbox.html',
   storage,
   // A text that is not saved yet stays in this browser.
   unsent: localScripts(user.id).unsent,
-})
+});
 ```
 
 Your server has two duties:
@@ -218,13 +224,13 @@ If your traders have written scripts with `localScripts` before you had a server
 storage in `copyScripts` of `@candlespan/core/storage`:
 
 ```ts
-import type { ScriptStorage } from '@candlespan/scripts'
-import { copyScripts } from '@candlespan/core/storage'
+import type { ScriptStorage } from '@candlespan/scripts';
+import { copyScripts } from '@candlespan/core/storage';
 
-declare const user: { id: string }
-declare const onYourServer: ScriptStorage
+declare const user: { id: string };
+declare const onYourServer: ScriptStorage;
 
-export const storage = copyScripts(user.id, onYourServer) // the id that `localScripts` had
+export const storage = copyScripts(user.id, onYourServer); // the id that `localScripts` had
 ```
 
 - Each script of this browser that your server does not have is sent to it with `save`, one

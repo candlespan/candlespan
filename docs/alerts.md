@@ -4,29 +4,29 @@ A line with a bell at each price that a trader waits for. `@candlespan/alerts` n
 the core. Your server keeps the alerts of the account and watches the prices, also while no page is open. Without a server [this browser keeps them](#without-a-server).
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { alerts, type AlertList, type AlertSource } from '@candlespan/alerts'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { alerts, type AlertList, type AlertSource } from '@candlespan/alerts';
 
 const source: AlertSource = {
   async getAlerts(signal): Promise<AlertList> {
-    const answer = await fetch('/my/alerts', { signal, cache: 'no-store' })
-    if (!answer.ok) throw new Error(`No alerts: HTTP ${answer.status}`)
-    return { alerts: await answer.json() }
+    const answer = await fetch('/my/alerts', { signal, cache: 'no-store' });
+    if (!answer.ok) throw new Error(`No alerts: HTTP ${answer.status}`);
+    return { alerts: await answer.json() };
   },
   async save(change, signal) {
-    const { kind, id } = change
+    const { kind, id } = change;
     const answer = await fetch(kind === 'create' ? '/my/alerts' : `/my/alerts/${id}`, {
       signal,
       method: { create: 'POST', change: 'PUT', remove: 'DELETE' }[kind],
       headers: { 'Content-Type': 'application/json' },
       ...(kind !== 'remove' && { body: JSON.stringify(change.value) }),
-    })
-    if (!answer.ok) throw new Error(`Not saved: HTTP ${answer.status}`)
+    });
+    if (!answer.ok) throw new Error(`Not saved: HTTP ${answer.status}`);
   },
-}
+};
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
-  return createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [alerts({ source })] })
+  return createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [alerts({ source })] });
 }
 ```
 
@@ -43,14 +43,14 @@ for 30 seconds, so a copy of your database may be a moment behind. Without `save
 Without `watch` the list is read again every 15 seconds. With it your server tells the chart at once:
 
 ```ts
-import type { AlertSource } from '@candlespan/alerts'
+import type { AlertSource } from '@candlespan/alerts';
 
 export const watch: AlertSource['watch'] = (changed, lost) => {
-  const socket = new WebSocket('wss://example.com/my/alerts')
-  socket.addEventListener('message', changed)
-  socket.addEventListener('close', lost)
-  return () => socket.close()
-}
+  const socket = new WebSocket('wss://example.com/my/alerts');
+  socket.addEventListener('message', changed);
+  socket.addEventListener('close', lost);
+  return () => socket.close();
+};
 ```
 
 From then on the chart relies on it, so call `lost` whenever the connection ends. The chart then reads the list every
@@ -73,28 +73,28 @@ list. Both are off until the trader turns them on, and only for this visit. Emai
 are sent by your server, and `channels` lets a trader choose between them:
 
 ```ts
-import { alerts, type AlertSource } from '@candlespan/alerts'
+import { alerts, type AlertSource } from '@candlespan/alerts';
 
-declare const source: AlertSource
+declare const source: AlertSource;
 
 export const mine = alerts({
   source,
   channels: { push: 'Push', mail: 'Email' },
   available: ['up', 'down'],
   onFire: ({ symbolId, fired }) => console.log(`${symbolId} at ${fired.price}`),
-})
+});
 ```
 
-| Option | Default | |
-| --- | --- | --- |
-| `source` | `null` | your alerts. `null` when somebody signs out: everything of the account leaves at once |
-| `controls` | `true` | the button “Alerts”. Without it your page calls `open` |
-| `plus` | `false` | the plus at the crosshair |
-| `available` | `['reaches', 'up', 'down']` | what a trader can choose, the first one for a new alert. With `[]` nobody can add one |
-| `channels` | none | names that `save` gets in `channels`, and what a trader reads for each |
-| `form` | ours | fills the form with [an element of yours](#a-form-of-yours) |
-| `onFire` | none | hears of each alert that fires while the chart shows the list, once for each chart. Two charts with one server both call it, with `localAlerts` only one does |
-| `color` | a violet | of the lines |
+| Option      | Default                     |                                                                                                                                                               |
+| ----------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `source`    | `null`                      | your alerts. `null` when somebody signs out: everything of the account leaves at once                                                                         |
+| `controls`  | `true`                      | the button “Alerts”. Without it your page calls `open`                                                                                                        |
+| `plus`      | `false`                     | the plus at the crosshair                                                                                                                                     |
+| `available` | `['reaches', 'up', 'down']` | what a trader can choose, the first one for a new alert. With `[]` nobody can add one                                                                         |
+| `channels`  | none                        | names that `save` gets in `channels`, and what a trader reads for each                                                                                        |
+| `form`      | ours                        | fills the form with [an element of yours](#a-form-of-yours)                                                                                                   |
+| `onFire`    | none                        | hears of each alert that fires while the chart shows the list, once for each chart. Two charts with one server both call it, with `localAlerts` only one does |
+| `color`     | a violet                    | of the lines                                                                                                                                                  |
 
 `chart.modules.alerts` does the same from your page. `now` has the list, and `watch` tells of each change. `open`, `close`,
 `create({ symbolId, price })` and `edit(item)` show the list and the form. `add`, `change` and `remove` write without them. Each
@@ -104,27 +104,33 @@ changes any option.
 ### A form of yours
 
 ```ts
-import { alerts, type AlertSource } from '@candlespan/alerts'
+import { alerts, type AlertSource } from '@candlespan/alerts';
 
-declare const source: AlertSource
+declare const source: AlertSource;
 
 export const mine = alerts({
   source,
   form({ element, item, symbolId, tickSize, fields, save, close, signal }) {
-    const price = Object.assign(document.createElement('input'), { type: 'number', step: tickSize, value: fields.rule.price })
-    const button = Object.assign(document.createElement('button'), { textContent: item ? 'Save' : `New alert for ${symbolId}` })
-    const problem = document.createElement('p')
+    const price = Object.assign(document.createElement('input'), {
+      type: 'number',
+      step: tickSize,
+      value: fields.rule.price,
+    });
+    const button = Object.assign(document.createElement('button'), {
+      textContent: item ? 'Save' : `New alert for ${symbolId}`,
+    });
+    const problem = document.createElement('p');
     button.addEventListener('click', async () => {
       try {
-        await save({ ...fields, rule: { ...fields.rule, price: price.valueAsNumber } })
-        close()
+        await save({ ...fields, rule: { ...fields.rule, price: price.valueAsNumber } });
+        close();
       } catch (cause) {
-        if (!signal.aborted) problem.textContent = (cause as Error).message
+        if (!signal.aborted) problem.textContent = (cause as Error).message;
       }
-    })
-    element.append(price, button, problem)
+    });
+    element.append(price, button, problem);
   },
-})
+});
 ```
 
 `item` is `null` for a new alert, and `fields` is what the form begins with. `signal` aborts when the form goes: at a sign out, when
@@ -135,29 +141,30 @@ something of its own has to look at it.
 
 Only `getAlerts` is needed. Everything else can be added later.
 
-| You give | Your traders get | Without it |
-| --- | --- | --- |
-| `getAlerts` | their alerts as lines, read again every 15 seconds | nothing is shown |
-| `save` | adding, moving, pausing and removing on the chart | the alerts can only be looked at |
-| `save` resolves with the list | the change stands at once | one more request, and “Saving” until it is answered |
-| `watch` | an alert that has fired leaves the chart the moment your server tells of it | it leaves within 15 seconds |
-| `rev` of an alert | a change made on the phone is never written over: refuse one whose `basedOn` is another `rev` | the last one to write wins |
-| `rev` of the list | an answer that overtook another one is recognised and dropped | the question asked last counts |
-| memory of `requestId` | a request that a proxy has repeated is done once | it can make an alert twice. The chart sends each one once |
+| You give                      | Your traders get                                                                              | Without it                                                |
+| ----------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `getAlerts`                   | their alerts as lines, read again every 15 seconds                                            | nothing is shown                                          |
+| `save`                        | adding, moving, pausing and removing on the chart                                             | the alerts can only be looked at                          |
+| `save` resolves with the list | the change stands at once                                                                     | one more request, and “Saving” until it is answered       |
+| `watch`                       | an alert that has fired leaves the chart the moment your server tells of it                   | it leaves within 15 seconds                               |
+| `rev` of an alert             | a change made on the phone is never written over: refuse one whose `basedOn` is another `rev` | the last one to write wins                                |
+| `rev` of the list             | an answer that overtook another one is recognised and dropped                                 | the question asked last counts                            |
+| memory of `requestId`         | a request that a proxy has repeated is done once                                              | it can make an alert twice. The chart sends each one once |
 
 ## Without a server
 
 `localAlerts` keeps the alerts in this browser, and the chart watches the prices itself:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { localAlerts } from '@candlespan/core/storage'
-import { alerts } from '@candlespan/alerts'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { localAlerts } from '@candlespan/core/storage';
+import { alerts } from '@candlespan/alerts';
 
 export function show(container: HTMLElement, datafeed: Datafeed, user: string) {
-  const source = localAlerts({ user, feed: 'demo' })
-  const onFire = ({ rule, fired }: { rule: { price: number }; fired: { price: number } }) => console.log(`${rule.price} reached at ${fired.price}`)
-  return createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [alerts({ source, onFire })] })
+  const source = localAlerts({ user, feed: 'demo' });
+  const onFire = ({ rule, fired }: { rule: { price: number }; fired: { price: number } }) =>
+    console.log(`${rule.price} reached at ${fired.price}`);
+  return createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [alerts({ source, onFire })] });
 }
 ```
 

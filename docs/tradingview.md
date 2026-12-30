@@ -4,15 +4,15 @@ If you already have a datafeed object for the TradingView charting library, wrap
 it:
 
 ```ts
-import { createChart } from '@candlespan/core'
-import { fromTradingViewDatafeed, type ForeignDatafeed } from '@candlespan/tradingview'
+import { createChart } from '@candlespan/core';
+import { fromTradingViewDatafeed, type ForeignDatafeed } from '@candlespan/tradingview';
 
 export function show(container: HTMLElement, existing: ForeignDatafeed) {
   return createChart(container, {
     symbol: 'AAPL',
     interval: '1D',
     datafeed: fromTradingViewDatafeed(existing),
-  })
+  });
 }
 ```
 
@@ -28,11 +28,11 @@ If it has the method `searchSymbols`, its search works in the
 [symbol search](symbol-search.md) too:
 
 ```ts
-import { symbolSearch } from '@candlespan/toolbar/symbol-search'
-import { searchFromTradingViewDatafeed, type ForeignDatafeed } from '@candlespan/tradingview'
+import { symbolSearch } from '@candlespan/toolbar/symbol-search';
+import { searchFromTradingViewDatafeed, type ForeignDatafeed } from '@candlespan/tradingview';
 
 export const searchOf = (existing: Required<ForeignDatafeed>) =>
-  symbolSearch({ search: searchFromTradingViewDatafeed(existing) })
+  symbolSearch({ search: searchFromTradingViewDatafeed(existing) });
 ```
 
 It waits for `onReady`, which is called once for a datafeed object, also when
@@ -81,29 +81,29 @@ Limits:
 
 A chart has no toolbar, so there is nothing to hide. What else your page has set:
 
-| Setting | Here |
-|---|---|
-| Interval | `interval`, with a unit: `1` is `1m`, `60` is `1h`, `90` is `90m`, `240` is `4h`, `D` is `1D`. Minutes that are whole hours are written as hours. |
-| Time zone | [`timezone`](options.md). Leave it out for the one of the exchange. |
-| Language | The module [`language`](theme-and-language.md). |
-| Background, grid, colors of candles and wicks | The module [`theme`](theme-and-language.md). A wick has the color of its body, and a body has no border. |
-| Decimals of a price | They follow from `minmov / pricescale`, or from [`priceAxis.format`](options.md#look-and-input). |
-| Studies at the start | [`indicators({ initial })`](indicators.md), with those [that come with it](indicators.md#the-ones-that-come-with-it), or your own ones. Colors only as `#rrggbb`. |
-| No volume | Do not list the module [`volume`](volume.md). |
-| No legend, no zoom with the wheel | `legend: false`, `input: { wheel: false }` |
+| Setting                                       | Here                                                                                                                                                              |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Interval                                      | `interval`, with a unit: `1` is `1m`, `60` is `1h`, `90` is `90m`, `240` is `4h`, `D` is `1D`. Minutes that are whole hours are written as hours.                 |
+| Time zone                                     | [`timezone`](options.md). Leave it out for the one of the exchange.                                                                                               |
+| Language                                      | The module [`language`](theme-and-language.md).                                                                                                                   |
+| Background, grid, colors of candles and wicks | The module [`theme`](theme-and-language.md). A wick has the color of its body, and a body has no border.                                                          |
+| Decimals of a price                           | They follow from `minmov / pricescale`, or from [`priceAxis.format`](options.md#look-and-input).                                                                  |
+| Studies at the start                          | [`indicators({ initial })`](indicators.md), with those [that come with it](indicators.md#the-ones-that-come-with-it), or your own ones. Colors only as `#rrggbb`. |
+| No volume                                     | Do not list the module [`volume`](volume.md).                                                                                                                     |
+| No legend, no zoom with the wheel             | `legend: false`, `input: { wheel: false }`                                                                                                                        |
 
 ## Move a page over
 
 A migration from the old chart has these parts:
 
-| From the old page | Here |
-|---|---|
-| The datafeed object | Stays as it is. The adapter takes the symbols, the history, the live bars, the search and the trading hours from it. |
-| Marks on the bars, such as news or trades | Not read. Give them to the module [`events`](events.md). |
-| Built-in studies | Those with the same formula have to be added again: [how ours are calculated](indicators.md#how-they-are-calculated). |
-| Studies of your own | Have to be written again, as [an indicator](indicators.md#write-an-indicator). |
-| Buttons, panels and menus of your own | Have to be made again: [a button](custom-button.md), [a panel or a dialog](custom-panel-and-dialog.md), [the menu of a right click](context-menu.md). |
-| Saved layouts, templates and drawings | Cannot be read. Your traders begin with empty ones, so tell them before you switch. |
+| From the old page                         | Here                                                                                                                                                  |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The datafeed object                       | Stays as it is. The adapter takes the symbols, the history, the live bars, the search and the trading hours from it.                                  |
+| Marks on the bars, such as news or trades | Not read. Give them to the module [`events`](events.md).                                                                                              |
+| Built-in studies                          | Those with the same formula have to be added again: [how ours are calculated](indicators.md#how-they-are-calculated).                                 |
+| Studies of your own                       | Have to be written again, as [an indicator](indicators.md#write-an-indicator).                                                                        |
+| Buttons, panels and menus of your own     | Have to be made again: [a button](custom-button.md), [a panel or a dialog](custom-panel-and-dialog.md), [the menu of a right click](context-menu.md). |
+| Saved layouts, templates and drawings     | Cannot be read. Your traders begin with empty ones, so tell them before you switch.                                                                   |
 
 This order shows problems early:
 

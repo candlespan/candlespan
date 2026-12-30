@@ -1,7 +1,7 @@
-import type { Language } from '../../types.ts'
-import type { ScriptText } from '../pl/scripts.ts'
+import type { Language } from '../../types.ts';
+import type { ScriptText } from '../pl/scripts.ts';
 
-export type { Language } from '../../types.ts'
+export type { Language } from '../../types.ts';
 
 /** What only the scripts say, in Brazilian Portuguese. A page puts it over the texts of the chart. */
 export const ptBR: Language = Object.freeze({
@@ -22,7 +22,8 @@ export const ptBR: Language = Object.freeze({
     'not saved': 'não salvo',
     Checking: 'Verificando',
     'Saved. The chart shows this version': 'Salvo. O gráfico mostra esta versão',
-    'Your text is saved. The chart still shows version {version}': 'Seu texto está salvo. O gráfico ainda mostra a versão {version}',
+    'Your text is saved. The chart still shows version {version}':
+      'Seu texto está salvo. O gráfico ainda mostra a versão {version}',
     'Your text is saved. It is not on the chart yet, because of this':
       'Seu texto está salvo. Ele ainda não está no gráfico por este motivo',
     'The chart has no prices yet to try it with': 'O gráfico ainda não tem preços para testá-lo',
@@ -63,7 +64,8 @@ export const ptBR: Language = Object.freeze({
     'Your scripts are only in this browser': 'Seus scripts estão somente neste navegador',
     'The browser can delete them: when its data is cleared, and Safari also when you have not clicked or typed here for 7 days. Export what you want to keep':
       'O navegador pode excluí-los: quando os dados dele são limpos e, no Safari, também quando você passa 7 dias sem clicar nem digitar aqui. Exporte o que quiser manter',
-    'Your scripts could not be loaded. Nothing was deleted': 'Não foi possível carregar seus scripts. Nada foi excluído',
+    'Your scripts could not be loaded. Nothing was deleted':
+      'Não foi possível carregar seus scripts. Nada foi excluído',
     'only in this browser yet': 'por enquanto somente neste navegador',
     'Only in this browser yet: {count}': 'Por enquanto somente neste navegador: {count}',
     'Go back to version {version}': 'Voltar à versão {version}',
@@ -76,19 +78,21 @@ export const ptBR: Language = Object.freeze({
       '{name}() precisa, como período, de um número inteiro a partir de 1',
     'line {line}: {name}() needs a whole number from 1 on as its length':
       'linha {line}: {name}() precisa, como período, de um número inteiro a partir de 1',
-    '{name}() needs two whole numbers from 1 on, for example {name}(10, 5)': '{name}() precisa de dois números inteiros a partir de 1, por exemplo {name}(10, 5)',
+    '{name}() needs two whole numbers from 1 on, for example {name}(10, 5)':
+      '{name}() precisa de dois números inteiros a partir de 1, por exemplo {name}(10, 5)',
     'line {line}: {name}() needs two whole numbers from 1 on, for example {name}(10, 5)':
       'linha {line}: {name}() precisa de dois números inteiros a partir de 1, por exemplo {name}(10, 5)',
     '{name}() takes no length': '{name}() não aceita período',
-    'line {line}: {name}() takes no length':
-      'linha {line}: {name}() não aceita período',
+    'line {line}: {name}() takes no length': 'linha {line}: {name}() não aceita período',
     '{name}() needs the whole bar, not one price': '{name}() precisa do candle inteiro, não de um único preço',
     'line {line}: {name}() needs the whole bar, not one price':
       'linha {line}: {name}() precisa do candle inteiro, não de um único preço',
-    '{name}() needs two numbers, for example bar.close and an average': '{name}() precisa de dois números, por exemplo bar.close e uma média',
+    '{name}() needs two numbers, for example bar.close and an average':
+      '{name}() precisa de dois números, por exemplo bar.close e uma média',
     'line {line}: {name}() needs two numbers, for example bar.close and an average':
       'linha {line}: {name}() precisa de dois números, por exemplo bar.close e uma média',
-    '{name}() needs true or false first, for example bar.close > bar.open': '{name}() precisa primeiro de true ou false, por exemplo bar.close > bar.open',
+    '{name}() needs true or false first, for example bar.close > bar.open':
+      '{name}() precisa primeiro de true ou false, por exemplo bar.close > bar.open',
     'line {line}: {name}() needs true or false first, for example bar.close > bar.open':
       'linha {line}: {name}() precisa primeiro de true ou false, por exemplo bar.close > bar.open',
     "{name}() needs history: 'all' in the script": "{name}() precisa de history: 'all' no script",
@@ -112,14 +116,17 @@ export const ptBR: Language = Object.freeze({
     'it cannot be read': 'não é possível ler',
     'has an error': 'tem um erro',
     'needs a newer version of this page': 'requer uma versão mais recente desta página',
-    'has a hidden sign, so something else could run than what is shown': 'tem um caractere oculto, então pode ser executado algo diferente do que é mostrado',
+    'has a hidden sign, so something else could run than what is shown':
+      'tem um caractere oculto, então pode ser executado algo diferente do que é mostrado',
     'line {line}: has a hidden sign, so something else could run than what is shown':
       'linha {line}: tem um caractere oculto, então pode ser executado algo diferente do que é mostrado',
     'a comment begins here, write a space after "<"': 'um comentário começa aqui, digite um espaço depois de "<"',
-    'line {line}: a comment begins here, write a space after "<"': 'linha {line}: um comentário começa aqui, digite um espaço depois de "<"',
+    'line {line}: a comment begins here, write a space after "<"':
+      'linha {line}: um comentário começa aqui, digite um espaço depois de "<"',
     'becomes a program of more than {size}': 'gera um programa de mais de {size}',
     'line {line}: becomes a program of more than {size}': 'linha {line}: gera um programa de mais de {size}',
-    'its settings are not those of its text, save it again': 'as configurações do script não são as do texto dele, salve-o novamente',
+    'its settings are not those of its text, save it again':
+      'as configurações do script não são as do texto dele, salve-o novamente',
     'line {line}: {problem}': 'linha {line}: {problem}',
     'stopped, too slow': 'parado, lento demais',
     'cannot be read, look for a name that is declared twice or a bracket':
@@ -132,4 +139,4 @@ export const ptBR: Language = Object.freeze({
     'script by {author}': 'script de {author}',
     'no longer in your scripts': 'não está mais nos seus scripts',
   } satisfies Record<ScriptText, string>),
-})
+});

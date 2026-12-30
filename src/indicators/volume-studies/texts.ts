@@ -6,10 +6,10 @@ export const texts = {
   tooMany: 'zoom in to see the days',
   startsAt: 'starts at {date}',
   otherInterval: 'drawn on {interval}',
-} as const
+} as const;
 
 /** What a trader has to do while the bars of a study are picked. */
 export const steps = {
   pickFirst: 'pick the first bar',
   pickLast: 'pick the last bar',
-} as const
+} as const;

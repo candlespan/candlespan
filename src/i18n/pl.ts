@@ -1,9 +1,9 @@
-import type { Language } from '../types.ts'
-import { alerts } from './pl/alerts.ts'
-import { events } from './pl/events.ts'
-import { layouts } from './pl/layouts.ts'
+import type { Language } from '../types.ts';
+import { alerts } from './pl/alerts.ts';
+import { events } from './pl/events.ts';
+import { layouts } from './pl/layouts.ts';
 
-export type { Language } from '../types.ts'
+export type { Language } from '../types.ts';
 
 const polish = Object.freeze({
   locale: 'pl',
@@ -85,7 +85,8 @@ const polish = Object.freeze({
     'Hide all': 'Ukryj wszystkie',
     'Hide all drawings': 'Ukryj wszystkie rysunki',
     'Delete all': 'Usuń wszystkie',
-    'Delete all drawings of this symbol? Locked ones stay.': 'Usunąć wszystkie rysunki tego symbolu? Zablokowane zostaną.',
+    'Delete all drawings of this symbol? Locked ones stay.':
+      'Usunąć wszystkie rysunki tego symbolu? Zablokowane zostaną.',
     Cancel: 'Anuluj',
     Lock: 'Zablokuj',
     Unlock: 'Odblokuj',
@@ -324,12 +325,12 @@ const polish = Object.freeze({
     Color: 'Kolor',
     'Line width': 'Grubość linii',
   }),
-})
+});
 
-export const pl: Language = polish
+export const pl: Language = polish;
 
 /** Each text of the chart, in English: a key of `texts` in a `Language`. Packages with many texts have a table of their own. */
-export type LibraryText = keyof typeof polish.texts
+export type LibraryText = keyof typeof polish.texts;
 
 /**
  * For a test of your page: the keys of `texts` that nothing shows, because the library has no such text and `own` has none either.
@@ -337,15 +338,15 @@ export type LibraryText = keyof typeof polish.texts
  * The Polish of another package goes there too.
  */
 export function checkTexts(texts: Readonly<Record<string, string>>, own: readonly unknown[] = []): string[] {
-  const known = new Set(Object.keys(polish.texts))
-  const seen = new Set<unknown>()
+  const known = new Set(Object.keys(polish.texts));
+  const seen = new Set<unknown>();
   const read = (value: unknown): void => {
-    if (typeof value === 'string') known.add(value)
-    if (typeof value !== 'object' || value === null || seen.has(value)) return
-    seen.add(value)
-    if ('texts' in value) Object.keys(value.texts ?? {}).forEach(read)
-    Object.values(value).forEach(read)
-  }
-  read(own)
-  return Object.keys(texts).filter((key) => !known.has(key))
+    if (typeof value === 'string') known.add(value);
+    if (typeof value !== 'object' || value === null || seen.has(value)) return;
+    seen.add(value);
+    if ('texts' in value) Object.keys(value.texts ?? {}).forEach(read);
+    Object.values(value).forEach(read);
+  };
+  read(own);
+  return Object.keys(texts).filter((key) => !known.has(key));
 }

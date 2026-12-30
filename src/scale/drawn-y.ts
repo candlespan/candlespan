@@ -4,6 +4,6 @@
  * `height + 1`.
  */
 export function drawnY(pane: { readonly height: number; y(price: number): number }, price: number): number {
-  const y = pane.y(price)
-  return Number.isNaN(y) ? pane.height + 1 : y
+  const y = pane.y(price);
+  return Number.isNaN(y) ? pane.height + 1 : y;
 }

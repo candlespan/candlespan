@@ -19,7 +19,8 @@ page can leave out. All sources are in `src/`. One build makes all packages:
 ## Tests
 
 ```sh
-npm run check                  # types, and a linter that only knows mistakes (.oxlintrc.jsonc), no style
+npm run check                  # types, mistakes that oxlint knows (.oxlintrc.jsonc), and the format
+npm run format                 # writes the format (.oxfmtrc.jsonc) of every file, documents too
 npm test                       # unit tests, and the samples and links in the documents
 npm run build                  # writes dist/ and packages/*/dist/
 npx playwright install         # once, for the commands below
@@ -42,12 +43,12 @@ run one file.
 
 The check **CI ok** is green when all of these are:
 
-- types, linter, unit tests, sizes, packages, examples, and the browser tests with their pictures
+- types, linter, format, unit tests, sizes, packages, examples, and the browser tests with their pictures
 - `mutation`: breaks the lines of `src/` that you changed in small ways, one at a time. Unit tests have to
   notice 75% of those that they run, and one alone never fails. `node test/mutation-changed.ts origin/main` does the same with what you have
   committed, and writes a page with the details to `reports/mutation/`. If one changes nothing that anybody could notice, write
   `// Stryker disable next-line all: why` above the line. A line that no unit test runs is only a notice: then a browser
-  test should check it.
+  test should check it. A line whose format alone is new does not count.
 - `dependencies`: no new package with a known security hole
 - `workflows`: no mistake in `.github/`
 
@@ -69,6 +70,7 @@ Tests check many of these.
   this repository gets, the pure helpers, `src/controls/` and its own files.
 - What touches the outside world, such as a datafeed, a clock, `fetch` or WebGL, comes in
   through the constructor or a parameter.
+- `npm run format` writes the format, with semicolons. There is no other rule of style, and nothing to talk about in a review.
 - One reason to change per file, tests included.
 - TypeScript in strict mode, ES modules, `.ts` in relative imports, no runtime dependency.
 - No `eval`, no injected `<style>` or `<script>`. Importing a module touches neither

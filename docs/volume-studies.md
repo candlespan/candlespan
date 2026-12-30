@@ -1,23 +1,23 @@
 # Volume by price
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { volumeStudies } from '@candlespan/indicators/volume-studies'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { volumeStudies } from '@candlespan/indicators/volume-studies';
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
-  return createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [volumeStudies()] })
+  return createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [volumeStudies()] });
 }
 ```
 
 A volume profile lies behind the candles: how much was traded at which price. It needs the `volume` of your bars and
 nothing else. There are:
 
-| `id` | What a trader reads | |
-|---|---|---|
-| `visible` | Volume profile | Of the bars in view. It changes when the trader scrolls or zooms. On the chart from the beginning. |
-| `sessions` | Session volume profile | One of each trading day, for intervals below a day. A day begins as the [`hours`](datafeed.md) of the symbol say, and at midnight of the exchange without them. |
-| `fixed` | Fixed range volume profile | Of the bars from one to another that the trader picks. |
-| `anchoredVwap` | Anchored VWAP | The volume weighted average price from a bar on that the trader picks. |
+| `id`           | What a trader reads        |                                                                                                                                                                 |
+| -------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `visible`      | Volume profile             | Of the bars in view. It changes when the trader scrolls or zooms. On the chart from the beginning.                                                              |
+| `sessions`     | Session volume profile     | One of each trading day, for intervals below a day. A day begins as the [`hours`](datafeed.md) of the symbol say, and at midnight of the exchange without them. |
+| `fixed`        | Fixed range volume profile | Of the bars from one to another that the trader picks.                                                                                                          |
+| `anchoredVwap` | Anchored VWAP              | The volume weighted average price from a bar on that the trader picks.                                                                                          |
 
 The row with the most volume is the point of control ("POC"), and around it
 lies the value area ("VA") with 70 % of the volume. A row can have several prices, and then the legend gives both ends of it:
@@ -46,25 +46,25 @@ they are estimates while `byPrice` is less than `bars`.
 If some bars have no `volume`, the profile has what is known, and the legend says "volume of 90 of 100 bars" in place of
 the point and the area.
 
-| Option | Default | |
-|---|---|---|
-| `initial` | the volume profile | What a trader sees who has never changed anything. A list like `[{ id: 'visible', inputs: { rows: 24 } }]`. |
-| `available` | all | What a trader can add. |
-| `controls` | `true` | Whether there is a menu, and buttons in the legend. What was picked can be moved in any case. |
-| `defaults` | | What new profiles look like, with the inputs below. |
-| `vwap` | | What new anchored VWAPs look like: `{ color: '#d9468f', lineWidth: 2 }`. |
-| `source` | | What you know about the inside of a bar, see [below](#if-you-know-more). |
+| Option      | Default            |                                                                                                             |
+| ----------- | ------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `initial`   | the volume profile | What a trader sees who has never changed anything. A list like `[{ id: 'visible', inputs: { rows: 24 } }]`. |
+| `available` | all                | What a trader can add.                                                                                      |
+| `controls`  | `true`             | Whether there is a menu, and buttons in the legend. What was picked can be moved in any case.               |
+| `defaults`  |                    | What new profiles look like, with the inputs below.                                                         |
+| `vwap`      |                    | What new anchored VWAPs look like: `{ color: '#d9468f', lineWidth: 2 }`.                                    |
+| `source`    |                    | What you know about the inside of a bar, see [below](#if-you-know-more).                                    |
 
 A profile has these inputs:
 
-| Input | Default | |
-|---|---|---|
-| `rows` | 48 | At most so many, 2 to 200. Each has as many whole ticks as the others, only the highest one can have fewer. |
-| `area` | 70 | How much of the volume is in the value area, in percent. |
-| `side` | `'right'`, and `'left'` for `sessions` and `fixed` | Where the rows begin. |
-| `width` | 25 | Of the longest row, in percent of the room of its bars, 5 to 50. Never more than 160 pixels. |
-| `lines` | `true` | The lines at the point of control and at the edges of the value area. |
-| `color` | `'#8189a0'` | Like `'#8189a0'`. |
+| Input   | Default                                            |                                                                                                             |
+| ------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `rows`  | 48                                                 | At most so many, 2 to 200. Each has as many whole ticks as the others, only the highest one can have fewer. |
+| `area`  | 70                                                 | How much of the volume is in the value area, in percent.                                                    |
+| `side`  | `'right'`, and `'left'` for `sessions` and `fixed` | Where the rows begin.                                                                                       |
+| `width` | 25                                                 | Of the longest row, in percent of the room of its bars, 5 to 50. Never more than 160 pixels.                |
+| `lines` | `true`                                             | The lines at the point of control and at the edges of the value area.                                       |
+| `color` | `'#8189a0'`                                        | Like `'#8189a0'`.                                                                                           |
 
 What a trader changes is stored with the [settings of the chart](saving.md).
 
@@ -78,8 +78,8 @@ A server that has the trades can say at which prices each bar was traded. Then t
 those bars that it knows:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { volumeStudies, type VolumeSource } from '@candlespan/indicators/volume-studies'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { volumeStudies, type VolumeSource } from '@candlespan/indicators/volume-studies';
 
 const source: VolumeSource = {
   async getVolume(request, signal) {
@@ -88,14 +88,14 @@ const source: VolumeSource = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(request),
       signal,
-    })
-    if (!reply.ok) throw new Error(`The server says ${reply.status}`)
-    return reply.json()
+    });
+    if (!reply.ok) throw new Error(`The server says ${reply.status}`);
+    return reply.json();
   },
-}
+};
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
-  return createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [volumeStudies({ source })] })
+  return createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [volumeStudies({ source })] });
 }
 ```
 
@@ -104,7 +104,13 @@ entry is one of these:
 
 ```json
 [
-  { "time": 1767605400000, "prices": [{ "price": 100.25, "volume": 40 }, { "price": 100.5, "volume": 15 }] },
+  {
+    "time": 1767605400000,
+    "prices": [
+      { "price": 100.25, "volume": 40 },
+      { "price": 100.5, "volume": 15 }
+    ]
+  },
   { "time": 1767605460000, "bars": [{ "low": 100.25, "high": 100.5, "volume": 30 }] }
 ]
 ```
@@ -123,14 +129,14 @@ entry is one of these:
 
 `chart.modules.volumeStudies` has:
 
-| | |
-|---|---|
-| `active` | What is on the chart. Each has a `key` that stays the same. |
-| `watch(listener)` | Calls it now and after every change of `active`. Returns the end of it. |
-| `add(study)`, `change(item, changes)`, `remove(item)` | For the trader, as the menu and the settings do. On another interval than that on which a range was picked `change` takes both `from` and `to`, unless the range is on the chart. |
-| `use('fixed')`, `use('anchoredVwap')`, `use(null)`, `now.picking` | For a button of yours: the trader picks the bars of a new one, or does not any more. |
-| `undo()` | Takes the last removal back, or the last change of where one begins or ends. |
-| `valuesOf(item)`, `watchValues(item, listener)` | What the chart shows: the rows, the point and the area of each profile, or the value of the anchored VWAP at the newest bar, and whether that bar is still `open`. |
-| `update(options)` | For the page: `available`, `controls`, `defaults`, `vwap` and `source`. |
+|                                                                   |                                                                                                                                                                                   |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `active`                                                          | What is on the chart. Each has a `key` that stays the same.                                                                                                                       |
+| `watch(listener)`                                                 | Calls it now and after every change of `active`. Returns the end of it.                                                                                                           |
+| `add(study)`, `change(item, changes)`, `remove(item)`             | For the trader, as the menu and the settings do. On another interval than that on which a range was picked `change` takes both `from` and `to`, unless the range is on the chart. |
+| `use('fixed')`, `use('anchoredVwap')`, `use(null)`, `now.picking` | For a button of yours: the trader picks the bars of a new one, or does not any more.                                                                                              |
+| `undo()`                                                          | Takes the last removal back, or the last change of where one begins or ends.                                                                                                      |
+| `valuesOf(item)`, `watchValues(item, listener)`                   | What the chart shows: the rows, the point and the area of each profile, or the value of the anchored VWAP at the newest bar, and whether that bar is still `open`.                |
+| `update(options)`                                                 | For the page: `available`, `controls`, `defaults`, `vwap` and `source`.                                                                                                           |
 
 A hidden chart draws nothing, so it has no new values either.

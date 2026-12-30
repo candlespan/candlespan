@@ -1,186 +1,189 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { ASKED, at, built, setup, upTo } from '../../helpers/built-setup.ts'
-import { deferred } from '../../helpers/loader-setup.ts'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { ASKED, at, built, setup, upTo } from '../../helpers/built-setup.ts';
+import { deferred } from '../../helpers/loader-setup.ts';
 
 // Built intervals with a history that is behind the live small bars.
 
 beforeEach(() => {
-  vi.useFakeTimers()
-  vi.spyOn(console, 'warn').mockImplementation(() => {})
-})
+  vi.useFakeTimers();
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+});
 afterEach(() => {
-  vi.useRealTimers()
-  vi.restoreAllMocks()
-})
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 test('live bars from before the request still extend a page that ends earlier, when 1, 2 and 4 s bring no newer one', async () => {
-  const t = await setup().chart(upTo(4)) // a history of closed bars only
-  t.source.onBar(at(5, 12))
-  const page = t.load(upTo(4))
-  t.feed.pages.push(upTo(4), upTo(4), upTo(4))
-  await vi.advanceTimersByTimeAsync(7000)
-  expect(await page).toEqual([built(0, 10, 12, 10, 12)])
-})
+  const t = await setup().chart(upTo(4)); // a history of closed bars only
+  t.source.onBar(at(5, 12));
+  const page = t.load(upTo(4));
+  t.feed.pages.push(upTo(4), upTo(4), upTo(4));
+  await vi.advanceTimersByTimeAsync(7000);
+  expect(await page).toEqual([built(0, 10, 12, 10, 12)]);
+});
 
 test('a page that ends before the first live bar since the gap is asked for again', async () => {
-  const t = await setup().chart(upTo(4))
-  t.source.onBar(at(8, 12))
-  const page = t.load(upTo(5))
-  await vi.advanceTimersByTimeAsync(500)
-  t.source.onBar(at(8, 13))
-  t.feed.pages.push([...upTo(5), at(6, 30), at(7), at(8)])
-  await vi.advanceTimersByTimeAsync(500)
-  expect(await page).toEqual([built(0, 10, 30, 10, 10)]) // requested after both live bars, so it is fresher
-  t.source.onBar(at(8, 14))
-  expect(t.take()).toEqual([...ASKED, built(0, 10, 30, 10, 10), built(0, 10, 30, 10, 14)])
-})
+  const t = await setup().chart(upTo(4));
+  t.source.onBar(at(8, 12));
+  const page = t.load(upTo(5));
+  await vi.advanceTimersByTimeAsync(500);
+  t.source.onBar(at(8, 13));
+  t.feed.pages.push([...upTo(5), at(6, 30), at(7), at(8)]);
+  await vi.advanceTimersByTimeAsync(500);
+  expect(await page).toEqual([built(0, 10, 30, 10, 10)]); // requested after both live bars, so it is fresher
+  t.source.onBar(at(8, 14));
+  expect(t.take()).toEqual([...ASKED, built(0, 10, 30, 10, 10), built(0, 10, 30, 10, 14)]);
+});
 
 test('after rejected small bars a page that lacks the live one is asked for again, although the last one lacked it too', async () => {
-  const t = await setup().chart(upTo(4))
-  t.source.onBar(at(5))
-  const first = t.load(upTo(4))
-  t.feed.pages.push(upTo(4), upTo(4), upTo(4))
-  await vi.advanceTimersByTimeAsync(7000)
-  await first
-  for (let i = 0; i < 3; i++) t.source.onBar({ ...at(5), close: NaN })
-  t.source.onBar(at(6))
-  const page = t.load(upTo(5))
-  t.feed.pages.push([...upTo(4), at(5, 30), at(6)])
-  await vi.advanceTimersByTimeAsync(1000)
-  expect(await page).toEqual([built(0, 10, 30, 10, 10)])
-})
+  const t = await setup().chart(upTo(4));
+  t.source.onBar(at(5));
+  const first = t.load(upTo(4));
+  t.feed.pages.push(upTo(4), upTo(4), upTo(4));
+  await vi.advanceTimersByTimeAsync(7000);
+  await first;
+  for (let i = 0; i < 3; i++) t.source.onBar({ ...at(5), close: NaN });
+  t.source.onBar(at(6));
+  const page = t.load(upTo(5));
+  t.feed.pages.push([...upTo(4), at(5, 30), at(6)]);
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(await page).toEqual([built(0, 10, 30, 10, 10)]);
+});
 
-test.each([[], [at(5, 13)], [at(6, 14)]])('a page that lacks only the last small bar from before a gap is used after 1, 2 and 4 s: then %j', async (...after) => {
-  const t = await setup().chart(upTo(4))
-  t.source.onBar(at(4))
-  t.source.onBar({ ...at(5, 12), high: 30 })
-  t.source.onDisconnect()
-  t.source.onReconnect()
-  t.take()
-  let page: unknown = null
-  void t.load(upTo(4)).then((bars) => (page = bars))
-  t.feed.pages.push(upTo(4), upTo(4), upTo(4))
-  for (const each of after) t.source.onBar(each)
-  await vi.advanceTimersByTimeAsync(6999)
-  expect([page, t.take(), vi.mocked(console.warn).mock.calls.length]).toEqual([null, [], 0])
-  await vi.advanceTimersByTimeAsync(1)
-  const [close, high] = after.length ? [after[0]!.close, after[0]!.time === at(5).time ? 13 : 30] : [12, 30]
-  const open = built(0, 10, high, 10, close)
-  expect(page).toEqual([open])
-  // Without a live bar since the gap that price may be an old one.
-  expect(t.take()).toEqual(after.length ? [open] : ['disconnect'])
-  expect(vi.mocked(console.warn).mock.calls).toEqual([[expect.stringContaining('ends before the last 1m bar')]])
-  t.source.onBar(at(after[0] ? 6 : 5, 20)) // it is whole again
-  expect(t.take()).toMatchObject(after.length ? [{ close: 20 }] : ['reconnect', { close: 20 }])
-})
+test.each([[], [at(5, 13)], [at(6, 14)]])(
+  'a page that lacks only the last small bar from before a gap is used after 1, 2 and 4 s: then %j',
+  async (...after) => {
+    const t = await setup().chart(upTo(4));
+    t.source.onBar(at(4));
+    t.source.onBar({ ...at(5, 12), high: 30 });
+    t.source.onDisconnect();
+    t.source.onReconnect();
+    t.take();
+    let page: unknown = null;
+    void t.load(upTo(4)).then((bars) => (page = bars));
+    t.feed.pages.push(upTo(4), upTo(4), upTo(4));
+    for (const each of after) t.source.onBar(each);
+    await vi.advanceTimersByTimeAsync(6999);
+    expect([page, t.take(), vi.mocked(console.warn).mock.calls.length]).toEqual([null, [], 0]);
+    await vi.advanceTimersByTimeAsync(1);
+    const [close, high] = after.length ? [after[0]!.close, after[0]!.time === at(5).time ? 13 : 30] : [12, 30];
+    const open = built(0, 10, high, 10, close);
+    expect(page).toEqual([open]);
+    // Without a live bar since the gap that price may be an old one.
+    expect(t.take()).toEqual(after.length ? [open] : ['disconnect']);
+    expect(vi.mocked(console.warn).mock.calls).toEqual([[expect.stringContaining('ends before the last 1m bar')]]);
+    t.source.onBar(at(after[0] ? 6 : 5, 20)); // it is whole again
+    expect(t.take()).toMatchObject(after.length ? [{ close: 20 }] : ['reconnect', { close: 20 }]);
+  },
+);
 
 test.each([
   ['a disconnect', 7],
   ['a pause', 8],
 ])('a live small bar that waited for a page keeps its high when no page ever has it: after %s', async (gap, next) => {
-  const t = await setup().chart(upTo(4))
-  t.source.onBar({ ...at(6, 12), high: 50 }) // asks for a repair
+  const t = await setup().chart(upTo(4));
+  t.source.onBar({ ...at(6, 12), high: 50 }); // asks for a repair
   if (gap === 'a disconnect') {
-    t.source.onDisconnect()
-    t.source.onReconnect()
-  } else await vi.advanceTimersByTimeAsync(31_000)
-  t.source.onBar(at(next, 13))
-  const page = t.load(upTo(5))
-  t.feed.pages.push(upTo(5), upTo(5), upTo(5))
-  await vi.advanceTimersByTimeAsync(7000)
-  expect(await page).toEqual([built(0, 10, 50, 10, 13)])
-})
+    t.source.onDisconnect();
+    t.source.onReconnect();
+  } else await vi.advanceTimersByTimeAsync(31_000);
+  t.source.onBar(at(next, 13));
+  const page = t.load(upTo(5));
+  t.feed.pages.push(upTo(5), upTo(5), upTo(5));
+  await vi.advanceTimersByTimeAsync(7000);
+  expect(await page).toEqual([built(0, 10, 50, 10, 13)]);
+});
 
 test('a page that another chart asked for before a pause does not make the open bar whole', async () => {
-  const t = await setup().chart(upTo(4))
-  t.source.onBar(at(4))
-  const old = deferred()
-  const page = t.load(old.promise)
-  await vi.advanceTimersByTimeAsync(31_000)
-  t.take()
-  t.source.onBar(at(8, 12))
-  old.resolve(upTo(4)) // lacks 5, 6 and 7
-  await page
-  expect(t.take()).toEqual(ASKED)
-  await t.load([...upTo(5), at(6, 30), at(7), at(8, 12)])
-  expect(t.take()).toEqual([built(0, 10, 30, 10, 12)])
-})
+  const t = await setup().chart(upTo(4));
+  t.source.onBar(at(4));
+  const old = deferred();
+  const page = t.load(old.promise);
+  await vi.advanceTimersByTimeAsync(31_000);
+  t.take();
+  t.source.onBar(at(8, 12));
+  old.resolve(upTo(4)); // lacks 5, 6 and 7
+  await page;
+  expect(t.take()).toEqual(ASKED);
+  await t.load([...upTo(5), at(6, 30), at(7), at(8, 12)]);
+  expect(t.take()).toEqual([built(0, 10, 30, 10, 12)]);
+});
 
 test('two charts of one symbol and a page that lacks the last small bar of both: the one does not prove it to the other', async () => {
-  const t = await setup().chart(upTo(4))
-  t.subscribe()
+  const t = await setup().chart(upTo(4));
+  t.subscribe();
   for (const source of t.feed.handlers.slice(-2)) {
-    source.onBar(at(4))
-    source.onBar(at(5, 12))
-    source.onDisconnect()
-    source.onReconnect()
+    source.onBar(at(4));
+    source.onBar(at(5, 12));
+    source.onDisconnect();
+    source.onReconnect();
   }
-  t.take()
-  const lacking = t.load(upTo(4))
-  t.feed.pages.push(upTo(4), upTo(4), upTo(4))
-  await vi.advanceTimersByTimeAsync(7000)
-  expect(await lacking).toEqual([built(0, 10, 12, 10, 12)])
-  expect(t.take()).toEqual(['disconnect', 'disconnect'])
-  t.source.onBar(at(8))
-  expect(t.take()).toEqual(ASKED) // 6 and 7 may be missing
-})
+  t.take();
+  const lacking = t.load(upTo(4));
+  t.feed.pages.push(upTo(4), upTo(4), upTo(4));
+  await vi.advanceTimersByTimeAsync(7000);
+  expect(await lacking).toEqual([built(0, 10, 12, 10, 12)]);
+  expect(t.take()).toEqual(['disconnect', 'disconnect']);
+  t.source.onBar(at(8));
+  expect(t.take()).toEqual(ASKED); // 6 and 7 may be missing
+});
 
 test('a page for another chart brings the small bar that was missing: the first chart still hears of the reconnect', async () => {
-  const t = await setup().chart(upTo(4))
-  t.source.onBar(at(4))
-  t.source.onBar(at(5, 12))
-  t.source.onDisconnect()
-  t.source.onReconnect()
-  const lacking = t.load(upTo(4))
-  t.feed.pages.push(upTo(4), upTo(4), upTo(4))
-  await vi.advanceTimersByTimeAsync(7000)
-  await lacking
-  t.take()
-  await t.load([...upTo(4), at(5, 30)])
-  expect(t.take()).toEqual([])
-  t.source.onBar(at(5, 31))
-  expect(t.take()).toEqual(['reconnect', built(0, 10, 31, 10, 31)])
-})
+  const t = await setup().chart(upTo(4));
+  t.source.onBar(at(4));
+  t.source.onBar(at(5, 12));
+  t.source.onDisconnect();
+  t.source.onReconnect();
+  const lacking = t.load(upTo(4));
+  t.feed.pages.push(upTo(4), upTo(4), upTo(4));
+  await vi.advanceTimersByTimeAsync(7000);
+  await lacking;
+  t.take();
+  await t.load([...upTo(4), at(5, 30)]);
+  expect(t.take()).toEqual([]);
+  t.source.onBar(at(5, 31));
+  expect(t.take()).toEqual(['reconnect', built(0, 10, 31, 10, 31)]);
+});
 
 test('while only older small bars come after a gap, the last one from before it may be from the future: the page is stale', async () => {
-  const t = await setup().chart(upTo(4))
-  t.source.onBar(at(4))
-  t.source.onBar(at(9, 7))
-  t.source.onDisconnect()
-  t.source.onReconnect()
-  t.source.onBar(at(5))
-  await expect(t.load(upTo(5))).rejects.toThrow('stale')
-})
+  const t = await setup().chart(upTo(4));
+  t.source.onBar(at(4));
+  t.source.onBar(at(9, 7));
+  t.source.onDisconnect();
+  t.source.onReconnect();
+  t.source.onBar(at(5));
+  await expect(t.load(upTo(5))).rejects.toThrow('stale');
+});
 
 test('the last small bar of a page is kept as it came, although the datafeed changes its object later', async () => {
-  const page = [...upTo(4), at(5, 30)]
-  const t = await setup().chart(page)
+  const page = [...upTo(4), at(5, 30)];
+  const t = await setup().chart(page);
   for (let i = 0; i < 2; i++) {
-    page.at(-1)!.close = 1
-    t.source.onDisconnect()
-    t.source.onReconnect()
-    const lacking = t.load(upTo(4))
-    t.feed.pages.push(upTo(4), upTo(4), upTo(4))
-    await vi.advanceTimersByTimeAsync(7000)
-    expect(await lacking).toEqual([built(0, 10, 30, 10, 30)])
-    page.splice(5, 1, at(5, 30))
-    await t.load(page)
+    page.at(-1)!.close = 1;
+    t.source.onDisconnect();
+    t.source.onReconnect();
+    const lacking = t.load(upTo(4));
+    t.feed.pages.push(upTo(4), upTo(4), upTo(4));
+    await vi.advanceTimersByTimeAsync(7000);
+    expect(await lacking).toEqual([built(0, 10, 30, 10, 30)]);
+    page.splice(5, 1, at(5, 30));
+    await t.load(page);
   }
-})
+});
 
 test('the first small bar of a new built bar: a page for another chart that ends just before it is used too', async () => {
-  const t = await setup().chart(upTo(13))
-  for (const minute of [13, 14, 15]) t.source.onBar(at(minute))
-  const page = t.load(upTo(14))
-  t.feed.pages.push(upTo(14), upTo(14), upTo(14))
-  await vi.advanceTimersByTimeAsync(7000)
-  expect(await page).toEqual([built(0, 10, 10, 10, 10), built(15, 10, 10, 10, 10)])
-  await expect(t.load(upTo(13))).rejects.toThrow('stale')
-})
+  const t = await setup().chart(upTo(13));
+  for (const minute of [13, 14, 15]) t.source.onBar(at(minute));
+  const page = t.load(upTo(14));
+  t.feed.pages.push(upTo(14), upTo(14), upTo(14));
+  await vi.advanceTimersByTimeAsync(7000);
+  expect(await page).toEqual([built(0, 10, 10, 10, 10), built(15, 10, 10, 10, 10)]);
+  await expect(t.load(upTo(13))).rejects.toThrow('stale');
+});
 
 test('a page that has a live bar with the same range and more volume has its later state', async () => {
-  const t = await setup().chart(upTo(4))
-  const state = { ...at(5), high: 12, low: 8 }
-  t.source.onBar({ ...state, close: 9, volume: 5 })
-  expect(await t.load([...upTo(4), { ...state, close: 11, volume: 7 }])).toMatchObject([{ close: 11 }])
-})
+  const t = await setup().chart(upTo(4));
+  const state = { ...at(5), high: 12, low: 8 };
+  t.source.onBar({ ...state, close: 9, volume: 5 });
+  expect(await t.load([...upTo(4), { ...state, close: 11, volume: 7 }])).toMatchObject([{ close: 11 }]);
+});

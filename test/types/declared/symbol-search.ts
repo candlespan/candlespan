@@ -1,3 +1,3 @@
-import { symbolSearch } from '../../../src/symbol-search.ts'
+import { symbolSearch } from '../../../src/symbol-search.ts';
 
-export const field = symbolSearch({ search: async () => [] })
+export const field = symbolSearch({ search: async () => [] });

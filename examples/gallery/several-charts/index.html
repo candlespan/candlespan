@@ -1,41 +1,101 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Several charts</title>
-<meta name="description" content="Four charts share the symbol and the crosshair, and one row of buttons works on the one that you have pressed. On a phone one chart at a time.">
-<style>
-  :root { color-scheme: dark; font: 14px system-ui, sans-serif; }
-  body { margin: 0; background: #101114; color: #e8e8ea; height: 100dvh; display: flex; flex-direction: column; }
-  header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 8px; }
-  #row { flex: 1 0 100%; min-width: 0; }
-  #exercise { flex: 1 0 100%; display: flex; align-items: center; gap: 12px; }
-  label { display: inline-block; }
-  #charts { flex: 1; min-height: 0; display: grid; grid: 1fr 1fr / 1fr 1fr; gap: 4px; }
-  #charts > div { min-width: 0; min-height: 0; }
-  #pages { display: none; gap: 8px; }
-  header > :not(#row) button { font: inherit; padding: 6px 12px; border: 1px solid #ffffff24; border-radius: 99px; background: #1f2024; }
-  header > :not(#row) button[aria-pressed=true] { background: #393a40; }
-  @media (max-width: 700px) {
-    #charts { grid: 1fr / 1fr; }
-    #pages { display: flex; }
-    #exercise { display: none; }
-  }
-</style>
-<header>
-  <!-- A list of symbols of your page. It sets the symbol of the chart that is in use. -->
-  <div id="watchlist"><button>ACME</button> <button>ZETA</button></div>
-  <nav id="pages" aria-label="Chart"></nav>
-  <output id="in-use"></output>
-  <div id="row"></div>
-  <!-- An exercise with bars that are always the same. -->
-  <div id="exercise">
-    <button id="fixed">Exercise</button>
-    <div id="hint" hidden>
-      In the 5s chart, point at 10:00:35. The first line of each chart names its bar.
-      <label><input type="checkbox" id="other" autocomplete="off"> 1m chart: another symbol, without the minute 10:00</label>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Several charts</title>
+  <meta
+    name="description"
+    content="Four charts share the symbol and the crosshair, and one row of buttons works on the one that you have pressed. On a phone one chart at a time."
+  />
+  <style>
+    :root {
+      color-scheme: dark;
+      font:
+        14px system-ui,
+        sans-serif;
+    }
+    body {
+      margin: 0;
+      background: #101114;
+      color: #e8e8ea;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 12px;
+      padding: 4px 8px;
+    }
+    #row {
+      flex: 1 0 100%;
+      min-width: 0;
+    }
+    #exercise {
+      flex: 1 0 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    label {
+      display: inline-block;
+    }
+    #charts {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid: 1fr 1fr / 1fr 1fr;
+      gap: 4px;
+    }
+    #charts > div {
+      min-width: 0;
+      min-height: 0;
+    }
+    #pages {
+      display: none;
+      gap: 8px;
+    }
+    header > :not(#row) button {
+      font: inherit;
+      padding: 6px 12px;
+      border: 1px solid #ffffff24;
+      border-radius: 99px;
+      background: #1f2024;
+    }
+    header > :not(#row) button[aria-pressed='true'] {
+      background: #393a40;
+    }
+    @media (max-width: 700px) {
+      #charts {
+        grid: 1fr / 1fr;
+      }
+      #pages {
+        display: flex;
+      }
+      #exercise {
+        display: none;
+      }
+    }
+  </style>
+  <header>
+    <!-- A list of symbols of your page. It sets the symbol of the chart that is in use. -->
+    <div id="watchlist"><button>ACME</button> <button>ZETA</button></div>
+    <nav id="pages" aria-label="Chart"></nav>
+    <output id="in-use"></output>
+    <div id="row"></div>
+    <!-- An exercise with bars that are always the same. -->
+    <div id="exercise">
+      <button id="fixed">Exercise</button>
+      <div id="hint" hidden>
+        In the 5s chart, point at 10:00:35. The first line of each chart names its bar.
+        <label
+          ><input type="checkbox" id="other" autocomplete="off" /> 1m chart: another symbol, without the minute
+          10:00</label
+        >
+      </div>
     </div>
-  </div>
-</header>
-<div id="charts"></div>
-<script type="module" src="./main.ts"></script>
+  </header>
+  <div id="charts"></div>
+  <script type="module" src="./main.ts"></script>

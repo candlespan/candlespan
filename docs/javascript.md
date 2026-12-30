@@ -15,40 +15,40 @@ Save this as `index.html` and open the file in your browser:
 ```html
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<title>Candlestick chart</title>
-<div id="chart" style="height: 480px"></div>
-<script type="module">
-  import { createChart } from 'https://cdn.jsdelivr.net/npm/@candlespan/core@0.1.3/dist/index.js'
+  <meta charset="utf-8" />
+  <title>Candlestick chart</title>
+  <div id="chart" style="height: 480px"></div>
+  <script type="module">
+    import { createChart } from 'https://cdn.jsdelivr.net/npm/@candlespan/core@0.1.3/dist/index.js';
 
-  // Made-up prices, so that it runs as it is.
-  const SPANS = { '1m': 60_000, '1h': 3_600_000 }
-  const priceAt = (time) => 100 + 9 * Math.sin(time / 4e7) + 2 * Math.sin(time / 5e5) + 0.3 * Math.sin(time / 7000)
-  const barAt = (time, span) => {
-    const end = Math.min(time + span, Date.now())
-    const prices = Array.from({ length: 61 }, (_, i) => priceAt(time + (i * (end - time)) / 60))
-    return { time, open: prices[0], high: Math.max(...prices), low: Math.min(...prices), close: prices[60] }
-  }
-  const openBar = (span) => Math.floor(Date.now() / span) * span // when it began
+    // Made-up prices, so that it runs as it is.
+    const SPANS = { '1m': 60_000, '1h': 3_600_000 };
+    const priceAt = (time) => 100 + 9 * Math.sin(time / 4e7) + 2 * Math.sin(time / 5e5) + 0.3 * Math.sin(time / 7000);
+    const barAt = (time, span) => {
+      const end = Math.min(time + span, Date.now());
+      const prices = Array.from({ length: 61 }, (_, i) => priceAt(time + (i * (end - time)) / 60));
+      return { time, open: prices[0], high: Math.max(...prices), low: Math.min(...prices), close: prices[60] };
+    };
+    const openBar = (span) => Math.floor(Date.now() / span) * span; // when it began
 
-  const datafeed = {
-    async resolveSymbol(symbol) {
-      return { id: symbol, name: symbol, tickSize: 0.01, timezone: 'UTC', intervals: ['1m', '1h'] }
-    },
-    async getBars({ interval, before, limit }) {
-      const span = SPANS[interval]
-      const end = before ?? openBar(span) + span
-      return Array.from({ length: limit }, (_, i) => barAt(end - (limit - i) * span, span))
-    },
-    subscribeBars({ interval }, { onBar }) {
-      const span = SPANS[interval]
-      const timer = setInterval(() => onBar(barAt(openBar(span), span)), 1000)
-      return () => clearInterval(timer)
-    },
-  }
+    const datafeed = {
+      async resolveSymbol(symbol) {
+        return { id: symbol, name: symbol, tickSize: 0.01, timezone: 'UTC', intervals: ['1m', '1h'] };
+      },
+      async getBars({ interval, before, limit }) {
+        const span = SPANS[interval];
+        const end = before ?? openBar(span) + span;
+        return Array.from({ length: limit }, (_, i) => barAt(end - (limit - i) * span, span));
+      },
+      subscribeBars({ interval }, { onBar }) {
+        const span = SPANS[interval];
+        const timer = setInterval(() => onBar(barAt(openBar(span), span)), 1000);
+        return () => clearInterval(timer);
+      },
+    };
 
-  createChart(document.getElementById('chart'), { symbol: 'DEMO', interval: '1m', datafeed })
-</script>
+    createChart(document.getElementById('chart'), { symbol: 'DEMO', interval: '1m', datafeed });
+  </script>
 </html>
 ```
 
@@ -67,40 +67,46 @@ began, in milliseconds since 1970 in UTC. For a day that is midnight:
 ```html
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<title>Candlestick chart with volume</title>
-<div id="chart" style="height: 480px"></div>
-<script type="importmap">
-  {
-    "imports": {
-      "@candlespan/core": "https://cdn.jsdelivr.net/npm/@candlespan/core@0.1.3/dist/index.js",
-      "@candlespan/core/internal/": "https://cdn.jsdelivr.net/npm/@candlespan/core@0.1.3/dist/internal/",
-      "@candlespan/indicators/volume": "https://cdn.jsdelivr.net/npm/@candlespan/indicators@0.1.3/dist/volume.js"
+  <meta charset="utf-8" />
+  <title>Candlestick chart with volume</title>
+  <div id="chart" style="height: 480px"></div>
+  <script type="importmap">
+    {
+      "imports": {
+        "@candlespan/core": "https://cdn.jsdelivr.net/npm/@candlespan/core@0.1.3/dist/index.js",
+        "@candlespan/core/internal/": "https://cdn.jsdelivr.net/npm/@candlespan/core@0.1.3/dist/internal/",
+        "@candlespan/indicators/volume": "https://cdn.jsdelivr.net/npm/@candlespan/indicators@0.1.3/dist/volume.js"
+      }
     }
-  }
-</script>
-<script type="module">
-  import { createChart } from '@candlespan/core'
-  import { volume } from '@candlespan/indicators/volume'
+  </script>
+  <script type="module">
+    import { createChart } from '@candlespan/core';
+    import { volume } from '@candlespan/indicators/volume';
 
-  const bars = [
-    { time: Date.UTC(2026, 0, 5), open: 100, high: 104, low: 99, close: 103, volume: 1200 },
-    { time: Date.UTC(2026, 0, 6), open: 103, high: 105, low: 101, close: 102, volume: 900 },
-    { time: Date.UTC(2026, 0, 7), open: 102, high: 108, low: 102, close: 107, volume: 1700 },
-    { time: Date.UTC(2026, 0, 8), open: 107, high: 109, low: 104, close: 105, volume: 1100 },
-    { time: Date.UTC(2026, 0, 9), open: 105, high: 111, low: 105, close: 110, volume: 1500 },
-  ]
+    const bars = [
+      { time: Date.UTC(2026, 0, 5), open: 100, high: 104, low: 99, close: 103, volume: 1200 },
+      { time: Date.UTC(2026, 0, 6), open: 103, high: 105, low: 101, close: 102, volume: 900 },
+      { time: Date.UTC(2026, 0, 7), open: 102, high: 108, low: 102, close: 107, volume: 1700 },
+      { time: Date.UTC(2026, 0, 8), open: 107, high: 109, low: 104, close: 105, volume: 1100 },
+      { time: Date.UTC(2026, 0, 9), open: 105, high: 111, low: 105, close: 110, volume: 1500 },
+    ];
 
-  const datafeed = {
-    resolveSymbol: async (symbol) => ({ id: symbol, name: symbol, tickSize: 0.01, timezone: 'UTC', intervals: ['1D'] }),
-    // All bars at once, and nothing older.
-    getBars: async ({ before }) => (before === undefined ? bars : []),
-    // No live prices.
-    subscribeBars: () => () => {},
-  }
+    const datafeed = {
+      resolveSymbol: async (symbol) => ({
+        id: symbol,
+        name: symbol,
+        tickSize: 0.01,
+        timezone: 'UTC',
+        intervals: ['1D'],
+      }),
+      // All bars at once, and nothing older.
+      getBars: async ({ before }) => (before === undefined ? bars : []),
+      // No live prices.
+      subscribeBars: () => () => {},
+    };
 
-  createChart(document.getElementById('chart'), { symbol: 'ACME', interval: '1D', datafeed, modules: [volume()] })
-</script>
+    createChart(document.getElementById('chart'), { symbol: 'ACME', interval: '1D', datafeed, modules: [volume()] });
+  </script>
 </html>
 ```
 
@@ -119,12 +125,12 @@ this in place of the whole `<script>` of the first example:
 
 ```html
 <script type="module">
-  import { createChart } from 'https://cdn.jsdelivr.net/npm/@candlespan/core@0.1.3/dist/index.js'
-  import { createDatafeed } from 'https://cdn.jsdelivr.net/npm/@candlespan/core@0.1.3/examples/plain-js/datafeed.js'
+  import { createChart } from 'https://cdn.jsdelivr.net/npm/@candlespan/core@0.1.3/dist/index.js';
+  import { createDatafeed } from 'https://cdn.jsdelivr.net/npm/@candlespan/core@0.1.3/examples/plain-js/datafeed.js';
 
-  const datafeed = createDatafeed(window) // one for all charts of the page
+  const datafeed = createDatafeed(window); // one for all charts of the page
 
-  createChart(document.getElementById('chart'), { symbol: 'BTCUSDT', interval: '1m', datafeed })
+  createChart(document.getElementById('chart'), { symbol: 'BTCUSDT', interval: '1m', datafeed });
 </script>
 ```
 
@@ -143,12 +149,12 @@ connection. The chart then says when its prices are not live, and loads what it 
 
 ```html
 <script type="module">
-  import { createChart } from '@candlespan/core'
+  import { createChart } from '@candlespan/core';
 
-  const chart = createChart(document.getElementById('chart'), { symbol: 'DEMO', interval: '1m', datafeed })
+  const chart = createChart(document.getElementById('chart'), { symbol: 'DEMO', interval: '1m', datafeed });
 
-  document.getElementById('hour').onclick = () => chart.update({ interval: '1h' })
-  document.getElementById('close').onclick = () => chart.destroy()
+  document.getElementById('hour').onclick = () => chart.update({ interval: '1h' });
+  document.getElementById('close').onclick = () => chart.destroy();
 </script>
 ```
 

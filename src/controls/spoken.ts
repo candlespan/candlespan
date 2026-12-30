@@ -1,4 +1,4 @@
-import { shielded } from './element.ts'
+import { shielded } from './element.ts';
 
 /** A text that only screen readers get. It has to be in the page before its text is, or nobody announces that. */
 export const spokenText = (parent: HTMLElement | null, attributes: Record<string, string>): HTMLElement =>
@@ -10,4 +10,4 @@ export const spokenText = (parent: HTMLElement | null, attributes: Record<string
       ...{ overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' },
     },
     attributes,
-  )
+  );

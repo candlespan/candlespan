@@ -4,11 +4,11 @@ What a trader has bought and sold, dividends, earnings, splits, news and kinds o
 your own, at the bars where they belong. `@candlespan/events` needs nothing but the core.
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { events } from '@candlespan/events'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { events } from '@candlespan/events';
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
-  const symbolId = 'XNAS:DEMO' // the `id` that your datafeed gives
+  const symbolId = 'XNAS:DEMO'; // the `id` that your datafeed gives
   return createChart(container, {
     symbol: 'DEMO',
     interval: '1D',
@@ -17,14 +17,22 @@ export function show(container: HTMLElement, datafeed: Datafeed) {
       events({
         available: ['trade', 'dividend', 'rating'],
         source: [
-          { symbolId, id: 'a', kind: 'trade', side: 'buy', time: Date.parse('2026-03-16T14:05Z'), price: 102.5, quantity: { units: 3, unit: 'shares' } },
+          {
+            symbolId,
+            id: 'a',
+            kind: 'trade',
+            side: 'buy',
+            time: Date.parse('2026-03-16T14:05Z'),
+            price: 102.5,
+            quantity: { units: 3, unit: 'shares' },
+          },
           { symbolId, id: 'b', kind: 'dividend', time: '2026-03-17', amount: 0.6, currency: 'USD' },
           { symbolId, id: 'c', kind: 'rating', time: '2026-03-19', title: 'Upgraded' },
         ],
         looks: { rating: { label: 'Ratings', mark: 'R' } },
       }),
     ],
-  })
+  });
 }
 ```
 
@@ -39,13 +47,13 @@ the next 30 days, and has a switch for each kind.
 Each event has an `id`, the `symbolId` and a `time`. The `id` is unique for its symbol over all kinds,
 and stays when you correct the event.
 
-| `kind` | |
-|---|---|
-| `trade` | `side`, `price`, `quantity: { units, unit }`. One for each execution, never an average. |
-| `dividend` | `amount` for one share and `currency`. The time is the ex-date. |
-| `earnings` | `period`, and `detail` if you like. `time: null` while the date is not known. |
-| `split` | `before` and `after`: two for one is 1 and 2. |
-| `news` and yours | `title`, and `detail` if you like. |
+| `kind`           |                                                                                         |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| `trade`          | `side`, `price`, `quantity: { units, unit }`. One for each execution, never an average. |
+| `dividend`       | `amount` for one share and `currency`. The time is the ex-date.                         |
+| `earnings`       | `period`, and `detail` if you like. `time: null` while the date is not known.           |
+| `split`          | `before` and `after`: two for one is 1 and 2.                                           |
+| `news` and yours | `title`, and `detail` if you like.                                                      |
 
 A number for a time is an instant in Unix milliseconds. A text like `'2026-03-17'` is a whole trading day at
 the exchange. A trade always has its instant.
@@ -60,7 +68,7 @@ your own needs nothing more. For one that comes later name the type first:
 price on the chart, and only you know which. Give it as `chartPrice`:
 
 ```ts
-import type { ChartEvent } from '@candlespan/events'
+import type { ChartEvent } from '@candlespan/events';
 
 export const bought: ChartEvent<'trade'> = {
   symbolId: 'XNAS:DEMO',
@@ -71,7 +79,7 @@ export const bought: ChartEvent<'trade'> = {
   price: 102.5,
   chartPrice: 51.25, // after a split of two for one
   quantity: { units: 3, unit: 'shares' },
-}
+};
 ```
 
 Without `chartPrice` you promise that both are the same. With `null` nobody knows it, and the trade
@@ -83,27 +91,27 @@ A list has everything at once. For a long history give a class. It is asked for 
 with a screen more on both sides, and for the next 30 days:
 
 ```ts
-import type { ChartEvent, EventChange, EventRequest, EventSource } from '@candlespan/events'
+import type { ChartEvent, EventChange, EventRequest, EventSource } from '@candlespan/events';
 
-declare const socket: { on(channel: string, on: { message(message: any): void; close(): void }): () => void }
+declare const socket: { on(channel: string, on: { message(message: any): void; close(): void }): () => void };
 
 export class AccountEvents implements EventSource {
-  private readonly account: string
+  private readonly account: string;
 
   constructor(account: string) {
-    this.account = account
+    this.account = account;
   }
 
   async getEvents({ symbolId, available, from, to }: EventRequest, signal: AbortSignal): Promise<ChartEvent[]> {
-    const query = new URLSearchParams({ symbolId, kinds: available.join(), from: `${from}`, to: `${to}` })
-    const answer = await fetch(`/accounts/${this.account}/events?${query}`, { signal })
-    if (!answer.ok) throw new Error(`HTTP ${answer.status}`)
-    return answer.json()
+    const query = new URLSearchParams({ symbolId, kinds: available.join(), from: `${from}`, to: `${to}` });
+    const answer = await fetch(`/accounts/${this.account}/events?${query}`, { signal });
+    if (!answer.ok) throw new Error(`HTTP ${answer.status}`);
+    return answer.json();
   }
 
   // What happens from now on, such as a new fill.
   watch(symbolId: string, tell: (change: EventChange) => void, lost: () => void) {
-    return socket.on(`fills:${symbolId}`, { message: (fill) => tell({ changed: [fill] }), close: lost })
+    return socket.on(`fills:${symbolId}`, { message: (fill) => tell({ changed: [fill] }), close: lost });
   }
 }
 ```
@@ -122,13 +130,13 @@ export class AccountEvents implements EventSource {
 A source belongs to one account. Before another person signs in, or on sign-out, take it away:
 
 ```ts
-import type { EventsApi, EventSource } from '@candlespan/events'
+import type { EventsApi, EventSource } from '@candlespan/events';
 
 // Your class from above.
-declare const AccountEvents: new (account: string) => EventSource
+declare const AccountEvents: new (account: string) => EventSource;
 
-export const signOut = (events: EventsApi) => events.update({ source: [] })
-export const signIn = (events: EventsApi, account: string) => events.update({ source: new AccountEvents(account) })
+export const signOut = (events: EventsApi) => events.update({ source: [] });
+export const signIn = (events: EventsApi, account: string) => events.update({ source: new AccountEvents(account) });
 ```
 
 From that call on nothing of the old account is shown, also not from an answer that is still on its way. With another
@@ -140,35 +148,38 @@ From that call on nothing of the old account is shown, also not from an answer t
 `popup` fills our dialog in place of our facts, and returns what cleans up:
 
 ```ts
-import { events } from '@candlespan/events'
+import { events } from '@candlespan/events';
 
-declare function openReport(id: string): void
+declare function openReport(id: string): void;
 
 export const module = events({
   onPress({ event, preventDefault }) {
-    if (event.kind !== 'earnings') return
-    preventDefault()
-    openReport(event.id)
+    if (event.kind !== 'earnings') return;
+    preventDefault();
+    openReport(event.id);
   },
   popup({ event, element, signal }) {
-    element.textContent = 'Loading'
+    element.textContent = 'Loading';
     void fetch(`/events/${event.id}`, { signal })
       .then((answer) => answer.text())
-      .then((text) => void (element.textContent = text), () => void (element.textContent = 'Not available'))
+      .then(
+        (text) => void (element.textContent = text),
+        () => void (element.textContent = 'Not available'),
+      );
   },
-})
+});
 ```
 
 ## Options
 
-| | |
-|---|---|
-| `source` | A list or your class. Default: none. |
-| `available` | The kinds, in their order. |
-| `hidden` | Kinds that are off until the trader switches them on. |
-| `looks` | For each kind `label`, `mark` (one letter), `color` (one, or a function of the event) and `text` (a function that gives a short text in place of ours). |
-| `controls` | `false`: no button of ours. Open the list with `chart.modules.events.open(button)`, [as our other lists](using-modules.md#open-our-lists-from-your-own-button). |
-| `onPress`, `popup` | See above. |
+|                    |                                                                                                                                                                 |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `source`           | A list or your class. Default: none.                                                                                                                            |
+| `available`        | The kinds, in their order.                                                                                                                                      |
+| `hidden`           | Kinds that are off until the trader switches them on.                                                                                                           |
+| `looks`            | For each kind `label`, `mark` (one letter), `color` (one, or a function of the event) and `text` (a function that gives a short text in place of ours).         |
+| `controls`         | `false`: no button of ours. Open the list with `chart.modules.events.open(button)`, [as our other lists](using-modules.md#open-our-lists-from-your-own-button). |
+| `onPress`, `popup` | See above.                                                                                                                                                      |
 
 `chart.modules.events.update({ source })` changes them later. What you do not name stays.
 

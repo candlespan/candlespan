@@ -4,15 +4,15 @@ The integrator lists the indicators that exist. The trader decides which of them
 are on the chart, and with which settings.
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { ema, indicators, macd, rsi, sma } from '@candlespan/indicators'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { ema, indicators, macd, rsi, sma } from '@candlespan/indicators';
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
   const studies = indicators({
     available: [sma, ema, rsi, macd],
     initial: [{ id: 'sma', inputs: { length: 50 } }],
-  })
-  return createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [studies] })
+  });
+  return createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [studies] });
 }
 ```
 
@@ -25,17 +25,17 @@ the mouse or the focus is on it, or with the next change of the list. Once
 the list is another one than yours, the menu also has "Default". All of it works
 with a mouse, with touch and with the keyboard, in the colors and the language of the chart.
 
-| Option | Default | |
-|---|---|---|
-| `available` | required | What can be added to a chart. |
-| `initial` | none | What a trader has who has never changed the list, as `{ id, inputs }[]`. Inputs that are missing take their default. An id that is not in `available`, or an input that its indicator does not have, is a compile error. A list from elsewhere has any ids: `indicators<Available>({ available, initial: list })`. It is copied once, when you call `indicators`. |
-| `onChange` | none | Gets the whole list as `{ key, id, inputs }[]` after every change, whoever made it. To store the list you do not need it, see below. |
-| `sets` | none | Whole lists of indicators by name, yours and those that a trader saves. See [below](#sets-of-indicators). |
-| `controls` | `true` | Whether traders can add, configure and remove indicators. With `false` only your code can, and nothing of this module is above the chart. Your page can still [open our list](using-modules.md#open-our-lists-from-your-own-button) for them. |
-| `denied` | none | Indicators of `available` that this customer does not have, each with the reason: `{ 'acme/trend': 'Not for your account' }`. See [below](#lock-some-for-a-customer). |
-| `onDenied` | none | Called with the id when a trader picks a denied one in the menu. |
-| `place` | `'end'` | Where the button stands: `'top'`, `'end'` or [an element of your page](using-modules.md#in-your-own-page). |
-| `legend` | `true` | Whether each indicator has a row with its values. Without it there are no buttons to configure or remove one. An indicator that fails always has a row. |
+| Option      | Default  |                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `available` | required | What can be added to a chart.                                                                                                                                                                                                                                                                                                                                     |
+| `initial`   | none     | What a trader has who has never changed the list, as `{ id, inputs }[]`. Inputs that are missing take their default. An id that is not in `available`, or an input that its indicator does not have, is a compile error. A list from elsewhere has any ids: `indicators<Available>({ available, initial: list })`. It is copied once, when you call `indicators`. |
+| `onChange`  | none     | Gets the whole list as `{ key, id, inputs }[]` after every change, whoever made it. To store the list you do not need it, see below.                                                                                                                                                                                                                              |
+| `sets`      | none     | Whole lists of indicators by name, yours and those that a trader saves. See [below](#sets-of-indicators).                                                                                                                                                                                                                                                         |
+| `controls`  | `true`   | Whether traders can add, configure and remove indicators. With `false` only your code can, and nothing of this module is above the chart. Your page can still [open our list](using-modules.md#open-our-lists-from-your-own-button) for them.                                                                                                                     |
+| `denied`    | none     | Indicators of `available` that this customer does not have, each with the reason: `{ 'acme/trend': 'Not for your account' }`. See [below](#lock-some-for-a-customer).                                                                                                                                                                                             |
+| `onDenied`  | none     | Called with the id when a trader picks a denied one in the menu.                                                                                                                                                                                                                                                                                                  |
+| `place`     | `'end'`  | Where the button stands: `'top'`, `'end'` or [an element of your page](using-modules.md#in-your-own-page).                                                                                                                                                                                                                                                        |
+| `legend`    | `true`   | Whether each indicator has a row with its values. Without it there are no buttons to configure or remove one. An indicator that fails always has a row.                                                                                                                                                                                                           |
 
 ## Save them for a user
 
@@ -55,20 +55,20 @@ The chart keeps the list with everything else that a trader sets. Store what
 `chart.modules.indicators` changes one chart:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { indicators, rsi, sma } from '@candlespan/indicators'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { indicators, rsi, sma } from '@candlespan/indicators';
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
-  const studies = indicators({ available: [sma, rsi], controls: false })
-  const chart = createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [studies] })
+  const studies = indicators({ available: [sma, rsi], controls: false });
+  const chart = createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [studies] });
 
-  const api = chart.modules.indicators
-  const added = api?.add({ id: 'rsi', inputs: { length: 7 } }) // 'macd' would be a compile error here
-  if (added) api?.change(added, { inputs: { length: 21 } }) // the other inputs stay
-  for (const item of api?.active ?? []) if (item.id === 'sma') api?.remove(item)
-  api?.reset() // the list is `initial` again
-  if (api?.canUndo) api.undo() // as if nobody had called reset
-  api?.update({ controls: true })
+  const api = chart.modules.indicators;
+  const added = api?.add({ id: 'rsi', inputs: { length: 7 } }); // 'macd' would be a compile error here
+  if (added) api?.change(added, { inputs: { length: 21 } }); // the other inputs stay
+  for (const item of api?.active ?? []) if (item.id === 'sma') api?.remove(item);
+  api?.reset(); // the list is `initial` again
+  if (api?.canUndo) api.undo(); // as if nobody had called reset
+  api?.update({ controls: true });
 }
 ```
 
@@ -85,22 +85,22 @@ export function show(container: HTMLElement, datafeed: Datafeed) {
 says something else:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { indicators, rsi } from '@candlespan/indicators'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { indicators, rsi } from '@candlespan/indicators';
 
 export function show(container: HTMLElement, datafeed: Datafeed, notify: (text: string) => void) {
-  const studies = indicators({ available: [rsi], initial: [{ id: 'rsi' }] })
-  const chart = createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [studies] })
+  const studies = indicators({ available: [rsi], initial: [{ id: 'rsi' }] });
+  const chart = createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [studies] });
 
-  const api = chart.modules.indicators
-  const item = api?.active[0]
-  if (!api || !item) return chart
-  console.log(api.valuesOf(item)) // null now, later { time, closed: false, values: { value: 71.24 } }
+  const api = chart.modules.indicators;
+  const item = api?.active[0];
+  if (!api || !item) return chart;
+  console.log(api.valuesOf(item)); // null now, later { time, closed: false, values: { value: 71.24 } }
   const end = api.watchValues(item, ({ closed, values: { value } }) => {
-    if (closed && typeof value === 'number' && value > 70) notify(`RSI ${value.toFixed(1)}`)
-  })
-  addEventListener('pagehide', end)
-  return chart
+    if (closed && typeof value === 'number' && value > 70) notify(`RSI ${value.toFixed(1)}`);
+  });
+  addEventListener('pagehide', end);
+  return chart;
 }
 ```
 
@@ -116,17 +116,17 @@ A trader saves the indicators of a chart as "Morning", with their settings and c
 chart with one press. You can offer sets of your own beside them:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { ema, indicators, rsi } from '@candlespan/indicators'
-import { indicatorSets } from '@candlespan/indicators/sets'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { ema, indicators, rsi } from '@candlespan/indicators';
+import { indicatorSets } from '@candlespan/indicators/sets';
 
 export function show(container: HTMLElement, datafeed: Datafeed, userId: string) {
   const sets = indicatorSets({
     user: userId,
     available: [{ id: 'trend', name: 'Trend', active: [{ id: 'ema', inputs: { length: 12 } }, { id: 'rsi' }] }],
-  })
-  const studies = indicators({ available: [ema, rsi], sets })
-  return createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [studies] })
+  });
+  const studies = indicators({ available: [ema, rsi], sets });
+  return createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [studies] });
 }
 ```
 
@@ -134,12 +134,12 @@ export function show(container: HTMLElement, datafeed: Datafeed, userId: string)
 click](context-menu.md). A set takes the place of all indicators of this chart. The symbol, the zoom, the volume and the
 drawings stay. A row says which set it was, and its "Undo" brings the old list back.
 
-| Option | Default | |
-|---|---|---|
-| `user` | this or `storage` | Your id of the trader, one that never changes. Their sets are in this browser then, under this id. [`removeLocalData(user)`](saving.md) takes them away. |
-| `storage` | this or `user` | Your server in the place of the browser. `null`: nobody can save, and there are only yours. |
-| `available` | none | Sets of yours, each with an `id`, a `name` and `active`, a list like `initial`. Inputs that are missing follow the default of the day on which the set is used. A wrong id is a compile error. |
-| `onError` | `console.error` | Hears what your storage throws, as a [`ChartError`](options.md#errors). |
+| Option      | Default           |                                                                                                                                                                                                |
+| ----------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `user`      | this or `storage` | Your id of the trader, one that never changes. Their sets are in this browser then, under this id. [`removeLocalData(user)`](saving.md) takes them away.                                       |
+| `storage`   | this or `user`    | Your server in the place of the browser. `null`: nobody can save, and there are only yours.                                                                                                    |
+| `available` | none              | Sets of yours, each with an `id`, a `name` and `active`, a list like `initial`. Inputs that are missing follow the default of the day on which the set is used. A wrong id is a compile error. |
+| `onError`   | `console.error`   | Hears what your storage throws, as a [`ChartError`](options.md#errors).                                                                                                                        |
 
 - **What is not as it was saved is said first.** An indicator that is gone or [denied](#lock-some-for-a-customer), an input that does not fit any more, or one from a list that somebody has changed: the list says what is different, and the chart stays until the trader presses "Use available". The saved set stays as it is.
 - A trader can choose one set for new charts. It comes to a chart without anything saved, in the place of `initial`, if it can be used as it is and arrives within two seconds. If not, a line in the chart says why. Only when your storage fails there is no line, because nobody knows then whether there is such a set.
@@ -152,18 +152,18 @@ drawings stay. A row says which set it was, and its "Undo" brings the old list b
 `chart.modules.indicators.sets` does all that the list does, also with `controls: false`:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { ema, indicators } from '@candlespan/indicators'
-import { indicatorSets } from '@candlespan/indicators/sets'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { ema, indicators } from '@candlespan/indicators';
+import { indicatorSets } from '@candlespan/indicators/sets';
 
 export function show(container: HTMLElement, datafeed: Datafeed, button: HTMLButtonElement) {
-  const studies = indicators({ available: [ema], controls: false, sets: indicatorSets({ user: 'guest' }) })
-  const chart = createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [studies] })
-  const sets = chart.modules.indicators?.sets
-  button.addEventListener('click', () => sets?.open(button))
-  const end = sets?.watch(() => (button.textContent = `Sets: ${sets.now.available.length}`))
-  if (end) addEventListener('pagehide', end)
-  return chart
+  const studies = indicators({ available: [ema], controls: false, sets: indicatorSets({ user: 'guest' }) });
+  const chart = createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [studies] });
+  const sets = chart.modules.indicators?.sets;
+  button.addEventListener('click', () => sets?.open(button));
+  const end = sets?.watch(() => (button.textContent = `Sets: ${sets.now.available.length}`));
+  if (end) addEventListener('pagehide', end);
+  return chart;
 }
 ```
 
@@ -177,22 +177,22 @@ export function show(container: HTMLElement, datafeed: Datafeed, button: HTMLBut
 `storage` keeps one row per trader, and never has to look into `value`:
 
 ```ts
-import { ema, indicators } from '@candlespan/indicators'
-import { indicatorSets, type SetStorage } from '@candlespan/indicators/sets'
+import { ema, indicators } from '@candlespan/indicators';
+import { indicatorSets, type SetStorage } from '@candlespan/indicators/sets';
 
 async function ask<T>(signal: AbortSignal, body?: string): Promise<T> {
   const response = await fetch('/me/indicator-sets', {
     ...{ signal, cache: 'no-store' },
     ...(body && { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body }),
-  })
-  if (!response.ok) throw new Error(String(response.status))
-  return response.json()
+  });
+  if (!response.ok) throw new Error(String(response.status));
+  return response.json();
 }
 const storage: SetStorage = {
   load: ({ signal }) => ask(signal),
   save: (change, { signal }) => ask(signal, JSON.stringify(change)),
-}
-export const studies = indicators({ available: [ema], sets: indicatorSets({ storage }) })
+};
+export const studies = indicators({ available: [ema], sets: indicatorSets({ storage }) });
 ```
 
 - `load` answers with the row `{ id: 'sets', rev, at, value }`. A trader without one has `rev: 0`, `at: 0` and `value: { version: 1, sets: [], defaultId: null }`.
@@ -203,98 +203,98 @@ export const studies = indicators({ available: [ema], sets: indicatorSets({ stor
 
 ## The ones that come with it
 
-| | Inputs and defaults | Where |
-|---|---|---|
-| `sma` | `length` 20, `color`, `width` | A line in the main pane |
-| `ema` | `length` 20, `color`, `width` | A line in the main pane |
-| `rsi` | `length` 14, `color`, `width` | Its own pane from 0 to 100, with lines at 30 and 70 |
-| `macd` | `fast` 12, `slow` 26, `signal` 9, `macdColor`, `macdWidth`, `signalColor`, `signalWidth` | Its own pane, columns and two lines |
-| `wma`, `hma`, `dema`, `tema` | `length` 20, `color`, `width` | A line in the main pane |
-| `bollingerBands` | `length` 20, `deviations` 2, `middleColor`, `bandColor`, `fillColor`, `opacity` 10, `width` | Three lines in the main pane, and the area between the outer ones |
-| `keltnerChannels` | `length` 20, `multiplier` 2, `atrLength` 10, and the look of `bollingerBands` | The same |
-| `donchianChannels` | `length` 20, and the look of `bollingerBands` | The same |
-| `supertrend` | `length` 10, `multiplier` 3, `upColor`, `downColor`, `width` | A line in two colors in the main pane |
-| `parabolicSar` | `step` 0.02, `most` 0.2, `color`, `size` | Points in the main pane |
-| `ichimoku` | `conversion` 9, `base` 26, `span` 52, `shift` 26, a color for each of the five lines, `opacity` 10, `width` | Five lines in the main pane, and the cloud |
-| `vwap` | `color`, `width` | A line in the main pane |
-| `atr` | `length` 14, `color`, `width` | Its own pane |
-| `stochastic` | `length` 14, `smoothing` 3, `signal` 3, `kColor`, `kWidth`, `dColor`, `dWidth` | Its own pane from 0 to 100, with lines at 20 and 80 |
-| `adx` | `length` 14, `smoothing` 14, `adxColor`, `plusColor`, `minusColor`, `width` | Its own pane with ADX, +DI and -DI |
-| `cci` | `length` 20, `color`, `width` | Its own pane, with lines at -100 and 100 |
-| `williamsR` | `length` 14, `color`, `width` | Its own pane from -100 to 0, with lines at -80 and -20 |
-| `obv` | `color`, `width` | Its own pane |
-| `mfi` | `length` 14, `color`, `width` | Its own pane from 0 to 100, with lines at 20 and 80 |
+|                              | Inputs and defaults                                                                                         | Where                                                             |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `sma`                        | `length` 20, `color`, `width`                                                                               | A line in the main pane                                           |
+| `ema`                        | `length` 20, `color`, `width`                                                                               | A line in the main pane                                           |
+| `rsi`                        | `length` 14, `color`, `width`                                                                               | Its own pane from 0 to 100, with lines at 30 and 70               |
+| `macd`                       | `fast` 12, `slow` 26, `signal` 9, `macdColor`, `macdWidth`, `signalColor`, `signalWidth`                    | Its own pane, columns and two lines                               |
+| `wma`, `hma`, `dema`, `tema` | `length` 20, `color`, `width`                                                                               | A line in the main pane                                           |
+| `bollingerBands`             | `length` 20, `deviations` 2, `middleColor`, `bandColor`, `fillColor`, `opacity` 10, `width`                 | Three lines in the main pane, and the area between the outer ones |
+| `keltnerChannels`            | `length` 20, `multiplier` 2, `atrLength` 10, and the look of `bollingerBands`                               | The same                                                          |
+| `donchianChannels`           | `length` 20, and the look of `bollingerBands`                                                               | The same                                                          |
+| `supertrend`                 | `length` 10, `multiplier` 3, `upColor`, `downColor`, `width`                                                | A line in two colors in the main pane                             |
+| `parabolicSar`               | `step` 0.02, `most` 0.2, `color`, `size`                                                                    | Points in the main pane                                           |
+| `ichimoku`                   | `conversion` 9, `base` 26, `span` 52, `shift` 26, a color for each of the five lines, `opacity` 10, `width` | Five lines in the main pane, and the cloud                        |
+| `vwap`                       | `color`, `width`                                                                                            | A line in the main pane                                           |
+| `atr`                        | `length` 14, `color`, `width`                                                                               | Its own pane                                                      |
+| `stochastic`                 | `length` 14, `smoothing` 3, `signal` 3, `kColor`, `kWidth`, `dColor`, `dWidth`                              | Its own pane from 0 to 100, with lines at 20 and 80               |
+| `adx`                        | `length` 14, `smoothing` 14, `adxColor`, `plusColor`, `minusColor`, `width`                                 | Its own pane with ADX, +DI and -DI                                |
+| `cci`                        | `length` 20, `color`, `width`                                                                               | Its own pane, with lines at -100 and 100                          |
+| `williamsR`                  | `length` 14, `color`, `width`                                                                               | Its own pane from -100 to 0, with lines at -80 and -20            |
+| `obv`                        | `color`, `width`                                                                                            | Its own pane                                                      |
+| `mfi`                        | `length` 14, `color`, `width`                                                                               | Its own pane from 0 to 100, with lines at 20 and 80               |
 
 Averages, all lines in the main pane:
 
-| | Inputs |
-|---|---|
-| `smma` | `length` 7, `color`, `width` |
-| `lsma` | `length` 25, `color`, `width` |
-| `vwma` | `length` 20, `color`, `width` |
-| `kama` | `length` 10, `fast` 2, `slow` 30, `color`, `width` |
-| `alma` | `length` 9, `offset` 0.85, `sigma` 6, `color`, `width` |
-| `averagePrice` | `source` `'median'`, `color`, `width` |
+|                | Inputs                                                 |
+| -------------- | ------------------------------------------------------ |
+| `smma`         | `length` 7, `color`, `width`                           |
+| `lsma`         | `length` 25, `color`, `width`                          |
+| `vwma`         | `length` 20, `color`, `width`                          |
+| `kama`         | `length` 10, `fast` 2, `slow` 30, `color`, `width`     |
+| `alma`         | `length` 9, `offset` 0.85, `sigma` 6, `color`, `width` |
+| `averagePrice` | `source` `'median'`, `color`, `width`                  |
 
 Trend:
 
-| | Inputs | Where |
-|---|---|---|
-| `pivotPoints` | `pivotColor`, `resistanceColor`, `supportColor`, `size` | Seven rows of points in the main pane |
-| `zigzag` | `deviation` 5 (%), `color`, `lastColor`, `width` | A line in the main pane, whose last part can still change |
-| `alligator` | `jaw` 13, `jawShift` 8, `teeth` 8, `teethShift` 5, `lips` 5, `lipsShift` 3, `jawColor`, `teethColor`, `lipsColor`, `width` | Three lines in the main pane, drawn ahead |
-| `chandelierExit` | `length` 22, `multiplier` 3, `longColor`, `shortColor`, `width` | Two lines in the main pane |
-| `fractals` | `length` 2, `highColor`, `lowColor` | Marks in the main pane |
-| `aroon` | `length` 25, `upColor`, `downColor`, `width` | Its own pane from 0 to 100, with lines at 30 and 70 |
-| `aroonOscillator` | `length` 25, `color`, `width` | Its own pane from -100 to 100, with a line at 0 |
-| `vortex` | `length` 14, `plusColor`, `minusColor`, `width` | Its own pane, with a line at 1 |
-| `bullPower`, `bearPower` | `length` 13 | Columns in a pane for each |
+|                          | Inputs                                                                                                                     | Where                                                     |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `pivotPoints`            | `pivotColor`, `resistanceColor`, `supportColor`, `size`                                                                    | Seven rows of points in the main pane                     |
+| `zigzag`                 | `deviation` 5 (%), `color`, `lastColor`, `width`                                                                           | A line in the main pane, whose last part can still change |
+| `alligator`              | `jaw` 13, `jawShift` 8, `teeth` 8, `teethShift` 5, `lips` 5, `lipsShift` 3, `jawColor`, `teethColor`, `lipsColor`, `width` | Three lines in the main pane, drawn ahead                 |
+| `chandelierExit`         | `length` 22, `multiplier` 3, `longColor`, `shortColor`, `width`                                                            | Two lines in the main pane                                |
+| `fractals`               | `length` 2, `highColor`, `lowColor`                                                                                        | Marks in the main pane                                    |
+| `aroon`                  | `length` 25, `upColor`, `downColor`, `width`                                                                               | Its own pane from 0 to 100, with lines at 30 and 70       |
+| `aroonOscillator`        | `length` 25, `color`, `width`                                                                                              | Its own pane from -100 to 100, with a line at 0           |
+| `vortex`                 | `length` 14, `plusColor`, `minusColor`, `width`                                                                            | Its own pane, with a line at 1                            |
+| `bullPower`, `bearPower` | `length` 13                                                                                                                | Columns in a pane for each                                |
 
 Volatility:
 
-| | Inputs | Where |
-|---|---|---|
-| `envelopes` | `length` 20, `percent` 2.5, and the look of `bollingerBands` | Three lines in the main pane, and the area between the outer ones |
-| `percentB` | `length` 20, `deviations` 2, `color`, `width` | Its own pane, with lines at 0 and 1 |
-| `bandwidth` | `length` 20, `deviations` 2, `color`, `width` | Its own pane |
-| `standardDeviation` | `length` 20, `color`, `width` | Its own pane |
-| `historicalVolatility` | `length` 20, `days` 252, `color`, `width` | Its own pane |
-| `choppiness` | `length` 14, `color`, `width` | Its own pane from 0 to 100, with lines at 38.2 and 61.8 |
-| `massIndex` | `smoothing` 9, `length` 25, `color`, `width` | Its own pane, with lines at 26.5 and 27 |
-| `ulcerIndex` | `length` 14, `color`, `width` | Its own pane |
-| `correlation(symbols)` | `symbol`, `length` 20, `color`, `width` | Its own pane, with lines at 1, 0 and -1. See [below](#correlation-with-another-symbol) |
+|                        | Inputs                                                       | Where                                                                                  |
+| ---------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `envelopes`            | `length` 20, `percent` 2.5, and the look of `bollingerBands` | Three lines in the main pane, and the area between the outer ones                      |
+| `percentB`             | `length` 20, `deviations` 2, `color`, `width`                | Its own pane, with lines at 0 and 1                                                    |
+| `bandwidth`            | `length` 20, `deviations` 2, `color`, `width`                | Its own pane                                                                           |
+| `standardDeviation`    | `length` 20, `color`, `width`                                | Its own pane                                                                           |
+| `historicalVolatility` | `length` 20, `days` 252, `color`, `width`                    | Its own pane                                                                           |
+| `choppiness`           | `length` 14, `color`, `width`                                | Its own pane from 0 to 100, with lines at 38.2 and 61.8                                |
+| `massIndex`            | `smoothing` 9, `length` 25, `color`, `width`                 | Its own pane, with lines at 26.5 and 27                                                |
+| `ulcerIndex`           | `length` 14, `color`, `width`                                | Its own pane                                                                           |
+| `correlation(symbols)` | `symbol`, `length` 20, `color`, `width`                      | Its own pane, with lines at 1, 0 and -1. See [below](#correlation-with-another-symbol) |
 
 Momentum, each in its own pane:
 
-| | Inputs | Where |
-|---|---|---|
-| `stochasticRsi` | `rsiLength` 14, `length` 14, `smoothing` 3, `signal` 3, `kColor`, `dColor`, `width` | From 0 to 100, with lines at 20 and 80 |
-| `momentum` | `length` 10, `color`, `width` | A line at 0 |
-| `roc` | `length` 9, `color`, `width` | A line at 0 |
-| `trix` | `length` 15, `signal` 9, `color`, `signalColor`, `width` | A line at 0 |
-| `awesomeOscillator` | `fast` 5, `slow` 34, `upColor`, `downColor` | Columns |
-| `ppo` | `fast` 12, `slow` 26, `signal` 9, `color`, `signalColor`, `width` | Columns and two lines |
-| `trueStrength` | `long` 25, `short` 13, `signal` 13, `color`, `signalColor`, `width` | A line at 0 |
-| `ultimateOscillator` | `short` 7, `middle` 14, `long` 28, `color`, `width` | From 0 to 100, with lines at 30 and 70 |
-| `detrendedPrice` | `length` 20, `color`, `width` | A line at 0 |
-| `chandeMomentum` | `length` 9, `color`, `width` | From -100 to 100, with lines at -50 and 50 |
-| `connorsRsi` | `length` 3, `streak` 2, `rank` 100, `color`, `width` | From 0 to 100, with lines at 10 and 90 |
-| `coppock` | `long` 14, `short` 11, `length` 10, `color`, `width` | A line at 0 |
-| `kst` | `rate1` to `rate4` 10, 15, 20, 30, `mean1` to `mean4` 10, 10, 10, 15, `signal` 9, `color`, `signalColor`, `width` | A line at 0 |
-| `fisherTransform` | `length` 9, `color`, `triggerColor`, `width` | A line at 0 |
-| `balanceOfPower` | `length` 14, `color`, `width` | A line at 0 |
+|                      | Inputs                                                                                                            | Where                                      |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `stochasticRsi`      | `rsiLength` 14, `length` 14, `smoothing` 3, `signal` 3, `kColor`, `dColor`, `width`                               | From 0 to 100, with lines at 20 and 80     |
+| `momentum`           | `length` 10, `color`, `width`                                                                                     | A line at 0                                |
+| `roc`                | `length` 9, `color`, `width`                                                                                      | A line at 0                                |
+| `trix`               | `length` 15, `signal` 9, `color`, `signalColor`, `width`                                                          | A line at 0                                |
+| `awesomeOscillator`  | `fast` 5, `slow` 34, `upColor`, `downColor`                                                                       | Columns                                    |
+| `ppo`                | `fast` 12, `slow` 26, `signal` 9, `color`, `signalColor`, `width`                                                 | Columns and two lines                      |
+| `trueStrength`       | `long` 25, `short` 13, `signal` 13, `color`, `signalColor`, `width`                                               | A line at 0                                |
+| `ultimateOscillator` | `short` 7, `middle` 14, `long` 28, `color`, `width`                                                               | From 0 to 100, with lines at 30 and 70     |
+| `detrendedPrice`     | `length` 20, `color`, `width`                                                                                     | A line at 0                                |
+| `chandeMomentum`     | `length` 9, `color`, `width`                                                                                      | From -100 to 100, with lines at -50 and 50 |
+| `connorsRsi`         | `length` 3, `streak` 2, `rank` 100, `color`, `width`                                                              | From 0 to 100, with lines at 10 and 90     |
+| `coppock`            | `long` 14, `short` 11, `length` 10, `color`, `width`                                                              | A line at 0                                |
+| `kst`                | `rate1` to `rate4` 10, 15, 20, 30, `mean1` to `mean4` 10, 10, 10, 15, `signal` 9, `color`, `signalColor`, `width` | A line at 0                                |
+| `fisherTransform`    | `length` 9, `color`, `triggerColor`, `width`                                                                      | A line at 0                                |
+| `balanceOfPower`     | `length` 14, `color`, `width`                                                                                     | A line at 0                                |
 
 Volume, each in its own pane:
 
-| | Inputs | Where |
-|---|---|---|
-| `accumulationDistribution` | `color`, `width` | |
-| `chaikinMoneyFlow` | `length` 20, `color`, `width` | A line at 0 |
-| `chaikinOscillator` | `fast` 3, `slow` 10, `color`, `width` | A line at 0 |
-| `forceIndex` | `length` 13, `color`, `width` | A line at 0 |
-| `easeOfMovement` | `length` 14, `divisor` 10000, `color`, `width` | A line at 0 |
-| `volumeOscillator` | as `ppo` | Columns and two lines |
-| `priceVolumeTrend` | `color`, `width` | |
+|                            | Inputs                                         | Where                 |
+| -------------------------- | ---------------------------------------------- | --------------------- |
+| `accumulationDistribution` | `color`, `width`                               |                       |
+| `chaikinMoneyFlow`         | `length` 20, `color`, `width`                  | A line at 0           |
+| `chaikinOscillator`        | `fast` 3, `slow` 10, `color`, `width`          | A line at 0           |
+| `forceIndex`               | `length` 13, `color`, `width`                  | A line at 0           |
+| `easeOfMovement`           | `length` 14, `divisor` 10000, `color`, `width` | A line at 0           |
+| `volumeOscillator`         | as `ppo`                                       | Columns and two lines |
+| `priceVolumeTrend`         | `color`, `width`                               |                       |
 
 Your page contains only those that you import. For all of them but the
 [correlation](#correlation-with-another-symbol) write `available: builtIn`, or `[...builtIn, yours]`, also from `@candlespan/indicators`:
@@ -306,72 +306,72 @@ with just the name that was typed comes first.
 
 ### How they are calculated
 
-| | Formula and smoothing | From |
-|---|---|---|
-| `sma` | The mean of the last closes. | |
-| `ema` | Each close counts 2 / (length + 1). It starts with the mean of its first closes. | |
-| `wma` | The newest close counts `length` times, the one before once less, the oldest one once. | |
-| `hma` | WMA(2 × WMA(length / 2) − WMA(length)) over √length bars, both rounded down. | Alan Hull, [Hull Moving Average](https://alanhull.com/hull-moving-average) |
-| `dema`, `tema` | 2 × E1 − E2, and 3 × E1 − 3 × E2 + E3. E1 is the EMA of the closes, E2 the EMA of E1, E3 that of E2. | Patrick Mulloy, Technical Analysis of Stocks & Commodities, 1994 |
-| `rsi` | 100 × average gain / (average gain + average loss), with Wilder's smoothing. 50 without any move. | J. Welles Wilder, New Concepts in Technical Trading Systems, 1978 |
-| `atr` | The average of the true range, with Wilder's smoothing: the mean of the first bars, then each new one counts 1 / length. The very first bar has only its high less its low. | The same book |
-| `macd` | EMA(fast) − EMA(slow), and the EMA of that as its signal. | Gerald Appel |
-| `bollingerBands` | SMA ± `deviations` × the standard deviation of the same closes, divided by `length` and not by one less. | John Bollinger, [Bollinger Bands](https://www.bollingerbands.com/bollinger-bands) |
-| `keltnerChannels` | EMA(`length`) ± `multiplier` × ATR(`atrLength`). Keltner himself took means of the typical price and of the range. | Chester Keltner, How to Make Money in Commodities, 1960, in the form of Linda Raschke |
-| `donchianChannels` | The highest high and the lowest low of `length` bars, the newest one too, and the middle between them. | Richard Donchian |
-| `supertrend` | (high + low) / 2 ± `multiplier` × ATR(`length`). Each band moves only towards the price until a close has broken it, and such a close changes the side. | Olivier Seban |
-| `parabolicSar` | SAR + factor × (extreme − SAR), never inside of the last two bars. The factor grows by `step` with each new extreme, up to `most`. At first it follows the first two closes. | Wilder, the same book |
-| `ichimoku` | Middles of the highest and lowest price of 9, 26 and 52 bars. Span A is the mean of the first two. Both spans are drawn `shift` bars later, and the close as many earlier. | Goichi Hosoda |
-| `vwap` | The sum of (high + low + close) / 3 × volume, by the sum of the volume, since the trading day opened. | |
-| `obv` | The volume added when the close is higher than the one before, and taken off when it is lower. | Joseph Granville, 1963 |
-| `mfi` | 100 × money at rising typical prices / money at rising and falling ones, where money is the typical price × volume. 50 without any move. | Gene Quong and Avrum Soudack, 1989 |
-| `adx` | +DI and −DI are the smoothed moves up and down by the smoothed true range. ADX is the average of 100 × their distance / their sum. All with Wilder's smoothing. | Wilder, the same book |
-| `cci` | (typical price − its mean) / (0.015 × its mean distance from that mean). | Donald Lambert, Commodities, 1980 |
-| `williamsR` | −100 × (highest high − close) / (highest high − lowest low). −50 where the price has not moved at all. | Larry Williams |
-| `stochastic` | %K is 100 × (close − lowest low) / (highest high − lowest low), then its mean over `smoothing` bars. %D is the mean of %K over `signal` bars. 50 where the price has not moved at all. | George Lane |
-| `smma` | The mean of the first closes, and then each new one counts 1 / length: Wilder's smoothing. | Wilder, the same book |
-| `lsma` | Where the straight line of least squares through the last closes ends, which is 3 × WMA − 2 × SMA. | |
-| `vwma` | The sum of close × volume by the sum of the volume. No value where nothing was traded. | |
-| `kama` | Goes (E × (2 / (fast + 1) − 2 / (slow + 1)) + 2 / (slow + 1))² of the way to each new close. E is the move over `length` bars by the sum of the moves in them. It starts with a close. | Perry Kaufman, Smarter Trading, 1995 |
-| `alma` | The closes with the weights exp(−(i − m)² / (2 s²)), where m is `offset` × (length − 1) and s is length / `sigma`. | Arnaud Legoux and Dimitrios Kouzis-Loukas, 2009 |
-| `averagePrice` | One price of each bar: (high + low) / 2, with the close / 3, with the open too / 4. | |
-| `pivotPoints` | P = (high + low + close) / 3 of the period before. R1 = 2P − low, S1 = 2P − high, R2 and S2 = P ± (high − low), R3 = high + 2 (P − low), S3 = low − 2 (high − P). The period is a trading day, for daily bars a month and for longer ones a year. | The traders on the floor |
-| `zigzag` | From a high to a low and back, whenever the price has come back by `deviation` percent. The last line goes to the furthest price since then and on to the newest close. | |
-| `alligator` | Wilder's smoothing of (high + low) / 2, three times, each drawn some bars later. | Bill Williams, New Trading Dimensions, 1998 |
-| `fractals` | A high above, or a low below, those of the `length` bars on both sides. Bars that are equal make no fractal. Drawn at that bar, known only `length` bars later. | The same book |
-| `chandelierExit` | Highest high − `multiplier` × ATR and lowest low + `multiplier` × ATR, all over `length` bars. Both are always shown. | Chuck LeBeau, in Alexander Elder, Come into My Trading Room, 2002 |
-| `aroon`, `aroonOscillator` | 100 × (length − bars since the highest high) / length, and the same for the lowest low, over length + 1 bars. If several are equal, the newest counts. The oscillator is the first less the second. | Tushar Chande, 1995 |
-| `vortex` | The sums of abs(high − low before) and of abs(low − high before), by the sum of the true range. | Etienne Botes and Douglas Siepman, 2010 |
-| `bullPower`, `bearPower` | High − EMA, and low − EMA. | Alexander Elder, Trading for a Living, 1993 |
-| `envelopes` | SMA ± `percent` percent of it. | |
-| `percentB`, `bandwidth` | (close − lower band) / (upper − lower), 0.5 where the price has not moved, and 100 × (upper − lower) / middle. | John Bollinger |
-| `standardDeviation` | That of the closes, divided by `length` as in `bollingerBands`. | |
-| `historicalVolatility` | The standard deviation of ln(close / close before), here divided by one less, × 100 × √bars of a year. A year has `days` trading days of the `hours` of the symbol, 52 weeks or 12 months. For a market that never closes set 365. | |
-| `choppiness` | 100 × log(sum of the true range / (highest high − lowest low)) / log(length). | E. W. Dreiss |
-| `massIndex` | The sum over `length` bars of E1 / E2. E1 is the EMA of high − low, E2 the EMA of E1. | Donald Dorsey, 1992 |
-| `correlation` | Pearson's coefficient of the closes of the chart and of the other symbol over the last `length` bars that both have. No value where one of the two has not moved. | Karl Pearson, 1895 |
-| `ulcerIndex` | The root of the mean of the squares of 100 × (close − highest close) / highest close. | Peter Martin, 1987 |
-| `stochasticRsi` | The formula of `stochastic` with the RSI as high, low and close. | Tushar Chande and Stanley Kroll, The New Technical Trader, 1994 |
-| `momentum`, `roc` | close − close `length` bars before, and the same in percent of the older one. | |
-| `trix` | By how many percent the EMA of the EMA of the EMA has moved since the bar before, and the EMA of that. | Jack Hutson, 1983 |
-| `awesomeOscillator` | SMA(`fast`) − SMA(`slow`) of (high + low) / 2. The color says whether it is above the column before. | Bill Williams, the same book |
-| `ppo` | 100 × (EMA(fast) − EMA(slow)) / EMA(slow), and the EMA of that as its signal. | Gerald Appel |
-| `trueStrength` | 100 × the EMA of the EMA of the moves, by that of their sizes. | William Blau, 1991 |
-| `ultimateOscillator` | 100 × (4 A + 2 B + C) / 7. Each is the sum of close − min(low, close before) by the sum of the true range, over the three lengths. | Larry Williams, 1985 |
-| `detrendedPrice` | The close length / 2 + 1 bars ago less the SMA of now. Not drawn back. | |
-| `chandeMomentum` | 100 × (sum of the gains − sum of the losses) / sum of both. | Tushar Chande, the same book |
-| `connorsRsi` | The mean of RSI(`length`), of the RSI(`streak`) of how many bars in a row the close went one way, and of the share of the last `rank` moves in percent that were smaller than this one. | Larry Connors, 2012 |
-| `coppock` | WMA(`length`) of ROC(`long`) + ROC(`short`). | Edwin Coppock, 1962 |
-| `kst` | The SMAs of four rates of change, once, twice, three and four times. Its signal is an SMA. | Martin Pring, 1992 |
-| `fisherTransform` | v = 0.66 × (place − 0.5) + 0.67 × v before, up to ±0.999, where place is that of (high + low) / 2 between its highest and lowest. Then ½ ln((1 + v) / (1 − v)) + ½ × the value before. The trigger is the value before. | John Ehlers, 2002 |
-| `balanceOfPower` | SMA of (close − open) / (high − low). | Igor Livshin, 2001 |
-| `accumulationDistribution` | Adds volume × ((close − low) − (high − close)) / (high − low) of each bar. | Marc Chaikin |
-| `chaikinMoneyFlow` | The sum of what `accumulationDistribution` adds, by the sum of the volume. | Marc Chaikin |
-| `chaikinOscillator` | EMA(`fast`) − EMA(`slow`) of `accumulationDistribution`. | Marc Chaikin |
-| `forceIndex` | EMA of (close − close before) × volume. | Alexander Elder, Trading for a Living, 1993 |
-| `easeOfMovement` | SMA of the move of (high + low) / 2 × (high − low) × `divisor` / volume. The divisor only makes the numbers handy: take a larger one for a larger volume. | Richard Arms |
-| `volumeOscillator` | The formula of `ppo` with the volume. | |
-| `priceVolumeTrend` | Adds volume × (close − close before) / close before of each bar. | |
+|                            | Formula and smoothing                                                                                                                                                                                                                             | From                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `sma`                      | The mean of the last closes.                                                                                                                                                                                                                      |                                                                                       |
+| `ema`                      | Each close counts 2 / (length + 1). It starts with the mean of its first closes.                                                                                                                                                                  |                                                                                       |
+| `wma`                      | The newest close counts `length` times, the one before once less, the oldest one once.                                                                                                                                                            |                                                                                       |
+| `hma`                      | WMA(2 × WMA(length / 2) − WMA(length)) over √length bars, both rounded down.                                                                                                                                                                      | Alan Hull, [Hull Moving Average](https://alanhull.com/hull-moving-average)            |
+| `dema`, `tema`             | 2 × E1 − E2, and 3 × E1 − 3 × E2 + E3. E1 is the EMA of the closes, E2 the EMA of E1, E3 that of E2.                                                                                                                                              | Patrick Mulloy, Technical Analysis of Stocks & Commodities, 1994                      |
+| `rsi`                      | 100 × average gain / (average gain + average loss), with Wilder's smoothing. 50 without any move.                                                                                                                                                 | J. Welles Wilder, New Concepts in Technical Trading Systems, 1978                     |
+| `atr`                      | The average of the true range, with Wilder's smoothing: the mean of the first bars, then each new one counts 1 / length. The very first bar has only its high less its low.                                                                       | The same book                                                                         |
+| `macd`                     | EMA(fast) − EMA(slow), and the EMA of that as its signal.                                                                                                                                                                                         | Gerald Appel                                                                          |
+| `bollingerBands`           | SMA ± `deviations` × the standard deviation of the same closes, divided by `length` and not by one less.                                                                                                                                          | John Bollinger, [Bollinger Bands](https://www.bollingerbands.com/bollinger-bands)     |
+| `keltnerChannels`          | EMA(`length`) ± `multiplier` × ATR(`atrLength`). Keltner himself took means of the typical price and of the range.                                                                                                                                | Chester Keltner, How to Make Money in Commodities, 1960, in the form of Linda Raschke |
+| `donchianChannels`         | The highest high and the lowest low of `length` bars, the newest one too, and the middle between them.                                                                                                                                            | Richard Donchian                                                                      |
+| `supertrend`               | (high + low) / 2 ± `multiplier` × ATR(`length`). Each band moves only towards the price until a close has broken it, and such a close changes the side.                                                                                           | Olivier Seban                                                                         |
+| `parabolicSar`             | SAR + factor × (extreme − SAR), never inside of the last two bars. The factor grows by `step` with each new extreme, up to `most`. At first it follows the first two closes.                                                                      | Wilder, the same book                                                                 |
+| `ichimoku`                 | Middles of the highest and lowest price of 9, 26 and 52 bars. Span A is the mean of the first two. Both spans are drawn `shift` bars later, and the close as many earlier.                                                                        | Goichi Hosoda                                                                         |
+| `vwap`                     | The sum of (high + low + close) / 3 × volume, by the sum of the volume, since the trading day opened.                                                                                                                                             |                                                                                       |
+| `obv`                      | The volume added when the close is higher than the one before, and taken off when it is lower.                                                                                                                                                    | Joseph Granville, 1963                                                                |
+| `mfi`                      | 100 × money at rising typical prices / money at rising and falling ones, where money is the typical price × volume. 50 without any move.                                                                                                          | Gene Quong and Avrum Soudack, 1989                                                    |
+| `adx`                      | +DI and −DI are the smoothed moves up and down by the smoothed true range. ADX is the average of 100 × their distance / their sum. All with Wilder's smoothing.                                                                                   | Wilder, the same book                                                                 |
+| `cci`                      | (typical price − its mean) / (0.015 × its mean distance from that mean).                                                                                                                                                                          | Donald Lambert, Commodities, 1980                                                     |
+| `williamsR`                | −100 × (highest high − close) / (highest high − lowest low). −50 where the price has not moved at all.                                                                                                                                            | Larry Williams                                                                        |
+| `stochastic`               | %K is 100 × (close − lowest low) / (highest high − lowest low), then its mean over `smoothing` bars. %D is the mean of %K over `signal` bars. 50 where the price has not moved at all.                                                            | George Lane                                                                           |
+| `smma`                     | The mean of the first closes, and then each new one counts 1 / length: Wilder's smoothing.                                                                                                                                                        | Wilder, the same book                                                                 |
+| `lsma`                     | Where the straight line of least squares through the last closes ends, which is 3 × WMA − 2 × SMA.                                                                                                                                                |                                                                                       |
+| `vwma`                     | The sum of close × volume by the sum of the volume. No value where nothing was traded.                                                                                                                                                            |                                                                                       |
+| `kama`                     | Goes (E × (2 / (fast + 1) − 2 / (slow + 1)) + 2 / (slow + 1))² of the way to each new close. E is the move over `length` bars by the sum of the moves in them. It starts with a close.                                                            | Perry Kaufman, Smarter Trading, 1995                                                  |
+| `alma`                     | The closes with the weights exp(−(i − m)² / (2 s²)), where m is `offset` × (length − 1) and s is length / `sigma`.                                                                                                                                | Arnaud Legoux and Dimitrios Kouzis-Loukas, 2009                                       |
+| `averagePrice`             | One price of each bar: (high + low) / 2, with the close / 3, with the open too / 4.                                                                                                                                                               |                                                                                       |
+| `pivotPoints`              | P = (high + low + close) / 3 of the period before. R1 = 2P − low, S1 = 2P − high, R2 and S2 = P ± (high − low), R3 = high + 2 (P − low), S3 = low − 2 (high − P). The period is a trading day, for daily bars a month and for longer ones a year. | The traders on the floor                                                              |
+| `zigzag`                   | From a high to a low and back, whenever the price has come back by `deviation` percent. The last line goes to the furthest price since then and on to the newest close.                                                                           |                                                                                       |
+| `alligator`                | Wilder's smoothing of (high + low) / 2, three times, each drawn some bars later.                                                                                                                                                                  | Bill Williams, New Trading Dimensions, 1998                                           |
+| `fractals`                 | A high above, or a low below, those of the `length` bars on both sides. Bars that are equal make no fractal. Drawn at that bar, known only `length` bars later.                                                                                   | The same book                                                                         |
+| `chandelierExit`           | Highest high − `multiplier` × ATR and lowest low + `multiplier` × ATR, all over `length` bars. Both are always shown.                                                                                                                             | Chuck LeBeau, in Alexander Elder, Come into My Trading Room, 2002                     |
+| `aroon`, `aroonOscillator` | 100 × (length − bars since the highest high) / length, and the same for the lowest low, over length + 1 bars. If several are equal, the newest counts. The oscillator is the first less the second.                                               | Tushar Chande, 1995                                                                   |
+| `vortex`                   | The sums of abs(high − low before) and of abs(low − high before), by the sum of the true range.                                                                                                                                                   | Etienne Botes and Douglas Siepman, 2010                                               |
+| `bullPower`, `bearPower`   | High − EMA, and low − EMA.                                                                                                                                                                                                                        | Alexander Elder, Trading for a Living, 1993                                           |
+| `envelopes`                | SMA ± `percent` percent of it.                                                                                                                                                                                                                    |                                                                                       |
+| `percentB`, `bandwidth`    | (close − lower band) / (upper − lower), 0.5 where the price has not moved, and 100 × (upper − lower) / middle.                                                                                                                                    | John Bollinger                                                                        |
+| `standardDeviation`        | That of the closes, divided by `length` as in `bollingerBands`.                                                                                                                                                                                   |                                                                                       |
+| `historicalVolatility`     | The standard deviation of ln(close / close before), here divided by one less, × 100 × √bars of a year. A year has `days` trading days of the `hours` of the symbol, 52 weeks or 12 months. For a market that never closes set 365.                |                                                                                       |
+| `choppiness`               | 100 × log(sum of the true range / (highest high − lowest low)) / log(length).                                                                                                                                                                     | E. W. Dreiss                                                                          |
+| `massIndex`                | The sum over `length` bars of E1 / E2. E1 is the EMA of high − low, E2 the EMA of E1.                                                                                                                                                             | Donald Dorsey, 1992                                                                   |
+| `correlation`              | Pearson's coefficient of the closes of the chart and of the other symbol over the last `length` bars that both have. No value where one of the two has not moved.                                                                                 | Karl Pearson, 1895                                                                    |
+| `ulcerIndex`               | The root of the mean of the squares of 100 × (close − highest close) / highest close.                                                                                                                                                             | Peter Martin, 1987                                                                    |
+| `stochasticRsi`            | The formula of `stochastic` with the RSI as high, low and close.                                                                                                                                                                                  | Tushar Chande and Stanley Kroll, The New Technical Trader, 1994                       |
+| `momentum`, `roc`          | close − close `length` bars before, and the same in percent of the older one.                                                                                                                                                                     |                                                                                       |
+| `trix`                     | By how many percent the EMA of the EMA of the EMA has moved since the bar before, and the EMA of that.                                                                                                                                            | Jack Hutson, 1983                                                                     |
+| `awesomeOscillator`        | SMA(`fast`) − SMA(`slow`) of (high + low) / 2. The color says whether it is above the column before.                                                                                                                                              | Bill Williams, the same book                                                          |
+| `ppo`                      | 100 × (EMA(fast) − EMA(slow)) / EMA(slow), and the EMA of that as its signal.                                                                                                                                                                     | Gerald Appel                                                                          |
+| `trueStrength`             | 100 × the EMA of the EMA of the moves, by that of their sizes.                                                                                                                                                                                    | William Blau, 1991                                                                    |
+| `ultimateOscillator`       | 100 × (4 A + 2 B + C) / 7. Each is the sum of close − min(low, close before) by the sum of the true range, over the three lengths.                                                                                                                | Larry Williams, 1985                                                                  |
+| `detrendedPrice`           | The close length / 2 + 1 bars ago less the SMA of now. Not drawn back.                                                                                                                                                                            |                                                                                       |
+| `chandeMomentum`           | 100 × (sum of the gains − sum of the losses) / sum of both.                                                                                                                                                                                       | Tushar Chande, the same book                                                          |
+| `connorsRsi`               | The mean of RSI(`length`), of the RSI(`streak`) of how many bars in a row the close went one way, and of the share of the last `rank` moves in percent that were smaller than this one.                                                           | Larry Connors, 2012                                                                   |
+| `coppock`                  | WMA(`length`) of ROC(`long`) + ROC(`short`).                                                                                                                                                                                                      | Edwin Coppock, 1962                                                                   |
+| `kst`                      | The SMAs of four rates of change, once, twice, three and four times. Its signal is an SMA.                                                                                                                                                        | Martin Pring, 1992                                                                    |
+| `fisherTransform`          | v = 0.66 × (place − 0.5) + 0.67 × v before, up to ±0.999, where place is that of (high + low) / 2 between its highest and lowest. Then ½ ln((1 + v) / (1 − v)) + ½ × the value before. The trigger is the value before.                           | John Ehlers, 2002                                                                     |
+| `balanceOfPower`           | SMA of (close − open) / (high − low).                                                                                                                                                                                                             | Igor Livshin, 2001                                                                    |
+| `accumulationDistribution` | Adds volume × ((close − low) − (high − close)) / (high − low) of each bar.                                                                                                                                                                        | Marc Chaikin                                                                          |
+| `chaikinMoneyFlow`         | The sum of what `accumulationDistribution` adds, by the sum of the volume.                                                                                                                                                                        | Marc Chaikin                                                                          |
+| `chaikinOscillator`        | EMA(`fast`) − EMA(`slow`) of `accumulationDistribution`.                                                                                                                                                                                          | Marc Chaikin                                                                          |
+| `forceIndex`               | EMA of (close − close before) × volume.                                                                                                                                                                                                           | Alexander Elder, Trading for a Living, 1993                                           |
+| `easeOfMovement`           | SMA of the move of (high + low) / 2 × (high − low) × `divisor` / volume. The divisor only makes the numbers handy: take a larger one for a larger volume.                                                                                         | Richard Arms                                                                          |
+| `volumeOscillator`         | The formula of `ppo` with the volume.                                                                                                                                                                                                             |                                                                                       |
+| `priceVolumeTrend`         | Adds volume × (close − close before) / close before of each bar.                                                                                                                                                                                  |                                                                                       |
 
 The day of `vwap` opens with the first session of the
 [`hours`](datafeed.md) of the symbol, and goes on over a break and after the close
@@ -401,15 +401,15 @@ bar, 0.03% of the price is possible, and much more with a length of 400 or 500.
 does not have it. The first one is the default:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { builtIn, correlation, indicators } from '@candlespan/indicators'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { builtIn, correlation, indicators } from '@candlespan/indicators';
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
   const studies = indicators({
     available: [...builtIn, correlation(['SPX', 'NDX', 'BTCUSD'])], // names that your datafeed knows
     initial: [{ id: 'correlation', inputs: { symbol: 'NDX' } }],
-  })
-  return createChart(container, { symbol: 'DEMO', interval: '1D', datafeed, modules: [studies] })
+  });
+  return createChart(container, { symbol: 'DEMO', interval: '1D', datafeed, modules: [studies] });
 }
 ```
 
@@ -429,7 +429,7 @@ to do with them. The chart draws it, and the trader gets the settings form,
 without any code of yours for that:
 
 ```ts
-import { defineIndicator } from '@candlespan/indicators'
+import { defineIndicator } from '@candlespan/indicators';
 
 /** How far the price has moved in the last bars. */
 export const change = defineIndicator({
@@ -445,29 +445,29 @@ export const change = defineIndicator({
   calculate: (bars, { length }) => ({
     value: bars.map((bar, i) => (i < length ? NaN : bar.close - bars[i - length]!.close)),
   }),
-})
+});
 ```
 
 Put it into `available` next to the others. `defineIndicator` throws for a
 definition that cannot work.
 
-| Field | |
-|---|---|
-| `id` | Stored in the saved lists of your users. Never change it. |
-| `name` | In the menu and in the legend, where the values of all number inputs follow it, except widths: `EMA 20`. In English: a [language](theme-and-language.md) translates it, and the labels and reasons below too, if its `texts` have them. |
-| `description` | Optional. What the name stands for, below it in the menu: `Exponential moving average`. |
-| `keywords` | Optional. Other words that the search in the menu finds it by, such as `['MA', 'mean']`. Nobody sees them. A language can translate each of them, and then both are found. |
-| `icon` | Optional. Beside its name in the menu: the path data of an SVG of 24 by 24, drawn as a line. |
-| `group` | Optional. The heading that it stands under in the menu. The groups stand in the order of `available`, and what has no group comes first. |
-| `inputs` | The settings. Every input has a `type`, a `label` and a `default`. `'integer'` and `'number'` can have `min` and `max`. `'color'` is written like `#3b82f6`. `'switch'` is `true` or `false`. `'choice'` has `options`, words that are saved and so must never change, and can have `labels` with what the form shows for them. `'source'` is the name of a price: `'open'`, `'high'`, `'low'`, `'close'`, `'median'`, `'typical'` or `'mean'`. |
-| `validate(inputs)` | Optional, for a rule between inputs. Returns what is wrong, or `null`. |
-| `read(saved)` | Optional, for an input that has another name in your next version: `(saved) => ({ ...saved, length: saved.period ?? saved.length })`. It gets the inputs of a saved list, whichever version has saved them, also this one. |
-| `warmup(inputs, about)` | How many bars have to come before a bar until its value is right. The chart loads that many, and shows no value before it has them. While a plot has no value at the newest bar, it loads older bars, up to ten times as many. Only where history really begins, values start as soon as `calculate` gives them. With 0 the chart lets none of its bars go above [`view.maxBars`](options.md#look-and-input), because the value may be a sum from the first one on. |
-| `pane` | `'main'` draws over the candles, `'own'` in a pane below them. |
-| `plots` | What is drawn. `{ type: 'line', color, width }` names the inputs with its color and its width. Without `width` it is 1.5 px wide. `{ type: 'points', color, width }` is a dot for each value, 4 px across without `width`. `ahead: 26` or `back: 26` draws a line or points so many bars later or earlier, 1 to 500, also as the name of an integer input that stays in there. With `scales: false` a line or points make no room for themselves on the axis, for levels that can lie far from the price. `{ type: 'columns' }` goes from the zero line, in the up and down colors of the theme, or in the one that `color` names. `{ type: 'mark', color, place: 'above' }` is an arrow at each bar that has a text, with the text behind it, up to 40 letters, and up to 100,000 different texts for one indicator. With `place: 'below'` it stands under the bar. A mark that you know only some bars later, such as a high, can have `back` too, and the legend then says that it was drawn later. At a bar that has not closed the arrow is hollow and the legend says "not confirmed yet", because the next price can take it away. |
-| `fills` | Optional. Areas between two plots, under the candles: `[{ between: ['upper', 'lower'], color: 'fill' }]`. `color` names a color input. `below` names another one for where the first plot is below the second. `opacity` names a number input in percent, without it the area has 10. |
-| `range`, `levels`, `decimals` | Optional, only for an own pane. A fixed axis such as `{ min: 0, max: 100 }`, dashed lines at these values, and how many decimals its numbers have. By default the axis fits what is visible, with two decimals more than a price. |
-| `calculate(bars, inputs, about)` | One number per bar for every plot, `NaN` for none, and for a mark a text or `null`. With `{ values, colors }` in place of the list a bar can have a color of its own: the name of a color input, or `null` for the color of the plot. It runs over all bars after every new price, so keep it fast. Most of ours calculate only the newest bars then: [how much that is](performance.md). A list of another length is an error, because the line would be shifted. `about` has the `symbol`, the `interval` and `complete`, which is `false` while older bars exist that are not loaded. You need `complete` only if your values can depend on them for longer than `warmup`. `barsOf` gives you the [bars of another symbol](#bars-of-another-symbol). |
+| Field                            |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                             | Stored in the saved lists of your users. Never change it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `name`                           | In the menu and in the legend, where the values of all number inputs follow it, except widths: `EMA 20`. In English: a [language](theme-and-language.md) translates it, and the labels and reasons below too, if its `texts` have them.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `description`                    | Optional. What the name stands for, below it in the menu: `Exponential moving average`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `keywords`                       | Optional. Other words that the search in the menu finds it by, such as `['MA', 'mean']`. Nobody sees them. A language can translate each of them, and then both are found.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `icon`                           | Optional. Beside its name in the menu: the path data of an SVG of 24 by 24, drawn as a line.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `group`                          | Optional. The heading that it stands under in the menu. The groups stand in the order of `available`, and what has no group comes first.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `inputs`                         | The settings. Every input has a `type`, a `label` and a `default`. `'integer'` and `'number'` can have `min` and `max`. `'color'` is written like `#3b82f6`. `'switch'` is `true` or `false`. `'choice'` has `options`, words that are saved and so must never change, and can have `labels` with what the form shows for them. `'source'` is the name of a price: `'open'`, `'high'`, `'low'`, `'close'`, `'median'`, `'typical'` or `'mean'`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `validate(inputs)`               | Optional, for a rule between inputs. Returns what is wrong, or `null`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `read(saved)`                    | Optional, for an input that has another name in your next version: `(saved) => ({ ...saved, length: saved.period ?? saved.length })`. It gets the inputs of a saved list, whichever version has saved them, also this one.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `warmup(inputs, about)`          | How many bars have to come before a bar until its value is right. The chart loads that many, and shows no value before it has them. While a plot has no value at the newest bar, it loads older bars, up to ten times as many. Only where history really begins, values start as soon as `calculate` gives them. With 0 the chart lets none of its bars go above [`view.maxBars`](options.md#look-and-input), because the value may be a sum from the first one on.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `pane`                           | `'main'` draws over the candles, `'own'` in a pane below them.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `plots`                          | What is drawn. `{ type: 'line', color, width }` names the inputs with its color and its width. Without `width` it is 1.5 px wide. `{ type: 'points', color, width }` is a dot for each value, 4 px across without `width`. `ahead: 26` or `back: 26` draws a line or points so many bars later or earlier, 1 to 500, also as the name of an integer input that stays in there. With `scales: false` a line or points make no room for themselves on the axis, for levels that can lie far from the price. `{ type: 'columns' }` goes from the zero line, in the up and down colors of the theme, or in the one that `color` names. `{ type: 'mark', color, place: 'above' }` is an arrow at each bar that has a text, with the text behind it, up to 40 letters, and up to 100,000 different texts for one indicator. With `place: 'below'` it stands under the bar. A mark that you know only some bars later, such as a high, can have `back` too, and the legend then says that it was drawn later. At a bar that has not closed the arrow is hollow and the legend says "not confirmed yet", because the next price can take it away. |
+| `fills`                          | Optional. Areas between two plots, under the candles: `[{ between: ['upper', 'lower'], color: 'fill' }]`. `color` names a color input. `below` names another one for where the first plot is below the second. `opacity` names a number input in percent, without it the area has 10.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `range`, `levels`, `decimals`    | Optional, only for an own pane. A fixed axis such as `{ min: 0, max: 100 }`, dashed lines at these values, and how many decimals its numbers have. By default the axis fits what is visible, with two decimals more than a price.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `calculate(bars, inputs, about)` | One number per bar for every plot, `NaN` for none, and for a mark a text or `null`. With `{ values, colors }` in place of the list a bar can have a color of its own: the name of a color input, or `null` for the color of the plot. It runs over all bars after every new price, so keep it fast. Most of ours calculate only the newest bars then: [how much that is](performance.md). A list of another length is an error, because the line would be shifted. `about` has the `symbol`, the `interval` and `complete`, which is `false` while older bars exist that are not loaded. You need `complete` only if your values can depend on them for longer than `warmup`. `barsOf` gives you the [bars of another symbol](#bars-of-another-symbol).                                                                                                                                                                                                                                                                                                                                                                                   |
 
 **Choose `warmup` for what the formula remembers, not for where it starts.** An
 average of the last 20 closes needs 19 bars before it. An EMA of 20 has a first
@@ -482,8 +482,8 @@ same numbers to the last digit. The functions know no chart, so they also run on
 your server:
 
 ```ts
-import { defineIndicator } from '@candlespan/indicators'
-import { deviation, pricesOf, simpleAverage } from '@candlespan/indicators/math'
+import { defineIndicator } from '@candlespan/indicators';
+import { deviation, pricesOf, simpleAverage } from '@candlespan/indicators/math';
 
 /** How many standard deviations the price is away from its average. */
 export const distance = defineIndicator({
@@ -498,28 +498,28 @@ export const distance = defineIndicator({
   pane: 'own',
   plots: { distance: { type: 'line', color: 'color' } },
   calculate(bars, { length, price }) {
-    const prices = pricesOf(bars, price)
-    const means = simpleAverage(prices, length)
-    const spread = deviation(prices, length, means)
-    return { distance: prices.map((each, i) => (each - means[i]!) / spread[i]!) }
+    const prices = pricesOf(bars, price);
+    const means = simpleAverage(prices, length);
+    const spread = deviation(prices, length, means);
+    return { distance: prices.map((each, i) => (each - means[i]!) / spread[i]!) };
   },
-})
+});
 ```
 
 Each takes a list of numbers and gives one number for each of them, `NaN` where there
 is none yet. `length` is a whole number from 1 on.
 
-| | |
-|---|---|
-| `simpleAverage(values, length)`, `weightedAverage` | The averages of `sma` and `wma`. |
-| `exponentialAverage(values, length, from?)` | That of `ema`. It never forgets a `NaN`: give `from`, the place where the values begin, or use `averageKnown`. |
-| `wilderAverage(values, length)` | The smoothing of `atr` and `adx`. Nor does this one forget a `NaN`. |
-| `averageKnown(values, average)` | An average of values that have gaps or begin late, such as a signal line: `averageKnown(line, (known) => exponentialAverage(known, 9))`. |
-| `highest(values, length)`, `lowest` | The largest and the smallest of the last values. |
-| `deviation(values, length, means)` | The standard deviation of the last values. `means` is their `simpleAverage`. |
-| `relativeStrength(values, length, complete)` | That of `rsi`. `complete` is in the `about` of `calculate`. |
-| `trueRange(bars)` | How far the price went since the close before. |
-| `pricesOf(bars, name)` | One price of each bar, by the value of an input of the type `'source'`. |
+|                                                    |                                                                                                                                          |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `simpleAverage(values, length)`, `weightedAverage` | The averages of `sma` and `wma`.                                                                                                         |
+| `exponentialAverage(values, length, from?)`        | That of `ema`. It never forgets a `NaN`: give `from`, the place where the values begin, or use `averageKnown`.                           |
+| `wilderAverage(values, length)`                    | The smoothing of `atr` and `adx`. Nor does this one forget a `NaN`.                                                                      |
+| `averageKnown(values, average)`                    | An average of values that have gaps or begin late, such as a signal line: `averageKnown(line, (known) => exponentialAverage(known, 9))`. |
+| `highest(values, length)`, `lowest`                | The largest and the smallest of the last values.                                                                                         |
+| `deviation(values, length, means)`                 | The standard deviation of the last values. `means` is their `simpleAverage`.                                                             |
+| `relativeStrength(values, length, complete)`       | That of `rsi`. `complete` is in the `about` of `calculate`.                                                                              |
+| `trueRange(bars)`                                  | How far the price went since the close before.                                                                                           |
+| `pricesOf(bars, name)`                             | One price of each bar, by the value of an input of the type `'source'`.                                                                  |
 
 ### Bars of another symbol
 
@@ -527,8 +527,8 @@ is none yet. `length` is a whole number from 1 on.
 chart that begins at the same time. It is `null` where the other symbol has none:
 
 ```ts
-import { otherSymbols } from '@candlespan/core/other-symbols'
-import { defineIndicator } from '@candlespan/indicators'
+import { otherSymbols } from '@candlespan/core/other-symbols';
+import { defineIndicator } from '@candlespan/indicators';
 
 /** The price of the chart in units of an index. */
 export const ratio = defineIndicator({
@@ -542,10 +542,10 @@ export const ratio = defineIndicator({
   pane: 'own',
   plots: { ratio: { type: 'line', color: 'color' } },
   calculate(bars, { index }, { barsOf }) {
-    const others = barsOf?.(otherSymbols, index) ?? []
-    return { ratio: bars.map(({ close }, i) => close / (others[i]?.close ?? NaN)) }
+    const others = barsOf?.(otherSymbols, index) ?? [];
+    return { ratio: bars.map(({ close }, i) => close / (others[i]?.close ?? NaN)) };
   },
-})
+});
 ```
 
 The chart loads what `calculate` asks for, and lets it go when it no longer does. Until the bars are there all are `null`,
@@ -585,8 +585,8 @@ configures and saves it in the same way. `group` gives yours a heading, `icon` a
 sign, and `keywords` are words that the search finds them by:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { defineIndicator, ema, indicators, sma } from '@candlespan/indicators'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { defineIndicator, ema, indicators, sma } from '@candlespan/indicators';
 
 const trend = defineIndicator({
   id: 'acme/trend', // with your name in it, no later one of ours can have the same
@@ -603,15 +603,15 @@ const trend = defineIndicator({
   pane: 'own',
   plots: { trend: { type: 'line', color: 'color' } },
   calculate: (bars, { length }) => ({ trend: bars.map(({ close }, i) => close - (bars[i - length]?.close ?? NaN)) }),
-})
+});
 
 export function show(container: HTMLElement, datafeed: Datafeed, mayUseTrend: boolean) {
   const studies = indicators({
     available: [trend, sma, ema],
     denied: mayUseTrend ? {} : { 'acme/trend': 'Not for your account' },
     onDenied: (id) => location.assign(`/help?about=${encodeURIComponent(id)}`),
-  })
-  return createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [studies] })
+  });
+  return createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [studies] });
 }
 ```
 
@@ -640,7 +640,7 @@ and refuse them there.
 Give an indicator `run` in place of `calculate`, and its values may come later:
 
 ```ts
-import { defineIndicator } from '@candlespan/indicators'
+import { defineIndicator } from '@candlespan/indicators';
 
 /** Bought minus sold, which only your server knows. */
 export const flow = defineIndicator({
@@ -653,14 +653,14 @@ export const flow = defineIndicator({
   pane: 'own',
   plots: { value: { type: 'line', color: 'color' } },
   async run({ bars, inputs, symbol, interval }, signal) {
-    const about = { symbol: symbol.id, interval, length: inputs.length, from: bars[0]!.time, to: bars.at(-1)!.time }
-    const response = await fetch('/api/order-flow', { method: 'POST', body: JSON.stringify(about), signal })
-    if (!response.ok) throw new Error(`The order flow answered with ${response.status}`)
+    const about = { symbol: symbol.id, interval, length: inputs.length, from: bars[0]!.time, to: bars.at(-1)!.time };
+    const response = await fetch('/api/order-flow', { method: 'POST', body: JSON.stringify(about), signal });
+    if (!response.ok) throw new Error(`The order flow answered with ${response.status}`);
     // The server sends [time, value] pairs. It may lack some of the bars.
-    const byTime = new Map((await response.json()) as [number, number][])
-    return { type: 'values', values: { value: bars.map(({ time }) => byTime.get(time) ?? null) }, warmup: 0 }
+    const byTime = new Map((await response.json()) as [number, number][]);
+    return { type: 'values', values: { value: bars.map(({ time }) => byTime.get(time) ?? null) }, warmup: 0 };
   },
-})
+});
 ```
 
 Put it into `available` like any other one. `validate`, `read` and the other fields
@@ -672,13 +672,13 @@ know whether they are right.
 
 ### What a trader sees meanwhile
 
-| | In the row | The line |
-|---|---|---|
-| The first call is running | "calculating" | none |
-| Once per closed bar | the number, and "at the last close" | ends at the last closed bar |
-| A new price, and the answer is late | the number, paler after 250 ms, a dash after one second (`lag` sets less) | stays at the closed bars |
-| Other settings, another symbol | "calculating" | none, never the old one |
-| `run` has failed, or has not answered for 60 s | "gave no usable answer" and "Try again" | stays as long as its values are right |
+|                                                | In the row                                                                | The line                              |
+| ---------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------- |
+| The first call is running                      | "calculating"                                                             | none                                  |
+| Once per closed bar                            | the number, and "at the last close"                                       | ends at the last closed bar           |
+| A new price, and the answer is late            | the number, paler after 250 ms, a dash after one second (`lag` sets less) | stays at the closed bars              |
+| Other settings, another symbol                 | "calculating"                                                             | none, never the old one               |
+| `run` has failed, or has not answered for 60 s | "gave no usable answer" and "Try again"                                   | stays as long as its values are right |
 
 After a failure the chart tries again by itself, after about 2, 10 and 60 seconds and
 with each closed bar. `onError` hears of it as a `module-error`.
@@ -711,11 +711,11 @@ a bar that the page has sent, also if your server knows a newer one.
 An error that you throw is a fault of yours, and the trader reads only that there was
 no answer. If there is a reason, say it:
 
-| Answer | When it is asked again |
-|---|---|
-| `{ type: 'problem', problem: { text: 'Not for this market' }, again: 'change' }` | With another symbol, interval or setting |
-| `{ type: 'problem', problem: { text: 'No trades yet today' }, again: 'bars' }` | With the next bar |
-| `{ type: 'problem', problem: { text: 'Your plan has 5 of these' }, again: 'press' }` | When the trader presses "Start again" |
-| `{ type: 'more', bars: 5000 }` | When so many bars are loaded, or all there are |
+| Answer                                                                               | When it is asked again                         |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| `{ type: 'problem', problem: { text: 'Not for this market' }, again: 'change' }`     | With another symbol, interval or setting       |
+| `{ type: 'problem', problem: { text: 'No trades yet today' }, again: 'bars' }`       | With the next bar                              |
+| `{ type: 'problem', problem: { text: 'Your plan has 5 of these' }, again: 'press' }` | When the trader presses "Start again"          |
+| `{ type: 'more', bars: 5000 }`                                                       | When so many bars are loaded, or all there are |
 
 A [language](theme-and-language.md) translates these texts if its `texts` have them.

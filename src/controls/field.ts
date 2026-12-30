@@ -1,7 +1,7 @@
-import { FONT, hasTouch } from './button.ts'
-import { shielded } from './element.ts'
-import { innerCorner } from './popup.ts'
-import { drawState, type Rest } from './state.ts'
+import { FONT, hasTouch } from './button.ts';
+import { shielded } from './element.ts';
+import { innerCorner } from './popup.ts';
+import { drawState, type Rest } from './state.ts';
 
 /** A text field, or one of another type with that in `attributes`. */
 export function field(
@@ -21,13 +21,13 @@ export function field(
       ...style,
     },
     { type: 'text', autocomplete: 'off', ...attributes },
-  )
-  drawState(created, rest)
-  return created
+  );
+  drawState(created, rest);
+  return created;
 }
 
 /** Below this size an iPhone zooms the page in. */
-export const forFingers = (): Partial<CSSStyleDeclaration> => (hasTouch() ? { fontSize: '16px' } : {})
+export const forFingers = (): Partial<CSSStyleDeclaration> => (hasTouch() ? { fontSize: '16px' } : {});
 
 /** What a field for a color shows: over what the browser paints, which is another thing in each. `place` has a `position`. */
 export const swatchOver = (place: HTMLElement): HTMLElement =>
@@ -36,4 +36,4 @@ export const swatchOver = (place: HTMLElement): HTMLElement =>
     borderRadius: `max(0px, ${innerCorner()} - 4px)`,
     // Or high contrast would hide the color that it is about.
     forcedColorAdjust: 'none',
-  })
+  });

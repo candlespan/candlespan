@@ -10,10 +10,10 @@ npm install @candlespan/core @candlespan/context-menu @candlespan/indicators @ca
 ```
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { contextMenu, customMenuItem } from '@candlespan/context-menu'
-import { ema, indicators } from '@candlespan/indicators'
-import { chartSettings } from '@candlespan/toolbar/chart-settings'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { contextMenu, customMenuItem } from '@candlespan/context-menu';
+import { ema, indicators } from '@candlespan/indicators';
+import { chartSettings } from '@candlespan/toolbar/chart-settings';
 
 export function show(container: HTMLElement, datafeed: Datafeed, addAlert: (symbol: string, price: number) => void) {
   return createChart(container, {
@@ -29,7 +29,7 @@ export function show(container: HTMLElement, datafeed: Datafeed, addAlert: (symb
       indicators({ available: [ema], initial: [{ id: 'ema' }] }),
       chartSettings(),
     ],
-  })
+  });
 }
 ```
 

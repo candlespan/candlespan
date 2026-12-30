@@ -1,7 +1,7 @@
-import type { Language } from '../../types.ts'
-import type { IndicatorText } from '../pl/indicators.ts'
+import type { Language } from '../../types.ts';
+import type { IndicatorText } from '../pl/indicators.ts';
 
-export type { Language } from '../../types.ts'
+export type { Language } from '../../types.ts';
 
 /** The Brazilian Portuguese names, descriptions, inputs and rows of the indicators. A page lists it after the texts of the chart. */
 export const ptBR: Language = Object.freeze({
@@ -380,7 +380,8 @@ export const ptBR: Language = Object.freeze({
     '{name} is saved': '{name} salvo',
     '{name} is deleted': '{name} excluído',
     'the indicator has changed': 'o indicador mudou',
-    'the indicator has changed, and its last working version runs': 'o indicador mudou, e a última versão dele que funciona está em execução',
+    'the indicator has changed, and its last working version runs':
+      'o indicador mudou, e a última versão dele que funciona está em execução',
     'nobody can tell whether the indicator has changed': 'não é possível saber se o indicador mudou',
     Clear: 'Limpar',
     'For new charts': 'Para novos gráficos',
@@ -393,7 +394,8 @@ export const ptBR: Language = Object.freeze({
     'There is a set with this name': 'Já existe um conjunto com este nome',
     'This set was changed or deleted on another device': 'Este conjunto foi alterado ou excluído em outro dispositivo',
     'Your sets cannot be read. Nothing was deleted': 'Não é possível ler seus conjuntos. Nada foi excluído',
-    'An indicator on this chart has settings that cannot be saved': 'Um indicador deste gráfico tem configurações que não podem ser salvas',
+    'An indicator on this chart has settings that cannot be saved':
+      'Um indicador deste gráfico tem configurações que não podem ser salvas',
     'Something has changed meanwhile. Try again': 'Algo mudou nesse meio-tempo. Tente novamente',
     'it came too late': 'chegou tarde demais',
     'your layouts have not loaded yet': 'seus layouts ainda não foram carregados',
@@ -434,7 +436,8 @@ export const ptBR: Language = Object.freeze({
     FRVP: 'FRVP',
     'fixed range': 'faixa fixa, range fixo',
     'Anchored VWAP': 'VWAP ancorado',
-    'Volume weighted average price from a bar that you pick': 'Preço médio ponderado por volume a partir de um candle que você escolhe',
+    'Volume weighted average price from a bar that you pick':
+      'Preço médio ponderado por volume a partir de um candle que você escolhe',
     AVWAP: 'AVWAP',
     anchor: 'âncora',
     'pick the first bar': 'escolha o primeiro candle',
@@ -470,4 +473,4 @@ export const ptBR: Language = Object.freeze({
     'no volume': 'sem volume',
     'values have changed with older bars': 'os valores mudaram com os candles anteriores',
   } satisfies Record<IndicatorText, string>),
-})
+});

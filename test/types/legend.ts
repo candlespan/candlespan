@@ -1,5 +1,5 @@
 // Rows in the legend as a module gives them. Checked by `npm run check` and never run.
-import type { LegendRow } from '../../src/index.ts'
+import type { LegendRow } from '../../src/index.ts';
 
 export const rows: LegendRow[] = [
   {
@@ -12,4 +12,4 @@ export const rows: LegendRow[] = [
   { label: 'Flow', values: [], note: { text: 'no answer', kind: 'loud' } },
   // @ts-expect-error there is no such icon
   { label: 'Flow', values: [], actions: [{ icon: 'help', label: 'Help', run() {} }] },
-]
+];

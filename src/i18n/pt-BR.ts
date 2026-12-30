@@ -1,7 +1,7 @@
-import type { Language } from '../types.ts'
-import type { LibraryText } from './pl.ts'
+import type { Language } from '../types.ts';
+import type { LibraryText } from './pl.ts';
 
-export type { Language } from '../types.ts'
+export type { Language } from '../types.ts';
 
 /** The Brazilian Portuguese texts of the chart and of the small packages. */
 export const ptBR: Language = Object.freeze({
@@ -84,7 +84,8 @@ export const ptBR: Language = Object.freeze({
     'Hide all': 'Ocultar todos',
     'Hide all drawings': 'Ocultar todos os desenhos',
     'Delete all': 'Excluir todos',
-    'Delete all drawings of this symbol? Locked ones stay.': 'Excluir todos os desenhos deste ativo? Os bloqueados permanecem.',
+    'Delete all drawings of this symbol? Locked ones stay.':
+      'Excluir todos os desenhos deste ativo? Os bloqueados permanecem.',
     Cancel: 'Cancelar',
     Lock: 'Bloquear',
     Unlock: 'Desbloquear',
@@ -99,7 +100,8 @@ export const ptBR: Language = Object.freeze({
     Date: 'Data',
     Time: 'Hora',
     'Not a time': 'Não é uma hora válida',
-    'Approximate: worked out from the bars, without holidays': 'Aproximado: calculado a partir dos candles, sem considerar feriados',
+    'Approximate: worked out from the bars, without holidays':
+      'Aproximado: calculado a partir dos candles, sem considerar feriados',
     'Undo drawing': 'Desfazer alteração do desenho',
     'Redo drawing': 'Refazer alteração do desenho',
     'Line style': 'Estilo da linha',
@@ -208,13 +210,19 @@ export const ptBR: Language = Object.freeze({
       'Somente enquanto esta página está aberta e mostra este ativo. Alguns preços podem não ser detectados.',
     'Prices have changed since. Check the price': 'Os preços mudaram desde então. Verifique o preço',
     'Waiting for prices': 'Aguardando preços',
-    'Cannot be compared with the prices of then. Check the price': 'Não é possível comparar com os preços daquele momento. Verifique o preço',
+    'Cannot be compared with the prices of then. Check the price':
+      'Não é possível comparar com os preços daquele momento. Verifique o preço',
     'Not watched: no prices come. Trying again': 'Sem monitoramento: os preços não chegam. Tentando novamente',
-    'Has reached its price, but this cannot be saved. Trying again': 'Atingiu o preço, mas não é possível salvar isso. Tentando novamente',
-    'The price was there while nobody watched. Waits for the next time': 'O preço passou por ali enquanto ninguém monitorava. Aguarda a próxima vez',
-    'A price was reached while nobody watched. The list says which': 'Um preço foi atingido enquanto ninguém monitorava. A lista indica qual',
-    'An alert is not watched now. The list says why': 'Há um alerta sem monitoramento no momento. A lista indica o motivo',
-    '{symbol} reached {price}, but this cannot be saved. Trying again': '{symbol} atingiu {price}, mas não é possível salvar isso. Tentando novamente',
+    'Has reached its price, but this cannot be saved. Trying again':
+      'Atingiu o preço, mas não é possível salvar isso. Tentando novamente',
+    'The price was there while nobody watched. Waits for the next time':
+      'O preço passou por ali enquanto ninguém monitorava. Aguarda a próxima vez',
+    'A price was reached while nobody watched. The list says which':
+      'Um preço foi atingido enquanto ninguém monitorava. A lista indica qual',
+    'An alert is not watched now. The list says why':
+      'Há um alerta sem monitoramento no momento. A lista indica o motivo',
+    '{symbol} reached {price}, but this cannot be saved. Trying again':
+      '{symbol} atingiu {price}, mas não é possível salvar isso. Tentando novamente',
     'Open this chart to watch here': 'Abra este gráfico para monitorar aqui',
     '{symbol} reached {price}': '{symbol} atingiu {price}',
     'At {price}, {time}': 'Em {price}, {time}',
@@ -254,12 +262,14 @@ export const ptBR: Language = Object.freeze({
     'Saved {time}': 'Salvo: {time}',
     Saving: 'Salvando',
     'Not saved. Trying again': 'Não foi salvo. Tentando novamente',
-    'Layouts are not loaded. Nothing was deleted. Trying again': 'Os layouts não foram carregados. Nada foi excluído. Tentando novamente',
+    'Layouts are not loaded. Nothing was deleted. Trying again':
+      'Os layouts não foram carregados. Nada foi excluído. Tentando novamente',
     'Deleted on another device': 'Excluído em outro dispositivo',
     'Layouts may be old. Trying again': 'Os layouts podem estar desatualizados. Tentando novamente',
     'Layout {name} deleted': 'Layout {name} excluído',
     'Layout {name} is an earlier version now': 'O layout {name} agora está em uma versão anterior',
-    'From before each break of 4 hours. There is none yet': 'Versões de antes de cada pausa de 4 horas. Ainda não há nenhuma',
+    'From before each break of 4 hours. There is none yet':
+      'Versões de antes de cada pausa de 4 horas. Ainda não há nenhuma',
     'Not a color like #e0a030': 'Não é uma cor como #e0a030',
     'Not a number': 'Não é um número',
     'Whole numbers only': 'Somente números inteiros',
@@ -437,4 +447,4 @@ export const ptBR: Language = Object.freeze({
     Color: 'Cor',
     'Line width': 'Espessura da linha',
   } satisfies Record<LibraryText, string>),
-})
+});

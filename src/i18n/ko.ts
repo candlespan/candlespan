@@ -1,7 +1,7 @@
-import type { Language } from '../types.ts'
-import type { LibraryText } from './pl.ts'
+import type { Language } from '../types.ts';
+import type { LibraryText } from './pl.ts';
 
-export type { Language } from '../types.ts'
+export type { Language } from '../types.ts';
 
 /** The Korean texts of the chart and of the small packages. */
 export const ko: Language = Object.freeze({
@@ -84,7 +84,8 @@ export const ko: Language = Object.freeze({
     'Hide all': '모두 숨기기',
     'Hide all drawings': '모든 드로잉 숨기기',
     'Delete all': '모두 삭제',
-    'Delete all drawings of this symbol? Locked ones stay.': '이 종목의 모든 드로잉을 삭제할까요? 잠긴 드로잉은 남습니다.',
+    'Delete all drawings of this symbol? Locked ones stay.':
+      '이 종목의 모든 드로잉을 삭제할까요? 잠긴 드로잉은 남습니다.',
     Cancel: '취소',
     Lock: '잠금',
     Unlock: '잠금 해제',
@@ -139,7 +140,8 @@ export const ko: Language = Object.freeze({
     'WebGL2 is not available in this browser': '이 브라우저는 WebGL2를 지원하지 않습니다',
     'Cannot draw the chart: {reason}': '차트를 그릴 수 없습니다: {reason}',
     'unknown reason': '알 수 없는 이유',
-    'the browser lost its graphics context. If the chart does not come back, reload the page': '브라우저의 그래픽 컨텍스트가 끊어졌습니다. 차트가 다시 나타나지 않으면 페이지를 새로고침하세요',
+    'the browser lost its graphics context. If the chart does not come back, reload the page':
+      '브라우저의 그래픽 컨텍스트가 끊어졌습니다. 차트가 다시 나타나지 않으면 페이지를 새로고침하세요',
     'the graphics driver rejected the shader': '그래픽 드라이버가 셰이더를 거부했습니다',
     'the chart is too large for this browser': '이 브라우저에서 표시하기에는 차트가 너무 큽니다',
     Trades: '체결',
@@ -194,24 +196,31 @@ export const ko: Language = Object.freeze({
     'This alert has fired': '이미 울린 알림입니다',
     'This alert is gone': '이 알림은 더 이상 없습니다',
     'Not saved. Try it again': '저장되지 않았습니다. 다시 시도하세요',
-    'No answer. The alert can still appear in the list, so do not add it again yet': '응답이 없습니다. 알림이 나중에 목록에 나타날 수 있으니 아직 다시 추가하지 마세요',
+    'No answer. The alert can still appear in the list, so do not add it again yet':
+      '응답이 없습니다. 알림이 나중에 목록에 나타날 수 있으니 아직 다시 추가하지 마세요',
     'Saved, but the list does not show it yet': '저장되었지만 아직 목록에 표시되지 않습니다',
     'This form is closed': '이 양식은 닫혔습니다',
     'Open the chart of this symbol first': '먼저 이 종목의 차트를 여세요',
-    'The chart shows the alerts of another account, or none': '차트에 다른 계정의 알림이 표시되고 있거나 표시되는 알림이 없습니다',
+    'The chart shows the alerts of another account, or none':
+      '차트에 다른 계정의 알림이 표시되고 있거나 표시되는 알림이 없습니다',
     Reaches: '도달',
     'Crosses up': '상향 돌파',
     'Crosses down': '하향 돌파',
-    'Only while this page is open and shows this symbol. Prices can be missed.': '이 페이지가 열려 있고 이 종목을 표시하는 동안에만 작동합니다. 일부 가격을 놓칠 수 있습니다.',
+    'Only while this page is open and shows this symbol. Prices can be missed.':
+      '이 페이지가 열려 있고 이 종목을 표시하는 동안에만 작동합니다. 일부 가격을 놓칠 수 있습니다.',
     'Prices have changed since. Check the price': '그 후 가격이 변경되었습니다. 가격을 확인하세요',
     'Waiting for prices': '가격 대기 중',
     'Cannot be compared with the prices of then. Check the price': '당시 가격과 비교할 수 없습니다. 가격을 확인하세요',
     'Not watched: no prices come. Trying again': '감시 안 됨: 가격이 들어오지 않습니다. 다시 시도 중',
-    'Has reached its price, but this cannot be saved. Trying again': '가격에 도달했지만 저장할 수 없습니다. 다시 시도 중',
-    'The price was there while nobody watched. Waits for the next time': '감시하지 않는 동안 이 가격에 도달했습니다. 다음 도달을 기다립니다',
-    'A price was reached while nobody watched. The list says which': '감시하지 않는 동안 도달한 알림 가격이 있습니다. 목록에서 확인하세요',
+    'Has reached its price, but this cannot be saved. Trying again':
+      '가격에 도달했지만 저장할 수 없습니다. 다시 시도 중',
+    'The price was there while nobody watched. Waits for the next time':
+      '감시하지 않는 동안 이 가격에 도달했습니다. 다음 도달을 기다립니다',
+    'A price was reached while nobody watched. The list says which':
+      '감시하지 않는 동안 도달한 알림 가격이 있습니다. 목록에서 확인하세요',
     'An alert is not watched now. The list says why': '현재 감시되지 않는 알림이 있습니다. 이유는 목록에 있습니다',
-    '{symbol} reached {price}, but this cannot be saved. Trying again': '{symbol}: {price} 도달, 하지만 저장할 수 없습니다. 다시 시도 중',
+    '{symbol} reached {price}, but this cannot be saved. Trying again':
+      '{symbol}: {price} 도달, 하지만 저장할 수 없습니다. 다시 시도 중',
     'Open this chart to watch here': '여기서 감시하려면 이 차트를 여세요',
     '{symbol} reached {price}': '{symbol}: {price} 도달',
     'At {price}, {time}': '{price}, {time}',
@@ -251,7 +260,8 @@ export const ko: Language = Object.freeze({
     'Saved {time}': '{time} 저장됨',
     Saving: '저장 중',
     'Not saved. Trying again': '저장되지 않았습니다. 다시 시도 중',
-    'Layouts are not loaded. Nothing was deleted. Trying again': '레이아웃을 불러오지 못했습니다. 삭제된 것은 없습니다. 다시 시도 중',
+    'Layouts are not loaded. Nothing was deleted. Trying again':
+      '레이아웃을 불러오지 못했습니다. 삭제된 것은 없습니다. 다시 시도 중',
     'Deleted on another device': '다른 기기에서 삭제됨',
     'Layouts may be old. Trying again': '레이아웃이 최신이 아닐 수 있습니다. 다시 시도 중',
     'Layout {name} deleted': '레이아웃 삭제됨: {name}',
@@ -434,4 +444,4 @@ export const ko: Language = Object.freeze({
     Color: '색상',
     'Line width': '선 굵기',
   } satisfies Record<LibraryText, string>),
-})
+});

@@ -1,7 +1,7 @@
-import type { Language } from '../../types.ts'
-import type { ScriptText } from '../pl/scripts.ts'
+import type { Language } from '../../types.ts';
+import type { ScriptText } from '../pl/scripts.ts';
 
-export type { Language } from '../../types.ts'
+export type { Language } from '../../types.ts';
 
 /** What only the scripts say, in Spanish. A page puts it over the texts of the chart. */
 export const es: Language = Object.freeze({
@@ -22,7 +22,8 @@ export const es: Language = Object.freeze({
     'not saved': 'sin guardar',
     Checking: 'Comprobando',
     'Saved. The chart shows this version': 'Guardado. El gráfico muestra esta versión',
-    'Your text is saved. The chart still shows version {version}': 'Su texto está guardado. El gráfico sigue mostrando la versión {version}',
+    'Your text is saved. The chart still shows version {version}':
+      'Su texto está guardado. El gráfico sigue mostrando la versión {version}',
     'Your text is saved. It is not on the chart yet, because of this':
       'Su texto está guardado. Aún no está en el gráfico por este motivo',
     'The chart has no prices yet to try it with': 'El gráfico aún no tiene precios con los que probarlo',
@@ -76,26 +77,27 @@ export const es: Language = Object.freeze({
       '{name}() necesita como período un número entero a partir de 1',
     'line {line}: {name}() needs a whole number from 1 on as its length':
       'línea {line}: {name}() necesita como período un número entero a partir de 1',
-    '{name}() needs two whole numbers from 1 on, for example {name}(10, 5)': '{name}() necesita dos números enteros a partir de 1, por ejemplo {name}(10, 5)',
+    '{name}() needs two whole numbers from 1 on, for example {name}(10, 5)':
+      '{name}() necesita dos números enteros a partir de 1, por ejemplo {name}(10, 5)',
     'line {line}: {name}() needs two whole numbers from 1 on, for example {name}(10, 5)':
       'línea {line}: {name}() necesita dos números enteros a partir de 1, por ejemplo {name}(10, 5)',
     '{name}() takes no length': '{name}() no admite período',
-    'line {line}: {name}() takes no length':
-      'línea {line}: {name}() no admite período',
+    'line {line}: {name}() takes no length': 'línea {line}: {name}() no admite período',
     '{name}() needs the whole bar, not one price': '{name}() necesita la vela completa, no un solo precio',
     'line {line}: {name}() needs the whole bar, not one price':
       'línea {line}: {name}() necesita la vela completa, no un solo precio',
-    '{name}() needs two numbers, for example bar.close and an average': '{name}() necesita dos números, por ejemplo bar.close y una media',
+    '{name}() needs two numbers, for example bar.close and an average':
+      '{name}() necesita dos números, por ejemplo bar.close y una media',
     'line {line}: {name}() needs two numbers, for example bar.close and an average':
       'línea {line}: {name}() necesita dos números, por ejemplo bar.close y una media',
-    '{name}() needs true or false first, for example bar.close > bar.open': '{name}() necesita primero true o false, por ejemplo bar.close > bar.open',
+    '{name}() needs true or false first, for example bar.close > bar.open':
+      '{name}() necesita primero true o false, por ejemplo bar.close > bar.open',
     'line {line}: {name}() needs true or false first, for example bar.close > bar.open':
       'línea {line}: {name}() necesita primero true o false, por ejemplo bar.close > bar.open',
     "{name}() needs history: 'all' in the script": "{name}() necesita history: 'all' en el script",
     "line {line}: {name}() needs history: 'all' in the script":
       "línea {line}: {name}() necesita history: 'all' en el script",
-    '{name}() has to be called exactly once for every bar':
-      '{name}() debe llamarse exactamente una vez por cada vela',
+    '{name}() has to be called exactly once for every bar': '{name}() debe llamarse exactamente una vez por cada vela',
     'line {line}: {name}() has to be called exactly once for every bar':
       'línea {line}: {name}() debe llamarse exactamente una vez por cada vela',
     '{name}() has to be made in "start"': '{name}() debe crearse en "start"',
@@ -112,14 +114,17 @@ export const es: Language = Object.freeze({
     'it cannot be read': 'no se puede leer',
     'has an error': 'tiene un error',
     'needs a newer version of this page': 'requiere una versión más reciente de esta página',
-    'has a hidden sign, so something else could run than what is shown': 'tiene un carácter oculto, así que podría ejecutarse algo distinto de lo que se muestra',
+    'has a hidden sign, so something else could run than what is shown':
+      'tiene un carácter oculto, así que podría ejecutarse algo distinto de lo que se muestra',
     'line {line}: has a hidden sign, so something else could run than what is shown':
       'línea {line}: tiene un carácter oculto, así que podría ejecutarse algo distinto de lo que se muestra',
     'a comment begins here, write a space after "<"': 'aquí empieza un comentario, escriba un espacio después de "<"',
-    'line {line}: a comment begins here, write a space after "<"': 'línea {line}: aquí empieza un comentario, escriba un espacio después de "<"',
+    'line {line}: a comment begins here, write a space after "<"':
+      'línea {line}: aquí empieza un comentario, escriba un espacio después de "<"',
     'becomes a program of more than {size}': 'genera un programa de más de {size}',
     'line {line}: becomes a program of more than {size}': 'línea {line}: genera un programa de más de {size}',
-    'its settings are not those of its text, save it again': 'los ajustes del script no son los de su texto, guárdelo de nuevo',
+    'its settings are not those of its text, save it again':
+      'los ajustes del script no son los de su texto, guárdelo de nuevo',
     'line {line}: {problem}': 'línea {line}: {problem}',
     'stopped, too slow': 'detenido, demasiado lento',
     'cannot be read, look for a name that is declared twice or a bracket':
@@ -132,4 +137,4 @@ export const es: Language = Object.freeze({
     'script by {author}': 'script de {author}',
     'no longer in your scripts': 'ya no está en sus scripts',
   } satisfies Record<ScriptText, string>),
-})
+});

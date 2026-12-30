@@ -1,4 +1,4 @@
-import { isObject } from './tell-page.ts'
+import { isObject } from './tell-page.ts';
 
 /**
  * `current` with `changes`: what is missing stays, and `undefined` is the default, which the caller knows. Throws for a name that is
@@ -10,8 +10,10 @@ export function withChanges<Options extends object>(
   current: Partial<Options>,
   changes: Partial<Options>,
 ): Partial<Options> {
-  if (!isObject(changes)) throw new TypeError(`${owner}: options must be an object`)
-  const unknown = Object.keys(changes).find((name) => !names.some((each) => each === name))
-  if (unknown !== undefined) throw new TypeError(`${owner}: unknown option "${unknown}"`)
-  return Object.fromEntries(names.map((name) => [name, (name in changes ? changes : current)[name]])) as Partial<Options>
+  if (!isObject(changes)) throw new TypeError(`${owner}: options must be an object`);
+  const unknown = Object.keys(changes).find((name) => !names.some((each) => each === name));
+  if (unknown !== undefined) throw new TypeError(`${owner}: unknown option "${unknown}"`);
+  return Object.fromEntries(
+    names.map((name) => [name, (name in changes ? changes : current)[name]]),
+  ) as Partial<Options>;
 }

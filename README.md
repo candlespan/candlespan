@@ -16,8 +16,8 @@ your datafeed says that its connection is lost, the chart says that its prices a
 and it loads what it has missed when the connection is back.
 
 It works with any framework or with none. [React](#react), [Vue](#vue), [Svelte](#svelte) and
-[Angular](#angular) have packages of their own, and it runs
-[without a bundler](docs/embedding.md#without-a-bundler) too.
+[Angular](#angular) have packages of their own, and in plain [JavaScript](docs/javascript.md) one
+HTML file without a bundler is enough.
 
 You bring the prices, for the library has none, and the [browser](#browsers) needs WebGL2.
 **This is the first version:** all of what is here works, and it follows [semver](https://semver.org).
@@ -147,6 +147,7 @@ Change `BTCUSDT` to a symbol that your server knows, and read the
 `interval` is the candle span: the time that one candle covers, here one minute.
 
 In plain JavaScript leave out the types, such as `type Bar`, `: Datafeed` and `!`.
+[JavaScript](docs/javascript.md) has whole pages without them.
 If you check your `.js` files with TypeScript 5.5 or newer,
 `/** @import { Datafeed } from '@candlespan/core' */` brings a type back for `@type` and
 `@param`.

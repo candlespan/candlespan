@@ -168,6 +168,7 @@ function flawOfFills({ inputs, plots, fills = [] }: IndicatorDefinition): string
   return null;
 }
 
+// Stryker disable BooleanLiteral: only the names count
 /** Known kinds. A record, so that one more in the types has to be here too. */
 export const INPUT_TYPES: Readonly<Record<InputDefinition['type'], true>> = {
   integer: true,
@@ -177,6 +178,7 @@ export const INPUT_TYPES: Readonly<Record<InputDefinition['type'], true>> = {
   choice: true,
   source: true,
 };
+// Stryker restore BooleanLiteral
 
 /** What is wrong with the options of a choice, or null. They are saved with the chart. */
 function flawOfOptions(

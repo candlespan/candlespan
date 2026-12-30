@@ -25,10 +25,18 @@ own.id satisfies 'own'
 export const tools: readonly AnyTool[] = [own, trendLine]
 
 trendLine.shapes({ ...rest, points: [px, px], inputs: { color: 'red', width: 1, style: 'solid', extend: 'right', text: '' } })
-// @ts-expect-error it has two points
-trendLine.shapes({ ...rest, points: [px, px, px], inputs: { color: 'red', width: 1, style: 'solid', extend: 'right', text: '' } })
-// @ts-expect-error no such option
-trendLine.shapes({ ...rest, points: [px, px], inputs: { color: 'red', width: 1, style: 'solid', extend: 'left', text: '' } })
+trendLine.shapes({
+  ...rest,
+  // @ts-expect-error it has two points
+  points: [px, px, px],
+  inputs: { color: 'red', width: 1, style: 'solid', extend: 'right', text: '' },
+})
+trendLine.shapes({
+  ...rest,
+  points: [px, px],
+  // @ts-expect-error no such option
+  inputs: { color: 'red', width: 1, style: 'solid', extend: 'left', text: '' },
+})
 // @ts-expect-error at most 10
 defineDrawing({ id: 'many', name: 'Many', points: 11, inputs: {}, shapes: () => [] })
 

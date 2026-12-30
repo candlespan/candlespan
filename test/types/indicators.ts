@@ -298,14 +298,26 @@ const fromElsewhere = createChart(box, {
   modules: [indicators<Available>({ available: [sma], initial: stored, sets: indicatorSets({ storage: null, available: [{ id: 'a', name: 'A', active: [{ id: 'sma' }] }] }) })],
 }).modules.indicators!
 fromElsewhere.sets.now.canSave satisfies boolean
-// @ts-expect-error not in `available`
-indicators({ available: [sma], sets: indicatorSets({ storage: null, available: [{ id: 'a', name: 'A', active: [{ id: 'rsi' }] }] }) })
-// @ts-expect-error a length is a number
-indicators({ available: [sma], sets: indicatorSets({ storage: null, available: [{ id: 'a', name: 'A', active: [{ id: 'sma', inputs: { length: '5' } }] }] }) })
-// @ts-expect-error it has no such input
-indicators({ available: [sma], sets: indicatorSets({ storage: null, available: [{ id: 'a', name: 'A', active: [{ id: 'sma', inputs: { lenght: 5 } }] }] }) })
-// @ts-expect-error a key is made for each use
-indicators({ available: [sma], sets: indicatorSets({ storage: null, available: [{ id: 'a', name: 'A', active: [{ id: 'sma', key: 'x' }] }] }) })
+indicators({
+  available: [sma],
+  // @ts-expect-error not in `available`
+  sets: indicatorSets({ storage: null, available: [{ id: 'a', name: 'A', active: [{ id: 'rsi' }] }] }),
+})
+indicators({
+  available: [sma],
+  // @ts-expect-error a length is a number
+  sets: indicatorSets({ storage: null, available: [{ id: 'a', name: 'A', active: [{ id: 'sma', inputs: { length: '5' } }] }] }),
+})
+indicators({
+  available: [sma],
+  // @ts-expect-error it has no such input
+  sets: indicatorSets({ storage: null, available: [{ id: 'a', name: 'A', active: [{ id: 'sma', inputs: { lenght: 5 } }] }] }),
+})
+indicators({
+  available: [sma],
+  // @ts-expect-error a key is made for each use
+  sets: indicatorSets({ storage: null, available: [{ id: 'a', name: 'A', active: [{ id: 'sma', key: 'x' }] }] }),
+})
 
 // --- volume by price
 const byPrice = createChart(box, { symbol: 'A', interval: '1m', datafeed, modules: [volumeStudies({ available: ['visible'], defaults: { side: 'left', rows: undefined } })] })
@@ -338,5 +350,7 @@ byVolume.change(line, { to: 3 })
 byVolume.change(line, { inputs: { rows: 5 } })
 // @ts-expect-error nobody picks the bars of this one
 byVolume.change(byVolume.add({ id: 'visible' }), { from: 3 })
-// @ts-expect-error nobody could know which of the two counts
-volumeStudies({ source: { getVolume: () => [{ time: 1, prices: [{ price: 1, volume: 1 }], bars: [{ low: 1, high: 1, volume: 1 }] }] } })
+volumeStudies({
+  // @ts-expect-error nobody could know which of the two counts
+  source: { getVolume: () => [{ time: 1, prices: [{ price: 1, volume: 1 }], bars: [{ low: 1, high: 1, volume: 1 }] }] },
+})

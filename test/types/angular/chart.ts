@@ -60,8 +60,10 @@ export class Prices {
     void chart?.ready().then((modules) => modules.volume.set({}))
   }
 
-  // @ts-expect-error a name that no option has
-  readonly wrong = computed(() => ({ symbol: 'DEMO', interval: '1m', datafeed: this.datafeed(), theme: 'dark' }) satisfies ChartOptions)
+  readonly wrong = computed(
+    // @ts-expect-error a name that no option has
+    () => ({ symbol: 'DEMO', interval: '1m', datafeed: this.datafeed(), theme: 'dark' }) satisfies ChartOptions,
+  )
 }
 
 /** Any options, with a type for the field. */

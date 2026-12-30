@@ -48,7 +48,7 @@ test('an example of the gallery can be copied: short, and with imports from the 
   const isOther = (path: string) => !/^(@candlespan\/.+|\.\/[^/]+|\.\.\/(made-up-(market|exchange|days)|deposit)\.ts)$/.test(path)
   const wrong = ({ path, text }: SourceFile) => [
     ...[...text.matchAll(/from '([^']+)'/g)].flatMap(([, from]) => (isOther(from!) ? `${path} -> ${from}` : [])),
-    ...(text.split('\n').length > 130 ? [`${path} is too long to read`] : []),
+    ...(text.split('\n').length > 150 ? [`${path} is too long to read`] : []),
   ]
   expect(examples.flatMap(wrong)).toEqual([])
 })

@@ -40,16 +40,24 @@ settings.set({ width: 1 }, 'user')
 // @ts-expect-error only `set` changes it
 settings.now.width = 2
 
-// @ts-expect-error a setting of the interface is missing in the table
-export const half: ChartModule<'half', never, { width: number; on: boolean }> = { name: 'half', settings: { width: { type: 'number', label: 'Width', default: 1 } }, attach() {} }
+export const half: ChartModule<'half', never, { width: number; on: boolean }> = {
+  name: 'half',
+  // @ts-expect-error a setting of the interface is missing in the table
+  settings: { width: { type: 'number', label: 'Width', default: 1 } },
+  attach() {},
+}
 export const wrong: ChartModule<'wrong', never, { width: number }> = {
   name: 'wrong',
   // @ts-expect-error a switch for a number
   settings: { width: { type: 'switch', label: 'Width', default: true } },
   attach() {},
 }
-// @ts-expect-error an option that the setting cannot be
-export const option: ChartModule<'option', never, { line: 'solid' }> = { name: 'option', settings: { line: { type: 'choice', label: 'Line', options: ['dots'], default: 'dots' } }, attach() {} }
+export const option: ChartModule<'option', never, { line: 'solid' }> = {
+  name: 'option',
+  // @ts-expect-error an option that the setting cannot be
+  settings: { line: { type: 'choice', label: 'Line', options: ['dots'], default: 'dots' } },
+  attach() {},
+}
 export const first: ChartModule<'first', never, { width: number }> = {
   name: 'first',
   // @ts-expect-error a default of another type

@@ -73,8 +73,12 @@ export const inTheList = [
     modules={[{ name: 'logo', attach(chart) { chart.redraw() } }, () => files.orders().then((m) => m.orders())]}
     ref={anyRef}
   />,
-  // @ts-expect-error next to an untyped `attach(chart)` the callback cannot name the modules, and does not have to
-  <CandlespanChart {...inline} modules={[{ name: 'logo', attach(chart) { chart.redraw() } }, volume()]} ref={volumeChart} />,
+  <CandlespanChart
+    {...inline}
+    modules={[{ name: 'logo', attach(chart) { chart.redraw() } }, volume()]}
+    // @ts-expect-error next to an untyped `attach(chart)` the callback cannot name the modules, and does not have to
+    ref={volumeChart}
+  />,
 ]
 
 const lazy = [() => files.volume().then((m) => m.volume()), () => files.orders().then((m) => m.orders())]
@@ -110,8 +114,12 @@ export const titled = [
   />,
   // @ts-expect-error without a title
   <CandlespanChart {...base} modules={[{ load: () => files.volume().then((m) => m.volume()) }]} />,
-  // @ts-expect-error not enabled
-  <CandlespanChart {...base} modules={[{ title: 'Volume', load: () => files.volume().then((m) => m.volume()) }]} ref={(chart) => chart?.modules.orders} />,
+  <CandlespanChart
+    {...base}
+    modules={[{ title: 'Volume', load: () => files.volume().then((m) => m.volume()) }]}
+    // @ts-expect-error not enabled
+    ref={(chart) => chart?.modules.orders}
+  />,
 ]
 
 /** The ways to keep the chart, and a component of the app around it. */

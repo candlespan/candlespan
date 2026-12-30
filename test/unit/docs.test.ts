@@ -161,7 +161,7 @@ test('the first example of the README and of each framework is a whole file, and
   }
   const [react, vue, svelte, angular] = [both('react', 'tsx'), both('vue', 'vue'), both('svelte', 'svelte'), both('angular', 'ts')]
   // The same made-up prices.
-  const [prices] = /\/\/ Made-up prices.*?^}\n(?=\ncreateChart)/ms.exec(plain[0]!)!
+  const [prices] = /\/\/ Made-up prices.*?^};?\n(?=\ncreateChart)/ms.exec(plain[0]!)!
   for (const code of [react[0], vue[0], svelte[0]!.replace(/^  /gm, ''), angular[0]]) expect(code).toContain(prices)
   for (const code of [plain[1], vue[1], svelte[1], angular[1]]) expect(code).toContain("from './datafeed'")
   for (const code of react) expect(code).toContain('export default function App()')

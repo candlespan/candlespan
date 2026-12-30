@@ -50,8 +50,9 @@ export class Catalog {
     const before = this.lists
     const lists = available.filter(isSource).map(
       (source): Watched =>
-        before.find((each) => each.source === source) ??
-        { source, prefix: source.prefix, stop: null, state: UNREAD, list: UNREAD, reads: 0, reported: new Set() },
+        before.find((each) => each.source === source) ?? {
+          source, prefix: source.prefix, stop: null, state: UNREAD, list: UNREAD, reads: 0, reported: new Set(),
+        },
     )
     this.single = single
     this.lists = lists

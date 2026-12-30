@@ -37,7 +37,7 @@ const callsOf = (path: string): RegExp[] => [
 ]
 
 const BEFORE_TEXT = /(?:text\(|translate\((?:[^,()'"`]|\(\))+,|new Error\(|ChartError\(\s*'[\w-]+',|finding\((?:[^,()]+,){2}|return)\s*/
-const PLAIN_TEXT = /(?:'([^'\\]+)'|"([^"\\]+)"|`([^`\\$]+)`)\s*[,)}]/
+const PLAIN_TEXT = /(?:'([^'\\]+)'|"([^"\\]+)"|`([^`\\$]+)`)\s*[,)};]/
 const READABLE = new RegExp(`^${BEFORE_TEXT.source}${PLAIN_TEXT.source}`)
 /** To its end, or to a call in it that has arguments. */
 const CALL = /^.+?\((?:[^()]|\(\))*\)?/s
@@ -46,7 +46,7 @@ const CALL = /^.+?\((?:[^()]|\(\))*\)?/s
 function textsOf(path: string, source: string): { texts: string[]; unread: string[] } {
   const calls = callsOf(path).flatMap((call) => [...source.matchAll(call)].map(({ index }) => source.slice(index)))
   const texts = calls.map((call) => READABLE.exec(call)?.slice(1).find(Boolean))
-  const unread = calls.filter((_, i) => !texts[i]).map((call) => `${path}: ${CALL.exec(call)![0].replace(/\s+/g, ' ')}`)
+  const unread = calls.filter((_, i) => !texts[i]).map((call) => `${path}: ${CALL.exec(call)![0].replace(/\s+/g, ' ').replace('( ', '(')}`)
   return { texts: texts.filter((text) => text !== undefined), unread }
 }
 
@@ -234,7 +234,7 @@ const DYNAMIC = [
   'time-travel.ts: text(interval)',
   "other-symbols/other-layers.ts: text(frame.width - NAME_GAP, y, name, { color, align: 'right', background })",
   'module-types.ts: text(english: string, values?: Record<string, string | number>)',
-  'text.ts: translate( language: Language | undefined, english: string, values: Record<string, string | number> = {}, )',
+  'text.ts: translate(language: Language | undefined, english: string, values: Record<string, string | number> = {}, )',
 ]
 
 /** What the form shows of the settings of a module. */

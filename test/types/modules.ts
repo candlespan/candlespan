@@ -232,10 +232,24 @@ keysOf(inline.modules, { ctx: true, late: true, picker: true, orders: true, volu
 inline.modules.ctx?.go(2)
 // @ts-expect-error a number of times
 inline.modules.ctx?.go('2')
-// @ts-expect-error in a module that a function in the list returns, the parameter needs its type, as in `late`
-createChart(box, { ...base, modules: [async () => ({ name: 'late', attach(chart) { chart.redraw() } })] })
-// @ts-expect-error the list is checked, also next to a module that is written in it
-createChart(box, { ...base, modules: [{ name: 'logo', attach(chart) { chart.redraw() } }, () => 5] })
+createChart(box, {
+  ...base,
+  modules: [
+    async () => ({
+      name: 'late',
+      // @ts-expect-error in a module that a function in the list returns, the parameter needs its type, as in `late`
+      attach(chart) { chart.redraw() },
+    }),
+  ],
+})
+createChart(box, {
+  ...base,
+  modules: [
+    { name: 'logo', attach(chart) { chart.redraw() } },
+    // @ts-expect-error the list is checked, also next to a module that is written in it
+    () => 5,
+  ],
+})
 
 const legacy: ChartModule<'legacy', any> = { name: 'legacy', attach: () => ({ api: 5 }) }
 const old = createChart(box, { ...base, modules: [legacy, volume()] })
@@ -387,8 +401,15 @@ export const level: ChartModule = {
     main.addLayer({ draw: (painter) => painter.axisLabel(1, 2, '#fff') })
     // @ts-expect-error there is no such order
     main.addLayer({ order: 'top', draw() {} })
-    // @ts-expect-error run gets an element, and no event
-    main.addLayer({ draw() {}, legend: legendRows(() => ({ label: '', values: [], actions: [{ icon: 'remove', label: '', run: (event: MouseEvent) => event.clientX }] })) })
+    main.addLayer({
+      draw() {},
+      legend: legendRows(() => ({
+        label: '',
+        values: [],
+        // @ts-expect-error run gets an element, and no event
+        actions: [{ icon: 'remove', label: '', run: (event: MouseEvent) => event.clientX }],
+      })),
+    })
     main.addLayer({
       draw(painter) {
         painter.fill(new Float64Array(4), [0, 0, 1, 1], '#fff', 0.5, { full: 0, none: 10 })

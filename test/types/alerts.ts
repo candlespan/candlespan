@@ -21,7 +21,11 @@ alerts({
 // @ts-expect-error no such condition
 alerts({ available: ['above'] })
 
-// @ts-expect-error the ticker is no id
-alerts({ source: { getAlerts: () => ({ alerts: [{ id: '1', symbol: 'S', rule: { kind: 'price', price: 3, when: 'up' } }] }) } })
+alerts({
+  source: {
+    // @ts-expect-error the ticker is no id
+    getAlerts: () => ({ alerts: [{ id: '1', symbol: 'S', rule: { kind: 'price', price: 3, when: 'up' } }] }),
+  },
+})
 // @ts-expect-error nobody but the source says that one has fired
 api.now.all[0]!.fired = null

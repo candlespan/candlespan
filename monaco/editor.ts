@@ -107,7 +107,9 @@ export function openEditor(
     if (!model || !changed.some((uri) => String(uri) === String(model.uri))) return
     const found = editor.getModelMarkers({ resource: model.uri }).filter(({ owner, severity }) => owner !== RUN && severity === MarkerSeverity.Error)
     // Of a long message the last line is the useful one.
-    const marks = found.slice(0, MOST_MARKS).map(({ startLineNumber: line, startColumn: column, message }) => ({ line, column, text: message.split('\n').at(-1)!.trim() }))
+    const marks = found.slice(0, MOST_MARKS).map(({ startLineNumber: line, startColumn: column, message }) => ({
+      line, column, text: message.split('\n').at(-1)!.trim(),
+    }))
     // Our own marks of a run come through here too.
     const now = JSON.stringify(marks)
     if (now === checked) return

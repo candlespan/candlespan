@@ -5,6 +5,14 @@ They follow [semver](https://semver.org): before 1.0 the second number goes up w
 change, as from 0.1 to 0.2, and the third one for what only fixes or adds. Each such change is listed
 here, with what to write in place of the old one.
 
+## 0.1.4
+
+- the candles no longer move to the side when the digits of the last price change, and the price axis has room before a price
+  gets one more digit
+- less work in each frame, above all for a new price: with 100,000 bars that takes about a quarter to two fifths less time
+- a chart leaves the memory after `destroy()`. The last one could stay there with its bars
+- new in the guides: a live chart in one HTML file, and Candlespan next to Lightweight Charts and Advanced Charts
+
 ## 0.1.3
 
 - the legend, the name for screen readers and the note about a day that is too far back write an interval as you have translated it,

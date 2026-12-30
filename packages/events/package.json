@@ -1,6 +1,6 @@
 {
   "name": "@candlespan/events",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "A trader's own trades, dividends, earnings, splits, news and your own events at the bars of a Candlespan chart.",
   "keywords": [
     "candlespan",
@@ -34,6 +34,6 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.3"
+    "@candlespan/core": "0.1.4"
   }
 }

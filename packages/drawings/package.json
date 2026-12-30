@@ -1,6 +1,6 @@
 {
   "name": "@candlespan/drawings",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Drawing tools for Candlespan candlestick charts: trend lines, Fibonacci levels, channels and rectangles, by mouse and by finger.",
   "keywords": [
     "candlespan",
@@ -36,6 +36,6 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.3"
+    "@candlespan/core": "0.1.4"
   }
 }

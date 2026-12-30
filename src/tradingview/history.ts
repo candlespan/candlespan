@@ -1,5 +1,5 @@
 import { checkBars, mergeBars } from '../data/bars.ts';
-import { intervalMs } from '../interval.ts';
+import { intervalMs, isCalendarInterval } from '../interval.ts';
 import type { Bar, Interval } from '../types.ts';
 import { foreignBar } from '../building/foreign-bar.ts';
 import { foreignCall } from './foreign-call.ts';
@@ -11,6 +11,9 @@ const RETRIES = 8;
 // No market stays closed this long, so an empty window shorter than this says nothing about older history.
 const LONGEST_CLOSE = 14 * DAY;
 const MAX_RESTS = 20;
+// Daily bars have the date of their trading day. The earliest one begins at 17:00 on the day before in Auckland, which is
+// 04:00 UTC, so after the date of a bar no other one begins for so long.
+const EARLIEST = 4 * 3_600_000;
 
 /** The newest bars older than `before`, or the latest ones. Empty means there is no older history. */
 export async function fetchHistory(
@@ -42,17 +45,21 @@ export async function fetchHistory(
    * asked for until there is none. A bar that has started since `asked` is not missing: the first live bar tells of it.
    * A newest page also ends early when the clock is further behind than the window reached. A bar from the future proves
    * a slow clock, so the window moves on from that bar, until the bars get ahead no faster than time does.
+   * When the next day, week or month begins cannot be told from `step`: they differ in length, and a trading day can
+   * begin on the day before. So a newest page of these ends only where an answer has no newer bar, or right after the last date.
    */
   const withRest = async (bars: Bar[]): Promise<Bar[]> => {
     for (let requests = 0; checkBars(bars) === null; requests++) {
       const last = bars.at(-1)!.time;
       const lead = last - Date.now();
+      let isNear = false;
       // A trading day may open on the day before in UTC, and one more bar while an answer is on its way.
       if (before === undefined && lead >= lag + Math.min(step, DAY)) {
         lag = lead;
         end = last + step + Math.min(2000 * step, LONGEST_CLOSE);
-      } else if (last + step >= Math.min(end, before ?? asked + 1)) return bars; // one may have started right then
-      if (requests === MAX_RESTS)
+      } else isNear = last + step >= Math.min(end, before ?? asked + 1); // one may have started right then
+      if (isNear && (before !== undefined || !isCalendarInterval(interval) || asked < last + EARLIEST)) return bars;
+      if (!isNear && requests >= MAX_RESTS)
         throw new Error(`The answer is still cut at its end after ${MAX_RESTS} more requests`);
       const [rest] = await ask({
         // From the last bar itself on: some datafeeds report an error for a window without bars. Nor is a month always

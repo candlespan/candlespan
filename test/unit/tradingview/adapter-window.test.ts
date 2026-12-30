@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import type { Bar } from '../../../src/types.ts';
+import type { Bar, Interval } from '../../../src/types.ts';
 import { answerOldestFirst, at, DAY, holes, M, market, openChart, START, symbol } from '../../helpers/adapter-chart.ts';
 import { bar } from '../../helpers/bars.ts';
 import { flush, live, tick } from '../../helpers/loader-setup.ts';
@@ -202,3 +202,74 @@ test.each([
   await tick(1);
   expect([loader.complete, minutes()[0], errors]).toEqual([true, 4500, []]);
 });
+
+// Months differ in length, a trading day can begin on the day before in UTC, and a week can have the date of a later day.
+
+const date = (year: number, month: number, day: number, hour = 0) => Date.UTC(year, month - 1, day, hour);
+const days = (count: number, last: number) =>
+  Array.from({ length: count }, (_, i) => bar(last - (count - 1 - i) * DAY));
+const months = (count: number, last: number, size = 1) =>
+  Array.from({ length: count }, (_, i) => bar(Date.UTC(2026, last - 1 - (count - 1 - i) * size, 1)));
+
+function served(past: Bar[], cap: number, now: number) {
+  vi.setSystemTime(now);
+  const feed = new SimulatedForeignDatafeed(past, {
+    ...symbol,
+    has_daily: true,
+    has_weekly_and_monthly: true,
+    supported_resolutions: ['1D', '3D', '1W', '1M', '3M'],
+    daily_multipliers: ['1', '3'],
+    monthly_multipliers: ['1', '3'],
+  });
+  return { feed, periods: answerOldestFirst(feed, cap) };
+}
+
+const weeks = [...days(50 * 7, date(2026, 2, 8)).filter((_, i) => i % 7 === 0), bar(date(2026, 2, 13))]; // after holidays
+test.each<[string, Interval, Bar[], number]>([
+  ['a month after a February', '1M', months(51, 3), date(2026, 3, 1, 12)],
+  ['a quarter after a short one', '3M', months(51, 4, 3), date(2026, 4, 1, 1)],
+  ['a day in Auckland', '1D', days(51, date(2026, 2, 20)), date(2026, 2, 19, 23)],
+  ['a day of a future that begins on the evening before', '1D', days(51, date(2026, 2, 20)), date(2026, 2, 19, 5)],
+  ['three days in Auckland', '3D', days(153, date(2026, 2, 20)).filter((_, i) => i % 3 === 2), date(2026, 2, 19, 23)],
+  ['a week after one that began late', '1W', [...weeks, bar(date(2026, 2, 16))], date(2026, 2, 16, 12)],
+])('%s is there when a server stops right before it', async (_name, interval, past, now) => {
+  const { feed, periods } = served(past, past.length - 1, now);
+  const { loader, state, errors } = await openChart(feed, interval);
+  expect([loader.bars.at(-1), loader.bars.length, state(), errors]).toEqual([past.at(-1), past.length, live, []]);
+  expect(periods.length).toBeLessThanOrEqual(3); // the page, the rest, and nothing after it
+});
+
+test.each(['1D', '1W', '1M'] as const)(
+  '%s: one more request for the newest page, and none for an older one',
+  async (interval) => {
+    const past =
+      interval === '1M'
+        ? months(600, 3)
+        : days(9000, date(2026, 3, 1)).filter((_, i) => interval === '1D' || i % 7 === 6);
+    const { feed, periods } = served(past, Infinity, date(2026, 3, 1, 12));
+    const { loader } = await openChart(feed, interval);
+    expect(periods.map(({ firstDataRequest }) => firstDataRequest)).toEqual([true, false]);
+    loader.needOlder();
+    await flush();
+    expect(periods).toHaveLength(3);
+  },
+);
+
+test('1D from a server whose limit needs all 20 more requests: the last look is not one too many', async () => {
+  const past = days(3000, date(2026, 3, 1));
+  const { feed, periods } = served(past, 50, date(2026, 3, 1, 12));
+  const { loader, errors } = await openChart(feed, '1D');
+  expect([loader.bars.at(-1), errors, periods.length]).toEqual([past.at(-1), [], 22]);
+});
+
+test.each([
+  [3, 1],
+  [4, 2],
+])(
+  '1D at %d:00 UTC of the day of the last bar: %d requests, because the next trading day can begin from 4:00 on',
+  async (hour, requests) => {
+    const { feed, periods } = served(days(50, date(2026, 3, 1)), Infinity, date(2026, 3, 1, hour));
+    await openChart(feed, '1D');
+    expect(periods).toHaveLength(requests);
+  },
+);

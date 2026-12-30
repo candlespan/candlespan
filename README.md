@@ -19,6 +19,8 @@ It works with any framework or with none. [React](#react), [Vue](#vue), [Svelte]
 [Angular](#angular) have packages of their own, and in plain [JavaScript](docs/javascript.md) one
 HTML file without a bundler is enough.
 
+[Candlespan, Lightweight Charts or Advanced Charts](docs/alternatives.md) says which library fits which page.
+
 You bring the prices, for the library has none, and the [browser](#browsers) needs WebGL2.
 **This is the first version:** all of what is here works, and it follows [semver](https://semver.org).
 0.1.x only fixes and adds, and 0.2 may change names and options. There is no trading from the chart. [Scripts of traders](docs/script-editor.md) are

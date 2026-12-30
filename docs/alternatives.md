@@ -1,0 +1,87 @@
+# Candlespan, Lightweight Charts or Advanced Charts
+
+TradingView has two free charting libraries: Lightweight Charts, which is open source, and
+Advanced Charts, which is not. Candlespan is an open source alternative that stands between them:
+you install it from npm like the first one, and it brings indicators, drawing tools and menus for
+traders like the second one.
+
+We make Candlespan, so read this page with that in mind. What it says about the other two comes from
+[their own pages](#where-this-comes-from), as of December 30, 2026.
+
+## Which one fits
+
+**Take Lightweight Charts** when you want to show prices, and the rest of the page is yours. It
+is smaller, has been in use for years, and has wrappers for iOS and Android. Its charts need no WebGL.
+
+**Take Advanced Charts** when you are a company with a public website, its license fits you, and your
+traders want as many tools as possible. It has far more drawing tools and chart types than Candlespan.
+
+**Take Candlespan** when traders should work on the chart, with indicators, drawings, alerts and saved
+layouts, and you want open source code: also for a page behind a login, an internal tool or a
+project of your own.
+
+**Wait with Candlespan** when you need names and options that stay as they are. It is new: the first version is from
+December 2026, and 0.2 may change them.
+
+## Side by side
+
+|                                           | Candlespan 0.1                                                      | Lightweight Charts 5.4                                             | Advanced Charts                                                                |
+| ----------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| License                                   | Apache 2.0                                                          | Apache 2.0                                                         | Proprietary. Free for companies, on public websites                            |
+| Name of the maker on your page            | Not needed                                                          | A notice and a link to TradingView, on a page that users can reach | The TradingView logo on the chart                                              |
+| How you get it                            | npm                                                                 | npm                                                                | You ask for access to a private repository. It must not go into a public one   |
+| A page with candles, minified and gzipped | 62 kB                                                               | 53 kB                                                              | 670 kB for the whole library. Its page does not say whether that is compressed |
+| Drawn with                                | WebGL2, and nothing without it                                      | Canvas                                                             | Not said                                                                       |
+| Chart types                               | [7](chart-types.md)                                                 | 6, and more as plugins                                             | 17                                                                             |
+| Indicators                                | [69](indicators.md), and your page loads only those that you import | Examples to copy                                                   | More than 110                                                                  |
+| Your own indicators                       | Yes                                                                 | Yes, you calculate the values                                      | Yes, in JavaScript                                                             |
+| Drawing tools for traders                 | [10](drawings.md)                                                   | A plugin for lines at a price. More as examples to copy            | More than 80                                                                   |
+| Price alerts on the chart                 | [Yes](alerts.md)                                                    | Examples to copy                                                   | No                                                                             |
+| Logarithm, percent, index                 | [Yes](scales.md)                                                    | Yes                                                                | Yes                                                                            |
+| Price axes                                | One                                                                 | Two                                                                | Up to eight                                                                    |
+| Time zones                                | [Any, by its name](options.md)                                      | UTC. You shift the times yourself                                  | Yes                                                                            |
+| Menus, symbol search, settings            | [Modules](using-modules.md) that you add                            | You build them                                                     | Built in                                                                       |
+| Saved layouts                             | [Yes](layouts.md), in the browser or on your server                 | You build them                                                     | Yes, on a server or in a storage of yours                                      |
+| Linked charts on one page                 | [Yes](linked-charts.md)                                             | You build it                                                       | Only in Trading Platform, which has a price                                    |
+| Orders on the chart                       | No                                                                  | No                                                                 | Only in Trading Platform                                                       |
+| React, Vue, Svelte, Angular               | A [package](using-modules.md) for each                              | Guides for React and Vue                                           | Examples                                                                       |
+| iOS and Android                           | In a [WebView](embedding.md#a-native-app) that you set up           | Wrappers for both, around a WebView                                | In a WebView that you set up                                                   |
+
+We measured the 62 and the 53 kB in the same way: a page that draws candles and nothing else, built with Vite. Ours
+already loads older bars and knows the state of the connection. Each module adds to it, and
+[Packages](../README.md#packages) says how much.
+
+We have not compared the speed. [Performance](performance.md) has our own times and how to repeat
+them, so that you can measure with your data.
+
+## What works differently
+
+**Who loads the prices.** Lightweight Charts gets an array from you, and you write the code that fetches older bars
+and live ones. Candlespan asks a [datafeed](datafeed.md) of yours for them, as Advanced Charts does. When the
+connection is lost and your datafeed says so, the chart says "Not live", and it asks for the missing bars later.
+
+**What you build.** With Lightweight Charts the buttons and menus around the chart are your work, and you decide all of them.
+With Candlespan you pick modules, and you can write [your own](modules.md).
+
+## Change to Candlespan
+
+- **From Lightweight Charts:** begin with [your own bars in an array](javascript.md#show-your-own-bars), then write a
+  [datafeed](datafeed.md). Its times are in seconds, and those of Candlespan are in milliseconds. If you have shifted
+  them for a time zone, leave that out and set [`timezone`](options.md). Plugins have to be written again.
+- **From Advanced Charts:** your datafeed stays, with [an adapter](tradingview.md). Saved layouts and drawings cannot be
+  read. [Move a page over](tradingview.md#move-a-page-over) has the steps and says what else is lost.
+
+## Where this comes from
+
+- Lightweight Charts: its [documentation](https://tradingview.github.io/lightweight-charts/docs), its
+  [plugins](https://tradingview.github.io/lightweight-charts/plugins), what it says about
+  [time zones](https://tradingview.github.io/lightweight-charts/docs/time-zones), and its
+  [license note](https://github.com/tradingview/lightweight-charts#license).
+- Advanced Charts: its [introduction](https://www.tradingview.com/charting-library-docs/latest/introduction/), its
+  [questions and answers](https://www.tradingview.com/charting-library-docs/latest/getting_started/Frequently-Asked-Questions/),
+  and the [table of all three products](https://www.tradingview.com/free-charting-libraries/) of TradingView.
+
+Is something wrong or out of date? [Tell us](https://github.com/candlespan/candlespan/issues), and we correct it.
+
+TradingView and Lightweight Charts are trademarks of their owner. Candlespan is not affiliated with it and contains
+none of its code.

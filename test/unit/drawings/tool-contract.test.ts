@@ -108,7 +108,6 @@ test('the name of the next point stands above the prices until the last one, in 
   expect(chart.said).toBe('Next: Target');
   const texts = { 'Next: {name}': 'Dalej: {name}', Target: 'Cel' };
   chart.host.set([...chart.modules, language({ locale: 'pl', texts })]);
-  chart.over(300, 100);
   expect(chart.said).toBe('Dalej: Cel');
   chart.pick('trend-line');
   expect(chart.said).toBeUndefined();
@@ -177,6 +176,45 @@ test('no older bars for a time that a point does not use', () => {
   chart.api.update({ available: [defineDrawing({ id: 'a', name: 'A', timeFrom: { 2: 1 }, ...lines })] });
   chart.paint();
   expect(chart.history).toBe(0);
+});
+
+test('a time that a point does not use keeps nobody from moving the drawing', async () => {
+  const lines = {
+    points: 3,
+    inputs: {},
+    shapes: ({ points: [a, b] }) => [{ line: [a!, b!], color }],
+  } as const satisfies Partial<AnyTool>;
+  const chart = chartWith(defineDrawing({ id: 'a', name: 'A', ...lines }));
+  const { key } = chart.api.add({
+    tool: 'a',
+    points: [at(80, 50), at(90, 50), { ...at(0, 50), time: TIMES[0]! - 1e9 }],
+  });
+  chart.api.update({ available: [defineDrawing({ id: 'a', name: 'A', timeFrom: { 2: 1 }, ...lines })] });
+  chart.api.select(key);
+  chart.paint();
+  chart.pull([400, 150], [420, 150]);
+  expect(pointsOf(chart)).toEqual([
+    [82, 50],
+    [92, 50],
+    [92, 50],
+  ]);
+  chart.api.undo();
+  chart.api.select(key);
+  chart.key('ArrowRight');
+  expect(pointsOf(chart)[0]).toEqual([81, 50]);
+});
+
+test('a tool that the page replaces by one with other points ends, and one with as many goes on', () => {
+  const lines = { inputs: {}, shapes: () => [] } as const;
+  const chart = chartWith(defineDrawing({ id: 'a', name: 'A', points: 2, ...lines }));
+  chart.pick('a');
+  chart.click(355, 150);
+  chart.api.update({ available: [defineDrawing({ id: 'a', name: 'B', points: 2, ...lines })] });
+  expect(chart.api.now).toMatchObject({ tool: 'a', points: 1 });
+  chart.api.update({ available: [defineDrawing({ id: 'a', name: 'C', points: 3, ...lines })] });
+  expect(chart.api.now).toMatchObject({ tool: null, points: 0 });
+  chart.click(455, 75);
+  expect(chart.saved).toEqual({});
 });
 
 test('a text without a place cannot be pressed', () => {

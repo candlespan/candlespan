@@ -17,12 +17,28 @@ export function openGroupList(
   on: { pick(key: string): void; close(hadFocus: boolean): void },
 ): OpenMenu {
   const place = { left: 'calc(100% + 4px)', width: '232px', maxHeight: `calc(100% - ${2 * GAP}px)`, zIndex: '2' };
-  const menu = openMenu(bar, place, { name: label, items }, on);
+  const menu = openMenu(
+    bar,
+    place,
+    { name: label, items },
+    {
+      pick: on.pick,
+      close(hadFocus) {
+        sizes.disconnect();
+        on.close(hadFocus);
+      },
+    },
+  );
   const { element } = menu;
-  const [around, own] = [bar.getBoundingClientRect(), arrow.getBoundingClientRect()];
-  // The page may show the chart larger or smaller than it is.
-  const beside = ((own.top - around.top) * bar.offsetHeight) / around.height;
-  const lowest = bar.offsetHeight - GAP - element.offsetHeight;
-  element.style.top = `${Math.max(GAP, Math.min(beside, lowest))}px`;
+  const put = () => {
+    const [around, own] = [bar.getBoundingClientRect(), arrow.getBoundingClientRect()];
+    // The page may show the chart larger or smaller than it is.
+    const beside = ((own.top - around.top) * bar.offsetHeight) / around.height;
+    const lowest = bar.offsetHeight - GAP - element.offsetHeight;
+    element.style.top = `${Math.max(GAP, Math.min(beside, lowest))}px`;
+  };
+  put();
+  const sizes = new ResizeObserver(put);
+  for (const each of [bar, element]) sizes.observe(each);
   return menu;
 }

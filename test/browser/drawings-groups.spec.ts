@@ -37,6 +37,12 @@ test('a pick in the list turns the tool on, and then the button of the group is 
   expect((await state(page)).tool).toBe('triangle');
   await tool(page, 'Shapes').click();
   await expect(item(page, 'Triangle')).toHaveAttribute('aria-checked', 'true');
+  // A pick of the one that is on leaves it on, with the points that are set.
+  await page.keyboard.press('Escape');
+  await page.mouse.click(...(await at(page, 400, 200)));
+  await tool(page, 'Shapes').click();
+  await item(page, 'Triangle').click();
+  expect(await state(page)).toMatchObject({ tool: 'triangle', points: 1 });
   expect(await errors(page)).toEqual([]);
 });
 
@@ -90,6 +96,8 @@ test('what closes a list: its arrow, another button, another arrow, the chart, a
   await lines.click();
   await lines.click();
   await expect(list(page)).toHaveCount(0);
+  // The arrow keys go on from there.
+  await expect(tool(page, 'Trend line')).toBeFocused();
   await lines.click();
   await tool(page, 'Keep the tool on').click();
   await expect(list(page)).toHaveCount(0);
@@ -130,6 +138,28 @@ test('each list lies in the chart, over the plot, also on a low one whose bar ha
       expect((await state(page)).tool).toBe(name === 'Lines' ? 'regression-channel' : 'callout');
     }
   }
+  expect(await errors(page)).toEqual([]);
+});
+
+test('an open list stays in the chart when that gets lower, and when the list gets longer', async ({ page }) => {
+  await mount(page);
+  const chart = page.locator('[aria-roledescription=chart]');
+  const beyond = async () => (await boxOf(list(page))).bottom - (await boxOf(chart)).bottom;
+  await tool(page, 'Notes').click();
+  await page.evaluate(() => (window.chart.box.style.height = '180px'));
+  await expect.poll(async () => (await boxOf(chart)).height).toBeLessThan(181);
+  await expect.poll(beyond).toBeLessThanOrEqual(0);
+  await page.evaluate(() => {
+    const { drawings } = window.chart.chart.modules as unknown as { drawings: DrawingsApi };
+    const { drawingTools } = window.harness;
+    const text = drawingTools.find(({ id }) => id === 'text')!;
+    const more = [1, 2, 3].map((i) => ({ ...text, id: `acme/${i}`, name: `Note ${i}` }));
+    window.chart.box.style.height = '300px';
+    drawings.update({ available: [...drawingTools, ...more] });
+  });
+  await expect(list(page).getByRole('menuitemradio')).toHaveCount(5);
+  await expect.poll(async () => (await boxOf(chart)).height).toBeGreaterThan(290);
+  await expect.poll(beyond).toBeLessThanOrEqual(0);
   expect(await errors(page)).toEqual([]);
 });
 

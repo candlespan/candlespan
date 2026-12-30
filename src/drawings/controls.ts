@@ -76,7 +76,12 @@ export function createControls(
       pressed: tool === id,
       press: () => press(id),
       ...(group !== null && {
-        more: { label: text(group), items: tools.map((each) => toolItem(each, tool)), pick: press },
+        more: {
+          label: text(group),
+          items: tools.map((each) => toolItem(each, tool)),
+          // The button beside it is there to turn it off.
+          pick: (id) => drawings.pick(drawings.toolOf({ tool: id }) ?? null),
+        },
       }),
     };
   };

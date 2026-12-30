@@ -241,8 +241,9 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
         redo: () => own.go('redo'),
         update(changes) {
           current = withOptions(current, changes);
-          const { tool } = own.state;
-          if (tool !== null && !current.available.some(({ id }) => id === tool)) own.pick(null);
+          const tool = own.byHand?.tool;
+          // Also for another one with its id: the points that are set would not fit it.
+          if (tool && own.toolOf({ tool: tool.id })?.points !== tool.points) own.pick(null);
           own.listChanged();
           show();
         },

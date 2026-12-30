@@ -111,8 +111,11 @@ export class ChartDrawings {
     return () => void this.listeners.delete(own);
   }
 
+  /** With the times that its points take from others: it can be from before its tool said so. */
   find(key: string): StoredDrawing | undefined {
-    return this.ofSymbol().find((each) => each.key === key);
+    const drawing = this.ofSymbol().find((each) => each.key === key);
+    const tool = drawing && this.toolOf(drawing);
+    return tool?.timeFrom ? { ...drawing!, points: withTimes(drawing!.points, tool) } : drawing;
   }
 
   /** Not for a stored one with another number of points: the page has had another tool with this `id`. */
@@ -162,6 +165,7 @@ export class ChartDrawings {
       this.preview = null;
       this.select(null);
     });
+    this.byHand?.say(); // the language can be another one
   }
 
   /** Other bars, from the layer. Not in the middle of that: whoever watches hears of it afterwards. */
@@ -304,7 +308,7 @@ export class ChartDrawings {
   moveTo(place: 'front' | 'back', key: string): void {
     const all = this.ofSymbol();
     const drawing = this.find(key);
-    if (!drawing || all.at(place === 'front' ? -1 : 0) === drawing) return;
+    if (!drawing || all.at(place === 'front' ? -1 : 0)!.key === key) return;
     this.commit([[key, drawing]], undefined, place === 'front' ? this.store.now.length - 1 : 0);
   }
 

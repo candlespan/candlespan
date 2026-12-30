@@ -89,7 +89,7 @@ export class ByHand {
   }
 
   /** What comes next: a finger that has aimed has to tap, and a point can have a name. */
-  private say(): void {
+  say(): void {
     const { text } = this.chart;
     const name: string | undefined = this.tool.pointNames?.[this.draft.set.length];
     const next = name === undefined ? null : text('Next: {name}', { name: text(name) });

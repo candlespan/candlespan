@@ -113,7 +113,12 @@ export function createToolBar(): ToolBar {
       const shape = { width: arrowWidth, height: size, minHeight: size, padding: '0', borderRadius: '7px' };
       Object.assign(arrow.style, shape);
       icon(arrow, RIGHT, { width: '11px', height: '11px', pointerEvents: 'none' }, 24);
-      arrow.addEventListener('click', () => (open?.key === key ? open.menu.close() : openList(key)));
+      arrow.addEventListener('click', () => {
+        if (open?.key !== key) return openList(key);
+        open.menu.close();
+        // The press has taken the focus from the list, and the arrow keys do not know the arrow.
+        own.element.focus({ preventScroll: true });
+      });
       own.withList = { row: shielded(null, 'div', { display: 'flex', flex: 'none' }, { role: 'none' }), arrow };
     }
     const { row, arrow } = own.withList;

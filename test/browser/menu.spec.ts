@@ -359,10 +359,11 @@ test('14 items in a chart of 200 px: the list ends inside and scrolls to the las
   expect(await isInside(menu(page), page.locator('body > div').first())).toBe(true)
   await expect(item(page, 'Type 13')).toBeFocused()
   expect(await isInside(item(page, 'Type 13'), menu(page))).toBe(true)
+  // WebKit scrolls to what has got the focus a moment later, in a task of its own.
   await page.keyboard.press('Home')
-  expect(await isInside(item(page, 'Type 0'), menu(page))).toBe(true)
+  await expect.poll(() => isInside(item(page, 'Type 0'), menu(page))).toBe(true)
   await page.keyboard.press('End')
-  expect(await isInside(item(page, 'Type 13'), menu(page))).toBe(true)
+  await expect.poll(() => isInside(item(page, 'Type 13'), menu(page))).toBe(true)
   // The one with the focus stays in view when it moves.
   await showMenu(page, 'types', { ...TYPES, items: [...items].reverse() })
   await nextFrame(page)

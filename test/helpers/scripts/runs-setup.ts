@@ -28,13 +28,24 @@ export function runsSetup() {
   const statuses: string[] = [];
   const report = vi.fn<RunsAround['report']>();
   const runs = new Runs(URL, {
-    ...{ clock, visible: () => true, limit: () => 1000, openFrame: frames.open, channel: fakeChannel, report },
+    clock,
+    visible: () => true,
+    limit: () => 1000,
+    openFrame: frames.open,
+    channel: fakeChannel,
+    report,
     changed: (status) => void statuses.push(status),
   });
   const run = (changes: Partial<ScriptRequest> = {}, code = 'A') => {
     const abort = new AbortController();
     const request: ScriptRequest = {
-      ...{ id: 'script:a', version: 1, bars: barsOf(5), complete: true, symbol, interval: '1m', inputs: {} },
+      id: 'script:a',
+      version: 1,
+      bars: barsOf(5),
+      complete: true,
+      symbol,
+      interval: '1m',
+      inputs: {},
       ...changes,
     };
     const answered = runs.run(request, { code }, abort.signal);

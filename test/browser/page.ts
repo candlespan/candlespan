@@ -270,7 +270,9 @@ const DEFAULT_VIEW: View = { barWidth: config.view.barWidth, rightOffset: config
 
 // Each test is its own composition root: it creates the one renderer of its page.
 const harness = {
-  ...{ scripts, stored, createRuns },
+  scripts,
+  stored,
+  createRuns,
   createWebGlRenderer,
   DrawList,
   cssColors,

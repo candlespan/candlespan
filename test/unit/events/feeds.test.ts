@@ -99,9 +99,14 @@ test.each([false, true])(
     feeds.setSource(sourceOf('it').source, KINDS, true);
     for (const id of ['A', 'B', 'A']) await load(id, '1D', isBarsFirst);
     expect(log).toEqual([
-      ...['it watches A', 'it asked for A', 'it stops'],
-      ...['it watches B', 'it asked for B', 'it stops'],
-      ...['it watches A', 'it asked for A'],
+      'it watches A',
+      'it asked for A',
+      'it stops',
+      'it watches B',
+      'it asked for B',
+      'it stops',
+      'it watches A',
+      'it asked for A',
     ]);
     feeds.end();
     expect(log.at(-1)).toBe('it stops');

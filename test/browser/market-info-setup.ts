@@ -19,7 +19,10 @@ declare global {
 }
 
 export const SHARE: MarketInfo = {
-  ...{ description: 'Acme Corporation', exchange: 'Northgate Exchange', kind: 'Share', status: null },
+  description: 'Acme Corporation',
+  exchange: 'Northgate Exchange',
+  kind: 'Share',
+  status: null,
   hours: HOURS.shares,
   groups: [
     {

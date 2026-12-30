@@ -72,7 +72,13 @@ test.each(['Asia/Tokyo', 'America/New_York'])(
   (zone) => {
     for (const interval of ['1D', '1W', '3M']) {
       expect(of('2026-12-24T00:00', '2026-12-23T00:00', zone, interval)).toEqual({
-        ...{ date: '2026-12-24', hour: 0, minute: 0, weekday: 4, newDay: true, newWeek: false, newMonth: false },
+        date: '2026-12-24',
+        hour: 0,
+        minute: 0,
+        weekday: 4,
+        newDay: true,
+        newWeek: false,
+        newMonth: false,
       });
     }
   },

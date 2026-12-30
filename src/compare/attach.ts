@@ -99,7 +99,10 @@ export function showSymbols(
         }))
       : // It is said in any case, or a trader would take it for removed.
         onlyRow(() => ({
-          ...{ always: true, label: item.symbol, values: [], actions: actionsOf(own) },
+          always: true,
+          label: item.symbol,
+          values: [],
+          actions: actionsOf(own),
           note: { text: text('Not available here'), kind: 'error' },
         }));
     const hiddenLayer = onlyRow(() =>

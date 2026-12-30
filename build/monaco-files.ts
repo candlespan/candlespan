@@ -16,7 +16,10 @@ const withoutLibs = {
 /** Each file by its path in the folder. */
 export async function monacoFiles(): Promise<ReadonlyMap<string, string | Uint8Array>> {
   const result = await build({
-    ...{ configFile: false, logLevel: 'warn', root: at('monaco'), base: './' },
+    configFile: false,
+    logLevel: 'warn',
+    root: at('monaco'),
+    base: './',
     plugins: [withoutLibs],
     worker: { format: 'es', plugins: () => [withoutLibs] },
     build: {

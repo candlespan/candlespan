@@ -19,8 +19,14 @@ export function drawnPanes({ main = [], own = [], top = 300, range = { min: 0, m
   const first = { top: 0, height: 300, axis, ticks: [], format: String };
   const second = { ...first, top, height: 100, axis: range && new PriceAxis(range, 100) };
   const layout: FrameLayout = {
-    ...{ view: { barWidth: 10, rightOffset: 2 }, width: 400, height: 400, visible: { from: 0, to: 0 }, timeTicks: [] },
-    ...{ panes: [first, second], auto: axis.range, scale: PRICES },
+    view: { barWidth: 10, rightOffset: 2 },
+    width: 400,
+    height: 400,
+    visible: { from: 0, to: 0 },
+    timeTicks: [],
+    panes: [first, second],
+    auto: axis.range,
+    scale: PRICES,
   };
   const look = { bars: [bar(0)], theme: themeOf('#000000'), bodyWidth: 7, wickWidth: 1, legendHeight: () => 0 };
   const inFront = ({ order }: Layer) => ['below', 'above', 'front'].indexOf(order ?? 'above');

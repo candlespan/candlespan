@@ -68,7 +68,8 @@ test('a close of -5 becomes the first visible one during a drag: percent until t
   expect(await held(page)).toEqual(before);
   await page.mouse.up();
   expect(await held(page)).toMatchObject({
-    ...{ value: before.value, state: 'price' },
+    value: before.value,
+    state: 'price',
     rows: [expect.stringMatching(/^No percentage: at or below 0 at the close of /)],
   });
 });

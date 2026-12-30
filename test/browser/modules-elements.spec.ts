@@ -212,7 +212,12 @@ test('a popup as high as --candlespan-height allows ends inside the chart, also 
     const popup = element.appendChild(document.createElement('div'));
     popup.id = 'popup';
     Object.assign(popup.style, {
-      ...{ position: 'absolute', top: '100%', left: '0', width: '100px', height: '2000px', boxSizing: 'border-box' },
+      position: 'absolute',
+      top: '100%',
+      left: '0',
+      width: '100px',
+      height: '2000px',
+      boxSizing: 'border-box',
       maxHeight: 'var(--candlespan-height)',
       background: 'var(--candlespan-popover)',
     });

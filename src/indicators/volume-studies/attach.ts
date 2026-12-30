@@ -96,7 +96,9 @@ export function attachStudies(
     ];
   };
   const shown = new ShownStudies(main, {
-    ...{ details, text, dateOf },
+    details,
+    text,
+    dateOf,
     format: main.format,
     state: () => state,
     actions: (item, title, isGone) =>
@@ -183,7 +185,11 @@ export function attachStudies(
   const makeControls = () =>
     createTraderControls(chart as unknown as ModuleChart, list, undo, {
       menu: { name: () => text('Volume profile'), icon: STUDIES[0]!.icon!, pick },
-      ...{ reload() {}, doors: () => [], editorOf: () => undefined, lockOf: () => undefined, sets: undefined },
+      reload() {},
+      doors: () => [],
+      editorOf: () => undefined,
+      lockOf: () => undefined,
+      sets: undefined,
     });
   const seat = meetIn('guest', chart, () => showControls());
   const showControls = () => {

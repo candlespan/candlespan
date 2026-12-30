@@ -47,15 +47,13 @@ export function openList(
   const none = shielded(panel.body, 'div', { display: 'block', padding: '4px 14px 12px', ...MUTED });
   none.textContent = text('No drawings');
   const foot = shielded(panel.body, 'div', {
-    ...{
-      display: 'flex',
-      flexWrap: 'wrap',
-      alignItems: 'center',
-      gap: '6px',
-      padding: '8px 14px 12px',
-      position: 'sticky',
-      bottom: '0',
-    },
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: '6px',
+    padding: '8px 14px 12px',
+    position: 'sticky',
+    bottom: '0',
   });
   const rows = new Map<string, Row>();
 

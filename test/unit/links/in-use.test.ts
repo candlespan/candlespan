@@ -8,11 +8,13 @@ function twoCharts() {
   const group = new Group();
   const chart = (symbol: string) => {
     const member: Member = {
-      ...{
-        state: () => ({ symbol, interval: '1D' }) as Partial<ChartState> as ChartState,
-        links: () => ({ symbol: false, interval: false, crosshair: false }),
-      },
-      ...{ update() {}, isTelling: () => false, hold: (run) => run(), tell() {}, show() {} },
+      state: () => ({ symbol, interval: '1D' }) as Partial<ChartState> as ChartState,
+      links: () => ({ symbol: false, interval: false, crosshair: false }),
+      update() {},
+      isTelling: () => false,
+      hold: (run) => run(),
+      tell() {},
+      show() {},
     };
     const part = new EventTarget();
     group.join(member);

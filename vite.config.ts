@@ -24,9 +24,16 @@ export default defineConfig({
   optimizeDeps: {
     noDiscovery: true,
     include: [
-      ...['react', 'react-dom', 'react-dom/client', 'react/jsx-dev-runtime'],
-      ...['vue', 'vue/server-renderer'],
-      ...['@angular/compiler', '@angular/core', '@angular/platform-browser', 'zone.js'],
+      'react',
+      'react-dom',
+      'react-dom/client',
+      'react/jsx-dev-runtime',
+      'vue',
+      'vue/server-renderer',
+      '@angular/compiler',
+      '@angular/core',
+      '@angular/platform-browser',
+      'zone.js',
     ],
   },
 });

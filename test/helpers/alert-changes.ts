@@ -76,7 +76,17 @@ export async function changesWith({
     };
   };
   return {
-    ...{ isKnown, holdLists, list, changes, server, requests, errors, clock, pass, follow, at },
+    isKnown,
+    holdLists,
+    list,
+    changes,
+    server,
+    requests,
+    errors,
+    clock,
+    pass,
+    follow,
+    at,
     prices: () => list.alerts.map(({ rule }) => rule.price),
   };
 }

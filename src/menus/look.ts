@@ -59,7 +59,11 @@ export function overOf(
   const [up, down] = PAIRS[scheme];
   const [legend, zone] = [own('legend'), own('timezone')];
   const over = {
-    ...{ up: own(up), down: own(down), grid: own('grid'), prices: legend, modules: legend },
+    up: own(up),
+    down: own(down),
+    grid: own('grid'),
+    prices: legend,
+    modules: legend,
     timezone: zone === 'local' ? local : zone,
   };
   return Object.values(over).every((value) => value === undefined) ? null : over;

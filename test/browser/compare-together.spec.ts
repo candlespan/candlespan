@@ -37,7 +37,9 @@ test('since one picked day: 5m, 1h and 1D have the same percentages, also over t
     const { harness } = window;
     window.chart = harness.mount({
       chart: {
-        ...{ symbol: 'ACME', interval: '1D', datafeed: harness.markets.marketFeed(harness.markets.MARKETS) },
+        symbol: 'ACME',
+        interval: '1D',
+        datafeed: harness.markets.marketFeed(harness.markets.MARKETS),
         modules: [
           harness.compare({ initial: [{ symbol: 'SPX' }, { symbol: 'NDX' }, { symbol: 'BTC' }] }),
           harness.scales.priceScale({ initial: { labels: 'percent', since: '2026-03-06' } }),

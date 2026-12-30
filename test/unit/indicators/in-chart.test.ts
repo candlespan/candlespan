@@ -8,7 +8,11 @@ import { IndicatorChart, indicators } from '../../helpers/indicator-chart.ts';
 function sourceOf(prefix: string, inputs: InputDefinitions = {}) {
   const parts = new Map<Owner, PartsInChart>();
   const study: LaterIndicator = {
-    ...{ id: `${prefix}a`, name: 'A', pane: 'main' as const, inputs, plots: { value: { type: 'columns' as const } } },
+    id: `${prefix}a`,
+    name: 'A',
+    pane: 'main' as const,
+    inputs,
+    plots: { value: { type: 'columns' as const } },
     run: () => new Promise<never>(() => {}),
   };
   const source: IndicatorSource = {

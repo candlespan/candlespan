@@ -69,7 +69,9 @@ export function smallDialog(
   });
 
   return {
-    ...{ dialog, id, close },
+    dialog,
+    id,
+    close,
     show(first) {
       fadeIn(dialog);
       const focus = () => first().focus({ preventScroll: true });

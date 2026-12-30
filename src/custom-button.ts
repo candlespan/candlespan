@@ -66,7 +66,8 @@ export function customButton<const Name extends string>({
         get state() {
           return state!;
         },
-        ...{ text, update },
+        text,
+        update,
       });
       const press = async () => {
         try {

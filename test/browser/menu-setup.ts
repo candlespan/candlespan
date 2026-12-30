@@ -44,18 +44,19 @@ export const TYPES = {
 
 /** Bars are chosen now. */
 export const WITH_BARS = {
-  ...{ name: 'Chart type', caption: 'Bars', label: 'Chart type: Bars', icon: BARS.icon },
+  name: 'Chart type',
+  caption: 'Bars',
+  label: 'Chart type: Bars',
+  icon: BARS.icon,
   items: [CANDLES, { ...BARS, choice: LINE.choice }, { ...LINE, choice: BARS.choice }, DOTS],
 };
 
 export const scales = ({ logarithmic = false } = {}) => ({
-  ...{
-    name: 'Price scale',
-    caption: 'Price',
-    label: 'Price scale: Price',
-    icon: 'M6 3v18M6 5h5M6 10h8M6 15h5M6 20h8',
-    word: true,
-  },
+  name: 'Price scale',
+  caption: 'Price',
+  label: 'Price scale: Price',
+  icon: 'M6 3v18M6 5h5M6 10h8M6 15h5M6 20h8',
+  word: true,
   items: [
     { key: 'log', label: 'Logarithmic', choice: { is: 'toggle', on: logarithmic } },
     { key: 'price', label: 'Price', choice: { is: 'one', on: true }, line: true },
@@ -95,7 +96,9 @@ export async function mountMenus(page: Page, { polish, ...setup }: MenuSetup = {
       const wide = document.createElement('div');
       Object.assign(wide.style, { flex: 'none', width: `${extra}px`, height: '24px' });
       window.chart = harness.mount({
-        ...{ ...size, bare: true, bars: 300 },
+        ...size,
+        bare: true,
+        bars: 300,
         chart: {
           timezone: 'Etc/UTC',
           modules: [

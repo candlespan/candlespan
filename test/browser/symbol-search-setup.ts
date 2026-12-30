@@ -49,7 +49,9 @@ export async function mountSearch(page: Page, { search = {}, polish, ...options 
       window.searchModule = harness.symbolSearch({ search: server.search, delay: 10, ...search });
       window.states = [];
       const chart = {
-        ...{ symbol: 'NASDAQ:TSLA', datafeed: feed, onChange: (state: ChartState) => void window.states.push(state) },
+        symbol: 'NASDAQ:TSLA',
+        datafeed: feed,
+        onChange: (state: ChartState) => void window.states.push(state),
         ...options.chart,
         modules: [
           window.searchModule,

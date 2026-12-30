@@ -13,9 +13,16 @@ import { templateCompilers } from './helpers/template-compilers.ts';
 const TESTS = 'test/types';
 /** With declarations, as in a package that others install: then every type needs a name that this app can import. */
 const OPTIONS = {
-  ...{ declaration: true, emitDeclarationOnly: true, strict: true, exactOptionalPropertyTypes: true },
-  ...{ target: 'es2020', lib: ['es2020', 'dom', 'dom.iterable'], types: [] },
-  ...{ module: 'esnext', moduleResolution: 'bundler', jsx: 'react-jsx' },
+  declaration: true,
+  emitDeclarationOnly: true,
+  strict: true,
+  exactOptionalPropertyTypes: true,
+  target: 'es2020',
+  lib: ['es2020', 'dom', 'dom.iterable'],
+  types: [],
+  module: 'esnext',
+  moduleResolution: 'bundler',
+  jsx: 'react-jsx',
 };
 
 const run = promisify(execFile);

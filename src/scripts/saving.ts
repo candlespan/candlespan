@@ -142,7 +142,11 @@ export async function saveScript(toSave: ToSave, around: SavingAround): Promise<
   around.signal.throwIfAborted();
   const works = 'program' in made;
   const script: StoredScript = {
-    ...{ id, version: (stored?.version ?? 0) + 1, versionId: newKey(), basedOn, source },
+    id,
+    version: (stored?.version ?? 0) + 1,
+    versionId: newKey(),
+    basedOn,
+    source,
     name: works ? made.name : (stored?.program && stored.name) || cut(nameIn(source)) || nameIn(''),
     program: works ? made.program : (stored?.program ?? null),
     ...(!works && stored?.program && { runningSource: stored.runningSource ?? stored.source ?? '' }),

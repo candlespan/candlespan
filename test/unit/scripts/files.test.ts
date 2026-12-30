@@ -36,7 +36,8 @@ describe('export', () => {
     const [file, ...others] = exportScripts(scripts);
     expect([file!.name, others]).toEqual(['scripts.json', []]);
     expect(JSON.parse(file!.text)).toEqual({
-      ...{ type: 'candlespan scripts', version: 1 },
+      type: 'candlespan scripts',
+      version: 1,
       scripts: [
         { name: 'Pace', source: named('Pace'), saved: named('Trend') },
         { name: 'New script', source: 'const a = {', worked: named('Slope') },

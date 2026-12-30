@@ -9,7 +9,13 @@ import { FakeClock } from '../../helpers/fake-clock.ts';
 const symbol = { id: 'A1', name: 'ACME', tickSize: 0.01, timezone: 'America/New_York', intervals: [] };
 const barsOf = (count: number): Bar[] => Array.from({ length: count }, (_, i) => bar(i * 60_000, 100 + i));
 const requestOf = (changes: Partial<ScriptRequest> = {}): ScriptRequest => ({
-  ...{ id: 'script:a', version: 3, bars: barsOf(5), complete: true, symbol, interval: '1m', inputs: { length: 20 } },
+  id: 'script:a',
+  version: 3,
+  bars: barsOf(5),
+  complete: true,
+  symbol,
+  interval: '1m',
+  inputs: { length: 20 },
   ...changes,
 });
 const tooSlow = (bars: number) => ({ is: 'too slow', bars });

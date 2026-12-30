@@ -128,7 +128,9 @@ export function showWithStrip(container: HTMLElement, datafeed: Datafeed) {
   const strip = document.createElement('p');
   container.before(strip);
   return createChart(container, {
-    ...{ symbol: 'BTCUSDT', interval: '1m', datafeed },
+    symbol: 'BTCUSDT',
+    interval: '1m',
+    datafeed,
     onReadout(readout: Readout | null) {
       if (!readout) return void (strip.textContent = '');
       const { symbol, time, prices, last, live, notices } = readout;

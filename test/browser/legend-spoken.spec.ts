@@ -11,7 +11,9 @@ const listen = (page: Page) =>
     Object.assign(window, { spoken });
     for (const region of window.chart.box.querySelectorAll('[role=status], [aria-live]')) {
       new MutationObserver(() => region.textContent && spoken.push(region.textContent)).observe(region, {
-        ...{ childList: true, characterData: true, subtree: true },
+        childList: true,
+        characterData: true,
+        subtree: true,
       });
     }
   });
@@ -69,7 +71,8 @@ test('a row that is always shown is said when it comes, and never again for a pr
     let close = 0;
     const layer = {
       update: ({ bars }: { bars: readonly { close: number }[] }) => void ({ close } = bars.at(-1)!),
-      ...{ range: () => null, draw() {} },
+      range: () => null,
+      draw() {},
       legend: () => (close > 100 ? { label: `Margin call at ${close}`, always: true, values: [] } : null),
     };
     window.chart = mount({ chart: { legend: false, modules: [study('margin', { layer })] } });

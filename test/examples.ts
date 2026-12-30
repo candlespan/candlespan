@@ -250,8 +250,11 @@ async function check(
     const requested = () => binance.requests.splice(0).sort();
     // The second page of klines is the repair after onReconnect, see the rules of the datafeed.
     assert.deepEqual(requested(), [
-      ...['SUBSCRIBE ethusdt@kline_1m', 'UNSUBSCRIBE btcusdt@kline_1m'],
-      ...['exchangeInfo ETHUSDT', 'klines ETHUSDT 1m', 'klines ETHUSDT 1m'],
+      'SUBSCRIBE ethusdt@kline_1m',
+      'UNSUBSCRIBE btcusdt@kline_1m',
+      'exchangeInfo ETHUSDT',
+      'klines ETHUSDT 1m',
+      'klines ETHUSDT 1m',
     ]);
     assert.deepEqual(binance.streams(), ['ethusdt@kline_1m'], 'the old subscription ended');
     await expect(chart.locator('canvas[data-kept]')).toHaveCount(1);
@@ -267,8 +270,10 @@ async function check(
     await expect(state).toHaveText('Live');
     // Without exchangeInfo: the symbol is known.
     assert.deepEqual(requested(), [
-      ...['SUBSCRIBE ethusdt@kline_1d', 'UNSUBSCRIBE ethusdt@kline_1m'],
-      ...['klines ETHUSDT 1d', 'klines ETHUSDT 1d'],
+      'SUBSCRIBE ethusdt@kline_1d',
+      'UNSUBSCRIBE ethusdt@kline_1m',
+      'klines ETHUSDT 1d',
+      'klines ETHUSDT 1d',
     ]);
 
     await page.getByRole('button', { name: 'Hide chart' }).click();

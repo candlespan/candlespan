@@ -54,9 +54,16 @@ export class LegendLine {
     this.opener.dataset.part = 'legend-more';
     const height = hasTouch() ? FOR_FINGER : LINE;
     Object.assign(this.opener.style, {
-      ...{ minHeight: `${height}px`, gap: '2px', padding: '0 5px', pointerEvents: 'auto', boxShadow: 'none' },
+      minHeight: `${height}px`,
+      gap: '2px',
+      padding: '0 5px',
+      pointerEvents: 'auto',
+      boxShadow: 'none',
       // A larger target for a finger in a line that is no higher.
-      ...{ margin: `${(LINE - height) / 2}px 0`, border: '0', fontSize: 'inherit', lineHeight: `${LINE}px` },
+      margin: `${(LINE - height) / 2}px 0`,
+      border: '0',
+      fontSize: 'inherit',
+      lineHeight: `${LINE}px`,
     });
     this.count = shielded(this.opener, 'span', { pointerEvents: 'none' });
     icon(this.opener, DOWN, { color: 'var(--candlespan-muted-foreground)', pointerEvents: 'none' });

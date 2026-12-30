@@ -80,7 +80,10 @@ export function showIndicators(
     let pane: Pane | undefined;
     let ends: (() => void)[] = [];
     return {
-      ...{ key: item.key, about: aboutOf(item), ...own, follow },
+      key: item.key,
+      about: aboutOf(item),
+      ...own,
+      follow,
       putOn() {
         pane = newPane();
         for (const layer of layers) ends.push(pane.addLayer(layer));
@@ -120,7 +123,10 @@ export function showIndicators(
     const values =
       'run' in item.indicator
         ? new LaterSource(item.indicator, item.inputs, {
-            ...{ clock: outside.clock, random: outside.random, text: chart.text, report },
+            clock: outside.clock,
+            random: outside.random,
+            text: chart.text,
+            report,
             // The page can do nothing about one that a list has brought.
             nothing: (why) => void (item.source || report(why)),
             redraw() {

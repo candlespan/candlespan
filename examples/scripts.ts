@@ -55,8 +55,12 @@ const storage: ScriptStorage = {
 /** One for the whole page, whatever the number of its charts. */
 const createScripts = (sandbox: string) =>
   scripts({
-    ...{ sandbox, blocked: [...blocked], runs: runs() },
-    ...{ storage, unsent: here.unsent, crashNote: here.crashNote },
+    sandbox,
+    blocked: [...blocked],
+    runs: runs(),
+    storage,
+    unsent: here.unsent,
+    crashNote: here.crashNote,
     onScriptError: ({ id, line, text }) => note('support', `${id}${line === null ? '' : `, line ${line}`}: ${text}`),
     onError: ({ message }) => note('wrong', message),
   });
@@ -81,7 +85,11 @@ function createPage(sandbox: string) {
       editor,
     ] as const;
   const chart = createChart(element('chart'), {
-    ...{ symbol: symbolSelect.value, interval: '5s', datafeed: market.datafeed, modules: modules(), saved },
+    symbol: symbolSelect.value,
+    interval: '5s',
+    datafeed: market.datafeed,
+    modules: modules(),
+    saved,
     onSave: save,
     onError: ({ code, message }) => note('wrong', `${code}: ${message}`),
   });

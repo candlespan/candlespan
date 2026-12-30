@@ -8,18 +8,21 @@ export type { OtherSymbol, OtherSymbolRules } from './module-types.ts';
 export { pricesAt } from './other-symbols/prices.ts';
 
 const none: OtherSymbol = Object.freeze({
-  ...{
-    info: null,
-    bars: Object.freeze([]),
-    status: 'loading' as const,
-    message: null,
-    live: false,
-    missing: 'loading' as const,
-  },
-  ...{ format: String, reload() {}, remove() {} },
+  info: null,
+  bars: Object.freeze([]),
+  status: 'loading' as const,
+  message: null,
+  live: false,
+  missing: 'loading' as const,
+  format: String,
+  reload() {},
+  remove() {},
 });
 const rules: OtherRules = {
-  ...{ [OURS]: 'other-symbols' as const, none, create: (chart) => new AllSymbols(chart), notes: notesOf },
+  [OURS]: 'other-symbols' as const,
+  none,
+  create: (chart) => new AllSymbols(chart),
+  notes: notesOf,
 };
 
 /** What loads other symbols next to the main one, for `loadSymbol` of a chart. */

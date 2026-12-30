@@ -25,7 +25,9 @@ import { scriptEditor } from '@candlespan/scripts/editor';
 export function show(container: HTMLElement, datafeed: Datafeed, user: { id: string }) {
   const mine = scripts({ sandbox: '/sandbox.html', ...localScripts(user.id) });
   return createChart(container, {
-    ...{ symbol: 'DEMO', interval: '1m', datafeed },
+    symbol: 'DEMO',
+    interval: '1m',
+    datafeed,
     modules: [
       indicators({ available: [sma, mine] }),
       scriptEditor({ scripts: mine, monaco: '/candlespan-monaco/index.html' }),

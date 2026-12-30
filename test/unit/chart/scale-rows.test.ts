@@ -20,7 +20,11 @@ const about = (
   timezone = 'America/New_York',
   since?: string,
 ): ScaleAbout => ({
-  ...{ interval, timezone, language, chosen: { since }, config: { timeAxis: {} } },
+  interval,
+  timezone,
+  language,
+  chosen: { since },
+  config: { timeAxis: {} },
 });
 const note = (scale: ScaleInUse, ...rest: Parameters<typeof about>) => scaleNote(scale, about(...rest));
 /** With plain spaces. Those in a date keep it in one line. */

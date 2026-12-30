@@ -5,7 +5,9 @@ import { domGlobals } from './fake-dom.ts';
 export function stubPage() {
   const globals = domGlobals();
   const outside = {
-    ...{ removeEventListener() {}, innerWidth: 1000, innerHeight: 800 },
+    removeEventListener() {},
+    innerWidth: 1000,
+    innerHeight: 800,
     window: { dispatchEvent() {}, addEventListener() {}, removeEventListener() {} },
     ResizeObserver: class {
       observe() {}

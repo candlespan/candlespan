@@ -124,13 +124,11 @@ export class Feeds {
     const { signal } = chart.scope();
     if (signal.aborted) return;
     const feed = askSource({
-      ...{
-        source: source as Exclude<typeof source, readonly ChartEvent[]>,
-        symbolId: symbol.id,
-        timezone: symbol.timezone,
-        available,
-        clock,
-      },
+      source: source as Exclude<typeof source, readonly ChartEvent[]>,
+      symbolId: symbol.id,
+      timezone: symbol.timezone,
+      available,
+      clock,
       report: chart.reportError,
       changed: () => this.feed?.feed === feed && changed(),
     });

@@ -247,8 +247,10 @@ for (const failing of [false, true]) {
         for (const part of parts) observer.observe(part);
       });
       return entries.map(({ target, boundingClientRect, intersectionRect, intersectionRatio }) => ({
-        ...{ text: target.textContent, visible: intersectionRatio },
-        ...{ height: boundingClientRect.height, end: intersectionRect.bottom - top },
+        text: target.textContent,
+        visible: intersectionRatio,
+        height: boundingClientRect.height,
+        end: intersectionRect.bottom - top,
       }));
     });
     const [prices, ...messages] = seen;

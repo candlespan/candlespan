@@ -147,7 +147,9 @@ export function slowIchimoku(bars: readonly Bar[], quick: number, calm: number, 
   const middle = (n: number) => windows(bars, n, (last) => (top(last) + bottom(last)) / 2);
   const [conversion, base] = [middle(quick), middle(calm)];
   return {
-    ...{ conversion, base, leadingB: middle(span) },
+    conversion,
+    base,
+    leadingB: middle(span),
     leadingA: conversion.map((value, i) => 0.5 * value + 0.5 * base[i]!),
     lagging: bars.map((bar) => bar.close),
   };

@@ -8,7 +8,9 @@ import { customPanel } from '../../src/custom-panel.ts';
 declare const datafeed: Datafeed;
 
 const withButton = createChart(document.body, {
-  ...{ symbol: 'A', interval: '1m', datafeed },
+  symbol: 'A',
+  interval: '1m',
+  datafeed,
   modules: [
     customButton({
       name: 'deposit',
@@ -26,10 +28,15 @@ withButton.modules.deposit?.update({ name: 'other' });
 customButton({ name: 'help', icon: 'M0 0', onPress() {} });
 
 const withContent = createChart(document.body, {
-  ...{ symbol: 'A', interval: '1m', datafeed },
+  symbol: 'A',
+  interval: '1m',
+  datafeed,
   modules: [
     customPanel({
-      ...{ name: 'news', title: 'News', button: { label: 'Headlines', place: 'top' }, open: true },
+      name: 'news',
+      title: 'News',
+      button: { label: 'Headlines', place: 'top' },
+      open: true,
       content(element, { state, watch, onCleanup, signal }) {
         onCleanup(watch(({ symbol }) => (element.textContent = symbol + state.interval)));
         return () => void signal.aborted;
@@ -55,7 +62,9 @@ customPanel({ name: 'news', title: 'News', content() {}, beforeClose: () => true
 withContent.modules.news!.isOpen = false;
 
 const withMenu = createChart(document.body, {
-  ...{ symbol: 'A', interval: '1m', datafeed },
+  symbol: 'A',
+  interval: '1m',
+  datafeed,
   modules: [
     contextMenu({
       change: ({ title, groups, place }) =>

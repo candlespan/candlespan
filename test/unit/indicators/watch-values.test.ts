@@ -68,7 +68,11 @@ test('valuesOf: the newest bar, with the inputs of now, and null without any', (
 test('a mark says its text', () => {
   const inputs = { color: { type: 'color', label: 'Color', default: '#112233' } } as const;
   const rises = defineIndicator({
-    ...{ id: 'rises', name: 'Rises', inputs, pane: 'main', warmup: () => 0 },
+    id: 'rises',
+    name: 'Rises',
+    inputs,
+    pane: 'main',
+    warmup: () => 0,
     plots: { up: { type: 'mark', color: 'color', place: 'above' } },
     calculate: (bars) => ({ up: bars.map(({ close }, i) => (close > (bars[i - 1]?.close ?? close) ? 'Up' : null)) }),
   });

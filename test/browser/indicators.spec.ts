@@ -117,7 +117,8 @@ test('bars in pages of 20: a gap until enough of them are loaded, then the value
     let release!: (bars: (typeof pages)[0]) => void;
     const third = new Promise<(typeof pages)[0]>((resolve) => (release = resolve));
     const { chart, box, feed, errors } = mount({
-      ...{ width: 300, pages: [pages[0]!] },
+      width: 300,
+      pages: [pages[0]!],
       chart: { modules: [indicators({ available: [ema], initial: [{ id: 'ema' }] })] },
     });
     feed.pages.push(pages[1]!, third, ...pages.slice(3));

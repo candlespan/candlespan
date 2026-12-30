@@ -21,8 +21,12 @@ function create(
     parent,
     'button',
     {
-      ...{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' },
-      ...{ border: '1px solid transparent', cursor: 'pointer' },
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      flex: 'none',
+      border: '1px solid transparent',
+      cursor: 'pointer',
       ...style,
     },
     { type: 'button', ...attributes },
@@ -40,7 +44,11 @@ export function button(
 ): HTMLButtonElement {
   const style = {
     ...FONT,
-    ...{ gap: '6px', minHeight: BUTTON_HEIGHT, padding: '3px 13px', fontWeight: '500', borderRadius: BUTTON_RADIUS },
+    gap: '6px',
+    minHeight: BUTTON_HEIGHT,
+    padding: '3px 13px',
+    fontWeight: '500',
+    borderRadius: BUTTON_RADIUS,
   };
   return create(parent, style, rest, attributes);
 }

@@ -22,10 +22,16 @@ export async function buildGallery(folder: string, leftOut = LEFT_OUT, plugins: 
       .filter((each) => each.isDirectory())
       .map(({ name }) => name);
     await build({
-      ...{ configFile: false, logLevel: 'warn', root, base: './', plugins: [...plugins, besideExamples] },
+      configFile: false,
+      logLevel: 'warn',
+      root,
+      base: './',
+      plugins: [...plugins, besideExamples],
       resolve: { alias: aliases(at('')) },
       build: {
-        ...{ outDir: folder, emptyOutDir: true, target: 'es2022' },
+        outDir: folder,
+        emptyOutDir: true,
+        target: 'es2022',
         rolldownOptions: { input: ['.', ...examples].map((name) => join(root, name, 'index.html')) },
       },
     });

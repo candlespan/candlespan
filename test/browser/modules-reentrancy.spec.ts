@@ -24,7 +24,10 @@ test('nothing of a module is told to the page before createChart has returned', 
     };
     const chooser = harness.study('chooser', { attach: ({ update }) => update({ symbol: 'MSFT' }) });
     chart = harness.createChart(box, {
-      ...{ symbol: 'AAPL', interval: '1D', datafeed: feed, modules: [broken, chooser] },
+      symbol: 'AAPL',
+      interval: '1D',
+      datafeed: feed,
+      modules: [broken, chooser],
       onError: ({ message }) => report(message),
       onChange: ({ symbol, status }) => report(`${symbol} ${status}`),
     });
@@ -335,7 +338,10 @@ test('a cleanup during destroy() starts nothing and reports nothing', async ({ p
     chart.chart.destroy();
     await new Promise((resolve) => setTimeout(resolve, 50));
     return {
-      ...{ told, calls: chart.feed.calls.slice(calls), children: chart.box.children.length, late: late.seen.attached },
+      told,
+      calls: chart.feed.calls.slice(calls),
+      children: chart.box.children.length,
+      late: late.seen.attached,
       cleaned: studies[0]!.seen.cleaned,
     };
   });
@@ -400,8 +406,10 @@ for (const call of ['reload()', 'a new datafeed', 'a disconnect'] as const) {
     }, call);
     const asked = ['resolve MSFT'];
     expect(seen).toEqual({
-      ...{ told: ['MSFT/null loading'], module: ['MSFT/null loading'] },
-      ...{ old: call === 'a new datafeed' ? [] : asked, asked },
+      told: ['MSFT/null loading'],
+      module: ['MSFT/null loading'],
+      old: call === 'a new datafeed' ? [] : asked,
+      asked,
     });
   });
 }

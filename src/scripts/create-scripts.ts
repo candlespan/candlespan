@@ -76,7 +76,12 @@ export function createScripts(
     for (const listener of [...listeners]) if (listeners.has(listener)) call(listener, 'a listener');
   };
   const runs = new Runs(settings.sandbox, {
-    ...{ clock, visible: page.visible, limit: () => settings.run, openFrame, channel, report },
+    clock,
+    visible: page.visible,
+    limit: () => settings.run,
+    openFrame,
+    channel,
+    report,
     changed: refresh,
   });
   /** What the page has set counts for whatever wants to run something: a study, and the trial of a save. */
@@ -91,7 +96,9 @@ export function createScripts(
     stop: (id, version) => runs.stop(id, version),
   };
   const around = {
-    ...{ runner, crashNote, isBlocked },
+    runner,
+    crashNote,
+    isBlocked,
     tell: onceEach((error) => call(() => settings.onScriptError?.(error), '"onScriptError"')),
   };
 
@@ -128,7 +135,13 @@ export function createScripts(
   const editing =
     writing &&
     new ScriptWriting({
-      ...{ ...writing, runner, clock, time, isBlocked, report, tabs: openTab() },
+      ...writing,
+      runner,
+      clock,
+      time,
+      isBlocked,
+      report,
+      tabs: openTab(),
       storedOf: (id) => library.list.scripts.find((each) => each.id === id),
       put: (script) => library.put(script),
       drop(id) {

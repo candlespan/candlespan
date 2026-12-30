@@ -63,7 +63,8 @@ async function mountScripts(page: Page, setup: Setup = {}): Promise<void> {
       else sessionStorage.removeItem('note');
     };
     window.mine = harness.scripts({
-      ...{ sandbox: '/sandbox.html', ...limits },
+      sandbox: '/sandbox.html',
+      ...limits,
       storage: {
         load: async () => {
           await arrived;
@@ -86,7 +87,9 @@ async function mountScripts(page: Page, setup: Setup = {}): Promise<void> {
     ] as const;
     window.charts = charts.map((language) =>
       harness.mount({
-        ...{ height: 300, bars, locale: 'en-US' },
+        height: 300,
+        bars,
+        locale: 'en-US',
         chart: {
           timezone: 'Etc/UTC',
           modules: [

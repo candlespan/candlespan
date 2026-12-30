@@ -67,7 +67,10 @@ const panes = (page: Page) =>
   page.evaluate(() =>
     ((window.chart.chart as unknown as { picture: Panes }).picture.layout?.panes ?? []).map(
       ({ top, height, ticks, axis }) => ({
-        ...{ top, height, ticks, range: axis && { min: axis.range.min, max: axis.range.max } },
+        top,
+        height,
+        ticks,
+        range: axis && { min: axis.range.min, max: axis.range.max },
       }),
     ),
   );
@@ -188,12 +191,20 @@ for (const deviceScaleFactor of [1, 2]) {
       const tones = await page.evaluate(async (options) => {
         const { mount, volume, colors, painted } = window.harness;
         const bars = Array.from({ length: 3000 }, (_, i) => ({
-          ...{ time: Date.UTC(2026, 0, 1) + i * 60_000, open: 1, high: 1.02, low: 0.99, close: 1.01, volume: 100 },
+          time: Date.UTC(2026, 0, 1) + i * 60_000,
+          open: 1,
+          high: 1.02,
+          low: 0.99,
+          close: 1.01,
+          volume: 100,
         }));
         const seen: Record<number, string[]> = {};
         for (const barWidth of [0.5, 0.7, 0.8, 0.9, 1.3]) {
           const { canvas } = mount({
-            ...{ pages: [bars], width: 500, height: 200, theme: { ...colors, grid: '#000000' } },
+            pages: [bars],
+            width: 500,
+            height: 200,
+            theme: { ...colors, grid: '#000000' },
             chart: { interval: '1m', view: { barWidth }, modules: [volume(options)] },
           });
           while (!painted(canvas('base'))) await new Promise(requestAnimationFrame);

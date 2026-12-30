@@ -185,7 +185,14 @@ export class Here {
     // What is drawn is the price of now, unless nothing is drawn.
     const first = bar && live && !page.hidden ? { time: bar.time, close: bar.close } : null;
     const stream = streamOf({
-      ...{ datafeed, symbol, id, interval, clock, page, first, changed },
+      datafeed,
+      symbol,
+      id,
+      interval,
+      clock,
+      page,
+      first,
+      changed,
       wall: () => parts.wall(),
       report: (error) => chart.reportError(error),
       // Also while the list cannot be read: a record is only stored for an alert that is still the same.

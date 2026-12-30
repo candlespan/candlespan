@@ -224,14 +224,10 @@ it('gives the same bits as the formulas before it', () => {
     const pairs = [
       [axis.y(price), yOfPrice(range, height, price)],
       [axis.value(y), priceAtY(range, height, y)],
-      ...[
-        [moved.min, shifted.min],
-        [moved.max, shifted.max],
-      ],
-      ...[
-        [scaled.min, limited.min],
-        [scaled.max, limited.max],
-      ],
+      [moved.min, shifted.min],
+      [moved.max, shifted.max],
+      [scaled.min, limited.min],
+      [scaled.max, limited.max],
     ];
     pairs.forEach(([now, before], i) => {
       if (!Object.is(now, before))

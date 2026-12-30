@@ -140,8 +140,10 @@ describe.each([
     vi.advanceTimersByTime(1000);
     expect(asked()).toEqual([
       'SUBSCRIBE btcusdt@kline_1m',
-      ...['UNSUBSCRIBE btcusdt@kline_1m', 'SUBSCRIBE btcusdt@kline_1d'],
-      ...['UNSUBSCRIBE btcusdt@kline_1d', 'SUBSCRIBE ethusdt@kline_1d'],
+      'UNSUBSCRIBE btcusdt@kline_1m',
+      'SUBSCRIBE btcusdt@kline_1d',
+      'UNSUBSCRIBE btcusdt@kline_1d',
+      'SUBSCRIBE ethusdt@kline_1d',
     ]);
     expect(answer()).toEqual(['ethusdt@kline_1d']);
     expect(FakeSocket.all).toHaveLength(1);

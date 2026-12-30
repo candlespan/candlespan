@@ -36,7 +36,12 @@ export function laterValues(changes?: Partial<LaterIndicator>, inputs = INPUTS) 
   let data: Data = { bars: minutes(count(5)), symbol: SYMBOL, complete: true, interval: '1m', waited: 0 };
   const update = (next: Partial<Data> = {}) => later.update((data = { ...data, waited: 0, ...next }));
   return {
-    ...{ later, calls, clock, redraw, report, update },
+    later,
+    calls,
+    clock,
+    redraw,
+    report,
+    update,
     get bars() {
       return data.bars;
     },

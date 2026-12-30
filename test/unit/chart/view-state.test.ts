@@ -348,13 +348,11 @@ describe('the configuration', () => {
 const limits = { barWidth: 8, minBarWidth: 2, maxBarWidth: 40 };
 
 test.each([
-  ...[
-    [20, 20],
-    [200, 40],
-    [0, 2],
-    [-5, 2],
-    [Infinity, 40],
-  ],
+  [20, 20],
+  [200, 40],
+  [0, 2],
+  [-5, 2],
+  [Infinity, 40],
   ...[undefined, null, '20', Number.NaN, {}].map((wrong) => [wrong, 8]),
 ])('the zoom of a place, %j, over that of the page: %d', (barWidth, wanted) => {
   expect(new ViewState(viewOf(limits), barWidth).shown.barWidth).toBe(wanted);

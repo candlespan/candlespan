@@ -18,16 +18,17 @@ export interface Modal {
 export function createModal(): Modal {
   // All of the window, with the dark area in it: `::backdrop` can only be styled by a style sheet, which a strict CSP forbids.
   const dialog = shielded(null, 'dialog', {
-    ...{
-      display: 'none',
-      position: 'fixed',
-      inset: '0',
-      width: '100%',
-      height: '100%',
-      maxWidth: 'none',
-      maxHeight: 'none',
-    },
-    ...{ overflow: 'hidden', background: 'transparent', color: 'inherit', outline: 'none' },
+    display: 'none',
+    position: 'fixed',
+    inset: '0',
+    width: '100%',
+    height: '100%',
+    maxWidth: 'none',
+    maxHeight: 'none',
+    overflow: 'hidden',
+    background: 'transparent',
+    color: 'inherit',
+    outline: 'none',
   });
   const shade = shielded(dialog, 'div', {
     display: 'block',
@@ -50,7 +51,9 @@ export function createModal(): Modal {
     true,
   );
   return {
-    ...{ dialog, shade, card },
+    dialog,
+    shade,
+    card,
     layOut(wanted) {
       // What a keyboard on the screen leaves.
       const { width, height, offsetTop } = window.visualViewport ?? {
@@ -62,7 +65,8 @@ export function createModal(): Modal {
       const corner = 'calc(var(--candlespan-radius) * 1.375)';
       Object.assign(dialog.style, {
         display: 'grid',
-        ...{ top: `${offsetTop}px`, height: `${height}px` },
+        top: `${offsetTop}px`,
+        height: `${height}px`,
         placeItems: isSheet ? 'end stretch' : 'center',
       });
       Object.assign(card.style, {

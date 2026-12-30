@@ -49,15 +49,13 @@ export function openPanel(
     dialog,
     'div',
     {
-      ...{
-        display: 'flex',
-        alignItems: 'center',
-        flex: 'none',
-        minHeight: height,
-        padding: '6px 48px 2px 14px',
-        fontWeight: '600',
-        overflowWrap: 'anywhere',
-      },
+      display: 'flex',
+      alignItems: 'center',
+      flex: 'none',
+      minHeight: height,
+      padding: '6px 48px 2px 14px',
+      fontWeight: '600',
+      overflowWrap: 'anywhere',
     },
     { id },
   );
@@ -94,7 +92,10 @@ export function openPanel(
   });
   fadeIn(dialog);
   return {
-    ...{ root, body, setTitle, close },
+    root,
+    body,
+    setTitle,
+    close,
     focus(first) {
       const target = first && !hasTouch() ? first : dialog;
       // The chart gives it a place with the next frame, and what is hidden takes no focus. But somebody can type before that.

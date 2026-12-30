@@ -80,7 +80,13 @@ test('what the page has', () => {
   const { up, down } = theme;
   expect(pageOptions(page, theme)).toStrictEqual({ grid: true, prices: true, modules: true, up, down, theme });
   expect(pageOptions(settings({ legend: false, grid: false, timezone: 'UTC' }), theme)).toStrictEqual({
-    ...{ grid: false, prices: false, modules: false, timezone: 'UTC', up, down, theme },
+    grid: false,
+    prices: false,
+    modules: false,
+    timezone: 'UTC',
+    up,
+    down,
+    theme,
   });
   expect(pageOptions(settings({ grid: { vertical: true, horizontal: false } }), theme).grid).toBe(true);
   expect(pageOptions(settings({ grid: { vertical: false, horizontal: false } }), theme).grid).toBe(false);

@@ -8,13 +8,23 @@ const mark = { type: 'mark', color: 'color', place: 'above' } as const;
 const inputs = { color: { type: 'color', label: 'Color', default: '#00ff00' } } as const;
 /** Writes 'High' at bar 1. */
 const quiet = defineIndicator({
-  ...{ id: 'quiet', name: 'Quiet', inputs, warmup: () => 0, pane: 'main', plots: { turn: mark } },
+  id: 'quiet',
+  name: 'Quiet',
+  inputs,
+  warmup: () => 0,
+  pane: 'main',
+  plots: { turn: mark },
   calculate: (bars) => ({ turn: bars.map((_, i) => (i === 1 ? 'High' : null)) }),
 }) as Indicator;
 /** Writes other texts at every bar and in every calculation. */
 let count = 0;
 const busy = defineIndicator({
-  ...{ id: 'busy', name: 'Busy', inputs, warmup: () => 0, pane: 'main', plots: { one: mark, other: mark } },
+  id: 'busy',
+  name: 'Busy',
+  inputs,
+  warmup: () => 0,
+  pane: 'main',
+  plots: { one: mark, other: mark },
   calculate: (bars) => ({ one: bars.map(() => `One ${count++}`), other: bars.map(() => `Other ${count++}`) }),
 }) as Indicator;
 

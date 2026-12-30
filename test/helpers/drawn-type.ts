@@ -45,8 +45,16 @@ export function drawType(layer: TypeLayer, given: TypeView): ReturnType<typeof d
   const { wick, body } = candleWidths(barWidth, dpr, 0.7);
   const list = new DrawList();
   layer.draw(createPainter(list, { top: 0, width, height, dpr }, Number), {
-    ...{ bars, from, to, width, height, legendHeight: 0, barWidth, theme },
-    ...{ bodyWidth: body / dpr, wickWidth: wicks ? wick / dpr : 0 },
+    bars,
+    from,
+    to,
+    width,
+    height,
+    legendHeight: 0,
+    barWidth,
+    theme,
+    bodyWidth: body / dpr,
+    wickWidth: wicks ? wick / dpr : 0,
     x: (index) => xOfIndex(view, width, bars.length, index),
     y: (price) => axis.y(price),
     value: () => NaN,
@@ -60,7 +68,12 @@ export function drawChart(given: TypeView): ReturnType<typeof drawnRects> {
   const { bars, from, to, dpr, height, wicks = true, range = rangeOf(given) } = given;
   const list = new DrawList();
   const input = {
-    ...{ ...placesOf(given), dpr, bars, visible: { from, to }, timeTicks: [], stale: false },
+    ...placesOf(given),
+    dpr,
+    bars,
+    visible: { from, to },
+    timeTicks: [],
+    stale: false,
     panes: [{ top: 0, height, axis: new PriceAxis(range, height), ticks: [] }],
     colors: { grid: 1, text: 4, up: UP, down: DOWN },
     config: resolveConfig({ candles: { wicks, hollow: false }, lastPrice: false }),
@@ -86,7 +99,16 @@ export function askedOf(layer: TypeLayer, bars: readonly Bar[], changes: Partial
       axisLabel: () => void asked.push([]),
     },
     {
-      ...{ bars, from, to, width: 100, height: 100, legendHeight: 0, barWidth: 10, bodyWidth: 7, wickWidth: 1, theme },
+      bars,
+      from,
+      to,
+      width: 100,
+      height: 100,
+      legendHeight: 0,
+      barWidth: 10,
+      bodyWidth: 7,
+      wickWidth: 1,
+      theme,
       x: (index) => 50 + (index - from) * 10,
       y: (price) => 100 - price,
       value: (y) => 100 - y,

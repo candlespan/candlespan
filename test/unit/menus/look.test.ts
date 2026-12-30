@@ -19,7 +19,11 @@ test('the start colors are those of our two themes', () => {
 test('a dark theme fills the pair for dark ones, a light one the other', () => {
   const page = { grid: false, prices: true, modules: true };
   expect(defaultsOf({ ...page, theme: dark }, 'dark', readColor)).toStrictEqual({
-    ...{ upOnDark: dark.up, downOnDark: dark.down, grid: false, legend: true, timezone: 'exchange' },
+    upOnDark: dark.up,
+    downOnDark: dark.down,
+    grid: false,
+    legend: true,
+    timezone: 'exchange',
   });
   expect(defaultsOf({ ...page, theme: light }, 'light', readColor)).toMatchObject({
     upOnLight: light.up,

@@ -86,7 +86,8 @@ test('the colors are in candles, volume, legend and state of the next frame', as
       const { theme } = window.chart.chart.state;
       await new Promise(requestAnimationFrame);
       return {
-        ...{ up: theme.up, down: theme.down },
+        up: theme.up,
+        down: theme.down,
         old: count(base, up!) + count(base, down!),
         isNew: count(base, '#00c8ff') > 0 && count(base, '#ffb000') > 0,
       };

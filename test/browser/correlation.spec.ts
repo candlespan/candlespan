@@ -32,7 +32,9 @@ const mount = async (
         harness.indicators({ available, initial } as never),
       ];
       window.chart = harness.mount({
-        ...{ bare: true, width: 800, height: 400 },
+        bare: true,
+        width: 800,
+        height: 400,
         chart: {
           symbol: 'ACME',
           interval: '1D',

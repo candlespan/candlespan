@@ -45,7 +45,9 @@ function chartOf(
   store.watch(() => list.show());
   const keyOf = (id: string) => list.entries.find(({ entry }) => entry.id === id)!.key;
   return {
-    ...{ chart, list, undo },
+    chart,
+    list,
+    undo,
     set: (values: { height?: number | undefined; opacity?: number }) => chart.settings('volume').set(values),
     setGrid: (grid: boolean) => chart.settings('chartSettings').set({ grid }),
     remove: (id: string) => undo.remove(keyOf(id)),
@@ -267,7 +269,11 @@ test('2,000 random days of two tabs with three charts each, which are closed and
       const own = wanted[at]!;
       const list = active && Object.fromEntries(active.map((entry) => [entry.key, entry]));
       expect({ day, name, volume, grid: storedGrid, list: list ?? Object.fromEntries(own.entries) }).toEqual({
-        ...{ day, name, volume: own.volume, grid, list: Object.fromEntries(own.entries) },
+        day,
+        name,
+        volume: own.volume,
+        grid,
+        list: Object.fromEntries(own.entries),
       });
     });
   }

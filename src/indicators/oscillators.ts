@@ -162,14 +162,16 @@ export const trueStrength = /* @__PURE__ */ defineLive({
 /** Chande's momentum oscillator: the gains less the losses, by all moves. Like an RSI, but from -100 to 100 and without a memory. */
 export const chandeMomentum = /* @__PURE__ */ oneLine(
   {
-    ...{
-      id: 'chande-momentum',
-      name: 'CMO',
-      description: 'Chande momentum oscillator',
-      keywords: ['Chande'],
-      group: MOMENTUM,
-    },
-    ...{ length: 9, color: TEAL, range: { min: -100, max: 100 }, levels: [-50, 50], decimals: 1 },
+    id: 'chande-momentum',
+    name: 'CMO',
+    description: 'Chande momentum oscillator',
+    keywords: ['Chande'],
+    group: MOMENTUM,
+    length: 9,
+    color: TEAL,
+    range: { min: -100, max: 100 },
+    levels: [-50, 50],
+    decimals: 1,
   },
   (length) => length,
   (bars, length) => {
@@ -287,8 +289,15 @@ export const detrendedPrice = /* @__PURE__ */ oneLine(
 /** Livshin's balance of power: how much of the range from the lowest to the highest price a bar has kept. A mean, as he advises. */
 export const balanceOfPower = /* @__PURE__ */ oneLine(
   {
-    ...{ id: 'balance-of-power', name: 'BOP', description: 'Balance of power', keywords: ['Livshin'], group: MOMENTUM },
-    ...{ length: 14, color: TEAL, levels: [0], decimals: 2 },
+    id: 'balance-of-power',
+    name: 'BOP',
+    description: 'Balance of power',
+    keywords: ['Livshin'],
+    group: MOMENTUM,
+    length: 14,
+    color: TEAL,
+    levels: [0],
+    decimals: 2,
   },
   (length) => length - 1,
   (bars, length) =>

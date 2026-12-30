@@ -109,11 +109,28 @@ test('a datafeed for the TradingView library: the message says how to wrap it', 
 
 test('every option of the type is known', () => {
   const all: { [Name in keyof Required<ChartOptions>]: ChartOptions[Name] } = {
-    ...{ symbol: 'MSFT', interval: '1h', datafeed: new FakeDatafeed() },
-    ...{ timezone: 'UTC', modules: [], fixed: [], onError() {}, onChange() {}, onSave() {}, onReadout() {} },
-    ...{ saved: {}, barWidth: 8 },
-    ...{ candles: {}, grid: false, crosshair: false, lastPrice: false, legend: false },
-    ...{ priceAxis: false, timeAxis: false, view: {}, input: false, panes: {} },
+    symbol: 'MSFT',
+    interval: '1h',
+    datafeed: new FakeDatafeed(),
+    timezone: 'UTC',
+    modules: [],
+    fixed: [],
+    onError() {},
+    onChange() {},
+    onSave() {},
+    onReadout() {},
+    saved: {},
+    barWidth: 8,
+    candles: {},
+    grid: false,
+    crosshair: false,
+    lastPrice: false,
+    legend: false,
+    priceAxis: false,
+    timeAxis: false,
+    view: {},
+    input: false,
+    panes: {},
   };
   expect(() => checkOptions(all)).not.toThrow();
   const { saved: _, barWidth: __, ...changes } = all;

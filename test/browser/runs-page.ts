@@ -20,12 +20,18 @@ export function createRuns(
   const errors: string[] = [];
   const statuses: SandboxStatus[] = [];
   const runs = new Runs(url, {
-    ...{ clock: systemClock, visible, limit: () => limit, openFrame, channel: () => new MessageChannel() },
+    clock: systemClock,
+    visible,
+    limit: () => limit,
+    openFrame,
+    channel: () => new MessageChannel(),
     changed: (status) => void statuses.push(status),
     report: ({ message }) => void errors.push(message),
   });
   return {
-    ...{ runs, errors, statuses },
+    runs,
+    errors,
+    statuses,
     /** What the script `name` says about these bars. An answer that is an error is its text. */
     ask(
       name: string,

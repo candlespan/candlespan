@@ -135,13 +135,11 @@ function beside(at: HTMLElement, wanted: number): Partial<CSSStyleDeclaration> {
   const [above, below] = [top - 4 - GAP, innerHeight - bottom - 4 - GAP];
   const isBelow = below >= Math.min(above, 360);
   return {
-    ...{
-      position: 'absolute',
-      width: `${width}px`,
-      maxWidth: 'none',
-      maxHeight: `${isBelow ? below : above}px`,
-      pointerEvents: 'auto',
-    },
+    position: 'absolute',
+    width: `${width}px`,
+    maxWidth: 'none',
+    maxHeight: `${isBelow ? below : above}px`,
+    pointerEvents: 'auto',
     left: `${Math.max(GAP, Math.min(left, innerWidth - GAP - width)) - left}px`,
     ...(isBelow ? { top: 'calc(100% + 4px)', bottom: 'auto' } : { top: 'auto', bottom: 'calc(100% + 4px)' }),
   };

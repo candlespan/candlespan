@@ -40,7 +40,9 @@ test('it gives a value for each bar, null for none, and what the script says abo
     values: { average: [null, null, 11, 13] },
     colors: {},
     definition: {
-      ...{ name: 'Average', pane: 'main', plots: { average: { type: 'line', color: 'line' } } },
+      name: 'Average',
+      pane: 'main',
+      plots: { average: { type: 'line', color: 'line' } },
       inputs: {
         length: { type: 'integer', label: 'Length', default: 3, min: 1 },
         line: { type: 'color', label: 'Line', default: '#3b82f6' },

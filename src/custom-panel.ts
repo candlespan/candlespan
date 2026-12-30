@@ -66,8 +66,14 @@ export function customPanel<const Name extends string>({
         null,
         'section',
         {
-          ...{ display: 'flex', flexDirection: 'column', position: 'relative', width: '100%' },
-          ...{ gap: '10px', padding: '12px', fontSize: '13px', lineHeight: '20px' },
+          display: 'flex',
+          flexDirection: 'column',
+          position: 'relative',
+          width: '100%',
+          gap: '10px',
+          padding: '12px',
+          fontSize: '13px',
+          lineHeight: '20px',
           boxShadow: '0 1px 0 var(--candlespan-border)', // a line to the next one
         },
         { 'data-part': 'panel' },
@@ -82,7 +88,11 @@ export function customPanel<const Name extends string>({
       });
       const filling = { width: '0', minWidth: '100%', boxSizing: 'border-box', overflowWrap: 'anywhere' } as const;
       const title = shielded(panel, 'div', {
-        ...{ display: 'block', flex: 'none', paddingRight: '36px', fontSize: '14px', fontWeight: '600' },
+        display: 'block',
+        flex: 'none',
+        paddingRight: '36px',
+        fontSize: '14px',
+        fontWeight: '600',
         ...filling,
       });
       const box = contentBox(chart, () => close());
@@ -154,7 +164,8 @@ export function customPanel<const Name extends string>({
           get isOpen() {
             return isOpen();
           },
-          ...{ open, close },
+          open,
+          close,
           update(changes) {
             const before = settings;
             ({ options, settings } = withOptions(name, options, changes));

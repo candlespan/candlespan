@@ -18,14 +18,13 @@ const indexed = (events: readonly ChartEvent[], count = 1000): EventIndex => {
 };
 /** 800 by 400 px, with the first bar at `left`. */
 const paneOf = (barWidth: number, left = 100) => ({
-  ...{
-    from: Math.max(0, Math.floor(-left / barWidth)),
-    to: Math.min(999, Math.ceil((800 - left) / barWidth)),
-    width: 800,
-    height: 400,
-    legendHeight: 20,
-  },
-  ...{ x: (index: number) => left + index * barWidth, y: (price: number) => 200 - (price - 100) * 10 },
+  from: Math.max(0, Math.floor(-left / barWidth)),
+  to: Math.min(999, Math.ceil((800 - left) / barWidth)),
+  width: 800,
+  height: 400,
+  legendHeight: 20,
+  x: (index: number) => left + index * barWidth,
+  y: (price: number) => 200 - (price - 100) * 10,
 });
 const day = (index: number) => news(index * DAY);
 

@@ -426,7 +426,12 @@ for (const [title, { tickSize, scale, low }] of Object.entries({
   }) => {
     const round = (price: number) => Number((Math.round((price * scale) / tickSize) * tickSize).toFixed(8));
     const bars = generateBars(300, { step: 86_400_000 }).map(({ time, volume, open, high, low, close }) => ({
-      ...{ time, volume, open: round(open), high: round(high), low: round(low), close: round(close) },
+      time,
+      volume,
+      open: round(open),
+      high: round(high),
+      low: round(low),
+      close: round(close),
     }));
     await show(page, { pages: [bars], info: { tickSize } });
     await page.evaluate(() => {

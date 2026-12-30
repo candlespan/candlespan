@@ -80,7 +80,10 @@ export const look = () => [window.harness.theme(window.harness.colors), window.h
 export const style = { width: '800px', height: '500px' };
 
 export const propsOf = (given: Partial<PageProps>): PageProps & { datafeed: FakeDatafeed } => ({
-  ...{ symbol: 'AAPL', interval: '1D', modules: look(), style },
+  symbol: 'AAPL',
+  interval: '1D',
+  modules: look(),
+  style,
   ...given,
   datafeed: (given.datafeed ?? feed()) as FakeDatafeed,
 });

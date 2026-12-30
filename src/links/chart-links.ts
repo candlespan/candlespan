@@ -6,8 +6,15 @@ import { LinkedCrosshair } from './linked-crosshair.ts';
 import { RowPlace } from './row-place.ts';
 
 const FRAME = {
-  ...{ position: 'absolute', left: '0', top: '0', width: '100%', height: '100%', boxSizing: 'border-box' },
-  ...{ border: '2px solid var(--candlespan-ring)', pointerEvents: 'none', forcedColorAdjust: 'none' },
+  position: 'absolute',
+  left: '0',
+  top: '0',
+  width: '100%',
+  height: '100%',
+  boxSizing: 'border-box',
+  border: '2px solid var(--candlespan-ring)',
+  pointerEvents: 'none',
+  forcedColorAdjust: 'none',
 };
 
 /** One for each chart. What a module has done with it is taken back when that leaves. */

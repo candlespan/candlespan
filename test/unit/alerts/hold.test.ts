@@ -20,7 +20,9 @@ function grab(price: number, { tickSize = 0.05, frame = LINEAR, from = 0 } = {})
   const log: string[] = [];
   const state = { isThere: true, shown: null as HeldAlert | null };
   const hold = holdAlert(alert, at(frame.y(price) + from), {
-    ...{ tickSize, frame: () => frame, isThere: () => state.isThere },
+    tickSize,
+    frame: () => frame,
+    isThere: () => state.isThere,
     show: (held) => void (state.shown = held),
     drop: (_, to) => void log.push(`drop ${to}`),
     ask: (_, to) => void log.push(`ask ${to}`),

@@ -143,18 +143,18 @@ class OtherLayer implements Layer, OtherPrices {
     const quote = this.quoteAt(index);
     const about = all.about(data);
     return otherRow({
-      ...{
-        symbol,
-        missing: all.missingOf(this),
-        name: symbol.name,
-        color: this.prices.color ?? 'currentColor',
-        own,
-        quote,
-      },
+      symbol,
+      missing: all.missingOf(this),
+      name: symbol.name,
+      color: this.prices.color ?? 'currentColor',
+      own,
+      quote,
       percent: quote && factor !== undefined ? all.percentOf(this, quote.price * factor) : null,
       without: factor === undefined ? this.whyWithout(data) : null,
       wanted: all.wanted,
-      ...{ currency: data.symbol.currency, language: about.language, dateOf: (time) => barText(time, about) },
+      currency: data.symbol.currency,
+      language: about.language,
+      dateOf: (time) => barText(time, about),
     });
   }
 

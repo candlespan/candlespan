@@ -135,18 +135,16 @@ export class DomElement {
   /** As the browser does it after something that a person has done. Returns whether it goes on, such as from a key to a click. */
   fire(type: string, values: Values = {}): boolean {
     const event = {
-      ...{
-        type,
-        target: this,
-        defaultPrevented: false,
-        isStopped: false,
-        isEnded: false,
-        detail: 0,
-        clientX: 0,
-        clientY: 0,
-        timeStamp: this.page.now(),
-        ...values,
-      },
+      type,
+      target: this,
+      defaultPrevented: false,
+      isStopped: false,
+      isEnded: false,
+      detail: 0,
+      clientX: 0,
+      clientY: 0,
+      timeStamp: this.page.now(),
+      ...values,
       preventDefault: () => void (event.defaultPrevented = true),
       stopPropagation: () => void (event.isStopped = true),
       stopImmediatePropagation: () => void (event.isStopped = event.isEnded = true),

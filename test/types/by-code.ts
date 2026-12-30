@@ -16,16 +16,12 @@ const chart = createChart(box, {
   interval: '1D',
   datafeed,
   modules: [
-    ...[
-      indicators({ available: [sma, rsi], controls: false }),
-      drawings({ available: [trendLine] }),
-      intervalMenu({ controls: false }),
-      chartSettings(),
-    ],
-    ...[
-      symbolSearch({ search: async () => [], controls: false }),
-      picture({ caption: { text: 'broker.example', logo: '/logo.svg' } }),
-    ],
+    indicators({ available: [sma, rsi], controls: false }),
+    drawings({ available: [trendLine] }),
+    intervalMenu({ controls: false }),
+    chartSettings(),
+    symbolSearch({ search: async () => [], controls: false }),
+    picture({ caption: { text: 'broker.example', logo: '/logo.svg' } }),
     view({
       onPress: ({ time, price, bar }: ChartPress) =>
         void [time satisfies number | null, price satisfies number | null, bar satisfies Bar | null],

@@ -151,7 +151,8 @@ export function marketInfo(options: MarketInfoOptions): ChartModule<'marketInfo'
             return takeOff !== undefined;
           },
           open: (at) => takeOff || show(beforeOpen(chart, at)),
-          ...{ close: hide, reload: market.refresh },
+          close: hide,
+          reload: market.refresh,
           update(changes) {
             const before = settings;
             settings = settingsWith(wanted, changes);

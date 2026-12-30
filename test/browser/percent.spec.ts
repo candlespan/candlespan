@@ -270,7 +270,10 @@ test('a legend that is higher in prices than in percent, and bars at the left ed
       let draws = 0;
       const draw: Layer['draw'] = (_, { legendHeight }) => void (legendHeight >= 0 && draws++);
       const chart = harness.mount({
-        ...{ width, height: 260, pages, theme: { ...harness.colors, fontFamily: 'monospace' } },
+        width,
+        height: 260,
+        pages,
+        theme: { ...harness.colors, fontFamily: 'monospace' },
         chart: {
           legend: false,
           view: { barWidth: 8, rightBars: 0 },

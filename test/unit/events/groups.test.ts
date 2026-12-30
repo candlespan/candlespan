@@ -16,14 +16,14 @@ const paneOf = (
   left = 100,
   more: { y?: (price: number) => number; height?: number; legendHeight?: number } = {},
 ) => ({
-  ...{
-    from: Math.max(0, Math.floor(-left / barWidth)),
-    to: Math.min(999, Math.ceil((800 - left) / barWidth)),
-    width: 800,
-    height: 400,
-    legendHeight: 20,
-  },
-  ...{ x: (index: number) => left + index * barWidth, y: (price: number) => 200 - (price - 100) * 10, ...more },
+  from: Math.max(0, Math.floor(-left / barWidth)),
+  to: Math.min(999, Math.ceil((800 - left) / barWidth)),
+  width: 800,
+  height: 400,
+  legendHeight: 20,
+  x: (index: number) => left + index * barWidth,
+  y: (price: number) => 200 - (price - 100) * 10,
+  ...more,
 });
 const say = ({ x, y, counts, isAtPrice }: Sign) => `${counts.total} at ${x} ${isAtPrice ? `price ${y}` : 'row'}`;
 

@@ -31,6 +31,10 @@ export function generateBars(
 /** Whole prices: many equal highs and lows, bars without a height, moves of nothing, and bars without a trade. */
 export const coarse = (bars: readonly Bar[]): Bar[] =>
   bars.map(({ time, open, high, low, close, volume }) => ({
-    ...{ time, open: Math.round(open), high: Math.round(high), low: Math.round(low), close: Math.round(close) },
+    time,
+    open: Math.round(open),
+    high: Math.round(high),
+    low: Math.round(low),
+    close: Math.round(close),
     volume: volume! < 3000 ? 0 : volume!,
   }));

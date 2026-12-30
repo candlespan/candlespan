@@ -22,7 +22,8 @@ async function pricesWith(onError: OnError, lengths: readonly number[]) {
   let tick!: Tick;
   let begin = 0;
   const mine = scripts({
-    ...{ sandbox: '/sandbox.html', onError: onError as (error: unknown) => void },
+    sandbox: '/sandbox.html',
+    onError: onError as (error: unknown) => void,
     storage: { load: async () => [stored()] },
     crashNote: { read: () => null, write: () => void (begin ||= performance.now()) },
   });
@@ -103,13 +104,11 @@ export async function scriptRows(onError: OnError): Promise<Record<string, numbe
   const { ages, ...rows } = await pricesWith(onError, FAST);
   const result = {
     pricePerRow: (rows.price - candles.price) / FAST.length,
-    ...{
-      ...rows,
-      priceOfCandles: candles.price,
-      fpsOfCandles: candles.fps,
-      shownAfter: middle(ages),
-      shownAfterP95: middle(ages, 0.95),
-    },
+    ...rows,
+    priceOfCandles: candles.price,
+    fpsOfCandles: candles.fps,
+    shownAfter: middle(ages),
+    shownAfterP95: middle(ages, 0.95),
   };
   return Object.fromEntries(Object.entries(result).map(([name, value]) => [name, Math.round(value * 10) / 10]));
 }

@@ -43,8 +43,13 @@ test('reload() asks the same datafeed for everything again', async () => {
   t.loader.reload();
   await flush();
   expect(t.old.calls).toEqual([
-    ...['resolve AAPL', 'bars latest', 'subscribe'],
-    ...['unsubscribe', 'resolve AAPL', 'bars latest', 'subscribe'],
+    'resolve AAPL',
+    'bars latest',
+    'subscribe',
+    'unsubscribe',
+    'resolve AAPL',
+    'bars latest',
+    'subscribe',
   ]);
   expect(t.loader.bars).toEqual([bar(1, 5), bar(2, 5)]);
   expect(t.states()).toEqual([stale, live]);

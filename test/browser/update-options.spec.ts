@@ -18,7 +18,9 @@ async function mount(page: Page): Promise<void> {
     const store = harness.layoutStore({ here: harness.localLayouts('ann') });
     const since = async () => ({ price: 100, day: '2026-12-23' });
     window.chart = harness.mount({
-      ...{ width: 900, height: 400, bare: true },
+      width: 900,
+      height: 400,
+      bare: true,
       chart: {
         modules: [
           harness.quote({ since }),

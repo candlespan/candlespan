@@ -45,7 +45,8 @@ export function symbolSearch(options: SymbolSearchOptions): ChartModule<'symbolS
         }
         const make = (leave: SearchEvents['leave']) =>
           new SearchField(chart.text, settings, look, {
-            ...{ ...on, leave },
+            ...on,
+            leave,
             pick(match) {
               boxed?.close();
               on.pick(match);

@@ -80,25 +80,21 @@ export function layoutsMenu(
     const label = open ? `${text('Layouts')}: ${nameOf(open)}` : text('Layouts');
     const action = (key: Action, label: string, more: Partial<MenuItem> = {}): MenuItem => ({ key, label, ...more });
     return {
-      ...{
-        name: text('Layouts'),
-        caption,
-        label: isAtRisk ? `${label}. ${saved}` : open ? label : undefined,
-        icon: isAtRisk ? ALERT : ICON,
-        alert: isAtRisk,
-      },
+      name: text('Layouts'),
+      caption,
+      label: isAtRisk ? `${label}. ${saved}` : open ? label : undefined,
+      icon: isAtRisk ? ALERT : ICON,
+      alert: isAtRisk,
       captions: layouts.map((each) => short(nameOf(each))),
       items: [
         ...(canUndo
           ? [action('undo', text('Undo'), { icon: UNDO, note: undoText(text, canUndo, nameOf(canUndo)) })]
           : []),
         ...layouts.map((each, i): MenuItem => ({
-          ...{
-            key: LAYOUT + each.id,
-            label: nameOf(each),
-            choice: { is: 'one', on: each === open },
-            ...(i === 0 && { line: canUndo !== null, heading: text('Layouts') }),
-          },
+          key: LAYOUT + each.id,
+          label: nameOf(each),
+          choice: { is: 'one', on: each === open },
+          ...(i === 0 && { line: canUndo !== null, heading: text('Layouts') }),
           off: each.isNewer ? text('Needs a newer version of this page') : undefined,
         })),
         action('copy', text('New layout from this one'), { icon: PLUS, line: layouts.length > 0 }),
@@ -193,7 +189,9 @@ export function layoutsMenu(
 
   const button = menuButton(
     {
-      ...{ width: WIDTH, phone: true, kind: 'word' },
+      width: WIDTH,
+      phone: true,
+      kind: 'word',
       pick(key, at) {
         if (key.startsWith(LAYOUT)) store.open(key.slice(LAYOUT.length));
         else run(key as Action, at);

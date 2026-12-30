@@ -42,7 +42,9 @@ export function detailView(chart: ModuleChart, close: () => void): DetailView {
     own.clear();
   };
   return {
-    ...{ element, clear, speak: own.speak },
+    element,
+    clear,
+    speak: own.speak,
     show(placed, scene, popup) {
       const { event } = placed;
       const { words, looks, symbol, now } = scene;

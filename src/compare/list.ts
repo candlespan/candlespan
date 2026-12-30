@@ -217,13 +217,13 @@ export class ComparedList {
           );
         const color = colors[i];
         const item = {
-          ...{ symbol, key, ...(datafeed !== undefined && { datafeed }) },
-          ...{
-            pane: isPane(pane) ? pane : 'main',
-            ...(color !== undefined && { color }),
-            ...(hidden === true && { hidden }),
-            canLoad: available,
-          },
+          symbol,
+          key,
+          ...(datafeed !== undefined && { datafeed }),
+          pane: isPane(pane) ? pane : 'main',
+          ...(color !== undefined && { color }),
+          ...(hidden === true && { hidden }),
+          canLoad: available,
         } as const;
         const before = known[i];
         return before && sameJson(before, item) ? before : Object.freeze(item);

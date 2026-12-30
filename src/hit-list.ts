@@ -42,7 +42,11 @@ function open(question: HitQuestion): OpenHitList | null {
     null,
     'div',
     {
-      ...{ display: 'block', flex: 'none', padding: '5px 10px 3px', fontSize: '12px', lineHeight: '18px' },
+      display: 'block',
+      flex: 'none',
+      padding: '5px 10px 3px',
+      fontSize: '12px',
+      lineHeight: '18px',
       color: 'var(--candlespan-muted-foreground)',
     },
     { 'aria-hidden': 'true' },

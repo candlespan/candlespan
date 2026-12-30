@@ -44,9 +44,14 @@ export class PriceField {
     const input = field(
       null,
       {
-        ...{ flex: '1 1 0', width: '88px', minWidth: '88px', height: touch ? '44px' : '24px', padding: '0 8px' },
+        flex: '1 1 0',
+        width: '88px',
+        minWidth: '88px',
+        height: touch ? '44px' : '24px',
+        padding: '0 8px',
         // The label around it is no text that can be selected.
-        ...{ userSelect: 'text', webkitUserSelect: 'text' },
+        userSelect: 'text',
+        webkitUserSelect: 'text',
         // Below this an iPhone zooms the page in.
         ...(touch && { fontSize: '16px' }),
       },

@@ -103,7 +103,10 @@ export function levelLayer(type: ChartTypeDefinition, settings: TypeSettings, ar
       if (!data?.bars.length) return own;
       const name = text(type.name);
       const row = (label: string, more: Partial<LegendRow>): LegendRow => ({
-        ...{ key: 'level', label, note: own?.note, ...more },
+        key: 'level',
+        label,
+        note: own?.note,
+        ...more,
         values: [...(more.values ?? []), ...(own?.values ?? [])],
         actions: [
           ...(open ? [{ icon: 'settings' as const, label: text('Price of {type}', { type: name }), run: open }] : []),

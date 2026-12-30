@@ -31,14 +31,14 @@ export function colorField(
   if (isCircle) Object.assign(element.style, { width: '32px', height: '32px', minHeight: '0', padding: '0' });
   else
     Object.assign(element.style, {
-      ...{
-        width: '100%',
-        height: hasTouch() ? '36px' : '28px',
-        minHeight: '0',
-        padding: '0 0 0 32px',
-        justifyContent: 'start',
-      },
-      ...{ borderRadius: innerCorner(), fontWeight: '400', ...forFingers() },
+      width: '100%',
+      height: hasTouch() ? '36px' : '28px',
+      minHeight: '0',
+      padding: '0 0 0 32px',
+      justifyContent: 'start',
+      borderRadius: innerCorner(),
+      fontWeight: '400',
+      ...forFingers(),
     });
   const swatch = swatchOver(place);
   Object.assign(

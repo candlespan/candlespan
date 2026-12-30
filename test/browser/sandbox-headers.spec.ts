@@ -34,18 +34,15 @@ const headers = {
   coep: COEP,
   coepForAll: { ...COEP, ...FOR_ALL },
   helmet: {
-    ...{
-      'cross-origin-opener-policy': 'same-origin',
-      'cross-origin-resource-policy': 'same-origin',
-      'origin-agent-cluster': '?1',
-    },
-    ...{
-      'referrer-policy': 'no-referrer',
-      'x-content-type-options': 'nosniff',
-      'x-dns-prefetch-control': 'off',
-      'x-download-options': 'noopen',
-    },
-    ...{ 'x-permitted-cross-domain-policies': 'none', 'x-xss-protection': '0' },
+    'cross-origin-opener-policy': 'same-origin',
+    'cross-origin-resource-policy': 'same-origin',
+    'origin-agent-cluster': '?1',
+    'referrer-policy': 'no-referrer',
+    'x-content-type-options': 'nosniff',
+    'x-dns-prefetch-control': 'off',
+    'x-download-options': 'noopen',
+    'x-permitted-cross-domain-policies': 'none',
+    'x-xss-protection': '0',
   },
 };
 type Name = keyof typeof headers;

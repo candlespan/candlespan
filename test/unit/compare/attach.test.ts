@@ -29,7 +29,9 @@ function setup(options: CompareLiveOptions = {}, initial: readonly unknown[] = [
   shown.follow();
   return {
     ...own,
-    ...{ chart, loadSymbol, names: () => own.list.items.map(shown.nameOf) },
+    chart,
+    loadSymbol,
+    names: () => own.list.items.map(shown.nameOf),
     update(changes: CompareLiveOptions) {
       settings = withOptions(settings, changes);
       own.update(changes);

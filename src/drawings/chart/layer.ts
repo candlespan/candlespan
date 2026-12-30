@@ -169,7 +169,9 @@ export class DrawingLayer implements Layer {
       return at ? { ...each, at } : [];
     });
     this.painted = this.picture.map(({ drawing: { inputs }, at, isSelected, prices }) => ({
-      ...{ inputs, at, handles: isSelected ? at.handles : [] },
+      inputs,
+      at,
+      handles: isSelected ? at.handles : [],
       old: prices === 'changed' ? besideIt(at.points, frame) : null,
     }));
     const { byHand } = drawings;
@@ -192,13 +194,11 @@ export class DrawingLayer implements Layer {
     };
     const canDrag = isSelected && drawings.canChange && !locked;
     return {
-      ...{
-        distance,
-        press,
-        icon: tool.icon,
-        selected: isSelected && drawings.isChosen,
-        cursor: canDrag ? 'move' : 'pointer',
-      },
+      distance,
+      press,
+      icon: tool.icon,
+      selected: isSelected && drawings.isChosen,
+      cursor: canDrag ? 'move' : 'pointer',
       // Read again while the list "Several things here" is open: it can have gone.
       get title() {
         const drawing = drawings.find(key);

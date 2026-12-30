@@ -11,8 +11,13 @@ import { other } from '../../helpers/other-prices.ts';
 // Oil in April 2020. Only the third one is at or below 0.
 const bars = [20.11, 18.27, -36.98, 8.91, 13.64].map((close, i) => bar(i, close));
 const input = {
-  ...{ chosen: { logarithm }, symbolName: 'WTI', tickSize: 0.01, bars, visible: { from: 0, to: 4 } },
-  ...{ picked: null, held: null },
+  chosen: { logarithm },
+  symbolName: 'WTI',
+  tickSize: 0.01,
+  bars,
+  visible: { from: 0, to: 4 },
+  picked: null,
+  held: null,
 };
 const chosen: ScaleInUse = { ...PRICES, logarithm };
 const forOil: ScaleInUse = { ...PRICES, linearFor: 'WTI' };

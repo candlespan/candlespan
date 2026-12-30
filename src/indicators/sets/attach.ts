@@ -67,12 +67,10 @@ export function attachSets(host: SetsHost, presets: readonly SetItem[], sets: Se
     now = Object.freeze({
       available: Object.freeze([...itemsOf(book?.sets ?? []), ...presets]),
       defaultId: book?.defaultId ?? null,
-      ...{
-        loading,
-        saving,
-        problem: problem && text(problem.text, problem.values),
-        canSave: sets !== null && !loading && !problem,
-      },
+      loading,
+      saving,
+      problem: problem && text(problem.text, problem.values),
+      canSave: sets !== null && !loading && !problem,
     });
     for (const listener of [...listeners]) if (listeners.has(listener)) listener();
     dialog?.refresh();
@@ -193,7 +191,14 @@ export function attachSets(host: SetsHost, presets: readonly SetItem[], sets: Se
   };
 
   const steps = setSteps({
-    ...{ text, nameOf, use, save, rename, replace, remove, setDefault },
+    text,
+    nameOf,
+    use,
+    save,
+    rename,
+    replace,
+    remove,
+    setDefault,
     rowsNow: () => planOf({ id: '', name: '', active: snapshotOf(host) }, host, language.locale),
     reload: () => void sets?.load(),
     now: () => now,
@@ -308,7 +313,13 @@ export function attachSets(host: SetsHost, presets: readonly SetItem[], sets: Se
         own();
         return () => void listeners.delete(own);
       },
-      ...{ use, save, rename, replace, remove, setDefault, reload },
+      use,
+      save,
+      rename,
+      replace,
+      remove,
+      setDefault,
+      reload,
       update(changes) {
         const next = withChanges<{ available: readonly PresetSet[] | undefined }>('sets', ['available'], {}, changes);
         if (!('available' in changes)) return;

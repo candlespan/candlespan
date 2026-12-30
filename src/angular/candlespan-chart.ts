@@ -46,7 +46,8 @@ export class CandlespanChart<E extends ModuleEntry = ModuleEntry> {
       const options: ChartOptions = { ...others, ...(onSave && { onSave: tellSave }) };
       if (running) return running.update(options);
       const once = {
-        ...{ saved, barWidth },
+        saved,
+        barWidth,
         onChange: (state: ChartState) => {
           this.told.set(state);
           zone.run(() => newest.onChange?.(state));

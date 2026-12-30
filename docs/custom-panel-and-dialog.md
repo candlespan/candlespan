@@ -26,7 +26,9 @@ const deposit: Content = (element, { close }) => {
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
   const chart = createChart(container, {
-    ...{ symbol: 'DEMO', interval: '1m', datafeed },
+    symbol: 'DEMO',
+    interval: '1m',
+    datafeed,
     modules: [
       customPanel({ name: 'news', title: 'News', content: news }),
       customDialog({

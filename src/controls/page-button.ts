@@ -78,8 +78,11 @@ export function pageButton(
   let state: { busy?: boolean; note?: string | undefined } = {};
   const folded: Folded = {
     look: () => ({
-      ...{ label: element.ariaLabel ?? element.textContent, icon: now!.icon, note: state.note },
-      ...{ off: now!.disabled || state.busy ? (state.note ?? '') : undefined, pressed: now!.pressed },
+      label: element.ariaLabel ?? element.textContent,
+      icon: now!.icon,
+      note: state.note,
+      off: now!.disabled || state.busy ? (state.note ?? '') : undefined,
+      pressed: now!.pressed,
     }),
     press: () => press(),
     hide: (isHidden) => void (element.style.display = isHidden ? 'none' : 'flex'),

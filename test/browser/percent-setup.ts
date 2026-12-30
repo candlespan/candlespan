@@ -58,15 +58,14 @@ export const framesAfter = (page: Page, changes: ({ pan: number } | { emit: numb
         [...row.children].map((each) => each.textContent!.replaceAll('\u00a0', ' ')),
       );
       frames.push({
-        ...{
-          rows: rows.map(([label]) => label),
-          values: rows.map(([, value]) => value),
-          change: rows.find(([label]) => label!.includes('%'))?.[1],
-          legend: textOf('legend')[0]!,
-          state: chart.state.priceLabels,
-        },
+        rows: rows.map(([label]) => label),
+        values: rows.map(([, value]) => value),
+        change: rows.find(([label]) => label!.includes('%'))?.[1],
+        legend: textOf('legend')[0]!,
+        state: chart.state.priceLabels,
         axis: texts.filter(({ x }) => x > now.width).map(({ text }) => text),
-        ...{ first: bars[from]!, last: bars.at(-1)! },
+        first: bars[from]!,
+        last: bars.at(-1)!,
       });
     }
     return frames;

@@ -7,7 +7,8 @@ import type { Language } from '../../src/types.ts';
 export const pl: Language = {
   ...chart,
   texts: {
-    ...{ ...chart.texts, ...indicators.texts },
+    ...chart.texts,
+    ...indicators.texts,
     ...scripts.texts,
   },
 };

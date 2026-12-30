@@ -66,7 +66,8 @@ function withOptions(current: Partial<IntervalMenuOptions>, changes: Partial<Int
     throw new TypeError(`intervalMenu: "onDenied" must be a function, got ${typeof onDenied}`);
   if (!isPlace(place)) throw new TypeError(`intervalMenu: ${noPlace(place)}`);
   return {
-    ...{ options, place: controls && place },
+    options,
+    place: controls && place,
     denied: checkDenied(denied),
     offers: available === undefined ? undefined : checkIntervals('available', available),
     favorites: checkIntervals('favorites', favorites).map((key) => ({ key })),
@@ -119,8 +120,11 @@ export function intervalMenu(
         const above = narrow ? shortcuts.filter((each) => here.includes(each)) : [];
         return {
           // Beside its favorites only an interval that is none of them has to be said.
-          ...{ name: text('Interval'), caption: !narrow && shortcuts.includes(interval) ? '' : text(interval) },
-          ...{ label: `${text('Interval')}, ${inWords(interval, language.locale)}`, icon: '', word: true },
+          name: text('Interval'),
+          caption: !narrow && shortcuts.includes(interval) ? '' : text(interval),
+          label: `${text('Interval')}, ${inWords(interval, language.locale)}`,
+          icon: '',
+          word: true,
           items: [
             ...group(above, () => text('Favorites')),
             ...group(
@@ -169,7 +173,10 @@ export function intervalMenu(
       const root = createCapsule({ 'data-leads': '' });
       const menu = menuButton(
         {
-          ...{ width: 190, phone: true, stays: true, pick },
+          width: 190,
+          phone: true,
+          stays: true,
+          pick,
           star(key) {
             const { favorites } = settings.now;
             const others = favorites.filter((each) => each.key !== key);

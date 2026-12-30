@@ -165,6 +165,6 @@ test('the name of a closed day is there while its usual hours would be on, and a
     ['2026-12-24T22:59Z', '2026-12-24T23:00Z', '2026-12-25T21:59Z', '2026-12-26T04:59Z', '2026-12-26T05:00Z'].map(
       (time) => name(time, HOURS.futures),
     ),
-  ).toEqual([...[null, 'Christmas', 'Christmas', 'Christmas', null]]);
+  ).toEqual([null, 'Christmas', 'Christmas', 'Christmas', null]);
   expect(name('2026-12-21T15:00Z', HOURS.shares)).toBeNull();
 });

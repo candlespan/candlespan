@@ -196,7 +196,11 @@ createChart(box, { symbol: 'AAPL', interval: '1D', datafeed, modules: [later] })
 
 // --- a switch, a choice and a price
 const chosen = defineIndicator({
-  ...{ id: 'chosen', name: 'Chosen', pane: 'main', plots: { value: { type: 'columns' } }, warmup: () => 0 },
+  id: 'chosen',
+  name: 'Chosen',
+  pane: 'main',
+  plots: { value: { type: 'columns' } },
+  warmup: () => 0,
   inputs: {
     kind: {
       type: 'choice',
@@ -271,15 +275,13 @@ sma.inputs.length.default = 50;
 // --- a study whose values come later
 const length = { type: 'integer', label: 'Length', default: 20 } as const;
 const flow: LaterIndicator<'flow', { length: typeof length }> = {
-  ...{
-    id: 'flow',
-    name: 'Order flow',
-    inputs: { length },
-    pane: 'own',
-    plots: { value: { type: 'columns' } },
-    runs: 'price',
-    lag: 500,
-  },
+  id: 'flow',
+  name: 'Order flow',
+  inputs: { length },
+  pane: 'own',
+  plots: { value: { type: 'columns' } },
+  runs: 'price',
+  lag: 500,
   run: async ({ bars, inputs, symbol, interval, complete, known }, signal) => {
     [inputs.length, symbol.id, interval, complete, known, signal.aborted] satisfies (
       | string
@@ -311,7 +313,9 @@ export const withoutWarmup: LaterIndicator = { ...flow, run: async () => ({ type
 
 // --- the same through defineIndicator, which knows its inputs and its plots
 const served = defineIndicator({
-  ...{ id: 'served', name: 'Served', pane: 'own' },
+  id: 'served',
+  name: 'Served',
+  pane: 'own',
   inputs: {
     fast: { type: 'integer', label: 'Fast', default: 5 },
     slow: { type: 'integer', label: 'Slow', default: 9 },
@@ -368,7 +372,9 @@ export const kinds: readonly Available[] = [sma, flow, ours];
 
 // --- sets are checked against `available`, and `sets` is in the API only with them
 const withSets = createChart(box, {
-  ...{ symbol: 'AAPL', interval: '1D', datafeed },
+  symbol: 'AAPL',
+  interval: '1D',
+  datafeed,
   modules: [
     indicators({
       available: [sma, macd],
@@ -397,7 +403,9 @@ withSets.sets.update({ available: [{ id: 'b', name: 'B', active: [{ id: 'rsi' }]
 api.sets;
 // A list from elsewhere has any ids, also with sets.
 const fromElsewhere = createChart(box, {
-  ...{ symbol: 'AAPL', interval: '1D', datafeed },
+  symbol: 'AAPL',
+  interval: '1D',
+  datafeed,
   modules: [
     indicators<Available>({
       available: [sma],

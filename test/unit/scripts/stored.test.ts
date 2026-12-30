@@ -192,12 +192,12 @@ test('one object in many places: refused at once, and not written out first', ()
   let bomb: unknown = 'x';
   for (let i = 0; i < 24; i++) bomb = counted([bomb, bomb]);
   for (const value of [
-    ...[
-      withDefinition({ range: bomb }),
-      withDefinition({ inputs: { length: bomb } }),
-      withDefinition({ plots: { line: { type: 'line', label: bomb } } }),
-    ],
-    ...[{ ...stored(), id: bomb }, { ...stored(), versionId: bomb }, withDefinition({ range: 'x'.repeat(200_000) })],
+    withDefinition({ range: bomb }),
+    withDefinition({ inputs: { length: bomb } }),
+    withDefinition({ plots: { line: { type: 'line', label: bomb } } }),
+    { ...stored(), id: bomb },
+    { ...stored(), versionId: bomb },
+    withDefinition({ range: 'x'.repeat(200_000) }),
   ]) {
     expect(flawOf(value)).toEqual(expect.any(String));
     expect(flawOf(value)!.length).toBeLessThan(200);

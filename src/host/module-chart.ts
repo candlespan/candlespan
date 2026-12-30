@@ -30,7 +30,13 @@ import { guardLogarithm } from './guard-logarithm.ts';
 // what is painted, whatever anybody does with the object later.
 const copyTheme = ({ background, grid, text, up, down, crosshair, fontFamily, controls, defaults }: Theme): Theme =>
   Object.freeze({
-    ...{ background, grid, text, up, down, crosshair, fontFamily },
+    background,
+    grid,
+    text,
+    up,
+    down,
+    crosshair,
+    fontFamily,
     ...(controls && { controls: copyControls(controls) }),
     ...(defaults && { defaults: copyDefaults(defaults) }),
   });
@@ -50,19 +56,17 @@ const copyControls = ({
   glass,
 }: NonNullable<Theme['controls']>): Theme['controls'] =>
   Object.freeze({
-    ...{
-      popover,
-      border,
-      input,
-      accent,
-      accentForeground,
-      primary,
-      primaryForeground,
-      mutedForeground,
-      ring,
-      destructive,
-      radius,
-    },
+    popover,
+    border,
+    input,
+    accent,
+    accentForeground,
+    primary,
+    primaryForeground,
+    mutedForeground,
+    ring,
+    destructive,
+    radius,
     glass: glass && Object.freeze({ ...glass }),
   });
 

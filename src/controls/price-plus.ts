@@ -33,13 +33,11 @@ export function plusAtCrosshair(
   );
   const plus = iconButton(element, PLUS, '', 24);
   Object.assign(plus.style, {
-    ...{
-      width: '100%',
-      height: '100%',
-      color: 'var(--candlespan-text)',
-      background: 'var(--candlespan-popover)',
-      borderColor: 'var(--candlespan-border)',
-    },
+    width: '100%',
+    height: '100%',
+    color: 'var(--candlespan-text)',
+    background: 'var(--candlespan-popover)',
+    borderColor: 'var(--candlespan-border)',
     borderRadius: hasTouch() ? '12px' : '8px',
   });
   plus.setAttribute('aria-haspopup', 'menu');

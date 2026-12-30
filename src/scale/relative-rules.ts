@@ -86,7 +86,10 @@ export function relativeRules(relative: Relative, others: Others | null = null):
   }
   return Object.freeze<RelativeRules>({
     [OURS]: 'labels',
-    ...{ name, axis, pick, count },
+    name,
+    axis,
+    pick,
+    count,
     with: (others) => relativeRules(relative, others),
     nearZero: (visible, lowest, { factors }) => others && others.nearZero(visible, lowest, factors),
     note: (counted, about) => note(relative, counted, about),

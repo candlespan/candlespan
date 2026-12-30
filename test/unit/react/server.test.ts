@@ -42,8 +42,15 @@ for (const [version, suffix] of [
     const datafeed: Datafeed = { resolveSymbol: refuse, getBars: refuse, subscribeBars: refuse };
     const ref = vi.fn();
     const chart = createElement(CandlespanChart, {
-      ...{ symbol: 'AAPL', interval: '1D', datafeed, onChange: refuse, onError: refuse, ref },
-      ...{ className: 'chart', style: { height: 480 }, timezone: 'UTC' },
+      symbol: 'AAPL',
+      interval: '1D',
+      datafeed,
+      onChange: refuse,
+      onError: refuse,
+      ref,
+      className: 'chart',
+      style: { height: 480 },
+      timezone: 'UTC',
     });
     expect(renderToString(chart)).toBe('<div class="chart" style="height:480px"></div>');
     expect(ref).not.toHaveBeenCalled();

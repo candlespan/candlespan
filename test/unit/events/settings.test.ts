@@ -8,7 +8,10 @@ type Settings = ModuleSettings<EventSettings<string>>;
 function stored(hidden: readonly string[]) {
   const listeners: (() => void)[] = [];
   const settings = {
-    ...{ now: { hidden }, from: { hidden: 'layout' }, fixed: [], opened: 0 },
+    now: { hidden },
+    from: { hidden: 'layout' },
+    fixed: [],
+    opened: 0,
     watch: (listener: () => void) => (listeners.push(listener), listener()),
     set: vi.fn((changes: Partial<EventSettings<string>>) => {
       settings.now = { hidden: changes.hidden ?? [] };

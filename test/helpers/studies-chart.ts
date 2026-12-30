@@ -90,19 +90,27 @@ export class StudiesChart {
         rect: (x, top, width, height, color, opacity) =>
           void boxes.push({ x, low: 100 - top - height, high: 100 - top, width, color, opacity }),
         line: (points, width, color) => void lines.push({ points: Array.from(points), width, color }),
-        ...{ fill() {}, axisLabel() {}, text() {} },
+        fill() {},
+        axisLabel() {},
+        text() {},
       };
       layer.update?.({ bars, symbol, complete, interval, waited: 0 });
       layer.range?.(from, to);
       layer.draw(painter, {
-        ...{ bars, from, to, width: 100, height: 100, barWidth, bodyWidth: 7, wickWidth: 1, legendHeight: 0 },
+        bars,
+        from,
+        to,
+        width: 100,
+        height: 100,
+        barWidth,
+        bodyWidth: 7,
+        wickWidth: 1,
+        legendHeight: 0,
         theme: themeOf('#000000'),
-        ...{
-          x: (index: number) => index * 10 + 5,
-          y,
-          value: (top: number) => 100 - top,
-          index: (x: number) => Math.round((x - 5) / 10),
-        },
+        x: (index: number) => index * 10 + 5,
+        y,
+        value: (top: number) => 100 - top,
+        index: (x: number) => Math.round((x - 5) / 10),
       } satisfies Frame);
       const row = layer.legend?.(to) ?? null;
       return {

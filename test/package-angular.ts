@@ -14,21 +14,17 @@ import { installed, NGC } from './helpers/template-compilers.ts';
 const run = promisify(execFile);
 const OPTIONS = {
   // Not the types of Angular itself, which ask for more.
-  ...{
-    declaration: true,
-    strict: true,
-    exactOptionalPropertyTypes: true,
-    experimentalDecorators: true,
-    skipLibCheck: true,
-  },
-  ...{
-    target: 'es2022',
-    lib: ['es2022', 'dom', 'dom.iterable'],
-    types: [],
-    module: 'esnext',
-    moduleResolution: 'bundler',
-    rootDir: '.',
-  },
+  declaration: true,
+  strict: true,
+  exactOptionalPropertyTypes: true,
+  experimentalDecorators: true,
+  skipLibCheck: true,
+  target: 'es2022',
+  lib: ['es2022', 'dom', 'dom.iterable'],
+  types: [],
+  module: 'esnext',
+  moduleResolution: 'bundler',
+  rootDir: '.',
 };
 
 /** Everything that Angular writes into the class of a component, by its name. */

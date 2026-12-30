@@ -72,18 +72,16 @@ async function setup(spx: readonly number[] = [50, 51, 52, 55, 58, 80]) {
 function laidOut(all: AllSymbols, panes: readonly PaneSource[], changes: Partial<PanesInput> = {}) {
   const { chosen = LINEAR } = changes;
   const input: PanesInput = {
-    ...{
-      bars,
-      panes,
-      manualRange: null,
-      held: null,
-      before: PRICES,
-      picked: null,
-      symbolName: 'ACME',
-      tickSize: 0.01,
-      language: { locale: 'en-US' },
-    },
-    ...{ config: resolveConfig({ priceAxis: { margin: 0 } }) },
+    bars,
+    panes,
+    manualRange: null,
+    held: null,
+    before: PRICES,
+    picked: null,
+    symbolName: 'ACME',
+    tickSize: 0.01,
+    language: { locale: 'en-US' },
+    config: resolveConfig({ priceAxis: { margin: 0 } }),
     ...changes,
     chosen: all.scale(chosen, panes),
   };

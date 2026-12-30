@@ -39,11 +39,17 @@ test('Christmas in New York', () => {
 test('the clock changes in New York and in Sydney', () => {
   const starts = (of: typeof shares, dates: string[]) => dates.map((date) => of.on(date)[0]!.slice(0, 16));
   expect(starts(shares, ['2026-03-06', '2026-03-09', '2026-10-30', '2026-11-02'])).toEqual([
-    ...['2026-03-06T14:30', '2026-03-09T13:30', '2026-10-30T13:30', '2026-11-02T14:30'],
+    '2026-03-06T14:30',
+    '2026-03-09T13:30',
+    '2026-10-30T13:30',
+    '2026-11-02T14:30',
   ]);
   const sydney = market('Australia/Sydney', { week: weekdays('10:00-16:00') });
   expect(starts(sydney, ['2026-04-02', '2026-04-07', '2026-10-02', '2026-10-05'])).toEqual([
-    ...['2026-04-01T23:00', '2026-04-07T00:00', '2026-10-02T00:00', '2026-10-04T23:00'],
+    '2026-04-01T23:00',
+    '2026-04-07T00:00',
+    '2026-10-02T00:00',
+    '2026-10-04T23:00',
   ]);
 });
 

@@ -249,7 +249,10 @@ test('a wrong part costs only itself, and is named', async () => {
   const { asked, errors, is, market, show } = setup();
   await show('ACME', { week: { wed: ['09:30-16:00'] } });
   await asked[0]!.answer({
-    ...{ description: 5, exchange: 'Northgate', hours: { week: { monday: [] } }, status: { state: 'open' } },
+    description: 5,
+    exchange: 'Northgate',
+    hours: { week: { monday: [] } },
+    status: { state: 'open' },
     groups: [
       {
         rows: [
@@ -270,11 +273,9 @@ test('a wrong part costs only itself, and is named', async () => {
     '≈ unknown',
   ]);
   expect(info!.groups![0]!.rows!.map(({ label, value, link }) => [label, value, link])).toEqual([
-    ...[
-      ['A', null, undefined],
-      ['B', 2, undefined],
-      ['C', null, undefined],
-    ],
+    ['A', null, undefined],
+    ['B', 2, undefined],
+    ['C', null, undefined],
   ]);
   const prefix = '"info" of the source for "ACME": ';
   expect(errors.map((error) => error.replace(prefix, ''))).toEqual([

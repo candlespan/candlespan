@@ -63,20 +63,24 @@ export function attachEvents(
     const { index } = layer.follow();
     const { state: known, isLost } = feeds.now;
     return {
-      ...{ index, bars: layer.bars, available: options.available, hidden: visible.now.hidden, isFixed: !canHide() },
+      index,
+      bars: layer.bars,
+      available: options.available,
+      hidden: visible.now.hidden,
+      isFixed: !canHide(),
       feed: { state: state.status === 'loading' ? 'waiting' : known, isLost },
-      ...{
-        symbol: state.info?.name ?? state.symbol,
-        now: today(),
-        words: words(),
-        looks,
-        colors: layer.colors,
-        hasNoRoom,
-      },
+      symbol: state.info?.name ?? state.symbol,
+      now: today(),
+      words: words(),
+      looks,
+      colors: layer.colors,
+      hasNoRoom,
     };
   };
   const dialog = eventsDialog({
-    ...{ chart, scene, hide },
+    chart,
+    scene,
+    hide,
     popup: () => options.popup,
     retry: () => feeds.reload(),
     pick: (id) => choose(id),
@@ -113,7 +117,8 @@ export function attachEvents(
     endPress();
   };
   const hover = signHover({
-    ...{ chart, drawn: () => layer.drawn },
+    chart,
+    drawn: () => layer.drawn,
     lines(drawn) {
       const { counts, first, hasNoRoom } = drawn.sign;
       const own = words();
@@ -125,9 +130,14 @@ export function attachEvents(
     },
   });
   const layer: EventLayer = new EventLayer({
-    ...{ model, feeds, looks },
+    model,
+    feeds,
+    looks,
     actions: {
-      ...{ guarded: hitList, icon: FLAG, title: titleOfSign, press: openSign },
+      guarded: hitList,
+      icon: FLAG,
+      title: titleOfSign,
+      press: openSign,
       items(drawn): readonly ContextItem[] {
         const { kinds } = drawn.sign.counts;
         const each = (kind: string) => ({
@@ -141,7 +151,8 @@ export function attachEvents(
         ];
       },
     },
-    ...{ hover: hover.at, hasFinger: hasTouch },
+    hover: hover.at,
+    hasFinger: hasTouch,
     // Not in the middle of a frame.
     moved: () => void (dialog.isOpen && queueMicrotask(dialog.refresh)),
   });

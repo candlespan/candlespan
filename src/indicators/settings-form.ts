@@ -63,8 +63,13 @@ export function openSettings(
     dialog,
     'div',
     {
-      ...{ display: 'flex', alignItems: 'center', flex: 'none', minHeight: touch ? '44px' : '36px' },
-      ...{ padding: `8px ${touch ? 48 : 40}px 4px 14px`, fontWeight: '600', overflowWrap: 'anywhere' },
+      display: 'flex',
+      alignItems: 'center',
+      flex: 'none',
+      minHeight: touch ? '44px' : '36px',
+      padding: `8px ${touch ? 48 : 40}px 4px 14px`,
+      fontWeight: '600',
+      overflowWrap: 'anywhere',
     },
     { id },
   );

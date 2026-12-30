@@ -4,7 +4,12 @@ import type { Readout } from '../../../src/types.ts';
 import { FakeChart, fakeModule } from '../../helpers/fake-module.ts';
 
 const readoutOf = (symbol: string, close = 1): Readout => ({
-  ...{ symbol, interval: '1D', time: 'today', selected: false, direction: 'up', live: true },
+  symbol,
+  interval: '1D',
+  time: 'today',
+  selected: false,
+  direction: 'up',
+  live: true,
   bar: { time: 0, open: 1, high: 1, low: 1, close },
   prices: { open: '1', high: '1', low: '1', close: String(close) },
   last: { price: close, text: String(close), time: 0 },

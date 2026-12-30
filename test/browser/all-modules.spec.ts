@@ -36,7 +36,11 @@ async function mountAll(page: Page, size: { width: number; height: number }, sav
           if (before !== undefined) return [];
           const scale = symbol.id === 'TINY' ? 1e-9 : 1;
           return harness.generateBars(120, { step: 86_400_000 }).map(({ time, open, high, low, close, volume }) => ({
-            ...{ time, open: open * scale, high: high * scale, low: low * scale, close: close * scale },
+            time,
+            open: open * scale,
+            high: high * scale,
+            low: low * scale,
+            close: close * scale,
             volume: symbol.id === 'QUIET' ? undefined : volume,
           }));
         },

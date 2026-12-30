@@ -22,7 +22,9 @@ export function ownItems(chart: ModuleChart): (controls: MenuControls, place: Me
     return sign ? main.format(price).replaceAll(sign, '') : main.format(price);
   };
   const copy = (price: number): ContextItem => ({
-    ...{ key: 'copy-price', label: text('Copy price {price}', { price: main.format(price) }), icon: COPY },
+    key: 'copy-price',
+    label: text('Copy price {price}', { price: main.format(price) }),
+    icon: COPY,
     run() {
       spoken.textContent = '';
       navigator.clipboard
@@ -41,7 +43,9 @@ export function ownItems(chart: ModuleChart): (controls: MenuControls, place: Me
       run: () => controls.toLatest(),
     };
     const auto: ContextItem = {
-      ...{ key: 'auto-scale', label: text('Auto scale'), choice: { is: 'toggle', on: isAuto } },
+      key: 'auto-scale',
+      label: text('Auto scale'),
+      choice: { is: 'toggle', on: isAuto },
       // Turned off, the prices stay as they are now.
       run: () => (isAuto ? controls.scalePrice(1) : controls.resetPrice()),
     };

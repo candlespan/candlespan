@@ -12,7 +12,9 @@ export function symbolList(options: CompareLiveOptions = {}, initial: readonly u
   const chart = { feed: new FakeDatafeed() as Datafeed };
   const kept = (symbols: readonly unknown[]) => readSymbols(plain(symbols));
   const store = {
-    ...{ now: kept(initial), from: 'layout' as const, opened: 0 },
+    now: kept(initial),
+    from: 'layout' as const,
+    opened: 0,
     set: (symbols: readonly KeyedSymbol[] = []) => void (store.now = kept(symbols)),
   };
   let settings = withOptions({}, options);
@@ -24,7 +26,11 @@ export function symbolList(options: CompareLiveOptions = {}, initial: readonly u
   list.show();
   list.watch((isNews) => heard.push(isNews));
   return {
-    ...{ list, store, chart, reports, heard },
+    list,
+    store,
+    chart,
+    reports,
+    heard,
     update: (changes: CompareLiveOptions) => list.configure((settings = withOptions(settings, changes))),
     /** The list as another tab or an opened layout brings it. */
     bring(symbols: readonly ComparedSymbol[]) {

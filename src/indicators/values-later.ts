@@ -232,7 +232,7 @@ export class ValuesLater {
     const before = this.run;
     const fit = kept?.complete === complete ? fitOf(kept.bars, bars) : null;
     const known = fit?.shift === 0 ? fit.same : 0;
-    const run: Run = { ...{ bars, complete, pressed }, since: null, stop() {} };
+    const run: Run = { bars, complete, pressed, since: null, stop() {} };
     this.run = this.asked = run;
     this.askedAt ??= around.clock.now();
     before?.stop();

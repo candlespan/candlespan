@@ -18,23 +18,21 @@ const FRAMEWORKS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
 test('all packages have one version, and need exactly that one of the core', () => {
   const parts = [
     'scripts',
-    ...[
-      'alerts',
-      'angular',
-      'chart-types',
-      'compare',
-      'context-menu',
-      'drawings',
-      'events',
-      'indicators',
-      'layouts',
-      'market-info',
-      'react',
-      'svelte',
-      'toolbar',
-      'tradingview',
-      'vue',
-    ],
+    'alerts',
+    'angular',
+    'chart-types',
+    'compare',
+    'context-menu',
+    'drawings',
+    'events',
+    'indicators',
+    'layouts',
+    'market-info',
+    'react',
+    'svelte',
+    'toolbar',
+    'tradingview',
+    'vue',
   ];
   expect(packages.map(({ name }) => name)).toEqual(['core', ...parts.sort()].map((name) => `@candlespan/${name}`));
   for (const { name, version, peerDependencies } of packages.slice(1)) {

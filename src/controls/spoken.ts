@@ -6,8 +6,14 @@ export const spokenText = (parent: HTMLElement | null, attributes: Record<string
     parent,
     'div',
     {
-      ...{ display: 'block', position: 'absolute', width: '1px', height: '1px', margin: '-1px' },
-      ...{ overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' },
+      display: 'block',
+      position: 'absolute',
+      width: '1px',
+      height: '1px',
+      margin: '-1px',
+      overflow: 'hidden',
+      clipPath: 'inset(50%)',
+      whiteSpace: 'nowrap',
     },
     attributes,
   );

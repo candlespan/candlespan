@@ -122,7 +122,11 @@ async function livePrices(onError: OnError, rows: readonly number[]) {
   let tick!: Tick;
   let answers = 0;
   const flow: LaterIndicator = {
-    ...{ id: 'flow', name: 'Flow', pane: 'main', runs: 'price', plots: { value: { type: 'line', color: 'color' } } },
+    id: 'flow',
+    name: 'Flow',
+    pane: 'main',
+    runs: 'price',
+    plots: { value: { type: 'line', color: 'color' } },
     inputs: {
       length: { type: 'integer', label: 'Length', default: 1 },
       color: { type: 'color', label: 'Color', default: '#ff00ff' },
@@ -182,7 +186,10 @@ export async function laterStudies(onError: OnError): Promise<Record<string, num
     throw new Error(`only ${answersPerRowAndSecond} answers a second came for each row`);
   return {
     pricePerRow: (studies.price - candles.price) / ROWS.length,
-    ...{ price: studies.price, priceOfCandles: candles.price },
-    ...{ jsP95: studies.jsP95, jsP95OfCandles: candles.jsP95, answersPerRowAndSecond },
+    price: studies.price,
+    priceOfCandles: candles.price,
+    jsP95: studies.jsP95,
+    jsP95OfCandles: candles.jsP95,
+    answersPerRowAndSecond,
   };
 }

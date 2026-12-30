@@ -10,14 +10,12 @@ import { themeOf } from '../../helpers/fake-module.ts';
 function layout(range: PriceRange | null = { min: 0, max: 100 }): FrameLayout {
   const main = { top: 0, height: 300, axis: new PriceAxis({ min: 0, max: 300 }, 300), ticks: [], format: String };
   return {
-    ...{
-      view: { barWidth: 10, rightOffset: 2 },
-      width: 400,
-      height: 400,
-      visible: { from: 1, to: 2 },
-      timeTicks: [],
-      auto: null,
-    },
+    view: { barWidth: 10, rightOffset: 2 },
+    width: 400,
+    height: 400,
+    visible: { from: 1, to: 2 },
+    timeTicks: [],
+    auto: null,
     scale: PRICES,
     panes: [main, { ...main, top: 300, height: 100, axis: range && new PriceAxis(range, 100) }],
   };

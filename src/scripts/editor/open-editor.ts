@@ -89,28 +89,28 @@ export function openEditor(
     const working = (stored?.runningSource !== undefined && stored.program?.version) || null;
     const hasError = stored !== undefined && (!stored.program || stored.runningSource !== undefined);
     shown.panel.show({
-      ...{ list: listOf(text, session, scripts.state, examples), actions: actionsOf(text, session), undoable },
-      ...{
-        version: stored?.version ?? null,
-        isUnsaved,
-        isForeign,
-        copiedFrom,
-        hasError,
-        working,
-        outcome,
-        importing,
-        canRemove,
-        hasEarlier: hasHistory && stored !== undefined,
-        canDelete: canRemove || !stored,
-        earlier,
-        help,
-        locale,
-        checked,
-        isLarge,
-        onlyHere,
-        waiting,
-        exported: exportedCount,
-      },
+      list: listOf(text, session, scripts.state, examples),
+      actions: actionsOf(text, session),
+      undoable,
+      version: stored?.version ?? null,
+      isUnsaved,
+      isForeign,
+      copiedFrom,
+      hasError,
+      working,
+      outcome,
+      importing,
+      canRemove,
+      hasEarlier: hasHistory && stored !== undefined,
+      canDelete: canRemove || !stored,
+      earlier,
+      help,
+      locale,
+      checked,
+      isLarge,
+      onlyHere,
+      waiting,
+      exported: exportedCount,
       canExport: status === 'ready' && !problem,
       endsWithPage: isUnsaved && !keepsUnsaved && !session.isUntouched(session.text),
     });
@@ -251,7 +251,8 @@ export function openEditor(
     const fits = monaco !== undefined && !isPhone() && host.clientWidth >= LEAST_WIDTH;
     return changingField(
       {
-        ...{ clock, report: reportError },
+        clock,
+        report: reportError,
         plain: (own) => plainField(host, own),
         large: fits
           ? (own) => monacoFrame(host, { url: monaco, title: text('Script editor'), language, ...lookOf(host) }, own)

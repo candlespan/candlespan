@@ -18,15 +18,16 @@ const folder = realpathSync(mkdtempSync(join(tmpdir(), 'candlespan-docs-')));
 const tarballs = new Map(packed(folder).map(({ name, tarball }) => [name, tarball]));
 
 const OPTIONS = {
-  ...{
-    target: 'es2022',
-    lib: ['es2022', 'dom', 'dom.iterable'],
-    types: [],
-    jsx: 'react-jsx',
-    strict: true,
-    noEmit: true,
-  },
-  ...{ module: 'esnext', moduleResolution: 'bundler', moduleDetection: 'force', verbatimModuleSyntax: true },
+  target: 'es2022',
+  lib: ['es2022', 'dom', 'dom.iterable'],
+  types: [],
+  jsx: 'react-jsx',
+  strict: true,
+  noEmit: true,
+  module: 'esnext',
+  moduleResolution: 'bundler',
+  moduleDetection: 'force',
+  verbatimModuleSyntax: true,
 };
 
 /** The samples of a document below its first install line, by the packages that stand in all such lines above them. */

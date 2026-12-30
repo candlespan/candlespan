@@ -62,17 +62,13 @@ export class Levels {
         });
     };
     const around = {
-      ...{
-        level: () => this.now,
-        changed,
-        isNew: (level: TypeLevel) => JSON.stringify(level) === JSON.stringify(this.given),
-        text: chart.text,
-      },
-      ...{
-        symbol: () => this.state!.symbol,
-        format: (price: number) => chart.main.format(price),
-        open: isMenu ? open : undefined,
-      },
+      level: () => this.now,
+      changed,
+      isNew: (level: TypeLevel) => JSON.stringify(level) === JSON.stringify(this.given),
+      text: chart.text,
+      symbol: () => this.state!.symbol,
+      format: (price: number) => chart.main.format(price),
+      open: isMenu ? open : undefined,
     };
     return { ...type, layer: (settings) => levelLayer(type, settings, around) };
   }
@@ -94,11 +90,9 @@ export class Levels {
       at.host,
       at.place(246),
       {
-        ...{
-          title: text('{type} at', { type: text(type.name) }),
-          take: text('Set'),
-          hint: text('A price of {symbol}, for example your entry', { symbol: symbol.name }),
-        },
+        title: text('{type} at', { type: text(type.name) }),
+        take: text('Set'),
+        hint: text('A price of {symbol}, for example your entry', { symbol: symbol.name }),
         start: typedPrice(price, Math.max(...[symbol.tickSize, Math.abs(price)].map(decimalsOf)), locale),
         // The keys for numbers have no minus on an iPhone.
         attributes: { type: 'text', inputmode: last > 0 ? 'decimal' : 'text', autocomplete: 'off' },

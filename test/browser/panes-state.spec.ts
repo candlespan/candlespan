@@ -32,8 +32,11 @@ for (const name of ['reload()', 'a new datafeed']) {
       const { chart, harness } = window;
       const pages = [
         harness.generateBars(120, { step: 86_400_000 }).map(({ time, open, high, low, close }) => ({
-          ...{ time, open: open + 1000, high: high + 1000 },
-          ...{ low: low + 1000, close: close + 1000 },
+          time,
+          open: open + 1000,
+          high: high + 1000,
+          low: low + 1000,
+          close: close + 1000,
         })),
       ];
       if (name === 'reload()') {

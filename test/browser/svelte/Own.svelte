@@ -39,13 +39,11 @@
   } = chartAttachment<ModuleEntry>(() => {
     counts.asked++;
     return {
-      ...{
-        symbol: options.symbol,
-        interval: '1D',
-        datafeed: options.datafeed,
-        modules: options.modules,
-        timezone: options.timezone,
-      },
+      symbol: options.symbol,
+      interval: '1D',
+      datafeed: options.datafeed,
+      modules: options.modules,
+      timezone: options.timezone,
       onChange: (now) => void (told = now),
       onReadout: (now) => void (price = now),
       onSave: (now) => void saves.push(now),

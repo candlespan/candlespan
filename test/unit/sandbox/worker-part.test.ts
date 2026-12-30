@@ -48,8 +48,18 @@ function setup(program: RunnableProgram, { origin = 'null', seal = () => {} } = 
   const send = (changes: Partial<RunOrder> & { bars?: readonly Bar[] } = {}) => {
     const { bars: all = bars, from = 0, ...more } = changes;
     port2.postMessage({
-      ...{ run: ++run, series: 'A', gone: [], from, columns: columnsOf(all, from), closed: false },
-      ...{ inputs: { length: 5 }, market, known: 0, last: false, warmup: null, ...more },
+      run: ++run,
+      series: 'A',
+      gone: [],
+      from,
+      columns: columnsOf(all, from),
+      closed: false,
+      inputs: { length: 5 },
+      market,
+      known: 0,
+      last: false,
+      warmup: null,
+      ...more,
     } satisfies RunOrder);
   };
   /** What it has said since the last call, after all tasks. */

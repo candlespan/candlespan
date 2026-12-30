@@ -54,7 +54,10 @@ export function readAlert(raw: unknown): Alert {
     hit = Object.freeze({ time: time as number, price: at as number });
   }
   return Object.freeze({
-    ...{ id: id as string, symbolId: symbolId as string, text: message as string, fired: hit },
+    id: id as string,
+    symbolId: symbolId as string,
+    text: message as string,
+    fired: hit,
     rule: Object.freeze({ kind: 'price' as const, price: price as number, when: when as Crossing }),
     // One that has fired waits for nothing.
     paused: (isPaused as boolean) && !hit,

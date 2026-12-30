@@ -86,7 +86,9 @@ export function createTraderControls(
     reload: ({ prefix }) => reload(prefix),
     reset: () => undo.reset(),
     canReset: () => undo.canReset,
-    ...{ doors, lockOf, sets },
+    doors,
+    lockOf,
+    sets,
   });
   root.append(menu.element);
   let settings: { item: ActiveItem; form: SettingsForm } | undefined;

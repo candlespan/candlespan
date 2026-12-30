@@ -27,13 +27,11 @@ async function mountSource(page: Page, { polish, controls = true, ...size }: Set
       const { sma, rsi, FakeSource } = harness;
       const source = new FakeSource();
       const trend: LaterIndicator = {
-        ...{
-          id: 'list:4f1c',
-          name: 'Trend',
-          pane: 'main',
-          runs: 'price',
-          plots: { value: { type: 'line', color: 'color' } },
-        },
+        id: 'list:4f1c',
+        name: 'Trend',
+        pane: 'main',
+        runs: 'price',
+        plots: { value: { type: 'line', color: 'color' } },
         inputs: {
           length: { type: 'integer', label: 'Length', default: 3 },
           color: { type: 'color', label: 'Color', default: '#ff00ff' },

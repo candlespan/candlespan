@@ -20,9 +20,21 @@ function setup(chosen: ChosenScale = {}) {
     const { shown: view, manualRange, held } = viewState;
     return layoutFrame(
       {
-        ...{ ...data, config, view, manualRange, held, tickSize: symbol.tickSize, symbolName: 'AAPL', before: PRICES },
-        ...{ size: { width: 800, height: 500 }, chosen, picked: null, panes: [{ layers: [] }] },
-        ...{ interval: '1m', timezone: 'UTC', language: { locale: 'en-US' } },
+        ...data,
+        config,
+        view,
+        manualRange,
+        held,
+        tickSize: symbol.tickSize,
+        symbolName: 'AAPL',
+        before: PRICES,
+        size: { width: 800, height: 500 },
+        chosen,
+        picked: null,
+        panes: [{ layers: [] }],
+        interval: '1m',
+        timezone: 'UTC',
+        language: { locale: 'en-US' },
       },
       (text) => text.length * 7,
     );
@@ -30,11 +42,20 @@ function setup(chosen: ChosenScale = {}) {
   let layout = layoutNow();
   const shows = { crosshair: true };
   const controller = new ChartController({
-    ...{ viewState, selection: new Selection(), data, layout: () => layout, invalidate() {}, repaint() {} },
-    ...{ showsCrosshair: () => shows.crosshair, hasPriceAxis: () => true },
+    viewState,
+    selection: new Selection(),
+    data,
+    layout: () => layout,
+    invalidate() {},
+    repaint() {},
+    showsCrosshair: () => shows.crosshair,
+    hasPriceAxis: () => true,
   });
   return {
-    ...{ controller, viewState, data, shows },
+    controller,
+    viewState,
+    data,
+    shows,
     layout: () => layout,
     frame: () => void (layout = layoutNow()),
     /** The bar that the crosshair names. */

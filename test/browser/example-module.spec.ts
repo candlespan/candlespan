@@ -13,7 +13,11 @@ const DAY = 86_400_000;
 /** Quiet daily bars from 99 to 101, except for these highs and lows. */
 function quietBars(count: number, spikes: Record<number, Partial<Bar>>, start = 0): Bar[] {
   return Array.from({ length: count }, (_, i) => ({
-    ...{ time: Date.UTC(2026, 0, 1) + (start + i) * DAY, open: 100, high: 101, low: 99, close: 100 },
+    time: Date.UTC(2026, 0, 1) + (start + i) * DAY,
+    open: 100,
+    high: 101,
+    low: 99,
+    close: 100,
     ...spikes[i],
   }));
 }

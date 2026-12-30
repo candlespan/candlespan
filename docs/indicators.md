@@ -182,7 +182,8 @@ import { indicatorSets, type SetStorage } from '@candlespan/indicators/sets';
 
 async function ask<T>(signal: AbortSignal, body?: string): Promise<T> {
   const response = await fetch('/me/indicator-sets', {
-    ...{ signal, cache: 'no-store' },
+    signal,
+    cache: 'no-store',
     ...(body && { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body }),
   });
   if (!response.ok) throw new Error(String(response.status));

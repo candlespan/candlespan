@@ -56,22 +56,25 @@ function setTheme(colors: PaneColors, dark: boolean): void {
   const of = (name: keyof PaneColors) => hexOf(colors[name]);
   const surface = of('surface');
   editor.defineTheme(THEME, {
-    ...{ base: dark ? 'vs-dark' : 'vs', inherit: true, rules: RULES[dark ? 'dark' : 'light'] },
+    base: dark ? 'vs-dark' : 'vs',
+    inherit: true,
+    rules: RULES[dark ? 'dark' : 'light'],
     colors: {
-      ...{ 'editor.background': surface, 'editor.foreground': of('text'), 'editorGutter.background': surface },
-      ...{ 'editorLineNumber.foreground': of('muted-foreground'), 'editorLineNumber.activeForeground': of('text') },
-      ...{ 'editor.lineHighlightBorder': '#00000000', 'editor.lineHighlightBackground': of('accent') },
-      ...{
-        'editorCursor.foreground': of('text'),
-        focusBorder: of('ring'),
-        'editorError.foreground': of('destructive'),
-      },
-      ...{
-        'editorWidget.background': surface,
-        'editorWidget.border': of('border'),
-        'editorHoverWidget.background': surface,
-      },
-      ...{ 'editorSuggestWidget.background': surface, 'editorSuggestWidget.selectedBackground': of('accent') },
+      'editor.background': surface,
+      'editor.foreground': of('text'),
+      'editorGutter.background': surface,
+      'editorLineNumber.foreground': of('muted-foreground'),
+      'editorLineNumber.activeForeground': of('text'),
+      'editor.lineHighlightBorder': '#00000000',
+      'editor.lineHighlightBackground': of('accent'),
+      'editorCursor.foreground': of('text'),
+      focusBorder: of('ring'),
+      'editorError.foreground': of('destructive'),
+      'editorWidget.background': surface,
+      'editorWidget.border': of('border'),
+      'editorHoverWidget.background': surface,
+      'editorSuggestWidget.background': surface,
+      'editorSuggestWidget.selectedBackground': of('accent'),
       ...Object.fromEntries(
         [1, 2, 3, 4, 5, 6].map((depth) => [`editorBracketHighlight.foreground${depth}`, of('text')]),
       ),
@@ -83,8 +86,14 @@ function setTheme(colors: PaneColors, dark: boolean): void {
 /** What a script has: our types and nothing of a page. TypeScript only reads the text, no code of it runs. */
 function setTypes({ script, globals }: { script: string; globals: string }): void {
   typescriptDefaults.setCompilerOptions({
-    ...{ noLib: true, types: [], strict: true, noEmit: true, allowNonTsExtensions: true },
-    ...{ target: ScriptTarget.ESNext, module: ModuleKind.ESNext, moduleResolution: ModuleResolutionKind.NodeJs },
+    noLib: true,
+    types: [],
+    strict: true,
+    noEmit: true,
+    allowNonTsExtensions: true,
+    target: ScriptTarget.ESNext,
+    module: ModuleKind.ESNext,
+    moduleResolution: ModuleResolutionKind.NodeJs,
   });
   typescriptDefaults.setDiagnosticsOptions({ noSuggestionDiagnostics: true });
   typescriptDefaults.setModeConfiguration({
@@ -110,27 +119,25 @@ export function openEditor(
   // A text can come from a stranger. No link in it goes anywhere, whatever Monaco makes of it.
   editor.registerLinkOpener({ open: () => true });
   const view = editor.create(parent, {
-    ...{
-      model: null,
-      automaticLayout: true,
-      links: false,
-      contextmenu: false,
-      minimap: { enabled: false },
-      folding: false,
-    },
-    ...{ fontSize: 13, lineHeight: 20, tabSize: 2, insertSpaces: true, detectIndentation: false },
-    ...{
-      glyphMargin: false,
-      lineNumbersMinChars: 3,
-      lineDecorationsWidth: 8,
-      overviewRulerLanes: 0,
-      scrollBeyondLastLine: false,
-    },
-    ...{
-      padding: { top: 8, bottom: 8 },
-      scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8, useShadows: false },
-      renderLineHighlight: 'line',
-    },
+    model: null,
+    automaticLayout: true,
+    links: false,
+    contextmenu: false,
+    minimap: { enabled: false },
+    folding: false,
+    fontSize: 13,
+    lineHeight: 20,
+    tabSize: 2,
+    insertSpaces: true,
+    detectIndentation: false,
+    glyphMargin: false,
+    lineNumbersMinChars: 3,
+    lineDecorationsWidth: 8,
+    overviewRulerLanes: 0,
+    scrollBeyondLastLine: false,
+    padding: { top: 8, bottom: 8 },
+    scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8, useShadows: false },
+    renderLineHighlight: 'line',
   });
   let textId = -1;
   /** What was sent of this text, as JSON. */
@@ -174,11 +181,12 @@ export function openEditor(
       marks
         .filter(({ line }) => line <= lines)
         .map(({ line, column, text }) => ({
-          ...{ severity: MarkerSeverity.Error, message: text, startLineNumber: line, endLineNumber: line },
-          ...{
-            startColumn: column ?? model.getLineFirstNonWhitespaceColumn(line),
-            endColumn: model.getLineMaxColumn(line),
-          },
+          severity: MarkerSeverity.Error,
+          message: text,
+          startLineNumber: line,
+          endLineNumber: line,
+          startColumn: column ?? model.getLineFirstNonWhitespaceColumn(line),
+          endColumn: model.getLineMaxColumn(line),
         })),
     );
   };

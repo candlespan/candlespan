@@ -85,7 +85,16 @@ export function checkedOptions(options: unknown): Settings {
 
   return {
     writing: unsent === undefined ? null : { storage, unsent },
-    ...{ sandbox, storage, crashNote, run, lag, bars, runs, title, onScriptError, onError },
+    sandbox,
+    storage,
+    crashNote,
+    run,
+    lag,
+    bars,
+    runs,
+    title,
+    onScriptError,
+    onError,
     blocked: Array.isArray(blocked) ? [...(blocked as ScriptId[])] : 'all',
   } as Settings;
 }

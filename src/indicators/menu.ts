@@ -91,7 +91,10 @@ export function createMenu(
           : indicators.map(({ id, name, description = '', keywords = [], icon }) => {
               const lock = on.lockOf(id);
               return {
-                ...{ key: id, icon, label: text(name), note: description && text(description) },
+                key: id,
+                icon,
+                label: text(name),
+                note: description && text(description),
                 ...(lock && { locked: text(lock.reason), off: lock.press ? undefined : '' }),
                 // In English too, which many traders use.
                 words: [name, description, ...keywords, ...keywords.map((word) => text(word))].join(' '),

@@ -460,7 +460,7 @@ export class SearchField {
     ruler.textContent = isName ? this.name : '';
     // iOS zooms the page into a focused field with smaller letters.
     const fontSize = this.finger.matches ? '16px' : '13px';
-    const asField = { ...{ fontSize, fontWeight: 'inherit', padding: `0 13px 0 ${TEXT_LEFT - 1}px` }, cursor: 'text' };
+    const asField = { fontSize, fontWeight: 'inherit', padding: `0 13px 0 ${TEXT_LEFT - 1}px`, cursor: 'text' };
     Object.assign(input.style, isName ? { ...AS_NAME, cursor: 'pointer' } : asField);
     placeholder.style.fontSize = fontSize;
     signs.magnifier.style.display = isName ? 'none' : 'block';

@@ -69,7 +69,10 @@ test('update from theme(dark) to theme(light): one frame, no request, the kept m
     for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
     const { attached, cleaned } = studies[0]!.seen;
     return {
-      ...{ frames, attached, cleaned, calls: chart.feed.calls.length - calls },
+      frames,
+      attached,
+      cleaned,
+      calls: chart.feed.calls.length - calls,
       told: states.slice(reports).map(({ status, theme }) => `${status} ${theme.background}`),
     };
   });

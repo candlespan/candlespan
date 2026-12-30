@@ -23,7 +23,10 @@ function mount(given: Partial<PageProps> = {}, hasNews = false) {
   const page = render(Page, { target: box, props: { first, seen, hasNews } }) as unknown as PageExports;
   flushSync();
   return {
-    ...{ box, seen, feed: first.datafeed, props: first as PageProps },
+    box,
+    seen,
+    feed: first.datafeed,
+    props: first as PageProps,
     ref: {
       get current() {
         return get(page.chart);

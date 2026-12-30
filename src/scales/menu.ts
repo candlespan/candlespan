@@ -98,12 +98,12 @@ export function createScaleMenu(
       } satisfies Record<PriceLabels, [string, string]>
     )[shown.labels];
     return {
-      ...{ name: text('Price scale'), caption, items },
-      ...{
-        label: text('Price scale: {scale}', { scale: spoken }),
-        icon: 'M6 3v18M6 5h5M6 10h8M6 15h5M6 20h8',
-        word: true,
-      },
+      name: text('Price scale'),
+      caption,
+      items,
+      label: text('Price scale: {scale}', { scale: spoken }),
+      icon: 'M6 3v18M6 5h5M6 10h8M6 15h5M6 20h8',
+      word: true,
     };
   };
 
@@ -145,7 +145,9 @@ export function createScaleMenu(
   };
 
   const menu = menuInRow(chart, {
-    ...{ width: 250, phone: true, kind: 'word' },
+    width: 250,
+    phone: true,
+    kind: 'word',
     pick: (key, opener) => (key === 'day' ? askForDay(opener) : set(CHOICES[key]!)),
     toggled: () => form?.close(),
   });
@@ -153,7 +155,8 @@ export function createScaleMenu(
   const inMenu = (kind: 'scale' | 'labels', title: string): MenuGroup | null =>
     now && hasMenu
       ? {
-          ...{ about: 'view', title },
+          about: 'view',
+          title,
           items: contentOf(now)
             .items.filter(({ key }) => CHOICES[key]?.[kind])
             .map(({ key, label, choice, off }) => ({ key, label, choice, off, run: () => now && set(CHOICES[key]!) })),

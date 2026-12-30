@@ -77,7 +77,11 @@ const naive = (market: Market, minutes: readonly Minute[], source: readonly Bar[
   interval === '1D' ? naiveDays(market, minutes, source) : naiveBars(market, minutes, source, STEPS[interval]!);
 
 const infoOf = ({ name }: Market): SymbolInfo => ({
-  ...{ id: 'X', name: 'X', tickSize: 0.01, timezone: 'America/New_York', intervals: ['1m'] },
+  id: 'X',
+  name: 'X',
+  tickSize: 0.01,
+  timezone: 'America/New_York',
+  intervals: ['1m'],
   hours: HOURS[name],
 });
 

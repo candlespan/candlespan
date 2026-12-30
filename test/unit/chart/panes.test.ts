@@ -63,7 +63,11 @@ function extra(source: Partial<PaneSource>, tickSize = 0.01, options: Partial<Ch
   const input = {
     bars: Array.from({ length: 10 }, (_, i) => bar(i, 100)),
     panes: [{ layers: [] }, { layers: [], ...source }],
-    ...{ manualRange: null, held: null, tickSize, language: { locale: 'en-US' }, config: resolveConfig(options) },
+    manualRange: null,
+    held: null,
+    tickSize,
+    language: { locale: 'en-US' },
+    config: resolveConfig(options),
     ...unchosen,
   };
   const { panes } = layoutPanes(input, 500, { from: 2, to: 9 });
@@ -198,13 +202,11 @@ describe('a held scale', () => {
     const input = {
       bars: [{ ...bar(0, 100), high: 200 }],
       panes: [{ layers: [one] }, { layers: [own] }, { layers: [], range: { min: 0, max: 9 } }],
-      ...{
-        manualRange: null,
-        held: null,
-        tickSize: 0.01,
-        language: { locale: 'en-US' },
-        config: resolveConfig({ priceAxis: { margin: 0 } }),
-      },
+      manualRange: null,
+      held: null,
+      tickSize: 0.01,
+      language: { locale: 'en-US' },
+      config: resolveConfig({ priceAxis: { margin: 0 } }),
       ...unchosen,
     };
     return layoutPanes({ ...input, ...changes }, 500, { from: 0, to: 0 });
@@ -281,7 +283,11 @@ describe('a price format that rounds', () => {
     const input = {
       bars: [{ ...bar(0, from), high: to, low: from }],
       panes: [{ layers: [] }],
-      ...{ ...unchosen, manualRange: null, held: null, tickSize: 0.01, language: { locale: 'en-US' } },
+      ...unchosen,
+      manualRange: null,
+      held: null,
+      tickSize: 0.01,
+      language: { locale: 'en-US' },
       config: resolveConfig({ priceAxis: { format, margin: 0 } }),
     };
     const [main] = layoutPanes(input, 372, { from: 0, to: 0 }).panes;
@@ -358,14 +364,12 @@ test('the range of a type counts in the main pane', () => {
     const input = {
       bars: [bar(0, 90), bar(1, 110)],
       panes: [{ layers, type }],
-      ...{
-        ...unchosen,
-        manualRange: null,
-        held: null,
-        tickSize: 0.01,
-        language: { locale: 'en-US' },
-        config: resolveConfig({}),
-      },
+      ...unchosen,
+      manualRange: null,
+      held: null,
+      tickSize: 0.01,
+      language: { locale: 'en-US' },
+      config: resolveConfig({}),
     };
     return layoutPanes(input, 500, { from: 0, to: 1 }).panes[0]!.axis!.range;
   };
@@ -379,7 +383,11 @@ test('the format of the page is for the prices, and not for the panes of modules
   const input = {
     bars: [bar(0, 100), bar(1, 101)],
     panes: [{ layers: [] }, { layers: [layer({ min: 0, max: 1 })] }],
-    ...{ ...unchosen, manualRange: null, held: null, tickSize: 0.01, language: { locale: 'en-US' } },
+    ...unchosen,
+    manualRange: null,
+    held: null,
+    tickSize: 0.01,
+    language: { locale: 'en-US' },
     config: resolveConfig({ priceAxis: { format: (price) => `${price} $`, margin: 0.5 } }),
   };
   const [main, own] = layoutPanes(input, 500, { from: 0, to: 1 }).panes;
@@ -398,8 +406,14 @@ describe('a logarithm on the main pane', () => {
   const main = layer(null);
   const input = {
     bars: [{ ...bar(0, 100), low: 90, high: 110 }, bar(1, -5)],
-    ...{ chosen: { logarithm }, picked: null, symbolName: 'WTI', before: PRICES },
-    ...{ manualRange: null, held: null, tickSize: 0.01, language: { locale: 'en-US' } },
+    chosen: { logarithm },
+    picked: null,
+    symbolName: 'WTI',
+    before: PRICES,
+    manualRange: null,
+    held: null,
+    tickSize: 0.01,
+    language: { locale: 'en-US' },
     config: resolveConfig({ priceAxis: { margin: 0.1 } }),
     panes: [{ layers: [main] }],
   };

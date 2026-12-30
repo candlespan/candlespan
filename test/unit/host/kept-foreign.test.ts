@@ -71,17 +71,15 @@ test('unknown modules, settings and names come out byte by byte', () => {
 });
 
 test.each([
-  ...[
-    null,
-    5,
-    [],
-    'x',
-    { layout: 5 },
-    { layout: { a: null } },
-    { person: { a: [1] } },
-    () => 1,
-    { layout: { a: { size: 5n } } },
-  ],
+  null,
+  5,
+  [],
+  'x',
+  { layout: 5 },
+  { layout: { a: null } },
+  { person: { a: [1] } },
+  () => 1,
+  { layout: { a: { size: 5n } } },
   JSON.parse(
     '{"__proto__":{"a":{"size":5}},"constructor":5,"layout":{"__proto__":{"size":5},"constructor":{"size":5}}}',
   ),

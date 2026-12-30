@@ -19,7 +19,7 @@ Save this as `index.html` and open the file in your browser:
   <title>Candlestick chart</title>
   <div id="chart" style="height: 480px"></div>
   <script type="module">
-    import { createChart } from 'https://cdn.jsdelivr.net/npm/@candlespan/core@0.1.3/dist/index.js';
+    import { createChart } from 'https://cdn.jsdelivr.net/npm/@candlespan/core@0.1.4/dist/index.js';
 
     // Made-up prices, so that it runs as it is.
     const SPANS = { '1m': 60_000, '1h': 3_600_000 };
@@ -73,9 +73,9 @@ began, in milliseconds since 1970 in UTC. For a day that is midnight:
   <script type="importmap">
     {
       "imports": {
-        "@candlespan/core": "https://cdn.jsdelivr.net/npm/@candlespan/core@0.1.3/dist/index.js",
-        "@candlespan/core/internal/": "https://cdn.jsdelivr.net/npm/@candlespan/core@0.1.3/dist/internal/",
-        "@candlespan/indicators/volume": "https://cdn.jsdelivr.net/npm/@candlespan/indicators@0.1.3/dist/volume.js"
+        "@candlespan/core": "https://cdn.jsdelivr.net/npm/@candlespan/core@0.1.4/dist/index.js",
+        "@candlespan/core/internal/": "https://cdn.jsdelivr.net/npm/@candlespan/core@0.1.4/dist/internal/",
+        "@candlespan/indicators/volume": "https://cdn.jsdelivr.net/npm/@candlespan/indicators@0.1.4/dist/volume.js"
       }
     }
   </script>
@@ -125,8 +125,8 @@ this in place of the whole `<script>` of the first example:
 
 ```html
 <script type="module">
-  import { createChart } from 'https://cdn.jsdelivr.net/npm/@candlespan/core@0.1.3/dist/index.js';
-  import { createDatafeed } from 'https://cdn.jsdelivr.net/npm/@candlespan/core@0.1.3/examples/plain-js/datafeed.js';
+  import { createChart } from 'https://cdn.jsdelivr.net/npm/@candlespan/core@0.1.4/dist/index.js';
+  import { createDatafeed } from 'https://cdn.jsdelivr.net/npm/@candlespan/core@0.1.4/examples/plain-js/datafeed.js';
 
   const datafeed = createDatafeed(window); // one for all charts of the page
 

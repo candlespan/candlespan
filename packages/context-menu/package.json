@@ -1,6 +1,6 @@
 {
   "name": "@candlespan/context-menu",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "A menu with a right click or a long press on Candlespan charts, with items of the modules and of your page.",
   "keywords": [
     "candlespan",
@@ -31,6 +31,6 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.3"
+    "@candlespan/core": "0.1.4"
   }
 }

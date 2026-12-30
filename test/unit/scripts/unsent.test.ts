@@ -158,6 +158,34 @@ test('no room: said once, the text is there until the page ends, and is kept as 
   expect([writing.keepsUnsaved, texts()[0]?.source.length]).toEqual([true, 302]);
 });
 
+test.each([
+  ['one tab', ['gone']],
+  ['two tabs with the same text', ['gone', 'gone too']],
+])(
+  'no room for a second copy of what was left by %s: it stays until there is room, and then is there once',
+  async (_, left) => {
+    const { page, local, unsent, texts } = browser();
+    const text = { source: 'x'.repeat(300), basedOn: null };
+    for (const tab of left) unsent.write(`${tab}/script:a`, text);
+    local.room = 400 * left.length;
+    const full = await page();
+    full.clock.advance(1000);
+    await settled();
+    expect(full.writing.unsaved).toEqual({ 'script:a': text });
+    expect([texts(), full.writing.keepsUnsaved, full.errors.length]).toEqual([left.map(() => text), false, 1]);
+    full.crash();
+    // The next page finds room with its second look.
+    const next = await page();
+    local.room = Infinity;
+    next.clock.advance(1000);
+    await settled();
+    expect([next.writing.unsaved, next.writing.keepsUnsaved]).toEqual([{ 'script:a': text }, true]);
+    expect(texts()).toEqual([text]);
+    // With the text, and when it is kept.
+    expect(next.changed).toHaveBeenCalledTimes(2);
+  },
+);
+
 test('each trader has their own', () => {
   const local = memoryStorage();
   const [ann, bob] = [unsentIn('ann', () => local), unsentIn('ann/unsent', () => local)];

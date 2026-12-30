@@ -60,9 +60,9 @@ export class ScriptWriting implements ScriptEditing {
   /** With the first list. */
   takeOver(): void {
     const look = async () => {
-      const before = this.unsaved;
+      const [before, keptAll] = [this.unsaved, this.keepsUnsaved];
       await this.kept.takeOver((id, text) => this.arrive(id, text));
-      if (this.unsaved === before) return;
+      if (this.unsaved === before && this.keepsUnsaved === keptAll) return;
       this.listed();
       this.around.changed();
     };
@@ -217,7 +217,8 @@ export class ScriptWriting implements ScriptEditing {
   /** True: this tab keeps it now. */
   private arrive(id: ScriptId, text: UnsavedText): boolean {
     const here = this.unsaved[id];
-    if (here?.source === text.source) return true;
+    // Once more: there can have been no room for it before.
+    if (here?.source === text.source) return this.kept.keep(id, here);
     // Of two texts of one script the second one becomes a script of its own.
     const own = here ? this.newId() : id;
     this.arrived.add(own);

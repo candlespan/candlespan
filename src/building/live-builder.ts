@@ -318,10 +318,14 @@ function lacksLive({ live, least }: Reload, page: readonly Bar[], end = newest(p
   return page.length > 0 && end >= least && end < (live[0]?.time ?? -Infinity);
 }
 
-/** Whether `bar` is not the older state of the two: while a bar is open, its range and its volume only grow. */
+/**
+ * Whether `bar` is proven to be the later state of the two: while a bar is open, its range and its volume only grow. When
+ * neither has grown the close can still differ, and the page was asked for later.
+ */
 function isLater(bar: Bar, other: Bar | undefined): boolean {
   if (!other) return true;
-  return bar.high >= other.high && bar.low <= other.low && (bar.volume ?? Infinity) >= (other.volume ?? 0);
+  if (bar.high < other.high || bar.low > other.low || (bar.volume ?? Infinity) < (other.volume ?? 0)) return false;
+  return bar.high > other.high || bar.low < other.low || (bar.volume ?? 0) > (other.volume ?? Infinity);
 }
 
 /** The live bar replaces the one with the same time, also an earlier one that it corrects. */

@@ -11,6 +11,8 @@ export default defineConfig({
   globalTimeout: 4 * 3_600_000,
   // Fonts and graphics are part of a picture. There are some of macOS and of the container, see test/container.sh.
   ignoreSnapshots: process.platform !== 'darwin' && !process.env.TEST_CONTAINER,
+  // A forgotten `test.only` would leave out all other tests and be green.
+  forbidOnly: !!process.env.CI,
   // On GitHub the logs need a login, and annotations do not: they name each test that failed.
   reporter: process.env.GITHUB_ACTIONS ? [['dot'], ['github']] : undefined,
   use: { baseURL: url },

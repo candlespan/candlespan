@@ -1,0 +1,15 @@
+// The format of every file, semicolons included. `npm run format` writes it, and `npm run check` looks whether it is so.
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 120,
+  "singleQuote": true,
+  // The order of the fields and the keywords is ours.
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    // Written by `npm run api` and by build/sdk-text.ts.
+    "api",
+    "src/scripts/editor/sdk-text.ts",
+    // As an older version has stored it.
+    "test/stored"
+  ]
+}

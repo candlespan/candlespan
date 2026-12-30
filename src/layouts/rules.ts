@@ -28,6 +28,12 @@ export function withEarlier(
   return [{ at: there.at, value: there.value }, ...all.filter(({ at }) => at !== there.at)].slice(0, KEPT);
 }
 
+/** Those that two tabs have kept, the newest first. */
+export const earlierTogether = (mine: readonly EarlierLayout[], theirs: readonly EarlierLayout[]) =>
+  [...theirs, ...mine.filter(({ at }) => !theirs.some((each) => each.at === at))]
+    .sort((a, b) => b.at - a.at)
+    .slice(0, KEPT);
+
 export const isForgotten = ({ value, at }: { readonly value: unknown; readonly at: number }, now: number) =>
   value === null && now - at >= REMOVED_STAYS;
 

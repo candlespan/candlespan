@@ -2,7 +2,8 @@ import type { Clock } from '../clock.ts';
 import type { ShownText } from '../text.ts';
 import { sameJson } from '../json.ts';
 import { isObject } from '../tell-page.ts';
-import type { LayoutBook, Row } from './book.ts';
+import type { LayoutBook } from './book.ts';
+import type { Row } from './row.ts';
 import type {
   LayoutAnswer,
   LayoutCall,

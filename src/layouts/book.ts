@@ -1,26 +1,9 @@
 import { sameJson } from '../json.ts';
 import { layoutTogether } from '../keeping/together.ts';
 import { isObject } from '../tell-page.ts';
-import { isForgotten, isLayout, withEarlier } from './rules.ts';
+import { baseOf, rowsTogether, type Row } from './row.ts';
+import { earlierTogether, isForgotten, isLayout, withEarlier } from './rules.ts';
 import type { EarlierLayout, LayoutRow, LayoutsHere, TextsHere } from './types.ts';
-
-/** What is stored under an id. `value`: null for a layout that was removed. */
-export interface Row {
-  readonly id: string;
-  readonly value: unknown;
-  /** Its last change. */
-  readonly at: number;
-  /** The one of the storage that `value` comes from. Missing: the storage never had it. */
-  readonly rev?: number;
-  /** What the storage had with that number. Missing: the same as `value`. */
-  readonly base?: unknown;
-  /** What was sent, as long as nobody knows whether it has arrived. */
-  readonly sent?: unknown;
-  /** As in LayoutChange. */
-  readonly keep?: true;
-  /** It came to a browser that had none: what was there before there were layouts is not in it yet. */
-  readonly isGiven?: true | undefined;
-}
 
 /** The id of the row with what belongs to the person. */
 export const PERSON = 'person';
@@ -29,6 +12,31 @@ const [ROW, EARLIER] = ['row/', 'earlier/'];
 /** The id of the layout in which that goes on what charts had before there were layouts. */
 const BEFORE = 'before';
 const NOTHING = { version: 1, settings: {} };
+
+type ToStore = Omit<Row, 'id' | 'rev'> & { readonly id?: string; readonly rev?: number | undefined };
+/** The id is in the name already. */
+const textOf = ({ id: _, ...row }: ToStore) => JSON.stringify(row);
+
+function rowIn(id: string, text: string | null): Row | null {
+  const stored = parsed(text) as Partial<Row> | null;
+  return isObject(stored) && 'value' in stored && Number.isFinite(stored.at) ? ({ ...stored, id } as Row) : null;
+}
+
+function earlierIn(text: string | null): readonly EarlierLayout[] {
+  const all = parsed(text);
+  return Array.isArray(all) ? all.filter((each) => Number.isFinite(each?.at) && isLayout(each.value)) : [];
+}
+
+function textsTogether(name: string, before: string | null, mine: string | null, theirs: string | null) {
+  // What was forgotten here and is something else by now is in use again.
+  if (mine === null || theirs === null) return theirs ?? mine;
+  if (name.startsWith(EARLIER)) return JSON.stringify(earlierTogether(earlierIn(mine), earlierIn(theirs)));
+  if (!name.startsWith(ROW)) return theirs;
+  const id = name.slice(ROW.length);
+  const [here, there] = [rowIn(id, mine), rowIn(id, theirs)];
+  return here && there ? textOf(rowsTogether(rowIn(id, before), here, there)) : mine;
+}
+
 /** Something that nobody has sent yet, or whose answer was lost. */
 const isUnsent = (row: Row) => 'sent' in row || (row.rev === undefined ? row.value !== null : 'base' in row);
 
@@ -42,9 +50,19 @@ const parsed = (text: string | null): unknown => {
 
 /** Keeps in the page what the browser does not take, and tries it again with each write. */
 class Texts implements TextsHere {
-  private readonly missing = new Map<string, string | null>();
+  /** `base`: what was stored when `text` was made. */
+  private readonly missing = new Map<string, { readonly text: string | null; readonly base: string | null }>();
 
-  constructor(private readonly here: LayoutsHere['all']) {}
+  constructor(
+    private readonly here: LayoutsHere['all'],
+    /** What waits, with what another tab has stored since `base`. */
+    private readonly together: (
+      name: string,
+      base: string | null,
+      mine: string | null,
+      theirs: string | null,
+    ) => string | null,
+  ) {}
 
   get hasMissing(): boolean {
     return this.missing.size > 0;
@@ -63,21 +81,31 @@ class Texts implements TextsHere {
   }
 
   read(name: string): string | null {
-    if (this.missing.has(name)) return this.missing.get(name)!;
-    try {
-      return this.here.read(name);
-    } catch {
-      return null;
+    const waiting = this.missing.get(name);
+    const stored = this.stored(name, waiting?.base);
+    if (!waiting || stored === waiting.base) return waiting ? waiting.text : stored;
+    const text = this.together(name, waiting.base, waiting.text, stored);
+    this.missing.set(name, { text, base: stored });
+    return text;
+  }
+
+  /** `text` is made from what `read` gives now. */
+  write(name: string, text: string | null): void {
+    this.missing.set(name, { text, base: this.stored(name) });
+    for (const each of [...this.missing.keys()]) {
+      try {
+        this.here.write(each, this.read(each));
+        this.missing.delete(each);
+      } catch {}
     }
   }
 
-  write(name: string, text: string | null): void {
-    this.missing.set(name, text);
-    for (const [each, waiting] of this.missing) {
-      try {
-        this.here.write(each, waiting);
-        this.missing.delete(each);
-      } catch {}
+  /** `otherwise`: for a browser that does not say. */
+  private stored(name: string, otherwise: string | null = null): string | null {
+    try {
+      return this.here.read(name);
+    } catch {
+      return otherwise;
     }
   }
 }
@@ -94,7 +122,7 @@ export class LayoutBook {
     here: LayoutsHere['all'],
     private readonly now: () => number,
   ) {
-    this.texts = new Texts(here);
+    this.texts = new Texts(here, textsTogether);
   }
 
   get isLost(): boolean {
@@ -132,8 +160,7 @@ export class LayoutBook {
     if (text === null) return null;
     const known = this.read.get(id);
     if (known?.text === text) return known.row;
-    const stored = parsed(text) as Partial<Row> | null;
-    const row = isObject(stored) && 'value' in stored && Number.isFinite(stored.at) ? ({ ...stored, id } as Row) : null;
+    const row = rowIn(id, text);
     this.read.set(id, { text, row });
     return row;
   }
@@ -152,7 +179,7 @@ export class LayoutBook {
     const earlier = withEarlier(this.earlier(id), there, at, keep);
     if (earlier) this.texts.write(EARLIER + id, JSON.stringify(earlier));
     const { rev, sent } = there ?? {};
-    const base = there && 'base' in there ? there.base : there?.value;
+    const base = there && baseOf(there);
     this.write(id, {
       value,
       at,
@@ -166,8 +193,7 @@ export class LayoutBook {
 
   /** The newest first. */
   earlier(id: string): readonly EarlierLayout[] {
-    const all = parsed(this.texts.read(EARLIER + id));
-    return Array.isArray(all) ? all.filter((each) => Number.isFinite(each?.at) && isLayout(each.value)) : [];
+    return earlierIn(this.texts.read(EARLIER + id));
   }
 
   /**
@@ -202,7 +228,7 @@ export class LayoutBook {
     const hasSent = 'sent' in there;
     if (there.rev === rev && !hasSent) return;
     const hasArrived = hasSent && sameJson(there.sent, value);
-    const base = hasArrived ? value : there.rev === undefined ? there.sent : 'base' in there ? there.base : there.value;
+    const base = hasArrived ? value : there.rev === undefined ? there.sent : baseOf(there);
     // Only this id is the same in every browser. For what both have the storage counts, or a phone from last year would bring back its time zone.
     const isOfOthers = id === PERSON && there.rev === undefined && !hasArrived;
     const now = isOfOthers ? layoutTogether(NOTHING, value, there.value) : layoutTogether(base, there.value, value);
@@ -227,11 +253,8 @@ export class LayoutBook {
     for (const row of rows) this.take(row);
   }
 
-  private write(
-    id: string,
-    { id: _, ...row }: Omit<Row, 'id' | 'rev'> & { readonly id?: string; readonly rev?: number | undefined },
-  ): void {
-    this.texts.write(ROW + id, JSON.stringify(row));
+  private write(id: string, row: ToStore): void {
+    this.texts.write(ROW + id, textOf(row));
     this.storeFirst();
   }
 

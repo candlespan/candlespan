@@ -16,7 +16,7 @@ export function openGroupList(
   { label, items }: GroupItems,
   on: { pick(key: string): void; close(hadFocus: boolean): void },
 ): OpenMenu {
-  const place = { left: '100%', width: '232px', maxHeight: `calc(100% - ${2 * GAP}px)`, zIndex: '2' };
+  const place = { left: 'calc(100% + 4px)', width: '232px', maxHeight: `calc(100% - ${2 * GAP}px)`, zIndex: '2' };
   const menu = openMenu(bar, place, { name: label, items }, on);
   const { element } = menu;
   const [around, own] = [bar.getBoundingClientRect(), arrow.getBoundingClientRect()];

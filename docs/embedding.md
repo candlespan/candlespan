@@ -80,55 +80,56 @@ from `file://` browsers load no JavaScript modules. If the app has the connectio
 your server, the datafeed can ask it through messages:
 
 ```ts
-import type { Bar, Datafeed, LiveHandlers, SymbolInfo } from '@candlespan/core'
+import type { Bar, Datafeed, LiveHandlers, SymbolInfo } from '@candlespan/core';
 
 /** What the app sends. An answer has the `id` of its question. */
 type FromApp =
   | { type: 'answer'; id: number; result?: unknown; error?: string }
   | { type: 'bar'; id: number; bar: Bar }
-  | { type: 'connection'; isUp: boolean }
+  | { type: 'connection'; isUp: boolean };
 
 /** `send` posts a message to the app. Call `receive` with each one that comes from there. */
 export function appDatafeed(send: (message: object) => void) {
-  const waiting = new Map<number, (answer: { result?: unknown; error?: string }) => void>()
-  const live = new Map<number, LiveHandlers>()
-  let isUp = false // until the app says so
-  let lastId = 0
+  const waiting = new Map<number, (answer: { result?: unknown; error?: string }) => void>();
+  const live = new Map<number, LiveHandlers>();
+  let isUp = false; // until the app says so
+  let lastId = 0;
 
   const ask = (type: string, about: object, signal: AbortSignal) =>
     new Promise<unknown>((resolve, reject) => {
-      const id = ++lastId
-      waiting.set(id, ({ result, error }) => (error ? reject(new Error(error)) : resolve(result)))
-      signal.addEventListener('abort', () => waiting.delete(id)) // the chart waits no more
-      send({ type, id, ...about })
-    })
+      const id = ++lastId;
+      waiting.set(id, ({ result, error }) => (error ? reject(new Error(error)) : resolve(result)));
+      signal.addEventListener('abort', () => waiting.delete(id)); // the chart waits no more
+      send({ type, id, ...about });
+    });
 
   const datafeed: Datafeed = {
     resolveSymbol: async (symbol, signal) => (await ask('resolveSymbol', { symbol }, signal)) as SymbolInfo,
-    getBars: async ({ symbol, ...request }, signal) => (await ask('getBars', { symbol: symbol.id, ...request }, signal)) as Bar[],
+    getBars: async ({ symbol, ...request }, signal) =>
+      (await ask('getBars', { symbol: symbol.id, ...request }, signal)) as Bar[],
     subscribeBars({ symbol, interval }, handlers) {
-      const id = ++lastId
-      live.set(id, handlers)
-      send({ type: 'subscribe', id, symbol: symbol.id, interval })
-      if (!isUp) handlers.onDisconnect()
+      const id = ++lastId;
+      live.set(id, handlers);
+      send({ type: 'subscribe', id, symbol: symbol.id, interval });
+      if (!isUp) handlers.onDisconnect();
       return () => {
-        live.delete(id)
-        send({ type: 'unsubscribe', id })
-      }
+        live.delete(id);
+        send({ type: 'unsubscribe', id });
+      };
     },
-  }
+  };
 
   const receive = (message: FromApp) => {
-    if (message.type === 'bar') live.get(message.id)?.onBar(message.bar)
+    if (message.type === 'bar') live.get(message.id)?.onBar(message.bar);
     else if (message.type === 'answer') {
-      waiting.get(message.id)?.(message)
-      waiting.delete(message.id)
+      waiting.get(message.id)?.(message);
+      waiting.delete(message.id);
     } else if (message.isUp !== isUp) {
-      isUp = message.isUp
-      for (const { onDisconnect, onReconnect } of [...live.values()]) isUp ? onReconnect() : onDisconnect()
+      isUp = message.isUp;
+      for (const { onDisconnect, onReconnect } of [...live.values()]) isUp ? onReconnect() : onDisconnect();
     }
-  }
-  return { datafeed, receive }
+  };
+  return { datafeed, receive };
 }
 ```
 

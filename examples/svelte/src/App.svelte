@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { createDatafeed } from './datafeed.ts'
-  import TraderChart from './TraderChart.svelte'
+  import { createDatafeed } from './datafeed.ts';
+  import TraderChart from './TraderChart.svelte';
 
   // One for all charts, and no `$state`: Svelte has nothing to observe in it.
-  const datafeed = createDatafeed(window)
-  let userId = $state('ann') // from your login
+  const datafeed = createDatafeed(window);
+  let userId = $state('ann'); // from your login
 </script>
 
 <header>

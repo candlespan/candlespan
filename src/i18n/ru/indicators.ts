@@ -1,7 +1,7 @@
-import type { Language } from '../../types.ts'
-import type { IndicatorText } from '../pl/indicators.ts'
+import type { Language } from '../../types.ts';
+import type { IndicatorText } from '../pl/indicators.ts';
 
-export type { Language } from '../../types.ts'
+export type { Language } from '../../types.ts';
 
 /** The Russian names, descriptions, inputs and rows of the indicators. A page lists it after the texts of the chart. */
 export const ru: Language = Object.freeze({
@@ -380,7 +380,8 @@ export const ru: Language = Object.freeze({
     '{name} is saved': 'Сохранено: {name}',
     '{name} is deleted': 'Удалено: {name}',
     'the indicator has changed': 'индикатор изменился',
-    'the indicator has changed, and its last working version runs': 'индикатор изменился, работает его последняя исправная версия',
+    'the indicator has changed, and its last working version runs':
+      'индикатор изменился, работает его последняя исправная версия',
     'nobody can tell whether the indicator has changed': 'неизвестно, изменился ли индикатор',
     Clear: 'Сбросить',
     'For new charts': 'Для новых графиков',
@@ -393,7 +394,8 @@ export const ru: Language = Object.freeze({
     'There is a set with this name': 'Набор с таким названием уже есть',
     'This set was changed or deleted on another device': 'Этот набор изменен или удален на другом устройстве',
     'Your sets cannot be read. Nothing was deleted': 'Не удается прочитать ваши наборы. Ничего не удалено',
-    'An indicator on this chart has settings that cannot be saved': 'У одного из индикаторов на этом графике есть настройки, которые нельзя сохранить',
+    'An indicator on this chart has settings that cannot be saved':
+      'У одного из индикаторов на этом графике есть настройки, которые нельзя сохранить',
     'Something has changed meanwhile. Try again': 'За это время что-то изменилось. Попробуйте еще раз',
     'it came too late': 'он пришел слишком поздно',
     'your layouts have not loaded yet': 'ваши макеты еще не загрузились',
@@ -470,4 +472,4 @@ export const ru: Language = Object.freeze({
     'no volume': 'нет объема',
     'values have changed with older bars': 'значения изменились после загрузки более старых баров',
   } satisfies Record<IndicatorText, string>),
-})
+});

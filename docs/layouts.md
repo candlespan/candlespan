@@ -4,25 +4,25 @@ A trader keeps several setups of the charts of your page, gives them names and o
 from a button. Nobody has to press "Save": every change is stored at once.
 
 ```ts
-import { createChart, type Datafeed, type LastView } from '@candlespan/core'
-import { indicators, rsi, sma } from '@candlespan/indicators'
-import { layouts, layoutStore } from '@candlespan/layouts'
-import { linked } from '@candlespan/layouts/linked'
-import { localLayouts } from '@candlespan/core/storage'
-import { volume } from '@candlespan/indicators/volume'
+import { createChart, type Datafeed, type LastView } from '@candlespan/core';
+import { indicators, rsi, sma } from '@candlespan/indicators';
+import { layouts, layoutStore } from '@candlespan/layouts';
+import { linked } from '@candlespan/layouts/linked';
+import { localLayouts } from '@candlespan/core/storage';
+import { volume } from '@candlespan/indicators/volume';
 
 export function show(boxes: HTMLElement[], datafeed: Datafeed, user: { id: string }) {
-  const store = layoutStore({ here: localLayouts(user.id) }) // one for all charts of the page
-  const link = linked()
-  const start: LastView = { symbol: 'ACME', interval: '1h' }
+  const store = layoutStore({ here: localLayouts(user.id) }); // one for all charts of the page
+  const link = linked();
+  const start: LastView = { symbol: 'ACME', interval: '1h' };
   return boxes.map((box, i) => {
-    const name = `chart-${i}` // the same on every visit
+    const name = `chart-${i}`; // the same on every visit
     return createChart(box, {
       ...(store.last(name) ?? start),
       datafeed,
       modules: [volume(), indicators({ available: [sma, rsi] }), layouts({ store, chart: name }), link],
-    })
-  })
+    });
+  });
 }
 ```
 
@@ -55,15 +55,15 @@ when its data is cleared, and Safari does that also after 7 days without a click
 With a `storage` a trader has the layouts on every device. `load` and `save` are enough:
 
 ```ts
-import { layoutStore, type EarlierLayout, type LayoutAnswer, type LayoutRow } from '@candlespan/layouts'
-import { localLayouts } from '@candlespan/core/storage'
+import { layoutStore, type EarlierLayout, type LayoutAnswer, type LayoutRow } from '@candlespan/layouts';
+import { localLayouts } from '@candlespan/core/storage';
 
-declare const user: { id: string }
+declare const user: { id: string };
 
 async function ask<T>(path: string, init: RequestInit): Promise<T> {
-  const response = await fetch(`/users/${user.id}/layouts${path}`, init)
-  if (!response.ok) throw new Error(`${response.status}`)
-  return (await response.json()) as T
+  const response = await fetch(`/users/${user.id}/layouts${path}`, init);
+  if (!response.ok) throw new Error(`${response.status}`);
+  return (await response.json()) as T;
 }
 
 const store = layoutStore({
@@ -74,8 +74,8 @@ const store = layoutStore({
       ask<LayoutAnswer[]>('', { method: 'PATCH', body: JSON.stringify(changes), signal, keepalive: leaving }),
     earlier: (id, { signal }) => ask<EarlierLayout[]>(`/${id}/earlier`, { signal }),
   },
-})
-export const ready = store.ready() // wait for it before `createChart`, so a new device begins with the layout that was used last
+});
+export const ready = store.ready(); // wait for it before `createChart`, so a new device begins with the layout that was used last
 ```
 
 - Everything stays in this browser too. The chart starts with that and needs no connection.
@@ -93,11 +93,11 @@ And it stores a change only if `basedOn` is the `rev` that is there, in one tran
 does that, also keeps the earlier versions, and gives the answers. It runs in Node:
 
 ```ts
-import { applyLayouts, type LayoutChange, type LayoutRow } from '@candlespan/layouts'
+import { applyLayouts, type LayoutChange, type LayoutRow } from '@candlespan/layouts';
 
 export function save(rows: Map<string, LayoutRow>, changes: readonly LayoutChange[]) {
-  const answers = applyLayouts({ rows }, changes) // changes `rows`: write them back in the same transaction
-  return answers
+  const answers = applyLayouts({ rows }, changes); // changes `rows`: write them back in the same transaction
+  return answers;
 }
 ```
 
@@ -107,30 +107,30 @@ A device that was off for longer brings the layout back.
 
 ## From your code
 
-| Of the store | |
-|---|---|
-| `last(chart)` | Symbol, interval and zoom for `createChart`. Null: this chart was never there. Your page decides whether it follows. |
-| `state` | `layouts`, the id of the `open` one, `savedAt`, `onlyOnThisPage` and `canUndo`. For a server also `saving`, `loading` and `problem`. |
-| `watch(listener)` | Calls it now and after every change. Returns the end of it. |
-| `open(id)`, `rename(id, name)`, `remove(id)`, `undo()` | As in the menu. |
-| `create(name)` | A copy of the open one. `create(name, 'page')`: an empty one, as your page has set up the charts. Returns its id. |
-| `setAlways(id, symbol)` | The symbol that it opens with. Null: the symbol stays. |
-| `earlier(id)`, `goBack(id, at)` | The earlier versions, the newest first. |
-| `setPage(value)`, `page` | Something of your own in the open layout, for example how many charts there are. |
-| `ready()`, `flush()` | With a server: the first answer is there, and send what is left. |
-| `destroy()` | When the trader signs out. Destroy the charts first. |
+| Of the store                                           |                                                                                                                                      |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `last(chart)`                                          | Symbol, interval and zoom for `createChart`. Null: this chart was never there. Your page decides whether it follows.                 |
+| `state`                                                | `layouts`, the id of the `open` one, `savedAt`, `onlyOnThisPage` and `canUndo`. For a server also `saving`, `loading` and `problem`. |
+| `watch(listener)`                                      | Calls it now and after every change. Returns the end of it.                                                                          |
+| `open(id)`, `rename(id, name)`, `remove(id)`, `undo()` | As in the menu.                                                                                                                      |
+| `create(name)`                                         | A copy of the open one. `create(name, 'page')`: an empty one, as your page has set up the charts. Returns its id.                    |
+| `setAlways(id, symbol)`                                | The symbol that it opens with. Null: the symbol stays.                                                                               |
+| `earlier(id)`, `goBack(id, at)`                        | The earlier versions, the newest first.                                                                                              |
+| `setPage(value)`, `page`                               | Something of your own in the open layout, for example how many charts there are.                                                     |
+| `ready()`, `flush()`                                   | With a server: the first answer is there, and send what is left.                                                                     |
+| `destroy()`                                            | When the trader signs out. Destroy the charts first.                                                                                 |
 
 With `layouts({ store, chart, controls: false })` there is no button, and your page has a list of its own. `chart.modules.layouts.update({ controls, place })` changes that button while the chart runs. Our list opens [from a button of yours](using-modules.md#open-our-lists-from-your-own-button) too, with `chart.modules.layouts.open(button)`.
 
 ```ts
-import type { LayoutStore } from '@candlespan/layouts'
+import type { LayoutStore } from '@candlespan/layouts';
 
 export function showLayouts(list: HTMLSelectElement, store: LayoutStore) {
   const show = () => {
-    const { layouts, open } = store.state
-    list.replaceChildren(...layouts.map(({ id, name }) => new Option(name ?? 'My layout', id, false, id === open)))
-  }
-  list.onchange = () => store.open(list.value)
-  return store.watch(show)
+    const { layouts, open } = store.state;
+    list.replaceChildren(...layouts.map(({ id, name }) => new Option(name ?? 'My layout', id, false, id === open)));
+  };
+  list.onchange = () => store.open(list.value);
+  return store.watch(show);
 }
 ```

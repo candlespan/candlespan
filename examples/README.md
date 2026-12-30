@@ -33,14 +33,14 @@ or newer:
 npm ci && npm run build
 ```
 
-| Folder | Start | What to copy |
-|---|---|---|
-| [`plain-js`](plain-js) | `python3 -m http.server 8000 --bind 127.0.0.1` in the root of the repository, then open <http://localhost:8000/examples/plain-js/> | `main.js`: the whole chart in one file. `datafeed.js` as the example of a datafeed |
-| [`vite`](vite) | `cd examples/vite && npm install && npm run dev` | `src/main.ts`: the chart is loaded with `import()`, so the controls show first, and the indicators after it, so the prices do not wait for them |
-| [`react`](react) | `cd examples/react && npm install && npm run dev` | `src/App.tsx`: the component comes from `@candlespan/react`. `src/modules.ts`: the modules, made once and outside of the components. The indicators load lazily |
-| [`vue`](vue) | `cd examples/vue && npm install && npm run dev` | `src/TraderChart.vue`: a component around `useChart` of `@candlespan/vue`. `src/modules.ts`: the modules, made once and outside of the components. The indicators load lazily |
-| [`svelte`](svelte) | `cd examples/svelte && npm install && npm run dev` | `src/TraderChart.svelte`: a component around `chartAttachment` of `@candlespan/svelte`. `src/modules.ts`: the modules, made once and outside of the components. The indicators load lazily |
-| [`angular`](angular) | `cd examples/angular && npm install && npm start` | `src/app.ts`: the component comes from `@candlespan/angular`, with its modules in a field and its options in a `computed`. `src/notes.ts`: a component of yours in a panel of the chart |
+| Folder                 | Start                                                                                                                              | What to copy                                                                                                                                                                               |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`plain-js`](plain-js) | `python3 -m http.server 8000 --bind 127.0.0.1` in the root of the repository, then open <http://localhost:8000/examples/plain-js/> | `main.js`: the whole chart in one file. `datafeed.js` as the example of a datafeed                                                                                                         |
+| [`vite`](vite)         | `cd examples/vite && npm install && npm run dev`                                                                                   | `src/main.ts`: the chart is loaded with `import()`, so the controls show first, and the indicators after it, so the prices do not wait for them                                            |
+| [`react`](react)       | `cd examples/react && npm install && npm run dev`                                                                                  | `src/App.tsx`: the component comes from `@candlespan/react`. `src/modules.ts`: the modules, made once and outside of the components. The indicators load lazily                            |
+| [`vue`](vue)           | `cd examples/vue && npm install && npm run dev`                                                                                    | `src/TraderChart.vue`: a component around `useChart` of `@candlespan/vue`. `src/modules.ts`: the modules, made once and outside of the components. The indicators load lazily              |
+| [`svelte`](svelte)     | `cd examples/svelte && npm install && npm run dev`                                                                                 | `src/TraderChart.svelte`: a component around `chartAttachment` of `@candlespan/svelte`. `src/modules.ts`: the modules, made once and outside of the components. The indicators load lazily |
+| [`angular`](angular)   | `cd examples/angular && npm install && npm start`                                                                                  | `src/app.ts`: the component comes from `@candlespan/angular`, with its modules in a field and its options in a `computed`. `src/notes.ts`: a component of yours in a panel of the chart    |
 
 The other five have copies of the packages. After another build of candlespan run `npm ci`
 in their folder.

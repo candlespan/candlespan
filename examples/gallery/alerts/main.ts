@@ -1,12 +1,12 @@
-import { createChart } from '@candlespan/core'
-import { alerts } from '@candlespan/alerts'
-import { contextMenu } from '@candlespan/context-menu'
-import { localAlerts } from '@candlespan/core/storage'
-import { more } from '@candlespan/toolbar/more'
-import { navigation } from '@candlespan/toolbar/navigation'
-import { createMarket } from '../made-up-market.ts'
+import { createChart } from '@candlespan/core';
+import { alerts } from '@candlespan/alerts';
+import { contextMenu } from '@candlespan/context-menu';
+import { localAlerts } from '@candlespan/core/storage';
+import { more } from '@candlespan/toolbar/more';
+import { navigation } from '@candlespan/toolbar/navigation';
+import { createMarket } from '../made-up-market.ts';
 
-const { datafeed } = createMarket({ seed: 7, start: 100 })
+const { datafeed } = createMarket({ seed: 7, start: 100 });
 
 createChart(document.querySelector<HTMLElement>('#chart')!, {
   symbol: 'ACME',
@@ -19,4 +19,4 @@ createChart(document.querySelector<HTMLElement>('#chart')!, {
     navigation(),
     more(),
   ],
-})
+});

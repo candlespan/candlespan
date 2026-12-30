@@ -1,11 +1,12 @@
-import { describe, expect, test } from 'vitest'
-import { columnsOf, Tape } from '../../../src/scripts/tape.ts'
-import type { Bar } from '../../../src/types.ts'
-import { bar } from '../../helpers/bars.ts'
+import { describe, expect, test } from 'vitest';
+import { columnsOf, Tape } from '../../../src/scripts/tape.ts';
+import type { Bar } from '../../../src/types.ts';
+import { bar } from '../../helpers/bars.ts';
 
-const bars = Array.from({ length: 10 }, (_, i) => ({ ...bar(i * 60_000, 100 + i), volume: 5 }))
-const next = bar(600_000, 111)
-const withBar = (at: number, changes: Partial<Bar>) => bars.map((each, i) => (i === at ? { ...each, ...changes } : each))
+const bars = Array.from({ length: 10 }, (_, i) => ({ ...bar(i * 60_000, 100 + i), volume: 5 }));
+const next = bar(600_000, 111);
+const withBar = (at: number, changes: Partial<Bar>) =>
+  bars.map((each, i) => (i === at ? { ...each, ...changes } : each));
 
 describe('from', () => {
   test.each<[name: string, bars: readonly Bar[], from: number]>([
@@ -20,36 +21,41 @@ describe('from', () => {
     ['fewer bars: the last one of them is open now', bars.slice(0, 5), 4],
     ['fewer bars, the last one is closed', bars.slice(0, 5).map((each) => ({ ...each, closed: true })), 5],
   ])('%s', (_, now, from) => {
-    const tape = new Tape()
-    expect(tape.next('A', bars, 0)).toEqual({ from: 0, gone: [] })
-    expect(tape.next('A', now, 0).from).toBe(from)
-    expect(tape.next('A', now, 0).from).toBe(now.length)
-  })
-})
+    const tape = new Tape();
+    expect(tape.next('A', bars, 0)).toEqual({ from: 0, gone: [] });
+    expect(tape.next('A', now, 0).from).toBe(from);
+    expect(tape.next('A', now, 0).from).toBe(now.length);
+  });
+});
 
 describe('gone', () => {
   test('the ninth series: the one that was used first is gone, and coming back it is sent whole', () => {
-    const tape = new Tape()
-    for (const series of 'ABCDEFGH') tape.next(series, bars, 0)
-    tape.next('A', bars, 1)
-    expect(tape.next('I', bars, 2)).toEqual({ from: 0, gone: ['B'] })
-    expect(tape.next('A', bars, 3)).toEqual({ from: 10, gone: [] })
-    expect(tape.next('B', bars, 4)).toEqual({ from: 0, gone: ['C'] })
-  })
+    const tape = new Tape();
+    for (const series of 'ABCDEFGH') tape.next(series, bars, 0);
+    tape.next('A', bars, 1);
+    expect(tape.next('I', bars, 2)).toEqual({ from: 0, gone: ['B'] });
+    expect(tape.next('A', bars, 3)).toEqual({ from: 10, gone: [] });
+    expect(tape.next('B', bars, 4)).toEqual({ from: 0, gone: ['C'] });
+  });
 
   test('one without a run for 60 s is gone with the next order, but not the one that the order is for', () => {
-    const tape = new Tape()
-    tape.next('A', bars, 0)
-    tape.next('B', bars, 1)
-    expect(tape.next('B', bars, 60_000).gone).toEqual([])
-    expect(tape.next('B', bars, 200_000)).toEqual({ from: 10, gone: ['A'] })
-  })
-})
+    const tape = new Tape();
+    tape.next('A', bars, 0);
+    tape.next('B', bars, 1);
+    expect(tape.next('B', bars, 60_000).gone).toEqual([]);
+    expect(tape.next('B', bars, 200_000)).toEqual({ from: 10, gone: ['A'] });
+  });
+});
 
 test('columns: six, time to volume, NaN for a missing volume', () => {
-  const open: Bar = { time: 5, open: 1, high: 4, low: 0.5, close: 2 }
-  expect(columnsOf([...bars, open], 9).map((column) => [...column])).toEqual(
-    [[bars[9]!.time, 5], [bars[9]!.open, 1], [bars[9]!.high, 4], [bars[9]!.low, 0.5], [bars[9]!.close, 2], [5, NaN]],
-  )
-  expect(columnsOf(bars, 10).map(({ length }) => length)).toEqual([0, 0, 0, 0, 0, 0])
-})
+  const open: Bar = { time: 5, open: 1, high: 4, low: 0.5, close: 2 };
+  expect(columnsOf([...bars, open], 9).map((column) => [...column])).toEqual([
+    [bars[9]!.time, 5],
+    [bars[9]!.open, 1],
+    [bars[9]!.high, 4],
+    [bars[9]!.low, 0.5],
+    [bars[9]!.close, 2],
+    [5, NaN],
+  ]);
+  expect(columnsOf(bars, 10).map(({ length }) => length)).toEqual([0, 0, 0, 0, 0, 0]);
+});

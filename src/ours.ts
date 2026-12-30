@@ -3,4 +3,4 @@
  * writes itself must not pass for it. Its value says which one it is, so that none passes for another. The same symbol in
  * every copy of the package.
  */
-export const OURS = Symbol.for('candlespan')
+export const OURS = Symbol.for('candlespan');

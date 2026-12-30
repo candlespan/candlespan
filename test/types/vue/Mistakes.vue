@@ -1,12 +1,17 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
-import type { Datafeed } from '../../../src/index.ts'
-import { useChart } from '../../../src/vue.ts'
-import { volume } from '../../../src/volume.ts'
+import { useTemplateRef } from 'vue';
+import type { Datafeed } from '../../../src/index.ts';
+import { useChart } from '../../../src/vue.ts';
+import { volume } from '../../../src/volume.ts';
 
-const props = defineProps<{ datafeed: Datafeed }>()
-const host = useTemplateRef<HTMLDivElement>('host')
-const { chart, state } = useChart(host, () => ({ symbol: 'DEMO', interval: '1m', datafeed: props.datafeed, modules: [volume()] }))
+const props = defineProps<{ datafeed: Datafeed }>();
+const host = useTemplateRef<HTMLDivElement>('host');
+const { chart, state } = useChart(host, () => ({
+  symbol: 'DEMO',
+  interval: '1m',
+  datafeed: props.datafeed,
+  modules: [volume()],
+}));
 </script>
 
 <template>

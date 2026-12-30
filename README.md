@@ -36,35 +36,36 @@ Put `<div id="chart" style="height: 480px"></div>` into your page, and this into
 page loads, such as `src/main.ts`:
 
 ```ts
-import { createChart, type Bar, type Datafeed } from '@candlespan/core'
+import { createChart, type Bar, type Datafeed } from '@candlespan/core';
 
 // Made-up prices, so that it runs as it is.
-const SPANS: Record<string, number> = { '1m': 60_000, '1h': 3_600_000 }
-const priceAt = (time: number) => 100 + 9 * Math.sin(time / 4e7) + 2 * Math.sin(time / 5e5) + 0.3 * Math.sin(time / 7000)
+const SPANS: Record<string, number> = { '1m': 60_000, '1h': 3_600_000 };
+const priceAt = (time: number) =>
+  100 + 9 * Math.sin(time / 4e7) + 2 * Math.sin(time / 5e5) + 0.3 * Math.sin(time / 7000);
 const barAt = (time: number, span: number): Bar => {
-  const end = Math.min(time + span, Date.now())
-  const prices = Array.from({ length: 61 }, (_, i) => priceAt(time + (i * (end - time)) / 60))
-  return { time, open: prices[0]!, high: Math.max(...prices), low: Math.min(...prices), close: prices[60]! }
-}
-const openBar = (span: number) => Math.floor(Date.now() / span) * span // when it began
+  const end = Math.min(time + span, Date.now());
+  const prices = Array.from({ length: 61 }, (_, i) => priceAt(time + (i * (end - time)) / 60));
+  return { time, open: prices[0]!, high: Math.max(...prices), low: Math.min(...prices), close: prices[60]! };
+};
+const openBar = (span: number) => Math.floor(Date.now() / span) * span; // when it began
 
 const datafeed: Datafeed = {
   async resolveSymbol(symbol) {
-    return { id: symbol, name: symbol, tickSize: 0.01, timezone: 'UTC', intervals: ['1m', '1h'] }
+    return { id: symbol, name: symbol, tickSize: 0.01, timezone: 'UTC', intervals: ['1m', '1h'] };
   },
   async getBars({ interval, before, limit }) {
-    const span = SPANS[interval]!
-    const end = before ?? openBar(span) + span
-    return Array.from({ length: limit }, (_, i) => barAt(end - (limit - i) * span, span))
+    const span = SPANS[interval]!;
+    const end = before ?? openBar(span) + span;
+    return Array.from({ length: limit }, (_, i) => barAt(end - (limit - i) * span, span));
   },
   subscribeBars({ interval }, { onBar }) {
-    const span = SPANS[interval]!
-    const timer = setInterval(() => onBar(barAt(openBar(span), span)), 1000)
-    return () => clearInterval(timer)
+    const span = SPANS[interval]!;
+    const timer = setInterval(() => onBar(barAt(openBar(span), span)), 1000);
+    return () => clearInterval(timer);
   },
-}
+};
 
-createChart(document.getElementById('chart')!, { symbol: 'DEMO', interval: '1m', datafeed })
+createChart(document.getElementById('chart')!, { symbol: 'DEMO', interval: '1m', datafeed });
 ```
 
 You see DEMO with one-minute candles, and a new price each second.
@@ -117,12 +118,12 @@ cp node_modules/@candlespan/core/examples/vite/src/datafeed.ts src/datafeed.ts
 Then `src/main.ts` is only this:
 
 ```ts
-import { createChart } from '@candlespan/core'
-import { createDatafeed } from './datafeed'
+import { createChart } from '@candlespan/core';
+import { createDatafeed } from './datafeed';
 
-const datafeed = createDatafeed(window) // one for all charts of the page
+const datafeed = createDatafeed(window); // one for all charts of the page
 
-createChart(document.getElementById('chart')!, { symbol: 'BTCUSDT', interval: '1m', datafeed })
+createChart(document.getElementById('chart')!, { symbol: 'BTCUSDT', interval: '1m', datafeed });
 ```
 
 **The prices come from Binance's public API. Anyone who ships it has to check Binance's
@@ -159,12 +160,12 @@ Without a bundler the browser finds the packages through an
 change something later:
 
 ```ts
-import type { Chart } from '@candlespan/core'
+import type { Chart } from '@candlespan/core';
 
 export function show(chart: Chart): void {
-  chart.update({ symbol: 'OTHER', interval: '1h' }) // one load, not two
-  chart.reload() // loads everything again, for example after a split
-  chart.destroy() // ends requests and live data, removes DOM and listeners
+  chart.update({ symbol: 'OTHER', interval: '1h' }); // one load, not two
+  chart.reload(); // loads everything again, for example after a split
+  chart.destroy(); // ends requests and live data, removes DOM and listeners
 }
 ```
 
@@ -192,43 +193,43 @@ All packages of Candlespan have the same version. Install and update them in one
 they fit together. With TypeScript you
 need version 5.4 or newer. The documents and the examples are in `@candlespan/core` too.
 
-| Package | What you import | kB for your page, minified and gzipped | |
-|---|---|---|---|
-| `@candlespan/core` | `@candlespan/core` | 60 | Candles, live prices, older history on demand, pan, zoom, crosshair. Every other package needs it |
-| | [`@candlespan/core/theme`](docs/theme-and-language.md), [`@candlespan/core/i18n`](docs/theme-and-language.md) | 1 | Dark, light, your own colors, and themes that load later and change at any time. English, and eleven other languages for about 7 kB each |
-| | [`@candlespan/core/storage`](docs/saving.md) | 4 | Keeps what a trader sets, in the browser |
-| | [`@candlespan/core/custom-button`](docs/custom-button.md) | 2 | A button of yours at the chart |
-| | [`@candlespan/core/custom-panel`, `@candlespan/core/custom-dialog`](docs/custom-panel-and-dialog.md) | 4, 5 | A panel or a dialog of yours, with any framework in it |
-| | [`@candlespan/core/view`](docs/view.md) | 5 | Your page reads and sets what is in sight, and hears of each change |
-| | [`@candlespan/core/built-intervals`](docs/datafeed.md#intervals-that-you-do-not-have) | 6 | Intervals that your datafeed does not have, built from smaller ones |
-| `@candlespan/indicators` | [`@candlespan/indicators`](docs/indicators.md) | 63 | 69 of them, such as SMA, RSI, MACD and Bollinger Bands, and your own. Only those that you import are in your page. Traders add and configure them on the chart |
-| | [`@candlespan/indicators/volume`](docs/volume.md) | 9 | Columns in a pane below the candles, or behind them |
-| | [`@candlespan/indicators/sets`](docs/indicators.md#sets-of-indicators) | 14 | Whole lists of indicators by name: a trader saves them and puts them on another chart, and you can offer some |
-| | [`@candlespan/indicators/volume-studies`](docs/volume-studies.md) | 40 | Volume profiles: how much was traded at which price, and the average price since a bar |
-| `@candlespan/chart-types` | [`@candlespan/chart-types`](docs/chart-types.md) | 20 | The same prices as bars, a line, an area, Heikin Ashi and more |
-| | [`@candlespan/chart-types/scales`](docs/scales.md) | 14 | The prices on a logarithm, in percent or as an index |
-| `@candlespan/scripts` | [`@candlespan/scripts`](docs/sandbox.md) | 16 | Experimental. Indicators that traders write in TypeScript. They run in a sandbox, a file of 109 kB that loads with the first one. |
-| | [`@candlespan/scripts/editor`](docs/script-editor.md) | 51 | Experimental. An editor beside the chart, with examples and earlier versions |
-| `@candlespan/drawings` | [`@candlespan/drawings`](docs/drawings.md) | 41 | Trend lines, levels, rectangles and other drawings of a trader, by mouse and by finger |
-| `@candlespan/toolbar` | [`@candlespan/toolbar/interval-menu`](docs/interval-menu.md) | 9 | The intervals of the symbol with the favorites of the trader |
-| | [`@candlespan/toolbar/chart-settings`](docs/chart-settings.md) | 13 | A form with the settings of the chart |
-| | [`@candlespan/toolbar/symbol-search`](docs/symbol-search.md) | 8 | A field above the chart that finds other symbols |
-| | [`@candlespan/toolbar/navigation`](docs/navigation.md) | 10 | Goes to a date, and back to the latest bar |
-| | [`@candlespan/toolbar/quote`](docs/quote.md) | 2 | The last price above the chart, and its change since a price that you give |
-| | [`@candlespan/toolbar/picture`](docs/picture.md) | 11 | A picture of the chart, to copy, to save, and for your page |
-| | [`@candlespan/toolbar/more`](docs/more.md) | 6 | On a phone, a list for the buttons that do not fit |
-| `@candlespan/compare` | [`@candlespan/compare`](docs/compare.md) | 30 | Other symbols over that of the chart, in percent |
-| `@candlespan/layouts` | [`@candlespan/layouts`](docs/layouts.md) | 22 | Several setups of the charts of your page, with names |
-| | [`@candlespan/layouts/linked`](docs/linked-charts.md) | 3 | Several charts that share the symbol, the interval and the crosshair |
-| `@candlespan/market-info` | [`@candlespan/market-info`](docs/market-info.md) | 13 | Whether the market is open, its hours, and what else you know about it |
-| `@candlespan/events` | [`@candlespan/events`](docs/events.md) | 20 | What a trader has bought and sold, dividends, earnings, splits, news and your own kinds, at their bars |
-| `@candlespan/alerts` | [`@candlespan/alerts`](docs/alerts.md) | 28 | The prices a trader waits for, as lines with a bell and a list. Your server watches them, or the open page does |
-| `@candlespan/context-menu` | [`@candlespan/context-menu`](docs/context-menu.md) | 9 | A menu with a right click or a long press, with items of the modules and of your page |
-| `@candlespan/react` | [`@candlespan/react`](docs/react.md) | 2 | A React component. No price goes through React |
-| `@candlespan/vue` | [`@candlespan/vue`](docs/vue.md) | 1 | A Vue composable. No price goes through Vue |
-| `@candlespan/svelte` | [`@candlespan/svelte`](docs/svelte.md) | 1 | A Svelte attachment. No price goes through Svelte |
-| `@candlespan/angular` | [`@candlespan/angular`](docs/angular.md) | 2 | An Angular component. No price causes change detection |
-| `@candlespan/tradingview` | [`@candlespan/tradingview`](docs/tradingview.md) | 8 | Uses a datafeed that you have written for the TradingView charting library |
+| Package                    | What you import                                                                                               | kB for your page, minified and gzipped |                                                                                                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@candlespan/core`         | `@candlespan/core`                                                                                            | 60                                     | Candles, live prices, older history on demand, pan, zoom, crosshair. Every other package needs it                                                              |
+|                            | [`@candlespan/core/theme`](docs/theme-and-language.md), [`@candlespan/core/i18n`](docs/theme-and-language.md) | 1                                      | Dark, light, your own colors, and themes that load later and change at any time. English, and eleven other languages for about 7 kB each                       |
+|                            | [`@candlespan/core/storage`](docs/saving.md)                                                                  | 4                                      | Keeps what a trader sets, in the browser                                                                                                                       |
+|                            | [`@candlespan/core/custom-button`](docs/custom-button.md)                                                     | 2                                      | A button of yours at the chart                                                                                                                                 |
+|                            | [`@candlespan/core/custom-panel`, `@candlespan/core/custom-dialog`](docs/custom-panel-and-dialog.md)          | 4, 5                                   | A panel or a dialog of yours, with any framework in it                                                                                                         |
+|                            | [`@candlespan/core/view`](docs/view.md)                                                                       | 5                                      | Your page reads and sets what is in sight, and hears of each change                                                                                            |
+|                            | [`@candlespan/core/built-intervals`](docs/datafeed.md#intervals-that-you-do-not-have)                         | 6                                      | Intervals that your datafeed does not have, built from smaller ones                                                                                            |
+| `@candlespan/indicators`   | [`@candlespan/indicators`](docs/indicators.md)                                                                | 63                                     | 69 of them, such as SMA, RSI, MACD and Bollinger Bands, and your own. Only those that you import are in your page. Traders add and configure them on the chart |
+|                            | [`@candlespan/indicators/volume`](docs/volume.md)                                                             | 9                                      | Columns in a pane below the candles, or behind them                                                                                                            |
+|                            | [`@candlespan/indicators/sets`](docs/indicators.md#sets-of-indicators)                                        | 14                                     | Whole lists of indicators by name: a trader saves them and puts them on another chart, and you can offer some                                                  |
+|                            | [`@candlespan/indicators/volume-studies`](docs/volume-studies.md)                                             | 40                                     | Volume profiles: how much was traded at which price, and the average price since a bar                                                                         |
+| `@candlespan/chart-types`  | [`@candlespan/chart-types`](docs/chart-types.md)                                                              | 20                                     | The same prices as bars, a line, an area, Heikin Ashi and more                                                                                                 |
+|                            | [`@candlespan/chart-types/scales`](docs/scales.md)                                                            | 14                                     | The prices on a logarithm, in percent or as an index                                                                                                           |
+| `@candlespan/scripts`      | [`@candlespan/scripts`](docs/sandbox.md)                                                                      | 16                                     | Experimental. Indicators that traders write in TypeScript. They run in a sandbox, a file of 109 kB that loads with the first one.                              |
+|                            | [`@candlespan/scripts/editor`](docs/script-editor.md)                                                         | 51                                     | Experimental. An editor beside the chart, with examples and earlier versions                                                                                   |
+| `@candlespan/drawings`     | [`@candlespan/drawings`](docs/drawings.md)                                                                    | 41                                     | Trend lines, levels, rectangles and other drawings of a trader, by mouse and by finger                                                                         |
+| `@candlespan/toolbar`      | [`@candlespan/toolbar/interval-menu`](docs/interval-menu.md)                                                  | 9                                      | The intervals of the symbol with the favorites of the trader                                                                                                   |
+|                            | [`@candlespan/toolbar/chart-settings`](docs/chart-settings.md)                                                | 13                                     | A form with the settings of the chart                                                                                                                          |
+|                            | [`@candlespan/toolbar/symbol-search`](docs/symbol-search.md)                                                  | 8                                      | A field above the chart that finds other symbols                                                                                                               |
+|                            | [`@candlespan/toolbar/navigation`](docs/navigation.md)                                                        | 10                                     | Goes to a date, and back to the latest bar                                                                                                                     |
+|                            | [`@candlespan/toolbar/quote`](docs/quote.md)                                                                  | 2                                      | The last price above the chart, and its change since a price that you give                                                                                     |
+|                            | [`@candlespan/toolbar/picture`](docs/picture.md)                                                              | 11                                     | A picture of the chart, to copy, to save, and for your page                                                                                                    |
+|                            | [`@candlespan/toolbar/more`](docs/more.md)                                                                    | 6                                      | On a phone, a list for the buttons that do not fit                                                                                                             |
+| `@candlespan/compare`      | [`@candlespan/compare`](docs/compare.md)                                                                      | 30                                     | Other symbols over that of the chart, in percent                                                                                                               |
+| `@candlespan/layouts`      | [`@candlespan/layouts`](docs/layouts.md)                                                                      | 22                                     | Several setups of the charts of your page, with names                                                                                                          |
+|                            | [`@candlespan/layouts/linked`](docs/linked-charts.md)                                                         | 3                                      | Several charts that share the symbol, the interval and the crosshair                                                                                           |
+| `@candlespan/market-info`  | [`@candlespan/market-info`](docs/market-info.md)                                                              | 13                                     | Whether the market is open, its hours, and what else you know about it                                                                                         |
+| `@candlespan/events`       | [`@candlespan/events`](docs/events.md)                                                                        | 20                                     | What a trader has bought and sold, dividends, earnings, splits, news and your own kinds, at their bars                                                         |
+| `@candlespan/alerts`       | [`@candlespan/alerts`](docs/alerts.md)                                                                        | 28                                     | The prices a trader waits for, as lines with a bell and a list. Your server watches them, or the open page does                                                |
+| `@candlespan/context-menu` | [`@candlespan/context-menu`](docs/context-menu.md)                                                            | 9                                      | A menu with a right click or a long press, with items of the modules and of your page                                                                          |
+| `@candlespan/react`        | [`@candlespan/react`](docs/react.md)                                                                          | 2                                      | A React component. No price goes through React                                                                                                                 |
+| `@candlespan/vue`          | [`@candlespan/vue`](docs/vue.md)                                                                              | 1                                      | A Vue composable. No price goes through Vue                                                                                                                    |
+| `@candlespan/svelte`       | [`@candlespan/svelte`](docs/svelte.md)                                                                        | 1                                      | A Svelte attachment. No price goes through Svelte                                                                                                              |
+| `@candlespan/angular`      | [`@candlespan/angular`](docs/angular.md)                                                                      | 2                                      | An Angular component. No price causes change detection                                                                                                         |
+| `@candlespan/tradingview`  | [`@candlespan/tradingview`](docs/tradingview.md)                                                              | 8                                      | Uses a datafeed that you have written for the TradingView charting library                                                                                     |
 
 Each number is that part alone beside the first one. They share code, such as the menus and
 the rows of the legend, which is in the core once and loads with the first part that needs it.
@@ -249,23 +250,28 @@ Everything besides the candles is a module in the list `modules`. A module can
 also be loaded later:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { language } from '@candlespan/core/i18n'
-import { pl } from '@candlespan/core/i18n/pl'
-import { pl as ofIndicators } from '@candlespan/indicators/i18n/pl'
-import { dark, light, theme } from '@candlespan/core/theme'
-import { volume } from '@candlespan/indicators/volume'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { language } from '@candlespan/core/i18n';
+import { pl } from '@candlespan/core/i18n/pl';
+import { pl as ofIndicators } from '@candlespan/indicators/i18n/pl';
+import { dark, light, theme } from '@candlespan/core/theme';
+import { volume } from '@candlespan/indicators/volume';
 
 const studies = () =>
-  import('@candlespan/indicators').then(({ indicators, macd, sma }) =>
-    indicators({ available: [sma, macd] }), // what a trader can add
-  )
+  import('@candlespan/indicators').then(
+    ({ indicators, macd, sma }) => indicators({ available: [sma, macd] }), // what a trader can add
+  );
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
-  const others = [language(pl, ofIndicators), volume(), studies]
-  const chart = createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [theme(light), ...others] })
+  const others = [language(pl, ofIndicators), volume(), studies];
+  const chart = createChart(container, {
+    symbol: 'DEMO',
+    interval: '1m',
+    datafeed,
+    modules: [theme(light), ...others],
+  });
   // One repaint. Nothing is loaded, and the others keep running.
-  chart.update({ modules: [theme(dark), ...others] })
+  chart.update({ modules: [theme(dark), ...others] });
 }
 ```
 
@@ -333,7 +339,7 @@ What the chart shows and what it reacts to are options, and `update` changes eac
 of them while the chart runs:
 
 ```ts
-import type { Chart } from '@candlespan/core'
+import type { Chart } from '@candlespan/core';
 
 export function calm(chart: Chart): void {
   chart.update({
@@ -341,7 +347,7 @@ export function calm(chart: Chart): void {
     candles: { width: 0.8 },
     crosshair: { horizontal: false },
     input: { wheel: false }, // the wheel scrolls the page
-  })
+  });
 }
 ```
 

@@ -42,8 +42,8 @@ a function and a few facts about it. The menu, the settings form, the legend, th
 colors and the saved lists come for free:
 
 ```ts
-import type { Bar } from '@candlespan/core'
-import { defineIndicator } from '@candlespan/indicators'
+import type { Bar } from '@candlespan/core';
+import { defineIndicator } from '@candlespan/indicators';
 
 /** The highest and the lowest price of the last bars, for every bar. */
 export const channel = defineIndicator({
@@ -58,13 +58,13 @@ export const channel = defineIndicator({
   plots: { high: { type: 'line', color: 'color' }, low: { type: 'line', color: 'color' } },
   calculate(bars, { length }) {
     const over = (pick: (last: readonly Bar[]) => number) =>
-      bars.map((_, i) => (i < length - 1 ? NaN : pick(bars.slice(i - length + 1, i + 1))))
+      bars.map((_, i) => (i < length - 1 ? NaN : pick(bars.slice(i - length + 1, i + 1))));
     return {
       high: over((last) => Math.max(...last.map((bar) => bar.high))),
       low: over((last) => Math.min(...last.map((bar) => bar.low))),
-    }
+    };
   },
-})
+});
 ```
 
 All fields are in [Write an indicator](indicators.md#write-an-indicator). For
@@ -132,7 +132,7 @@ You need Node 22.18 or newer. Make a folder for your module, with these files. T
 with a name and a function `attach`:
 
 ```ts
-import type { ChartModule } from '@candlespan/core'
+import type { ChartModule } from '@candlespan/core';
 
 export function highLow(): ChartModule {
   return {
@@ -140,9 +140,9 @@ export function highLow(): ChartModule {
     attach({ main }) {
       main.addLayer({
         draw: (painter, { width }) => painter.rect(0, 40, width, 1, '#f2b13c'),
-      })
+      });
     },
-  }
+  };
 }
 ```
 
@@ -191,82 +191,84 @@ A line has to be at a price, move with the last bar and work with every symbol.
 This is the finished module, [`examples/modules/high-low.ts`](../examples/modules/high-low.ts):
 
 ```ts
-import type { Bar, ChartModule } from '@candlespan/core'
-import { legendRows } from '@candlespan/core/legend-rows'
+import type { Bar, ChartModule } from '@candlespan/core';
+import { legendRows } from '@candlespan/core/legend-rows';
 
 export interface HighLowOptions {
-  length?: number // how many bars count, up to the last one. Default 20
+  length?: number; // how many bars count, up to the last one. Default 20
 }
 
 /** Throws for a wrong option, before anything has changed. */
 function lengthOf({ length = 20, ...others }: HighLowOptions): number {
-  const [unknown] = Object.keys(others)
-  if (unknown !== undefined) throw new TypeError(`highLow: unknown option "${unknown}"`)
+  const [unknown] = Object.keys(others);
+  if (unknown !== undefined) throw new TypeError(`highLow: unknown option "${unknown}"`);
   if (!Number.isInteger(length) || length < 1) {
-    throw new RangeError(`highLow: "length" has to be a whole number from 1 on, not ${length}`)
+    throw new RangeError(`highLow: "length" has to be a whole number from 1 on, not ${length}`);
   }
-  return length
+  return length;
 }
 
 /** Lines at the highest and the lowest price of the last bars, and both prices in the legend. */
-export function highLow(options: HighLowOptions = {}): ChartModule<'highLow', { update(options: HighLowOptions): void }> {
-  const initial = lengthOf(options)
+export function highLow(
+  options: HighLowOptions = {},
+): ChartModule<'highLow', { update(options: HighLowOptions): void }> {
+  const initial = lengthOf(options);
   return {
     name: 'highLow',
     attach({ main, redraw, text, watch }) {
       // Everything that changes is in here, because one module can be in several charts.
-      let length = initial
-      let bars: readonly Bar[] = []
-      let complete = false
-      let found: { first: number; high: number; low: number } | null = null
-      let textColor: string
+      let length = initial;
+      let bars: readonly Bar[] = [];
+      let complete = false;
+      let found: { first: number; high: number; low: number } | null = null;
+      let textColor: string;
 
       const search = () => {
-        found = null
+        found = null;
         // There are older bars, and one of them can be higher than all that are loaded.
-        if (bars.length < length && !complete) return
-        const first = Math.max(0, bars.length - length)
-        let [high, low] = [-Infinity, Infinity]
+        if (bars.length < length && !complete) return;
+        const first = Math.max(0, bars.length - length);
+        let [high, low] = [-Infinity, Infinity];
         for (const bar of bars.slice(first)) {
-          high = Math.max(high, bar.high)
-          low = Math.min(low, bar.low)
+          high = Math.max(high, bar.high);
+          low = Math.min(low, bar.low);
         }
-        found = { first, high, low }
-      }
+        found = { first, high, low };
+      };
 
       watch(({ theme }) => {
-        textColor = theme.text
-      })
+        textColor = theme.text;
+      });
       main.addLayer({
         // The chart reads this in every frame, and loads older bars until there are enough.
         get history() {
-          return length
+          return length;
         },
         update(data) {
-          bars = data.bars
-          complete = data.complete
-          search()
+          bars = data.bars;
+          complete = data.complete;
+          search();
         },
         range: (_from, to) => (found && to >= found.first ? { min: found.low, max: found.high } : null),
         draw(painter, { barWidth, theme, width, x, y }) {
-          if (!found) return
-          const left = x(found.first) - barWidth / 2
-          for (const price of [found.high, found.low]) painter.rect(left, y(price), width - left, 1, theme.crosshair)
+          if (!found) return;
+          const left = x(found.first) - barWidth / 2;
+          for (const price of [found.high, found.low]) painter.rect(left, y(price), width - left, 1, theme.crosshair);
         },
         legend: legendRows(() => ({
           label: `${text('High/Low')} ${length}`,
           values: found ? [found.high, found.low].map((price) => ({ text: main.format(price), color: textColor })) : [],
         })),
-      })
+      });
 
       const update = (changes: HighLowOptions) => {
-        length = lengthOf({ length, ...changes }) // what is left out stays, `undefined` is the default
-        search() // `update` of the layer is only called when the bars are others
-        redraw()
-      }
-      return { api: { update } }
+        length = lengthOf({ length, ...changes }); // what is left out stays, `undefined` is the default
+        search(); // `update` of the layer is only called when the bars are others
+        redraw();
+      };
+      return { api: { update } };
     },
-  }
+  };
 }
 ```
 
@@ -279,13 +281,13 @@ goes through the parts.
 A module never pushes values to the chart. The chart asks its layers for a
 picture, in every frame in this order:
 
-| | When | |
-|---|---|---|
+|                                                                     | When                                                                                                                                                                   |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `update({ bars, symbol, interval, complete, waited, changedFrom })` | Only if the bars are others than in the last frame, so after every new price. Again with the same bars if the `format` of the page has thrown in it and may work again | Calculate here, and keep it fast. `bars` are the very bars that the candles are drawn from, so your values never lag behind them. `symbol` is the [`SymbolInfo`](datafeed.md). `waited` says how many milliseconds the oldest change among them has waited for this frame. It is long after a time without frames, such as in a hidden page. All bars before the index `changedFrom` are the same objects as at the last update of this layer, so you can keep what you have calculated from them alone. It is optional: without it anything can have changed. |
-| `range(from, to)` | When the picture changes, sometimes twice | What has to fit on the axis while the bars `from` to `to` are visible, or `null`. |
-| `draw(painter, frame)` | When the picture changes | See [Draw](#draw). |
-| `legend: legendRows((index) => …)` | In every frame, also if only the crosshair has moved. Also if the page has turned the legend or its rows off: a row with `always: true` is shown then too | The row in the legend, or `null`. The chart alone cannot draw rows, so the function goes through `legendRows` of `@candlespan/core/legend-rows`. `index` is the bar under the crosshair, otherwise the last one. |
-| `hit(at, frame)` | Not in a frame: when a mouse moves over the pane, at a press and at a right click | See [Something that can be pressed or dragged](#something-that-can-be-pressed-or-dragged). |
+| `range(from, to)`                                                   | When the picture changes, sometimes twice                                                                                                                              | What has to fit on the axis while the bars `from` to `to` are visible, or `null`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `draw(painter, frame)`                                              | When the picture changes                                                                                                                                               | See [Draw](#draw).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `legend: legendRows((index) => …)`                                  | In every frame, also if only the crosshair has moved. Also if the page has turned the legend or its rows off: a row with `always: true` is shown then too              | The row in the legend, or `null`. The chart alone cannot draw rows, so the function goes through `legendRows` of `@candlespan/core/legend-rows`. `index` is the bar under the crosshair, otherwise the last one.                                                                                                                                                                                                                                                                                                                                               |
+| `hit(at, frame)`                                                    | Not in a frame: when a mouse moves over the pane, at a press and at a right click                                                                                      | See [Something that can be pressed or dragged](#something-that-can-be-pressed-or-dragged).                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 `other` is not a function: with it the layer stands in the prices of [another symbol](#a-line-of-another-symbol).
 
@@ -314,24 +316,24 @@ In `highLow` that is the line `if (bars.length < length && !complete) return`.
 `draw` gets a painter and the frame. All lengths are CSS pixels from the top left
 corner of the pane, and what is outside of the pane is cut off.
 
-| `painter` | |
-|---|---|
-| `rect(x, y, width, height, color, opacity?)` | A rectangle with sharp edges, at least one pixel of the screen wide and high. With a size of exactly 0, or with a `NaN`, nothing is drawn. Also the best way to draw a horizontal line. |
-| `line(points, width, color, opacity?)` | A smooth line through `[x0, y0, x1, y1, ...]`. A point that is `NaN` leaves a gap. |
-| `fill(one, other, color, opacity?, fade?)` | The area between two lines, for example down to the lower edge of the pane or between the two edges of a band. Both have as many points and the same x at each of them, and x goes in one direction. Another number of points or another x is an error. A point that is `NaN` in one of them leaves a gap. Where the lines cross, the area goes on on the other side. Its edge is not smooth, so draw a `line` on it. Let an area that goes to an edge of the pane end a pixel beyond it: what is outside is cut off, and an edge on half a pixel of the screen could leave the last one empty. With `fade: { full, none }` it ends softly: at the height `full` it has its opacity, at `none` it is gone. |
-| `axisLabel(value, text, color)` | A label at a value of the axis of this pane, in a box with a border in this color. The text is shown as it is, so write it with `main.format` or `pane.format`, or with the decimals that it needs. A value outside of the pane has no label. |
-| `text(x, y, text, { color, size, align, background })` | A text in the plot, above all shapes and candles. `y` is its middle, and `x` its left end, or its middle or right end by `align`. `background` puts a translucent box behind it, so that it can be read over candles. |
+| `painter`                                              |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rect(x, y, width, height, color, opacity?)`           | A rectangle with sharp edges, at least one pixel of the screen wide and high. With a size of exactly 0, or with a `NaN`, nothing is drawn. Also the best way to draw a horizontal line.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `line(points, width, color, opacity?)`                 | A smooth line through `[x0, y0, x1, y1, ...]`. A point that is `NaN` leaves a gap.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `fill(one, other, color, opacity?, fade?)`             | The area between two lines, for example down to the lower edge of the pane or between the two edges of a band. Both have as many points and the same x at each of them, and x goes in one direction. Another number of points or another x is an error. A point that is `NaN` in one of them leaves a gap. Where the lines cross, the area goes on on the other side. Its edge is not smooth, so draw a `line` on it. Let an area that goes to an edge of the pane end a pixel beyond it: what is outside is cut off, and an edge on half a pixel of the screen could leave the last one empty. With `fade: { full, none }` it ends softly: at the height `full` it has its opacity, at `none` it is gone. |
+| `axisLabel(value, text, color)`                        | A label at a value of the axis of this pane, in a box with a border in this color. The text is shown as it is, so write it with `main.format` or `pane.format`, or with the decimals that it needs. A value outside of the pane has no label.                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `text(x, y, text, { color, size, align, background })` | A text in the plot, above all shapes and candles. `y` is its middle, and `x` its left end, or its middle or right end by `align`. `background` puts a translucent box behind it, so that it can be read over candles.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
-| `frame` | |
-|---|---|
-| `bars`, `from`, `to` | The bars, and the first and the last visible one. Draw only those. |
-| `x(index)`, `y(value)` | The center of a bar, and the place of a value on the axis of this pane. `NaN` for a value without a place, which is one at or below 0 on a [logarithm](#the-price-scale). |
-| `value(y)` | The opposite of `y(value)`: the value at a place. It is not on a tick, so round it before you show or send it. |
-| `width`, `height` | Of the pane. |
-| `legendHeight` | How much of the pane the legend covers at the top, 0 without one. |
+| `frame`                 |                                                                                                                                                                               |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bars`, `from`, `to`    | The bars, and the first and the last visible one. Draw only those.                                                                                                            |
+| `x(index)`, `y(value)`  | The center of a bar, and the place of a value on the axis of this pane. `NaN` for a value without a place, which is one at or below 0 on a [logarithm](#the-price-scale).     |
+| `value(y)`              | The opposite of `y(value)`: the value at a place. It is not on a tick, so round it before you show or send it.                                                                |
+| `width`, `height`       | Of the pane.                                                                                                                                                                  |
+| `legendHeight`          | How much of the pane the legend covers at the top, 0 without one.                                                                                                             |
 | `barWidth`, `bodyWidth` | Of a bar with the gap next to it, and of the body of a candle. `painter.rect(x(i) - bodyWidth / 2, y, bodyWidth, height, color)` is exactly as wide as the candle of bar `i`. |
-| `wickWidth` | Of a wick, a whole number of pixels of the screen, and 0 with `candles: { wicks: false }`. |
-| `theme` | The colors of the chart. Read them in every frame, and a new theme is there at once. |
+| `wickWidth`             | Of a wick, a whole number of pixels of the screen, and 0 with `candles: { wicks: false }`.                                                                                    |
+| `theme`                 | The colors of the chart. Read them in every frame, and a new theme is there at once.                                                                                          |
 
 - **Draw all rectangles first, then all areas, then all lines.** Every change between them is more work for the graphics card, and so is every other color of a line. With thousands of bars a layer that takes turns makes the chart slow.
 - **For the same candles as ours**, as they are with `candles: { hollow: false }`, draw a wick if `wickWidth` is not 0, then a body if `bodyWidth > wickWidth`. Below 3 pixels of the screen per bar a body is as wide as its wick, and we draw only the wick. Leave out a shape that begins below the pane, with `y(upperPrice) > height`. Any other goes from `top = Math.min(y(upperPrice), height - 2e-9)` to `y(lowerPrice)`, or to `Math.min(y(lowerPrice), height)` if `top > height / 2`, and is `1e-9` high if that is 0. Without this a flat shape is not drawn, and one that begins at the lower edge lies below the pane. One pixel can still differ: from 3 pixels per bar on we also draw a body that is as wide as its wick, and if open and close are at the low, it is one pixel below the wick. On a [logarithm](#the-price-scale) a lower price can be without a place: take `const at = (price: number) => (Number.isNaN(y(price)) ? height + 1 : y(price))` instead of `y`, and the candle goes on to the lower edge. With `NaN` it would be flat at its high and look like a real price.
@@ -345,7 +347,7 @@ corner of the pane, and what is outside of the pane is cut off.
 `setType` puts a layer where the candles stand. This one draws a dot at every close:
 
 ```ts
-import type { ChartModule } from '@candlespan/core'
+import type { ChartModule } from '@candlespan/core';
 
 /** A dot at the close of every bar, in the place of the candles. */
 export function dots(size = 3): ChartModule {
@@ -358,13 +360,13 @@ export function dots(size = 3): ChartModule {
         layer: {
           draw(painter, { bars, from, to, theme, x, y }) {
             for (let i = from; i <= to; i++) {
-              painter.rect(x(i) - size / 2, y(bars[i]!.close) - size / 2, size, size, theme.text)
+              painter.rect(x(i) - size / 2, y(bars[i]!.close) - size / 2, size, size, theme.text);
             }
           },
         },
-      })
+      });
     },
-  }
+  };
 }
 ```
 
@@ -383,7 +385,7 @@ spread over it, and `labels` what it writes. To let traders choose, add
 same percentage has the same height at every price:
 
 ```ts
-import type { ChartModule, Logarithm } from '@candlespan/core'
+import type { ChartModule, Logarithm } from '@candlespan/core';
 
 /** A logarithm with a label wherever there is room for one, at the next whole step of the price. */
 export function ratioScale(): ChartModule {
@@ -391,12 +393,12 @@ export function ratioScale(): ChartModule {
     to: (price) => Math.log(price),
     from: (place) => Math.exp(place),
     ticks({ min, max }, height, step, spacing) {
-      const count = Math.floor(height / spacing)
-      const priceOf = (i: number) => min * (max / min) ** ((i + 0.5) / count)
-      return Array.from({ length: count }, (_, i) => Math.round(priceOf(i) / step) * step)
+      const count = Math.floor(height / spacing);
+      const priceOf = (i: number) => min * (max / min) ** ((i + 0.5) / count);
+      return Array.from({ length: count }, (_, i) => Math.round(priceOf(i) / step) * step);
     },
-  }
-  return { name: 'ratio-scale', attach: ({ setScale }) => setScale({ logarithm }) }
+  };
+  return { name: 'ratio-scale', attach: ({ setScale }) => setScale({ logarithm }) };
 }
 ```
 
@@ -418,62 +420,62 @@ A layer with a function `hit` says what is near a pointer, and what a trader can
 do with it. This line at a price can be moved:
 
 ```ts
-import type { ChartModule, Frame, Hold, PointerAt } from '@candlespan/core'
+import type { ChartModule, Frame, Hold, PointerAt } from '@candlespan/core';
 
 /** A line at a price that a trader can move, with a finger after a tap on it. The right button takes it back to `start`. */
 export function movableLevel(start = 100, onMove?: (price: number) => void): ChartModule {
   return {
     name: 'movable-level',
     attach({ main, redraw }) {
-      let price = start
-      let tick: number // of the symbol
-      let selected = false
-      let frame: Frame // the newest one, because the pane can get another height during a drag
+      let price = start;
+      let tick: number; // of the symbol
+      let selected = false;
+      let frame: Frame; // the newest one, because the pane can get another height during a drag
 
       const drag = (at: PointerAt): Hold => {
-        const before = price
-        const grip = frame.y(price) - at.y // the line keeps its distance to the pointer
+        const before = price;
+        const grip = frame.y(price) - at.y; // the line keeps its distance to the pointer
         return {
           move({ y }) {
             // A height lies between two ticks. Not beyond the last one at either end of the scale, where nobody can see it.
-            const [lowest, highest] = [Math.ceil(frame.value(frame.height) / tick), Math.floor(frame.value(0) / tick)]
-            const ticks = Math.min(highest, Math.max(lowest, Math.round(frame.value(y + grip) / tick)))
-            price = Number((ticks * tick).toPrecision(15)) // without the float error of the product
-            redraw()
+            const [lowest, highest] = [Math.ceil(frame.value(frame.height) / tick), Math.floor(frame.value(0) / tick)];
+            const ticks = Math.min(highest, Math.max(lowest, Math.round(frame.value(y + grip) / tick)));
+            price = Number((ticks * tick).toPrecision(15)); // without the float error of the product
+            redraw();
           },
           release: () => onMove?.(price), // where the last move has put it
           cancel() {
-            price = before
-            redraw()
+            price = before;
+            redraw();
           },
-        }
-      }
+        };
+      };
 
       main.addLayer({
         update({ symbol }) {
-          tick = symbol.tickSize
+          tick = symbol.tickSize;
         },
         draw(painter, drawn) {
-          frame = drawn
-          painter.rect(0, frame.y(price), frame.width, selected ? 2 : 1, frame.theme.up)
+          frame = drawn;
+          painter.rect(0, frame.y(price), frame.width, selected ? 2 : 1, frame.theme.up);
         },
         hit: (at, { y }) => ({
           distance: Math.abs(y(price) - at.y),
           press() {
-            selected = !selected
-            redraw()
+            selected = !selected;
+            redraw();
           },
           ...(at.touch && !selected ? {} : { drag }),
           menu() {
-            price = start
-            redraw()
-            onMove?.(price)
-            return true
+            price = start;
+            redraw();
+            onMove?.(price);
+            return true;
           },
         }),
-      })
+      });
     },
-  }
+  };
 }
 ```
 
@@ -483,19 +485,19 @@ on a tick either, the `index` of the bar at this place, which can lie right of t
 last one, `touch` for a finger, the keys `shift`, `ctrl` (Cmd on a Mac) and `alt`,
 and `reach`. It returns `null`, a hit or several:
 
-| | |
-|---|---|
-| `distance` | From the pointer, in CSS pixels, 0 for something under the pointer itself. It counts up to `at.reach`: 6 for a mouse and a pen, 22 for a finger. With a finger one without `drag` counts only up to 12, or up to 22 beside one that is `guarded`. |
-| `cursor` | Of a mouse over it. By default `ns-resize` with `drag`, else `pointer` with `press`. |
-| `press(at)` | A click or a tap: the pointer is up again and has moved less than 5 pixels. `at` is where it went down. Without `press` a tap shows the crosshair, as everywhere else. |
-| `drag(at)` | The pointer has moved 5 pixels. `at` is where it went down. Returns the functions `move(at)`, `release(at)` and `cancel(reason)`. Without `drag` the chart moves. |
-| `menu(at)` | The right button, a click with Ctrl on a Mac, or a finger that goes up after it has rested for 500 ms. `at` is where the click is, or where the finger went down. Return `true` if it is yours: then the browser shows no menu, and the finger does not press. With `false` its `items` count, then the next nearest one is asked, and in the end the browser shows its menu, or the finger presses. |
-| `items` | For the menu of [`contextMenu`](context-menu.md), below the `title` of the hit: a function that gives them, each with a `key`, a `label` and `run()`. Or `'row'`: those of the buttons that the layer has in its row of the legend. |
-| `title`, `icon` | For the list that opens when several things are in reach, see below. The title is a text that you have translated. Without one the hit is not in the list. The icon is the path of an SVG, 24 by 24. |
-| `selected` | The trader has chosen this one. It gets the drag when several are in reach. |
-| `guarded` | For what must not be moved by mistake, as the line of an order: the list that asks which one is meant, `hitList` of `@candlespan/core/hit-list`. |
-| `covers` | The pointer is on something that covers the plot, such as a label. This hit wins alone. |
-| `inside` | The pointer is only inside of a shape, not on its edge. It counts when nothing else is in reach, and a drag moves the chart. |
+|                 |                                                                                                                                                                                                                                                                                                                                                                                                      |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `distance`      | From the pointer, in CSS pixels, 0 for something under the pointer itself. It counts up to `at.reach`: 6 for a mouse and a pen, 22 for a finger. With a finger one without `drag` counts only up to 12, or up to 22 beside one that is `guarded`.                                                                                                                                                    |
+| `cursor`        | Of a mouse over it. By default `ns-resize` with `drag`, else `pointer` with `press`.                                                                                                                                                                                                                                                                                                                 |
+| `press(at)`     | A click or a tap: the pointer is up again and has moved less than 5 pixels. `at` is where it went down. Without `press` a tap shows the crosshair, as everywhere else.                                                                                                                                                                                                                               |
+| `drag(at)`      | The pointer has moved 5 pixels. `at` is where it went down. Returns the functions `move(at)`, `release(at)` and `cancel(reason)`. Without `drag` the chart moves.                                                                                                                                                                                                                                    |
+| `menu(at)`      | The right button, a click with Ctrl on a Mac, or a finger that goes up after it has rested for 500 ms. `at` is where the click is, or where the finger went down. Return `true` if it is yours: then the browser shows no menu, and the finger does not press. With `false` its `items` count, then the next nearest one is asked, and in the end the browser shows its menu, or the finger presses. |
+| `items`         | For the menu of [`contextMenu`](context-menu.md), below the `title` of the hit: a function that gives them, each with a `key`, a `label` and `run()`. Or `'row'`: those of the buttons that the layer has in its row of the legend.                                                                                                                                                                  |
+| `title`, `icon` | For the list that opens when several things are in reach, see below. The title is a text that you have translated. Without one the hit is not in the list. The icon is the path of an SVG, 24 by 24.                                                                                                                                                                                                 |
+| `selected`      | The trader has chosen this one. It gets the drag when several are in reach.                                                                                                                                                                                                                                                                                                                          |
+| `guarded`       | For what must not be moved by mistake, as the line of an order: the list that asks which one is meant, `hitList` of `@candlespan/core/hit-list`.                                                                                                                                                                                                                                                     |
+| `covers`        | The pointer is on something that covers the plot, such as a label. This hit wins alone.                                                                                                                                                                                                                                                                                                              |
+| `inside`        | The pointer is only inside of a shape, not on its edge. It counts when nothing else is in reach, and a drag moves the chart.                                                                                                                                                                                                                                                                         |
 
 With several things in reach, also of different modules:
 
@@ -508,11 +510,16 @@ With several things in reach, also of different modules:
 The list comes with what is `guarded`, so a page cannot forget to load it:
 
 ```ts
-import type { Hit } from '@candlespan/core'
-import { hitList } from '@candlespan/core/hit-list'
+import type { Hit } from '@candlespan/core';
+import { hitList } from '@candlespan/core/hit-list';
 
 /** An order `distance` pixels from the pointer. */
-export const orderHit = (distance: number, title: string, open: () => void): Hit => ({ distance, title, guarded: hitList, press: open })
+export const orderHit = (distance: number, title: string, open: () => void): Hit => ({
+  distance,
+  title,
+  guarded: hitList,
+  press: open,
+});
 ```
 
 It adds 2 kB to the page. A list of your own is
@@ -522,14 +529,14 @@ module that has brought it. Then the list is gone, and nothing was pressed.
 
 Each drag ends with exactly one call of `release` or `cancel`:
 
-| `reason` | |
-|---|---|
-| `pointer` | The browser has taken the pointer away, for example for a menu or another window. |
-| `escape`, `hidden` | The Escape key, or the page is not seen any more. |
-| `taken` | A module [takes every press](#take-every-press-for-a-while) now, or has ended that. |
-| `symbol`, `interval`, `input` | The chart has got another one. |
-| `picture` | The chart cannot draw, has no size, the layer is gone, or the [logarithm](#the-price-scale) under the pointer has failed. |
-| `module`, `destroyed` | Your module leaves the list, or the chart is destroyed. |
+| `reason`                      |                                                                                                                           |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `pointer`                     | The browser has taken the pointer away, for example for a menu or another window.                                         |
+| `escape`, `hidden`            | The Escape key, or the page is not seen any more.                                                                         |
+| `taken`                       | A module [takes every press](#take-every-press-for-a-while) now, or has ended that.                                       |
+| `symbol`, `interval`, `input` | The chart has got another one.                                                                                            |
+| `picture`                     | The chart cannot draw, has no size, the layer is gone, or the [logarithm](#the-price-scale) under the pointer has failed. |
+| `module`, `destroyed`         | Your module leaves the list, or the chart is destroyed.                                                                   |
 
 - **`cancel` means: put back what was there.** The trader has not released it, so do not use the last place.
 - **A line over the whole width that always has `drag` for a finger blocks scrolling of the page:** a swipe that begins on it never scrolls. So give it `drag` after a tap, as above.
@@ -552,36 +559,36 @@ gets the keys while the chart has the focus. This line is selected with a click 
 goes with Delete:
 
 ```ts
-import type { ChartModule } from '@candlespan/core'
+import type { ChartModule } from '@candlespan/core';
 
 /** A line at a price. A click selects it, and Delete or Backspace takes it away. */
 export function removableLevel(price = 100): ChartModule {
   return {
     name: 'removable-level',
     attach({ main, redraw, takeSelection, addKeys }) {
-      let giveBack: (() => void) | null = null // while it is selected
+      let giveBack: (() => void) | null = null; // while it is selected
       const removeLayer = main.addLayer({
         draw: (painter, { theme, width, y }) => painter.rect(0, y(price), width, giveBack ? 2 : 1, theme.up),
         hit: (at, { y }) => ({
           distance: Math.abs(y(price) - at.y),
           press() {
             giveBack = takeSelection(() => {
-              giveBack = null
-              redraw()
-            })
-            redraw()
+              giveBack = null;
+              redraw();
+            });
+            redraw();
           },
         }),
-      })
+      });
       const removeKeys = addKeys(({ key }) => {
-        if (!giveBack || (key !== 'Delete' && key !== 'Backspace')) return false
-        giveBack()
-        removeLayer()
-        removeKeys()
-        return true
-      })
+        if (!giveBack || (key !== 'Delete' && key !== 'Backspace')) return false;
+        giveBack();
+        removeLayer();
+        removeKeys();
+        return true;
+      });
     },
-  }
+  };
 }
 ```
 
@@ -601,8 +608,8 @@ next clicks for itself, whatever lies under the pointer. `takeInput` gives it al
 of them until it ends that. Here a button of the page asks for one price:
 
 ```ts
-import type { ChartModule } from '@candlespan/core'
-import { pointInput } from '@candlespan/core/point-input'
+import type { ChartModule } from '@candlespan/core';
+import { pointInput } from '@candlespan/core/point-input';
 
 /** `chart.modules.askPrice.ask()`: the price of the next click or tap in the plot, or null if the trader does not want to. */
 export function askPrice(): ChartModule<'askPrice', { ask(): Promise<number | null> }> {
@@ -615,36 +622,36 @@ export function askPrice(): ChartModule<'askPrice', { ask(): Promise<number | nu
             const taken = takeInput(
               pointInput({
                 press({ value }) {
-                  taken.end()
-                  resolve(value)
+                  taken.end();
+                  resolve(value);
                 },
                 cancel: () => resolve(null),
               }),
-            )
+            );
           }),
       },
     }),
-  }
+  };
 }
 ```
 
-| Function | Called |
-|---|---|
-| `press(at, frame)` | A click with the first button, or a finger that goes up without having moved 5 pixels. `at` is where it went down, and `frame` is the one that belongs to it. |
-| `drag(at, frame)` | The pointer has moved 5 pixels. Return `move`, `release` and `cancel` as for a [hit](#something-that-can-be-pressed-or-dragged), with the same reasons. With `null`, or without `drag`, the chart moves. |
-| `move(at, frame)` | A mouse without a pressed button, and `null` once it has left the plot. |
-| `cancel(reason)` | The input is over, and you have not ended it yourself. |
+| Function           | Called                                                                                                                                                                                                   |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `press(at, frame)` | A click with the first button, or a finger that goes up without having moved 5 pixels. `at` is where it went down, and `frame` is the one that belongs to it.                                            |
+| `drag(at, frame)`  | The pointer has moved 5 pixels. Return `move`, `release` and `cancel` as for a [hit](#something-that-can-be-pressed-or-dragged), with the same reasons. With `null`, or without `drag`, the chart moves. |
+| `move(at, frame)`  | A mouse without a pressed button, and `null` once it has left the plot.                                                                                                                                  |
+| `cancel(reason)`   | The input is over, and you have not ended it yourself.                                                                                                                                                   |
 
 `cursor` is the one over the plot, else a crosshair. Both functions `press` and `cancel` are needed.
 
 What ends the input, with the `reason` that `cancel` gets:
 
-| `reason` | |
-|---|---|
-| `escape` | The Escape key, wherever the focus is. If something is pressed or dragged, the key ends only that, and the next one the input. |
-| `taken` | Another `takeInput`, of any module. |
-| `symbol`, `input` | The chart has got another symbol, or `input: false`. |
-| `module`, `destroyed` | Your module leaves the list, or the chart is destroyed. |
+| `reason`              |                                                                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `escape`              | The Escape key, wherever the focus is. If something is pressed or dragged, the key ends only that, and the next one the input. |
+| `taken`               | Another `takeInput`, of any module.                                                                                            |
+| `symbol`, `input`     | The chart has got another symbol, or `input: false`.                                                                           |
+| `module`, `destroyed` | Your module leaves the list, or the chart is destroyed.                                                                        |
 
 Nothing else does: another interval, a hidden page, a second finger or a pointer
 that the browser takes away end only what is pressed or dragged, and a new price, a reload or a
@@ -665,44 +672,44 @@ theme not even that.
 `addPane` adds a pane below the candles, with an axis of its own:
 
 ```ts
-import type { Bar, ChartModule } from '@candlespan/core'
-import { legendRows } from '@candlespan/core/legend-rows'
+import type { Bar, ChartModule } from '@candlespan/core';
+import { legendRows } from '@candlespan/core/legend-rows';
 
-const sizeOf = (bar: Bar) => bar.high - bar.low
+const sizeOf = (bar: Bar) => bar.high - bar.low;
 
 /** How far apart the highest and the lowest price of each bar are, as columns. */
 export function barSize(): ChartModule {
   return {
     name: 'bar-size',
     attach({ addPane, text, watch }) {
-      const pane = addPane({ range: { min: 0 } }) // or { range: { min: 0, max: 100 }, format: (value) => `${value} %` }
-      let bars: readonly Bar[] = []
-      let color: string
+      const pane = addPane({ range: { min: 0 } }); // or { range: { min: 0, max: 100 }, format: (value) => `${value} %` }
+      let bars: readonly Bar[] = [];
+      let color: string;
       watch(({ theme }) => {
-        color = theme.text
-      })
+        color = theme.text;
+      });
       pane.addLayer({
         update(data) {
-          bars = data.bars
+          bars = data.bars;
         },
         range(from, to) {
-          let max = 0
-          for (let i = from; i <= to; i++) max = Math.max(max, sizeOf(bars[i]!))
-          return { min: 0, max }
+          let max = 0;
+          for (let i = from; i <= to; i++) max = Math.max(max, sizeOf(bars[i]!));
+          return { min: 0, max };
         },
         draw(painter, { bars, from, to, bodyWidth, theme, x, y }) {
           for (let i = from; i <= to; i++) {
-            const top = y(sizeOf(bars[i]!))
-            painter.rect(x(i) - bodyWidth / 2, top, bodyWidth, y(0) - top, theme.crosshair)
+            const top = y(sizeOf(bars[i]!));
+            painter.rect(x(i) - bodyWidth / 2, top, bodyWidth, y(0) - top, theme.crosshair);
           }
         },
         legend: legendRows((index) => ({
           label: text('Bar size'),
           values: [{ text: pane.format(sizeOf(bars[index]!)), color }],
         })),
-      })
+      });
     },
-  }
+  };
 }
 ```
 
@@ -717,45 +724,45 @@ A row in the legend can have buttons, with the icon `settings`, `remove` or `aga
 module draws a line at a price, and its button opens a field for it:
 
 ```ts
-import type { ChartModule } from '@candlespan/core'
-import { legendRows } from '@candlespan/core/legend-rows'
+import type { ChartModule } from '@candlespan/core';
+import { legendRows } from '@candlespan/core/legend-rows';
 
 /** A line at a price. A button in the legend shows a field for it: Enter takes the new price, Escape does not. */
 export function level(start = 100): ChartModule {
   return {
     name: 'level',
     attach({ main, addElement, focus, redraw, text }) {
-      let price = start
-      const field = Object.assign(document.createElement('input'), { type: 'number', step: 'any' })
+      let price = start;
+      const field = Object.assign(document.createElement('input'), { type: 'number', step: 'any' });
       Object.assign(field.style, {
         color: 'inherit',
         background: 'var(--candlespan-popover)',
         border: '1px solid var(--candlespan-input)',
         borderRadius: 'var(--candlespan-radius)',
-      })
-      let remove: (() => void) | undefined
+      });
+      let remove: (() => void) | undefined;
       field.onblur = () => {
-        remove?.() // without elements there is no row
-        remove = undefined
-      }
+        remove?.(); // without elements there is no row
+        remove = undefined;
+      };
       const edit = (button: HTMLElement) => {
-        field.value = String(price)
-        field.setAttribute('aria-label', text('Price'))
-        remove ??= addElement('top', field)
-        field.focus()
+        field.value = String(price);
+        field.setAttribute('aria-label', text('Price'));
+        remove ??= addElement('top', field);
+        field.focus();
         field.onkeydown = (event) => {
-          if (event.key !== 'Enter' && event.key !== 'Escape') return
-          event.preventDefault() // or Enter would send a form around the chart
+          if (event.key !== 'Enter' && event.key !== 'Escape') return;
+          event.preventDefault(); // or Enter would send a form around the chart
           if (event.key === 'Enter') {
-            if (!(field.valueAsNumber > 0)) return // no price, so the field stays
-            price = field.valueAsNumber
+            if (!(field.valueAsNumber > 0)) return; // no price, so the field stays
+            price = field.valueAsNumber;
           }
-          redraw()
-          button.focus() // which closes the field
+          redraw();
+          button.focus(); // which closes the field
           // A low chart hides the rows that do not fit, and their buttons cannot take the focus.
-          if (field.matches(':focus')) focus()
-        }
-      }
+          if (field.matches(':focus')) focus();
+        };
+      };
       main.addLayer({
         draw: (painter, { width, theme, y }) => painter.rect(0, y(price), width, 1, theme.up),
         legend: legendRows(() => ({
@@ -764,9 +771,9 @@ export function level(start = 100): ChartModule {
           values: [],
           actions: [{ icon: 'settings', label: text('Change the level'), run: edit }],
         })),
-      })
+      });
     },
-  }
+  };
 }
 ```
 
@@ -787,24 +794,24 @@ export function level(start = 100): ChartModule {
 chart moves it. This one is a label at a price, with a button that takes it away:
 
 ```ts
-import type { ChartModule } from '@candlespan/core'
+import type { ChartModule } from '@candlespan/core';
 
 /** A label at a price. Its button takes it away. */
 export function note(price = 100): ChartModule {
   return {
     name: 'note',
     attach({ main, text, watch }) {
-      const label = document.createElement('div')
-      const words = label.appendChild(document.createElement('span'))
-      const button = label.appendChild(document.createElement('button'))
+      const label = document.createElement('div');
+      const words = label.appendChild(document.createElement('span'));
+      const button = label.appendChild(document.createElement('button'));
       Object.assign(label.style, {
         padding: '1px 6px',
         background: 'var(--candlespan-popover)',
         border: '1px solid var(--candlespan-border)',
         borderRadius: 'var(--candlespan-radius)',
-      })
-      button.type = 'button' // or it would send a form around the chart
-      button.textContent = '×'
+      });
+      button.type = 'button'; // or it would send a form around the chart
+      button.textContent = '×';
       Object.assign(button.style, {
         minWidth: '24px', // room for a finger
         minHeight: '24px',
@@ -812,19 +819,19 @@ export function note(price = 100): ChartModule {
         color: 'inherit',
         background: 'transparent',
         border: 'none',
-      })
+      });
       watch(() => {
-        words.textContent = `${text('Note')} ${main.format(price)}`
-        button.setAttribute('aria-label', text('Remove the note'))
-      })
+        words.textContent = `${text('Note')} ${main.format(price)}`;
+        button.setAttribute('aria-label', text('Remove the note'));
+      });
       const remove = main.addElement(label, ({ height, legendHeight, y }) => {
-        const middle = y(price)
-        if (middle < legendHeight || middle > height) return null // the price is not in the picture, or under the legend
-        return { x: 8, y: middle - label.offsetHeight / 2 }
-      })
-      button.onclick = remove
+        const middle = y(price);
+        if (middle < legendHeight || middle > height) return null; // the price is not in the picture, or under the legend
+        return { x: 8, y: middle - label.offsetHeight / 2 };
+      });
+      button.onclick = remove;
     },
-  }
+  };
 }
 ```
 
@@ -848,17 +855,17 @@ This one is a button that opens a list of intervals, and it works with a mouse, 
 A page has it ready in [`@candlespan/toolbar/interval-menu`](interval-menu.md). There is no button or popup to import, so copy from it what you need:
 
 ```ts
-import type { ChartModule, ChartState } from '@candlespan/core'
+import type { ChartModule, ChartState } from '@candlespan/core';
 
 /** A button with the interval of the chart, which opens a list of all that the symbol has. */
 export function intervalMenu(): ChartModule {
   return {
     name: 'interval-menu',
     attach({ addElement, text, update, watch }) {
-      let state: ChartState
-      const menu = document.createElement('div')
-      const button = menu.appendChild(document.createElement('button'))
-      const popup = menu.appendChild(document.createElement('div'))
+      let state: ChartState;
+      const menu = document.createElement('div');
+      const button = menu.appendChild(document.createElement('button'));
+      const popup = menu.appendChild(document.createElement('div'));
       const control = {
         all: 'revert', // first: the page may have rules for every button
         padding: '0 10px',
@@ -867,9 +874,9 @@ export function intervalMenu(): ChartModule {
         background: 'transparent',
         minHeight: matchMedia('(any-pointer: coarse)').matches ? '36px' : '28px', // room for a finger
         borderRadius: 'var(--candlespan-radius)',
-      }
-      button.type = 'button' // or it would send a form around the chart
-      Object.assign(button.style, control, { border: '1px solid var(--candlespan-input)' })
+      };
+      button.type = 'button'; // or it would send a form around the chart
+      Object.assign(button.style, control, { border: '1px solid var(--candlespan-input)' });
       Object.assign(popup.style, {
         position: 'absolute',
         top: 'var(--candlespan-popup-top)', // down from the row, up from the dock
@@ -881,93 +888,93 @@ export function intervalMenu(): ChartModule {
         background: 'var(--candlespan-popover)',
         border: '1px solid var(--candlespan-border)',
         borderRadius: 'var(--candlespan-radius)',
-      })
+      });
 
       const closeOutside = (event: Event) => {
-        if (!event.composedPath().includes(menu)) close()
-      }
+        if (!event.composedPath().includes(menu)) close();
+      };
       // In a frame this is all that is heard of a press on the page around it, and the focus has to stay there.
       const closeFrame = () => {
-        if (self !== top) close(false)
-      }
+        if (self !== top) close(false);
+      };
       const close = (takesFocus = true) => {
         // Before the popup goes, or the focus would be nowhere.
-        if (takesFocus && popup.matches(':focus-within')) button.focus()
-        popup.style.display = 'none'
-        button.setAttribute('aria-expanded', 'false')
-        removeEventListener('pointerdown', closeOutside, true)
-        removeEventListener('blur', closeFrame)
-      }
+        if (takesFocus && popup.matches(':focus-within')) button.focus();
+        popup.style.display = 'none';
+        button.setAttribute('aria-expanded', 'false');
+        removeEventListener('pointerdown', closeOutside, true);
+        removeEventListener('blur', closeFrame);
+      };
       const open = () => {
-        const { info, interval: current } = state
-        if (!info) return // the symbol is still loading
+        const { info, interval: current } = state;
+        if (!info) return; // the symbol is still loading
         const items = info.intervals.map((interval) => {
-          const item = document.createElement('button')
-          item.type = 'button'
-          item.textContent = interval
-          item.setAttribute('aria-current', String(interval === current))
-          const background = interval === current ? 'var(--candlespan-accent)' : 'transparent'
-          Object.assign(item.style, control, { border: 'none', background })
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.textContent = interval;
+          item.setAttribute('aria-current', String(interval === current));
+          const background = interval === current ? 'var(--candlespan-accent)' : 'transparent';
+          Object.assign(item.style, control, { border: 'none', background });
           item.onclick = () => {
-            close()
-            update({ interval })
-          }
-          return item
-        })
-        popup.replaceChildren(...items)
-        popup.style.display = 'grid'
-        const left = button.getBoundingClientRect().left - popup.offsetParent!.getBoundingClientRect().left
-        popup.style.left = `min(${left}px, 100% - ${popup.offsetWidth}px)`
-        button.setAttribute('aria-expanded', 'true')
-        addEventListener('pointerdown', closeOutside, true)
-        addEventListener('blur', closeFrame)
-        items[Math.max(0, info.intervals.indexOf(current))]?.focus()
-      }
+            close();
+            update({ interval });
+          };
+          return item;
+        });
+        popup.replaceChildren(...items);
+        popup.style.display = 'grid';
+        const left = button.getBoundingClientRect().left - popup.offsetParent!.getBoundingClientRect().left;
+        popup.style.left = `min(${left}px, 100% - ${popup.offsetWidth}px)`;
+        button.setAttribute('aria-expanded', 'true');
+        addEventListener('pointerdown', closeOutside, true);
+        addEventListener('blur', closeFrame);
+        items[Math.max(0, info.intervals.indexOf(current))]?.focus();
+      };
 
-      button.onclick = () => (popup.style.display === 'none' ? open() : close())
+      button.onclick = () => (popup.style.display === 'none' ? open() : close());
       menu.onkeydown = (event) => {
-        const isOpen = popup.style.display !== 'none'
-        if (event.key === 'Enter' && event.repeat) event.preventDefault() // a held Enter would press the next button too
-        if (event.key !== 'Escape' || !isOpen) return
-        event.preventDefault() // the same Escape could close the dialog that the chart is in
-        event.stopPropagation()
-        close()
-      }
+        const isOpen = popup.style.display !== 'none';
+        if (event.key === 'Enter' && event.repeat) event.preventDefault(); // a held Enter would press the next button too
+        if (event.key !== 'Escape' || !isOpen) return;
+        event.preventDefault(); // the same Escape could close the dialog that the chart is in
+        event.stopPropagation();
+        close();
+      };
       menu.addEventListener('focusout', ({ relatedTarget }) => {
-        if (relatedTarget && !menu.contains(relatedTarget as Node)) close()
-      })
-      close()
+        if (relatedTarget && !menu.contains(relatedTarget as Node)) close();
+      });
+      close();
 
       watch((next) => {
-        if (next.info !== state?.info) close() // another symbol has other intervals
-        state = next
-        button.textContent = next.interval
-        button.setAttribute('aria-label', text('Interval: {interval}', { interval: next.interval }))
-      })
-      addElement('end', menu)
-      return close // takes the listeners off the window
+        if (next.info !== state?.info) close(); // another symbol has other intervals
+        state = next;
+        button.textContent = next.interval;
+        button.setAttribute('aria-label', text('Interval: {interval}', { interval: next.interval }));
+      });
+      addElement('end', menu);
+      return close; // takes the listeners off the window
     },
-  }
+  };
 }
 ```
 
 The row, the dock and the chart have the colors of [`theme.controls`](theme-and-language.md)
 as custom properties, so your elements fit every theme and change with it:
 
-| Property | For |
-|---|---|
-| `--candlespan-popover` | Background of a popup |
-| `--candlespan-border` | Border of a popup |
-| `--candlespan-input` | Border of a field or a button |
-| `--candlespan-accent` | Behind what is hovered or chosen |
-| `--candlespan-accent-foreground` | Text and icon of a button that is hovered or open |
-| `--candlespan-primary`, `--candlespan-primary-foreground` | The main button, and what stands on it |
-| `--candlespan-muted-foreground` | Secondary text |
-| `--candlespan-ring`, `--candlespan-halo` | Border of a control with the focus, and what is around it |
-| `--candlespan-destructive` | A wrong value |
-| `--candlespan-radius` | Corners |
-| `--candlespan-height` | Only in the row and the dock, and not a color: the height of the chart |
-| `--candlespan-popup-top`, `--candlespan-popup-bottom` | Only there too: `top` and `bottom` of a popup that opens from it |
+| Property                                                  | For                                                                    |
+| --------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `--candlespan-popover`                                    | Background of a popup                                                  |
+| `--candlespan-border`                                     | Border of a popup                                                      |
+| `--candlespan-input`                                      | Border of a field or a button                                          |
+| `--candlespan-accent`                                     | Behind what is hovered or chosen                                       |
+| `--candlespan-accent-foreground`                          | Text and icon of a button that is hovered or open                      |
+| `--candlespan-primary`, `--candlespan-primary-foreground` | The main button, and what stands on it                                 |
+| `--candlespan-muted-foreground`                           | Secondary text                                                         |
+| `--candlespan-ring`, `--candlespan-halo`                  | Border of a control with the focus, and what is around it              |
+| `--candlespan-destructive`                                | A wrong value                                                          |
+| `--candlespan-radius`                                     | Corners                                                                |
+| `--candlespan-height`                                     | Only in the row and the dock, and not a color: the height of the chart |
+| `--candlespan-popup-top`, `--candlespan-popup-bottom`     | Only there too: `top` and `bottom` of a popup that opens from it       |
 
 - The row and the dock have a `position`, so a popup with `position: absolute` and the two properties above opens right below the row or right above the dock, as long as no element of yours in between has a `position` too. One that has would also be cut off by the dock, because that scrolls. With `max-height: var(--candlespan-height)` and `box-sizing: border-box` it ends inside the chart. That matters, because the page may cut off what is outside.
 - The row takes its height from the chart. An element that comes and goes in a row that is empty without it, such as the field of `level`, makes the chart jump each time. If that is in the way, keep something in the row, such as the button of this menu.
@@ -985,16 +992,16 @@ gets narrower. Where both together have less than 640 pixels, as on a phone, the
 element stands below the chart, which gets lower. This one is a field for notes:
 
 ```ts
-import type { ChartModule } from '@candlespan/core'
+import type { ChartModule } from '@candlespan/core';
 
 /** A field beside the chart for notes. Each symbol has its own. */
 export function notes(): ChartModule {
   return {
     name: 'notes',
     attach({ addElement, text, watch }) {
-      const written = new Map<string, string>()
-      let symbol: string
-      const field = document.createElement('textarea')
+      const written = new Map<string, string>();
+      let symbol: string;
+      const field = document.createElement('textarea');
       Object.assign(field.style, {
         display: 'block',
         boxSizing: 'border-box',
@@ -1008,16 +1015,16 @@ export function notes(): ChartModule {
         color: 'inherit',
         background: 'transparent',
         border: '1px solid var(--candlespan-border)',
-      })
-      field.oninput = () => written.set(symbol, field.value)
+      });
+      field.oninput = () => written.set(symbol, field.value);
       watch((state) => {
-        if (state.symbol !== symbol) field.value = written.get(state.symbol) ?? ''
-        symbol = state.symbol
-        field.setAttribute('aria-label', text('Notes about {symbol}', { symbol }))
-      })
-      addElement('side', field)
+        if (state.symbol !== symbol) field.value = written.get(state.symbol) ?? '';
+        symbol = state.symbol;
+        field.setAttribute('aria-label', text('Notes about {symbol}', { symbol }));
+      });
+      addElement('side', field);
     },
-  }
+  };
 }
 ```
 
@@ -1052,37 +1059,37 @@ an `AbortSignal` for that. This module loads a headline when the trader presses
 its button:
 
 ```ts
-import type { ChartModule } from '@candlespan/core'
+import type { ChartModule } from '@candlespan/core';
 
 /** A button above the chart that loads the newest headline about the symbol and shows it. */
 export function news(): ChartModule {
   return {
     name: 'news',
     attach({ addElement, reportError, scope, text, watch }) {
-      let symbol: string
-      let headline: string | undefined
-      const button = document.createElement('button')
-      button.type = 'button'
-      const show = () => (button.textContent = headline ?? text('News'))
+      let symbol: string;
+      let headline: string | undefined;
+      const button = document.createElement('button');
+      button.type = 'button';
+      const show = () => (button.textContent = headline ?? text('News'));
       watch((state) => {
-        if (state.symbol !== symbol) headline = undefined
-        symbol = state.symbol
-        show() // also for a new language
-      })
+        if (state.symbol !== symbol) headline = undefined;
+        symbol = state.symbol;
+        show(); // also for a new language
+      });
       button.onclick = async () => {
-        const { signal } = scope()
+        const { signal } = scope();
         try {
-          const response = await fetch(`/news?symbol=${encodeURIComponent(symbol)}`, { signal })
-          if (!response.ok) throw new Error(`No news: HTTP ${response.status}`)
-          headline = await response.text()
-          show()
+          const response = await fetch(`/news?symbol=${encodeURIComponent(symbol)}`, { signal });
+          if (!response.ok) throw new Error(`No news: HTTP ${response.status}`);
+          headline = await response.text();
+          show();
         } catch (error) {
-          if (!signal.aborted) reportError(error) // else the trader has gone on to another symbol
+          if (!signal.aborted) reportError(error); // else the trader has gone on to another symbol
         }
-      }
-      addElement('top', button)
+      };
+      addElement('top', button);
     },
-  }
+  };
 }
 ```
 
@@ -1096,13 +1103,13 @@ export function news(): ChartModule {
 without such a module does not load it. The promise is true once a frame shows it:
 
 ```ts
-import type { ModuleChart } from '@candlespan/core'
-import { places } from '@candlespan/core/places'
+import type { ModuleChart } from '@candlespan/core';
+import { places } from '@candlespan/core/places';
 
 /** Brings a trade into the picture. Where it closed is optional. */
 export async function showTrade({ show, notice, text }: ModuleChart, opened: number, price: number, closed?: number) {
-  const isShown = await show(places, { from: opened, to: closed, low: price })
-  if (!isShown) notice(text('Too far back'))
+  const isShown = await show(places, { from: opened, to: closed, low: price });
+  if (!isShown) notice(text('Too far back'));
 }
 ```
 
@@ -1123,41 +1130,44 @@ live prices. This module writes the price of an index into the legend, at the ba
 under the crosshair:
 
 ```ts
-import type { ChartModule } from '@candlespan/core'
-import { legendRows } from '@candlespan/core/legend-rows'
-import { otherSymbols, pricesAt } from '@candlespan/core/other-symbols'
+import type { ChartModule } from '@candlespan/core';
+import { legendRows } from '@candlespan/core/legend-rows';
+import { otherSymbols, pricesAt } from '@candlespan/core/other-symbols';
 
 /** The price of another symbol in the legend. */
 export function otherPrice(symbol = 'SPX'): ChartModule {
   return {
     name: 'otherPrice',
     attach({ loadSymbol, main }) {
-      const other = loadSymbol(otherSymbols, symbol)
-      let priceAt: ReturnType<typeof pricesAt> = () => null
+      const other = loadSymbol(otherSymbols, symbol);
+      let priceAt: ReturnType<typeof pricesAt> = () => null;
       main.addLayer({
         update({ bars, interval, symbol: { timezone } }) {
-          priceAt = pricesAt(bars, other.bars, { interval, timezone })
+          priceAt = pricesAt(bars, other.bars, { interval, timezone });
         },
         draw() {},
         legend: legendRows((index) => {
-          const price = priceAt(index)
-          return { label: other.info?.name ?? symbol, values: price === null ? [] : [{ text: other.format(price), color: '#3b82f6' }] }
+          const price = priceAt(index);
+          return {
+            label: other.info?.name ?? symbol,
+            values: price === null ? [] : [{ text: other.format(price), color: '#3b82f6' }],
+          };
         }),
-      })
+      });
     },
-  }
+  };
 }
 ```
 
-| `loadSymbol` returns | |
-|---|---|
-| `info` | Its [`SymbolInfo`](datafeed.md), `null` until it is known. |
-| `bars` | Frozen, and the same list during a frame. Empty while it loads after a change of the interval. |
-| `status`, `message`, `live` | As in the [state](options.md#state) of a chart, but of this symbol. |
-| `missing` | `'loading'` or `'failed'` while it has no bars for a part of the picture. A failed page is asked for again. |
-| `format(price)` | A price as a text, by its own tick size and in the language of the chart. |
-| `reload(datafeed)` | Loads again behind the old bars. |
-| `remove()` | Ends its subscription. The end of your module does it too. |
+| `loadSymbol` returns        |                                                                                                             |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `info`                      | Its [`SymbolInfo`](datafeed.md), `null` until it is known.                                                  |
+| `bars`                      | Frozen, and the same list during a frame. Empty while it loads after a change of the interval.              |
+| `status`, `message`, `live` | As in the [state](options.md#state) of a chart, but of this symbol.                                         |
+| `missing`                   | `'loading'` or `'failed'` while it has no bars for a part of the picture. A failed page is asked for again. |
+| `format(price)`             | A price as a text, by its own tick size and in the language of the chart.                                   |
+| `reload(datafeed)`          | Loads again behind the old bars.                                                                            |
+| `remove()`                  | Ends its subscription. The end of your module does it too.                                                  |
 
 - **Take a price from `pricesAt`, and never by index.** Another market has other hours and other holidays, so bar 100 of one is not bar 100 of the other. `pricesAt` gives the last price that was known when the bar of the chart opened, and for the last bar, while it is open, the newest one. Days, weeks and months belong together by their date. It is `null` before the first bar of the other symbol, and after its last one if it is no longer traded.
 - After each change of the symbol `update` is called for the layers of your module, also if the bars of the chart are the same. No other module hears of it. `state` and `onChange` of the chart never tell anything of another symbol.
@@ -1168,12 +1178,12 @@ export function otherPrice(symbol = 'SPX'): ChartModule {
 The second argument is the symbol, the third one its datafeed. `chart.datafeed()`
 returns that of the chart, which the page can change at any time:
 
-| The page changes | A symbol without a datafeed | One with a datafeed |
-|---|---|---|
-| the symbol or the interval | stays with the datafeed that it has | the same |
-| the datafeed, for example after a new login | loads again from the new one | nothing |
-| datafeed and symbol, before the bars are there | has failed and has no prices, and `onError` gets a `module-error`: the same name can be another company at the new one. `reload()` loads it from there, and if the chart goes back it is there again | nothing |
-| `chart.reload()` | loads again | loads again |
+| The page changes                               | A symbol without a datafeed                                                                                                                                                                          | One with a datafeed |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| the symbol or the interval                     | stays with the datafeed that it has                                                                                                                                                                  | the same            |
+| the datafeed, for example after a new login    | loads again from the new one                                                                                                                                                                         | nothing             |
+| datafeed and symbol, before the bars are there | has failed and has no prices, and `onError` gets a `module-error`: the same name can be another company at the new one. `reload()` loads it from there, and if the chart goes back it is there again | nothing             |
+| `chart.reload()`                               | loads again                                                                                                                                                                                          | loads again         |
 
 `reload(datafeed)` gives it one of its own from then on.
 
@@ -1184,29 +1194,29 @@ gained does. A layer with `other` tells the chart its prices, and the chart puts
 one where its percentage stands:
 
 ```ts
-import type { ChartModule, OtherPrices } from '@candlespan/core'
-import { otherSymbols, pricesAt } from '@candlespan/core/other-symbols'
+import type { ChartModule, OtherPrices } from '@candlespan/core';
+import { otherSymbols, pricesAt } from '@candlespan/core/other-symbols';
 
 /** Another symbol as a line, by what it has gained since the first visible bar. */
 export function indexLine(symbol = 'SPX', color = '#f59e0b'): ChartModule {
   return {
     name: 'indexLine',
     attach({ loadSymbol, main }) {
-      const index = loadSymbol(otherSymbols, symbol)
-      let priceAt: OtherPrices['price'] = () => null
+      const index = loadSymbol(otherSymbols, symbol);
+      let priceAt: OtherPrices['price'] = () => null;
       main.addLayer({
         other: { symbol: index, price: (bar) => priceAt(bar), color },
         update({ bars, interval, symbol: { timezone } }) {
-          priceAt = pricesAt(bars, index.bars, { interval, timezone })
+          priceAt = pricesAt(bars, index.bars, { interval, timezone });
         },
         draw(painter, { from, to, x, y }) {
-          const points: number[] = []
-          for (let bar = from; bar <= to; bar++) points.push(x(bar), y(priceAt(bar) ?? NaN))
-          painter.line(points, 2, color)
+          const points: number[] = [];
+          for (let bar = from; bar <= to; bar++) points.push(x(bar), y(priceAt(bar) ?? NaN));
+          painter.line(points, 2, color);
         },
-      })
+      });
     },
-  }
+  };
 }
 ```
 
@@ -1227,17 +1237,17 @@ checks each value, keeps it while your module is replaced or fails, and knows wh
 the choice of the trader and what is the default of the page:
 
 ```ts
-import type { ChartModule, ModuleSettings } from '@candlespan/core'
+import type { ChartModule, ModuleSettings } from '@candlespan/core';
 
 interface Settings {
-  width: number
-  line: 'solid' | 'dashed'
-  prices: readonly number[]
+  width: number;
+  line: 'solid' | 'dashed';
+  prices: readonly number[];
 }
 interface Api {
-  set: ModuleSettings<Settings>['set']
-  update: ModuleSettings<Settings>['setDefaults']
-  add(price: number): void
+  set: ModuleSettings<Settings>['set'];
+  update: ModuleSettings<Settings>['setDefaults'];
+  add(price: number): void;
 }
 
 /** Lines at prices that the trader chooses. */
@@ -1250,45 +1260,45 @@ export function levels(options: { width?: number } = {}): ChartModule<'acmeLevel
       prices: {
         default: [],
         read(value) {
-          if (Array.isArray(value) && value.every(Number.isFinite)) return value
-          throw new TypeError('needs a list of numbers')
+          if (Array.isArray(value) && value.every(Number.isFinite)) return value;
+          throw new TypeError('needs a list of numbers');
         },
       },
     },
     attach({ main, settings, redraw }) {
       main.addLayer({
         draw(painter, { width, y, theme }) {
-          const { line, prices, width: thickness } = settings.now
-          const step = line === 'solid' ? width : 8
+          const { line, prices, width: thickness } = settings.now;
+          const step = line === 'solid' ? width : 8;
           for (const price of prices) {
             for (let x = 0; x < width; x += step * 2) {
-              painter.line([x, y(price), Math.min(x + step, width), y(price)], thickness, theme.text)
+              painter.line([x, y(price), Math.min(x + step, width), y(price)], thickness, theme.text);
             }
           }
         },
-      })
-      settings.watch(redraw)
+      });
+      settings.watch(redraw);
       return {
         api: {
           set: settings.set,
           update: settings.setDefaults,
           add: (price) => settings.set({ prices: [...settings.now.prices, price] }),
         },
-      }
+      };
     },
-  }
+  };
 }
 ```
 
-| `chart.settings` | |
-|---|---|
-| `now` | What counts: the value of the trader, or else that of the page. The same object until something changes. |
-| `from` | Where each value comes from: `'page'`, `'layout'` or `'person'`. |
-| `fixed` | The names that the page has taken from the trader with [`fixed`](options.md#change-them-later). `set` throws for them, so leave out their buttons and fields. |
-| `opened` | How often the page has opened another layout with `chart.open`. If you offer an undo, end it when this changes, or it puts a value of the old layout into the new one. |
-| `watch(listener)` | Calls it now and after every change, whoever made it. |
-| `set(changes, home)` | For the trader. `undefined` takes a value back, as a button "Default". What does not fit throws, and then nothing has changed. |
-| `setDefaults(changes)` | For the page, in this chart. What the trader has set stays. |
+| `chart.settings`       |                                                                                                                                                                        |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `now`                  | What counts: the value of the trader, or else that of the page. The same object until something changes.                                                               |
+| `from`                 | Where each value comes from: `'page'`, `'layout'` or `'person'`.                                                                                                       |
+| `fixed`                | The names that the page has taken from the trader with [`fixed`](options.md#change-them-later). `set` throws for them, so leave out their buttons and fields.          |
+| `opened`               | How often the page has opened another layout with `chart.open`. If you offer an undo, end it when this changes, or it puts a value of the old layout into the new one. |
+| `watch(listener)`      | Calls it now and after every change, whoever made it.                                                                                                                  |
+| `set(changes, home)`   | For the trader. `undefined` takes a value back, as a button "Default". What does not fit throws, and then nothing has changed.                                         |
+| `setDefaults(changes)` | For the page, in this chart. What the trader has set stays.                                                                                                            |
 
 - **A button of your own acts for the trader, so it calls `set`. `update` is what the page wants as a default, and does nothing for a trader who has already chosen.** Offer both in your API, under these names.
 - A field has the `type` `number`, `integer`, `percent` for a share (0.2 is shown as 20%), `color`, `switch`, `choice`, `text` or `source`, a `label` and a `default`. Labels are English and [translated](#texts-and-translations).
@@ -1306,36 +1316,36 @@ trader wants. `null` takes it back, and so does the end of your module. This but
 turns the grid off and on:
 
 ```ts
-import type { ChartModule } from '@candlespan/core'
+import type { ChartModule } from '@candlespan/core';
 
 /** A button above the chart for its grid. */
 export function gridButton(): ChartModule {
   return {
     name: 'acmeGrid',
     attach({ addElement, setOptions, text, watch }) {
-      const button = document.createElement('button')
-      button.type = 'button'
-      let isOff = false
-      const show = () => button.setAttribute('aria-pressed', String(!isOff))
-      watch(() => (button.textContent = text('Grid')))
-      show()
+      const button = document.createElement('button');
+      button.type = 'button';
+      let isOff = false;
+      const show = () => button.setAttribute('aria-pressed', String(!isOff));
+      watch(() => (button.textContent = text('Grid')));
+      show();
       button.onclick = () => {
-        isOff = !isOff
-        setOptions(isOff ? { grid: false } : null)
-        show()
-      }
-      addElement('top', button)
+        isOff = !isOff;
+        setOptions(isOff ? { grid: false } : null);
+        show();
+      };
+      addElement('top', button);
     },
-  }
+  };
 }
 ```
 
-| `setOptions` | |
-|---|---|
-| `grid` | `false`: no lines. `true`: the lines of the page, and both if it has none. |
+| `setOptions`        |                                                                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `grid`              | `false`: no lines. `true`: the lines of the page, and both if it has none.                                                                        |
 | `prices`, `modules` | The two parts of the [legend](options.md#look-and-input), each by itself. `true` also counts over `legend: false`, and then shows only this part. |
-| `up`, `down` | In place of the two colors of the theme: in candles, volume, legend and every module that reads the theme. |
-| `timezone` | An IANA name, or `'exchange'` for the one of the symbol. While it is another clock than that of the page, the legend names it. |
+| `up`, `down`        | In place of the two colors of the theme: in candles, volume, legend and every module that reads the theme.                                        |
+| `timezone`          | An IANA name, or `'exchange'` for the one of the symbol. While it is another clock than that of the page, the legend names it.                    |
 
 - What is missing or `undefined` is as the page has it.
 - **The last module in the list counts, with its whole object.** What another one has set for a field that is missing there does not count.
@@ -1349,25 +1359,25 @@ export function gridButton(): ChartModule {
 and whenever one comes or goes:
 
 ```ts
-import type { ChartModule } from '@candlespan/core'
+import type { ChartModule } from '@candlespan/core';
 
 /** A line for each switch of each module, in an element of the page. */
 export const switches = (place: HTMLElement): ChartModule<'switches'> => ({
   name: 'switches',
   attach({ text, whole }) {
     whole.settings.watchTables((tables) => {
-      place.replaceChildren()
+      place.replaceChildren();
       for (const { fields, settings, title } of tables) {
         for (const [key, field] of Object.entries(fields)) {
-          if (field.type !== 'switch' || settings.fixed.includes(key)) continue
-          const button = place.appendChild(document.createElement('button'))
-          button.textContent = `${text(title)}: ${text(field.label)}`
-          button.onclick = () => settings.set({ [key]: !settings.now[key] })
+          if (field.type !== 'switch' || settings.fixed.includes(key)) continue;
+          const button = place.appendChild(document.createElement('button'));
+          button.textContent = `${text(title)}: ${text(field.label)}`;
+          button.onclick = () => settings.set({ [key]: !settings.now[key] });
         }
       }
-    })
+    });
   },
-})
+});
 ```
 
 ## Several charts at once
@@ -1377,36 +1387,36 @@ connect them. `linked` is made of these. `link` comes from
 `chart.link(links)` with `links` of `@candlespan/core/links`, so a page without such a module
 does not load it:
 
-| | |
-|---|---|
-| `whole.hold(run)` | Changes several charts in `run`. `onChange` of each is called after that, once. |
-| `whole.afterHold(run)` | Calls it at once, or after the outermost `hold`, also if that threw. For what you tell the page yourself. Not called once your module has left, except for what its cleanup has asked for. |
-| `whole.isTelling` | A page hears of a change right now. Pass on nothing that it changes meanwhile. |
-| `whole.saving` | All that a trader has set in the chart: `now`, `open(saved)`, and `watch(listener, isNew)` in place of `onSave` of the page. Of several modules that watch, the last one is told, and when it leaves the one before it. `isNew` says whether the trader has nothing saved yet that a change of this chart would go into. While it returns `undefined`, or is missing, nothing comes to the chart that is only for new ones. |
-| `link.watchUse(listener)` | Somebody works on this chart: a press, an input, or a key that did something. The listener returns what is to be done. It runs at once, but for a key only when it is known to have done something, and another chart can have been pressed by then. |
-| `link.mark(true)` | A frame around the chart. |
-| `link.placeRow(element, isShown)` | The row and the dock stand in an element of the page. `null`: back to the chart. |
-| `link.crosshair.watch(listener)` | Which bar the pointer is at, and at what price of the main pane. `null`: nowhere. |
-| `link.crosshair.show({ index, price })` | Shows it here for another chart, until `null`. Other modules do not see it. With `price: null` it is a line at the time alone. |
+|                                         |                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `whole.hold(run)`                       | Changes several charts in `run`. `onChange` of each is called after that, once.                                                                                                                                                                                                                                                                                                                                             |
+| `whole.afterHold(run)`                  | Calls it at once, or after the outermost `hold`, also if that threw. For what you tell the page yourself. Not called once your module has left, except for what its cleanup has asked for.                                                                                                                                                                                                                                  |
+| `whole.isTelling`                       | A page hears of a change right now. Pass on nothing that it changes meanwhile.                                                                                                                                                                                                                                                                                                                                              |
+| `whole.saving`                          | All that a trader has set in the chart: `now`, `open(saved)`, and `watch(listener, isNew)` in place of `onSave` of the page. Of several modules that watch, the last one is told, and when it leaves the one before it. `isNew` says whether the trader has nothing saved yet that a change of this chart would go into. While it returns `undefined`, or is missing, nothing comes to the chart that is only for new ones. |
+| `link.watchUse(listener)`               | Somebody works on this chart: a press, an input, or a key that did something. The listener returns what is to be done. It runs at once, but for a key only when it is known to have done something, and another chart can have been pressed by then.                                                                                                                                                                        |
+| `link.mark(true)`                       | A frame around the chart.                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `link.placeRow(element, isShown)`       | The row and the dock stand in an element of the page. `null`: back to the chart.                                                                                                                                                                                                                                                                                                                                            |
+| `link.crosshair.watch(listener)`        | Which bar the pointer is at, and at what price of the main pane. `null`: nowhere.                                                                                                                                                                                                                                                                                                                                           |
+| `link.crosshair.show({ index, price })` | Shows it here for another chart, until `null`. Other modules do not see it. With `price: null` it is a line at the time alone.                                                                                                                                                                                                                                                                                              |
 
 ```ts
-import type { ChartModule, WholeChart } from '@candlespan/core'
+import type { ChartModule, WholeChart } from '@candlespan/core';
 
 /** One object for all charts: a symbol that is chosen in one of them goes to all. */
 export function sameSymbol(): ChartModule {
-  const charts = new Map<(symbol: string) => void, WholeChart>()
+  const charts = new Map<(symbol: string) => void, WholeChart>();
   return {
     name: 'sameSymbol',
     attach({ update, watch, whole }) {
-      const set = (symbol: string) => update({ symbol })
-      charts.set(set, whole)
+      const set = (symbol: string) => update({ symbol });
+      charts.set(set, whole);
       watch(({ symbol }) => {
-        if (whole.isTelling) return
-        whole.hold(() => [...charts.keys()].forEach((each) => each !== set && each(symbol)))
-      })
-      return () => void charts.delete(set)
+        if (whole.isTelling) return;
+        whole.hold(() => [...charts.keys()].forEach((each) => each !== set && each(symbol)));
+      });
+      return () => void charts.delete(set);
     },
-  }
+  };
 }
 ```
 
@@ -1435,12 +1445,12 @@ them at the start, and from the main entry they would bring the whole module alo
 The page adds them to its language:
 
 ```ts
-import { language } from '@candlespan/core/i18n'
-import { pl } from '@candlespan/core/i18n/pl'
+import { language } from '@candlespan/core/i18n';
+import { pl } from '@candlespan/core/i18n/pl';
 
-const texts = { 'High/Low': 'Maks./min.', 'Interval: {interval}': 'Interwał: {interval}' }
+const texts = { 'High/Low': 'Maks./min.', 'Interval: {interval}': 'Interwał: {interval}' };
 
-export const polish = language(pl, { texts })
+export const polish = language(pl, { texts });
 ```
 
 ## An API with types
@@ -1448,13 +1458,18 @@ export const polish = language(pl, { texts })
 What `attach` returns as `api` is there for the page as `chart.modules.<name>`:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { highLow } from 'candlespan-module-high-low'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { highLow } from 'candlespan-module-high-low';
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
-  const chart = createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [highLow({ length: 50 })] })
-  chart.modules.highLow?.update({ length: 20 })
-  return chart
+  const chart = createChart(container, {
+    symbol: 'DEMO',
+    interval: '1m',
+    datafeed,
+    modules: [highLow({ length: 50 })],
+  });
+  chart.modules.highLow?.update({ length: 20 });
+  return chart;
 }
 ```
 
@@ -1514,7 +1529,7 @@ must not wrap the chart. Both are in the README under
 A page can load your module when the chart is there already:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
+import { createChart, type Datafeed } from '@candlespan/core';
 
 export async function show(container: HTMLElement, datafeed: Datafeed) {
   const chart = createChart(container, {
@@ -1522,9 +1537,9 @@ export async function show(container: HTMLElement, datafeed: Datafeed) {
     interval: '1m',
     datafeed,
     modules: [() => import('candlespan-module-high-low').then(({ highLow }) => highLow({ length: 50 }))],
-  })
-  const { highLow } = await chart.ready()
-  highLow.update({ length: 20 })
+  });
+  const { highLow } = await chart.ready();
+  highLow.update({ length: 20 });
 }
 ```
 
@@ -1541,28 +1556,28 @@ a bar or a price stands in its picture, so put a second module next to yours tha
 does:
 
 ```ts
-import type { ChartModule, Frame } from '@candlespan/core'
+import type { ChartModule, Frame } from '@candlespan/core';
 
 /** For tests: `chart.modules.probe.frame` is the last picture. A price stands at `frame.y(price)`. */
 export function probe(): ChartModule<'probe', { readonly frame: Frame | undefined }> {
   return {
     name: 'probe',
     attach({ main }) {
-      let last: Frame | undefined
+      let last: Frame | undefined;
       main.addLayer({
         draw(_painter, frame) {
-          last = frame
+          last = frame;
         },
-      })
+      });
       return {
         api: {
           get frame() {
-            return last
+            return last;
           },
         },
-      }
+      };
     },
-  }
+  };
 }
 ```
 

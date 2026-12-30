@@ -1,17 +1,27 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<!-- No script runs here but those of this folder. A text of a trader is only shown. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:; form-action 'none'; base-uri 'none'">
-<title>candlespan</title>
-<style>
-  html, body, #editor { height: 100%; margin: 0; }
-  body { overflow: hidden; }
-</style>
-<script type="module" src="./frame.ts"></script>
-</head>
-<body>
-<div id="editor"></div>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <!-- No script runs here but those of this folder. A text of a trader is only shown. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:; form-action 'none'; base-uri 'none'"
+    />
+    <title>candlespan</title>
+    <style>
+      html,
+      body,
+      #editor {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        overflow: hidden;
+      }
+    </style>
+    <script type="module" src="./frame.ts"></script>
+  </head>
+  <body>
+    <div id="editor"></div>
+  </body>
 </html>

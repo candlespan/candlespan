@@ -1,3 +1,3 @@
-import { marketInfo } from '../../../src/market-info.ts'
+import { marketInfo } from '../../../src/market-info.ts';
 
-export const market = marketInfo({ source: { info: () => ({ status: null }) } })
+export const market = marketInfo({ source: { info: () => ({ status: null }) } });

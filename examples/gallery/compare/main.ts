@@ -1,10 +1,10 @@
-import { createChart } from '@candlespan/core'
-import { compare } from '@candlespan/compare'
-import { correlation, indicators } from '@candlespan/indicators'
-import { intervalMenu } from '@candlespan/toolbar/interval-menu'
-import { priceScale } from '@candlespan/chart-types/scales'
-import { symbolSearch } from '@candlespan/toolbar/symbol-search'
-import { datafeed, search } from './markets.ts'
+import { createChart } from '@candlespan/core';
+import { compare } from '@candlespan/compare';
+import { correlation, indicators } from '@candlespan/indicators';
+import { intervalMenu } from '@candlespan/toolbar/interval-menu';
+import { priceScale } from '@candlespan/chart-types/scales';
+import { symbolSearch } from '@candlespan/toolbar/symbol-search';
+import { datafeed, search } from './markets.ts';
 
 const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
   symbol: 'ACME',
@@ -28,7 +28,7 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
     // Percent since the first visible bar or since a day, or an index that begins at 100.
     priceScale(),
   ],
-})
+});
 
 // Your code can do the same as the field: add('ZETA', { pane: 'own' }), or remove one of `active`.
-console.log('compared at the start', chart.modules.compare?.active)
+console.log('compared at the start', chart.modules.compare?.active);

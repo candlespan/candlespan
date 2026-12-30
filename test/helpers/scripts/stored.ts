@@ -1,12 +1,12 @@
 // Without imports of Node, because a page of the browser tests loads it too.
-import type { StoredScript } from '../../../src/scripts/types.ts'
+import type { StoredScript } from '../../../src/scripts/types.ts';
 
 const inputs = `{
     fast: { type: 'integer', label: 'Fast', default: 10, min: 1, max: 500 },
     slow: { type: 'integer', label: 'Slow', default: 30, min: 2, max: 500 },
     fastColor: { type: 'color', label: 'Fast color', default: '#3b82f6' },
     slowColor: { type: 'color', label: 'Slow color', default: '#e0a030' },
-  }`
+  }`;
 
 const body = `({
   name: 'Two averages',
@@ -18,7 +18,7 @@ const body = `({
     return (bar) => ({ quick: quick(bar.close), calm: calm(bar.close) })
   },
 })
-`
+`;
 
 /** "Two averages" as a storage has it, of the trader and never changed since version 3. */
 export function stored(changes?: Partial<StoredScript>): StoredScript {
@@ -46,5 +46,5 @@ export function stored(changes?: Partial<StoredScript>): StoredScript {
       },
     },
     ...changes,
-  }
+  };
 }

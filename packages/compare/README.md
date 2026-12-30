@@ -10,9 +10,9 @@ npm install @candlespan/core @candlespan/compare @candlespan/toolbar
 ```
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { compare } from '@candlespan/compare'
-import { symbolSearch, type SymbolSearch } from '@candlespan/toolbar/symbol-search'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { compare } from '@candlespan/compare';
+import { symbolSearch, type SymbolSearch } from '@candlespan/toolbar/symbol-search';
 
 export function show(container: HTMLElement, datafeed: Datafeed, search: SymbolSearch) {
   const chart = createChart(container, {
@@ -20,8 +20,8 @@ export function show(container: HTMLElement, datafeed: Datafeed, search: SymbolS
     interval: '1D',
     datafeed,
     modules: [symbolSearch({ search }), compare({ search })],
-  })
-  chart.modules.compare?.add({ symbol: 'SPX' })
+  });
+  chart.modules.compare?.add({ symbol: 'SPX' });
 }
 ```
 

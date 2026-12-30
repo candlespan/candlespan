@@ -20,5 +20,6 @@ export const layouts = {
   'Layouts may be old. Trying again': 'Układy mogą być nieaktualne. Ponawiam',
   'Layout {name} deleted': 'Usunięto układ {name}',
   'Layout {name} is an earlier version now': 'Układ {name} jest teraz we wcześniejszej wersji',
-  'From before each break of 4 hours. There is none yet': 'Sprzed każdej przerwy dłuższej niż 4 godziny. Nie ma jeszcze żadnej',
-}
+  'From before each break of 4 hours. There is none yet':
+    'Sprzed każdej przerwy dłuższej niż 4 godziny. Nie ma jeszcze żadnej',
+};

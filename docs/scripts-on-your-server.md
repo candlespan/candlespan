@@ -22,17 +22,23 @@ drawn as a new one. The code never gets to the page.
    from its own store, runs it apart from everything else, and answers.
 
 ```ts
-import type { LaterAnswer, LaterIndicator, PlotValues } from '@candlespan/indicators'
+import type { LaterAnswer, LaterIndicator, PlotValues } from '@candlespan/indicators';
 
-type Told = Pick<LaterIndicator, 'id' | 'name'> & { version: string; definition: Omit<LaterIndicator, 'id' | 'name' | 'run'> }
-type Plots<T> = Record<string, (T | null)[]>
-type Values = { type: 'values'; times: number[]; values: Plots<number> | Plots<string>; colors: Plots<string> }
+type Told = Pick<LaterIndicator, 'id' | 'name'> & {
+  version: string;
+  definition: Omit<LaterIndicator, 'id' | 'name' | 'run'>;
+};
+type Plots<T> = Record<string, (T | null)[]>;
+type Values = { type: 'values'; times: number[]; values: Plots<number> | Plots<string>; colors: Plots<string> };
 
 async function ask<T>(path: string, question?: object, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(`/studies${path}`, question && { method: 'POST', body: JSON.stringify(question), signal })
+  const response = await fetch(
+    `/studies${path}`,
+    question && { method: 'POST', body: JSON.stringify(question), signal },
+  );
   // The chart asks again by itself: after 2, 10 and 60 seconds, and with the next bar.
-  if (!response.ok) throw new Error(`The server answered with ${response.status}`)
-  return (await response.json()) as T
+  if (!response.ok) throw new Error(`The server answered with ${response.status}`);
+  return (await response.json()) as T;
 }
 
 const studyOf = ({ id, name, version, definition }: Told): LaterIndicator => ({
@@ -41,24 +47,36 @@ const studyOf = ({ id, name, version, definition }: Told): LaterIndicator => ({
   name,
   runs: 'close',
   async run({ bars, inputs, symbol, interval, pressed }, signal): Promise<LaterAnswer> {
-    const last = bars.at(-1)!
-    const question = { version, symbol: symbol.id, interval, inputs, from: bars[0]!.time, to: last.time, close: last.close }
-    const answer = await ask<Values | Exclude<LaterAnswer, { type: 'values' }>>(`/${id}${pressed ? '?pressed' : ''}`, question, signal)
-    if (answer.type !== 'values') return answer
+    const last = bars.at(-1)!;
+    const question = {
+      version,
+      symbol: symbol.id,
+      interval,
+      inputs,
+      from: bars[0]!.time,
+      to: last.time,
+      close: last.close,
+    };
+    const answer = await ask<Values | Exclude<LaterAnswer, { type: 'values' }>>(
+      `/${id}${pressed ? '?pressed' : ''}`,
+      question,
+      signal,
+    );
+    if (answer.type !== 'values') return answer;
     // By the time of the bar and never by its place: your server can lack some.
-    const places = new Map(answer.times.map((time, i) => [time, i]))
-    const inPlace = <T>(list: readonly (T | null)[]) => bars.map(({ time }) => list[places.get(time) ?? -1] ?? null)
+    const places = new Map(answer.times.map((time, i) => [time, i]));
+    const inPlace = <T>(list: readonly (T | null)[]) => bars.map(({ time }) => list[places.get(time) ?? -1] ?? null);
     const plots = Object.entries(answer.values).map(([plot, list]): [string, PlotValues] => {
-      const values = inPlace<number | string>(list) as (number | null)[]
-      const colors = answer.colors[plot]
-      return [plot, colors ? { values, colors: inPlace(colors) } : values]
-    })
-    return { type: 'values', values: Object.fromEntries(plots), warmup: 0 }
+      const values = inPlace<number | string>(list) as (number | null)[];
+      const colors = answer.colors[plot];
+      return [plot, colors ? { values, colors: inPlace(colors) } : values];
+    });
+    return { type: 'values', values: Object.fromEntries(plots), warmup: 0 };
   },
-})
+});
 
 /** For `available` of the indicators, before the chart is created. */
-export const studiesOfServer = async () => (await ask<Told[]>('')).map(studyOf)
+export const studiesOfServer = async () => (await ask<Told[]>('')).map(studyOf);
 ```
 
 `examples/study-server.ts` in our repository is the other half, about 100 lines of Node. Start it with `node`. It

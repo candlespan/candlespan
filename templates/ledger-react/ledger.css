@@ -6,7 +6,9 @@
   height: 100%;
   background: var(--candlespan-background);
   color: var(--candlespan-text);
-  font: 13px/20px system-ui, sans-serif;
+  font:
+    13px/20px system-ui,
+    sans-serif;
 }
 
 /* Lists open down from here, over the plot. */

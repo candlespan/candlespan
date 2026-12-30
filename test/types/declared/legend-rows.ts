@@ -1,3 +1,3 @@
-import { legendRows } from '../../../src/legend-rows.ts'
+import { legendRows } from '../../../src/legend-rows.ts';
 
-export const rows = legendRows((index) => ({ label: String(index), values: [] }))
+export const rows = legendRows((index) => ({ label: String(index), values: [] }));

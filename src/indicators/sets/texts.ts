@@ -8,4 +8,4 @@ export const texts = Object.freeze({
   newer: 'Your sets need a newer version of this page',
   unsavable: 'An indicator on this chart has settings that cannot be saved',
   nothing: 'There is no indicator on this chart',
-})
+});

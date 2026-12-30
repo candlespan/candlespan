@@ -1,98 +1,109 @@
-import type { Clock } from '../clock.ts'
-import { inTime } from '../data/time-limit.ts'
-import { intervalMs } from '../interval.ts'
-import { because } from '../tell-page.ts'
-import { pricesSince, type LastBar } from '../time/adjusted.ts'
-import type { Bar, Interval } from '../types.ts'
-import type { ChartData } from './seat.ts'
-import { LIMIT, POLL } from './source.ts'
-import type { Alert } from './types.ts'
+import type { Clock } from '../clock.ts';
+import { inTime } from '../data/time-limit.ts';
+import { intervalMs } from '../interval.ts';
+import { because } from '../tell-page.ts';
+import { pricesSince, type LastBar } from '../time/adjusted.ts';
+import type { Bar, Interval } from '../types.ts';
+import type { ChartData } from './seat.ts';
+import { LIMIT, POLL } from './source.ts';
+import type { Alert } from './types.ts';
 
-export type PricesNow = ReturnType<typeof pricesSince>
+export type PricesNow = ReturnType<typeof pricesSince>;
 
 /** The newest ones that are older than `before`. */
-export type PastBars = (interval: Interval, before: number, limit: number, signal: AbortSignal) => Promise<readonly Bar[]>
+export type PastBars = (
+  interval: Interval,
+  before: number,
+  limit: number,
+  signal: AbortSignal,
+) => Promise<readonly Bar[]>;
 
-const DAY = 86_400_000
+const DAY = 86_400_000;
 
 interface Asked {
   /** 'asking' until the datafeed has answered. A question that failed is asked again. */
-  answer: PricesNow | 'asking'
+  answer: PricesNow | 'asking';
   /** Of the symbol on the chart: what is asked for ends with it. */
-  readonly signal: AbortSignal
-  cancel(): void
+  readonly signal: AbortSignal;
+  cancel(): void;
 }
 
 export interface BasisParts {
-  readonly clock: Clock
+  readonly clock: Clock;
   /** There is an answer. */
-  changed(): void
-  report(error: unknown): void
+  changed(): void;
+  report(error: unknown): void;
 }
 
 /** Whether the prices of a symbol are still those of the time when an alert was set. A split makes others of all of them. */
 export class Basis {
-  private data: ChartData | null = null
-  private readonly found = new Map<string, PricesNow>()
+  private data: ChartData | null = null;
+  private readonly found = new Map<string, PricesNow>();
   /** Older than what the chart has loaded, so the datafeed was asked. */
-  private readonly asked = new Map<string, Asked>()
-  private readonly parts: BasisParts
-  private isTold = false
+  private readonly asked = new Map<string, Asked>();
+  private readonly parts: BasisParts;
+  private isTold = false;
 
   constructor(parts: BasisParts) {
-    this.parts = parts
+    this.parts = parts;
   }
 
   /** `since(alert)` is 'unknown' only when the datafeed has answered without the bars of then. */
-  since({ symbolId, bar }: Pick<Alert, 'symbolId' | 'bar'>, data: ChartData, past: PastBars, signal: AbortSignal): PricesNow | 'asking' {
-    if (!bar) return 'unknown'
-    const { data: before } = this
+  since(
+    { symbolId, bar }: Pick<Alert, 'symbolId' | 'bar'>,
+    data: ChartData,
+    past: PastBars,
+    signal: AbortSignal,
+  ): PricesNow | 'asking' {
+    if (!bar) return 'unknown';
+    const { data: before } = this;
     // A new price changes nothing in the bars of before.
-    if (data.bars[0] !== before?.bars[0] || data.interval !== before?.interval || data.complete !== before.complete) this.found.clear()
-    if (data.symbol.id !== before?.symbol.id) this.end()
-    this.data = data
-    const key = `${symbolId} ${bar.time} ${bar.interval} ${bar.open}`
-    let found = this.found.get(key)
+    if (data.bars[0] !== before?.bars[0] || data.interval !== before?.interval || data.complete !== before.complete)
+      this.found.clear();
+    if (data.symbol.id !== before?.symbol.id) this.end();
+    this.data = data;
+    const key = `${symbolId} ${bar.time} ${bar.interval} ${bar.open}`;
+    let found = this.found.get(key);
     if (!found) {
-      const { bars, interval, complete, symbol } = data
-      found = pricesSince(bar, bars, { interval, timezone: symbol.timezone, complete })
-      this.found.set(key, found)
+      const { bars, interval, complete, symbol } = data;
+      found = pricesSince(bar, bars, { interval, timezone: symbol.timezone, complete });
+      this.found.set(key, found);
     }
-    if (found !== 'unknown') return found
-    let asked = this.asked.get(key)
+    if (found !== 'unknown') return found;
+    let asked = this.asked.get(key);
     // The trader has looked at another symbol before the answer came.
     if (!asked || (asked.answer === 'asking' && asked.signal.aborted)) {
-      asked = { answer: 'asking', signal, cancel() {} }
-      this.asked.set(key, asked)
-      void this.ask(asked, bar, data, past)
+      asked = { answer: 'asking', signal, cancel() {} };
+      this.asked.set(key, asked);
+      void this.ask(asked, bar, data, past);
     }
-    return asked.answer
+    return asked.answer;
   }
 
   end(): void {
-    for (const each of this.asked.values()) each.cancel()
-    this.asked.clear()
+    for (const each of this.asked.values()) each.cancel();
+    this.asked.clear();
   }
 
   private async ask(asked: Asked, bar: LastBar, data: ChartData, past: PastBars): Promise<void> {
-    const { clock, changed, report } = this.parts
-    const { signal } = asked
-    const { symbol } = data
-    const isOver = () => signal.aborted || ![...this.asked.values()].includes(asked)
+    const { clock, changed, report } = this.parts;
+    const { signal } = asked;
+    const { symbol } = data;
+    const isOver = () => signal.aborted || ![...this.asked.values()].includes(asked);
     // Days reach back further than minutes.
-    const interval = symbol.intervals.includes('1D') ? '1D' : bar.interval
+    const interval = symbol.intervals.includes('1D') ? '1D' : bar.interval;
     try {
-      await null // this can be in the middle of a picture, and the datafeed is code of the page
-      const end = bar.time + (interval === '1D' ? 2 * DAY : intervalMs(interval))
-      const bars = await inTime(LIMIT, (own) => past(interval, end, 5, own), signal, clock)
-      if (isOver()) return
-      asked.answer = pricesSince(bar, bars, { interval, timezone: symbol.timezone, complete: false })
-      changed()
+      await null; // this can be in the middle of a picture, and the datafeed is code of the page
+      const end = bar.time + (interval === '1D' ? 2 * DAY : intervalMs(interval));
+      const bars = await inTime(LIMIT, (own) => past(interval, end, 5, own), signal, clock);
+      if (isOver()) return;
+      asked.answer = pricesSince(bar, bars, { interval, timezone: symbol.timezone, complete: false });
+      changed();
     } catch (cause) {
-      if (isOver()) return
-      if (!this.isTold) report(because('The prices of before cannot be compared, and are asked for again', cause))
-      this.isTold = true
-      asked.cancel = clock.after(POLL, () => void this.ask(asked, bar, data, past))
+      if (isOver()) return;
+      if (!this.isTold) report(because('The prices of before cannot be compared, and are asked for again', cause));
+      this.isTold = true;
+      asked.cancel = clock.after(POLL, () => void this.ask(asked, bar, data, past));
     }
   }
 }

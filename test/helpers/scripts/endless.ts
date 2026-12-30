@@ -1,6 +1,6 @@
 /** A program whose `start` has this body. */
 export const programOf = (body: string) =>
-  `const { script, ema } = require('@candlespan/scripts/sdk'); exports.default = script({ plots: { value: { type: 'line' } }, start() { ${body} } })`
+  `const { script, ema } = require('@candlespan/scripts/sdk'); exports.default = script({ plots: { value: { type: 'line' } }, start() { ${body} } })`;
 
 /**
  * Programs that never end. Not among them: one that takes memory without end, which can take the browser of a developer with it.
@@ -21,4 +21,4 @@ export const endless: Readonly<Record<string, string>> = {
     'const a = new Float64Array(2e7); for (let i = 0; i < a.length; i++) a[i] = (i * 7919) % 20000003; for (;;) { a.sort(); a.reverse() }',
   ),
   'an error whose text never ends': programOf('throw { get message() { for (;;); } }'),
-}
+};

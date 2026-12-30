@@ -10,17 +10,44 @@ npm install @candlespan/core @candlespan/drawings
 ```
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { channel, drawings, fibonacci, horizontalLine, measure, ray, rectangle, regressionChannel, text, trendLine, verticalLine } from '@candlespan/drawings'
-import { localSaved } from '@candlespan/core/storage'
+import { createChart, type Datafeed } from '@candlespan/core';
+import {
+  channel,
+  drawings,
+  fibonacci,
+  horizontalLine,
+  measure,
+  ray,
+  rectangle,
+  regressionChannel,
+  text,
+  trendLine,
+  verticalLine,
+} from '@candlespan/drawings';
+import { localSaved } from '@candlespan/core/storage';
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
-  const { saved, save, moved } = localSaved('person-1', 'main')
+  const { saved, save, moved } = localSaved('person-1', 'main');
   const chart = createChart(container, {
     ...{ symbol: 'DEMO', interval: '1m', datafeed, saved, onSave: save, onChange: moved },
-    modules: [drawings({ available: [trendLine, horizontalLine, verticalLine, ray, channel, regressionChannel, rectangle, fibonacci, measure, text] })],
-  })
-  chart.modules.drawings?.use('trend-line') // what the menu does
+    modules: [
+      drawings({
+        available: [
+          trendLine,
+          horizontalLine,
+          verticalLine,
+          ray,
+          channel,
+          regressionChannel,
+          rectangle,
+          fibonacci,
+          measure,
+          text,
+        ],
+      }),
+    ],
+  });
+  chart.modules.drawings?.use('trend-line'); // what the menu does
 }
 ```
 

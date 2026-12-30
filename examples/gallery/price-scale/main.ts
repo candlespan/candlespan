@@ -1,9 +1,9 @@
-import { createChart } from '@candlespan/core'
-import { priceScale } from '@candlespan/chart-types/scales'
-import { symbolSearch } from '@candlespan/toolbar/symbol-search'
-import { datafeed, search } from './history.ts'
+import { createChart } from '@candlespan/core';
+import { priceScale } from '@candlespan/chart-types/scales';
+import { symbolSearch } from '@candlespan/toolbar/symbol-search';
+import { datafeed, search } from './history.ts';
 
-const container = document.querySelector<HTMLElement>('#chart')!
+const container = document.querySelector<HTMLElement>('#chart')!;
 const chart = createChart(container, {
   symbol: 'ACME',
   interval: '1W',
@@ -21,7 +21,7 @@ const chart = createChart(container, {
   ],
   // What the axis really is at the moment.
   onChange: ({ scale, priceLabels }) => console.log('on the axis', scale, priceLabels),
-})
+});
 
 // Your code can do the same as the menu: set({ labels: 'percent' }).
-console.log('chosen at the start', chart.modules.priceScale?.now)
+console.log('chosen at the start', chart.modules.priceScale?.now);

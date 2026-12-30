@@ -1,3 +1,3 @@
-import { customButton } from '../../../src/custom-button.ts'
+import { customButton } from '../../../src/custom-button.ts';
 
-export const help = customButton({ name: 'help', label: 'Help', onPress() {} })
+export const help = customButton({ name: 'help', label: 'Help', onPress() {} });

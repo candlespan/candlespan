@@ -32,12 +32,16 @@
       "@candlespan/indicators/i18n/*": ["./src/i18n/*/indicators.ts"]
     }
   },
-  "include": [
-    "monaco",
-    "src", "test", "examples", "templates", "build", "*.config.ts"
-  ],
+  "include": ["monaco", "src", "test", "examples", "templates", "build", "*.config.ts"],
   "exclude": [
     "examples/script-project",
-    "**/node_modules", "examples/plain-js", "examples/vite", "examples/react", "examples/svelte", "examples/vue", "examples/angular", "test/types/exact"
+    "**/node_modules",
+    "examples/plain-js",
+    "examples/vite",
+    "examples/react",
+    "examples/svelte",
+    "examples/vue",
+    "examples/angular",
+    "test/types/exact"
   ]
 }

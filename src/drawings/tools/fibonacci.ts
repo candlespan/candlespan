@@ -1,4 +1,4 @@
-import { COLOR, defineDrawing, EXTEND, numbersIn } from './define.ts'
+import { COLOR, defineDrawing, EXTEND, numbersIn } from './define.ts';
 
 /** How far a move has gone back. It is drawn from where the move began to where it ended, and 0 is at its end. */
 export const fibonacci = defineDrawing({
@@ -8,19 +8,34 @@ export const fibonacci = defineDrawing({
   key: 'KeyF',
   points: 2,
   time: 'ends',
-  inputs: { color: COLOR, extend: EXTEND, levels: { type: 'numbers', label: 'Levels', default: '0 0.236 0.382 0.5 0.618 0.786 1' } },
+  inputs: {
+    color: COLOR,
+    extend: EXTEND,
+    levels: { type: 'numbers', label: 'Levels', default: '0 0.236 0.382 0.5 0.618 0.786 1' },
+  },
   shapes({ points: [start, end], prices: [from, to], inputs: { color, extend, levels }, y, format }) {
-    const [left, right] = [Math.min(start[0], end[0]), Math.max(start[0], end[0])]
+    const [left, right] = [Math.min(start[0], end[0]), Math.max(start[0], end[0])];
     return [
       { line: [start, end], color, dashed: true },
       ...numbersIn(levels)!.flatMap((level) => {
-        const price = to + (from - to) * level
-        const height = y(price)
+        const price = to + (from - to) * level;
+        const height = y(price);
         return [
-          { line: [[left, height], [right, height]], extend: extend === 'none' ? undefined : extend, color } as const,
-          { text: `${level} (${format(price)})`, at: [extend === 'both' ? 4 : Math.max(4, left + 4), height - 9], color } as const,
-        ]
+          {
+            line: [
+              [left, height],
+              [right, height],
+            ],
+            extend: extend === 'none' ? undefined : extend,
+            color,
+          } as const,
+          {
+            text: `${level} (${format(price)})`,
+            at: [extend === 'both' ? 4 : Math.max(4, left + 4), height - 9],
+            color,
+          } as const,
+        ];
       }),
-    ]
+    ];
   },
-})
+});

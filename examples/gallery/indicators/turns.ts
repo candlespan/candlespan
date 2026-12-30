@@ -1,5 +1,5 @@
-import type { Bar } from '@candlespan/core'
-import { defineIndicator } from '@candlespan/indicators'
+import type { Bar } from '@candlespan/core';
+import { defineIndicator } from '@candlespan/indicators';
 
 /** An indicator of your own, with marks: each high and each low that stands out. The chart draws it, and its settings need no code of yours. */
 export const turns = defineIndicator({
@@ -23,11 +23,12 @@ export const turns = defineIndicator({
   },
   calculate(bars, { length }) {
     /** Whether no bar near `turn` is beyond it. `length` bars after it have to be known. */
-    const standsOut = (turn: number, isBeyond: (bar: Bar) => boolean) => turn >= length && !bars.slice(turn - length, turn + length + 1).some(isBeyond)
+    const standsOut = (turn: number, isBeyond: (bar: Bar) => boolean) =>
+      turn >= length && !bars.slice(turn - length, turn + length + 1).some(isBeyond);
     return {
       // A text for each bar that gets a mark, and null for all others.
       high: bars.map((_, i) => (standsOut(i - length, (bar) => bar.high > bars[i - length]!.high) ? 'High' : null)),
       low: bars.map((_, i) => (standsOut(i - length, (bar) => bar.low < bars[i - length]!.low) ? 'Low' : null)),
-    }
+    };
   },
-})
+});

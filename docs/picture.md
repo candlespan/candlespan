@@ -1,11 +1,11 @@
 # A picture of the chart
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { picture } from '@candlespan/toolbar/picture'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { picture } from '@candlespan/toolbar/picture';
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
-  return createChart(container, { symbol: 'DEMO', interval: '1D', datafeed, modules: [picture()] })
+  return createChart(container, { symbol: 'DEMO', interval: '1D', datafeed, modules: [picture()] });
 }
 ```
 
@@ -16,30 +16,30 @@ It is a PNG of what the trader sees at that moment: the panes, the axes, the leg
 the drawings, as large as the chart and as sharp as the screen. Buttons,
 lists and forms are not in it.
 
-| Option | Default | |
-|---|---|---|
-| `controls` | `true` | `false`: no button. |
-| `place` | `'end'` | Where it stands: `'top'`, `'end'` or [an element of your page](using-modules.md#in-your-own-page). |
-| `caption` | `false` | `true`: a line below the chart with the symbol, the interval and the time of the picture. The picture is 36 pixels higher then. `{ text, logo }`: also your name or address and your logo, at the right end of that line. |
+| Option     | Default |                                                                                                                                                                                                                           |
+| ---------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `controls` | `true`  | `false`: no button.                                                                                                                                                                                                       |
+| `place`    | `'end'` | Where it stands: `'top'`, `'end'` or [an element of your page](using-modules.md#in-your-own-page).                                                                                                                        |
+| `caption`  | `false` | `true`: a line below the chart with the symbol, the interval and the time of the picture. The picture is 36 pixels higher then. `{ text, logo }`: also your name or address and your logo, at the right end of that line. |
 
 A wrong value throws.
 
 ## From your page
 
-| `chart.modules.picture` | |
-|---|---|
-| `take()` | The PNG as a `Blob`, for example to send it to your server. |
-| `copy()` | Puts it into the clipboard. |
-| `save()` | Saves it as a file such as `ACME-1D-2026-12-27-1403.png`. |
-| `update(options)` | Any of the options above. What you leave out stays as it is, and `undefined` is the default. |
+| `chart.modules.picture` |                                                                                              |
+| ----------------------- | -------------------------------------------------------------------------------------------- |
+| `take()`                | The PNG as a `Blob`, for example to send it to your server.                                  |
+| `copy()`                | Puts it into the clipboard.                                                                  |
+| `save()`                | Saves it as a file such as `ACME-1D-2026-12-27-1403.png`.                                    |
+| `update(options)`       | Any of the options above. What you leave out stays as it is, and `undefined` is the default. |
 
 ```ts
-import type { Chart } from '@candlespan/core'
-import type { picture } from '@candlespan/toolbar/picture'
+import type { Chart } from '@candlespan/core';
+import type { picture } from '@candlespan/toolbar/picture';
 
 export async function share(chart: Chart<ReturnType<typeof picture>>) {
-  const body = await chart.modules.picture?.take()
-  if (body) await fetch('/api/pictures', { method: 'POST', body })
+  const body = await chart.modules.picture?.take();
+  if (body) await fetch('/api/pictures', { method: 'POST', body });
 }
 ```
 

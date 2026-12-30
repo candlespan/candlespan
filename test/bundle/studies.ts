@@ -1,4 +1,4 @@
-import { defineIndicator, ema, indicators, macd, rsi, sma } from '@candlespan/indicators'
+import { defineIndicator, ema, indicators, macd, rsi, sma } from '@candlespan/indicators';
 
 const myAverage = defineIndicator({
   id: 'mine',
@@ -8,6 +8,6 @@ const myAverage = defineIndicator({
   pane: 'main',
   plots: { value: { type: 'line', color: 'color' } },
   calculate: (bars) => ({ value: bars.map(({ high, low }) => (high + low) / 2) }),
-})
+});
 
-export const studies = indicators({ available: [sma, ema, rsi, macd, myAverage] })
+export const studies = indicators({ available: [sma, ema, rsi, macd, myAverage] });

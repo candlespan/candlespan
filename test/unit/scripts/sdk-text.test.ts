@@ -1,50 +1,62 @@
-import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { expect, test } from 'vitest'
-import { fileText, PLACE } from '../../../build/sdk-text.ts'
-import { NAMES } from '../../../src/run/globals.ts'
-import { guard } from '../../../src/run/guard.ts'
-import { EXAMPLE } from '../../../src/scripts/editor/example.ts'
-import { SAMPLES } from '../../../src/scripts/editor/samples.ts'
-import { GLOBALS, SDK } from '../../../src/scripts/editor/sdk-text.ts'
-import { nameIn } from '../../../src/scripts/name-in.ts'
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { expect, test } from 'vitest';
+import { fileText, PLACE } from '../../../build/sdk-text.ts';
+import { NAMES } from '../../../src/run/globals.ts';
+import { guard } from '../../../src/run/guard.ts';
+import { EXAMPLE } from '../../../src/scripts/editor/example.ts';
+import { SAMPLES } from '../../../src/scripts/editor/samples.ts';
+import { GLOBALS, SDK } from '../../../src/scripts/editor/sdk-text.ts';
+import { nameIn } from '../../../src/scripts/name-in.ts';
 
-const TSC = fileURLToPath(new URL('../../../node_modules/typescript/bin/tsc', import.meta.url))
-const OPTIONS = { noLib: true, target: 'es2022', module: 'esnext', moduleResolution: 'bundler', strict: true, noEmit: true, types: [], pretty: false }
+const TSC = fileURLToPath(new URL('../../../node_modules/typescript/bin/tsc', import.meta.url));
+const OPTIONS = {
+  noLib: true,
+  target: 'es2022',
+  module: 'esnext',
+  moduleResolution: 'bundler',
+  strict: true,
+  noEmit: true,
+  types: [],
+  pretty: false,
+};
 
 /** What an editor would mark in a text: the line and what is said. */
 function marksOf(text: string): string[] {
-  const place = realpathSync(mkdtempSync(join(tmpdir(), 'candlespan-sdk-')))
+  const place = realpathSync(mkdtempSync(join(tmpdir(), 'candlespan-sdk-')));
   try {
-    writeFileSync(join(place, 'tsconfig.json'), JSON.stringify({ compilerOptions: OPTIONS, include: ['*.ts'] }))
-    writeFileSync(join(place, 'sdk.d.ts'), SDK)
-    writeFileSync(join(place, 'globals.d.ts'), GLOBALS)
-    writeFileSync(join(place, 'mine.ts'), text)
-    execFileSync(process.execPath, [TSC, '-p', place], { cwd: place, encoding: 'utf8' })
-    return []
+    writeFileSync(join(place, 'tsconfig.json'), JSON.stringify({ compilerOptions: OPTIONS, include: ['*.ts'] }));
+    writeFileSync(join(place, 'sdk.d.ts'), SDK);
+    writeFileSync(join(place, 'globals.d.ts'), GLOBALS);
+    writeFileSync(join(place, 'mine.ts'), text);
+    execFileSync(process.execPath, [TSC, '-p', place], { cwd: place, encoding: 'utf8' });
+    return [];
   } catch (error) {
-    const said = (error as { stdout: string }).stdout
-    return said.split('\n').filter((line) => line.includes('error')).map((line) => line.replace(/\((\d+),\d+\): error TS\d+/, ' $1'))
+    const said = (error as { stdout: string }).stdout;
+    return said
+      .split('\n')
+      .filter((line) => line.includes('error'))
+      .map((line) => line.replace(/\((\d+),\d+\): error TS\d+/, ' $1'));
   } finally {
-    rmSync(place, { recursive: true })
+    rmSync(place, { recursive: true });
   }
 }
 
 test('the texts for the editor are those of today: node build/sdk-text.ts', () => {
-  expect(readFileSync(PLACE, 'utf8')).toBe(fileText())
-})
+  expect(readFileSync(PLACE, 'utf8')).toBe(fileText());
+});
 
 test('the types name what the sandbox gives, and nothing else', () => {
-  const functions = [...SDK.matchAll(/^export function (\w+)/gm)].map(([, name]) => name)
-  expect(functions.sort()).toEqual(Object.keys(guard(0).library).sort())
-  const values = new Set([...GLOBALS.matchAll(/^declare (?:var|function) (\w+)/gm)].map(([, name]) => name))
+  const functions = [...SDK.matchAll(/^export function (\w+)/gm)].map(([, name]) => name);
+  expect(functions.sort()).toEqual(Object.keys(guard(0).library).sort());
+  const values = new Set([...GLOBALS.matchAll(/^declare (?:var|function) (\w+)/gm)].map(([, name]) => name));
   // `undefined` is part of the language.
-  expect([...NAMES].filter((name) => !values.has(name))).toEqual(['undefined'])
-  expect(values.size).toBe(NAMES.size - 1)
-})
+  expect([...NAMES].filter((name) => !values.has(name))).toEqual(['undefined']);
+  expect(values.size).toBe(NAMES.size - 1);
+});
 
 test('a script that is right has no mark', () => {
   const text = `import { ema, script, sma } from '@candlespan/scripts/sdk'
@@ -62,13 +74,16 @@ export default script({
     return (bar) => ({ quick: quick(bar.close), bars: slow(bar.typical) - (last['a'] ?? 0) })
   },
 })
-`
-  expect(marksOf(text)).toEqual([])
-})
+`;
+  expect(marksOf(text)).toEqual([]);
+});
 
-test.each([EXAMPLE, ...SAMPLES].map((source) => [nameIn(source), source]))('the example "%s" has no mark', (_, source) => {
-  expect(marksOf(source)).toEqual([])
-})
+test.each([EXAMPLE, ...SAMPLES].map((source) => [nameIn(source), source]))(
+  'the example "%s" has no mark',
+  (_, source) => {
+    expect(marksOf(source)).toEqual([]);
+  },
+);
 
 test.each([
   ['Date.now()', "Cannot find name 'Date'."],
@@ -80,8 +95,10 @@ test.each([
   ["ema('5')", "Argument of type 'string' is not assignable to parameter of type 'number'."],
   ["import('./other')", "Cannot find module './other' or its corresponding type declarations."],
 ])('what a script does not have is marked: %s', (code, said) => {
-  expect(marksOf(`import { ema } from '@candlespan/scripts/sdk'\nexport const average = ema(1)\nexport const x = ${code}\n`)).toEqual([`mine.ts 3: ${said}`])
-})
+  expect(
+    marksOf(`import { ema } from '@candlespan/scripts/sdk'\nexport const average = ema(1)\nexport const x = ${code}\n`),
+  ).toEqual([`mine.ts 3: ${said}`]);
+});
 
 test('a switch, a choice, a price and a rule between inputs have their types', () => {
   const text = (kind: string) => `import { script, sma } from '@candlespan/scripts/sdk'
@@ -103,10 +120,10 @@ export default script({
     }
   },
 })
-`
-  expect(marksOf(text('fast'))).toEqual([])
-  expect(marksOf(text('fsat')).map((mark) => mark.split(':')[0])).toEqual(['mine.ts 11'])
-})
+`;
+  expect(marksOf(text('fast'))).toEqual([]);
+  expect(marksOf(text('fsat')).map((mark) => mark.split(':')[0])).toEqual(['mine.ts 11']);
+});
 
 test('a mark takes a text, a line a number, and both a color of the script', () => {
   const text = (line: string, turn: string) => `import { script } from '@candlespan/scripts/sdk'
@@ -119,13 +136,16 @@ export default script({
     turn: ${turn},
   }),
 })
-`
-  const linesOf = (line: string, turn: string) => marksOf(text(line, turn)).filter((mark) => mark.startsWith('mine.ts')).map((mark) => mark.split(':')[0])
-  expect(linesOf("bar.closed ? { value: bar.close, color: 'up' } : null", "{ text: 'High', color: null }")).toEqual([])
-  expect(linesOf('5', "bar.closed ? 'High' : null")).toEqual([])
-  expect(linesOf("{ value: 5, color: 'wait' }", '5')).toEqual(['mine.ts 7', 'mine.ts 8'])
-  expect(linesOf("'High'", "{ text: 'High', color: 'upp' }")).toEqual(['mine.ts 7', 'mine.ts 8'])
-})
+`;
+  const linesOf = (line: string, turn: string) =>
+    marksOf(text(line, turn))
+      .filter((mark) => mark.startsWith('mine.ts'))
+      .map((mark) => mark.split(':')[0]);
+  expect(linesOf("bar.closed ? { value: bar.close, color: 'up' } : null", "{ text: 'High', color: null }")).toEqual([]);
+  expect(linesOf('5', "bar.closed ? 'High' : null")).toEqual([]);
+  expect(linesOf("{ value: 5, color: 'wait' }", '5')).toEqual(['mine.ts 7', 'mine.ts 8']);
+  expect(linesOf("'High'", "{ text: 'High', color: 'upp' }")).toEqual(['mine.ts 7', 'mine.ts 8']);
+});
 
 test('a wrong name of an input, of a value of a bar and of a color is marked at its line', () => {
   const text = `import { script } from '@candlespan/scripts/sdk'
@@ -138,6 +158,6 @@ export default script({
     return (bar) => ({ a: bar.closee + lenght })
   },
 })
-`
-  expect(marksOf(text).map((mark) => mark.split(':')[0])).toEqual(['mine.ts 5', 'mine.ts 6', 'mine.ts 7', 'mine.ts 8'])
-})
+`;
+  expect(marksOf(text).map((mark) => mark.split(':')[0])).toEqual(['mine.ts 5', 'mine.ts 6', 'mine.ts 7', 'mine.ts 8']);
+});

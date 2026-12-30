@@ -1,7 +1,7 @@
-import type { ScriptBar } from '../script/sdk.ts'
-import type { BarCalendar } from './calendar.ts'
+import type { ScriptBar } from '../script/sdk.ts';
+import type { BarCalendar } from './calendar.ts';
 
-export type { ScriptBar }
+export type { ScriptBar };
 
 /** Frozen. */
 export function scriptBar(
@@ -14,8 +14,8 @@ export function scriptBar(
   closed: boolean,
   calendar: BarCalendar,
 ): ScriptBar {
-  const median = (high + low) / 2
-  const typical = (high + low + close) / 3
-  const mean = (open + high + low + close) / 4
-  return Object.freeze({ time, open, high, low, close, volume, median, typical, mean, closed, ...calendar })
+  const median = (high + low) / 2;
+  const typical = (high + low + close) / 3;
+  const mean = (open + high + low + close) / 4;
+  return Object.freeze({ time, open, high, low, close, volume, median, typical, mean, closed, ...calendar });
 }

@@ -9,15 +9,17 @@ npm install @candlespan/core @candlespan/alerts
 ```
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { alerts, type AlertList, type AlertSource } from '@candlespan/alerts'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { alerts, type AlertList, type AlertSource } from '@candlespan/alerts';
 
 const source: AlertSource = {
-  getAlerts: async (signal) => ({ alerts: (await (await fetch('/my/alerts', { signal })).json()) as AlertList['alerts'] }),
-}
+  getAlerts: async (signal) => ({
+    alerts: (await (await fetch('/my/alerts', { signal })).json()) as AlertList['alerts'],
+  }),
+};
 
 export const show = (container: HTMLElement, datafeed: Datafeed) =>
-  createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [alerts({ source })] })
+  createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [alerts({ source })] });
 ```
 
 `datafeed` gives the chart your prices. A whole page, with made-up

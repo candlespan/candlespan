@@ -1,3 +1,3 @@
-import { compare } from '../../../src/compare.ts'
+import { compare } from '../../../src/compare.ts';
 
-export const compared = compare({ initial: [{ symbol: 'SPX' }] })
+export const compared = compare({ initial: [{ symbol: 'SPX' }] });

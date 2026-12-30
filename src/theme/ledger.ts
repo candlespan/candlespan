@@ -1,6 +1,6 @@
-import type { Theme } from '../types.ts'
+import type { Theme } from '../types.ts';
 
-export { dark } from '../default-theme.ts'
+export { dark } from '../default-theme.ts';
 
 export const light: Theme = Object.freeze({
   background: '#ffffff',
@@ -10,5 +10,9 @@ export const light: Theme = Object.freeze({
   down: '#995300',
   crosshair: '#606270',
   fontFamily: 'system-ui, sans-serif',
-  controls: Object.freeze({ ring: '#5949cb', destructive: '#c42c3f', glass: Object.freeze({ opacity: 0.48, blur: 11 }) }),
-})
+  controls: Object.freeze({
+    ring: '#5949cb',
+    destructive: '#c42c3f',
+    glass: Object.freeze({ opacity: 0.48, blur: 11 }),
+  }),
+});

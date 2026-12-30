@@ -1,14 +1,31 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Context menus</title>
-<meta name="description" content="Right-click the chart, a line or its name, the axis or a drawing. With a finger, press and hold.">
-<style>
-  body { margin: 0; background: #101114; color: #e8e8ea; font: 14px system-ui; }
-  #chart { height: calc(100dvh - 44px); }
-  #alerts { height: 44px; padding: 0 14px; line-height: 44px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-</style>
-<div id="chart"></div>
-<div id="alerts" role="status">No alerts yet. Right-click a price, or hold it.</div>
-<script type="module" src="./main.ts"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Context menus</title>
+  <meta
+    name="description"
+    content="Right-click the chart, a line or its name, the axis or a drawing. With a finger, press and hold."
+  />
+  <style>
+    body {
+      margin: 0;
+      background: #101114;
+      color: #e8e8ea;
+      font: 14px system-ui;
+    }
+    #chart {
+      height: calc(100dvh - 44px);
+    }
+    #alerts {
+      height: 44px;
+      padding: 0 14px;
+      line-height: 44px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  </style>
+  <div id="chart"></div>
+  <div id="alerts" role="status">No alerts yet. Right-click a price, or hold it.</div>
+  <script type="module" src="./main.ts"></script>

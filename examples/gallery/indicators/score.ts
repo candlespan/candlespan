@@ -1,4 +1,4 @@
-import { defineIndicator } from '@candlespan/indicators'
+import { defineIndicator } from '@candlespan/indicators';
 
 /** One more of your own, below the candles. */
 export const score = defineIndicator({
@@ -19,10 +19,10 @@ export const score = defineIndicator({
   plots: { score: { type: 'line', color: 'color' } },
   calculate: (bars, { length }) => ({
     score: bars.map((_, i) => {
-      const last = bars.slice(Math.max(0, i - length + 1), i + 1)
-      const moved = last.reduce((sum, { open, close }) => sum + close - open, 0)
-      const range = last.reduce((sum, { high, low }) => sum + high - low, 0)
-      return last.length < length ? NaN : range && (100 * moved) / range
+      const last = bars.slice(Math.max(0, i - length + 1), i + 1);
+      const moved = last.reduce((sum, { open, close }) => sum + close - open, 0);
+      const range = last.reduce((sum, { high, low }) => sum + high - low, 0);
+      return last.length < length ? NaN : range && (100 * moved) / range;
     }),
   }),
-})
+});

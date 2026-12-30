@@ -1,32 +1,33 @@
-import { actionButton, type ActionContent } from '../controls/action-button.ts'
-import { setKind } from '../controls/capsule.ts'
-import { menuInRow, type MenuButtonContent } from '../controls/menu-button.ts'
-import type { ControlPlace } from '../controls/place.ts'
-import { popoverColors } from '../controls/values.ts'
-import type { ModuleChart } from '../module-types.ts'
-import type { ChartState } from '../types.ts'
-import { createBar } from './bar.ts'
-import { WARNING } from './chart/changed-prices.ts'
-import type { ChartDrawings } from './chart/chart-drawings.ts'
-import { HIDDEN, KEEP, LIST, MAGNET } from './icons.ts'
-import type { DrawingSettings } from './attach.ts'
-import type { Panels } from './panels.ts'
-import { inputsOf } from './stored-list.ts'
-import { createToolBar, type BarItem, type ToolBar } from './tool-bar.ts'
-import type { DrawingsLiveOptions } from './types.ts'
+import { actionButton, type ActionContent } from '../controls/action-button.ts';
+import { setKind } from '../controls/capsule.ts';
+import { menuInRow, type MenuButtonContent } from '../controls/menu-button.ts';
+import type { ControlPlace } from '../controls/place.ts';
+import { popoverColors } from '../controls/values.ts';
+import type { ModuleChart } from '../module-types.ts';
+import type { ChartState } from '../types.ts';
+import { createBar } from './bar.ts';
+import { WARNING } from './chart/changed-prices.ts';
+import type { ChartDrawings } from './chart/chart-drawings.ts';
+import { HIDDEN, KEEP, LIST, MAGNET } from './icons.ts';
+import type { DrawingSettings } from './attach.ts';
+import type { Panels } from './panels.ts';
+import { inputsOf } from './stored-list.ts';
+import { createToolBar, type BarItem, type ToolBar } from './tool-bar.ts';
+import type { DrawingsLiveOptions } from './types.ts';
 
-const UNDO = 'M8 5L3.5 9.5L8 14M3.5 9.5H15a5 5 0 0 1 0 10H9'
-const REDO = 'M16 5L20.5 9.5L16 14M20.5 9.5H9a5 5 0 0 0 0 10H15'
-const PENCIL = 'M4 20l1.2-4.6L16.4 4.2a2 2 0 0 1 2.9 0l.5.5a2 2 0 0 1 0 2.9L8.6 18.8zM14.2 6.4l3.4 3.4'
-const MENU = 232
+const UNDO = 'M8 5L3.5 9.5L8 14M3.5 9.5H15a5 5 0 0 1 0 10H9';
+const REDO = 'M16 5L20.5 9.5L16 14M20.5 9.5H9a5 5 0 0 0 0 10H15';
+const PENCIL = 'M4 20l1.2-4.6L16.4 4.2a2 2 0 0 1 2.9 0l.5.5a2 2 0 0 1 0 2.9L8.6 18.8zM14.2 6.4l3.4 3.4';
+const MENU = 232;
 
-interface RowButton extends Pick<ActionContent, 'label' | 'icon'>, Partial<Pick<ActionContent, 'pressed' | 'disabled'>> {
+interface RowButton
+  extends Pick<ActionContent, 'label' | 'icon'>, Partial<Pick<ActionContent, 'pressed' | 'disabled'>> {
   /** What it is, whatever its label says. */
-  readonly key: string
-  press(): void
+  readonly key: string;
+  press(): void;
 }
 
-type Tools = Required<DrawingsLiveOptions>['available']
+type Tools = Required<DrawingsLiveOptions>['available'];
 
 /** The bar beside the chart or the buttons above it, and the bar of the selected drawing. The result shows them as everything is by
  * then. `changed`: there is room for the bar beside the chart now, or none any more. */
@@ -37,128 +38,182 @@ export function createControls(
   state: () => Pick<ChartState, 'theme'>,
   changed: () => void,
 ): (options: Required<DrawingsLiveOptions>) => void {
-  const { addElement, text, settings } = chart
-  let buttons: readonly { readonly key: string; readonly show: ReturnType<typeof actionButton>['show']; remove(): void }[] = []
-  let at: string | undefined // the row that they are for
-  let bar: ReturnType<typeof createBar> | undefined
-  let left: (ToolBar & { hasRoom: boolean; remove(): void }) | null = null
+  const { addElement, text, settings } = chart;
+  let buttons: readonly {
+    readonly key: string;
+    readonly show: ReturnType<typeof actionButton>['show'];
+    remove(): void;
+  }[] = [];
+  let at: string | undefined; // the row that they are for
+  let bar: ReturnType<typeof createBar> | undefined;
+  let left: (ToolBar & { hasRoom: boolean; remove(): void }) | null = null;
 
   // The one that is on ends.
-  const press = (id: string) => drawings.pick(drawings.state.tool === id ? null : (drawings.toolOf({ tool: id }) ?? null))
-  const menu = menuInRow(chart, { width: MENU, phone: true, kind: 'word', pick: press })
+  const press = (id: string) =>
+    drawings.pick(drawings.state.tool === id ? null : (drawings.toolOf({ tool: id }) ?? null));
+  const menu = menuInRow(chart, { width: MENU, phone: true, kind: 'word', pick: press });
 
   const menuOf = (tools: Tools): MenuButtonContent => {
-    const { tool } = drawings.state
-    const on = tools.find(({ id }) => id === tool)
-    const name = text('Draw')
+    const { tool } = drawings.state;
+    const on = tools.find(({ id }) => id === tool);
+    const name = text('Draw');
     return {
       ...{ name, caption: name, label: on ? `${name}: ${text(on.name)}` : name, icon: on?.icon ?? PENCIL },
-      items: tools.map(({ id, name, icon }) => ({ key: id, label: text(name), icon, choice: { is: 'one', on: id === tool } })),
-    }
-  }
+      items: tools.map(({ id, name, icon }) => ({
+        key: id,
+        label: text(name),
+        icon,
+        choice: { is: 'one', on: id === tool },
+      })),
+    };
+  };
 
   const showButtons = (wanted: readonly RowButton[], place: ControlPlace, row: string) => {
     // Those that stay are not touched: a row that is empty for a moment goes, and that would end a drag on the chart.
-    const differs = row === at ? wanted.findIndex(({ key }, i) => key !== buttons[i]?.key) : 0
-    const stay = differs < 0 ? wanted.length : differs
-    for (const { remove } of buttons.slice(stay)) remove()
+    const differs = row === at ? wanted.findIndex(({ key }, i) => key !== buttons[i]?.key) : 0;
+    const stay = differs < 0 ? wanted.length : differs;
+    for (const { remove } of buttons.slice(stay)) remove();
     buttons = [
       ...buttons.slice(0, stay),
       ...wanted.slice(stay).map(({ key, press }) => {
-        const { element, show } = actionButton(press)
-        setKind(element, 'icon')
-        return { key, show, remove: addElement(place, element) }
+        const { element, show } = actionButton(press);
+        setKind(element, 'icon');
+        return { key, show, remove: addElement(place, element) };
       }),
-    ]
-    at = row
+    ];
+    at = row;
     wanted.forEach(({ label, icon, pressed, disabled = false }, i) =>
       buttons[i]!.show({ label, icon, iconOnly: Boolean(icon), look: 'quiet', disabled, busy: false, pressed }),
-    )
-  }
+    );
+  };
 
   const addLeft = () => {
-    const made = { ...createToolBar(), hasRoom: true, remove: () => {} }
+    const made = { ...createToolBar(), hasRoom: true, remove: () => {} };
     const measure = () => {
-      const hasRoom = made.element.offsetWidth > 0
+      const hasRoom = made.element.offsetWidth > 0;
       // Without a chart around it nobody has asked for it any more.
-      if (left !== made || !made.element.isConnected || hasRoom === made.hasRoom) return
-      made.hasRoom = hasRoom
-      changed()
-    }
+      if (left !== made || !made.element.isConnected || hasRoom === made.hasRoom) return;
+      made.hasRoom = hasRoom;
+      changed();
+    };
     // In the next frame: the row above changes with it, and the browser reports a size that changes while sizes are told as an error.
-    const sizes = new ResizeObserver(() => requestAnimationFrame(measure))
-    sizes.observe(made.element)
-    const remove = addElement('left', made.element)
+    const sizes = new ResizeObserver(() => requestAnimationFrame(measure));
+    sizes.observe(made.element);
+    const remove = addElement('left', made.element);
     made.remove = () => {
-      sizes.disconnect()
-      remove()
-    }
-    return made
-  }
+      sizes.disconnect();
+      remove();
+    };
+    return made;
+  };
 
   const showLeft = (isWanted: boolean, tools: Tools, hasMagnet: boolean) => {
     if (!isWanted) {
-      const gone = left
-      left = null
-      return gone?.remove()
+      const gone = left;
+      left = null;
+      return gone?.remove();
     }
-    left ??= addLeft()
-    const { tool, canUndo, canRedo, allHidden, drawings: all } = drawings.state
-    const { now, fixed } = settings
+    left ??= addLeft();
+    const { tool, canUndo, canRedo, allHidden, drawings: all } = drawings.state;
+    const { now, fixed } = settings;
     const toggle = (key: 'magnet' | 'keep', label: string, icon: string): BarItem => ({
       ...{ key, label, icon, pressed: now[key], disabled: fixed.includes(key) },
       press: () => settings.set({ [key]: !settings.now[key] }),
-    })
+    });
     left.show(
       text('Drawing tools'),
       [
-        tools.map(({ id, name, icon }) => ({ key: `tool/${id}`, label: text(name), icon, pressed: tool === id, press: () => press(id) })),
+        tools.map(({ id, name, icon }) => ({
+          key: `tool/${id}`,
+          label: text(name),
+          icon,
+          pressed: tool === id,
+          press: () => press(id),
+        })),
         [
           ...(hasMagnet ? [toggle('magnet', text('Magnet: points take the prices of bars'), MAGNET)] : []),
           toggle('keep', text('Keep the tool on'), KEEP),
-          { key: 'hide', label: text('Hide all'), icon: HIDDEN, box: 16, pressed: allHidden, disabled: !all.length && !allHidden, press: () => drawings.hideAll(!allHidden) },
+          {
+            key: 'hide',
+            label: text('Hide all'),
+            icon: HIDDEN,
+            box: 16,
+            pressed: allHidden,
+            disabled: !all.length && !allHidden,
+            press: () => drawings.hideAll(!allHidden),
+          },
         ],
         [
-          { key: 'undo', label: text('Undo drawing'), icon: UNDO, disabled: !canUndo, press: () => drawings.go('undo') },
-          { key: 'redo', label: text('Redo drawing'), icon: REDO, disabled: !canRedo, press: () => drawings.go('redo') },
+          {
+            key: 'undo',
+            label: text('Undo drawing'),
+            icon: UNDO,
+            disabled: !canUndo,
+            press: () => drawings.go('undo'),
+          },
+          {
+            key: 'redo',
+            label: text('Redo drawing'),
+            icon: REDO,
+            disabled: !canRedo,
+            press: () => drawings.go('redo'),
+          },
         ],
-        [{ key: 'list', label: text('List of drawings'), icon: LIST, pressed: panels.isListOpen, press: () => panels.toggleList() }],
+        [
+          {
+            key: 'list',
+            label: text('List of drawings'),
+            icon: LIST,
+            pressed: panels.isListOpen,
+            press: () => panels.toggleList(),
+          },
+        ],
       ],
-      { isFolded: now.folded, label: now.folded ? text('Show the drawing tools') : text('Hide the drawing tools'), press: () => settings.set({ folded: !settings.now.folded }) },
-    )
-  }
+      {
+        isFolded: now.folded,
+        label: now.folded ? text('Show the drawing tools') : text('Hide the drawing tools'),
+        press: () => settings.set({ folded: !settings.now.folded }),
+      },
+    );
+  };
 
   const rowOf = (tools: Tools): readonly RowButton[] => {
-    const { tool, canUndo, canRedo } = drawings.state
+    const { tool, canUndo, canRedo } = drawings.state;
     const ofTools = tools.map(({ id, name, icon }) => ({
       ...{ key: id, label: text(name), icon, pressed: tool === id },
       press: () => press(id),
-    }))
-    const { drawings: all, allHidden } = drawings.state
-    const list = { key: 'list', label: text('List of drawings'), icon: LIST, pressed: panels.isListOpen, press: () => panels.toggleList() }
-    const withList = all.length || allHidden || panels.isListOpen ? [...ofTools, list] : ofTools
-    if (!canUndo && !canRedo) return withList
+    }));
+    const { drawings: all, allHidden } = drawings.state;
+    const list = {
+      key: 'list',
+      label: text('List of drawings'),
+      icon: LIST,
+      pressed: panels.isListOpen,
+      press: () => panels.toggleList(),
+    };
+    const withList = all.length || allHidden || panels.isListOpen ? [...ofTools, list] : ofTools;
+    if (!canUndo && !canRedo) return withList;
     return [
       ...withList,
       { key: 'undo', label: text('Undo drawing'), icon: UNDO, disabled: !canUndo, press: () => drawings.go('undo') },
       { key: 'redo', label: text('Redo drawing'), icon: REDO, disabled: !canRedo, press: () => drawings.go('redo') },
-    ]
-  }
+    ];
+  };
 
   return ({ available, controls: isOn, magnet, place: wanted }) => {
-    const canChange = isOn && drawings.canChange
-    showLeft(canChange && wanted === 'left', available, magnet)
-    const place = wanted === 'left' ? 'end' : wanted
-    const inRow = canChange && !left?.hasRoom
+    const canChange = isOn && drawings.canChange;
+    showLeft(canChange && wanted === 'left', available, magnet);
+    const place = wanted === 'left' ? 'end' : wanted;
+    const inRow = canChange && !left?.hasRoom;
     // One tool is a button of its own.
-    const isMenu = inRow && available.length > 1
-    menu.show(isMenu ? menuOf(available) : null, place)
-    showButtons(inRow ? rowOf(isMenu ? [] : available) : [], place, `${place} ${isMenu}`)
-    const { selected } = drawings.state
-    const shown = drawings.state.drawings.find(({ drawing }) => drawing.key === selected)
-    const tool = shown && drawings.toolOf(shown.drawing)
-    if (!canChange || !tool) return bar?.hide()
-    bar ??= createBar(chart, drawings, panels)
-    bar.show(shown, tool, inputsOf(tool, shown.drawing.inputs), popoverColors(state().theme).clear(WARNING, 4.5))
-  }
+    const isMenu = inRow && available.length > 1;
+    menu.show(isMenu ? menuOf(available) : null, place);
+    showButtons(inRow ? rowOf(isMenu ? [] : available) : [], place, `${place} ${isMenu}`);
+    const { selected } = drawings.state;
+    const shown = drawings.state.drawings.find(({ drawing }) => drawing.key === selected);
+    const tool = shown && drawings.toolOf(shown.drawing);
+    if (!canChange || !tool) return bar?.hide();
+    bar ??= createBar(chart, drawings, panels);
+    bar.show(shown, tool, inputsOf(tool, shown.drawing.inputs), popoverColors(state().theme).clear(WARNING, 4.5));
+  };
 }

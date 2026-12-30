@@ -1,22 +1,25 @@
-import { simpleAverage } from './averages.ts'
-import { defineLive } from './define-live.ts'
-import { AVERAGES, BLUE, closesOf, colorOf, lengthOf, MOMENTUM, ORANGE, PURPLE, text, widthOf } from './parts.ts'
-import { exponential, strength } from './running.ts'
-import { beginningAt } from './stages.ts'
+import { simpleAverage } from './averages.ts';
+import { defineLive } from './define-live.ts';
+import { AVERAGES, BLUE, closesOf, colorOf, lengthOf, MOMENTUM, ORANGE, PURPLE, text, widthOf } from './parts.ts';
+import { exponential, strength } from './running.ts';
+import { beginningAt } from './stages.ts';
 
 /** The mean of the last closes. */
-export const sma = /* @__PURE__ */ defineLive({
-  id: 'sma',
-  name: 'SMA',
-  description: 'Simple moving average',
-  keywords: ['MA', 'mean'],
-  group: AVERAGES,
-  inputs: { length: lengthOf('Length', 20), color: colorOf('Color', ORANGE), width: widthOf('Line width') },
-  warmup: ({ length }) => length - 1,
-  pane: 'main',
-  plots: { value: { type: 'line', color: 'color', width: 'width' } },
-  calculate: (bars, { length }) => ({ value: simpleAverage(closesOf(bars), length) }),
-}, ({ length }) => ({ before: length - 1, block: length }))
+export const sma = /* @__PURE__ */ defineLive(
+  {
+    id: 'sma',
+    name: 'SMA',
+    description: 'Simple moving average',
+    keywords: ['MA', 'mean'],
+    group: AVERAGES,
+    inputs: { length: lengthOf('Length', 20), color: colorOf('Color', ORANGE), width: widthOf('Line width') },
+    warmup: ({ length }) => length - 1,
+    pane: 'main',
+    plots: { value: { type: 'line', color: 'color', width: 'width' } },
+    calculate: (bars, { length }) => ({ value: simpleAverage(closesOf(bars), length) }),
+  },
+  ({ length }) => ({ before: length - 1, block: length }),
+);
 
 /** An average in which newer closes count more. */
 export const ema = /* @__PURE__ */ defineLive({
@@ -30,7 +33,7 @@ export const ema = /* @__PURE__ */ defineLive({
   pane: 'main',
   plots: { value: { type: 'line', color: 'color', width: 'width' } },
   calculate: (bars, { length }, _, memory) => ({ value: exponential(memory, closesOf(bars), length) }),
-})
+});
 
 /** Wilder's relative strength index: the share of the gains in all moves. */
 export const rsi = /* @__PURE__ */ defineLive({
@@ -46,8 +49,10 @@ export const rsi = /* @__PURE__ */ defineLive({
   levels: [30, 70],
   decimals: 1,
   plots: { value: { type: 'line', color: 'color', width: 'width' } },
-  calculate: (bars, { length }, { complete }, memory) => ({ value: strength(memory, closesOf(bars), length, complete) }),
-})
+  calculate: (bars, { length }, { complete }, memory) => ({
+    value: strength(memory, closesOf(bars), length, complete),
+  }),
+});
 
 /** The distance between a fast and a slow EMA, the EMA of that as its signal, and the distance of the two as columns. */
 export const macd = /* @__PURE__ */ defineLive({
@@ -74,10 +79,10 @@ export const macd = /* @__PURE__ */ defineLive({
     signal: { type: 'line', color: 'signalColor', width: 'signalWidth' },
   },
   calculate(bars, { fast, slow, signal: length }, _, memory) {
-    const closes = closesOf(bars)
-    const lagging = exponential(memory, closes, slow)
-    const line = exponential(memory, closes, fast).map((value, i) => value - lagging[i]!)
-    const signal = beginningAt(memory, slow - 1, line, (known) => exponential(memory, known, length))
-    return { macd: line, signal, histogram: line.map((value, i) => value - signal[i]!) }
+    const closes = closesOf(bars);
+    const lagging = exponential(memory, closes, slow);
+    const line = exponential(memory, closes, fast).map((value, i) => value - lagging[i]!);
+    const signal = beginningAt(memory, slow - 1, line, (known) => exponential(memory, known, length));
+    return { macd: line, signal, histogram: line.map((value, i) => value - signal[i]!) };
   },
-})
+});

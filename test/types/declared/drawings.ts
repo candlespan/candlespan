@@ -1,4 +1,4 @@
-import { defineDrawing, drawings, trendLine } from '../../../src/drawings.ts'
+import { defineDrawing, drawings, trendLine } from '../../../src/drawings.ts';
 
 export const ray = defineDrawing({
   id: 'ray',
@@ -6,5 +6,5 @@ export const ray = defineDrawing({
   points: 2,
   inputs: { color: { type: 'color', label: 'Color', default: '#ff0000' } },
   shapes: ({ points, inputs: { color } }) => [{ line: points, extend: 'right', color }],
-})
-export const lines = drawings({ available: [trendLine, ray] })
+});
+export const lines = drawings({ available: [trendLine, ray] });

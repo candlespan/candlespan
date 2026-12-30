@@ -1,18 +1,18 @@
-import { expect, test } from 'vitest'
-import { LIBRARY } from '../../../src/run/library.ts'
+import { expect, test } from 'vitest';
+import { LIBRARY } from '../../../src/run/library.ts';
 
 // Worked out by hand. At bar 5 all prices are missing. A value twice in a row, a touch that goes back and one that goes through, two
 // equal highs side by side.
-const _ = NaN
-const T = true
-const F = false
-const close = [60, 72, 66, 84, _, 84, 78, 102, 96, 96]
-const high = [61, 74, 68, 86, _, 88, 80, 104, 104, 98]
-const low = [58, 64, 60, 66, _, 82, 76, 78, 94, 94]
-const other = [66, 66, 66, 66, 66, 90, 78, 78, 96, 100]
-const when = [F, T, F, F, T, F, F, T, F, F]
-const bars = close.map((value, i) => [{ high: high[i], low: low[i], close: value }])
-const one = (values: readonly unknown[]) => values.map((value) => [value])
+const _ = NaN;
+const T = true;
+const F = false;
+const close = [60, 72, 66, 84, _, 84, 78, 102, 96, 96];
+const high = [61, 74, 68, 86, _, 88, 80, 104, 104, 98];
+const low = [58, 64, 60, 66, _, 82, 76, 78, 94, 94];
+const other = [66, 66, 66, 66, 66, 90, 78, 78, 96, 100];
+const when = [F, T, F, F, T, F, F, T, F, F];
+const bars = close.map((value, i) => [{ high: high[i], low: low[i], close: value }]);
+const one = (values: readonly unknown[]) => values.map((value) => [value]);
 
 const rows: [name: string, lengths: number[], given: unknown[][], expected: (number | boolean)[]][] = [
   ['sma', [3], one(close), [_, _, 66, 74, _, 78, 82, 88, 92, 98]],
@@ -39,32 +39,36 @@ const rows: [name: string, lengths: number[], given: unknown[][], expected: (num
   ['swingLow', [1, 1], one(low), [_, _, _, 60, _, _, _, 76, _, _]],
   ['barsAgo', [], one(when), [_, 0, 1, 2, 0, 1, 2, 0, 1, 2]],
   ['keep', [], when.map((condition, i) => [condition, close[i]]), [_, 72, 72, 72, _, _, _, 102, 102, 102]],
-]
+];
 
 const calculate = (name: string, lengths: number[], given: readonly unknown[][]) => {
-  const next = LIBRARY[name]!.make(...lengths) as (...values: unknown[]) => number | boolean
-  return given.map((values) => next(...values))
-}
+  const next = LIBRARY[name]!.make(...lengths) as (...values: unknown[]) => number | boolean;
+  return given.map((values) => next(...values));
+};
 
 test('each function of the library is here', () => {
-  expect(new Set(rows.map(([name]) => name))).toEqual(new Set(Object.keys(LIBRARY)))
-})
+  expect(new Set(rows.map(([name]) => name))).toEqual(new Set(Object.keys(LIBRARY)));
+});
 
 test.each(rows)('%s(%j)', (name, lengths, given, expected) => {
-  const found = calculate(name, lengths, given)
+  const found = calculate(name, lengths, given);
   // Fractions and roots only come near, all others are exact.
-  if (name === 'rsi' || name === 'deviation') expect(found.map((value) => Number(value).toFixed(11))).toEqual(expected.map((value) => Number(value).toFixed(11)))
-  else expect(found).toEqual(expected)
-})
+  if (name === 'rsi' || name === 'deviation')
+    expect(found.map((value) => Number(value).toFixed(11))).toEqual(expected.map((value) => Number(value).toFixed(11)));
+  else expect(found).toEqual(expected);
+});
 
-test.each(['sma', 'ema', 'wma', 'wilder', 'sum', 'highest', 'lowest', 'regression'])('%s of a length of 1 is the value', (name) => {
-  expect(calculate(name, [1], one(close))).toEqual(close)
-})
+test.each(['sma', 'ema', 'wma', 'wilder', 'sum', 'highest', 'lowest', 'regression'])(
+  '%s of a length of 1 is the value',
+  (name) => {
+    expect(calculate(name, [1], one(close))).toEqual(close);
+  },
+);
 
 test.each(rows.filter(([, , given]) => given !== bars && given[0]!.length === 1 && typeof given[0]![0] === 'number'))(
   '%s(%j): endless is missing',
   (name, lengths, given) => {
-    const endless = given.map(([value]) => [Number.isNaN(value) ? Infinity : value])
-    expect(calculate(name, lengths, endless)).toEqual(calculate(name, lengths, given))
+    const endless = given.map(([value]) => [Number.isNaN(value) ? Infinity : value]);
+    expect(calculate(name, lengths, endless)).toEqual(calculate(name, lengths, given));
   },
-)
+);

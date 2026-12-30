@@ -1,9 +1,9 @@
-import { svelte } from '@sveltejs/vite-plugin-svelte'
-import vue from '@vitejs/plugin-vue'
-import { defineConfig } from 'vite'
-import { aliases } from './build/packages.ts'
-import { serveMonaco } from './build/serve-monaco.ts'
-import { serveSandbox } from './build/serve-sandbox.ts'
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+import vue from '@vitejs/plugin-vue';
+import { defineConfig } from 'vite';
+import { aliases } from './build/packages.ts';
+import { serveMonaco } from './build/serve-monaco.ts';
+import { serveSandbox } from './build/serve-sandbox.ts';
 
 // The dev server serves src/ and the development pages. Left to itself, Vite also scans the HTML of the examples and
 // fails on their imports of the built package. Only the pages for the frameworks have a dependency.
@@ -29,4 +29,4 @@ export default defineConfig({
       ...['@angular/compiler', '@angular/core', '@angular/platform-browser', 'zone.js'],
     ],
   },
-})
+});

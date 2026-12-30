@@ -10,6 +10,6 @@
     "api",
     "src/scripts/editor/sdk-text.ts",
     // As an older version has stored it.
-    "test/stored"
-  ]
+    "test/stored",
+  ],
 }

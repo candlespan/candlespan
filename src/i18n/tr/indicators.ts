@@ -1,7 +1,7 @@
-import type { Language } from '../../types.ts'
-import type { IndicatorText } from '../pl/indicators.ts'
+import type { Language } from '../../types.ts';
+import type { IndicatorText } from '../pl/indicators.ts';
 
-export type { Language } from '../../types.ts'
+export type { Language } from '../../types.ts';
 
 /** The Turkish names, descriptions, inputs and rows of the indicators. A page lists it after the texts of the chart. */
 export const tr: Language = Object.freeze({
@@ -380,7 +380,8 @@ export const tr: Language = Object.freeze({
     '{name} is saved': '{name} kaydedildi',
     '{name} is deleted': '{name} silindi',
     'the indicator has changed': 'indikatör değişti',
-    'the indicator has changed, and its last working version runs': 'indikatör değişti, düzgün çalışan son sürümü kullanılıyor',
+    'the indicator has changed, and its last working version runs':
+      'indikatör değişti, düzgün çalışan son sürümü kullanılıyor',
     'nobody can tell whether the indicator has changed': 'indikatörün değişip değişmediği bilinemiyor',
     Clear: 'Temizle',
     'For new charts': 'Yeni grafikler için',
@@ -393,7 +394,8 @@ export const tr: Language = Object.freeze({
     'There is a set with this name': 'Bu ada sahip bir set var',
     'This set was changed or deleted on another device': 'Bu set başka bir cihazda değiştirildi veya silindi',
     'Your sets cannot be read. Nothing was deleted': 'Setleriniz okunamıyor. Hiçbir şey silinmedi',
-    'An indicator on this chart has settings that cannot be saved': 'Bu grafikteki bir indikatörün kaydedilemeyen ayarları var',
+    'An indicator on this chart has settings that cannot be saved':
+      'Bu grafikteki bir indikatörün kaydedilemeyen ayarları var',
     'Something has changed meanwhile. Try again': 'Bu arada bir şey değişti. Tekrar deneyin',
     'it came too late': 'çok geç geldi',
     'your layouts have not loaded yet': 'düzenleriniz henüz yüklenmedi',
@@ -434,7 +436,8 @@ export const tr: Language = Object.freeze({
     FRVP: 'FRVP',
     'fixed range': 'sabit aralık',
     'Anchored VWAP': 'Sabitlenmiş VWAP',
-    'Volume weighted average price from a bar that you pick': 'Seçtiğiniz mumdan itibaren hacim ağırlıklı ortalama fiyat',
+    'Volume weighted average price from a bar that you pick':
+      'Seçtiğiniz mumdan itibaren hacim ağırlıklı ortalama fiyat',
     AVWAP: 'AVWAP',
     anchor: 'çapa',
     'pick the first bar': 'ilk mumu seçin',
@@ -470,4 +473,4 @@ export const tr: Language = Object.freeze({
     'no volume': 'hacim yok',
     'values have changed with older bars': 'eski mumlar yüklenince değerler değişti',
   } satisfies Record<IndicatorText, string>),
-})
+});

@@ -1,7 +1,7 @@
-import type { Language } from '../../types.ts'
-import type { IndicatorText } from '../pl/indicators.ts'
+import type { Language } from '../../types.ts';
+import type { IndicatorText } from '../pl/indicators.ts';
 
-export type { Language } from '../../types.ts'
+export type { Language } from '../../types.ts';
 
 /** The Japanese names, descriptions, inputs and rows of the indicators. A page lists it after the texts of the chart. */
 export const ja: Language = Object.freeze({
@@ -380,7 +380,8 @@ export const ja: Language = Object.freeze({
     '{name} is saved': '「{name}」を保存しました',
     '{name} is deleted': '「{name}」を削除しました',
     'the indicator has changed': 'インジケーターが変更されています',
-    'the indicator has changed, and its last working version runs': 'インジケーターが変更されており、最後に正常動作したバージョンを実行しています',
+    'the indicator has changed, and its last working version runs':
+      'インジケーターが変更されており、最後に正常動作したバージョンを実行しています',
     'nobody can tell whether the indicator has changed': 'インジケーターが変更されたかどうかは確認できません',
     Clear: 'クリア',
     'For new charts': '新規チャート用',
@@ -393,7 +394,8 @@ export const ja: Language = Object.freeze({
     'There is a set with this name': '同じ名前のセットがあります',
     'This set was changed or deleted on another device': 'このセットは別のデバイスで変更または削除されました',
     'Your sets cannot be read. Nothing was deleted': 'セットを読み取れません。何も削除されていません',
-    'An indicator on this chart has settings that cannot be saved': 'このチャートに、設定を保存できないインジケーターがあります',
+    'An indicator on this chart has settings that cannot be saved':
+      'このチャートに、設定を保存できないインジケーターがあります',
     'Something has changed meanwhile. Try again': 'その間に変更がありました。もう一度お試しください',
     'it came too late': '届くのが遅すぎました',
     'your layouts have not loaded yet': 'レイアウトがまだ読み込まれていません',
@@ -470,4 +472,4 @@ export const ja: Language = Object.freeze({
     'no volume': '出来高なし',
     'values have changed with older bars': '過去の足の読み込みにより値が変わりました',
   } satisfies Record<IndicatorText, string>),
-})
+});

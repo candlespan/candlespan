@@ -1,14 +1,14 @@
 # Save what a trader sets
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { indicators, rsi, sma } from '@candlespan/indicators'
-import { localSaved } from '@candlespan/core/storage'
-import { volume } from '@candlespan/indicators/volume'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { indicators, rsi, sma } from '@candlespan/indicators';
+import { localSaved } from '@candlespan/core/storage';
+import { volume } from '@candlespan/indicators/volume';
 
 export function show(container: HTMLElement, datafeed: Datafeed, user: { id: string }) {
-  const mine = localSaved(user.id, 'main')
-  const at = mine.last ?? { symbol: 'DEMO', interval: '1m' }
+  const mine = localSaved(user.id, 'main');
+  const at = mine.last ?? { symbol: 'DEMO', interval: '1m' };
   return createChart(container, {
     ...at,
     datafeed,
@@ -16,7 +16,7 @@ export function show(container: HTMLElement, datafeed: Datafeed, user: { id: str
     saved: mine.saved,
     onSave: mine.save,
     onChange: mine.moved,
-  })
+  });
 }
 ```
 
@@ -36,12 +36,12 @@ A page without accounts passes a fixed text as the id, such as `'guest'`. Then e
 as the trader left it:
 
 ```ts
-import type { LastView } from '@candlespan/core'
-import type { SavedHere } from '@candlespan/core/storage'
+import type { LastView } from '@candlespan/core';
+import type { SavedHere } from '@candlespan/core/storage';
 
 export function startAt(mine: SavedHere, linked: string | null): LastView {
-  const last = mine.last ?? { symbol: 'DEMO', interval: '1h' }
-  return linked ? { ...last, symbol: linked } : last
+  const last = mine.last ?? { symbol: 'DEMO', interval: '1h' };
+  return linked ? { ...last, symbol: linked } : last;
 }
 ```
 
@@ -76,13 +76,13 @@ For a server of your own, decide first what it has to keep:
 once, such as a file of a desktop app, `together` does what `localSaved` does:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { together, type SavedChart } from '@candlespan/core/storage'
-import { volume } from '@candlespan/indicators/volume'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { together, type SavedChart } from '@candlespan/core/storage';
+import { volume } from '@candlespan/indicators/volume';
 
 interface Store {
-  read(): SavedChart
-  write(text: SavedChart): void
+  read(): SavedChart;
+  write(text: SavedChart): void;
 }
 
 export function show(container: HTMLElement, datafeed: Datafeed, store: Store) {
@@ -93,7 +93,7 @@ export function show(container: HTMLElement, datafeed: Datafeed, store: Store) {
     modules: [volume()],
     saved: store.read(),
     onSave: (now, before) => store.write(together(before, now, store.read())),
-  })
+  });
 }
 ```
 
@@ -111,75 +111,75 @@ This one sends the newest text a second after a change, and one request after th
 could otherwise arrive last, with an old text. When one fails, it tells you and tries again.
 
 ```ts
-import { together, type SavedChart } from '@candlespan/core/storage'
+import { together, type SavedChart } from '@candlespan/core/storage';
 
 /** What your server has. Each write gives it another `rev`. */
 interface Stored {
-  rev: number
-  saved: SavedChart
+  rev: number;
+  saved: SavedChart;
 }
 
 /** Reads what is stored, and sends each change. `tell` gets every failure, and null when everything is stored. */
 export async function serverSaved(url: string, tell: (error: unknown) => void) {
   async function ask(init?: RequestInit) {
-    const response = await fetch(url, { cache: 'no-store', ...init })
-    const isRefused = response.status === 409
-    if (!response.ok && !isRefused) throw new Error(`${response.status}`)
-    return { isRefused, answer: (await response.json()) as Stored }
+    const response = await fetch(url, { cache: 'no-store', ...init });
+    const isRefused = response.status === 409;
+    if (!response.ok && !isRefused) throw new Error(`${response.status}`);
+    return { isRefused, answer: (await response.json()) as Stored };
   }
 
-  let stored = (await ask()).answer
-  let newest = stored.saved
-  let sending: SavedChart | undefined // the same text until there is an answer: nobody knows whether a lost one has arrived
-  let isBusy = false
-  let hurry = () => {}
+  let stored = (await ask()).answer;
+  let newest = stored.saved;
+  let sending: SavedChart | undefined; // the same text until there is an answer: nobody knows whether a lost one has arrived
+  let isBusy = false;
+  let hurry = () => {};
 
   async function send() {
-    if (isBusy) return
-    isBusy = true
-    let failures = 0
+    if (isBusy) return;
+    isBusy = true;
+    let failures = 0;
     while (newest !== stored.saved) {
       await new Promise<void>((go) => {
-        hurry = go
-        setTimeout(go, Math.min(1000 * 2 ** failures, 30_000))
-      })
-      const text = (sending ??= newest)
-      const body = JSON.stringify({ basedOn: stored.rev, saved: text })
+        hurry = go;
+        setTimeout(go, Math.min(1000 * 2 ** failures, 30_000));
+      });
+      const text = (sending ??= newest);
+      const body = JSON.stringify({ basedOn: stored.rev, saved: text });
       try {
         const { isRefused, answer } = await ask({
           method: 'PUT',
           headers: { 'content-type': 'application/json' },
           body,
           keepalive: body.length < 20_000, // it goes on when the page closes. Browsers refuse that above 64 KB
-        })
+        });
         // Another tab was first: its changes, then those that were sent, then those since then.
-        if (isRefused) newest = together(text, newest, together(stored.saved, text, answer.saved))
-        stored = isRefused ? answer : { rev: answer.rev, saved: text }
-        sending = undefined
-        failures = 0
+        if (isRefused) newest = together(text, newest, together(stored.saved, text, answer.saved));
+        stored = isRefused ? answer : { rev: answer.rev, saved: text };
+        sending = undefined;
+        failures = 0;
       } catch (error) {
-        failures++
-        tell(error)
+        failures++;
+        tell(error);
       }
     }
-    isBusy = false
-    tell(null)
+    isBusy = false;
+    tell(null);
   }
 
-  document.addEventListener('visibilitychange', () => hurry()) // also when the page closes
+  document.addEventListener('visibilitychange', () => hurry()); // also when the page closes
   addEventListener('beforeunload', (event) => {
-    if (newest !== stored.saved) event.preventDefault() // the browser asks whether to leave
-  })
+    if (newest !== stored.saved) event.preventDefault(); // the browser asks whether to leave
+  });
 
   return {
     get saved() {
-      return newest
+      return newest;
     },
     save(now: SavedChart, before: SavedChart) {
-      newest = together(before, now, newest)
-      void send()
+      newest = together(before, now, newest);
+      void send();
     },
-  }
+  };
 }
 ```
 
@@ -204,10 +204,10 @@ the old one.
 Tell the trader, or nobody knows why it is all gone the next day:
 
 ```ts
-import type { ChartError } from '@candlespan/core'
+import type { ChartError } from '@candlespan/core';
 
 export function tellTrader(error: ChartError, banner: HTMLElement): void {
-  if (error.code === 'save-failed') banner.textContent = 'Your chart settings could not be saved in this browser.'
+  if (error.code === 'save-failed') banner.textContent = 'Your chart settings could not be saved in this browser.';
 }
 ```
 
@@ -224,12 +224,12 @@ On a computer that others use too, delete everything at logout, after the charts
 destroyed:
 
 ```ts
-import type { Chart } from '@candlespan/core'
-import { removeLocalData } from '@candlespan/core/storage'
+import type { Chart } from '@candlespan/core';
+import { removeLocalData } from '@candlespan/core/storage';
 
 export async function logOut(chart: Chart, userId: string): Promise<void> {
-  chart.destroy()
-  await removeLocalData(userId)
+  chart.destroy();
+  await removeLocalData(userId);
 }
 ```
 

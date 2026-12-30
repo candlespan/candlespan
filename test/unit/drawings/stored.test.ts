@@ -1,11 +1,11 @@
 // What comes out of the storage of a trader, and the options of a page.
-import { expect, test } from 'vitest'
-import { drawings, trendLine } from '../../../src/drawings.ts'
-import { readStarts } from '../../../src/drawings/starts.ts'
-import { readDrawings } from '../../../src/drawings/stored-list.ts'
-import { LINE } from '../../helpers/drawings/frames.ts'
+import { expect, test } from 'vitest';
+import { drawings, trendLine } from '../../../src/drawings.ts';
+import { readStarts } from '../../../src/drawings/starts.ts';
+import { readDrawings } from '../../../src/drawings/stored-list.ts';
+import { LINE } from '../../helpers/drawings/frames.ts';
 
-const GOOD = { key: 'a', symbolId: 'ACME', tool: 'trend-line', points: LINE, inputs: {} }
+const GOOD = { key: 'a', symbolId: 'ACME', tool: 'trend-line', points: LINE, inputs: {} };
 
 test.each([
   ['a tool that is no text', { tool: 5 }],
@@ -17,19 +17,22 @@ test.each([
   ['an interval that nobody knows', { points: [LINE[0], { ...LINE[1], interval: 'soon' }] }],
   ['no inputs', { inputs: undefined }],
 ])('a stored drawing with %s is left out, and the others are there', (_, broken) => {
-  expect(readDrawings([{ ...GOOD, key: 'b', ...broken }, GOOD])).toEqual([GOOD])
-})
+  expect(readDrawings([{ ...GOOD, key: 'b', ...broken }, GOOD])).toEqual([GOOD]);
+});
 
 test('what is no list, or no object of looks, is refused as a whole', () => {
-  expect(() => readDrawings({ 0: GOOD })).toThrow('have to be a list')
-  for (const value of [null, 'red', []]) expect(() => readStarts(value)).toThrow('has to be an object')
-  expect(readStarts({ 'trend-line': { inputs: { width: 4 } }, text: { inputs: null }, channel: null })).toEqual({ 'trend-line': { inputs: { width: 4 } } })
-})
+  expect(() => readDrawings({ 0: GOOD })).toThrow('have to be a list');
+  for (const value of [null, 'red', []]) expect(() => readStarts(value)).toThrow('has to be an object');
+  expect(readStarts({ 'trend-line': { inputs: { width: 4 } }, text: { inputs: null }, channel: null })).toEqual({
+    'trend-line': { inputs: { width: 4 } },
+  });
+});
 
 test('a tool without an id or shapes, and a switch that is no boolean, throw', () => {
   for (const tool of [null, 'trend-line', { id: 'a' }, { ...trendLine, id: undefined }]) {
-    expect(() => drawings({ available: [tool as never] })).toThrow('"available" must be a list of tools')
+    expect(() => drawings({ available: [tool as never] })).toThrow('"available" must be a list of tools');
   }
-  expect(() => drawings(null as never)).toThrow('options must be an object')
-  for (const name of ['controls', 'magnet', 'keyboard']) expect(() => drawings({ available: [], [name]: 'yes' })).toThrow(`"${name}" must be a boolean, got string`)
-})
+  expect(() => drawings(null as never)).toThrow('options must be an object');
+  for (const name of ['controls', 'magnet', 'keyboard'])
+    expect(() => drawings({ available: [], [name]: 'yes' })).toThrow(`"${name}" must be a boolean, got string`);
+});

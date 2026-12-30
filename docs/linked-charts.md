@@ -5,19 +5,24 @@ them is the active one, on which the trader works: it has a frame, and its butto
 stand in one row above all charts.
 
 ```ts
-import { createChart, type Datafeed, type Interval } from '@candlespan/core'
-import { linked } from '@candlespan/layouts/linked'
-import { chartSettings } from '@candlespan/toolbar/chart-settings'
-import { intervalMenu } from '@candlespan/toolbar/interval-menu'
+import { createChart, type Datafeed, type Interval } from '@candlespan/core';
+import { linked } from '@candlespan/layouts/linked';
+import { chartSettings } from '@candlespan/toolbar/chart-settings';
+import { intervalMenu } from '@candlespan/toolbar/interval-menu';
 
 export function show(boxes: HTMLElement[], header: HTMLElement, datafeed: Datafeed) {
-  const link = linked() // one object, in the modules of every chart
-  link.placeRow(header)
-  const intervals: Interval[] = ['1m', '5m', '1h', '1D']
+  const link = linked(); // one object, in the modules of every chart
+  link.placeRow(header);
+  const intervals: Interval[] = ['1m', '5m', '1h', '1D'];
   const charts = boxes.map((box, i) =>
-    createChart(box, { symbol: 'ACME', interval: intervals[i]!, datafeed, modules: [intervalMenu(), chartSettings(), link] }),
-  )
-  return { charts, link }
+    createChart(box, {
+      symbol: 'ACME',
+      interval: intervals[i]!,
+      datafeed,
+      modules: [intervalMenu(), chartSettings(), link],
+    }),
+  );
+  return { charts, link };
 }
 ```
 
@@ -25,11 +30,11 @@ How many charts there are, and how they stand, is up to your page.
 
 ## What they share
 
-| Option | Default | |
-|---|---|---|
-| `symbol` | `true` | A new symbol goes to all charts that share it. |
-| `interval` | `false` | The same for the interval. |
-| `crosshair` | `true` | The time under the pointer is shown in the other charts, and the price too if they have the same symbol. |
+| Option      | Default |                                                                                                          |
+| ----------- | ------- | -------------------------------------------------------------------------------------------------------- |
+| `symbol`    | `true`  | A new symbol goes to all charts that share it.                                                           |
+| `interval`  | `false` | The same for the interval.                                                                               |
+| `crosshair` | `true`  | The time under the pointer is shown in the other charts, and the price too if they have the same symbol. |
 
 A trader changes the three for each chart under "Linked charts" of the
 [settings](chart-settings.md), and `chart.modules.linked` has them as every module with
@@ -46,12 +51,12 @@ settings: `now`, `from`, `set` and `update`.
 It is the first one until somebody works on another one: with a press, an input, or a key
 that did something there. A pointer or the Tab key that only passes changes nothing.
 
-| Of `linked()` | |
-|---|---|
-| `activeChart` | The [state](options.md#state) of the active chart, for your header and your ticket. Null: there is no chart. |
-| `watch(listener)` | Calls it now, and when another chart is the active one or its state changes. Returns the end of it. |
-| `set({ symbol, interval })` | For your watchlist. As if the trader had chosen it in the active chart. |
-| `placeRow(element)` | The buttons of the active chart stand in this element, at any time. Null: every chart has its own row again. It fits as a `ref` of React. |
+| Of `linked()`               |                                                                                                                                           |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `activeChart`               | The [state](options.md#state) of the active chart, for your header and your ticket. Null: there is no chart.                              |
+| `watch(listener)`           | Calls it now, and when another chart is the active one or its state changes. Returns the end of it.                                       |
+| `set({ symbol, interval })` | For your watchlist. As if the trader had chosen it in the active chart.                                                                   |
+| `placeRow(element)`         | The buttons of the active chart stand in this element, at any time. Null: every chart has its own row again. It fits as a `ref` of React. |
 
 An order belongs to one symbol, so let the ticket read `link.active.symbol` in `watch`.
 Each chart also has `isActive` and `activate()` in `chart.modules.linked`. `activate` makes it the active one.

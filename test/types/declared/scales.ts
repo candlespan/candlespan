@@ -1,3 +1,3 @@
-import { priceScale } from '../../../src/scales.ts'
+import { priceScale } from '../../../src/scales.ts';
 
-export const scale = priceScale()
+export const scale = priceScale();

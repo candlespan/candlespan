@@ -10,18 +10,26 @@ npm install @candlespan/core @candlespan/events
 ```
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { events, type ChartEvent } from '@candlespan/events'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { events, type ChartEvent } from '@candlespan/events';
 
-const symbolId = 'DEMO' // the `id` that your datafeed gives
+const symbolId = 'DEMO'; // the `id` that your datafeed gives
 
 const source: ChartEvent[] = [
-  { symbolId, id: 'a', kind: 'trade', side: 'buy', time: Date.parse('2026-03-16T14:05Z'), price: 102.5, quantity: { units: 3, unit: 'shares' } },
+  {
+    symbolId,
+    id: 'a',
+    kind: 'trade',
+    side: 'buy',
+    time: Date.parse('2026-03-16T14:05Z'),
+    price: 102.5,
+    quantity: { units: 3, unit: 'shares' },
+  },
   { symbolId, id: 'b', kind: 'dividend', time: '2026-03-17', amount: 0.6, currency: 'USD' },
-]
+];
 
 export const show = (container: HTMLElement, datafeed: Datafeed) =>
-  createChart(container, { symbol: 'DEMO', interval: '1D', datafeed, modules: [events({ source })] })
+  createChart(container, { symbol: 'DEMO', interval: '1D', datafeed, modules: [events({ source })] });
 ```
 
 `datafeed` gives the chart your prices. A whole page, with made-up

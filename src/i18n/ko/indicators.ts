@@ -1,7 +1,7 @@
-import type { Language } from '../../types.ts'
-import type { IndicatorText } from '../pl/indicators.ts'
+import type { Language } from '../../types.ts';
+import type { IndicatorText } from '../pl/indicators.ts';
 
-export type { Language } from '../../types.ts'
+export type { Language } from '../../types.ts';
 
 /** The Korean names, descriptions, inputs and rows of the indicators. A page lists it after the texts of the chart. */
 export const ko: Language = Object.freeze({
@@ -380,7 +380,8 @@ export const ko: Language = Object.freeze({
     '{name} is saved': '{name} 저장됨',
     '{name} is deleted': '{name} 삭제됨',
     'the indicator has changed': '지표가 변경됨',
-    'the indicator has changed, and its last working version runs': '지표가 변경되어 마지막으로 정상 작동한 버전이 실행 중',
+    'the indicator has changed, and its last working version runs':
+      '지표가 변경되어 마지막으로 정상 작동한 버전이 실행 중',
     'nobody can tell whether the indicator has changed': '지표가 변경되었는지 알 수 없음',
     Clear: '지우기',
     'For new charts': '새 차트용',
@@ -470,4 +471,4 @@ export const ko: Language = Object.freeze({
     'no volume': '거래량 없음',
     'values have changed with older bars': '이전 봉을 불러와 값이 바뀜',
   } satisfies Record<IndicatorText, string>),
-})
+});

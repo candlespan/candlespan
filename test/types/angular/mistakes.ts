@@ -1,9 +1,9 @@
 // Angular has no comment for a line that has to be an error, as TypeScript has. test/package.ts looks for one in each line with
 // "wrong:", and in no other.
-import { Component } from '@angular/core'
-import { CandlespanChart } from '../../../src/angular.ts'
-import type { Datafeed } from '../../../src/index.ts'
-import { volume } from '../../../src/volume.ts'
+import { Component } from '@angular/core';
+import { CandlespanChart } from '../../../src/angular.ts';
+import type { Datafeed } from '../../../src/index.ts';
+import { volume } from '../../../src/volume.ts';
 
 @Component({
   selector: 'app-mistakes',
@@ -20,7 +20,7 @@ import { volume } from '../../../src/volume.ts'
   `,
 })
 export class Mistakes {
-  readonly options = { symbol: 'DEMO', interval: '1m' as const, datafeed: {} as Datafeed, modules: [volume()] }
-  readonly withoutDatafeed = { symbol: 'DEMO', interval: '1m' as const }
-  readonly noInterval = { symbol: 'DEMO', interval: '1H' as const, datafeed: {} as Datafeed }
+  readonly options = { symbol: 'DEMO', interval: '1m' as const, datafeed: {} as Datafeed, modules: [volume()] };
+  readonly withoutDatafeed = { symbol: 'DEMO', interval: '1m' as const };
+  readonly noInterval = { symbol: 'DEMO', interval: '1H' as const, datafeed: {} as Datafeed };
 }

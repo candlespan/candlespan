@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { createDatafeed } from './datafeed.ts'
-import TraderChart from './TraderChart.vue'
+import { ref } from 'vue';
+import { createDatafeed } from './datafeed.ts';
+import TraderChart from './TraderChart.vue';
 
 // One for all charts, and no `ref`: Vue has nothing to observe in it.
-const datafeed = createDatafeed(window)
-const userId = ref('ann') // from your login
+const datafeed = createDatafeed(window);
+const userId = ref('ann'); // from your login
 </script>
 
 <template>

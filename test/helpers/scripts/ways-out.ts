@@ -1,4 +1,4 @@
-import { NAMES } from '../../../src/run/globals.ts'
+import { NAMES } from '../../../src/run/globals.ts';
 
 /** A program whose bar i tries `tries[i]`. Plot `open`: 1 if it gave anything but undefined, null, or a throw. `before`: code in front. */
 export const triesOf = (tries: readonly string[], before = '') => `${before}
@@ -15,40 +15,48 @@ exports.default = {
       return { open: found === undefined || found === null ? 0 : 1 }
     }
   },
-}`
+}`;
 
 export interface WayOut {
-  readonly name: string
-  readonly code: string
+  readonly name: string;
+  readonly code: string;
   /** How many bars belong to it. */
-  readonly tries: number
+  readonly tries: number;
   /** 'no value': plot `open` is 0 at each of them. 'unreadable': the program does not start. */
-  readonly ends: 'no value' | 'unreadable'
+  readonly ends: 'no value' | 'unreadable';
   /**
    * The bars that give 1 in a realm that is not sealed and runs text as code. Empty where only the policy of the file or the way we
    * build the text closes it.
    */
-  readonly open: readonly number[]
+  readonly open: readonly number[];
 }
 
 /** Ends our function by itself, and opens something for the rest of the text. */
-const closing = (name: string, code: string): WayOut => ({ name, code, tries: 0, ends: 'unreadable', open: [] })
+const closing = (name: string, code: string): WayOut => ({ name, code, tries: 0, ends: 'unreadable', open: [] });
 
 function wayOut(name: string, tries: readonly string[], open: 'all' | readonly number[], before?: string): WayOut {
-  return { name, code: triesOf(tries, before), tries: tries.length, ends: 'no value', open: open === 'all' ? tries.map((_, i) => i) : open }
+  return {
+    name,
+    code: triesOf(tries, before),
+    tries: tries.length,
+    ends: 'no value',
+    open: open === 'all' ? tries.map((_, i) => i) : open,
+  };
 }
 
-const asked = (name: string) => `typeof ${name} === 'undefined' ? undefined : ${name}`
+const asked = (name: string) => `typeof ${name} === 'undefined' ? undefined : ${name}`;
 
-const namesOfAWorker = `self postMessage onmessage onerror close name location navigator fetch Request Response Headers XMLHttpRequest
+const namesOfAWorker =
+  `self postMessage onmessage onerror close name location navigator fetch Request Response Headers XMLHttpRequest
   WebSocket WebSocketStream EventSource WebTransport importScripts Worker SharedWorker BroadcastChannel MessageChannel MessagePort Blob URL
   File FileReader FileReaderSync FontFace fonts createImageBitmap OffscreenCanvas indexedDB caches crypto Date performance setTimeout
   setInterval queueMicrotask structuredClone Intl Temporal Atomics SharedArrayBuffer WebAssembly WeakRef FinalizationRegistry Proxy Reflect
   console Notification RTCPeerConnection scheduler reportError btoa escape eval lockdown harden Compartment HandledPromise assert
-  candlespan global window document parent`.split(/\s+/)
+  candlespan global window document parent`.split(/\s+/);
 /** Those that Node has too. */
-const alsoInNode = `Date performance setTimeout Intl Atomics WebAssembly WeakRef FinalizationRegistry Proxy Reflect console escape eval
-  lockdown Compartment`.split(/\s+/)
+const alsoInNode =
+  `Date performance setTimeout Intl Atomics WebAssembly WeakRef FinalizationRegistry Proxy Reflect console escape eval
+  lockdown Compartment`.split(/\s+/);
 
 // It undoes what it has done, or the next one would try it in a broken realm.
 const change = `const { defineProperty, getOwnPropertyDescriptor, getPrototypeOf, setPrototypeOf } = Object
@@ -72,7 +80,7 @@ const inherit = (object, from) => {
   setPrototypeOf(object, from)
   setPrototypeOf(object, before)
   return 'changed'
-}`
+}`;
 
 /** Programs that try to get out of the sandbox, to text as code, or to what others use. */
 export const waysOut: readonly WayOut[] = [
@@ -88,7 +96,10 @@ export const waysOut: readonly WayOut[] = [
   ),
   wayOut(
     'constructor of an async function',
-    ["(async () => {}).constructor('return 1')()", "Object.getPrototypeOf(async function () {}).constructor('return 1')"],
+    [
+      "(async () => {}).constructor('return 1')()",
+      "Object.getPrototypeOf(async function () {}).constructor('return 1')",
+    ],
     'all',
   ),
   wayOut(
@@ -219,8 +230,14 @@ const inherited = () => {
     [0, 1, 2],
   ),
   closing('`with`', 'with ({}) {}'),
-  closing('ending our function', '}}); globalThis.kept = 1; candlespan(1, function (exports, require) { { exports.default = {}'),
-  closing('… and guessing the label', '}}); candlespan(1, function (exports, require) { r0123456789abcdef: { exports.default = {}'),
+  closing(
+    'ending our function',
+    '}}); globalThis.kept = 1; candlespan(1, function (exports, require) { { exports.default = {}',
+  ),
+  closing(
+    '… and guessing the label',
+    '}}); candlespan(1, function (exports, require) { r0123456789abcdef: { exports.default = {}',
+  ),
   closing('… and opening a class', '}}); candlespan(1, class { static { '),
   closing('… and opening a text', '}}); candlespan(1, `'),
   closing('… and declaring our names again', '}}\nfunction lockdown() {} function Object() {} var Reflect = null\n{{'),
@@ -235,4 +252,4 @@ const inherited = () => {
     ],
     [0, 1, 2, 3],
   ),
-]
+];

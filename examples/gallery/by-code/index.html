@@ -1,27 +1,68 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The chart, by code</title>
-<meta name="description" content="Buttons of your page set the range, fit the prices, open the list of indicators and save a picture, and a line of text follows what is in sight.">
-<style>
-  :root { color-scheme: dark; }
-  body { margin: 0; display: flex; flex-direction: column; height: 100dvh; background: #101114; color: #e6e6e8; font: 14px system-ui, sans-serif; }
-  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; }
-  button { min-height: 36px; padding: 0 14px; border: 1px solid #2b2c34; border-radius: 18px; background: #1a1b20; color: inherit; font: inherit; cursor: pointer; }
-  button:hover { background: #24252c; }
-  button:focus-visible { outline: 2px solid #6bb0ff; outline-offset: 1px; }
-  #sight { margin: 0 0 0 auto; font-variant-numeric: tabular-nums; }
-  #chart { flex: 1; min-height: 0; }
-</style>
-<header>
-  <button data-months="1">Month</button>
-  <button data-months="3">3 months</button>
-  <button data-months="12">Year</button>
-  <button id="fit">Fit the prices</button>
-  <button id="add">Indicators</button>
-  <button id="save">Save a picture</button>
-  <p id="sight"></p>
-</header>
-<div id="chart"></div>
-<script type="module" src="./main.ts"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The chart, by code</title>
+  <meta
+    name="description"
+    content="Buttons of your page set the range, fit the prices, open the list of indicators and save a picture, and a line of text follows what is in sight."
+  />
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      background: #101114;
+      color: #e6e6e8;
+      font:
+        14px system-ui,
+        sans-serif;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+    }
+    button {
+      min-height: 36px;
+      padding: 0 14px;
+      border: 1px solid #2b2c34;
+      border-radius: 18px;
+      background: #1a1b20;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #24252c;
+    }
+    button:focus-visible {
+      outline: 2px solid #6bb0ff;
+      outline-offset: 1px;
+    }
+    #sight {
+      margin: 0 0 0 auto;
+      font-variant-numeric: tabular-nums;
+    }
+    #chart {
+      flex: 1;
+      min-height: 0;
+    }
+  </style>
+  <header>
+    <button data-months="1">Month</button>
+    <button data-months="3">3 months</button>
+    <button data-months="12">Year</button>
+    <button id="fit">Fit the prices</button>
+    <button id="add">Indicators</button>
+    <button id="save">Save a picture</button>
+    <p id="sight"></p>
+  </header>
+  <div id="chart"></div>
+  <script type="module" src="./main.ts"></script>

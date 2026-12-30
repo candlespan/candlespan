@@ -7,10 +7,10 @@ A module adds something to one chart. [Theme and language](theme-and-language.md
 says which package has which.
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { symbolSearch, type SymbolSearch } from '@candlespan/toolbar/symbol-search'
-import { light, theme } from '@candlespan/core/theme'
-import { volume } from '@candlespan/indicators/volume'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { symbolSearch, type SymbolSearch } from '@candlespan/toolbar/symbol-search';
+import { light, theme } from '@candlespan/core/theme';
+import { volume } from '@candlespan/indicators/volume';
 
 export async function show(container: HTMLElement, datafeed: Datafeed, search: SymbolSearch) {
   const chart = createChart(container, {
@@ -24,11 +24,11 @@ export async function show(container: HTMLElement, datafeed: Datafeed, search: S
       // Its code is loaded when the chart is there already.
       () => import('@candlespan/indicators').then(({ indicators, rsi, sma }) => indicators({ available: [sma, rsi] })),
     ],
-  })
-  chart.modules.volume?.update({ color: 'direction' })
+  });
+  chart.modules.volume?.update({ color: 'direction' });
 
-  const { indicators } = await chart.ready()
-  indicators.add({ id: 'sma', inputs: { length: 50 } })
+  const { indicators } = await chart.ready();
+  indicators.add({ id: 'sma', inputs: { length: 50 } });
 }
 ```
 
@@ -50,21 +50,21 @@ Each control of ours, each button and each panel takes an element of your page a
 its `place`. So you build the page around the chart, and take from us what you like:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { candles, chartType, line } from '@candlespan/chart-types'
-import { quote } from '@candlespan/toolbar/quote'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { candles, chartType, line } from '@candlespan/chart-types';
+import { quote } from '@candlespan/toolbar/quote';
 
 export function show(shell: HTMLElement, datafeed: Datafeed) {
-  const at = (selector: string) => shell.querySelector<HTMLElement>(selector)!
+  const at = (selector: string) => shell.querySelector<HTMLElement>(selector)!;
   const chart = createChart(at('.plot'), {
     symbol: 'DEMO',
     interval: '1m',
     datafeed,
     modules: [quote({ place: at('.header') }), chartType({ available: [candles, line], place: at('.header') })],
-  })
+  });
   // For your own CSS: `color: var(--candlespan-muted-foreground)`, for example.
-  chart.applyTheme(shell)
-  return chart
+  chart.applyTheme(shell);
+  return chart;
 }
 ```
 
@@ -74,13 +74,13 @@ export function show(shell: HTMLElement, datafeed: Datafeed) {
   The script editor does too.
 - For a bar at the bottom or a rail at the left your CSS moves the lists, with these custom properties on that element:
 
-| Custom property | Default | |
-|---|---|---|
-| `--candlespan-popup-top`, `--candlespan-popup-bottom` | `calc(100% - 2px)`, `auto` | Where a list begins. The other way round it opens upwards. |
-| `--candlespan-popup-left` | below its button | Its left edge. Beside a rail, for example `64px`. |
-| `--candlespan-popup-width` | `calc(100% - 16px)` | How wide a list can be. Beside a rail, for example `300px`. |
-| `--candlespan-height` | `60vh` | How high a list can be. |
-| `--candlespan-button` | `1.125` | The height of the buttons, as a part of 32 pixels. `1.375` is good for a finger. |
+| Custom property                                       | Default                    |                                                                                  |
+| ----------------------------------------------------- | -------------------------- | -------------------------------------------------------------------------------- |
+| `--candlespan-popup-top`, `--candlespan-popup-bottom` | `calc(100% - 2px)`, `auto` | Where a list begins. The other way round it opens upwards.                       |
+| `--candlespan-popup-left`                             | below its button           | Its left edge. Beside a rail, for example `64px`.                                |
+| `--candlespan-popup-width`                            | `calc(100% - 16px)`        | How wide a list can be. Beside a rail, for example `300px`.                      |
+| `--candlespan-height`                                 | `60vh`                     | How high a list can be.                                                          |
+| `--candlespan-button`                                 | `1.125`                    | The height of the buttons, as a part of 32 pixels. `1.375` is good for a finger. |
 
 To begin with a page that is ready, copy a [template](../templates/ledger/README.md):
 the header, the buttons, and a dock on a phone, as source of yours.
@@ -90,32 +90,32 @@ the header, the buttons, and a dock on a phone, as source of yours.
 What our buttons open your page can open too, all of it with the same three words, and also with `controls: false`, where there is no button of ours:
 
 ```ts
-import type { Chart } from '@candlespan/core'
-import type { indicators } from '@candlespan/indicators'
+import type { Chart } from '@candlespan/core';
+import type { indicators } from '@candlespan/indicators';
 
 export function connect(button: HTMLElement, chart: Chart<ReturnType<typeof indicators>>) {
   button.onclick = () => {
-    const { indicators } = chart.modules
-    if (indicators?.isOpen) indicators.close()
-    else indicators?.open(button)
-  }
+    const { indicators } = chart.modules;
+    if (indicators?.isOpen) indicators.close();
+    else indicators?.open(button);
+  };
 }
 ```
 
-| `chart.modules.` | `open()` shows |
-|---|---|
-| `symbolSearch` | the field with its matches |
-| `intervalMenu` | the intervals |
-| `chartType` | the chart types |
-| `priceScale` | the scales |
-| `indicators` | what can be added |
+| `chart.modules.`      | `open()` shows                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------- |
+| `symbolSearch`        | the field with its matches                                                            |
+| `intervalMenu`        | the intervals                                                                         |
+| `chartType`           | the chart types                                                                       |
+| `priceScale`          | the scales                                                                            |
+| `indicators`          | what can be added                                                                     |
 | `indicators.settings` | the form of one indicator: `open(item, button)` with an `item` of `indicators.active` |
-| `compare` | the field that adds a symbol |
-| `navigation` | the calendar |
-| `layouts` | the layouts |
-| `drawings.list` | the list of drawings, always at its place in the plot |
-| `events` | the list of [trades and events](events.md), a dialog over the page |
-| `alerts` | the list of [price alerts](alerts.md), a dialog over the page |
+| `compare`             | the field that adds a symbol                                                          |
+| `navigation`          | the calendar                                                                          |
+| `layouts`             | the layouts                                                                           |
+| `drawings.list`       | the list of drawings, always at its place in the plot                                 |
+| `events`              | the list of [trades and events](events.md), a dialog over the page                    |
+| `alerts`              | the list of [price alerts](alerts.md), a dialog over the page                         |
 
 [`chartSettings`](chart-settings.md#a-form-or-a-button-of-yours) and [`marketInfo`](market-info.md) have the same three words, but their panel stands at its
 `place` beside the chart, and a press outside does not close it.
@@ -146,18 +146,18 @@ chart and its prices never wait for it.
 the code of a module can wait for that:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
+import { createChart, type Datafeed } from '@candlespan/core';
 
 export function showCandlesFirst(container: HTMLElement, datafeed: Datafeed) {
-  let show = () => {}
-  const candles = new Promise<void>((resolve) => (show = resolve))
+  let show = () => {};
+  const candles = new Promise<void>((resolve) => (show = resolve));
   return createChart(container, {
     symbol: 'DEMO',
     interval: '1m',
     datafeed,
     onReadout: (readout) => readout && show(),
     modules: [() => candles.then(() => import('@candlespan/indicators/volume')).then(({ volume }) => volume())],
-  })
+  });
 }
 ```
 
@@ -190,22 +190,22 @@ The types follow from the list. A name that is not in it is a compile error.
 - A chart created without `modules` takes any module later, but has no keys for them, and the compiler does not check there what a function loads.
 
 ```ts
-import { createChart, type Chart, type Datafeed } from '@candlespan/core'
-import { dark, light, theme } from '@candlespan/core/theme'
-import { volume } from '@candlespan/indicators/volume'
+import { createChart, type Chart, type Datafeed } from '@candlespan/core';
+import { dark, light, theme } from '@candlespan/core/theme';
+import { volume } from '@candlespan/indicators/volume';
 
-const columns = volume()
-const modulesIn = (look: 'dark' | 'light') => [theme(look === 'dark' ? dark : light), columns]
+const columns = volume();
+const modulesIn = (look: 'dark' | 'light') => [theme(look === 'dark' ? dark : light), columns];
 
 export class PriceView {
-  private readonly chart: Chart<ReturnType<typeof modulesIn>[number]>
+  private readonly chart: Chart<ReturnType<typeof modulesIn>[number]>;
 
   constructor(container: HTMLElement, datafeed: Datafeed) {
-    this.chart = createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: modulesIn('dark') })
+    this.chart = createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: modulesIn('dark') });
   }
 
   setLook(look: 'dark' | 'light'): void {
-    this.chart.update({ modules: modulesIn(look) })
+    this.chart.update({ modules: modulesIn(look) });
   }
 }
 ```
@@ -218,11 +218,11 @@ prices and the other modules go on. The legend says which one it was, for exampl
 the title of the entry, else the title of the module, else its name. `onError`
 gets an error:
 
-| `error.code` | `error.message` | What happened |
-|---|---|---|
-| `module-failed` | `Module "volume" failed: ...` | It threw, or an async function of it rejected, and it is gone. It comes back when you list a new one, with what the trader has set in it. |
-| `module-failed` | `The module "Drawings" could not be loaded: ...`, or `A module ...` without a title | The function in the list failed. |
-| `module-error` | `Module "volume": ...` | It reported a problem and goes on. |
+| `error.code`    | `error.message`                                                                     | What happened                                                                                                                             |
+| --------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `module-failed` | `Module "volume" failed: ...`                                                       | It threw, or an async function of it rejected, and it is gone. It comes back when you list a new one, with what the trader has set in it. |
+| `module-failed` | `The module "Drawings" could not be loaded: ...`, or `A module ...` without a title | The function in the list failed.                                                                                                          |
+| `module-error`  | `Module "volume": ...`                                                              | It reported a problem and goes on.                                                                                                        |
 
 `error.module` is the name of the module and never a title, `undefined` for one
 that could not be loaded, and `error.cause` is what was thrown or reported.

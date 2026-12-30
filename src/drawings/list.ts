@@ -1,32 +1,32 @@
-import { button, iconButton, nameButton } from '../controls/button.ts'
-import { arrange, focusedIn, setText, shielded } from '../controls/element.ts'
-import { BIN, icon } from '../controls/icons.ts'
-import { createPressGuard } from '../controls/meant.ts'
-import { setState } from '../controls/state.ts'
-import { popoverColors } from '../controls/values.ts'
-import type { ModuleChart } from '../module-types.ts'
-import type { ChartState } from '../types.ts'
-import { WARNING } from './chart/changed-prices.ts'
-import type { ChartDrawings } from './chart/chart-drawings.ts'
-import { timeOfPoint } from './chart/words.ts'
-import { goToDrawing } from './go-to.ts'
-import { HIDDEN, LOCK, SHOWN, UNLOCKED } from './icons.ts'
-import { openPanel } from './panel.ts'
-import { timeOf } from './tools/define.ts'
-import type { ShownDrawing } from './types.ts'
-import { undoInside } from './undo-key.ts'
+import { button, iconButton, nameButton } from '../controls/button.ts';
+import { arrange, focusedIn, setText, shielded } from '../controls/element.ts';
+import { BIN, icon } from '../controls/icons.ts';
+import { createPressGuard } from '../controls/meant.ts';
+import { setState } from '../controls/state.ts';
+import { popoverColors } from '../controls/values.ts';
+import type { ModuleChart } from '../module-types.ts';
+import type { ChartState } from '../types.ts';
+import { WARNING } from './chart/changed-prices.ts';
+import type { ChartDrawings } from './chart/chart-drawings.ts';
+import { timeOfPoint } from './chart/words.ts';
+import { goToDrawing } from './go-to.ts';
+import { HIDDEN, LOCK, SHOWN, UNLOCKED } from './icons.ts';
+import { openPanel } from './panel.ts';
+import { timeOf } from './tools/define.ts';
+import type { ShownDrawing } from './types.ts';
+import { undoInside } from './undo-key.ts';
 
 export interface DrawingList {
-  show(): void
-  close(): void
+  show(): void;
+  close(): void;
 }
 
 interface Row {
-  readonly element: HTMLElement
-  show(item: ShownDrawing): void
+  readonly element: HTMLElement;
+  show(item: ShownDrawing): void;
 }
 
-const MUTED = { fontSize: '12px', lineHeight: '16px', fontWeight: '400', color: 'var(--candlespan-muted-foreground)' }
+const MUTED = { fontSize: '12px', lineHeight: '16px', fontWeight: '400', color: 'var(--candlespan-muted-foreground)' };
 
 /** All drawings of the symbol, also those that are hidden or out of the picture. `isMissing`: its start is older than all bars that are loaded. */
 export function openList(
@@ -36,150 +36,193 @@ export function openList(
   isMissing: (key: string) => boolean,
   closed: (hadFocus: boolean) => void,
 ): DrawingList {
-  const title = () => text('Drawings of {symbol}', { symbol: state().info?.name ?? state().symbol })
-  const panel = openPanel({ main, text }, 'drawing-list', title(), closed, 344)
-  undoInside(panel.root, drawings)
+  const title = () => text('Drawings of {symbol}', { symbol: state().info?.name ?? state().symbol });
+  const panel = openPanel({ main, text }, 'drawing-list', title(), closed, 344);
+  undoInside(panel.root, drawings);
   // The rows go up when one above them is deleted: the second tap of a double tap would delete the next one.
-  const { meant } = createPressGuard()
-  const press = (element: HTMLElement, run: () => void) => element.addEventListener('click', (event) => meant(event) && run())
-  const list = shielded(panel.body, 'div', { display: 'block', padding: '0 5px' }, { role: 'list' })
-  const none = shielded(panel.body, 'div', { display: 'block', padding: '4px 14px 12px', ...MUTED })
-  none.textContent = text('No drawings')
+  const { meant } = createPressGuard();
+  const press = (element: HTMLElement, run: () => void) =>
+    element.addEventListener('click', (event) => meant(event) && run());
+  const list = shielded(panel.body, 'div', { display: 'block', padding: '0 5px' }, { role: 'list' });
+  const none = shielded(panel.body, 'div', { display: 'block', padding: '4px 14px 12px', ...MUTED });
+  none.textContent = text('No drawings');
   const foot = shielded(panel.body, 'div', {
-    ...{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', padding: '8px 14px 12px', position: 'sticky', bottom: '0' },
-  })
-  const rows = new Map<string, Row>()
+    ...{
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: '6px',
+      padding: '8px 14px 12px',
+      position: 'sticky',
+      bottom: '0',
+    },
+  });
+  const rows = new Map<string, Row>();
 
   const places = ({ drawing: { points } }: ShownDrawing) => {
-    const { timezone, language } = state()
+    const { timezone, language } = state();
     const write = (each: ShownDrawing['drawing']['points'][number]) => {
-      const isGuess = drawings.scene?.places.indexOf(each.time, each.interval)?.approximate ?? false
-      return timeOfPoint(each, isGuess, timezone ?? 'UTC', language.locale, 'needed')
-    }
-    return points.map(write).join(' – ')
-  }
+      const isGuess = drawings.scene?.places.indexOf(each.time, each.interval)?.approximate ?? false;
+      return timeOfPoint(each, isGuess, timezone ?? 'UTC', language.locale, 'needed');
+    };
+    return points.map(write).join(' – ');
+  };
 
   const createRow = (key: string): Row => {
-    const element = shielded(null, 'div', { display: 'flex', alignItems: 'center', gap: '2px', borderRadius: 'var(--candlespan-radius)' }, { role: 'listitem' })
-    const picker = button(element, {}, {})
-    Object.assign(picker.style, { flex: '1 1 0', minWidth: '0', justifyContent: 'flex-start', gap: '9px', padding: '6px 9px', textAlign: 'left', borderRadius: 'var(--candlespan-radius)' })
+    const element = shielded(
+      null,
+      'div',
+      { display: 'flex', alignItems: 'center', gap: '2px', borderRadius: 'var(--candlespan-radius)' },
+      { role: 'listitem' },
+    );
+    const picker = button(element, {}, {});
+    Object.assign(picker.style, {
+      flex: '1 1 0',
+      minWidth: '0',
+      justifyContent: 'flex-start',
+      gap: '9px',
+      padding: '6px 9px',
+      textAlign: 'left',
+      borderRadius: 'var(--candlespan-radius)',
+    });
     press(picker, () => {
-      drawings.select(key, true)
-      void goToDrawing({ show: showPlace }, drawings, key)
+      drawings.select(key, true);
+      void goToDrawing({ show: showPlace }, drawings, key);
       // On a phone nobody would see it behind the list.
-      if (2 * panel.root.offsetWidth > (drawings.scene?.frame.width ?? 0)) panel.close()
-    })
-    const icons = ([['hidden', SHOWN, HIDDEN], ['locked', UNLOCKED, LOCK]] as const).map(([name, ...paths]) => {
-      const toggle = iconButton(element, paths[0])
-      press(toggle, () => drawings.change(key, { [name]: !drawings.find(key)?.[name] }))
-      let wasOn = false
+      if (2 * panel.root.offsetWidth > (drawings.scene?.frame.width ?? 0)) panel.close();
+    });
+    const icons = (
+      [
+        ['hidden', SHOWN, HIDDEN],
+        ['locked', UNLOCKED, LOCK],
+      ] as const
+    ).map(([name, ...paths]) => {
+      const toggle = iconButton(element, paths[0]);
+      press(toggle, () => drawings.change(key, { [name]: !drawings.find(key)?.[name] }));
+      let wasOn = false;
       const set = (isOn: boolean) => {
-        setState(toggle, 'aria-pressed', isOn)
-        if (isOn === wasOn) return
-        wasOn = isOn
-        toggle.replaceChildren()
-        icon(toggle, paths[Number(isOn)]!, { pointerEvents: 'none' })
-      }
-      return { name, toggle, set }
-    })
-    const bin = iconButton(element, BIN)
-    press(bin, () => drawings.remove(key))
-    const words = shielded(null, 'span', { display: 'block', minWidth: '0', overflowWrap: 'anywhere', pointerEvents: 'none' })
-    const [title, ...details] = [{ fontWeight: '500' }, MUTED, MUTED, MUTED].map((look) => shielded(words, 'span', { display: 'block', ...look })) as [HTMLElement, ...HTMLElement[]]
-    let drawnIcon: string | undefined
-    let drawn: SVGElement | undefined
+        setState(toggle, 'aria-pressed', isOn);
+        if (isOn === wasOn) return;
+        wasOn = isOn;
+        toggle.replaceChildren();
+        icon(toggle, paths[Number(isOn)]!, { pointerEvents: 'none' });
+      };
+      return { name, toggle, set };
+    });
+    const bin = iconButton(element, BIN);
+    press(bin, () => drawings.remove(key));
+    const words = shielded(null, 'span', {
+      display: 'block',
+      minWidth: '0',
+      overflowWrap: 'anywhere',
+      pointerEvents: 'none',
+    });
+    const [title, ...details] = [{ fontWeight: '500' }, MUTED, MUTED, MUTED].map((look) =>
+      shielded(words, 'span', { display: 'block', ...look }),
+    ) as [HTMLElement, ...HTMLElement[]];
+    let drawnIcon: string | undefined;
+    let drawn: SVGElement | undefined;
     return {
       element,
       show(item) {
-        const { drawing, name, prices: pricesNow } = item
-        const isChanged = pricesNow === 'changed'
-        const tool = drawings.toolOf(drawing)!
+        const { drawing, name, prices: pricesNow } = item;
+        const isChanged = pricesNow === 'changed';
+        const tool = drawings.toolOf(drawing)!;
         if (drawnIcon !== tool.icon || !words.isConnected) {
-          picker.replaceChildren()
-          drawn = tool.icon ? icon(picker, tool.icon, { pointerEvents: 'none' }, 24) : undefined
-          picker.append(words)
-          drawnIcon = tool.icon
+          picker.replaceChildren();
+          drawn = tool.icon ? icon(picker, tool.icon, { pointerEvents: 'none' }, 24) : undefined;
+          picker.append(words);
+          drawnIcon = tool.icon;
         }
-        if (drawn) drawn.style.color = typeof drawing.inputs.color === 'string' ? drawing.inputs.color : ''
-        const prices = tool.price === 'none' ? '' : drawing.points.map(({ price }) => main.format(price)).join(' – ')
-        const own = typeof drawing.inputs.text === 'string' ? drawing.inputs.text : ''
-        setText(title, own ? `${name}: ${own}` : name)
-        const times = timeOf(tool) === 'none' ? '' : places(item)
-        const { upTo } = drawing
-        const note = isChanged ? text('Prices have changed') : isMissing(key) ? text('Starts before the bars that are loaded') : upTo ? text('Only up to {interval}', { interval: text(upTo) }) : ''
-        ;[prices, times, note].forEach((line, i) => setText(details[i]!, line))
-        details[2]!.style.color = isChanged ? popoverColors(state().theme).clear(WARNING, 4.5) : MUTED.color
-        words.style.opacity = drawing.hidden ? '0.5' : '1'
-        picker.title = text('Show on the chart')
-        setState(picker, 'aria-pressed', drawings.state.selected === key)
+        if (drawn) drawn.style.color = typeof drawing.inputs.color === 'string' ? drawing.inputs.color : '';
+        const prices = tool.price === 'none' ? '' : drawing.points.map(({ price }) => main.format(price)).join(' – ');
+        const own = typeof drawing.inputs.text === 'string' ? drawing.inputs.text : '';
+        setText(title, own ? `${name}: ${own}` : name);
+        const times = timeOf(tool) === 'none' ? '' : places(item);
+        const { upTo } = drawing;
+        const note = isChanged
+          ? text('Prices have changed')
+          : isMissing(key)
+            ? text('Starts before the bars that are loaded')
+            : upTo
+              ? text('Only up to {interval}', { interval: text(upTo) })
+              : '';
+        [prices, times, note].forEach((line, i) => setText(details[i]!, line));
+        details[2]!.style.color = isChanged ? popoverColors(state().theme).clear(WARNING, 4.5) : MUTED.color;
+        words.style.opacity = drawing.hidden ? '0.5' : '1';
+        picker.title = text('Show on the chart');
+        setState(picker, 'aria-pressed', drawings.state.selected === key);
         for (const { name, toggle, set } of icons) {
-          nameButton(toggle, name === 'hidden' ? text('Hide') : text('Lock'))
-          set(drawing[name] ?? false)
+          nameButton(toggle, name === 'hidden' ? text('Hide') : text('Lock'));
+          set(drawing[name] ?? false);
         }
-        nameButton(bin, text('Delete'))
+        nameButton(bin, text('Delete'));
       },
-    }
-  }
+    };
+  };
 
-  let asked: string | null = null // the symbol that the question is about
-  const hideAll = button(foot)
-  const deleteAll = button(foot)
-  const question = shielded(foot, 'span', { display: 'none', flex: '1 1 100%' }, { role: 'alert' })
-  const [yes, no] = [button(foot, {}, { border: 'destructive', fill: 'field', color: 'surface-destructive' }), button(foot)]
+  let asked: string | null = null; // the symbol that the question is about
+  const hideAll = button(foot);
+  const deleteAll = button(foot);
+  const question = shielded(foot, 'span', { display: 'none', flex: '1 1 100%' }, { role: 'alert' });
+  const [yes, no] = [
+    button(foot, {}, { border: 'destructive', fill: 'field', color: 'surface-destructive' }),
+    button(foot),
+  ];
   const ask = (next: boolean) => {
-    asked = next ? drawings.symbolId : null
-    show()
-    ;(next ? no : deleteAll).focus({ preventScroll: true })
-  }
-  press(hideAll, () => drawings.hideAll(!drawings.state.allHidden))
-  press(deleteAll, () => ask(true))
-  press(no, () => ask(false))
+    asked = next ? drawings.symbolId : null;
+    show();
+    (next ? no : deleteAll).focus({ preventScroll: true });
+  };
+  press(hideAll, () => drawings.hideAll(!drawings.state.allHidden));
+  press(deleteAll, () => ask(true));
+  press(no, () => ask(false));
   press(yes, () => {
-    asked = null
-    panel.focus()
-    drawings.removeAll()
-  })
+    asked = null;
+    panel.focus();
+    drawings.removeAll();
+  });
 
   const show = () => {
-    panel.setTitle(title())
-    const { drawings: items, allHidden } = drawings.state
-    const isOther = asked !== null && asked !== drawings.symbolId
-    let hasLostFocus = isOther && foot.contains(focusedIn(foot))
-    if (isOther) asked = null
-    const isAsking = asked !== null
+    panel.setTitle(title());
+    const { drawings: items, allHidden } = drawings.state;
+    const isOther = asked !== null && asked !== drawings.symbolId;
+    let hasLostFocus = isOther && foot.contains(focusedIn(foot));
+    if (isOther) asked = null;
+    const isAsking = asked !== null;
     for (const key of [...rows.keys()]) {
-      if (items.some(({ drawing }) => drawing.key === key)) continue
-      const { element } = rows.get(key)!
-      hasLostFocus ||= element.contains(focusedIn(element))
-      rows.delete(key)
+      if (items.some(({ drawing }) => drawing.key === key)) continue;
+      const { element } = rows.get(key)!;
+      hasLostFocus ||= element.contains(focusedIn(element));
+      rows.delete(key);
     }
     const elements = items.map((item) => {
-      const { key } = item.drawing
-      const row = rows.get(key) ?? createRow(key)
-      rows.set(key, row)
-      row.show(item)
-      return row.element
-    })
-    arrange(list, elements)
-    const isEmpty = !items.length
-    none.style.display = isEmpty ? 'block' : 'none'
-    foot.style.display = isEmpty && !allHidden ? 'none' : 'flex'
-    const see = (element: HTMLElement, isSeen: boolean) => (element.style.display = isSeen ? 'flex' : 'none')
-    see(hideAll, !isAsking)
-    see(deleteAll, !isAsking && !isEmpty)
-    for (const element of [question, yes, no]) see(element, isAsking)
-    setText(hideAll, text('Hide all'))
-    setState(hideAll, 'aria-pressed', allHidden)
-    setText(deleteAll, text('Delete all'))
-    setText(question, isAsking ? text('Delete all drawings of this symbol? Locked ones stay.') : '')
-    setText(yes, text('Delete all'))
-    setText(no, text('Cancel'))
-    if (!hasLostFocus) return
+      const { key } = item.drawing;
+      const row = rows.get(key) ?? createRow(key);
+      rows.set(key, row);
+      row.show(item);
+      return row.element;
+    });
+    arrange(list, elements);
+    const isEmpty = !items.length;
+    none.style.display = isEmpty ? 'block' : 'none';
+    foot.style.display = isEmpty && !allHidden ? 'none' : 'flex';
+    const see = (element: HTMLElement, isSeen: boolean) => (element.style.display = isSeen ? 'flex' : 'none');
+    see(hideAll, !isAsking);
+    see(deleteAll, !isAsking && !isEmpty);
+    for (const element of [question, yes, no]) see(element, isAsking);
+    setText(hideAll, text('Hide all'));
+    setState(hideAll, 'aria-pressed', allHidden);
+    setText(deleteAll, text('Delete all'));
+    setText(question, isAsking ? text('Delete all drawings of this symbol? Locked ones stay.') : '');
+    setText(yes, text('Delete all'));
+    setText(no, text('Cancel'));
+    if (!hasLostFocus) return;
     // Or the focus would be nowhere, and then Escape does not reach the panel.
-    if (isEmpty) panel.focus()
-    else hideAll.focus({ preventScroll: true })
-  }
-  show()
-  panel.focus()
-  return { show, close: panel.close }
+    if (isEmpty) panel.focus();
+    else hideAll.focus({ preventScroll: true });
+  };
+  show();
+  panel.focus();
+  return { show, close: panel.close };
 }

@@ -1,12 +1,12 @@
-import { checkBars } from '../data/bars.ts'
-import { intervalMs } from '../interval.ts'
-import type { Bar, Interval } from '../types.ts'
-import type { BarFeed } from './bar-feed.ts'
+import { checkBars } from '../data/bars.ts';
+import { intervalMs } from '../interval.ts';
+import type { Bar, Interval } from '../types.ts';
+import type { BarFeed } from './bar-feed.ts';
 
-const MAX_BARS = 5000
-const MAX_REQUESTS = 20
+const MAX_BARS = 5000;
+const MAX_REQUESTS = 20;
 
-type Request = Parameters<BarFeed['getBars']>[0]
+type Request = Parameters<BarFeed['getBars']>[0];
 
 /**
  * The newest small bars older than `before`, from the first one of a whole period on. Empty means history ended.
@@ -22,23 +22,23 @@ export async function wholePeriods(
   signal: AbortSignal,
   opens = (start: number) => start,
 ): Promise<readonly Bar[]> {
-  const ratio = intervalMs(interval) / intervalMs(source)
+  const ratio = intervalMs(interval) / intervalMs(source);
   // Two periods, because the older one may be incomplete.
-  const size = Math.max(Math.min(limit * ratio, MAX_BARS), 2 * ratio)
-  let bars: Bar[] = []
+  const size = Math.max(Math.min(limit * ratio, MAX_BARS), 2 * ratio);
+  let bars: Bar[] = [];
   for (let request = 0; request < MAX_REQUESTS; request++) {
-    const end = bars[0]?.time ?? (before === undefined ? before : opens(before))
-    const answer = await feed.getBars({ symbol, interval: source, limit: size, before: end }, signal)
-    signal.throwIfAborted()
-    if (checkBars(answer) !== null) return answer
-    const page = end === undefined ? answer : answer.filter((bar) => bar.time < end)
-    bars = [...page, ...bars]
-    const inside = bars.filter((bar) => startOf(bar.time) !== null)
-    if (!page.length) return inside
+    const end = bars[0]?.time ?? (before === undefined ? before : opens(before));
+    const answer = await feed.getBars({ symbol, interval: source, limit: size, before: end }, signal);
+    signal.throwIfAborted();
+    if (checkBars(answer) !== null) return answer;
+    const page = end === undefined ? answer : answer.filter((bar) => bar.time < end);
+    bars = [...page, ...bars];
+    const inside = bars.filter((bar) => startOf(bar.time) !== null);
+    if (!page.length) return inside;
     // Every small bar since the oldest one is here, so only a period that started before that one can miss some.
-    const whole = inside.filter((bar) => opens(startOf(bar.time)!) >= bars[0]!.time)
-    if (whole.length) return whole
+    const whole = inside.filter((bar) => opens(startOf(bar.time)!) >= bars[0]!.time);
+    if (whole.length) return whole;
   }
   // An empty page would end history, and an incomplete bar would be wrong.
-  throw new Error(`No whole ${interval} bar in ${MAX_REQUESTS} requests for ${source} bars`)
+  throw new Error(`No whole ${interval} bar in ${MAX_REQUESTS} requests for ${source} bars`);
 }

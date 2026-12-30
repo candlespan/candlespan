@@ -1,6 +1,6 @@
-import type { Language } from '../../types.ts'
+import type { Language } from '../../types.ts';
 
-export type { Language } from '../../types.ts'
+export type { Language } from '../../types.ts';
 
 const polish = Object.freeze({
   locale: 'pl',
@@ -20,7 +20,8 @@ const polish = Object.freeze({
     'not saved': 'niezapisane',
     Checking: 'Sprawdzanie',
     'Saved. The chart shows this version': 'Zapisano. Wykres pokazuje tę wersję',
-    'Your text is saved. The chart still shows version {version}': 'Tekst jest zapisany. Wykres nadal pokazuje wersję {version}',
+    'Your text is saved. The chart still shows version {version}':
+      'Tekst jest zapisany. Wykres nadal pokazuje wersję {version}',
     'Your text is saved. It is not on the chart yet, because of this':
       'Tekst jest zapisany. Nie ma go jeszcze na wykresie z tego powodu',
     'The chart has no prices yet to try it with': 'Wykres nie ma jeszcze cen, na których można go wypróbować',
@@ -74,19 +75,21 @@ const polish = Object.freeze({
       '{name}() potrzebuje długości, która jest liczbą całkowitą od 1',
     'line {line}: {name}() needs a whole number from 1 on as its length':
       'wiersz {line}: {name}() potrzebuje długości, która jest liczbą całkowitą od 1',
-    '{name}() needs two whole numbers from 1 on, for example {name}(10, 5)': '{name}() potrzebuje dwóch liczb całkowitych od 1, na przykład {name}(10, 5)',
+    '{name}() needs two whole numbers from 1 on, for example {name}(10, 5)':
+      '{name}() potrzebuje dwóch liczb całkowitych od 1, na przykład {name}(10, 5)',
     'line {line}: {name}() needs two whole numbers from 1 on, for example {name}(10, 5)':
       'wiersz {line}: {name}() potrzebuje dwóch liczb całkowitych od 1, na przykład {name}(10, 5)',
     '{name}() takes no length': '{name}() nie przyjmuje długości',
-    'line {line}: {name}() takes no length':
-      'wiersz {line}: {name}() nie przyjmuje długości',
+    'line {line}: {name}() takes no length': 'wiersz {line}: {name}() nie przyjmuje długości',
     '{name}() needs the whole bar, not one price': '{name}() potrzebuje całej świecy, a nie jednej ceny',
     'line {line}: {name}() needs the whole bar, not one price':
       'wiersz {line}: {name}() potrzebuje całej świecy, a nie jednej ceny',
-    '{name}() needs two numbers, for example bar.close and an average': '{name}() potrzebuje dwóch liczb, na przykład bar.close i średniej',
+    '{name}() needs two numbers, for example bar.close and an average':
+      '{name}() potrzebuje dwóch liczb, na przykład bar.close i średniej',
     'line {line}: {name}() needs two numbers, for example bar.close and an average':
       'wiersz {line}: {name}() potrzebuje dwóch liczb, na przykład bar.close i średniej',
-    '{name}() needs true or false first, for example bar.close > bar.open': '{name}() potrzebuje najpierw prawdy lub fałszu, na przykład bar.close > bar.open',
+    '{name}() needs true or false first, for example bar.close > bar.open':
+      '{name}() potrzebuje najpierw prawdy lub fałszu, na przykład bar.close > bar.open',
     'line {line}: {name}() needs true or false first, for example bar.close > bar.open':
       'wiersz {line}: {name}() potrzebuje najpierw prawdy lub fałszu, na przykład bar.close > bar.open',
     "{name}() needs history: 'all' in the script": "{name}() wymaga history: 'all' w skrypcie",
@@ -110,14 +113,17 @@ const polish = Object.freeze({
     'it cannot be read': 'nie można go odczytać',
     'has an error': 'ma błąd',
     'needs a newer version of this page': 'wymaga nowszej wersji tej strony',
-    'has a hidden sign, so something else could run than what is shown': 'ma ukryty znak, więc mogłoby działać coś innego, niż widać',
+    'has a hidden sign, so something else could run than what is shown':
+      'ma ukryty znak, więc mogłoby działać coś innego, niż widać',
     'line {line}: has a hidden sign, so something else could run than what is shown':
       'wiersz {line}: ma ukryty znak, więc mogłoby działać coś innego, niż widać',
     'a comment begins here, write a space after "<"': 'tutaj zaczyna się komentarz, wstaw spację po "<"',
-    'line {line}: a comment begins here, write a space after "<"': 'wiersz {line}: tutaj zaczyna się komentarz, wstaw spację po "<"',
+    'line {line}: a comment begins here, write a space after "<"':
+      'wiersz {line}: tutaj zaczyna się komentarz, wstaw spację po "<"',
     'becomes a program of more than {size}': 'daje program większy niż {size}',
     'line {line}: becomes a program of more than {size}': 'wiersz {line}: daje program większy niż {size}',
-    'its settings are not those of its text, save it again': 'jego ustawienia nie zgadzają się z jego tekstem, zapisz go ponownie',
+    'its settings are not those of its text, save it again':
+      'jego ustawienia nie zgadzają się z jego tekstem, zapisz go ponownie',
     'line {line}: {problem}': 'wiersz {line}: {problem}',
     'stopped, too slow': 'zatrzymany, za wolny',
     'cannot be read, look for a name that is declared twice or a bracket':
@@ -130,10 +136,10 @@ const polish = Object.freeze({
     'script by {author}': 'skrypt, autor: {author}',
     'no longer in your scripts': 'nie ma go już w twoich skryptach',
   }),
-})
+});
 
 /** What only the scripts say. A page puts it over the texts of the chart. */
-export const pl: Language = polish
+export const pl: Language = polish;
 
 /** Each text of the scripts that the chart has not, in English: a key of `texts` in a `Language`. */
-export type ScriptText = keyof typeof polish.texts
+export type ScriptText = keyof typeof polish.texts;

@@ -1,12 +1,12 @@
-import type { ChartError, ChartOptions } from '../types.ts'
+import type { ChartError, ChartOptions } from '../types.ts';
 
 /** The host's handler runs inside draws, observers and the datafeed's callbacks, so it may not throw through them. */
 export function reportError(onError: ChartOptions['onError'], error: ChartError): void {
-  if (!onError) return console.error(error)
+  if (!onError) return console.error(error);
   try {
-    onError(error)
+    onError(error);
   } catch (cause) {
-    console.error('candlespan: onError threw', cause, 'while reporting', error)
+    console.error('candlespan: onError threw', cause, 'while reporting', error);
   }
 }
 
@@ -15,27 +15,27 @@ export function reportError(onError: ChartOptions['onError'], error: ChartError)
  * and nothing after `close`.
  */
 export class ErrorReporter {
-  private readonly onError: () => ChartOptions['onError']
-  private held: ChartError[] | null = []
-  private closed = false
+  private readonly onError: () => ChartOptions['onError'];
+  private held: ChartError[] | null = [];
+  private closed = false;
 
   /** `onError` is asked for every time, because the page can change it. */
   constructor(onError: () => ChartOptions['onError']) {
-    this.onError = onError
+    this.onError = onError;
     queueMicrotask(() => {
-      const held = this.held!
-      this.held = null
-      held.forEach((error) => this.report(error))
-    })
+      const held = this.held!;
+      this.held = null;
+      held.forEach((error) => this.report(error));
+    });
   }
 
   report(error: ChartError): void {
-    if (this.closed) return
-    if (this.held) this.held.push(error)
-    else reportError(this.onError(), error)
+    if (this.closed) return;
+    if (this.held) this.held.push(error);
+    else reportError(this.onError(), error);
   }
 
   close(): void {
-    this.closed = true
+    this.closed = true;
   }
 }

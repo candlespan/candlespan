@@ -1,47 +1,161 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>candlespan: scripts of traders</title>
-<style>
-  :root { color-scheme: dark; --background: #101114; --border: #2b2c34; --text: #f1f1f5; --quiet: #a6a7b2; }
-  :root[data-theme='light'] { color-scheme: light; --background: #ffffff; --border: #dedee5; --text: #1a1b22; --quiet: #5d5e6a; }
-  * { box-sizing: border-box; }
-  body { max-width: 1400px; margin: 0 auto; padding: 8px; background: var(--background); color: var(--text); font: 14px/1.5 system-ui, sans-serif; }
-  h1 { margin: 0; font-size: 18px; }
-  h2 { margin: 16px 0 4px; font-size: 14px; }
-  p { margin: 4px 0 8px; color: var(--quiet); }
-  .controls { display: flex; flex-wrap: wrap; align-items: end; gap: 6px; margin: 8px 0; }
-  label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
-  /* 16px keeps iOS from zooming into a focused field. */
-  select, button { font: inherit; font-size: 16px; min-height: 34px; }
-  #chart { height: min(620px, 85vh); border: 1px solid var(--border); }
-  ul { margin: 0; padding: 0; list-style: none; }
-  #scripts li { padding: 6px 0; border-bottom: 1px solid var(--border); }
-  #scripts .controls { margin: 0; align-items: center; justify-content: space-between; }
-  .buttons { display: flex; gap: 6px; }
-  pre { overflow-x: auto; margin: 6px 0; font-size: 12px; }
-  .logs { display: grid; gap: 0 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
-  .logs li { overflow-wrap: anywhere; font-size: 13px; }
-  .logs li:nth-child(n + 9) { display: none; }
-</style>
-<h1>Scripts of traders</h1>
-<p>Code that nobody has checked runs on this chart, each script in a sandbox. The prices and the scripts are made up.</p>
-<div class="controls">
-  <label>Theme <select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
-  <label>Language <select id="language"><option value="en">English</option><option value="pl" lang="pl">Polski</option></select></label>
-  <label>Symbol <select id="symbol"><option>ACME</option><option>ZETA</option></select></label>
-  <label>Scripts run <select id="runs"><option value="price">with every price</option><option value="close">once per closed bar</option></select></label>
-  <button id="stop" type="button" aria-pressed="false">Stop the prices</button>
-  <button id="sandbox" type="button" aria-pressed="false">Take the sandbox away</button>
-</div>
-<div id="chart"></div>
-<h2>The scripts</h2>
-<div class="controls"><button id="new" type="button">New script</button></div>
-<p>Write one, or change one of ours: it is kept in this browser, or <a href="?server">on a made-up server</a> that takes over what is here. Add them with "Indicators" in the chart. "Block" is what a broker does on a day on which one makes trouble.</p>
-<ul id="scripts"></ul>
-<div class="logs">
-  <section><h2>What your support hears</h2><ul id="support"></ul></section>
-  <section><h2>What is wrong with the page</h2><ul id="wrong"></ul></section>
-</div>
-<script type="module" src="./scripts.ts"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>candlespan: scripts of traders</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #101114;
+      --border: #2b2c34;
+      --text: #f1f1f5;
+      --quiet: #a6a7b2;
+    }
+    :root[data-theme='light'] {
+      color-scheme: light;
+      --background: #ffffff;
+      --border: #dedee5;
+      --text: #1a1b22;
+      --quiet: #5d5e6a;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 8px;
+      background: var(--background);
+      color: var(--text);
+      font:
+        14px/1.5 system-ui,
+        sans-serif;
+    }
+    h1 {
+      margin: 0;
+      font-size: 18px;
+    }
+    h2 {
+      margin: 16px 0 4px;
+      font-size: 14px;
+    }
+    p {
+      margin: 4px 0 8px;
+      color: var(--quiet);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 6px;
+      margin: 8px 0;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 12px;
+    }
+    /* 16px keeps iOS from zooming into a focused field. */
+    select,
+    button {
+      font: inherit;
+      font-size: 16px;
+      min-height: 34px;
+    }
+    #chart {
+      height: min(620px, 85vh);
+      border: 1px solid var(--border);
+    }
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    #scripts li {
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    #scripts .controls {
+      margin: 0;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .buttons {
+      display: flex;
+      gap: 6px;
+    }
+    pre {
+      overflow-x: auto;
+      margin: 6px 0;
+      font-size: 12px;
+    }
+    .logs {
+      display: grid;
+      gap: 0 16px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    }
+    .logs li {
+      overflow-wrap: anywhere;
+      font-size: 13px;
+    }
+    .logs li:nth-child(n + 9) {
+      display: none;
+    }
+  </style>
+  <h1>Scripts of traders</h1>
+  <p>
+    Code that nobody has checked runs on this chart, each script in a sandbox. The prices and the scripts are made up.
+  </p>
+  <div class="controls">
+    <label
+      >Theme
+      <select id="theme">
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+      </select></label
+    >
+    <label
+      >Language
+      <select id="language">
+        <option value="en">English</option>
+        <option value="pl" lang="pl">Polski</option>
+      </select></label
+    >
+    <label
+      >Symbol
+      <select id="symbol">
+        <option>ACME</option>
+        <option>ZETA</option>
+      </select></label
+    >
+    <label
+      >Scripts run
+      <select id="runs">
+        <option value="price">with every price</option>
+        <option value="close">once per closed bar</option>
+      </select></label
+    >
+    <button id="stop" type="button" aria-pressed="false">Stop the prices</button>
+    <button id="sandbox" type="button" aria-pressed="false">Take the sandbox away</button>
+  </div>
+  <div id="chart"></div>
+  <h2>The scripts</h2>
+  <div class="controls"><button id="new" type="button">New script</button></div>
+  <p>
+    Write one, or change one of ours: it is kept in this browser, or <a href="?server">on a made-up server</a> that
+    takes over what is here. Add them with "Indicators" in the chart. "Block" is what a broker does on a day on which
+    one makes trouble.
+  </p>
+  <ul id="scripts"></ul>
+  <div class="logs">
+    <section>
+      <h2>What your support hears</h2>
+      <ul id="support"></ul>
+    </section>
+    <section>
+      <h2>What is wrong with the page</h2>
+      <ul id="wrong"></ul>
+    </section>
+  </div>
+  <script type="module" src="./scripts.ts"></script>

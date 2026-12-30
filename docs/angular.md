@@ -23,35 +23,36 @@ Paste this as the whole `src/app/app.ts`, or into another component of your app,
 a class name of its own:
 
 ```ts
-import { Component } from '@angular/core'
-import { CandlespanChart } from '@candlespan/angular'
-import type { Bar, ChartOptions, Datafeed } from '@candlespan/core'
+import { Component } from '@angular/core';
+import { CandlespanChart } from '@candlespan/angular';
+import type { Bar, ChartOptions, Datafeed } from '@candlespan/core';
 
 // Made-up prices, so that it runs as it is.
-const SPANS: Record<string, number> = { '1m': 60_000, '1h': 3_600_000 }
-const priceAt = (time: number) => 100 + 9 * Math.sin(time / 4e7) + 2 * Math.sin(time / 5e5) + 0.3 * Math.sin(time / 7000)
+const SPANS: Record<string, number> = { '1m': 60_000, '1h': 3_600_000 };
+const priceAt = (time: number) =>
+  100 + 9 * Math.sin(time / 4e7) + 2 * Math.sin(time / 5e5) + 0.3 * Math.sin(time / 7000);
 const barAt = (time: number, span: number): Bar => {
-  const end = Math.min(time + span, Date.now())
-  const prices = Array.from({ length: 61 }, (_, i) => priceAt(time + (i * (end - time)) / 60))
-  return { time, open: prices[0]!, high: Math.max(...prices), low: Math.min(...prices), close: prices[60]! }
-}
-const openBar = (span: number) => Math.floor(Date.now() / span) * span // when it began
+  const end = Math.min(time + span, Date.now());
+  const prices = Array.from({ length: 61 }, (_, i) => priceAt(time + (i * (end - time)) / 60));
+  return { time, open: prices[0]!, high: Math.max(...prices), low: Math.min(...prices), close: prices[60]! };
+};
+const openBar = (span: number) => Math.floor(Date.now() / span) * span; // when it began
 
 const datafeed: Datafeed = {
   async resolveSymbol(symbol) {
-    return { id: symbol, name: symbol, tickSize: 0.01, timezone: 'UTC', intervals: ['1m', '1h'] }
+    return { id: symbol, name: symbol, tickSize: 0.01, timezone: 'UTC', intervals: ['1m', '1h'] };
   },
   async getBars({ interval, before, limit }) {
-    const span = SPANS[interval]!
-    const end = before ?? openBar(span) + span
-    return Array.from({ length: limit }, (_, i) => barAt(end - (limit - i) * span, span))
+    const span = SPANS[interval]!;
+    const end = before ?? openBar(span) + span;
+    return Array.from({ length: limit }, (_, i) => barAt(end - (limit - i) * span, span));
   },
   subscribeBars({ interval }, { onBar }) {
-    const span = SPANS[interval]!
-    const timer = setInterval(() => onBar(barAt(openBar(span), span)), 1000)
-    return () => clearInterval(timer)
+    const span = SPANS[interval]!;
+    const timer = setInterval(() => onBar(barAt(openBar(span), span)), 1000);
+    return () => clearInterval(timer);
   },
-}
+};
 
 @Component({
   selector: 'app-root',
@@ -59,7 +60,7 @@ const datafeed: Datafeed = {
   template: '<candlespan-chart [options]="options" style="height: 480px" />',
 })
 export class App {
-  protected readonly options: ChartOptions = { symbol: 'DEMO', interval: '1m', datafeed }
+  protected readonly options: ChartOptions = { symbol: 'DEMO', interval: '1m', datafeed };
 }
 ```
 
@@ -103,12 +104,12 @@ cp node_modules/@candlespan/core/examples/angular/src/datafeed.ts src/app/datafe
 Then `src/app/app.ts` is only this:
 
 ```ts
-import { Component } from '@angular/core'
-import { CandlespanChart } from '@candlespan/angular'
-import type { ChartOptions } from '@candlespan/core'
-import { createDatafeed } from './datafeed'
+import { Component } from '@angular/core';
+import { CandlespanChart } from '@candlespan/angular';
+import type { ChartOptions } from '@candlespan/core';
+import { createDatafeed } from './datafeed';
 
-const datafeed = createDatafeed(globalThis) // one for all charts of the page
+const datafeed = createDatafeed(globalThis); // one for all charts of the page
 
 @Component({
   selector: 'app-root',
@@ -116,7 +117,7 @@ const datafeed = createDatafeed(globalThis) // one for all charts of the page
   template: '<candlespan-chart [options]="options" style="height: 480px" />',
 })
 export class App {
-  protected readonly options: ChartOptions = { symbol: 'BTCUSDT', interval: '1m', datafeed }
+  protected readonly options: ChartOptions = { symbol: 'BTCUSDT', interval: '1m', datafeed };
 }
 ```
 
@@ -146,10 +147,10 @@ npm install @candlespan/core @candlespan/angular @candlespan/indicators
 ```
 
 ```ts
-import { Component, computed, input, signal } from '@angular/core'
-import { CandlespanChart } from '@candlespan/angular'
-import type { ChartOptions, Datafeed } from '@candlespan/core'
-import { volume } from '@candlespan/indicators/volume'
+import { Component, computed, input, signal } from '@angular/core';
+import { CandlespanChart } from '@candlespan/angular';
+import type { ChartOptions, Datafeed } from '@candlespan/core';
+import { volume } from '@candlespan/indicators/volume';
 
 @Component({
   selector: 'app-price-chart',
@@ -162,11 +163,11 @@ import { volume } from '@candlespan/indicators/volume'
   `,
 })
 export class PriceChart {
-  readonly datafeed = input.required<Datafeed>()
-  protected readonly symbol = signal('BTCUSDT')
-  private readonly modules = [volume()] // shown when the bars have a `volume`, which those of the first example do not
+  readonly datafeed = input.required<Datafeed>();
+  protected readonly symbol = signal('BTCUSDT');
+  private readonly modules = [volume()]; // shown when the bars have a `volume`, which those of the first example do not
   protected readonly options = computed(() => {
-    const symbol = this.symbol()
+    const symbol = this.symbol();
     return {
       symbol,
       interval: '1m',
@@ -174,19 +175,19 @@ export class PriceChart {
       modules: this.modules,
       onChange: (state) => {
         // Another one than the chart got: a trader has chosen it there.
-        if (state.symbol !== symbol) this.symbol.set(state.symbol)
+        if (state.symbol !== symbol) this.symbol.set(state.symbol);
       },
-    } satisfies ChartOptions
-  })
+    } satisfies ChartOptions;
+  });
 }
 ```
 
 `<candlespan-chart>` has one input, the [options](options.md), and two signals that you only read:
 
-| | |
-|---|---|
+|           |                                                                                                            |
+| --------- | ---------------------------------------------------------------------------------------------------------- |
 | `chart()` | The [chart](options.md), typed by its modules. `null` before the first rendering is over, and on a server. |
-| `state()` | `chart.state`: symbol, interval, status, `live` and the others, from the start. There is no price in it. |
+| `state()` | `chart.state`: symbol, interval, status, `live` and the others, from the start. There is no price in it.   |
 
 The chart is created once. When `options` changes, the chart gets what is different, as
 `chart.update` does it: another symbol is one load, another theme or language one repaint, and
@@ -222,11 +223,11 @@ not known there: put such a chart into `@defer`, or render the route
 `localSaved` keeps in the browser what a trader has set, and where they were:
 
 ```ts
-import { Component, computed, input, type OnInit, signal } from '@angular/core'
-import { CandlespanChart } from '@candlespan/angular'
-import type { ChartOptions, Datafeed } from '@candlespan/core'
-import { localSaved, type LastView } from '@candlespan/core/storage'
-import { volume } from '@candlespan/indicators/volume'
+import { Component, computed, input, type OnInit, signal } from '@angular/core';
+import { CandlespanChart } from '@candlespan/angular';
+import type { ChartOptions, Datafeed } from '@candlespan/core';
+import { localSaved, type LastView } from '@candlespan/core/storage';
+import { volume } from '@candlespan/indicators/volume';
 
 @Component({
   selector: 'app-saved-chart',
@@ -234,25 +235,28 @@ import { volume } from '@candlespan/indicators/volume'
   template: '<candlespan-chart [options]="options()" style="height: 480px" />',
 })
 export class SavedChart implements OnInit {
-  readonly userId = input.required<string>()
-  readonly datafeed = input.required<Datafeed>()
-  private readonly modules = [volume()]
-  private readonly mine = computed(() => localSaved(this.userId(), 'main'))
-  private readonly at = signal<LastView>({ symbol: 'DEMO', interval: '1m' })
-  protected readonly options = computed(() => ({
-    ...this.at(), // the symbol, the interval and the zoom
-    datafeed: this.datafeed(),
-    modules: this.modules,
-    saved: this.mine().saved,
-    onSave: this.mine().save,
-    onChange: (state) => {
-      this.mine().moved(state)
-      this.at.set({ symbol: state.symbol, interval: state.interval, barWidth: state.barWidth })
-    },
-  }) satisfies ChartOptions)
+  readonly userId = input.required<string>();
+  readonly datafeed = input.required<Datafeed>();
+  private readonly modules = [volume()];
+  private readonly mine = computed(() => localSaved(this.userId(), 'main'));
+  private readonly at = signal<LastView>({ symbol: 'DEMO', interval: '1m' });
+  protected readonly options = computed(
+    () =>
+      ({
+        ...this.at(), // the symbol, the interval and the zoom
+        datafeed: this.datafeed(),
+        modules: this.modules,
+        saved: this.mine().saved,
+        onSave: this.mine().save,
+        onChange: (state) => {
+          this.mine().moved(state);
+          this.at.set({ symbol: state.symbol, interval: state.interval, barWidth: state.barWidth });
+        },
+      }) satisfies ChartOptions,
+  );
 
   ngOnInit() {
-    this.at.update((at) => this.mine().last ?? at)
+    this.at.update((at) => this.mine().last ?? at);
   }
 }
 ```
@@ -268,9 +272,9 @@ export class SavedChart implements OnInit {
 element, so that no component renders for a price:
 
 ```ts
-import { Component, computed, type ElementRef, input, viewChild } from '@angular/core'
-import { CandlespanChart } from '@candlespan/angular'
-import type { ChartOptions, Datafeed } from '@candlespan/core'
+import { Component, computed, type ElementRef, input, viewChild } from '@angular/core';
+import { CandlespanChart } from '@candlespan/angular';
+import type { ChartOptions, Datafeed } from '@candlespan/core';
 
 @Component({
   selector: 'app-chart-with-price',
@@ -278,17 +282,21 @@ import type { ChartOptions, Datafeed } from '@candlespan/core'
   template: '<p #price></p><candlespan-chart [options]="options()" style="height: 480px" />',
 })
 export class ChartWithPrice {
-  readonly symbol = input.required<string>()
-  readonly datafeed = input.required<Datafeed>()
-  private readonly price = viewChild.required<ElementRef<HTMLElement>>('price')
-  protected readonly options = computed(() => ({
-    symbol: this.symbol(),
-    interval: '1m',
-    datafeed: this.datafeed(),
-    onReadout: (readout) => {
-      this.price().nativeElement.textContent = readout && `${readout.last.text}${readout.live ? '' : ' (not live)'}`
-    },
-  }) satisfies ChartOptions)
+  readonly symbol = input.required<string>();
+  readonly datafeed = input.required<Datafeed>();
+  private readonly price = viewChild.required<ElementRef<HTMLElement>>('price');
+  protected readonly options = computed(
+    () =>
+      ({
+        symbol: this.symbol(),
+        interval: '1m',
+        datafeed: this.datafeed(),
+        onReadout: (readout) => {
+          this.price().nativeElement.textContent =
+            readout && `${readout.last.text}${readout.live ? '' : ' (not live)'}`;
+        },
+      }) satisfies ChartOptions,
+  );
 }
 ```
 
@@ -302,15 +310,15 @@ What it does while nobody sees the chart is in
 `chartState` follows its symbol:
 
 ```ts
-import { Component, computed, input } from '@angular/core'
-import { CandlespanChart, chartContent, chartState, type CustomChart } from '@candlespan/angular'
-import type { ChartOptions, Datafeed } from '@candlespan/core'
-import { customPanel } from '@candlespan/core/custom-panel'
+import { Component, computed, input } from '@angular/core';
+import { CandlespanChart, chartContent, chartState, type CustomChart } from '@candlespan/angular';
+import type { ChartOptions, Datafeed } from '@candlespan/core';
+import { customPanel } from '@candlespan/core/custom-panel';
 
 @Component({ selector: 'app-news', template: '<p>News about {{ state().symbol }}</p>' })
 export class News {
-  readonly chart = input.required<CustomChart>()
-  protected readonly state = chartState(this.chart)
+  readonly chart = input.required<CustomChart>();
+  protected readonly state = chartState(this.chart);
 }
 
 @Component({
@@ -319,14 +327,17 @@ export class News {
   template: '<candlespan-chart [options]="options()" style="height: 480px" />',
 })
 export class ChartWithNews {
-  readonly datafeed = input.required<Datafeed>()
-  private readonly modules = [customPanel({ name: 'news', title: 'News', content: chartContent(News) })]
-  protected readonly options = computed(() => ({
-    symbol: 'DEMO',
-    interval: '1m',
-    datafeed: this.datafeed(),
-    modules: this.modules,
-  }) satisfies ChartOptions)
+  readonly datafeed = input.required<Datafeed>();
+  private readonly modules = [customPanel({ name: 'news', title: 'News', content: chartContent(News) })];
+  protected readonly options = computed(
+    () =>
+      ({
+        symbol: 'DEMO',
+        interval: '1m',
+        datafeed: this.datafeed(),
+        modules: this.modules,
+      }) satisfies ChartOptions,
+  );
 }
 ```
 

@@ -1,4 +1,4 @@
-import { COLOR, defineDrawing, STYLE, TEXT, WIDTH } from './define.ts'
+import { COLOR, defineDrawing, STYLE, TEXT, WIDTH } from './define.ts';
 
 export const horizontalLine = defineDrawing({
   id: 'horizontal-line',
@@ -9,7 +9,15 @@ export const horizontalLine = defineDrawing({
   time: 'none',
   inputs: { text: TEXT, color: COLOR, width: WIDTH, style: STYLE },
   shapes: ({ points: [[, y]], prices: [price], inputs: { color, width, style, text }, width: right, format }) => [
-    { line: [[0, y], [right, y]], color, width, dashed: style === 'dashed' },
+    {
+      line: [
+        [0, y],
+        [right, y],
+      ],
+      color,
+      width,
+      dashed: style === 'dashed',
+    },
     { text: `${text} ${format(price)}`.trim(), at: [right - 6, y - 10 - width / 2], align: 'right', color },
   ],
-})
+});

@@ -4,12 +4,12 @@ Lets a trader put the prices on a logarithmic scale, and see them in percent or 
 index that begins at 100, counted from the first visible bar or from a day.
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { priceScale } from '@candlespan/chart-types/scales'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { priceScale } from '@candlespan/chart-types/scales';
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
-  const chart = createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [priceScale()] })
-  chart.modules.priceScale?.use({ scale: 'logarithmic', labels: 'percent', since: '2026-03-12' })
+  const chart = createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [priceScale()] });
+  chart.modules.priceScale?.use({ scale: 'logarithmic', labels: 'percent', since: '2026-03-12' });
 }
 ```
 
@@ -72,9 +72,9 @@ the prices of alerts and indicators.
 To leave it out of your menu, say what you want in it:
 
 ```ts
-import { priceScale } from '@candlespan/chart-types/scales'
+import { priceScale } from '@candlespan/chart-types/scales';
 
-export const scales = priceScale({ available: ['logarithmic', 'percent'] })
+export const scales = priceScale({ available: ['logarithmic', 'percent'] });
 ```
 
 ## Prices at or below 0
@@ -106,30 +106,30 @@ With `controls: false` nothing of this module is above the chart, and your butto
 calls `set`:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { priceScale } from '@candlespan/chart-types/scales'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { priceScale } from '@candlespan/chart-types/scales';
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
-  const button = document.createElement('button')
+  const button = document.createElement('button');
   const showScale = () => {
-    const logarithmic = chart.modules.priceScale?.now.scale === 'logarithmic'
-    button.setAttribute('aria-pressed', String(logarithmic))
-    const isOther = logarithmic && chart.state.scale === 'linear'
-    button.textContent = isOther ? 'Log (linear because of the prices)' : 'Log'
-  }
+    const logarithmic = chart.modules.priceScale?.now.scale === 'logarithmic';
+    button.setAttribute('aria-pressed', String(logarithmic));
+    const isOther = logarithmic && chart.state.scale === 'linear';
+    button.textContent = isOther ? 'Log (linear because of the prices)' : 'Log';
+  };
   const chart = createChart(container, {
     symbol: 'DEMO',
     interval: '1m',
     datafeed,
     modules: [priceScale({ controls: false, onChange: showScale })],
     onChange: showScale,
-  })
+  });
   button.onclick = () => {
-    const scale = chart.modules.priceScale
-    scale?.use({ scale: scale.now.scale === 'linear' ? 'logarithmic' : 'linear' })
-  }
-  container.before(button)
-  showScale() // `onChange` begins with the first change
+    const scale = chart.modules.priceScale;
+    scale?.use({ scale: scale.now.scale === 'linear' ? 'logarithmic' : 'linear' });
+  };
+  container.before(button);
+  showScale(); // `onChange` begins with the first change
 }
 ```
 
@@ -145,13 +145,13 @@ a trader has chosen prices, the mark is at percent, and `Price` cannot be picked
 
 ## Options
 
-| Option | Default | |
-|---|---|---|
+| Option      | Default                               |                                                                                                                                                                           |
+| ----------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `available` | `['logarithmic', 'percent', 'index']` | What can be picked besides prices on a linear scale. With a list of yours, what a later version adds does not come into the menu by itself. With `[]` there is no button. |
-| `initial` | prices, linear | What a chart starts with: a choice such as `{ labels: 'percent' }`. It counts until the trader has chosen something. |
-| `onChange` | none | Gets the choice as `{ scale, labels, since }` after every change, whoever made it. Not for `initial`, and not when the chart shows something else than was chosen. |
-| `controls` | `true` | Whether there is a button above the chart. |
-| `place` | `'end'` | Where the button stands: `'top'`, `'end'` or [an element of your page](using-modules.md#in-your-own-page). |
+| `initial`   | prices, linear                        | What a chart starts with: a choice such as `{ labels: 'percent' }`. It counts until the trader has chosen something.                                                      |
+| `onChange`  | none                                  | Gets the choice as `{ scale, labels, since }` after every change, whoever made it. Not for `initial`, and not when the chart shows something else than was chosen.        |
+| `controls`  | `true`                                | Whether there is a button above the chart.                                                                                                                                |
+| `place`     | `'end'`                               | Where the button stands: `'top'`, `'end'` or [an element of your page](using-modules.md#in-your-own-page).                                                                |
 
 A wrong value or an unknown name throws.
 

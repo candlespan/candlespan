@@ -1,146 +1,354 @@
-import { expect, test } from 'vitest'
-import { channel } from '../../../src/drawings/tools/channel.ts'
-import { fibonacci } from '../../../src/drawings/tools/fibonacci.ts'
-import { horizontalLine } from '../../../src/drawings/tools/horizontal-line.ts'
-import { measure } from '../../../src/drawings/tools/measure.ts'
-import { rectangle } from '../../../src/drawings/tools/rectangle.ts'
-import { text } from '../../../src/drawings/tools/text.ts'
-import { ray, trendLine } from '../../../src/drawings/tools/trend-line.ts'
-import { verticalLine } from '../../../src/drawings/tools/vertical-line.ts'
-import { checkInputs, type Px, type Shape } from '../../../src/drawings/tools/define.ts'
-import { translate } from '../../../src/text.ts'
+import { expect, test } from 'vitest';
+import { channel } from '../../../src/drawings/tools/channel.ts';
+import { fibonacci } from '../../../src/drawings/tools/fibonacci.ts';
+import { horizontalLine } from '../../../src/drawings/tools/horizontal-line.ts';
+import { measure } from '../../../src/drawings/tools/measure.ts';
+import { rectangle } from '../../../src/drawings/tools/rectangle.ts';
+import { text } from '../../../src/drawings/tools/text.ts';
+import { ray, trendLine } from '../../../src/drawings/tools/trend-line.ts';
+import { verticalLine } from '../../../src/drawings/tools/vertical-line.ts';
+import { checkInputs, type Px, type Shape } from '../../../src/drawings/tools/define.ts';
+import { translate } from '../../../src/text.ts';
 
-const color = '#8b5cf6'
+const color = '#8b5cf6';
 // 100 stands at the bottom and 200 at the top of a pane of 300 by 100.
-const words = { text: (english: string, values = {}) => translate({}, english, values), percent: (change: number) => `+${change.toFixed(2)}%`.replace('+-', '-') }
-const pane = { width: 300, height: 100, barAt: () => undefined, y: (price: number) => 200 - price, format: (price: number) => price.toFixed(1), ...words }
-const points = [[10, 90], [50, 10]] as const
-const two = { ...pane, points, prices: [110, 190], bars: [4, 28] } as const
-const texts = (shapes: readonly Shape[]) => shapes.flatMap((shape) => ('text' in shape ? [[shape.text, ...shape.at]] : []))
+const words = {
+  text: (english: string, values = {}) => translate({}, english, values),
+  percent: (change: number) => `+${change.toFixed(2)}%`.replace('+-', '-'),
+};
+const pane = {
+  width: 300,
+  height: 100,
+  barAt: () => undefined,
+  y: (price: number) => 200 - price,
+  format: (price: number) => price.toFixed(1),
+  ...words,
+};
+const points = [
+  [10, 90],
+  [50, 10],
+] as const;
+const two = { ...pane, points, prices: [110, 190], bars: [4, 28] } as const;
+const texts = (shapes: readonly Shape[]) =>
+  shapes.flatMap((shape) => ('text' in shape ? [[shape.text, ...shape.at]] : []));
 
 test('a trend line: one line between its points, and what extends it is handed on', () => {
-  const inputs = { color, width: 2, style: 'solid', extend: 'none', text: '' } as const
-  const line = { line: points, extend: undefined, color, width: 2, dashed: false }
-  expect(trendLine.shapes({ ...two, inputs })).toEqual([line])
-  expect(trendLine.shapes({ ...two, inputs: { ...inputs, style: 'dashed' } })).toEqual([{ ...line, dashed: true }])
-  for (const extend of ['right', 'both'] as const) expect(trendLine.shapes({ ...two, inputs: { ...inputs, extend } })).toEqual([{ ...line, extend }])
-  expect([trendLine.inputs.extend.default, ray.inputs.extend.default]).toEqual(['none', 'right'])
-})
+  const inputs = { color, width: 2, style: 'solid', extend: 'none', text: '' } as const;
+  const line = { line: points, extend: undefined, color, width: 2, dashed: false };
+  expect(trendLine.shapes({ ...two, inputs })).toEqual([line]);
+  expect(trendLine.shapes({ ...two, inputs: { ...inputs, style: 'dashed' } })).toEqual([{ ...line, dashed: true }]);
+  for (const extend of ['right', 'both'] as const)
+    expect(trendLine.shapes({ ...two, inputs: { ...inputs, extend } })).toEqual([{ ...line, extend }]);
+  expect([trendLine.inputs.extend.default, ray.inputs.extend.default]).toEqual(['none', 'right']);
+});
 
 test('a horizontal line goes from one side to the other, with its price at the right end', () => {
-  const shapes = horizontalLine.shapes({ ...pane, points: [[120, 40]], prices: [160], bars: [7], inputs: { color, width: 2, style: 'solid', text: '' } })
+  const shapes = horizontalLine.shapes({
+    ...pane,
+    points: [[120, 40]],
+    prices: [160],
+    bars: [7],
+    inputs: { color, width: 2, style: 'solid', text: '' },
+  });
   expect(shapes).toEqual([
-    { line: [[0, 40], [300, 40]], color, width: 2, dashed: false },
+    {
+      line: [
+        [0, 40],
+        [300, 40],
+      ],
+      color,
+      width: 2,
+      dashed: false,
+    },
     { text: '160.0', at: [294, 29], align: 'right', color },
-  ])
-})
+  ]);
+});
 
 test('a rectangle has its points at two corners', () => {
-  expect(rectangle.shapes({ ...two, inputs: { color } })).toEqual([{ fill: [[10, 90], [50, 90], [50, 10], [10, 10]], color }])
-})
+  expect(rectangle.shapes({ ...two, inputs: { color } })).toEqual([
+    {
+      fill: [
+        [10, 90],
+        [50, 90],
+        [50, 10],
+        [10, 10],
+      ],
+      color,
+    },
+  ]);
+});
 
 test('the levels of Fibonacci count back from the end, by the price and not by the place', () => {
-  const levels = fibonacci.inputs.levels.default
-  const inputs = { color, extend: 'none', levels } as const
-  const shapes = fibonacci.shapes({ ...two, inputs })
-  expect(texts(shapes)).toEqual([
-    ['0 (190.0)', 14, 1],
-    ['0.236 (171.1)', 14, 19.88],
-    ['0.382 (159.4)', 14, 31.56],
-    ['0.5 (150.0)', 14, 41],
-    ['0.618 (140.6)', 14, 50.44],
-    ['0.786 (127.1)', 14, 63.88],
-    ['1 (110.0)', 14, 81],
-  ].map(([text, x, y]) => [text, x, expect.closeTo(y as number, 6)]))
-  expect(shapes).toContainEqual({ line: [[10, 50], [50, 50]], extend: undefined, color })
+  const levels = fibonacci.inputs.levels.default;
+  const inputs = { color, extend: 'none', levels } as const;
+  const shapes = fibonacci.shapes({ ...two, inputs });
+  expect(texts(shapes)).toEqual(
+    [
+      ['0 (190.0)', 14, 1],
+      ['0.236 (171.1)', 14, 19.88],
+      ['0.382 (159.4)', 14, 31.56],
+      ['0.5 (150.0)', 14, 41],
+      ['0.618 (140.6)', 14, 50.44],
+      ['0.786 (127.1)', 14, 63.88],
+      ['1 (110.0)', 14, 81],
+    ].map(([text, x, y]) => [text, x, expect.closeTo(y as number, 6)]),
+  );
+  expect(shapes).toContainEqual({
+    line: [
+      [10, 50],
+      [50, 50],
+    ],
+    extend: undefined,
+    color,
+  });
   // Also from right to left, and on a scale where the middle of the prices is not that of the picture.
-  const back = fibonacci.shapes({ ...two, points: [points[1], points[0]], y: (price) => 1000 / price, inputs: { color, extend: 'both', levels } })
-  expect(back).toContainEqual({ line: [[10, 1000 / 150], [50, 1000 / 150]], extend: 'both', color })
-  expect(texts(back)[0]!.slice(1)).toEqual([4, 1000 / 190 - 9])
-})
+  const back = fibonacci.shapes({
+    ...two,
+    points: [points[1], points[0]],
+    y: (price) => 1000 / price,
+    inputs: { color, extend: 'both', levels },
+  });
+  expect(back).toContainEqual({
+    line: [
+      [10, 1000 / 150],
+      [50, 1000 / 150],
+    ],
+    extend: 'both',
+    color,
+  });
+  expect(texts(back)[0]!.slice(1)).toEqual([4, 1000 / 190 - 9]);
+});
 
 test('own levels, with a point or a comma', () => {
-  const shapes = fibonacci.shapes({ ...two, inputs: { color, extend: 'none', levels: ' 0,5  -0.272 1.618' } })
-  expect(texts(shapes).map(([text]) => text)).toEqual(['0.5 (150.0)', '-0.272 (211.8)', '1.618 (60.6)'])
-})
+  const shapes = fibonacci.shapes({ ...two, inputs: { color, extend: 'none', levels: ' 0,5  -0.272 1.618' } });
+  expect(texts(shapes).map(([text]) => text)).toEqual(['0.5 (150.0)', '-0.272 (211.8)', '1.618 (60.6)']);
+});
 
 test('which texts are levels', () => {
   const wrong = (levels: string) => {
     try {
-      return void checkInputs(fibonacci, { levels })
+      return void checkInputs(fibonacci, { levels });
     } catch (error) {
-      return (error as Error).message
+      return (error as Error).message;
     }
-  }
-  expect([wrong('0 1'), wrong('0,5 .5 5.'), wrong(Array(20).fill('1').join(' '))]).toEqual([undefined, undefined, undefined])
-  for (const levels of ['', '0; 1', '1e3', 'Infinity', Array(21).fill('1').join(' ')]) expect(wrong(levels)).toContain('1 to 20 numbers between spaces')
-  expect(() => checkInputs(trendLine, { text: 'x'.repeat(101) })).toThrow('at most 100 characters')
-})
+  };
+  expect([wrong('0 1'), wrong('0,5 .5 5.'), wrong(Array(20).fill('1').join(' '))]).toEqual([
+    undefined,
+    undefined,
+    undefined,
+  ]);
+  for (const levels of ['', '0; 1', '1e3', 'Infinity', Array(21).fill('1').join(' ')])
+    expect(wrong(levels)).toContain('1 to 20 numbers between spaces');
+  expect(() => checkInputs(trendLine, { text: 'x'.repeat(101) })).toThrow('at most 100 characters');
+});
 
 test('a text stands on the line, in the middle of what is seen of it', () => {
   const at = (extend: 'none' | 'right' | 'both', points: readonly [Px, Px]) => {
-    const [found] = texts(trendLine.shapes({ ...two, points, inputs: { color, width: 2, style: 'solid', extend, text: 'Support' } }))
-    return found!.slice(1)
-  }
-  expect(at('none', [[10, 90], [50, 10]])).toEqual([30, 50])
-  expect(at('none', [[50, 10], [10, 90]])).toEqual([30, 50])
-  expect(at('right', [[100, 50], [120, 50]])).toEqual([200, 50])
-  expect(at('both', [[-400, 0], [-200, 20]])).toEqual([150, 55])
-  expect(at('none', [[-100, 0], [100, 100]])).toEqual([50, 75])
-  expect(at('none', [[70, 0], [70, 100]])).toEqual([70, 50])
-  const shapes = horizontalLine.shapes({ ...pane, points: [[120, 40]], prices: [160], bars: [7], inputs: { color, width: 2, style: 'solid', text: 'Support' } })
-  expect(texts(shapes)).toEqual([['Support 160.0', 294, 29]])
-})
+    const [found] = texts(
+      trendLine.shapes({ ...two, points, inputs: { color, width: 2, style: 'solid', extend, text: 'Support' } }),
+    );
+    return found!.slice(1);
+  };
+  expect(
+    at('none', [
+      [10, 90],
+      [50, 10],
+    ]),
+  ).toEqual([30, 50]);
+  expect(
+    at('none', [
+      [50, 10],
+      [10, 90],
+    ]),
+  ).toEqual([30, 50]);
+  expect(
+    at('right', [
+      [100, 50],
+      [120, 50],
+    ]),
+  ).toEqual([200, 50]);
+  expect(
+    at('both', [
+      [-400, 0],
+      [-200, 20],
+    ]),
+  ).toEqual([150, 55]);
+  expect(
+    at('none', [
+      [-100, 0],
+      [100, 100],
+    ]),
+  ).toEqual([50, 75]);
+  expect(
+    at('none', [
+      [70, 0],
+      [70, 100],
+    ]),
+  ).toEqual([70, 50]);
+  const shapes = horizontalLine.shapes({
+    ...pane,
+    points: [[120, 40]],
+    prices: [160],
+    bars: [7],
+    inputs: { color, width: 2, style: 'solid', text: 'Support' },
+  });
+  expect(texts(shapes)).toEqual([['Support 160.0', 294, 29]]);
+});
 
 test('a vertical line goes from the top to the bottom, with its text beside it', () => {
-  const one = { ...pane, points: [[120, 40]], prices: [160], bars: [7] } as const
-  const line = { line: [[120, 0], [120, 100]], color, width: 2, dashed: false }
-  expect(verticalLine.shapes({ ...one, inputs: { color, width: 2, style: 'solid', text: '' } })).toEqual([line])
-  expect(verticalLine.shapes({ ...one, inputs: { color, width: 2, style: 'solid', text: 'News' } })).toEqual([line, { text: 'News', at: [127, 88], color }])
-})
+  const one = { ...pane, points: [[120, 40]], prices: [160], bars: [7] } as const;
+  const line = {
+    line: [
+      [120, 0],
+      [120, 100],
+    ],
+    color,
+    width: 2,
+    dashed: false,
+  };
+  expect(verticalLine.shapes({ ...one, inputs: { color, width: 2, style: 'solid', text: '' } })).toEqual([line]);
+  expect(verticalLine.shapes({ ...one, inputs: { color, width: 2, style: 'solid', text: 'News' } })).toEqual([
+    line,
+    { text: 'News', at: [127, 88], color },
+  ]);
+});
 
 test('a channel: both lines go the same way, and its inside reaches as far as they do', () => {
-  const inputs = { color, width: 2, style: 'solid', extend: 'none' } as const
+  const inputs = { color, width: 2, style: 'solid', extend: 'none' } as const;
   const shapesOf = (points: readonly [Px, Px, Px], extend: 'none' | 'right' | 'both' = 'none') =>
-    channel.shapes({ ...pane, points, prices: [110, 190, 150], bars: [0, 1, 2], inputs: { ...inputs, extend } })
-  const look = { extend: undefined, color, width: 2, dashed: false }
-  const inside = { color, opacity: 0.1, outline: false }
+    channel.shapes({ ...pane, points, prices: [110, 190, 150], bars: [0, 1, 2], inputs: { ...inputs, extend } });
+  const look = { extend: undefined, color, width: 2, dashed: false };
+  const inside = { color, opacity: 0.1, outline: false };
   // The third point is beside the end of the line, and can be anywhere else.
-  for (const third of [[50, 40], [30, 80], [250, -360]] as const) {
+  for (const third of [
+    [50, 40],
+    [30, 80],
+    [250, -360],
+  ] as const) {
     expect(shapesOf([[10, 90], [50, 10], third])).toEqual([
-      { fill: [[10, 90], [50, 10], [50, 40], [10, 120]], ...inside },
-      { line: [[10, 90], [50, 10]], ...look },
-      { line: [[10, 120], [50, 40]], ...look },
-    ])
+      {
+        fill: [
+          [10, 90],
+          [50, 10],
+          [50, 40],
+          [10, 120],
+        ],
+        ...inside,
+      },
+      {
+        line: [
+          [10, 90],
+          [50, 10],
+        ],
+        ...look,
+      },
+      {
+        line: [
+          [10, 120],
+          [50, 40],
+        ],
+        ...look,
+      },
+    ]);
   }
   // From right to left it still goes on to the right of the picture.
-  const [fill] = shapesOf([[50, 10], [10, 30], [10, 40]], 'right')
-  expect(fill).toEqual({ fill: [[10, 30], [300, -115], [300, -105], [10, 40]], ...inside })
-  expect(shapesOf([[100, 50], [200, 50], [100, 60]], 'both')[0]).toEqual({ fill: [[0, 50], [300, 50], [300, 60], [0, 60]], ...inside })
+  const [fill] = shapesOf(
+    [
+      [50, 10],
+      [10, 30],
+      [10, 40],
+    ],
+    'right',
+  );
+  expect(fill).toEqual({
+    fill: [
+      [10, 30],
+      [300, -115],
+      [300, -105],
+      [10, 40],
+    ],
+    ...inside,
+  });
+  expect(
+    shapesOf(
+      [
+        [100, 50],
+        [200, 50],
+        [100, 60],
+      ],
+      'both',
+    )[0],
+  ).toEqual({
+    fill: [
+      [0, 50],
+      [300, 50],
+      [300, 60],
+      [0, 60],
+    ],
+    ...inside,
+  });
   // Two points in one bar: the line beside it is to the side.
-  expect(shapesOf([[50, 10], [50, 90], [80, 0]], 'both')).toEqual([
-    { fill: [[50, 10], [50, 90], [80, 90], [80, 10]], ...inside },
-    { line: [[50, 10], [50, 90]], ...look },
-    { line: [[80, 10], [80, 90]], ...look },
-  ])
-})
+  expect(
+    shapesOf(
+      [
+        [50, 10],
+        [50, 90],
+        [80, 0],
+      ],
+      'both',
+    ),
+  ).toEqual([
+    {
+      fill: [
+        [50, 10],
+        [50, 90],
+        [80, 90],
+        [80, 10],
+      ],
+      ...inside,
+    },
+    {
+      line: [
+        [50, 10],
+        [50, 90],
+      ],
+      ...look,
+    },
+    {
+      line: [
+        [80, 10],
+        [80, 90],
+      ],
+      ...look,
+    },
+  ]);
+});
 
 test('measuring: the change, in percent where that means something, and the bars', () => {
   const written = (from: number, to: number, bars: readonly [number, number] = [4, 28]) =>
-    texts(measure.shapes({ ...two, prices: [from, to], bars, inputs: { color } }))[0]
-  expect(written(110, 190)).toEqual(['+80.0  (+72.73%)  Bars: 24', 30, -2])
-  expect(written(200, 190, [28, 4])![0]).toBe('-10.0  (-5.00%)  Bars: -24')
+    texts(measure.shapes({ ...two, prices: [from, to], bars, inputs: { color } }))[0];
+  expect(written(110, 190)).toEqual(['+80.0  (+72.73%)  Bars: 24', 30, -2]);
+  expect(written(200, 190, [28, 4])![0]).toBe('-10.0  (-5.00%)  Bars: -24');
   // Oil was below 0 once.
-  expect(written(-10, 5)![0]).toBe('+15.0  Bars: 24')
+  expect(written(-10, 5)![0]).toBe('+15.0  Bars: 24');
   // From 0 on there is no share either.
-  expect(written(0, 5)![0]).toBe('+5.0  Bars: 24')
-  expect(measure.shapes({ ...two, inputs: { color } })[0]).toEqual({ fill: [[10, 90], [50, 90], [50, 10], [10, 10]], color })
-  const down = measure.shapes({ ...two, points: [points[1], points[0]], inputs: { color } })
-  expect(texts(down)[0]!.slice(1)).toEqual([30, 102])
-})
+  expect(written(0, 5)![0]).toBe('+5.0  Bars: 24');
+  expect(measure.shapes({ ...two, inputs: { color } })[0]).toEqual({
+    fill: [
+      [10, 90],
+      [50, 90],
+      [50, 10],
+      [10, 10],
+    ],
+    color,
+  });
+  const down = measure.shapes({ ...two, points: [points[1], points[0]], inputs: { color } });
+  expect(texts(down)[0]!.slice(1)).toEqual([30, 102]);
+});
 
 test('a text without words can still be seen', () => {
-  const shapesOf = (words: string) => text.shapes({ ...pane, points: [[120, 40]], prices: [160], bars: [7], inputs: { text: words, color, size: '18' } })
-  expect(shapesOf('Breakout')).toEqual([{ text: 'Breakout', at: [120, 40], color, size: 18 }])
-  expect(shapesOf('')).toEqual([{ text: '…', at: [120, 40], color, size: 18 }])
-})
+  const shapesOf = (words: string) =>
+    text.shapes({ ...pane, points: [[120, 40]], prices: [160], bars: [7], inputs: { text: words, color, size: '18' } });
+  expect(shapesOf('Breakout')).toEqual([{ text: 'Breakout', at: [120, 40], color, size: 18 }]);
+  expect(shapesOf('')).toEqual([{ text: '…', at: [120, 40], color, size: 18 }]);
+});

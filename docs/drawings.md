@@ -3,34 +3,61 @@
 Lets a trader draw on the chart, with a mouse and with a finger.
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { channel, drawings, fibonacci, horizontalLine, measure, ray, rectangle, regressionChannel, text, trendLine, verticalLine } from '@candlespan/drawings'
-import { localSaved } from '@candlespan/core/storage'
+import { createChart, type Datafeed } from '@candlespan/core';
+import {
+  channel,
+  drawings,
+  fibonacci,
+  horizontalLine,
+  measure,
+  ray,
+  rectangle,
+  regressionChannel,
+  text,
+  trendLine,
+  verticalLine,
+} from '@candlespan/drawings';
+import { localSaved } from '@candlespan/core/storage';
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
-  const { saved, save, moved } = localSaved('person-1', 'main')
+  const { saved, save, moved } = localSaved('person-1', 'main');
   const chart = createChart(container, {
     ...{ symbol: 'DEMO', interval: '1m', datafeed, saved, onSave: save, onChange: moved },
-    modules: [drawings({ available: [trendLine, horizontalLine, verticalLine, ray, channel, regressionChannel, rectangle, fibonacci, measure, text] })],
-  })
-  chart.modules.drawings?.use('trend-line') // what the menu does
+    modules: [
+      drawings({
+        available: [
+          trendLine,
+          horizontalLine,
+          verticalLine,
+          ray,
+          channel,
+          regressionChannel,
+          rectangle,
+          fibonacci,
+          measure,
+          text,
+        ],
+      }),
+    ],
+  });
+  chart.modules.drawings?.use('trend-line'); // what the menu does
 }
 ```
 
 A bar with the tools stands left of the chart.
 
-| Tool | |
-|---|---|
-| `trendLine` | From one place to another. |
-| `ray` | A trend line that goes on to the right. |
-| `horizontalLine` | One price, on every interval, with the price at its right end. |
-| `verticalLine` | One moment, at every price. |
-| `channel` | A line, and one beside it that always goes the same way. The third point gives the width. |
+| Tool                |                                                                                                                                                                                                                                                                |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `trendLine`         | From one place to another.                                                                                                                                                                                                                                     |
+| `ray`               | A trend line that goes on to the right.                                                                                                                                                                                                                        |
+| `horizontalLine`    | One price, on every interval, with the price at its right end.                                                                                                                                                                                                 |
+| `verticalLine`      | One moment, at every price.                                                                                                                                                                                                                                    |
+| `channel`           | A line, and one beside it that always goes the same way. The third point gives the width.                                                                                                                                                                      |
 | `regressionChannel` | The straight line of least squares through the closes from one bar to another, and a line on both sides of it, 2 standard deviations away or as many as the trader wants. It follows its bars: a new or a corrected price moves it. It can go on to the right. |
-| `rectangle` | Between two corners, with its inside below the candles. |
-| `fibonacci` | How far a move has gone back: 0, 0.236, 0.382, 0.5, 0.618, 0.786 and 1, or levels of the trader's own, each with its price. Draw it from where the move began to where it ended. |
-| `measure` | How far the price has gone from one place to another, in percent too, and in how many bars. |
-| `text` | Words at a place, in five sizes. The settings open with it, to write them. |
+| `rectangle`         | Between two corners, with its inside below the candles.                                                                                                                                                                                                        |
+| `fibonacci`         | How far a move has gone back: 0, 0.236, 0.382, 0.5, 0.618, 0.786 and 1, or levels of the trader's own, each with its price. Draw it from where the move began to where it ended.                                                                               |
+| `measure`           | How far the price has gone from one place to another, in percent too, and in how many bars.                                                                                                                                                                    |
+| `text`              | Words at a place, in five sizes. The settings open with it, to write them.                                                                                                                                                                                     |
 
 The standard deviation of `regressionChannel` is that of the closes from the line, divided by their number. Only
 the two bars count, and not how high somebody clicks. On a logarithmic scale the line is bent, because it is straight in prices.
@@ -87,13 +114,13 @@ drag there moves neither, unless one of them is selected.
 
 ## Options
 
-| Option | Default | |
-|---|---|---|
-| `available` | | What can be drawn, in this order. A drawing of a tool that is missing here is kept and not shown. |
-| `controls` | `true` | `false` for a page with buttons of its own. |
-| `magnet` | `true` | `false`: a point is where the pointer is, and Ctrl turns the magnet on while it is held. |
-| `keyboard` | `true` | `false` leaves all keys but Escape to your page. |
-| `place` | `'left'` | `'left'`: a bar beside the chart. `'top'`, `'end'` or an element of the page: a menu there, as for every module. |
+| Option      | Default  |                                                                                                                  |
+| ----------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
+| `available` |          | What can be drawn, in this order. A drawing of a tool that is missing here is kept and not shown.                |
+| `controls`  | `true`   | `false` for a page with buttons of its own.                                                                      |
+| `magnet`    | `true`   | `false`: a point is where the pointer is, and Ctrl turns the magnet on while it is held.                         |
+| `keyboard`  | `true`   | `false` leaves all keys but Escape to your page.                                                                 |
+| `place`     | `'left'` | `'left'`: a bar beside the chart. `'top'`, `'end'` or an element of the page: a menu there, as for every module. |
 
 `chart.modules.drawings.update({ controls: false })` changes them later.
 
@@ -122,13 +149,13 @@ are not found. If that bar is not loaded, the bar of the drawing says that nobod
 **Several charts on one page** show the same drawings at once if you give all of them the same module:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { drawings, trendLine } from '@candlespan/drawings'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { drawings, trendLine } from '@candlespan/drawings';
 
 export function pair(left: HTMLElement, right: HTMLElement, datafeed: Datafeed) {
-  const modules = [drawings({ available: [trendLine] })]
-  createChart(left, { symbol: 'DEMO', interval: '1h', datafeed, modules })
-  createChart(right, { symbol: 'DEMO', interval: '1D', datafeed, modules })
+  const modules = [drawings({ available: [trendLine] })];
+  createChart(left, { symbol: 'DEMO', interval: '1h', datafeed, modules });
+  createChart(right, { symbol: 'DEMO', interval: '1D', datafeed, modules });
 }
 ```
 
@@ -140,19 +167,22 @@ drawing since, it says so and does nothing.
 ## From code
 
 ```ts
-import type { DrawingsApi } from '@candlespan/drawings'
+import type { DrawingsApi } from '@candlespan/drawings';
 
 export function mark(drawings: DrawingsApi, from: number, to: number) {
-  const stop = drawings.watch(() => console.log(drawings.now.tool, drawings.now.selected))
+  const stop = drawings.watch(() => console.log(drawings.now.tool, drawings.now.selected));
   const range = drawings.add({
     tool: 'trend-line',
-    points: [{ time: from, price: 101.5 }, { time: to, price: 104 }],
+    points: [
+      { time: from, price: 101.5 },
+      { time: to, price: 104 },
+    ],
     inputs: { color: '#c47f17', width: 2 },
-  })
+  });
   return () => {
-    stop()
-    drawings.remove(range)
-  }
+    stop();
+    drawings.remove(range);
+  };
 }
 ```
 
@@ -170,7 +200,7 @@ A tool says what stands where, in CSS pixels. The picture and what can be grabbe
 both follow from it.
 
 ```ts
-import { defineDrawing } from '@candlespan/drawings'
+import { defineDrawing } from '@candlespan/drawings';
 
 export const zone = defineDrawing({
   id: 'acme/zone', // stored, so it must never change
@@ -179,10 +209,18 @@ export const zone = defineDrawing({
   time: 'ends', // it has no slope, so its start needs no bar
   inputs: { color: { type: 'color', label: 'Color', default: '#0d9488' } },
   shapes: ({ points: [[x0, y0], [x1, y1]], prices: [price], inputs: { color }, format }) => [
-    { fill: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], color },
+    {
+      fill: [
+        [x0, y0],
+        [x1, y0],
+        [x1, y1],
+        [x0, y1],
+      ],
+      color,
+    },
     { text: `Zone from ${format(price)}`, at: [Math.min(x0, x1) + 6, Math.min(y0, y1) + 12], color },
   ],
-})
+});
 ```
 
 A shape is a `line`, a `fill` with three or four corners, or a `text`. Fills lie

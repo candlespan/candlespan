@@ -1,19 +1,58 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Look and language</title>
-<meta name="description" content="Colors and texts are modules too, and can be changed while the chart is open. Twelve languages come with the library.">
-<style>
-  :root { color-scheme: dark; }
-  body { margin: 0; display: flex; flex-direction: column; height: 100dvh; background: #101114; color: #e6e6e8; font: 14px system-ui, sans-serif; }
-  header { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
-  button { min-height: 36px; padding: 0 14px; border: 1px solid #2b2c34; border-radius: 18px; background: #1a1b20; color: inherit; font: inherit; cursor: pointer; }
-  button:hover { background: #24252c; }
-  button[aria-pressed=true] { border-color: #6bb0ff; }
-  button:focus-visible { outline: 2px solid #6bb0ff; outline-offset: 1px; }
-  #chart { flex: 1; min-height: 0; }
-</style>
-<header></header>
-<div id="chart"></div>
-<script type="module" src="./main.ts"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Look and language</title>
+  <meta
+    name="description"
+    content="Colors and texts are modules too, and can be changed while the chart is open. Twelve languages come with the library."
+  />
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      background: #101114;
+      color: #e6e6e8;
+      font:
+        14px system-ui,
+        sans-serif;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+    }
+    button {
+      min-height: 36px;
+      padding: 0 14px;
+      border: 1px solid #2b2c34;
+      border-radius: 18px;
+      background: #1a1b20;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #24252c;
+    }
+    button[aria-pressed='true'] {
+      border-color: #6bb0ff;
+    }
+    button:focus-visible {
+      outline: 2px solid #6bb0ff;
+      outline-offset: 1px;
+    }
+    #chart {
+      flex: 1;
+      min-height: 0;
+    }
+  </style>
+  <header></header>
+  <div id="chart"></div>
+  <script type="module" src="./main.ts"></script>

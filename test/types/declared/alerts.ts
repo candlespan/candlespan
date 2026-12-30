@@ -1,3 +1,3 @@
-import { alerts } from '../../../src/alerts.ts'
+import { alerts } from '../../../src/alerts.ts';
 
-export const mine = alerts({ source: null })
+export const mine = alerts({ source: null });

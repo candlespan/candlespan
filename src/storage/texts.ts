@@ -4,4 +4,4 @@ export const texts = Object.freeze({
   silent: 'The server did not answer',
   closed: 'This browser does not let the page store anything',
   changed: 'This alert has changed. Look at it again',
-})
+});

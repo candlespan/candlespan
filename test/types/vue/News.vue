@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { useChartState, type CustomChart } from '../../../src/vue.ts'
+import { useChartState, type CustomChart } from '../../../src/vue.ts';
 
-const props = defineProps<{ chart: CustomChart }>()
-const state = useChartState(props.chart)
+const props = defineProps<{ chart: CustomChart }>();
+const state = useChartState(props.chart);
 </script>
 
 <template>

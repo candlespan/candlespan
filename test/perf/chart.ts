@@ -1,12 +1,12 @@
-import { eightLiveCharts, laterStudies, liveTick, panning, type OnError } from './scenarios.ts'
-import { scriptRows } from './script-rows.ts'
+import { eightLiveCharts, laterStudies, liveTick, panning, type OnError } from './scenarios.ts';
+import { scriptRows } from './script-rows.ts';
 
 /** Fails as soon as a chart reports an error, also while the scenario still waits for that chart. */
 async function run<T>(name: string, scenario: (onError: OnError) => Promise<T>): Promise<T> {
   try {
-    return await new Promise((resolve, reject) => scenario(reject).then(resolve, reject))
+    return await new Promise((resolve, reject) => scenario(reject).then(resolve, reject));
   } catch (error) {
-    throw new Error(`${name}: ${(error as Error).message}`)
+    throw new Error(`${name}: ${(error as Error).message}`);
   }
 }
 
@@ -21,8 +21,8 @@ async function runAll() {
     openBarTickOfOwn: await run('openBarTickOfOwn', (onError) => liveTick(onError, false, true)),
     newBarTick: await run('newBarTick', (onError) => liveTick(onError, true)),
     laterStudies: await run('laterStudies', laterStudies),
-  }
+  };
 }
 
-const result = await runAll().catch((error: Error) => ({ error: error.message }))
-void fetch(`/result${location.search}`, { method: 'POST', body: JSON.stringify(result) })
+const result = await runAll().catch((error: Error) => ({ error: error.message }));
+void fetch(`/result${location.search}`, { method: 'POST', body: JSON.stringify(result) });

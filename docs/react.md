@@ -22,37 +22,38 @@ No app yet? [New project](#new-project) begins with an empty folder.
 Paste this as the whole `src/App.tsx`, or into another component of your app:
 
 ```tsx
-import type { Bar, Datafeed } from '@candlespan/core'
-import { CandlespanChart } from '@candlespan/react'
+import type { Bar, Datafeed } from '@candlespan/core';
+import { CandlespanChart } from '@candlespan/react';
 
 // Made-up prices, so that it runs as it is.
-const SPANS: Record<string, number> = { '1m': 60_000, '1h': 3_600_000 }
-const priceAt = (time: number) => 100 + 9 * Math.sin(time / 4e7) + 2 * Math.sin(time / 5e5) + 0.3 * Math.sin(time / 7000)
+const SPANS: Record<string, number> = { '1m': 60_000, '1h': 3_600_000 };
+const priceAt = (time: number) =>
+  100 + 9 * Math.sin(time / 4e7) + 2 * Math.sin(time / 5e5) + 0.3 * Math.sin(time / 7000);
 const barAt = (time: number, span: number): Bar => {
-  const end = Math.min(time + span, Date.now())
-  const prices = Array.from({ length: 61 }, (_, i) => priceAt(time + (i * (end - time)) / 60))
-  return { time, open: prices[0]!, high: Math.max(...prices), low: Math.min(...prices), close: prices[60]! }
-}
-const openBar = (span: number) => Math.floor(Date.now() / span) * span // when it began
+  const end = Math.min(time + span, Date.now());
+  const prices = Array.from({ length: 61 }, (_, i) => priceAt(time + (i * (end - time)) / 60));
+  return { time, open: prices[0]!, high: Math.max(...prices), low: Math.min(...prices), close: prices[60]! };
+};
+const openBar = (span: number) => Math.floor(Date.now() / span) * span; // when it began
 
 const datafeed: Datafeed = {
   async resolveSymbol(symbol) {
-    return { id: symbol, name: symbol, tickSize: 0.01, timezone: 'UTC', intervals: ['1m', '1h'] }
+    return { id: symbol, name: symbol, tickSize: 0.01, timezone: 'UTC', intervals: ['1m', '1h'] };
   },
   async getBars({ interval, before, limit }) {
-    const span = SPANS[interval]!
-    const end = before ?? openBar(span) + span
-    return Array.from({ length: limit }, (_, i) => barAt(end - (limit - i) * span, span))
+    const span = SPANS[interval]!;
+    const end = before ?? openBar(span) + span;
+    return Array.from({ length: limit }, (_, i) => barAt(end - (limit - i) * span, span));
   },
   subscribeBars({ interval }, { onBar }) {
-    const span = SPANS[interval]!
-    const timer = setInterval(() => onBar(barAt(openBar(span), span)), 1000)
-    return () => clearInterval(timer)
+    const span = SPANS[interval]!;
+    const timer = setInterval(() => onBar(barAt(openBar(span), span)), 1000);
+    return () => clearInterval(timer);
   },
-}
+};
 
 export default function App() {
-  return <CandlespanChart symbol="DEMO" interval="1m" datafeed={datafeed} style={{ height: 480 }} />
+  return <CandlespanChart symbol="DEMO" interval="1m" datafeed={datafeed} style={{ height: 480 }} />;
 }
 ```
 
@@ -92,13 +93,13 @@ cp node_modules/@candlespan/core/examples/react/src/datafeed.ts src/datafeed.ts
 Then `src/App.tsx` is only this:
 
 ```tsx
-import { CandlespanChart } from '@candlespan/react'
-import { createDatafeed } from './datafeed'
+import { CandlespanChart } from '@candlespan/react';
+import { createDatafeed } from './datafeed';
 
-const datafeed = createDatafeed(window) // once, outside of the component
+const datafeed = createDatafeed(window); // once, outside of the component
 
 export default function App() {
-  return <CandlespanChart symbol="BTCUSDT" interval="1m" datafeed={datafeed} style={{ height: 480 }} />
+  return <CandlespanChart symbol="BTCUSDT" interval="1m" datafeed={datafeed} style={{ height: 480 }} />;
 }
 ```
 
@@ -130,17 +131,17 @@ npm install @candlespan/core @candlespan/react @candlespan/indicators
 ```
 
 ```tsx
-import type { Datafeed } from '@candlespan/core'
-import { CandlespanChart } from '@candlespan/react'
-import { dark, light, theme } from '@candlespan/core/theme'
-import { volume } from '@candlespan/indicators/volume'
-import { useMemo, useState } from 'react'
+import type { Datafeed } from '@candlespan/core';
+import { CandlespanChart } from '@candlespan/react';
+import { dark, light, theme } from '@candlespan/core/theme';
+import { volume } from '@candlespan/indicators/volume';
+import { useMemo, useState } from 'react';
 
-const columns = volume() // shown when the bars have a `volume`, which those of the first example do not
+const columns = volume(); // shown when the bars have a `volume`, which those of the first example do not
 
 export function PriceChart({ datafeed, isDark }: { datafeed: Datafeed; isDark: boolean }) {
-  const [symbol, setSymbol] = useState('BTCUSDT')
-  const modules = useMemo(() => [theme(isDark ? dark : light), columns], [isDark])
+  const [symbol, setSymbol] = useState('BTCUSDT');
+  const modules = useMemo(() => [theme(isDark ? dark : light), columns], [isDark]);
   return (
     <CandlespanChart
       symbol={symbol}
@@ -148,11 +149,11 @@ export function PriceChart({ datafeed, isDark }: { datafeed: Datafeed; isDark: b
       datafeed={datafeed}
       modules={modules}
       onChange={(state) => {
-        if (state.symbol !== symbol) setSymbol(state.symbol)
+        if (state.symbol !== symbol) setSymbol(state.symbol);
       }}
       style={{ height: 480 }}
     />
-  )
+  );
 }
 ```
 
@@ -184,22 +185,29 @@ gets it from state: `const [chart, setChart] = useState<Chart | null>(null)` and
 that comes from the ref.
 
 ```tsx
-import type { Chart, Datafeed } from '@candlespan/core'
-import { CandlespanChart } from '@candlespan/react'
-import { volume } from '@candlespan/indicators/volume'
-import { useRef } from 'react'
+import type { Chart, Datafeed } from '@candlespan/core';
+import { CandlespanChart } from '@candlespan/react';
+import { volume } from '@candlespan/indicators/volume';
+import { useRef } from 'react';
 
-const modules = [volume()]
+const modules = [volume()];
 
 export function Panel({ datafeed }: { datafeed: Datafeed }) {
-  const chart = useRef<Chart<(typeof modules)[number]>>(null) // or useRef<Chart>(null) without the types of the modules
+  const chart = useRef<Chart<(typeof modules)[number]>>(null); // or useRef<Chart>(null) without the types of the modules
   return (
     <>
       <button onClick={() => chart.current?.reload()}>Reload</button>
       <button onClick={() => chart.current?.modules.volume?.set({ color: 'direction' })}>Colored columns</button>
-      <CandlespanChart ref={chart} symbol="DEMO" interval="1m" datafeed={datafeed} modules={modules} style={{ height: 480 }} />
+      <CandlespanChart
+        ref={chart}
+        symbol="DEMO"
+        interval="1m"
+        datafeed={datafeed}
+        modules={modules}
+        style={{ height: 480 }}
+      />
     </>
-  )
+  );
 }
 ```
 
@@ -216,16 +224,16 @@ they have functions. So create them in a client component of your own, next to t
 that only texts and numbers. This is `app/price-chart.tsx`, with the file of [Real prices](#connect-real-prices) beside it:
 
 ```tsx
-'use client'
+'use client';
 
-import { CandlespanChart } from '@candlespan/react'
-import { createDatafeed } from './datafeed'
+import { CandlespanChart } from '@candlespan/react';
+import { createDatafeed } from './datafeed';
 
 // This line runs on the server too, where there is no `window`. Nothing is asked for there.
-const datafeed = createDatafeed(globalThis)
+const datafeed = createDatafeed(globalThis);
 
 export function PriceChart({ symbol }: { symbol: string }) {
-  return <CandlespanChart symbol={symbol} interval="1m" datafeed={datafeed} style={{ height: 480 }} />
+  return <CandlespanChart symbol={symbol} interval="1m" datafeed={datafeed} style={{ height: 480 }} />;
 }
 ```
 
@@ -237,21 +245,21 @@ sends an empty `div` with its height, and the browser draws the chart.
 `localSaved` keeps in the browser what a trader has set, and where they were:
 
 ```tsx
-import type { Datafeed } from '@candlespan/core'
-import { CandlespanChart } from '@candlespan/react'
-import { localSaved, type LastView } from '@candlespan/core/storage'
-import { volume } from '@candlespan/indicators/volume'
-import { useMemo, useState } from 'react'
+import type { Datafeed } from '@candlespan/core';
+import { CandlespanChart } from '@candlespan/react';
+import { localSaved, type LastView } from '@candlespan/core/storage';
+import { volume } from '@candlespan/indicators/volume';
+import { useMemo, useState } from 'react';
 
-const modules = [volume()]
+const modules = [volume()];
 
 export function Page({ userId, datafeed }: { userId: string; datafeed: Datafeed }) {
-  return <TraderChart key={userId} userId={userId} datafeed={datafeed} />
+  return <TraderChart key={userId} userId={userId} datafeed={datafeed} />;
 }
 
 function TraderChart({ userId, datafeed }: { userId: string; datafeed: Datafeed }) {
-  const mine = useMemo(() => localSaved(userId, 'main'), [userId])
-  const [at, setAt] = useState<LastView>(() => mine.last ?? { symbol: 'DEMO', interval: '1m' })
+  const mine = useMemo(() => localSaved(userId, 'main'), [userId]);
+  const [at, setAt] = useState<LastView>(() => mine.last ?? { symbol: 'DEMO', interval: '1m' });
   return (
     <CandlespanChart
       symbol={at.symbol}
@@ -262,12 +270,12 @@ function TraderChart({ userId, datafeed }: { userId: string; datafeed: Datafeed 
       saved={mine.saved}
       onSave={mine.save}
       onChange={(state) => {
-        mine.moved(state)
-        setAt(state)
+        mine.moved(state);
+        setAt(state);
       }}
       style={{ height: 480 }}
     />
-  )
+  );
 }
 ```
 
@@ -283,12 +291,12 @@ function TraderChart({ userId, datafeed }: { userId: string; datafeed: Datafeed 
 element through a ref, so that no component renders for a price:
 
 ```tsx
-import type { Datafeed } from '@candlespan/core'
-import { CandlespanChart } from '@candlespan/react'
-import { useRef } from 'react'
+import type { Datafeed } from '@candlespan/core';
+import { CandlespanChart } from '@candlespan/react';
+import { useRef } from 'react';
 
 export function ChartWithPrice({ symbol, datafeed }: { symbol: string; datafeed: Datafeed }) {
-  const price = useRef<HTMLParagraphElement>(null)
+  const price = useRef<HTMLParagraphElement>(null);
   return (
     <>
       <p ref={price} />
@@ -297,12 +305,13 @@ export function ChartWithPrice({ symbol, datafeed }: { symbol: string; datafeed:
         interval="1m"
         datafeed={datafeed}
         onReadout={(readout) => {
-          if (price.current) price.current.textContent = readout && `${readout.last.text}${readout.live ? '' : ' (not live)'}`
+          if (price.current)
+            price.current.textContent = readout && `${readout.last.text}${readout.live ? '' : ' (not live)'}`;
         }}
         style={{ height: 480 }}
       />
     </>
-  )
+  );
 }
 ```
 
@@ -315,30 +324,37 @@ What it does while nobody sees the chart is in
 itself. Write it to an element through a ref:
 
 ```tsx
-import type { Chart, Datafeed } from '@candlespan/core'
-import { CandlespanChart } from '@candlespan/react'
-import { view } from '@candlespan/core/view'
-import { useEffect, useRef, useState } from 'react'
+import type { Chart, Datafeed } from '@candlespan/core';
+import { CandlespanChart } from '@candlespan/react';
+import { view } from '@candlespan/core/view';
+import { useEffect, useRef, useState } from 'react';
 
-const modules = [view()]
-const day = (time: number) => new Date(time).toISOString().slice(0, 10)
+const modules = [view()];
+const day = (time: number) => new Date(time).toISOString().slice(0, 10);
 
 export function ChartWithRange({ datafeed }: { datafeed: Datafeed }) {
-  const [chart, setChart] = useState<Chart<(typeof modules)[number]> | null>(null)
-  const label = useRef<HTMLParagraphElement>(null)
+  const [chart, setChart] = useState<Chart<(typeof modules)[number]> | null>(null);
+  const label = useRef<HTMLParagraphElement>(null);
   useEffect(
     () =>
       chart?.modules.view?.times.watch((now) => {
-        if (label.current) label.current.textContent = now ? `${day(now.from)} to ${day(now.to)}` : ''
+        if (label.current) label.current.textContent = now ? `${day(now.from)} to ${day(now.to)}` : '';
       }),
     [chart],
-  )
+  );
   return (
     <>
       <p ref={label} />
-      <CandlespanChart ref={setChart} symbol="DEMO" interval="1D" datafeed={datafeed} modules={modules} style={{ height: 480 }} />
+      <CandlespanChart
+        ref={setChart}
+        symbol="DEMO"
+        interval="1D"
+        datafeed={datafeed}
+        modules={modules}
+        style={{ height: 480 }}
+      />
     </>
-  )
+  );
 }
 ```
 
@@ -351,25 +367,25 @@ around the chart is the wrong place: it would render with every price.
 [panel or a dialog](custom-panel-and-dialog.md):
 
 ```tsx
-import type { Datafeed } from '@candlespan/core'
-import { customPanel } from '@candlespan/core/custom-panel'
-import { CandlespanChart, useChartContent, useChartState, type CustomChart } from '@candlespan/react'
-import { useMemo } from 'react'
+import type { Datafeed } from '@candlespan/core';
+import { customPanel } from '@candlespan/core/custom-panel';
+import { CandlespanChart, useChartContent, useChartState, type CustomChart } from '@candlespan/react';
+import { useMemo } from 'react';
 
 function News({ chart }: { chart: CustomChart }) {
-  const { symbol } = useChartState(chart)
-  return <p>News about {symbol}</p>
+  const { symbol } = useChartState(chart);
+  return <p>News about {symbol}</p>;
 }
 
 export function ChartWithNews({ datafeed }: { datafeed: Datafeed }) {
-  const [content, portal] = useChartContent((chart) => <News chart={chart} />)
-  const modules = useMemo(() => [customPanel({ name: 'news', title: 'News', content })], [content])
+  const [content, portal] = useChartContent((chart) => <News chart={chart} />);
+  const modules = useMemo(() => [customPanel({ name: 'news', title: 'News', content })], [content]);
   return (
     <>
       <CandlespanChart symbol="DEMO" interval="1m" datafeed={datafeed} modules={modules} style={{ height: 480 }} />
       {portal}
     </>
-  )
+  );
 }
 ```
 
@@ -385,33 +401,45 @@ The chart says itself what is missing, with the title of the entry. If your page
 has to know too, wait for `chart.ready()`:
 
 ```tsx
-import type { Chart, Datafeed } from '@candlespan/core'
-import { CandlespanChart } from '@candlespan/react'
-import { useEffect, useState } from 'react'
+import type { Chart, Datafeed } from '@candlespan/core';
+import { CandlespanChart } from '@candlespan/react';
+import { useEffect, useState } from 'react';
 
-const lazyModules = () => [{ title: 'Volume', load: () => import('@candlespan/indicators/volume').then(({ volume }) => volume()) }]
+const lazyModules = () => [
+  { title: 'Volume', load: () => import('@candlespan/indicators/volume').then(({ volume }) => volume()) },
+];
 
 export function LazyChart({ datafeed }: { datafeed: Datafeed }) {
-  const [chart, setChart] = useState<Chart | null>(null)
-  const [modules, setModules] = useState(lazyModules)
-  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const [chart, setChart] = useState<Chart | null>(null);
+  const [modules, setModules] = useState(lazyModules);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
 
   useEffect(() => {
-    let isOld = false
-    const tell = (next: typeof status) => void (isOld || setStatus(next))
-    const fail = () => tell('failed')
-    tell('loading')
+    let isOld = false;
+    const tell = (next: typeof status) => void (isOld || setStatus(next));
+    const fail = () => tell('failed');
+    tell('loading');
     // Not at once: with five new lists within 10 seconds the chart would let the newest one wait.
-    chart?.ready().then(() => tell('ready'), (error: Error) => error.name === 'AbortError' || setTimeout(fail, 3000))
-    return () => void (isOld = true)
-  }, [chart, modules]) // once for each list: while a failed module is in it, every call rejects
+    chart?.ready().then(
+      () => tell('ready'),
+      (error: Error) => error.name === 'AbortError' || setTimeout(fail, 3000),
+    );
+    return () => void (isOld = true);
+  }, [chart, modules]); // once for each list: while a failed module is in it, every call rejects
 
   return (
     <>
       {status === 'failed' && <button onClick={() => setModules(lazyModules)}>Load the volume again</button>}
-      <CandlespanChart ref={setChart} symbol="DEMO" interval="1m" datafeed={datafeed} modules={modules} style={{ height: 480 }} />
+      <CandlespanChart
+        ref={setChart}
+        symbol="DEMO"
+        interval="1m"
+        datafeed={datafeed}
+        modules={modules}
+        style={{ height: 480 }}
+      />
     </>
-  )
+  );
 }
 ```
 

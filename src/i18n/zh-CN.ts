@@ -1,7 +1,7 @@
-import type { Language } from '../types.ts'
-import type { LibraryText } from './pl.ts'
+import type { Language } from '../types.ts';
+import type { LibraryText } from './pl.ts';
 
-export type { Language } from '../types.ts'
+export type { Language } from '../types.ts';
 
 /** The simplified Chinese texts of the chart and of the small packages. */
 export const zhCN: Language = Object.freeze({
@@ -139,7 +139,8 @@ export const zhCN: Language = Object.freeze({
     'WebGL2 is not available in this browser': '此浏览器不支持 WebGL2',
     'Cannot draw the chart: {reason}': '无法绘制图表：{reason}',
     'unknown reason': '原因未知',
-    'the browser lost its graphics context. If the chart does not come back, reload the page': '浏览器丢失了图形上下文。如果图表没有恢复，请刷新页面',
+    'the browser lost its graphics context. If the chart does not come back, reload the page':
+      '浏览器丢失了图形上下文。如果图表没有恢复，请刷新页面',
     'the graphics driver rejected the shader': '显卡驱动拒绝了着色器',
     'the chart is too large for this browser': '图表尺寸超出此浏览器的限制',
     // For `@candlespan/events`.
@@ -196,7 +197,8 @@ export const zhCN: Language = Object.freeze({
     'This alert has fired': '该预警已触发',
     'This alert is gone': '该预警已不存在',
     'Not saved. Try it again': '未保存，请重试',
-    'No answer. The alert can still appear in the list, so do not add it again yet': '没有收到响应。该预警仍可能出现在列表中，请先不要重复添加',
+    'No answer. The alert can still appear in the list, so do not add it again yet':
+      '没有收到响应。该预警仍可能出现在列表中，请先不要重复添加',
     'Saved, but the list does not show it yet': '已保存，但列表中尚未显示',
     'This form is closed': '该表单已关闭',
     'Open the chart of this symbol first': '请先打开该品种的图表',
@@ -204,7 +206,8 @@ export const zhCN: Language = Object.freeze({
     Reaches: '触及',
     'Crosses up': '上穿',
     'Crosses down': '下穿',
-    'Only while this page is open and shows this symbol. Prices can be missed.': '仅在此页面打开并显示该品种时有效。可能会漏掉部分价格。',
+    'Only while this page is open and shows this symbol. Prices can be missed.':
+      '仅在此页面打开并显示该品种时有效。可能会漏掉部分价格。',
     'Prices have changed since. Check the price': '此后价格数据已变动，请核对价格',
     'Waiting for prices': '正在等待价格',
     'Cannot be compared with the prices of then. Check the price': '无法与当时的价格比较，请核对价格',
@@ -213,7 +216,8 @@ export const zhCN: Language = Object.freeze({
     'The price was there while nobody watched. Waits for the next time': '未监控期间价格曾到过此价位，将等待下一次',
     'A price was reached while nobody watched. The list says which': '未监控期间有预警价被触及，详见列表',
     'An alert is not watched now. The list says why': '有预警当前未在监控，原因见列表',
-    '{symbol} reached {price}, but this cannot be saved. Trying again': '{symbol} 已触及 {price}，但无法保存此结果，正在重试',
+    '{symbol} reached {price}, but this cannot be saved. Trying again':
+      '{symbol} 已触及 {price}，但无法保存此结果，正在重试',
     'Open this chart to watch here': '打开此图表即可在此监控',
     '{symbol} reached {price}': '{symbol} 已触及 {price}',
     'At {price}, {time}': '价位 {price}，{time}',
@@ -438,4 +442,4 @@ export const zhCN: Language = Object.freeze({
     Color: '颜色',
     'Line width': '线宽',
   } satisfies Record<LibraryText, string>),
-})
+});

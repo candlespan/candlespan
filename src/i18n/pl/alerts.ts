@@ -16,7 +16,8 @@ export const alerts = {
   'This alert has fired': 'Ten alert już zadziałał',
   'This alert is gone': 'Tego alertu już nie ma',
   'Not saved. Try it again': 'Nie zapisano. Spróbuj ponownie',
-  'No answer. The alert can still appear in the list, so do not add it again yet': 'Brak odpowiedzi. Alert może się jeszcze pojawić na liście, więc na razie nie dodawaj go drugi raz',
+  'No answer. The alert can still appear in the list, so do not add it again yet':
+    'Brak odpowiedzi. Alert może się jeszcze pojawić na liście, więc na razie nie dodawaj go drugi raz',
   'Saved, but the list does not show it yet': 'Zapisano, ale na liście jeszcze tego nie widać',
   'This form is closed': 'Ten formularz jest zamknięty',
   'Open the chart of this symbol first': 'Najpierw otwórz wykres tego instrumentu',
@@ -24,16 +25,21 @@ export const alerts = {
   Reaches: 'Osiąga',
   'Crosses up': 'Przebija w górę',
   'Crosses down': 'Przebija w dół',
-  'Only while this page is open and shows this symbol. Prices can be missed.': 'Tylko gdy ta strona jest otwarta i pokazuje ten instrument. Niektóre ceny mogą zostać pominięte.',
+  'Only while this page is open and shows this symbol. Prices can be missed.':
+    'Tylko gdy ta strona jest otwarta i pokazuje ten instrument. Niektóre ceny mogą zostać pominięte.',
   'Prices have changed since. Check the price': 'Ceny się od tego czasu zmieniły. Sprawdź cenę',
   'Waiting for prices': 'Czeka na ceny',
   'Cannot be compared with the prices of then. Check the price': 'Nie można porównać z ówczesnymi cenami. Sprawdź cenę',
   'Not watched: no prices come. Trying again': 'Nie jest śledzony: brak cen. Ponawiam próbę',
-  'Has reached its price, but this cannot be saved. Trying again': 'Cena osiągnięta, ale nie można tego zapisać. Ponawiam próbę',
-  'The price was there while nobody watched. Waits for the next time': 'Cena już tu była, gdy nikt nie śledził. Czeka na następny raz',
-  'A price was reached while nobody watched. The list says which': 'Cena alertu została osiągnięta, gdy nikt nie śledził. Lista pokazuje, która',
+  'Has reached its price, but this cannot be saved. Trying again':
+    'Cena osiągnięta, ale nie można tego zapisać. Ponawiam próbę',
+  'The price was there while nobody watched. Waits for the next time':
+    'Cena już tu była, gdy nikt nie śledził. Czeka na następny raz',
+  'A price was reached while nobody watched. The list says which':
+    'Cena alertu została osiągnięta, gdy nikt nie śledził. Lista pokazuje, która',
   'An alert is not watched now. The list says why': 'Jeden z alertów nie jest teraz śledzony. Powód jest na liście',
-  '{symbol} reached {price}, but this cannot be saved. Trying again': '{symbol}: osiągnięto {price}, ale nie można tego zapisać. Ponawiam próbę',
+  '{symbol} reached {price}, but this cannot be saved. Trying again':
+    '{symbol}: osiągnięto {price}, ale nie można tego zapisać. Ponawiam próbę',
   'Open this chart to watch here': 'Otwórz ten wykres, aby śledzić tutaj',
   '{symbol} reached {price}': '{symbol}: osiągnięto {price}',
   'At {price}, {time}': 'Po {price}, {time}',
@@ -58,4 +64,4 @@ export const alerts = {
   Message: 'Wiadomość',
   Optional: 'Opcjonalnie',
   'Send to': 'Wyślij na',
-}
+};

@@ -1,5 +1,5 @@
-import { CALL_LIMIT, lateError } from '../data/time-limit.ts'
-import { reasonOf } from '../reason-of.ts'
+import { CALL_LIMIT, lateError } from '../data/time-limit.ts';
+import { reasonOf } from '../reason-of.ts';
 
 /**
  * One call to foreign code that answers through callbacks, possibly at once, twice, never, by throwing,
@@ -11,29 +11,29 @@ export function foreignCall<T>(
   start: (resolve: (value: T) => void, reject: (reason: unknown) => void) => unknown,
 ): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    signal.throwIfAborted()
+    signal.throwIfAborted();
     const abort = () => {
-      clearTimeout(timer)
-      reject(signal.reason)
-    }
-    signal.addEventListener('abort', abort, { once: true })
-    const timer = setTimeout(() => fail(lateError()), CALL_LIMIT)
+      clearTimeout(timer);
+      reject(signal.reason);
+    };
+    signal.addEventListener('abort', abort, { once: true });
+    const timer = setTimeout(() => fail(lateError()), CALL_LIMIT);
     const done = () => {
-      clearTimeout(timer)
-      signal.removeEventListener('abort', abort)
-    }
+      clearTimeout(timer);
+      signal.removeEventListener('abort', abort);
+    };
     const succeed = (value: T) => {
-      done()
-      resolve(value)
-    }
+      done();
+      resolve(value);
+    };
     const fail = (reason: unknown) => {
-      done()
-      reject(reason instanceof Error ? reason : new Error(reasonOf(reason)))
-    }
+      done();
+      reject(reason instanceof Error ? reason : new Error(reasonOf(reason)));
+    };
     try {
-      Promise.resolve(start(succeed, fail)).catch(fail)
+      Promise.resolve(start(succeed, fail)).catch(fail);
     } catch (error) {
-      fail(error)
+      fail(error);
     }
-  })
+  });
 }

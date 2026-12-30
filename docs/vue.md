@@ -22,38 +22,39 @@ Paste this as the whole `src/App.vue`, or into another component of your app:
 
 ```vue
 <script setup lang="ts">
-import type { Bar, Datafeed } from '@candlespan/core'
-import { useChart } from '@candlespan/vue'
-import { useTemplateRef } from 'vue'
+import type { Bar, Datafeed } from '@candlespan/core';
+import { useChart } from '@candlespan/vue';
+import { useTemplateRef } from 'vue';
 
 // Made-up prices, so that it runs as it is.
-const SPANS: Record<string, number> = { '1m': 60_000, '1h': 3_600_000 }
-const priceAt = (time: number) => 100 + 9 * Math.sin(time / 4e7) + 2 * Math.sin(time / 5e5) + 0.3 * Math.sin(time / 7000)
+const SPANS: Record<string, number> = { '1m': 60_000, '1h': 3_600_000 };
+const priceAt = (time: number) =>
+  100 + 9 * Math.sin(time / 4e7) + 2 * Math.sin(time / 5e5) + 0.3 * Math.sin(time / 7000);
 const barAt = (time: number, span: number): Bar => {
-  const end = Math.min(time + span, Date.now())
-  const prices = Array.from({ length: 61 }, (_, i) => priceAt(time + (i * (end - time)) / 60))
-  return { time, open: prices[0]!, high: Math.max(...prices), low: Math.min(...prices), close: prices[60]! }
-}
-const openBar = (span: number) => Math.floor(Date.now() / span) * span // when it began
+  const end = Math.min(time + span, Date.now());
+  const prices = Array.from({ length: 61 }, (_, i) => priceAt(time + (i * (end - time)) / 60));
+  return { time, open: prices[0]!, high: Math.max(...prices), low: Math.min(...prices), close: prices[60]! };
+};
+const openBar = (span: number) => Math.floor(Date.now() / span) * span; // when it began
 
 const datafeed: Datafeed = {
   async resolveSymbol(symbol) {
-    return { id: symbol, name: symbol, tickSize: 0.01, timezone: 'UTC', intervals: ['1m', '1h'] }
+    return { id: symbol, name: symbol, tickSize: 0.01, timezone: 'UTC', intervals: ['1m', '1h'] };
   },
   async getBars({ interval, before, limit }) {
-    const span = SPANS[interval]!
-    const end = before ?? openBar(span) + span
-    return Array.from({ length: limit }, (_, i) => barAt(end - (limit - i) * span, span))
+    const span = SPANS[interval]!;
+    const end = before ?? openBar(span) + span;
+    return Array.from({ length: limit }, (_, i) => barAt(end - (limit - i) * span, span));
   },
   subscribeBars({ interval }, { onBar }) {
-    const span = SPANS[interval]!
-    const timer = setInterval(() => onBar(barAt(openBar(span), span)), 1000)
-    return () => clearInterval(timer)
+    const span = SPANS[interval]!;
+    const timer = setInterval(() => onBar(barAt(openBar(span), span)), 1000);
+    return () => clearInterval(timer);
   },
-}
+};
 
-const box = useTemplateRef('box')
-useChart(box, () => ({ symbol: 'DEMO', interval: '1m', datafeed }))
+const box = useTemplateRef('box');
+useChart(box, () => ({ symbol: 'DEMO', interval: '1m', datafeed }));
 </script>
 
 <template>
@@ -101,14 +102,14 @@ Then `src/App.vue` is only this:
 
 ```vue
 <script setup lang="ts">
-import { useChart } from '@candlespan/vue'
-import { useTemplateRef } from 'vue'
-import { createDatafeed } from './datafeed'
+import { useChart } from '@candlespan/vue';
+import { useTemplateRef } from 'vue';
+import { createDatafeed } from './datafeed';
 
-const datafeed = createDatafeed(window) // one for all charts of the page
+const datafeed = createDatafeed(window); // one for all charts of the page
 
-const box = useTemplateRef('box')
-useChart(box, () => ({ symbol: 'BTCUSDT', interval: '1m', datafeed }))
+const box = useTemplateRef('box');
+useChart(box, () => ({ symbol: 'BTCUSDT', interval: '1m', datafeed }));
 </script>
 
 <template>
@@ -143,28 +144,28 @@ npm install @candlespan/core @candlespan/vue @candlespan/indicators
 
 ```vue
 <script setup lang="ts">
-import type { Datafeed } from '@candlespan/core'
-import { volume } from '@candlespan/indicators/volume'
-import { useChart } from '@candlespan/vue'
-import { ref, useTemplateRef } from 'vue'
+import type { Datafeed } from '@candlespan/core';
+import { volume } from '@candlespan/indicators/volume';
+import { useChart } from '@candlespan/vue';
+import { ref, useTemplateRef } from 'vue';
 
-const props = defineProps<{ datafeed: Datafeed }>()
-const symbol = ref('BTCUSDT')
-const modules = [volume()] // shown when the bars have a `volume`, which those of the first example do not
+const props = defineProps<{ datafeed: Datafeed }>();
+const symbol = ref('BTCUSDT');
+const modules = [volume()]; // shown when the bars have a `volume`, which those of the first example do not
 
-const box = useTemplateRef('box')
+const box = useTemplateRef('box');
 const { chart, state } = useChart(box, () => {
-  const given = symbol.value
+  const given = symbol.value;
   return {
     symbol: given,
     interval: '1m',
     datafeed: props.datafeed,
     modules,
     onChange(state) {
-      if (state.symbol !== given) symbol.value = state.symbol // another one than the chart got: a trader has chosen it there
+      if (state.symbol !== given) symbol.value = state.symbol; // another one than the chart got: a trader has chosen it there
     },
-  }
-})
+  };
+});
 </script>
 
 <template>
@@ -178,10 +179,10 @@ const { chart, state } = useChart(box, () => {
 `useChart(element, getOptions)` takes the ref of the element, or a function that returns it,
 and a function that returns the [options](options.md). It returns two refs that you only read:
 
-| | |
-|---|---|
+|         |                                                                                                                              |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `chart` | The [chart](options.md), typed by its modules. `null` before the element is in the page, after it has left, and on a server. |
-| `state` | `chart.state`: symbol, interval, status, `live` and the others, from the start. There is no price in it. |
+| `state` | `chart.state`: symbol, interval, status, `live` and the others, from the start. There is no price in it.                     |
 
 The chart is created once. When something changes that `getOptions` has read, Vue calls it
 again, and the chart gets what is different, as `chart.update` does it: another symbol is one
@@ -215,18 +216,18 @@ is the simplest place for such a chart.
 
 ```vue
 <script setup lang="ts">
-import type { Datafeed } from '@candlespan/core'
-import { localSaved, type LastView } from '@candlespan/core/storage'
-import { volume } from '@candlespan/indicators/volume'
-import { useChart } from '@candlespan/vue'
-import { shallowRef, useTemplateRef } from 'vue'
+import type { Datafeed } from '@candlespan/core';
+import { localSaved, type LastView } from '@candlespan/core/storage';
+import { volume } from '@candlespan/indicators/volume';
+import { useChart } from '@candlespan/vue';
+import { shallowRef, useTemplateRef } from 'vue';
 
-const props = defineProps<{ userId: string; datafeed: Datafeed }>()
-const mine = localSaved(props.userId, 'main')
-const at = shallowRef<LastView>(mine.last ?? { symbol: 'DEMO', interval: '1m' })
-const modules = [volume()]
+const props = defineProps<{ userId: string; datafeed: Datafeed }>();
+const mine = localSaved(props.userId, 'main');
+const at = shallowRef<LastView>(mine.last ?? { symbol: 'DEMO', interval: '1m' });
+const modules = [volume()];
 
-const box = useTemplateRef('box')
+const box = useTemplateRef('box');
 useChart(box, () => ({
   symbol: at.value.symbol,
   interval: at.value.interval,
@@ -236,10 +237,10 @@ useChart(box, () => ({
   saved: mine.saved,
   onSave: mine.save,
   onChange(state) {
-    mine.moved(state)
-    at.value = state
+    mine.moved(state);
+    at.value = state;
   },
-}))
+}));
 </script>
 
 <template>
@@ -259,18 +260,18 @@ element, so that no component renders for a price:
 
 ```vue
 <script setup lang="ts">
-import type { Datafeed, Readout } from '@candlespan/core'
-import { useChart } from '@candlespan/vue'
-import { useTemplateRef } from 'vue'
+import type { Datafeed, Readout } from '@candlespan/core';
+import { useChart } from '@candlespan/vue';
+import { useTemplateRef } from 'vue';
 
-const props = defineProps<{ symbol: string; datafeed: Datafeed }>()
-const price = useTemplateRef('price')
-const box = useTemplateRef('box')
+const props = defineProps<{ symbol: string; datafeed: Datafeed }>();
+const price = useTemplateRef('price');
+const box = useTemplateRef('box');
 
 function onReadout(readout: Readout | null) {
-  if (price.value) price.value.textContent = readout && `${readout.last.text}${readout.live ? '' : ' (not live)'}`
+  if (price.value) price.value.textContent = readout && `${readout.last.text}${readout.live ? '' : ' (not live)'}`;
 }
-useChart(box, () => ({ symbol: props.symbol, interval: '1m', datafeed: props.datafeed, onReadout }))
+useChart(box, () => ({ symbol: props.symbol, interval: '1m', datafeed: props.datafeed, onReadout }));
 </script>
 
 <template>
@@ -291,10 +292,10 @@ follows its symbol:
 ```vue
 <!-- News.vue -->
 <script setup lang="ts">
-import { useChartState, type CustomChart } from '@candlespan/vue'
+import { useChartState, type CustomChart } from '@candlespan/vue';
 
-const props = defineProps<{ chart: CustomChart }>()
-const state = useChartState(props.chart)
+const props = defineProps<{ chart: CustomChart }>();
+const state = useChartState(props.chart);
 </script>
 
 <template>
@@ -304,18 +305,18 @@ const state = useChartState(props.chart)
 
 ```vue
 <script setup lang="ts">
-import type { Datafeed } from '@candlespan/core'
-import { customPanel } from '@candlespan/core/custom-panel'
-import { useChart, useChartContent } from '@candlespan/vue'
-import { useTemplateRef } from 'vue'
-import News from './News.vue'
+import type { Datafeed } from '@candlespan/core';
+import { customPanel } from '@candlespan/core/custom-panel';
+import { useChart, useChartContent } from '@candlespan/vue';
+import { useTemplateRef } from 'vue';
+import News from './News.vue';
 
-const props = defineProps<{ datafeed: Datafeed }>()
-const { content, Outlet } = useChartContent(News)
-const modules = [customPanel({ name: 'news', title: 'News', content })]
+const props = defineProps<{ datafeed: Datafeed }>();
+const { content, Outlet } = useChartContent(News);
+const modules = [customPanel({ name: 'news', title: 'News', content })];
 
-const box = useTemplateRef('box')
-useChart(box, () => ({ symbol: 'DEMO', interval: '1m', datafeed: props.datafeed, modules }))
+const box = useTemplateRef('box');
+useChart(box, () => ({ symbol: 'DEMO', interval: '1m', datafeed: props.datafeed, modules }));
 </script>
 
 <template>

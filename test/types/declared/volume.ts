@@ -1,3 +1,3 @@
-import { volume } from '../../../src/volume.ts'
+import { volume } from '../../../src/volume.ts';
 
-export const columns = volume()
+export const columns = volume();

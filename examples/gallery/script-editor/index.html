@@ -1,16 +1,24 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scripts of traders</title>
-<meta name="description" content="A trader writes an indicator in TypeScript, sees it on the chart, and has it again after a reload. The list at its top has examples to pick, such as Turning points with marks on the chart.">
-<style>
-  body { margin: 0; background: #101114; }
-  #chart { height: 100dvh; }
-</style>
-<div id="chart"></div>
-<!--
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scripts of traders</title>
+  <meta
+    name="description"
+    content="A trader writes an indicator in TypeScript, sees it on the chart, and has it again after a reload. The list at its top has examples to pick, such as Turning points with marks on the chart."
+  />
+  <style>
+    body {
+      margin: 0;
+      background: #101114;
+    }
+    #chart {
+      height: 100dvh;
+    }
+  </style>
+  <div id="chart"></div>
+  <!--
   If your page has a Content Security Policy, it needs frame-src 'self' for the two files that main.ts names.
   Send none of your policies with these files: each brings a stricter one of its own.
 -->
-<script type="module" src="./main.ts"></script>
+  <script type="module" src="./main.ts"></script>

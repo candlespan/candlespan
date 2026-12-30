@@ -22,36 +22,37 @@ Paste this as the whole `src/App.svelte`, or into another component of your app:
 
 ```svelte
 <script lang="ts">
-  import type { Bar, Datafeed } from '@candlespan/core'
-  import { chartAttachment } from '@candlespan/svelte'
+  import type { Bar, Datafeed } from '@candlespan/core';
+  import { chartAttachment } from '@candlespan/svelte';
 
   // Made-up prices, so that it runs as it is.
-  const SPANS: Record<string, number> = { '1m': 60_000, '1h': 3_600_000 }
-  const priceAt = (time: number) => 100 + 9 * Math.sin(time / 4e7) + 2 * Math.sin(time / 5e5) + 0.3 * Math.sin(time / 7000)
+  const SPANS: Record<string, number> = { '1m': 60_000, '1h': 3_600_000 };
+  const priceAt = (time: number) =>
+    100 + 9 * Math.sin(time / 4e7) + 2 * Math.sin(time / 5e5) + 0.3 * Math.sin(time / 7000);
   const barAt = (time: number, span: number): Bar => {
-    const end = Math.min(time + span, Date.now())
-    const prices = Array.from({ length: 61 }, (_, i) => priceAt(time + (i * (end - time)) / 60))
-    return { time, open: prices[0]!, high: Math.max(...prices), low: Math.min(...prices), close: prices[60]! }
-  }
-  const openBar = (span: number) => Math.floor(Date.now() / span) * span // when it began
+    const end = Math.min(time + span, Date.now());
+    const prices = Array.from({ length: 61 }, (_, i) => priceAt(time + (i * (end - time)) / 60));
+    return { time, open: prices[0]!, high: Math.max(...prices), low: Math.min(...prices), close: prices[60]! };
+  };
+  const openBar = (span: number) => Math.floor(Date.now() / span) * span; // when it began
 
   const datafeed: Datafeed = {
     async resolveSymbol(symbol) {
-      return { id: symbol, name: symbol, tickSize: 0.01, timezone: 'UTC', intervals: ['1m', '1h'] }
+      return { id: symbol, name: symbol, tickSize: 0.01, timezone: 'UTC', intervals: ['1m', '1h'] };
     },
     async getBars({ interval, before, limit }) {
-      const span = SPANS[interval]!
-      const end = before ?? openBar(span) + span
-      return Array.from({ length: limit }, (_, i) => barAt(end - (limit - i) * span, span))
+      const span = SPANS[interval]!;
+      const end = before ?? openBar(span) + span;
+      return Array.from({ length: limit }, (_, i) => barAt(end - (limit - i) * span, span));
     },
     subscribeBars({ interval }, { onBar }) {
-      const span = SPANS[interval]!
-      const timer = setInterval(() => onBar(barAt(openBar(span), span)), 1000)
-      return () => clearInterval(timer)
+      const span = SPANS[interval]!;
+      const timer = setInterval(() => onBar(barAt(openBar(span), span)), 1000);
+      return () => clearInterval(timer);
     },
-  }
+  };
 
-  const { attach } = chartAttachment(() => ({ symbol: 'DEMO', interval: '1m', datafeed }))
+  const { attach } = chartAttachment(() => ({ symbol: 'DEMO', interval: '1m', datafeed }));
 </script>
 
 <div style="height: 480px" {@attach attach}></div>
@@ -97,11 +98,11 @@ Then `src/App.svelte` is only this:
 
 ```svelte
 <script lang="ts">
-  import { chartAttachment } from '@candlespan/svelte'
-  import { createDatafeed } from './datafeed'
+  import { chartAttachment } from '@candlespan/svelte';
+  import { createDatafeed } from './datafeed';
 
-  const datafeed = createDatafeed(globalThis) // one for all charts of the page
-  const { attach } = chartAttachment(() => ({ symbol: 'BTCUSDT', interval: '1m', datafeed }))
+  const datafeed = createDatafeed(globalThis); // one for all charts of the page
+  const { attach } = chartAttachment(() => ({ symbol: 'BTCUSDT', interval: '1m', datafeed }));
 </script>
 
 <div style="height: 480px" {@attach attach}></div>
@@ -134,26 +135,30 @@ npm install @candlespan/core @candlespan/svelte @candlespan/indicators
 
 ```svelte
 <script lang="ts">
-  import type { Datafeed } from '@candlespan/core'
-  import { volume } from '@candlespan/indicators/volume'
-  import { chartAttachment } from '@candlespan/svelte'
+  import type { Datafeed } from '@candlespan/core';
+  import { volume } from '@candlespan/indicators/volume';
+  import { chartAttachment } from '@candlespan/svelte';
 
-  let { datafeed }: { datafeed: Datafeed } = $props()
-  let symbol = $state('BTCUSDT')
-  const modules = [volume()] // shown when the bars have a `volume`, which those of the first example do not
+  let { datafeed }: { datafeed: Datafeed } = $props();
+  let symbol = $state('BTCUSDT');
+  const modules = [volume()]; // shown when the bars have a `volume`, which those of the first example do not
 
-  const { attach, chart, state: now } = chartAttachment(() => {
-    const given = symbol
+  const {
+    attach,
+    chart,
+    state: now,
+  } = chartAttachment(() => {
+    const given = symbol;
     return {
       symbol: given,
       interval: '1m',
       datafeed,
       modules,
       onChange(state) {
-        if (state.symbol !== given) symbol = state.symbol // another one than the chart got: a trader has chosen it there
+        if (state.symbol !== given) symbol = state.symbol; // another one than the chart got: a trader has chosen it there
       },
-    }
-  })
+    };
+  });
 </script>
 
 <button onclick={() => (symbol = 'ETHUSDT')}>ETHUSDT</button>
@@ -164,11 +169,11 @@ npm install @candlespan/core @candlespan/svelte @candlespan/indicators
 
 `chartAttachment(getOptions)` takes a function that returns the [options](options.md), and gives you:
 
-| | |
-|---|---|
-| `attach` | What goes onto the element, with `{@attach attach}`. For one element at a time: a second chart needs a `chartAttachment` of its own. |
-| `chart` | A store with the [chart](options.md), typed by its modules. `null` before the element is in the page, after it has left, and on a server. |
-| `state` | A store with `chart.state`: symbol, interval, status, `live` and the others, from the start. There is no price in it. |
+|          |                                                                                                                                           |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `attach` | What goes onto the element, with `{@attach attach}`. For one element at a time: a second chart needs a `chartAttachment` of its own.      |
+| `chart`  | A store with the [chart](options.md), typed by its modules. `null` before the element is in the page, after it has left, and on a server. |
+| `state`  | A store with `chart.state`: symbol, interval, status, `live` and the others, from the start. There is no price in it.                     |
 
 **Give `state` another name**, such as `now` above. `$state` is a rune of Svelte, so a store with
 that name cannot be read with a `$`.
@@ -206,16 +211,16 @@ with such a chart [turn the server rendering off](https://svelte.dev/docs/kit/pa
 
 ```svelte
 <script lang="ts">
-  import type { Datafeed } from '@candlespan/core'
-  import { localSaved, type LastView } from '@candlespan/core/storage'
-  import { volume } from '@candlespan/indicators/volume'
-  import { chartAttachment } from '@candlespan/svelte'
-  import { untrack } from 'svelte'
+  import type { Datafeed } from '@candlespan/core';
+  import { localSaved, type LastView } from '@candlespan/core/storage';
+  import { volume } from '@candlespan/indicators/volume';
+  import { chartAttachment } from '@candlespan/svelte';
+  import { untrack } from 'svelte';
 
-  let { userId, datafeed }: { userId: string; datafeed: Datafeed } = $props()
-  const mine = untrack(() => localSaved(userId, 'main'))
-  let at = $state.raw<LastView>(mine.last ?? { symbol: 'DEMO', interval: '1m' })
-  const modules = [volume()]
+  let { userId, datafeed }: { userId: string; datafeed: Datafeed } = $props();
+  const mine = untrack(() => localSaved(userId, 'main'));
+  let at = $state.raw<LastView>(mine.last ?? { symbol: 'DEMO', interval: '1m' });
+  const modules = [volume()];
 
   const { attach } = chartAttachment(() => ({
     symbol: at.symbol,
@@ -226,10 +231,10 @@ with such a chart [turn the server rendering off](https://svelte.dev/docs/kit/pa
     saved: mine.saved,
     onSave: mine.save,
     onChange(state) {
-      mine.moved(state)
-      at = state
+      mine.moved(state);
+      at = state;
     },
-  }))
+  }));
 </script>
 
 <div style="height: 480px" {@attach attach}></div>
@@ -247,16 +252,16 @@ element, so that Svelte has nothing to do for a price:
 
 ```svelte
 <script lang="ts">
-  import type { Datafeed, Readout } from '@candlespan/core'
-  import { chartAttachment } from '@candlespan/svelte'
+  import type { Datafeed, Readout } from '@candlespan/core';
+  import { chartAttachment } from '@candlespan/svelte';
 
-  let { symbol, datafeed }: { symbol: string; datafeed: Datafeed } = $props()
-  let price: HTMLParagraphElement | undefined = $state()
+  let { symbol, datafeed }: { symbol: string; datafeed: Datafeed } = $props();
+  let price: HTMLParagraphElement | undefined = $state();
 
   function onReadout(readout: Readout | null) {
-    if (price) price.textContent = readout && `${readout.last.text}${readout.live ? '' : ' (not live)'}`
+    if (price) price.textContent = readout && `${readout.last.text}${readout.live ? '' : ' (not live)'}`;
   }
-  const { attach } = chartAttachment(() => ({ symbol, interval: '1m', datafeed, onReadout }))
+  const { attach } = chartAttachment(() => ({ symbol, interval: '1m', datafeed, onReadout }));
 </script>
 
 <p bind:this={price}></p>
@@ -275,10 +280,10 @@ store with its symbol and the rest of its state:
 ```svelte
 <!-- News.svelte -->
 <script lang="ts">
-  import { chartState, type CustomChart } from '@candlespan/svelte'
+  import { chartState, type CustomChart } from '@candlespan/svelte';
 
-  let { chart }: { chart: CustomChart } = $props()
-  const now = $derived(chartState(chart))
+  let { chart }: { chart: CustomChart } = $props();
+  const now = $derived(chartState(chart));
 </script>
 
 <p>News about {$now.symbol}</p>
@@ -286,14 +291,14 @@ store with its symbol and the rest of its state:
 
 ```svelte
 <script lang="ts">
-  import type { Datafeed } from '@candlespan/core'
-  import { customPanel } from '@candlespan/core/custom-panel'
-  import { chartAttachment, chartContent } from '@candlespan/svelte'
-  import News from './News.svelte'
+  import type { Datafeed } from '@candlespan/core';
+  import { customPanel } from '@candlespan/core/custom-panel';
+  import { chartAttachment, chartContent } from '@candlespan/svelte';
+  import News from './News.svelte';
 
-  let { datafeed }: { datafeed: Datafeed } = $props()
-  const modules = [customPanel({ name: 'news', title: 'News', content: chartContent(News) })]
-  const { attach } = chartAttachment(() => ({ symbol: 'DEMO', interval: '1m', datafeed, modules }))
+  let { datafeed }: { datafeed: Datafeed } = $props();
+  const modules = [customPanel({ name: 'news', title: 'News', content: chartContent(News) })];
+  const { attach } = chartAttachment(() => ({ symbol: 'DEMO', interval: '1m', datafeed, modules }));
 </script>
 
 <div style="height: 480px" {@attach attach}></div>
@@ -308,10 +313,10 @@ store with its symbol and the rest of its state:
 ```svelte
 <!-- SafeNews.svelte -->
 <script lang="ts">
-  import type { CustomChart } from '@candlespan/svelte'
-  import News from './News.svelte'
+  import type { CustomChart } from '@candlespan/svelte';
+  import News from './News.svelte';
 
-  let { chart }: { chart: CustomChart } = $props()
+  let { chart }: { chart: CustomChart } = $props();
 </script>
 
 <svelte:boundary onerror={(error) => chart.fail(error)}>

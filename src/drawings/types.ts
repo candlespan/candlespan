@@ -1,141 +1,145 @@
-import type { ControlPlace } from '../controls/place.ts'
-import type { LastBar } from '../time/adjusted.ts'
-import type { Interval } from '../types.ts'
-import type { AnyTool, DrawingTool, DrawingInputValues, Several, DrawingInputValuesOf } from './tools/define.ts'
+import type { ControlPlace } from '../controls/place.ts';
+import type { LastBar } from '../time/adjusted.ts';
+import type { Interval } from '../types.ts';
+import type { AnyTool, DrawingTool, DrawingInputValues, Several, DrawingInputValuesOf } from './tools/define.ts';
 
 export interface DrawingPoint {
   /** Of a bar of `interval`, Unix milliseconds UTC. Never a number of a bar: that changes when older bars load. */
-  readonly time: number
-  readonly price: number
+  readonly time: number;
+  readonly price: number;
   /** The interval it was set on. A daily bar names a day and no moment. */
-  readonly interval: Interval
+  readonly interval: Interval;
 }
 
 /** As it is saved. Plain JSON. */
 export interface StoredDrawing {
   /** 16 random characters, made by us. */
-  readonly key: string
+  readonly key: string;
   /** `id` of its `SymbolInfo`. */
-  readonly symbolId: string
+  readonly symbolId: string;
   /** `id` of its tool. */
-  readonly tool: string
-  readonly points: readonly DrawingPoint[]
-  readonly inputs: DrawingInputValues
+  readonly tool: string;
+  readonly points: readonly DrawingPoint[];
+  readonly inputs: DrawingInputValues;
   /** It can be selected and not moved, and "Delete all" leaves it. */
-  readonly locked?: boolean | undefined
+  readonly locked?: boolean | undefined;
   /** It is only seen while it is selected. */
-  readonly hidden?: boolean | undefined
+  readonly hidden?: boolean | undefined;
   /** On a longer interval it is only seen while it is selected. Missing: seen on every one. */
-  readonly upTo?: Interval | undefined
+  readonly upTo?: Interval | undefined;
   /** The last bar of the chart when it was drawn. By it the chart finds out that a split has changed the prices since. */
-  readonly lastBar?: LastBar | undefined
+  readonly lastBar?: LastBar | undefined;
 }
 
 /** A drawing as it was read, or its `key`. It means the one with this key as it is now. */
-export type DrawingRef = string | Pick<StoredDrawing, 'key'>
+export type DrawingRef = string | Pick<StoredDrawing, 'key'>;
 
 export interface DrawingsLiveOptions<T extends AnyTool = AnyTool> {
   /** What can be drawn, in this order. A drawing of a tool that is missing here is kept and not shown. */
-  available: readonly T[]
+  available: readonly T[];
   /** A button for each tool, and one at the selected drawing that deletes it. Default `true`. */
-  controls?: boolean | undefined
+  controls?: boolean | undefined;
   /**
    * Of the buttons for the tools. Default 'left': a bar beside the chart, which a trader can fold. Where there is no room for it, as
    * on a phone, it is a menu in the row above the chart, as with 'top'.
    */
-  place?: ControlPlace | 'left' | undefined
+  place?: ControlPlace | 'left' | undefined;
   /** A point near the open, high, low or close of its bar takes that price. Ctrl, on a Mac Cmd, turns it around. Default `true`. */
-  magnet?: boolean | undefined
+  magnet?: boolean | undefined;
   /** All keys of drawings, but Escape. Default `true`. */
-  keyboard?: boolean | undefined
+  keyboard?: boolean | undefined;
 }
-export type DrawingsOptions<T extends AnyTool = AnyTool> = DrawingsLiveOptions<T>
+export type DrawingsOptions<T extends AnyTool = AnyTool> = DrawingsLiveOptions<T>;
 
 export interface ShownDrawing {
-  readonly drawing: StoredDrawing
+  readonly drawing: StoredDrawing;
   /** 'Trend line', in the language of the chart. */
-  readonly name: string
+  readonly name: string;
   /** 'changed': another price of `lastBar` than when it was drawn, as after a split. 'unknown': that bar is not loaded. */
-  readonly prices: 'same' | 'changed' | 'unknown'
+  readonly prices: 'same' | 'changed' | 'unknown';
 }
 
 /** The same object until something changes, so it fits `useSyncExternalStore`. No prices of the market in it. */
 export interface DrawingsNow<T extends AnyTool = AnyTool> {
   /** That is being used. */
-  readonly tool: T['id'] | null
+  readonly tool: T['id'] | null;
   /** Set so far. */
-  readonly points: number
+  readonly points: number;
   /** `key` of a drawing. */
-  readonly selected: string | null
+  readonly selected: string | null;
   /** Of the symbol, the front one first. */
-  readonly drawings: readonly ShownDrawing[]
+  readonly drawings: readonly ShownDrawing[];
   /** Of the last 100 changes in this symbol, until the page ends. */
-  readonly canUndo: boolean
-  readonly canRedo: boolean
+  readonly canUndo: boolean;
+  readonly canRedo: boolean;
   /** This chart shows only the selected one. It is never saved, and ends with the next new drawing. */
-  readonly allHidden: boolean
+  readonly allHidden: boolean;
 }
 
 /** `interval`: that of the chart if it is missing. */
-export type NewPoint = Omit<DrawingPoint, 'interval'> & Partial<Pick<DrawingPoint, 'interval'>>
+export type NewPoint = Omit<DrawingPoint, 'interval'> & Partial<Pick<DrawingPoint, 'interval'>>;
 export type NewDrawing<T extends AnyTool = AnyTool> =
   T extends DrawingTool<infer Id, infer D, infer N>
-    ? { readonly tool: Id; readonly points: Several<N, NewPoint>; readonly inputs?: Partial<DrawingInputValuesOf<D>> | undefined }
-    : never
+    ? {
+        readonly tool: Id;
+        readonly points: Several<N, NewPoint>;
+        readonly inputs?: Partial<DrawingInputValuesOf<D>> | undefined;
+      }
+    : never;
 
 /** What can be another one in a drawing that is there. */
 export interface DrawingChanges<Point = DrawingPoint> {
-  readonly points?: readonly Point[] | undefined
-  readonly inputs?: DrawingInputValues | undefined
-  readonly locked?: boolean | undefined
-  readonly hidden?: boolean | undefined
+  readonly points?: readonly Point[] | undefined;
+  readonly inputs?: DrawingInputValues | undefined;
+  readonly locked?: boolean | undefined;
+  readonly hidden?: boolean | undefined;
   /** `null`: on every interval again. */
-  readonly upTo?: Interval | null | undefined
+  readonly upTo?: Interval | null | undefined;
 }
 
 /** Everything that our buttons and keys do. All of it works without them. */
 export interface DrawingsApi<T extends AnyTool = AnyTool> {
-  readonly now: DrawingsNow<T>
+  readonly now: DrawingsNow<T>;
   /** The panel "Drawings of ACME". It stands in the chart, also with `controls: false`. */
   readonly list: {
-    readonly isOpen: boolean
-    open(): void
-    close(): void
-  }
+    readonly isOpen: boolean;
+    open(): void;
+    close(): void;
+  };
   /** Calls it now, and after every change of `now`. Returns the end of it. */
-  watch(listener: () => void): () => void
+  watch(listener: () => void): () => void;
   /** Turns a tool on and gives the focus to the chart. Null turns it off. */
-  use(tool: T['id'] | null): void
-  select(drawing: DrawingRef | null): void
+  use(tool: T['id'] | null): void;
+  select(drawing: DrawingRef | null): void;
   /**
    * Brings it into the plot, and loads older bars for that. False: they do not reach back so far, or somebody has moved the
    * chart meanwhile. Throws for a drawing that is not there.
    */
-  goTo(drawing: DrawingRef): Promise<boolean>
+  goTo(drawing: DrawingRef): Promise<boolean>;
   /** Throws before the first symbol is known, and for what does not fit the tool. */
-  add(drawing: NewDrawing<T>): StoredDrawing
+  add(drawing: NewDrawing<T>): StoredDrawing;
   /** Changes only what is named, also inside of `inputs`. Throws for a drawing that is not there, and for what does not fit its tool. */
-  change(drawing: DrawingRef, changes: DrawingChanges<NewPoint>): void
+  change(drawing: DrawingRef, changes: DrawingChanges<NewPoint>): void;
   /** The prices of now count as right for it, so `prices` is 'same' again. Throws for a drawing that is not there. */
-  keepPrices(drawing: DrawingRef): void
+  keepPrices(drawing: DrawingRef): void;
   /** New ones of its tool begin with its look and its `upTo`, not with its words. Not those that `add` makes. */
-  useAsDefault(drawing: DrawingRef): void
+  useAsDefault(drawing: DrawingRef): void;
   /** A little beside it, and selected. Throws for a drawing that is not there. */
-  copy(drawing: DrawingRef): StoredDrawing
+  copy(drawing: DrawingRef): StoredDrawing;
   /** In front of all others of the symbol. The selected one is always seen in front. Throws for a drawing that is not there. */
-  toFront(drawing: DrawingRef): void
+  toFront(drawing: DrawingRef): void;
   /** Behind them. */
-  toBack(drawing: DrawingRef): void
+  toBack(drawing: DrawingRef): void;
   /** One that is not there any more is left out. */
-  remove(drawing: DrawingRef): void
+  remove(drawing: DrawingRef): void;
   /** All of this symbol but those that are locked, in one step of the undo. It does not ask. */
-  removeAll(): void
-  hideAll(isOn: boolean): void
+  removeAll(): void;
+  hideAll(isOn: boolean): void;
   /** Selects it and opens our form with its exact prices and times. Null closes the form. Throws for a drawing that is not there. */
-  edit(drawing: DrawingRef | null): void
+  edit(drawing: DrawingRef | null): void;
   /** Knows only drawings. While one is being drawn it takes back its last point. */
-  undo(): void
-  redo(): void
+  undo(): void;
+  redo(): void;
   /** What is missing stays as it is, `undefined` puts an option back to its default. `available` has none. */
-  update(options: Partial<DrawingsLiveOptions<T>>): void
+  update(options: Partial<DrawingsLiveOptions<T>>): void;
 }

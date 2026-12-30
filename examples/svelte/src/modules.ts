@@ -1,5 +1,5 @@
-import { dark, theme } from '@candlespan/core/theme'
-import { volume } from '@candlespan/indicators/volume'
+import { dark, theme } from '@candlespan/core/theme';
+import { volume } from '@candlespan/indicators/volume';
 
 /** Made once, outside of the components: the chart compares modules by identity, and a new one starts from the beginning. */
 export const modules = [
@@ -10,4 +10,4 @@ export const modules = [
     import('@candlespan/indicators').then(({ ema, indicators, macd, rsi, sma }) =>
       indicators({ available: [sma, ema, rsi, macd], initial: [{ id: 'sma', inputs: { length: 50 } }] }),
     ),
-]
+];

@@ -1,7 +1,7 @@
-import type { Language } from '../types.ts'
-import type { LibraryText } from './pl.ts'
+import type { Language } from '../types.ts';
+import type { LibraryText } from './pl.ts';
 
-export type { Language } from '../types.ts'
+export type { Language } from '../types.ts';
 
 /** The Japanese texts of the chart and of the small packages. */
 export const ja: Language = Object.freeze({
@@ -84,7 +84,8 @@ export const ja: Language = Object.freeze({
     'Hide all': 'すべて非表示',
     'Hide all drawings': 'すべての描画を非表示',
     'Delete all': 'すべて削除',
-    'Delete all drawings of this symbol? Locked ones stay.': 'この銘柄の描画をすべて削除しますか？ロック中の描画は残ります。',
+    'Delete all drawings of this symbol? Locked ones stay.':
+      'この銘柄の描画をすべて削除しますか？ロック中の描画は残ります。',
     Cancel: 'キャンセル',
     Lock: 'ロック',
     Unlock: 'ロック解除',
@@ -202,7 +203,8 @@ export const ja: Language = Object.freeze({
     'Saved, but the list does not show it yet': '保存しましたが、一覧にはまだ表示されていません',
     'This form is closed': 'このフォームは閉じられています',
     'Open the chart of this symbol first': '先にこの銘柄のチャートを開いてください',
-    'The chart shows the alerts of another account, or none': 'チャートに表示されているのは別の口座のアラートか、アラートなしの状態です',
+    'The chart shows the alerts of another account, or none':
+      'チャートに表示されているのは別の口座のアラートか、アラートなしの状態です',
     Reaches: '到達',
     'Crosses up': '上抜け',
     'Crosses down': '下抜け',
@@ -212,11 +214,15 @@ export const ja: Language = Object.freeze({
     'Waiting for prices': '価格を待っています',
     'Cannot be compared with the prices of then. Check the price': '当時の価格と比較できません。価格を確認してください',
     'Not watched: no prices come. Trying again': '監視していません：価格を受信できません。再試行中です',
-    'Has reached its price, but this cannot be saved. Trying again': '設定価格に到達しましたが、保存できません。再試行中です',
-    'The price was there while nobody watched. Waits for the next time': '監視していない間に価格が到達していました。次の到達を待ちます',
-    'A price was reached while nobody watched. The list says which': '監視していない間に設定価格に到達したアラートがあります。一覧で確認できます',
+    'Has reached its price, but this cannot be saved. Trying again':
+      '設定価格に到達しましたが、保存できません。再試行中です',
+    'The price was there while nobody watched. Waits for the next time':
+      '監視していない間に価格が到達していました。次の到達を待ちます',
+    'A price was reached while nobody watched. The list says which':
+      '監視していない間に設定価格に到達したアラートがあります。一覧で確認できます',
     'An alert is not watched now. The list says why': '現在監視していないアラートがあります。理由は一覧で確認できます',
-    '{symbol} reached {price}, but this cannot be saved. Trying again': '{symbol}が{price}に到達しましたが、保存できません。再試行中です',
+    '{symbol} reached {price}, but this cannot be saved. Trying again':
+      '{symbol}が{price}に到達しましたが、保存できません。再試行中です',
     'Open this chart to watch here': 'ここで監視するには、このチャートを開いてください',
     '{symbol} reached {price}': '{symbol}が{price}に到達しました',
     'At {price}, {time}': '価格 {price}、{time}',
@@ -257,12 +263,14 @@ export const ja: Language = Object.freeze({
     'Saved {time}': '{time}に保存',
     Saving: '保存中',
     'Not saved. Trying again': '保存されていません。再試行中です',
-    'Layouts are not loaded. Nothing was deleted. Trying again': 'レイアウトが読み込まれていません。何も削除されていません。再試行中です',
+    'Layouts are not loaded. Nothing was deleted. Trying again':
+      'レイアウトが読み込まれていません。何も削除されていません。再試行中です',
     'Deleted on another device': '別のデバイスで削除されました',
     'Layouts may be old. Trying again': 'レイアウトが最新でない可能性があります。再試行中です',
     'Layout {name} deleted': 'レイアウト「{name}」を削除しました',
     'Layout {name} is an earlier version now': 'レイアウト「{name}」を以前のバージョンに戻しました',
-    'From before each break of 4 hours. There is none yet': '4時間以上空くたびに、その前のバージョンが残ります。まだありません',
+    'From before each break of 4 hours. There is none yet':
+      '4時間以上空くたびに、その前のバージョンが残ります。まだありません',
     // For the chart again.
     'Not a color like #e0a030': '色の形式が正しくありません（例：#e0a030）',
     'Not a number': '数値ではありません',
@@ -335,7 +343,8 @@ export const ja: Language = Object.freeze({
     'Trading hours': '取引時間',
     'Hours are not known': '取引時間は不明です',
     'Other hours than usual': '通常と異なる取引時間',
-    '≈ Not certain: a holiday or a halt could be missing': '≈ 不確実：休場日や売買停止が反映されていない可能性があります',
+    '≈ Not certain: a holiday or a halt could be missing':
+      '≈ 不確実：休場日や売買停止が反映されていない可能性があります',
     'Market info could not be loaded': '市場情報を読み込めませんでした',
     'From {time}, could not be loaded again': '{time}時点の情報です。再読み込みできませんでした',
     'Not known': '不明',
@@ -432,7 +441,8 @@ export const ja: Language = Object.freeze({
     'Earlier versions': '以前のバージョン',
     'The server did not answer': 'サーバーから応答がありません',
     'There is no more space in this browser': 'このブラウザの保存容量に空きがありません',
-    'This browser does not let the page store anything': 'このブラウザでは、ページによるデータの保存が許可されていません',
+    'This browser does not let the page store anything':
+      'このブラウザでは、ページによるデータの保存が許可されていません',
     Save: '保存',
     'Not saved. {problem}': '保存されていません。{problem}',
     'Try again': '再試行',
@@ -441,4 +451,4 @@ export const ja: Language = Object.freeze({
     Color: '色',
     'Line width': '線の太さ',
   } satisfies Record<LibraryText, string>),
-})
+});

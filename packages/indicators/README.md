@@ -11,15 +11,15 @@ npm install @candlespan/core @candlespan/indicators
 ```
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { ema, indicators, macd, rsi, sma } from '@candlespan/indicators'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { ema, indicators, macd, rsi, sma } from '@candlespan/indicators';
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
   const studies = indicators({
     available: [sma, ema, rsi, macd],
     initial: [{ id: 'sma', inputs: { length: 50 } }],
-  })
-  return createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [studies] })
+  });
+  return createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: [studies] });
 }
 ```
 

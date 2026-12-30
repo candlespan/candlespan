@@ -36,4 +36,4 @@ export const events = {
   'Shares after': 'Akcje po',
   'Price paid': 'Cena transakcji',
   'Price on this chart': 'Cena na tym wykresie',
-}
+};

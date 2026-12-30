@@ -1,8 +1,8 @@
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test';
 
-const url = 'http://localhost:5179'
+const url = 'http://localhost:5179';
 /** The same pages with React 18. */
-export const react18 = 'http://localhost:5180'
+export const react18 = 'http://localhost:5180';
 
 export default defineConfig({
   testDir: 'test/browser',
@@ -20,7 +20,13 @@ export default defineConfig({
   projects: [
     { name: 'chromium', use: devices['Desktop Chrome'] },
     // After an hour or so of tests it takes localhost for a tracker, warns in the console and may clear its storage. 0: off.
-    { name: 'firefox', use: { ...devices['Desktop Firefox'], launchOptions: { firefoxUserPrefs: { 'privacy.bounceTrackingProtection.mode': 0 } } } },
+    {
+      name: 'firefox',
+      use: {
+        ...devices['Desktop Firefox'],
+        launchOptions: { firefoxUserPrefs: { 'privacy.bounceTrackingProtection.mode': 0 } },
+      },
+    },
     { name: 'webkit', use: devices['Desktop Safari'] },
   ],
   webServer: [
@@ -31,4 +37,4 @@ export default defineConfig({
       timeout: 30_000,
     },
   ],
-})
+});

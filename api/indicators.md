@@ -3607,7 +3607,7 @@ type ValueOf<I extends InputDefinition> = I extends {
 } ? PriceName : string;
 type WithId<I extends IndicatorDefinition, Id> = I extends {
   readonly id: infer Own;
-} ? (Id extends Own ? I : never) : never;
+} ? Id extends Own ? I : never : never;
 type WithoutColors<D extends InputDefinitions> = { readonly [Name in keyof D as D[Name]['type'] extends 'color' ? never : Name]: InputValuesOf<D>[Name]; };
 ```
 

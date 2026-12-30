@@ -1,7 +1,7 @@
-import type { Language } from '../../types.ts'
-import type { IndicatorText } from '../pl/indicators.ts'
+import type { Language } from '../../types.ts';
+import type { IndicatorText } from '../pl/indicators.ts';
 
-export type { Language } from '../../types.ts'
+export type { Language } from '../../types.ts';
 
 /** The simplified Chinese names, descriptions, inputs and rows of the indicators. A page lists it after the texts of the chart. */
 export const zhCN: Language = Object.freeze({
@@ -470,4 +470,4 @@ export const zhCN: Language = Object.freeze({
     'no volume': '无成交量',
     'values have changed with older bars': '加载更早的K线后数值已变化',
   } satisfies Record<IndicatorText, string>),
-})
+});

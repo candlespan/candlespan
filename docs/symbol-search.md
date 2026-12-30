@@ -4,15 +4,15 @@ A field above the chart. It shows the current symbol, and what a trader types
 into it opens a list of matches. You give it a function that searches:
 
 ```ts
-import { createChart, type Datafeed } from '@candlespan/core'
-import { symbolSearch, type SymbolSearch } from '@candlespan/toolbar/symbol-search'
+import { createChart, type Datafeed } from '@candlespan/core';
+import { symbolSearch, type SymbolSearch } from '@candlespan/toolbar/symbol-search';
 
 // Replace it with a call to your own server.
 const search: SymbolSearch = async (text, signal) => {
-  const response = await fetch(`/api/symbols?text=${encodeURIComponent(text)}`, { signal })
-  if (!response.ok) throw new Error(`The search answered ${response.status}`)
-  return response.json() // [{ symbol: 'NASDAQ:AAPL', name: 'AAPL', description: 'Apple Inc.', exchange: 'NASDAQ' }]
-}
+  const response = await fetch(`/api/symbols?text=${encodeURIComponent(text)}`, { signal });
+  if (!response.ok) throw new Error(`The search answered ${response.status}`);
+  return response.json(); // [{ symbol: 'NASDAQ:AAPL', name: 'AAPL', description: 'Apple Inc.', exchange: 'NASDAQ' }]
+};
 
 export function show(container: HTMLElement, datafeed: Datafeed) {
   const chart = createChart(container, {
@@ -21,9 +21,9 @@ export function show(container: HTMLElement, datafeed: Datafeed) {
     datafeed,
     modules: [symbolSearch({ search })],
     onChange: ({ symbol }) => console.log(symbol), // also after a pick: an order ticket must not stay on the old one
-  })
-  chart.modules.symbolSearch?.open() // for example for a shortcut of your page
-  return chart
+  });
+  chart.modules.symbolSearch?.open(); // for example for a shortcut of your page
+  return chart;
 }
 ```
 
@@ -34,14 +34,14 @@ load the other. `name` is what the trader sees, by default the symbol, and
 `exchange` and `description` stand next to it. Fill them in if a name exists more
 than once. Matches that look the same show their `symbol` too.
 
-| Option | Default | |
-|---|---|---|
-| `search` | required | `(text, signal) => Promise<SymbolMatch[]>`. Return `[]` for no matches, and throw or reject for a failure. |
-| `delay` | 250 | Milliseconds from the last key to the search. |
-| `limit` | 50 | How many matches the list shows. If the answer has more, its last line says so. |
-| `placeholder` | `'Search symbols'` | In the empty field. A language module translates it if its `texts` have it. |
-| `place` | `'top'` | Where the field stands: `'top'`, `'end'` or [an element of your page](using-modules.md#in-your-own-page). |
-| `controls` | `true` | `false`: no field above the chart. Your page [opens it](using-modules.md#open-our-lists-from-your-own-button) with `open()`. |
+| Option        | Default            |                                                                                                                              |
+| ------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `search`      | required           | `(text, signal) => Promise<SymbolMatch[]>`. Return `[]` for no matches, and throw or reject for a failure.                   |
+| `delay`       | 250                | Milliseconds from the last key to the search.                                                                                |
+| `limit`       | 50                 | How many matches the list shows. If the answer has more, its last line says so.                                              |
+| `placeholder` | `'Search symbols'` | In the empty field. A language module translates it if its `texts` have it.                                                  |
+| `place`       | `'top'`            | Where the field stands: `'top'`, `'end'` or [an element of your page](using-modules.md#in-your-own-page).                    |
+| `controls`    | `true`             | `false`: no field above the chart. Your page [opens it](using-modules.md#open-our-lists-from-your-own-button) with `open()`. |
 
 `symbolSearch(options)` sets what every chart starts with,
 `chart.modules.symbolSearch.update(options)` changes one chart: what you leave out

@@ -503,6 +503,10 @@ export class Loader implements BarLoader {
     // A page that is taken at once is one of a history that lacks each open bar, which was told when it did so first.
     const news = repair.atOnce ? null : hole;
     if ((short || news) && !load.aborted) this.events.onError(tooEarly(short, news));
+    // Before the first live bar others may have traded, as in `onBar`.
+    if (load.aborted || known !== undefined || gap.bars.length || !all.bars.length) return;
+    this.historyEnded = false;
+    this.askOlder(true);
   }
 
   /** All that is known. */

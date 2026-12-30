@@ -500,3 +500,14 @@ test('a new listing whose connection is lost before the answer: the repair goes 
   await flush();
   expect([t.times(), t.states.at(-1), t.errors]).toEqual([times(0, 4), live, []]);
 });
+
+test('the first live bar while an empty newest page is on its way: the bars before it are asked for after that page', async () => {
+  const page = deferred();
+  const t = await loaded([], page.promise, [at(0, 100)]);
+  await tick(1); // the first look into a quiet market
+  t.feed.emit(at(1, 110));
+  page.resolve([]);
+  await tick(3600);
+  expect([t.loader.bars, t.states.at(-1), t.errors]).toEqual([both, live, []]);
+  expect(asked(t)).toEqual(['bars latest', 'bars latest', `bars before ${M}`]);
+});

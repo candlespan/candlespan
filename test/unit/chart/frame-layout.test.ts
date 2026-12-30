@@ -56,6 +56,39 @@ test('the axis has room for the last price also when no visible bar is near it',
   expect(axisWidth(1_234_567.89)).toBeGreaterThanOrEqual('1,234,567.89'.length * 8)
 })
 
+test('a last price that ticks does not move the plot, although a 1 is narrower than other digits', () => {
+  // As wide as in the font of macOS. Only 102.25 is above a step of 8 px.
+  const measure = (text: string) => [...text].reduce((sum, char) => sum + (char === '1' ? 5.57 : char === '.' ? 3.3 : 7.5), 0)
+  const start = Date.UTC(2026, 0, 1)
+  const widths = [111.11, 102.16, 102.25, 103.12].map((price) => {
+    const bars = Array.from({ length: 100 }, (_, i) => bar(start + i * 60_000, i < 99 ? 111 : price))
+    return layoutFrame({ ...input, bars, manualRange: { min: 111, max: 111.11 } }, measure).width
+  })
+  expect(new Set(widths).size).toBe(1)
+})
+
+describe('the axis has room before a price gets one more digit', () => {
+  const start = Date.UTC(2026, 0, 1)
+  const barsAt = (price: number) => Array.from({ length: 100 }, (_, i) => bar(start + i * 60_000, price))
+  const widthOf = (bars: LayoutInput['bars']) => layoutFrame({ ...input, bars }, (text) => text.length * 8).width
+
+  test('and only then, not for a price far below', () => {
+    expect(widthOf(barsAt(95))).toBe(widthOf(barsAt(100)))
+    expect(widthOf(barsAt(50))).toBeGreaterThan(widthOf(barsAt(100)))
+  })
+
+  test('and keeps it when the price falls again', () => {
+    // As the loader does, live bars change the same list.
+    const bars = barsAt(80)
+    const before = widthOf(bars)
+    bars[99] = bar(bars[99]!.time, 95)
+    const wide = widthOf(bars)
+    expect(wide).toBeLessThan(before)
+    for (let i = 100; i < 300; i++) bars.push(bar(start + i * 60_000, 80))
+    expect(widthOf(bars)).toBe(wide)
+  })
+})
+
 // The numbers were recorded with the last commit before panes.
 describe('without layers the layout equals stage 1', () => {
   const recorded = (changes: Partial<LayoutInput>) => {

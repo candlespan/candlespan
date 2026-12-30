@@ -86,6 +86,16 @@ function timeLabels(
   return needed > TICK_SPACING ? ticks(Math.min(needed, width)) : usual
 }
 
+const highs = new WeakMap<readonly Bar[], { from: number; high: number }>()
+
+/** Of all bars. Live ones change the same list, so a frame reads only the last bar that it has seen and those after it. */
+function highestOf(bars: readonly Bar[]): number {
+  let { from, high } = highs.get(bars) ?? { from: 0, high: -Infinity }
+  for (; from < bars.length; from++) high = Math.max(high, bars[from]!.high)
+  highs.set(bars, { from: Math.max(0, bars.length - 1), high })
+  return high
+}
+
 export function layoutFrame(input: LayoutInput, measure: Measure, spacing = new LabelSpacing()): FrameLayout {
   const { size, bars, view } = input
   const { priceAxis, timeAxis, lastPrice } = input.config
@@ -107,10 +117,14 @@ export function layoutFrame(input: LayoutInput, measure: Measure, spacing = new 
       // and the axis would get wider and narrower with their decimals.
       const ends = [axis.range.min, axis.range.max]
       const last = !i && lastPrice && lastPrice.label ? [bars.at(-1)!.close] : []
-      const prices = [...(i || !ownFormat ? ends : []), ...(i || ownFormat ? ticks : []), ...last].map((value) => format(value))
+      // A tenth more than the highest price, so the plot does not move back and forth with a price around 100 or 1,000.
+      // Not for the format of the page, which gets only real prices.
+      const reserve = last.length && !ownFormat ? [highestOf(bars) * 1.1] : []
+      const prices = [...(i || !ownFormat ? ends : []), ...(i || ownFormat ? ticks : []), ...last, ...reserve].map((value) => format(value))
       return relative ? [...prices, ...ticks.map(relative.tick), ...[...ends, ...last].map(relative.tag)] : prices
     })
-    const widest = Math.max(0, ...labels.map(measure))
+    // Every digit counts as 0: in many fonts a 1 is narrower, and the plot would move with the digits of a price that ticks.
+    const widest = Math.max(0, ...labels.map((text) => measure(text.replace(/\d/g, '0'))))
     // Steps of 8 px keep the axis from jittering.
     const needed = priceAxis ? Math.max(minWidth, Math.ceil(Math.min(widest + 18, limit) / 8) * 8) : 0
     return { width, visible, scale, auto, panes, needed, fits: needed <= axisWidth }

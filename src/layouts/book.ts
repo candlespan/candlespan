@@ -219,6 +219,14 @@ export class LayoutBook {
     return { ...row, sent: row.value };
   }
 
+  /** The storage has not taken it, so it is none of those that can have arrived. */
+  refuse({ id, value }: Row): void {
+    const there = this.row(id);
+    if (!there) return;
+    const { sent: _, sentBefore: __, ...row } = there;
+    this.write(id, { ...row, ...asSent(sentOf(there).filter((each) => !sameJson(each, value))) });
+  }
+
   /**
    * What the storage has. Changes that it does not have yet stay, and are unsent. `asked`: the row when the storage was asked, with what was
    * sent then. By now another tab can have sent something else, or have a later answer.

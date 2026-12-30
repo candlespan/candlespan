@@ -176,8 +176,10 @@ export class LayoutSync {
       const { id, value } = row;
       const answer = answers.find((each) => each.id === id);
       if (!answer) throw new TypeError(`layouts: the storage has no answer for "${id}"`);
-      if ('refused' in answer) this.refused.set(id, { value, shown: answer.refused });
-      else {
+      if ('refused' in answer) {
+        this.refused.set(id, { value, shown: answer.refused });
+        this.book.refuse(row);
+      } else {
         this.refused.delete(id);
         this.book.take(answer, row);
       }

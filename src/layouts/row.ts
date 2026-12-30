@@ -30,13 +30,15 @@ export const sentOf = (row: Row): readonly unknown[] => [
   ...('sent' in row ? [row.sent] : []),
 ];
 
-// shortcut: of more than these without an answer the oldest are forgotten, raise it if a trader hides the page more often while a request runs.
+// shortcut: of more than these without an answer those after the first one are forgotten, raise it if a trader hides the page more often
+// while a request runs. The first one stays: for a row that has no number yet, all that came after it is a change.
 const REMEMBERED = 5;
 
 /** The fields of a row in which all of these were sent. */
 export function asSent(all: readonly unknown[]): Pick<Row, 'sent' | 'sentBefore'> {
   const each = all.filter((value, i) => !all.slice(i + 1).some((later) => sameJson(value, later)));
-  const sentBefore = each.slice(-REMEMBERED, -1);
+  const sentBefore = each.slice(0, -1);
+  if (each.length > REMEMBERED) sentBefore.splice(1, each.length - REMEMBERED);
   return { ...(each.length && { sent: each.at(-1) }), ...(sentBefore.length && { sentBefore }) };
 }
 

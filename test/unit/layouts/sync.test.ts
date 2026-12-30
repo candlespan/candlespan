@@ -176,7 +176,8 @@ test('a layout that the server does not want stays here with the reason, and is 
   const server = layoutServer();
   let asked = 0;
   const refused = { text: 'You have too many layouts' };
-  const page = device(server, browserHere(), {
+  const browser = browserHere();
+  const page = device(server, browser, {
     ...server.storage,
     save: async (changes) => {
       asked++;
@@ -192,6 +193,37 @@ test('a layout that the server does not want stays here with the reason, and is 
   main.set(volume(0.5));
   await page.after(1000);
   expect(asked).toBe(2);
+  // It has none of them, so the browser does not keep them beside the one of now.
+  expect([...browser.all.values()].filter((text) => text.includes('sent'))).toEqual([]);
+});
+
+test('the first answer is lost, and then the page ends often without a connection: nothing that was added goes', async () => {
+  const [server, browser] = [layoutServer(), browserHere()];
+  let seen = (_: boolean) => {};
+  const watch = (changed: typeof seen) => {
+    seen = changed;
+    return () => {};
+  };
+  const page = device(server, {
+    ...browser,
+    tab: () => ({ ...browser.tab(), page: { watch, whenFree: (run) => run() } }),
+  });
+  await settled();
+  const main = page.chart('main');
+  const lines = (count: number) => Array.from({ length: count }, (_, i) => ({ key: `line ${i}` }));
+  main.set({ layout: { levels: { all: lines(1) } } });
+  server.on.loses = 'answer';
+  await page.after(1000);
+  server.on.loses = 'request';
+  for (let count = 2; count <= 9; count++) {
+    main.set({ layout: { levels: { all: lines(count) } } });
+    seen(false);
+    await settled();
+  }
+  server.on.loses = null;
+  await page.after(60_000);
+  expect(page.store.state.saving).toBe('saved');
+  expect([main.own.saved.layout, ...stored(server)]).toEqual(Array(2).fill({ levels: { all: lines(9) } }));
 });
 
 test('answers that make no sense change nothing, and are told once', async () => {

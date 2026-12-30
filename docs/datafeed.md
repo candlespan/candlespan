@@ -400,6 +400,8 @@ win over it:
 
 A bar that was closed stays closed while its prices and its volume are the same. A live
 bar that only repeats the last one you sent with its time is no news, however old it is.
+But your history can be behind. So for the newest bar the page wins over a repeat only when it has the later state:
+its bar is closed, or has a wider range or more volume, and nothing says the opposite. Otherwise the repeat wins.
 
 If the oldest closed bar that is in both has other prices now, for example after a
 split, the fetched bars replace all loaded ones, and older history loads again on demand.

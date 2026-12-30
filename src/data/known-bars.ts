@@ -1,5 +1,6 @@
 import type { Bar } from '../types.ts';
-import { applyLiveBar, barUpTo, mergeBars, onlyCloses, placeBar, sameBar } from './bars.ts';
+import { samePricesAndVolume } from '../same-bar.ts';
+import { applyLiveBar, barUpTo, isLaterState, mergeBars, onlyCloses, placeBar, sameBar } from './bars.ts';
 import { holeAfter, NO_HOLE, type Gap, type Hole } from './gap-repair.ts';
 
 /**
@@ -7,12 +8,15 @@ import { holeAfter, NO_HOLE, type Gap, type Hole } from './gap-repair.ts';
  *
  * Who wins at a time that a page and the live stream both have: the page, because it was asked for after the last break of the stream.
  * But two things that the stream has said since that break win over it: the bar that the page ends with, which is still open, and a
- * correction, which is a bar that came after a newer one. Closed stays closed while the prices and the volume do.
+ * correction, which is a bar that came after a newer one. A message that only repeats the one before it does not win over a state
+ * that is provably later. Closed stays closed while the prices and the volume do.
  */
 export class KnownBars {
   bars: Bar[] = [];
   private readonly said = new Map<number, Bar>(); // the last live message for each time
   private readonly late = new Map<number, 'corrected' | 'closed'>(); // what came after a newer bar since the last break
+  private readonly repeats = new WeakSet<Bar>(); // messages that say the same as the one before them
+  private readonly news = new Set<number>(); // times of the bars in order since the last break that were no repeats
   private since = Infinity; // time of the first bar in order since the last break
   private missing = NO_HOLE; // before live bars that no page had yet
   private stale = Infinity; // time of the first bar that the last page lacked: it can have changed since it was seen
@@ -30,6 +34,7 @@ export class KnownBars {
   /** Live bars may have been missed, so a page that is asked for now is fresher than what has come until now. */
   broken(): void {
     this.since = Infinity;
+    this.news.clear();
     this.late.clear();
   }
 
@@ -37,12 +42,16 @@ export class KnownBars {
   hear(bar: Bar): Bar | undefined {
     const before = this.said.get(bar.time);
     this.said.set(bar.time, bar);
+    if (samePricesAndVolume(bar, before)) this.repeats.add(bar);
     return before;
   }
 
   /** The last bar again, or a newer one. */
   put(bar: Bar): 'replaced' | 'appended' | 'dropped' {
     this.since = Math.min(this.since, bar.time);
+    const last = this.bars.at(-1);
+    if (!this.repeats.has(bar)) this.news.add(bar.time);
+    else if (last?.time === bar.time && isLaterState(last, bar)) return 'replaced'; // a page has corrected it since
     return applyLiveBar(this.bars, bar);
   }
 
@@ -100,7 +109,8 @@ export class KnownBars {
       this.bars = [...page, ...this.bars.filter(({ time }) => time > end)];
       this.forgetBefore(start);
     }
-    if (live) placeBar(this.bars, live);
+    const isOld = live && !this.news.has(end) && isLaterState(page.at(-1)!, this.said.get(end)!);
+    if (live && !isOld) placeBar(this.bars, live);
     this.putLate(start, end);
     if (end >= this.missing.to) this.missing = NO_HOLE;
     this.stale = end < known ? Math.min(this.stale, this.bars.find(({ time }) => time > end)!.time) : Infinity;
@@ -125,5 +135,6 @@ export class KnownBars {
   private forgetBefore(first: number): void {
     for (const time of this.said.keys()) if (time < first) this.said.delete(time);
     for (const time of this.late.keys()) if (time < first) this.late.delete(time);
+    for (const time of this.news) if (time < first) this.news.delete(time);
   }
 }

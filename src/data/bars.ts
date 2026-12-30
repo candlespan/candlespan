@@ -66,6 +66,16 @@ export function onlyCloses(before: Bar, bar: Bar): boolean {
   return bar.closed === true && samePricesAndVolume(before, bar);
 }
 
+/**
+ * Whether `bar` is provably a later state than `other`, of the same time: while a bar is open, its range and its volume
+ * only grow, and closed is the end. When one of these says the opposite, or when none says anything, it is not.
+ */
+export function isLaterState(bar: Bar, other: Bar): boolean {
+  const isAhead = (a: Bar, b: Bar) =>
+    (a.closed === true && !b.closed) || a.high > b.high || a.low < b.low || a.volume! > b.volume!; // false without one
+  return isAhead(bar, other) && !isAhead(other, bar);
+}
+
 /** The page wins on equal time. */
 export function mergeBars(base: readonly Bar[], page: readonly Bar[]): Bar[] {
   const byTime = new Map(base.map((bar) => [bar.time, bar]));

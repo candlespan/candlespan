@@ -417,3 +417,27 @@ test('news that comes while an older answer is on its way is loaded too', async 
   await settled();
   expect([stored(server), heightOf(there)]).toEqual([[{ volume: { height: 0.1 } }], 0.1]);
 });
+
+test('two tabs without room that have heard of the server: neither one sends back what the other one has changed', async () => {
+  const [server, browser] = [layoutServer(), browserHere()];
+  const a = device(server, browser);
+  await settled();
+  const inA = a.chart('main');
+  inA.set({ layout: { volume: { height: 0.1 }, levels: { width: 1 }, rsi: { length: 1 } } });
+  await a.after(1000);
+  const b = device(server, browser);
+  const inB = b.chart('main');
+  const phone = device(server);
+  await phone.store.ready();
+  browser.on.isFull = true;
+  phone.chart('main').set(volume(0.2));
+  await phone.after(1000);
+  server.tell();
+  await settled();
+  inA.set({ layout: { levels: { width: 5 } } });
+  browser.on.isFull = false;
+  inB.set({ layout: { volume: { height: 0.3 } } });
+  for (let round = 0; round < 3; round++) for (const page of [b, a, phone]) await page.after(5000);
+  const all = { volume: { height: 0.3 }, levels: { width: 5 }, rsi: { length: 1 } };
+  expect([inA.own.saved.layout, inB.own.saved.layout, stored(server)]).toEqual([all, all, [all]]);
+});

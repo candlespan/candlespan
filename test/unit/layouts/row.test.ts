@@ -1,0 +1,79 @@
+// Two states of one layout in one browser: what a tab found no room for, and what another tab has stored meanwhile.
+import { expect, test } from 'vitest';
+import { rowsTogether, type Row } from '../../../src/layouts/row.ts';
+import { earlierTogether } from '../../../src/layouts/rules.ts';
+import type { StoredLayout } from '../../../src/layouts/types.ts';
+
+const layout = (name: string, height: number): StoredLayout => ({
+  version: 1,
+  name,
+  charts: { main: { opens: { symbol: 'ACME', interval: '1h' }, settings: { volume: { height } } } },
+});
+const old = layout('Old', 1);
+const before: Row = { id: 'a', rev: 1, value: old, at: 1 };
+
+test('two changes since the same answer of the storage: both count, and it still has the old one', () => {
+  const renamed = { ...before, value: layout('New', 1), base: old, at: 5 };
+  const moved = { ...before, value: layout('Old', 2), base: old, at: 3 };
+  const both = { ...before, value: layout('New', 2), base: old, at: 5 };
+  expect(rowsTogether(before, renamed, moved)).toEqual(both);
+  expect(rowsTogether(before, moved, renamed)).toEqual(both);
+  // Of two names that of `mine` counts.
+  const other = { ...renamed, value: layout('Other', 1) };
+  expect(rowsTogether(before, renamed, other).value).toEqual(layout('New', 1));
+  // And with an answer that only one of them has changed since there is nothing to send.
+  expect(rowsTogether(before, before, before)).toEqual(before);
+});
+
+test('only one of them has a later answer of the storage: the change of the other one goes on top of it', () => {
+  const heard = { ...before, rev: 2, value: layout('Old', 7), at: 4 };
+  const renamed = { ...before, value: layout('New', 1), base: old, at: 5 };
+  const both = { ...before, rev: 2, value: layout('New', 7), base: heard.value, at: 5 };
+  expect(rowsTogether(before, heard, renamed)).toEqual(both);
+  expect(rowsTogether(before, renamed, heard)).toEqual(both);
+});
+
+test('both have a later answer: the last one counts, with what the other one has changed since its own', () => {
+  const second = { ...before, rev: 2, value: layout('New', 2), base: layout('Old', 2), at: 3 };
+  const third = { ...before, rev: 3, value: layout('Old', 3), at: 2 };
+  const both = { ...before, rev: 3, value: layout('New', 3), base: third.value, at: 3 };
+  expect(rowsTogether(before, second, third)).toEqual(both);
+  expect(rowsTogether(before, third, second)).toEqual(both);
+  // The same answer in both: of two names that of `mine` counts.
+  const other = { ...second, value: layout('Other', 2) };
+  expect(rowsTogether(before, second, other).value).toEqual(second.value);
+});
+
+test('two that the storage never had: nothing says that it has one of them', () => {
+  const [mine, theirs] = [2, 3].map((at) => ({ id: 'a', value: layout('Old', at), at })) as [Row, Row];
+  expect(rowsTogether({ ...mine, value: old }, mine, theirs)).toEqual({ id: 'a', value: mine.value, at: 3 });
+});
+
+test('one that goes to the earlier versions still does, and one that lacks what was there before only if both do', () => {
+  const [keep, isGiven] = [
+    { ...before, keep: true as const },
+    { ...before, isGiven: true as const },
+  ];
+  for (const [mine, theirs] of [
+    [keep, before],
+    [before, keep],
+    [keep, keep],
+  ] as const)
+    expect(rowsTogether(before, mine, theirs)).toEqual(keep);
+  expect(rowsTogether(before, isGiven, isGiven)).toEqual(isGiven);
+  expect(rowsTogether(before, isGiven, before)).toEqual(before);
+  expect(rowsTogether(before, before, isGiven)).toEqual(before);
+});
+
+test('the earlier versions of two tabs: the seven newest, each time once', () => {
+  const versions = (name: string, ...times: number[]) => times.map((at) => ({ at, value: layout(name, 1) }));
+  expect(earlierTogether(versions('Mine', 8, 5, 2), versions('Theirs', 9, 5, 1))).toEqual([
+    ...versions('Theirs', 9),
+    ...versions('Mine', 8),
+    ...versions('Theirs', 5),
+    ...versions('Mine', 2),
+    ...versions('Theirs', 1),
+  ]);
+  const all = earlierTogether(versions('Mine', 9, 7, 5, 3, 1), versions('Theirs', 8, 6, 4, 2));
+  expect(all.map(({ at }) => at)).toEqual([9, 8, 7, 6, 5, 4, 3]);
+});

@@ -179,6 +179,13 @@ export const STYLE = {
 } as const;
 /** Of a trader, at the line. Nothing is drawn for an empty one. */
 export const TEXT = { type: 'text', label: 'Text', default: '' } as const;
+/** Of words. */
+export const SIZE = {
+  type: 'choice',
+  label: 'Size',
+  options: ['12', '14', '18', '24', '32'],
+  default: '14',
+} as const;
 export const EXTEND = {
   type: 'choice',
   label: 'Extend',

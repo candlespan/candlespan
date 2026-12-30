@@ -49,3 +49,28 @@ export const ray = /* @__PURE__ */ defineDrawing({
   inputs: { ...INPUTS, extend: { ...EXTEND, default: 'right' } },
   shapes,
 });
+
+/** Both sides of the head go back from the tip. None without a direction. */
+function headOf([[x0, y0], [x1, y1]]: Line['points'], width: number): readonly (readonly [Px, Px])[] {
+  if (x0 === x1 && y0 === y1) return [];
+  const back = Math.atan2(y0 - y1, x0 - x1);
+  const length = 6 + 3 * width;
+  return [-Math.PI / 6, Math.PI / 6].map((turn): readonly [Px, Px] => [
+    [x1 + length * Math.cos(back + turn), y1 + length * Math.sin(back + turn)],
+    [x1, y1],
+  ]);
+}
+
+/** To a place, so nothing extends it. */
+export const arrow = /* @__PURE__ */ defineDrawing({
+  id: 'arrow',
+  name: 'Arrow',
+  icon: 'M4 20L20 4M10 4h10v10',
+  points: 2,
+  inputs: { text: TEXT, color: COLOR, width: WIDTH, style: STYLE },
+  shapes({ points, inputs, width }) {
+    const [line, ...text] = shapes({ points, inputs: { ...inputs, extend: 'none' }, width });
+    const { color, width: thick } = inputs;
+    return [line!, ...headOf(points, thick).map((side) => ({ line: side, color, width: thick })), ...text];
+  },
+});

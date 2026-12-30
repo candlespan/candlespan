@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group: # the merge queue waits for CI ok of what main would become
   workflow_call: # release.yml runs all of it first
 
 permissions:
@@ -29,6 +30,42 @@ jobs:
       - run: npm run bundle # builds first
       - run: npm run package
       - run: npm run gallery
+
+  mutation: # breaks the changed lines in small ways, and the unit tests have to notice
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 2 } # the merge of the pull request, and main before it
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      - run: node test/mutation-changed.ts HEAD^1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: mutation
+          path: reports/mutation/
+          retention-days: 7
+
+  dependencies:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with: { fail-on-severity: moderate }
+
+  workflows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+      - uses: zizmorcore/zizmor-action@1e39f8d373aa54ec2f761ee0c382a90848d21b38 # v0.10.0
+        with: { min-severity: medium, advanced-security: false, annotations: true }
 
   examples:
     runs-on: ubuntu-latest
@@ -97,7 +134,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       # In the container of test/container.sh, as on every other machine.
-      - run: npm run test:container -- --project=${PART% *} --shard=${PART#* }
+      - run: npm run test:container -- "--project=${PART% *}" "--shard=${PART#* }"
         env: { PART: '${{ matrix.part }}' }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
@@ -105,3 +142,15 @@ jobs:
           name: pictures-${{ strategy.job-index }}
           path: test-results/
           retention-days: 7
+
+  # The one check that main requires, so a new job or part needs no change in the settings of the repository.
+  ci-ok:
+    name: CI ok
+    if: always()
+    needs: [package, mutation, dependencies, workflows, examples, units, browsers]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Skipped is fine: some jobs are only for pull requests.
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

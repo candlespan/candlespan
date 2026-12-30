@@ -36,7 +36,22 @@ npm run mutation -- --mutate src/scale/view.ts # breaks the code in small ways a
 ```
 
 `npm test -- test/unit/docs.test.ts` and `npm run test:browser -- input-pointer.spec.ts --project=chromium`
-run one file. On GitHub each pull request runs all of it but the last two.
+run one file.
+
+## What a pull request needs
+
+The check **CI ok** is green when all of these are:
+
+- types, linter, unit tests, sizes, packages, examples, and the browser tests with their pictures
+- `mutation`: breaks the lines of `src/` that you changed in small ways, one at a time. Unit tests have to
+  notice 75% of those that they run, and one alone never fails. `node test/mutation-changed.ts origin/main` does the same with what you have
+  committed, and writes a page with the details to `reports/mutation/`. If one changes nothing that anybody could notice, write
+  `// Stryker disable next-line all: why` above the line. A line that no unit test runs is only a notice: then a browser
+  test should check it.
+- `dependencies`: no new package with a known security hole
+- `workflows`: no mistake in `.github/`
+
+`npm run perf` is not part of it. CodeQL looks for security mistakes in a check of its own.
 
 `npm run package` fails with a diff when a type that pages use is not as in `api/`. If you meant
 the change, run `npm run api` and commit what it writes.

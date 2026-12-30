@@ -11,8 +11,9 @@ export default defineConfig({
       'test/unit/**/*-random.test.ts',
       // They read the sources, which are longer here because all mutants are in them, or the documents.
       'test/unit/{architecture,docs,i18n-sources}.test.ts',
+      'test/unit/scripts/sdk-text.test.ts',
       // They bundle the sources, which are longer here too.
-      'test/unit/run/seal*.test.ts',
+      'test/unit/{run/seal*,sandbox/sandbox-file}.test.ts',
     ],
   },
 })

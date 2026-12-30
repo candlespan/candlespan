@@ -34,6 +34,6 @@ export function setPrices(chart: InsideChart | undefined, wanted: WantedPrices):
   const { viewState, picture } = chart
   if (isAuto) viewState.fitPrices()
   else if (isRange) viewState.manualRange = { min: low!, max: high! }
-  else viewState.manualRange ??= picture.drawn?.layout.panes[0]!.axis?.range ?? null
+  else viewState.manualRange ??= picture.drawn?.layout.panes[0]?.axis?.range ?? null
   picture.invalidate()
 }

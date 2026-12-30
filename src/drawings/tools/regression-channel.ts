@@ -67,9 +67,10 @@ const partsOf = (
 };
 
 /** The line of least squares through the closes from one bar to another, and one on both sides of it. It follows its bars. */
-export const regressionChannel = defineDrawing({
+export const regressionChannel = /* @__PURE__ */ defineDrawing({
   id: 'regression-channel',
   name: 'Regression channel',
+  group: 'Lines',
   icon: 'M3 14L17 3M7 21L21 10M7.5 15.6l2.4-1.9M12 12l2.4-1.9M3.5 17.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M16.5 8a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
   points: 2,
   price: 'none',

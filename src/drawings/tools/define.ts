@@ -123,6 +123,8 @@ export interface DrawingTool<
   readonly id: Id;
   /** English, translated like `text`. */
   readonly name: string;
+  /** Tools with the same one share a button. English, translated like `name`. Missing: it has a button of its own. */
+  readonly group?: string | undefined;
   /** Path data of an SVG, 24 by 24. */
   readonly icon?: string | undefined;
   /** With Alt, as in `KeyboardEvent.code`: 'KeyT', or 'Shift+KeyR'. */
@@ -134,6 +136,12 @@ export interface DrawingTool<
    * nothing, as for a horizontal line, which is never a guess.
    */
   readonly time?: 'slope' | 'ends' | 'none' | undefined;
+  /** Its lines go on beyond its points, whatever its inputs say. One with an input `extend` that is not 'none' does so anyway. */
+  readonly endless?: boolean | undefined;
+  /** `{ 2: 1 }`: the third point always has the time of the second one, so nobody is asked for it. */
+  readonly timeFrom?: Readonly<Record<number, number>> | undefined;
+  /** What its points are called, for one where 'Point 2' says too little. English, translated like `name`. */
+  readonly pointNames?: Several<N, string> | undefined;
   /** 'none': their prices say nothing, as for a vertical line. Then nobody reads them or can type one. */
   readonly price?: 'none' | undefined;
   /** Its settings open once it has been drawn by hand, for one that begins with words. Not without our buttons. */
@@ -154,6 +162,10 @@ export const timeOf = ({ time, points }: AnyTool): 'slope' | 'ends' | 'none' => 
 export const handlesOf = ({ handles, points }: AnyTool): readonly Handle[] =>
   handles ?? Array.from({ length: points }, (_, i) => [i, i]);
 
+/** One thing for each point, without those of points that take the time of another one. */
+export const ofOwnTimes = <T>(each: readonly T[], { timeFrom }: AnyTool): readonly T[] =>
+  each.filter((_, i) => timeFrom?.[i] === undefined);
+
 // What several of our tools have.
 export const COLOR = { type: 'color', label: 'Color', default: '#8b5cf6' } as const;
 export const WIDTH = { type: 'integer', label: 'Line width', default: 2, min: 1, max: 10, unit: 'px' } as const;
@@ -167,6 +179,13 @@ export const STYLE = {
 } as const;
 /** Of a trader, at the line. Nothing is drawn for an empty one. */
 export const TEXT = { type: 'text', label: 'Text', default: '' } as const;
+/** Of words. */
+export const SIZE = {
+  type: 'choice',
+  label: 'Size',
+  options: ['12', '14', '18', '24', '32'],
+  default: '14',
+} as const;
 export const EXTEND = {
   type: 'choice',
   label: 'Extend',

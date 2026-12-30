@@ -10,7 +10,7 @@ import type { DrawingChanges, DrawingPoint, DrawingsLiveOptions, DrawingsNow, St
 import { ByHand } from './by-hand.ts';
 import { ChangedPrices, type PricesNow } from './changed-prices.ts';
 import { dragged, gripAt, type Scene } from './dragged.ts';
-import { priceStep, shifted, toTick } from './points.ts';
+import { priceStep, shifted, toTick, withTimes } from './points.ts';
 import { History, put, type Change, type Part } from './history.ts';
 
 /** From a drawing to its copy, in CSS pixels. */
@@ -111,12 +111,23 @@ export class ChartDrawings {
     return () => void this.listeners.delete(own);
   }
 
+  /** With the times that its points take from others: it can be from before its tool said so. */
   find(key: string): StoredDrawing | undefined {
-    return this.ofSymbol().find((each) => each.key === key);
+    const drawing = this.ofSymbol().find((each) => each.key === key);
+    const tool = drawing && this.toolOf(drawing);
+    return tool?.timeFrom ? { ...drawing!, points: withTimes(drawing!.points, tool) } : drawing;
   }
 
-  toolOf({ tool }: Pick<StoredDrawing, 'tool'>): AnyTool | undefined {
-    return this.options().available.find(({ id }) => id === tool);
+  /** Not for a stored one with another number of points: the page has had another tool with this `id`. */
+  toolOf({ tool, points }: Pick<StoredDrawing, 'tool'> & Partial<StoredDrawing>): AnyTool | undefined {
+    const found = this.options().available.find(({ id }) => id === tool);
+    return points && points.length !== found?.points ? undefined : found;
+  }
+
+  /** Without one it is nowhere to be seen. */
+  private hasTool(key: string): boolean {
+    const drawing = this.find(key);
+    return drawing !== undefined && this.toolOf(drawing) !== undefined;
   }
 
   /** In the order in which they are drawn, the selected one last. That one is seen in any case, or a press on it would point at nothing. */
@@ -154,6 +165,7 @@ export class ChartDrawings {
       this.preview = null;
       this.select(null);
     });
+    this.byHand?.say(); // the language can be another one
   }
 
   /** Other bars, from the layer. Not in the middle of that: whoever watches hears of it afterwards. */
@@ -163,7 +175,7 @@ export class ChartDrawings {
 
   listChanged(): void {
     this.together(() => {
-      if (this.selected !== null && !this.find(this.selected)) this.select(null);
+      if (this.selected !== null && !this.hasTool(this.selected)) this.select(null);
     });
   }
 
@@ -174,7 +186,7 @@ export class ChartDrawings {
 
   /** `isChosen`: by hand, with a press or out of the list "Several things here". */
   select(key: string | null, isChosen = false): void {
-    if (key !== null && !this.find(key)) return;
+    if (key !== null && !this.hasTool(key)) return;
     this.together(() => {
       const before = this.selected;
       this.isChosen = key !== null && (isChosen || (this.isChosen && key === before));
@@ -229,7 +241,7 @@ export class ChartDrawings {
       key: newKey(),
       symbolId: this.symbolId,
       tool: tool.id,
-      points,
+      points: withTimes(points, tool),
       inputs,
       ...(upTo && { upTo }),
       ...(lastBar && { lastBar }),
@@ -275,7 +287,13 @@ export class ChartDrawings {
       ...(isHidden && { hidden: true }),
       ...(limit && { upTo: limit }),
     };
-    const after = { ...before, points, inputs: { ...before.inputs, ...inputs }, ...rest };
+    const tool = this.toolOf({ ...drawing, points });
+    const after = {
+      ...before,
+      points: tool ? withTimes(points, tool) : points,
+      inputs: { ...before.inputs, ...inputs },
+      ...rest,
+    };
     this.commit([[key, after]], gesture);
   }
 
@@ -290,7 +308,7 @@ export class ChartDrawings {
   moveTo(place: 'front' | 'back', key: string): void {
     const all = this.ofSymbol();
     const drawing = this.find(key);
-    if (!drawing || all.at(place === 'front' ? -1 : 0) === drawing) return;
+    if (!drawing || all.at(place === 'front' ? -1 : 0)!.key === key) return;
     this.commit([[key, drawing]], undefined, place === 'front' ? this.store.now.length - 1 : 0);
   }
 

@@ -1,9 +1,10 @@
 import { COLOR, defineDrawing, STYLE, TEXT, WIDTH } from './define.ts';
 
 /** One moment, at every price. */
-export const verticalLine = defineDrawing({
+export const verticalLine = /* @__PURE__ */ defineDrawing({
   id: 'vertical-line',
   name: 'Vertical line',
+  group: 'Lines',
   icon: 'M12 3v7M12 14v7M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
   key: 'KeyV',
   points: 1,

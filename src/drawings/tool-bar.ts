@@ -1,9 +1,9 @@
 import { button, hasTouch, nameButton } from '../controls/button.ts';
 import { arrange, focusedIn, shielded } from '../controls/element.ts';
-import { icon, LEFT } from '../controls/icons.ts';
+import { icon, LEFT, RIGHT } from '../controls/icons.ts';
+import type { OpenMenu } from '../controls/menu.ts';
 import { setState } from '../controls/state.ts';
-
-const RIGHT = 'M9.5 6l6 6-6 6';
+import { openGroupList, type GroupItems } from './group-list.ts';
 
 export interface BarItem {
   readonly key: string;
@@ -15,7 +15,17 @@ export interface BarItem {
   /** Of a switch. */
   readonly pressed?: boolean | undefined;
   readonly disabled?: boolean | undefined;
+  /** What a narrow arrow beside it opens. */
+  readonly more?: GroupItems | undefined;
   press(): void;
+}
+
+interface Made {
+  readonly element: HTMLButtonElement;
+  item: BarItem;
+  drawn?: string | undefined;
+  /** Both around `element` and beside it, once it has had a list. */
+  withList?: { readonly row: HTMLElement; readonly arrow: HTMLButtonElement };
 }
 
 /** The bar at the left of the chart. */
@@ -27,16 +37,18 @@ export interface ToolBar {
     groups: readonly (readonly BarItem[])[],
     fold: { readonly isFolded: boolean; readonly label: string; press(): void },
   ): void;
+  /** The list that is open. */
+  close(): void;
 }
 
-/** One stop for Tab, with the arrows inside. */
+/** One stop for Tab, with the arrow keys inside: up and down to the buttons, and to the right into the list of one. */
 export function createToolBar(): ToolBar {
-  const size = hasTouch() ? '44px' : '34px';
+  const [size, arrowWidth] = hasTouch() ? ['44px', '24px'] : ['34px', '14px'];
   const column = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' };
   const element = shielded(
     null,
     'div',
-    { ...column, height: '100%' },
+    { ...column, position: 'relative', height: '100%' },
     { role: 'toolbar', 'aria-orientation': 'vertical', 'data-part': 'drawing-tools' },
   );
   const upper = shielded(null, 'div', {
@@ -44,7 +56,8 @@ export function createToolBar(): ToolBar {
     flex: '0 1 auto',
     minHeight: '0',
     overflow: 'hidden auto',
-    scrollbarWidth: 'thin',
+    // It would cover the arrows, as the bar is only as wide as its buttons.
+    scrollbarWidth: 'none',
   });
   // On a low chart some of them are below: then the last ones fade.
   const fade = () => {
@@ -54,21 +67,71 @@ export function createToolBar(): ToolBar {
   upper.addEventListener('scroll', fade);
   new ResizeObserver(fade).observe(upper);
   const lower = shielded(null, 'div', { ...column, flex: 'none', margin: 'auto 0 0' });
-  const made = new Map<string, { readonly element: HTMLButtonElement; item: BarItem; drawn?: string | undefined }>();
+  const made = new Map<string, Made>();
   const lines: HTMLElement[] = [];
   let current = ''; // the one that Tab reaches
+  let open: { readonly key: string; readonly menu: OpenMenu } | undefined;
 
-  const buttons = () => [...element.querySelectorAll<HTMLButtonElement>('button')];
+  /** Without the arrows, and without what is in a list. */
+  const buttons = () => {
+    const own = new Set([...made.values()].map((each) => each.element));
+    return [...element.querySelectorAll<HTMLButtonElement>('button')].filter((each) => own.has(each));
+  };
   const reach = (key: string) => {
     current = key;
     for (const [each, { element }] of made) element.tabIndex = each === key ? 0 : -1;
   };
 
-  const draw = (item: BarItem) => {
+  const openList = (key: string) => {
+    const { element: opener, item, withList } = made.get(key)!;
+    const { arrow } = withList!;
+    const menu = openGroupList(element, arrow, item.more!, {
+      pick: (id) => made.get(key)!.item.more?.pick(id),
+      close(hadFocus) {
+        open = undefined;
+        setState(arrow, 'aria-expanded', false);
+        if (hadFocus) opener.focus({ preventScroll: true });
+      },
+    });
+    open = { key, menu };
+    setState(arrow, 'aria-expanded', true);
+  };
+  // The list itself only hears of a press outside of the bar.
+  element.addEventListener('pointerdown', ({ target }) => {
+    if (!open) return;
+    const own = [open.menu.element, made.get(open.key)!.withList!.arrow];
+    if (!own.some((each) => each.contains(target as Node))) open.menu.close();
+  });
+
+  /** The button, or a row with it and the arrow of its list. */
+  const inRow = (own: Made): HTMLElement => {
+    const { key, more } = own.item;
+    if (!more) return own.element;
+    if (!own.withList) {
+      const attributes = { 'aria-haspopup': 'menu', 'aria-expanded': 'false', tabindex: '-1' };
+      const arrow = button(null, attributes, { color: 'muted-foreground' });
+      const shape = { width: arrowWidth, height: size, minHeight: size, padding: '0', borderRadius: '7px' };
+      Object.assign(arrow.style, shape);
+      icon(arrow, RIGHT, { width: '11px', height: '11px', pointerEvents: 'none' }, 24);
+      arrow.addEventListener('click', () => {
+        if (open?.key !== key) return openList(key);
+        open.menu.close();
+        // The press has taken the focus from the list, and the arrow keys do not know the arrow.
+        own.element.focus({ preventScroll: true });
+      });
+      own.withList = { row: shielded(null, 'div', { display: 'flex', flex: 'none' }, { role: 'none' }), arrow };
+    }
+    const { row, arrow } = own.withList;
+    nameButton(arrow, more.label);
+    arrange(row, [own.element, arrow]);
+    return row;
+  };
+
+  const draw = (item: BarItem): Made => {
     let own = made.get(item.key);
     if (!own) {
       const created = button(null, {}, { color: 'muted-foreground' });
-      const entry = { element: created, item };
+      const entry: Made = { element: created, item };
       created.addEventListener('click', () => entry.item.disabled || entry.item.press());
       created.addEventListener('focus', () => reach(item.key));
       made.set(item.key, (own = entry));
@@ -85,7 +148,7 @@ export function createToolBar(): ToolBar {
     if (item.pressed === undefined) own.element.removeAttribute('aria-pressed');
     else setState(own.element, 'aria-pressed', item.pressed);
     setState(own.element, 'aria-disabled', item.disabled === true);
-    return own.element;
+    return own;
   };
 
   const line = (i: number) =>
@@ -96,7 +159,8 @@ export function createToolBar(): ToolBar {
         display: 'block',
         flex: 'none',
         width: '20px',
-        margin: '4px 0',
+        // In the middle of a button.
+        margin: `4px calc((${size} - 20px) / 2)`,
         borderTop: '1px solid var(--candlespan-border)',
       },
       { role: 'separator' },
@@ -106,8 +170,11 @@ export function createToolBar(): ToolBar {
     const all = buttons();
     const at = all.indexOf(focusedIn(element) as HTMLButtonElement);
     const next = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: -1 }[event.key];
-    if (at < 0 || next === undefined || event.ctrlKey || event.metaKey || event.altKey) return;
-    all.at(next % all.length)!.focus();
+    if (at < 0 || event.ctrlKey || event.metaKey || event.altKey) return;
+    // It has the focus, so it is the one that Tab reaches.
+    if (event.key === 'ArrowRight' && made.get(current)!.item.more) openList(current);
+    else if (next === undefined) return;
+    else all.at(next % all.length)!.focus();
     // Not for the chart or the page, which would scroll.
     event.preventDefault();
     event.stopPropagation();
@@ -118,21 +185,30 @@ export function createToolBar(): ToolBar {
     show(name, groups, { isFolded, label, press }) {
       element.setAttribute('aria-label', name);
       const hadFocus = element.contains(focusedIn(element));
-      const fold = draw({ key: 'fold', label, icon: isFolded ? RIGHT : LEFT, press });
+      const items = isFolded ? [] : groups.flat();
+      if (open) {
+        const more = items.find(({ key }) => key === open!.key)?.more;
+        if (more) open.menu.setContent({ name: more.label, items: more.items });
+        else open.menu.close();
+      }
+      const fold = draw({ key: 'fold', label, icon: isFolded ? RIGHT : LEFT, press }).element;
       const shape = { padding: '0', minHeight: size, height: size, width: size };
       // Folded it is a narrow strip, and all of it is the button.
       Object.assign(
         fold.style,
         isFolded ? { ...shape, width: '16px', height: '100%', borderRadius: '0' } : { ...shape, borderRadius: size },
       );
-      element.style.padding = isFolded ? '0' : '6px 5px';
+      // With arrows all buttons stand at the left, one below the other.
+      const hasLists = items.some(({ more }) => more);
+      element.style.padding = isFolded ? '0' : hasLists ? '6px 1px 6px 5px' : '6px 5px';
+      for (const each of [element, upper, lower]) each.style.alignItems = hasLists ? 'flex-start' : 'center';
       if (isFolded) arrange(element, [fold]);
       else {
         const drawn = groups.map((group) =>
           group.map((item) => {
-            const each = draw(item);
-            Object.assign(each.style, shape, { borderRadius: size });
-            return each;
+            const own = draw(item);
+            Object.assign(own.element.style, shape, { borderRadius: size });
+            return inRow(own);
           }),
         );
         const last = drawn.pop() ?? [];
@@ -141,7 +217,7 @@ export function createToolBar(): ToolBar {
           drawn.filter(({ length }) => length).flatMap((group, i) => (i ? [line(i), ...group] : group)),
         );
         arrange(lower, [...last, fold]);
-        arrange(element, [upper, lower]);
+        arrange(element, [upper, lower, ...(open ? [open.menu.element] : [])]);
         fade();
       }
       const shown = buttons();
@@ -150,5 +226,6 @@ export function createToolBar(): ToolBar {
       else reach(current);
       if (hadFocus && !element.contains(focusedIn(element))) fold.focus({ preventScroll: true });
     },
+    close: () => open?.menu.close(),
   };
 }

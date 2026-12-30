@@ -1,8 +1,9 @@
 import { COLOR, defineDrawing, STYLE, TEXT, WIDTH } from './define.ts';
 
-export const horizontalLine = defineDrawing({
+export const horizontalLine = /* @__PURE__ */ defineDrawing({
   id: 'horizontal-line',
   name: 'Horizontal line',
+  group: 'Lines',
   icon: 'M3 12h7M14 12h7M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
   key: 'KeyH',
   points: 1,

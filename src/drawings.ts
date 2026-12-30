@@ -17,14 +17,21 @@ export {
   type ToDraw,
   type DrawingInputValuesOf,
 } from './drawings/tools/define.ts';
+export { callout } from './drawings/tools/callout.ts';
 export { channel } from './drawings/tools/channel.ts';
 export { fibonacci } from './drawings/tools/fibonacci.ts';
+export { fibonacciExtension } from './drawings/tools/fibonacci-extension.ts';
 export { horizontalLine } from './drawings/tools/horizontal-line.ts';
+export { horizontalRay } from './drawings/tools/horizontal-ray.ts';
 export { measure } from './drawings/tools/measure.ts';
+export { elliottCorrection, elliottImpulse, headAndShoulders, xabcd } from './drawings/tools/patterns.ts';
+export { pitchfork } from './drawings/tools/pitchfork.ts';
+export { longPosition, shortPosition } from './drawings/tools/position.ts';
 export { rectangle } from './drawings/tools/rectangle.ts';
 export { regressionChannel } from './drawings/tools/regression-channel.ts';
 export { text } from './drawings/tools/text.ts';
-export { ray, trendLine } from './drawings/tools/trend-line.ts';
+export { arrow, ray, trendLine } from './drawings/tools/trend-line.ts';
+export { triangle } from './drawings/tools/triangle.ts';
 export { verticalLine } from './drawings/tools/vertical-line.ts';
 export type { DrawingStart, DrawingStarts } from './drawings/starts.ts';
 export type {

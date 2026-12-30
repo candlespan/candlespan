@@ -163,6 +163,28 @@ async function checkOneType(): Promise<void> {
   console.log(`ok one chart type: ${kilobytes(size(one))}`);
 }
 
+async function checkOneDrawing(): Promise<void> {
+  // Built, because Node cannot read all of TypeScript.
+  const all = Object.entries(
+    (await import(
+      join(app, 'node_modules/@candlespan/drawings/dist/drawings.js')
+    )) as typeof import('../src/drawings.ts'),
+  ).flatMap(([name, each]) => ('shapes' in each ? [{ name, icon: each.icon! }] : []));
+  assert.ok(all.length > 1, 'the package has no tools, so looking for them proves nothing');
+  const code =
+    "import { drawings, trendLine } from '@candlespan/drawings'\nconsole.log(drawings({ available: [trendLine] }))";
+  writeFileSync(join(app, 'one-drawing.js'), code);
+  const one = Object.values(await bundle('one-drawing.js')).flat();
+  for (const { name, icon } of all) {
+    assert.equal(
+      has(one, icon),
+      name === 'trendLine',
+      `an app with only "trendLine" and "${name}": is each definition marked PURE?`,
+    );
+  }
+  console.log(`ok one drawing tool of ${all.length}: ${kilobytes(size(one))}`);
+}
+
 async function checkOneIndicator(): Promise<void> {
   // Built, because Node cannot read all of TypeScript.
   const indicators = (await import(
@@ -205,6 +227,7 @@ try {
   await checkLazy();
   await checkCore();
   await checkOneType();
+  await checkOneDrawing();
   await checkOneIndicator();
   await checkOneMenu();
   await checkUnused();

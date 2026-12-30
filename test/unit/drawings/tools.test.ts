@@ -7,30 +7,15 @@ import { rectangle } from '../../../src/drawings/tools/rectangle.ts';
 import { text } from '../../../src/drawings/tools/text.ts';
 import { ray, trendLine } from '../../../src/drawings/tools/trend-line.ts';
 import { verticalLine } from '../../../src/drawings/tools/vertical-line.ts';
-import { checkInputs, type Px, type Shape } from '../../../src/drawings/tools/define.ts';
-import { translate } from '../../../src/text.ts';
+import { checkInputs, type Px } from '../../../src/drawings/tools/define.ts';
+import { pane, texts } from '../../helpers/drawings/pane.ts';
 
 const color = '#8b5cf6';
-// 100 stands at the bottom and 200 at the top of a pane of 300 by 100.
-const words = {
-  text: (english: string, values = {}) => translate({}, english, values),
-  percent: (change: number) => `+${change.toFixed(2)}%`.replace('+-', '-'),
-};
-const pane = {
-  width: 300,
-  height: 100,
-  barAt: () => undefined,
-  y: (price: number) => 200 - price,
-  format: (price: number) => price.toFixed(1),
-  ...words,
-};
 const points = [
   [10, 90],
   [50, 10],
 ] as const;
 const two = { ...pane, points, prices: [110, 190], bars: [4, 28] } as const;
-const texts = (shapes: readonly Shape[]) =>
-  shapes.flatMap((shape) => ('text' in shape ? [[shape.text, ...shape.at]] : []));
 
 test('a trend line: one line between its points, and what extends it is handed on', () => {
   const inputs = { color, width: 2, style: 'solid', extend: 'none', text: '' } as const;

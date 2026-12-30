@@ -7,21 +7,8 @@ import { PRICES } from '../../src/controls/inputs.ts';
 import { texts as priceTexts } from '../../src/controls/price-text.ts';
 import { texts as dataTexts } from '../../src/data/texts.ts';
 import type { Fact, MarketInfo } from '../../src/market-info.ts';
-import {
-  channel,
-  drawings,
-  fibonacci,
-  horizontalLine,
-  measure,
-  ray,
-  rectangle,
-  regressionChannel,
-  text,
-  trendLine,
-  verticalLine,
-  type AnyTool,
-  type DrawingInputs,
-} from '../../src/drawings.ts';
+import * as drawingTools from '../../src/drawings.ts';
+import { drawings, type AnyTool, type DrawingInputs } from '../../src/drawings.ts';
 import { pl } from '../../src/i18n/pl.ts';
 import { builtIn, correlation, type Indicator } from '../../src/indicators.ts';
 import { STUDIES } from '../../src/indicators/volume-studies/definitions.ts';
@@ -146,7 +133,12 @@ const DYNAMIC = [
   'controls/search/match-list.ts: text(this.name)',
   // From the integrator, or the default.
   'controls/search/field.ts: text(this.settings.placeholder)',
-  // The name of a tool, and its settings.
+  // The name of a tool, its group and its points, and its settings.
+  'drawings/chart/by-hand.ts: text(name)',
+  'drawings/chart/speech.ts: text(name)',
+  'drawings/controls.ts: text(group)',
+  'drawings/controls.ts: text(group)',
+  'drawings/form.ts: text(own)',
   'drawings/bar.ts: text(input.label)',
   'drawings/bar.ts: text(input.label)',
   'drawings/bar.ts: text(tool.name)',
@@ -289,9 +281,11 @@ const textsOfTable = ({ settings }: AnyModule) =>
     'type' in each ? [each.label, ...(each.type === 'choice' ? Object.values(each.labels ?? {}) : [])] : [],
   );
 
-/** The name of a tool, and what its settings and their options are called. */
-const textsOfTool = ({ name, inputs }: AnyTool) => [
+/** The name of a tool, its group and its points, and what its settings and their options are called. */
+const textsOfTool = ({ name, group, pointNames = [], inputs }: AnyTool) => [
   name,
+  group!,
+  ...pointNames,
   ...Object.values(inputs as DrawingInputs).flatMap((input) => [
     input.label,
     ...(input.type === 'choice' ? Object.values(input.labels ?? {}) : []),
@@ -307,18 +301,7 @@ test('text(), translate(), names and labels: every text has a Polish translation
   expect(found.flatMap(({ unread }) => unread).sort()).toEqual([...DYNAMIC].sort());
   const constants = [alertTexts, dataTexts, PRICES, priceTexts, storageTexts].flatMap((each) => Object.values(each));
   // Its title is shown while it loads and when it has failed, and nowhere else.
-  const available = [
-    trendLine,
-    horizontalLine,
-    verticalLine,
-    ray,
-    channel,
-    regressionChannel,
-    rectangle,
-    fibonacci,
-    measure,
-    text,
-  ];
+  const available = Object.values(drawingTools).flatMap((each) => ('shapes' in each ? [each as AnyTool] : []));
   const titles = [
     chartSettings().title!,
     linked().title!,

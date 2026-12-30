@@ -55,6 +55,11 @@ trendLine.shapes({
 // @ts-expect-error at most 10
 defineDrawing({ id: 'many', name: 'Many', points: 11, inputs: {}, shapes: () => [] });
 
+const named = { id: 'named', name: 'Named', points: 2, inputs: {}, shapes: () => [] } as const;
+defineDrawing({ ...named, pointNames: ['Entry', 'Exit'], timeFrom: { 1: 0 }, group: 'Mine', endless: true });
+// @ts-expect-error it has two points
+defineDrawing({ ...named, pointNames: ['Entry'] });
+
 declare const box: HTMLElement;
 declare const options: { symbol: string; interval: '1D'; datafeed: Datafeed };
 const chart = createChart(box, { ...options, modules: [drawings({ available: [trendLine, own] })] });

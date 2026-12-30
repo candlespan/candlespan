@@ -1,18 +1,6 @@
 // The editor on the page examples/scripts.html: with Monaco, the real sandbox and the storage of the browser.
-import { expect, test, type Page } from '@playwright/test'
-import { monaco, open, openMonaco, panel, press, row, SLOW, word } from './script-editor-setup.ts'
-
-/** Ctrl, or Cmd where the browser says that it runs on a Mac. Not where it really runs: Monaco goes by the name too. */
-async function shortcut(page: Page, keys: string): Promise<void> {
-  const isMac = await page.evaluate(() => navigator.userAgent.includes('Mac'))
-  await page.keyboard.press(`${isMac ? 'Meta' : 'Control'}+${keys}`)
-}
-
-/** Types over a word, as a trader does. */
-async function change(page: Page, from: string, to: string): Promise<void> {
-  await word(page, from).dblclick()
-  await page.keyboard.type(to)
-}
+import { expect, test } from '@playwright/test'
+import { change, monaco, open, openMonaco, panel, press, row, shortcut, SLOW, word } from './script-editor-setup.ts'
 
 test('nothing of the editor is loaded before it is needed, and the compiler only within the sandbox', async ({ page }) => {
   const asked: string[] = []
@@ -85,9 +73,11 @@ test('a mistake of a run names its line, a press goes there, and the version tha
   await change(page, 'fast', 'fast - 100')
   await press(page, 'Save')
   await expect(panel(page).getByRole('status')).toHaveText('Your text is saved. The chart still shows version 1', SLOW)
+  // With live prices the row has a dash for as long as the Worker of a busy machine is behind them. The last one gets its answer.
+  await page.getByRole('button', { name: 'Stop the prices' }).click()
   await panel(page).getByRole('button', { name: /^line 17: ema\(\)/ }).click()
   await expect(monaco(page).locator('.monaco-editor')).toHaveClass(/focused/)
-  await expect(row(page, 'Trend')).toHaveText(/\d\.\d\d(, late)?$/)
+  await expect(row(page, 'Trend')).toHaveText(/\d\.\d\d$/, SLOW)
 })
 
 test('a mistake of a run is shown once, and not sent back and forth', async ({ page }) => {

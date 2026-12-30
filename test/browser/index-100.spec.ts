@@ -8,8 +8,11 @@ import { button, errors, labels, mount, rows } from './compare-setup.ts'
 const INDEX = { labels: 'index' } as const
 const SPX = { options: { initial: [{ symbol: 'SPX' }] }, scale: INDEX }
 
-const choose = (page: Page, labels: 'price' | 'percent' | 'index') =>
-  page.evaluate((labels) => (window.chart.chart.modules as unknown as { priceScale: PriceScaleApi }).priceScale.use({ labels }), labels)
+/** Until it is drawn: after a dialog has opened, WebKit on a busy Linux machine can hold back the next frame for 8 s. */
+async function choose(page: Page, labels: 'price' | 'percent' | 'index'): Promise<void> {
+  await page.evaluate((labels) => (window.chart.chart.modules as unknown as { priceScale: PriceScaleApi }).priceScale.use({ labels }), labels)
+  await nextFrame(page)
+}
 const lines = async (page: Page) => (await page.locator('[data-part=legend-row]').allTextContents()).map((row) => row.replaceAll('\u00a0', ' '))
 
 /** What is written right of the plot in the next frame. */

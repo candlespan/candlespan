@@ -1,6 +1,6 @@
 // The list that asks which one is meant. What closes it is in hit-list-ends.spec.ts.
 import { expect, test } from '@playwright/test'
-import { nextFrame } from './chart-setup.ts'
+import { nextFrame, pressAtClock } from './chart-setup.ts'
 import { giveFinger } from './finger-setup.ts'
 import { chartHasFocus, heardInList, items, list, mountBoth, placeOfList, waitForPicks } from './hit-list-setup.ts'
 import { watchMenus } from './hits-setup.ts'
@@ -83,7 +83,10 @@ test.describe('with a finger', () => {
     const touch = await toucher(page, browserName)
     // No room beside the finger, so the list lies under it.
     await page.evaluate(() => (window.things.line[0]!.title = 'A line with a title that takes the whole width of this chart'))
+    // Both taps come at once for the list, however long its frame takes. Before that frame the second one would be beside it, on the chart.
+    await pressAtClock(page, await page.evaluate(() => performance.now()))
     await tap(touch, 200, y)
+    await expect(items(page).first()).toBeFocused()
     await tap(touch, 200, y + 40)
     await nextFrame(page)
     await expect(items(page)).toHaveCount(2)

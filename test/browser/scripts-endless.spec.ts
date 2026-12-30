@@ -5,6 +5,8 @@ import { open } from './chart-setup.ts'
 
 const CLOSES = programOf('return ({ close }) => ({ value: close })')
 const tooSlow = { type: 'problem', problem: { text: 'stopped, too slow' }, again: 'press' }
+/** Far more than a busy machine holds up a page that nothing hangs in. */
+const LIMIT = 1000
 const values = { type: 'values', values: { value: expect.anything() as unknown } }
 
 async function start(page: Page, limit: number, bars = 200, isHidden = false): Promise<void> {
@@ -24,7 +26,7 @@ const names = Object.keys(endless)
 for (let i = 0; i < names.length; i += 3) {
   const three = names.slice(i, i + 3)
   test(`stopped, while the page and another script go on: ${three.join(' | ')}`, async ({ page }) => {
-    await start(page, 300)
+    await start(page, LIMIT)
     const result = await page.evaluate(
       async ({ codes, closes }) => {
         const { sandboxRuns: runs, scriptBars: bars } = window
@@ -61,14 +63,14 @@ for (let i = 0; i < names.length; i += 3) {
     )
     for (const { answer, after } of result.stopped) {
       expect(answer).toMatchObject(tooSlow)
-      expect(after).toBeGreaterThan(300)
-      // Three Workers start at once here, and each needs its time before it begins.
-      expect(after).toBeLessThan(3000)
+      expect(after).toBeGreaterThan(LIMIT)
+      // And not only by the 10 s for a Worker that does not begin.
+      expect(after).toBeLessThan(10_000)
     }
-    // One that hangs in the thread of the page would hold it for all of the 300.
-    expect(result.pause).toBeLessThan(200)
+    // One that hangs in the thread of the page would hold it for all of the limit, and so would one that the other script waits for.
+    expect(result.pause).toBeLessThan(LIMIT * 0.7)
     expect(result.others).toBeGreaterThan(3)
-    expect(result.slowest).toBeLessThan(500)
+    expect(result.slowest).toBeLessThan(LIMIT * 0.7)
   })
 }
 

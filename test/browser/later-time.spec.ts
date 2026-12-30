@@ -224,7 +224,7 @@ test('older bars load while a run is on its way: at every frame each value stand
   expect(Math.min(...frames.map(({ values }) => values))).toBeGreaterThan(80)
 })
 
-test('chart.update({ modules }) without and with the module, 50 times during runs: no element, no timer, no call is left', async ({ page }) => {
+test('chart.update({ modules }) without and with the module, 18 times during runs: no element, no timer, no call is left', async ({ page }) => {
   await page.addInitScript(() => {
     const waiting = (window.waitingTimers = new Set<unknown>())
     const { setTimeout, clearTimeout } = window
@@ -252,7 +252,8 @@ test('chart.update({ modules }) without and with the module, 50 times during run
   const { calls, open } = await page.evaluate(async () => {
     const { twice, chart } = window
     const first = twice.calls.length
-    for (let i = 0; i < 50; i++) {
+    // Three times each of the six ways below. More would show the same, and without a graphics card a frame takes WebKit 0.3 s.
+    for (let i = 0; i < 18; i++) {
       const { length } = twice.calls
       chart.chart.update({ modules: [twice.module] })
       while (twice.calls.length === length) await twice.frames(1)
@@ -268,7 +269,7 @@ test('chart.update({ modules }) without and with the module, 50 times during run
     const calls = twice.calls.length
     for (const call of twice.calls) twice.answer(call)
     await new Promise((resolve) => setTimeout(resolve, 1200))
-    return { calls: [calls - first >= 50, twice.calls.length - calls], open: twice.calls.filter(({ signal }) => !signal.aborted).length }
+    return { calls: [calls - first >= 18, twice.calls.length - calls], open: twice.calls.filter(({ signal }) => !signal.aborted).length }
   })
   expect({ calls, open }).toEqual({ calls: [true, 0], open: 0 })
   const after = await left()

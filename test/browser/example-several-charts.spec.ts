@@ -75,7 +75,8 @@ test('the exercise: one time in bars of four widths, with another symbol, and wh
   await open(page)
   const exercise = page.getByRole('button', { name: 'Exercise' })
   await exercise.click()
-  await expect(legends(page)).toHaveText([/FIXED.*\d/s, /FIXED.*\d/s, /FIXED.*\d/s, /FIXED.*\d/s], { timeout: 15_000 })
+  // Not only the name and the interval, which stand there before the bars: until these are there a key moves nothing.
+  await expect(legends(page)).toHaveText([/FIXED.*Latest/, /FIXED.*Latest/, /FIXED.*Latest/, /FIXED.*Latest/], { timeout: 15_000 })
   const plot = (i: number) => charts(page).nth(i).locator('[aria-roledescription=chart]')
   const left = async (count: number) => {
     for (let i = 0; i < count; i++) await page.keyboard.press('Shift+ArrowLeft')
@@ -99,7 +100,7 @@ test('the exercise: one time in bars of four widths, with another symbol, and wh
   await page.keyboard.press('Escape')
 
   await page.getByRole('checkbox', { name: /another symbol/ }).check()
-  await expect(legends(page)).toHaveText([/FIXED/, /FIXED/, /FIXED/, /QUIET.*\d/s])
+  await expect(legends(page)).toHaveText([/FIXED/, /FIXED/, /FIXED/, /QUIET.*Latest/])
   await plot(0).focus()
   await left(24)
   await bars('10:01:00', '10:01:00', '10:01:00', '10:01')

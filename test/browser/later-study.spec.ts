@@ -138,6 +138,13 @@ test('a price that waits for its value: late, then a dash and a shorter line, an
 
 test.describe('a failure', () => {
   test.use({ hasTouch: true })
+  // By itself the chart asks again about 2 s after a failure: on a busy machine before the test has pressed. Here only a press does.
+  test.beforeEach(({ page }) =>
+    page.addInitScript(() => {
+      const later = window.setTimeout.bind(window)
+      window.setTimeout = ((run: () => void, ms = 0) => (ms < 1500 ? later(run, ms) : 0)) as typeof window.setTimeout
+    }),
+  )
 
   for (const [name, press] of [
     ['mouse', (page: Page) => again(page).click()],

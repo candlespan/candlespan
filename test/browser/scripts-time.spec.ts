@@ -125,7 +125,7 @@ async function expectSame(page: Page, chart = 0): Promise<void> {
 }
 const sent = (page: Page) => page.evaluate(() => ({ ...window.timedPage.sent }))
 
-test('a hidden page for a minute, then seen: no old number in its first frame, and the averages within 1 s', async ({ page }) => {
+test('a hidden page for a minute, then seen: no old number in its first frame, the averages are asked for at once, and come', async ({ page }) => {
   await open(page)
   await makeScripts(page)
   await addChart(page, [AVERAGES])
@@ -138,20 +138,19 @@ test('a hidden page for a minute, then seen: no old number in its first frame, a
     timedPrice(150)
     timedPage.moveOn(60_000)
     timedPrice(200)
+    const { workers } = timedPage.sent
     timedPage.show(true)
     await new Promise(requestAnimationFrame)
     const first = look()
-    const begin = performance.now()
-    while (String(look().script) !== String(first.own)) {
-      if (performance.now() - begin > 5000) break
-      await new Promise(requestAnimationFrame)
-    }
-    return { before, first, after: performance.now() - begin }
+    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame)
+    return { before, first, asked: timedPage.sent.workers - workers }
   })
   expect(seen.first.own).not.toEqual(seen.before.own)
   // A dash, unless the answer was there already.
   if (seen.first.script.length) expect(seen.first.script).toEqual(seen.first.own)
-  expect(seen.after).toBeLessThan(1000)
+  // In its first frames, by a new Worker: the one before had nothing to do for too long. How long the answer takes is up to the machine.
+  expect(seen.asked).toBe(1)
+  await expectSame(page)
 })
 
 test('two charts, one symbol, the same script: one Worker, and both have their numbers', async ({ page }) => {

@@ -8,7 +8,9 @@ test('Firefox that gives noise for the pixels of a canvas still shows the colors
   page,
 }) => {
   test.skip(browserName !== 'firefox', 'a setting of Firefox');
-  const browser = await playwright.firefox.launch({ firefoxUserPrefs: { 'privacy.resistFingerprinting': true } });
+  const browser = await playwright.firefox.launch({
+    firefoxUserPrefs: { 'privacy.resistFingerprinting': true, 'webgl.force-enabled': true },
+  });
   try {
     const guarded = await browser.newPage({ baseURL });
     await open(guarded);

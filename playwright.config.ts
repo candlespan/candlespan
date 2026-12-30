@@ -24,7 +24,10 @@ export default defineConfig({
       name: 'firefox',
       use: {
         ...devices['Desktop Firefox'],
-        launchOptions: { firefoxUserPrefs: { 'privacy.bounceTrackingProtection.mode': 0 } },
+        // On Linux it tests the driver once as it starts, and has no WebGL 2 until it ends when that takes some seconds.
+        launchOptions: {
+          firefoxUserPrefs: { 'privacy.bounceTrackingProtection.mode': 0, 'webgl.force-enabled': true },
+        },
       },
     },
     { name: 'webkit', use: devices['Desktop Safari'] },

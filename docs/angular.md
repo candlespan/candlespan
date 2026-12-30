@@ -1,6 +1,7 @@
 # Angular
 
-`@candlespan/angular` gives you a candlestick chart as a component, `<candlespan-chart>`. Its one input
+Candlespan is an open source candlestick chart library, and `@candlespan/angular` is its Angular
+component, `<candlespan-chart>`. It draws live prices with WebGL2. Its one input
 has the options of the chart, and changed options change the chart that runs. It needs Angular 20, 21
 or 22, with zone.js or without. No other package needs Angular.
 

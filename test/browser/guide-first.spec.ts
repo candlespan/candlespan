@@ -2,6 +2,7 @@
 import { expect, type Page } from '@playwright/test'
 import type { Type } from '@angular/core'
 import { fakeBinance } from '../examples-binance.ts'
+import { aliases } from '../../build/packages.ts'
 import { documents, samplesOf } from '../helpers/documents.ts'
 import type {} from './angular-page.ts'
 import { nextFrame } from './chart-setup.ts'
@@ -14,6 +15,7 @@ import type {} from './vue-page.ts'
 const samplesIn = (path: string, language: string) => samplesOf(documents.find((each) => each.path === path)!).filter((each) => each.language === language)
 const [html] = samplesIn('README.md', 'html')
 const [main] = samplesIn('README.md', 'ts')
+const [plain, ownBars, realPlain] = samplesIn('docs/javascript.md', 'html')
 const [madeUp, real] = samplesIn('docs/react.md', 'tsx')
 const [madeUpVue, realVue] = samplesIn('docs/vue.md', 'vue')
 const [madeUpSvelte, realSvelte] = samplesIn('docs/svelte.md', 'svelte')
@@ -60,6 +62,36 @@ test('README: index.html and main.ts of the quick start show candles, and the la
   await page.route('**/first.html', (route) => route.fulfill({ contentType: 'text/html', body: html!.code }))
   await page.goto('/first.html')
   await expectLiveCandles(page)
+})
+
+/** Opens a page of the guide. Our files on the CDN are those of this repository. */
+async function openPlain(page: Page, code: string): Promise<void> {
+  await page.route('https://cdn.jsdelivr.net/**', (route) => {
+    const [, name, file] = /npm\/(@candlespan\/[\w-]+)@[\d.]+\/(.+)$/.exec(route.request().url())!
+    const entry = `${name}/${file!.replace(/^dist\/|\.js$/g, '')}`.replace(/\/index$/, '')
+    const path = file!.startsWith('examples/') ? `/${file}` : aliases('/').reduce((path, { find, replacement }) => path.replace(find, replacement), entry)
+    return route.fulfill({ contentType: 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' }, body: `export * from '${new URL(path, page.url())}'` })
+  })
+  await page.route('**/plain.html', (route) => route.fulfill({ contentType: 'text/html', body: code }))
+  await page.goto('/plain.html')
+}
+
+test('JavaScript: the first page shows candles without a build, and the last bar moves', async ({ page }) => {
+  await openPlain(page, plain!.code)
+  await expectLiveCandles(page)
+})
+
+test('JavaScript: the page with bars of its own shows them and their volume', async ({ page }) => {
+  await openPlain(page, ownBars!.code)
+  await expect(legend(page)).toContainText(/Close\s*110\.00/, soon)
+  await expect(page.locator('[data-part=legend-row]')).toContainText('1.5K')
+})
+
+test('JavaScript: with the datafeed that the package brings, the first page shows real prices', async ({ page }) => {
+  await fakeBinance(page)
+  await openPlain(page, plain!.code.replace(/<script.*<\/script>\n/s, () => realPlain!.code))
+  await expect(legend(page)).toContainText('BTCUSDT', soon)
+  await expect.poll(() => close(page), soon).toBe('60,000.00')
 })
 
 onEachReact((version) => {

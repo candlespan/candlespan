@@ -234,22 +234,27 @@ export class LayoutBook {
    */
   take({ id, rev, value, at }: LayoutRow, asked: Row | null): void {
     const there = this.row(id);
-    // A lower number counts too, as after a backup, but only if nobody has heard of the storage since.
-    if (there?.rev !== asked?.rev && !(there && rev > (there.rev ?? 0))) return;
+    // A lower number counts too, as after a backup, but only if nobody has heard of the storage since. If somebody has, and has a lower one
+    // than there was when this was asked, then this is of the time before the backup came back.
+    const [now, then] = [there?.rev, asked?.rev];
+    if (now !== then && !(there && rev > (now ?? 0) && (now ?? 0) >= (then ?? 0))) return;
     if (!there) {
       if (value !== null) this.write(id, { value, at, rev, ...(id === PERSON && { isGiven: true }) });
       return;
     }
-    if (there.rev === rev && !('sent' in there)) return;
+    // It says nothing about what was sent after it was asked.
+    if (there.rev === rev && !(asked && 'sent' in asked && sameJson(asked.sent, there.sent))) return;
     const sent = [...sentOf(there), ...(asked ? sentOf(asked) : [])];
     const hasArrived = sent.some((each) => sameJson(each, value));
     const base = hasArrived ? value : there.rev === undefined ? sent[0] : baseOf(there);
     // Only this id is the same in every browser. For what both have the storage counts, or a phone from last year would bring back its time zone.
     const isOfOthers = id === PERSON && there.rev === undefined && !hasArrived;
-    const now = isOfOthers ? layoutTogether(NOTHING, value, there.value) : layoutTogether(base, there.value, value);
-    const isSame = sameJson(now, value);
+    const together = isOfOthers
+      ? layoutTogether(NOTHING, value, there.value)
+      : layoutTogether(base, there.value, value);
+    const isSame = sameJson(together, value);
     this.write(id, {
-      value: now,
+      value: together,
       rev,
       at: isSame ? at : there.at,
       isGiven: there.isGiven,
@@ -257,15 +262,16 @@ export class LayoutBook {
     });
   }
 
-  /** All that the storage has. What it once had and has no more is sent again: better a deleted layout comes back than one is lost. */
-  takeAll(rows: readonly LayoutRow[]): void {
+  /** All that the storage has. `before`: the rows when it was asked. What it once had and has no more is sent again: better a deleted layout comes back than one is lost. */
+  takeAll(rows: readonly LayoutRow[], before: readonly Row[]): void {
+    const asked = new Map(before.map((row) => [row.id, row]));
     const ids = new Set(rows.map(({ id }) => id));
     for (const { id, value, at, rev, isGiven } of this.rows) {
-      if (rev === undefined || ids.has(id)) continue;
+      if (rev === undefined || ids.has(id) || rev !== asked.get(id)?.rev) continue;
       if (value === null) this.forget(id);
       else this.write(id, { value, at, isGiven });
     }
-    for (const row of rows) this.take(row, this.row(row.id));
+    for (const row of rows) this.take(row, asked.get(row.id) ?? null);
   }
 
   private write(id: string, row: ToStore): void {

@@ -1,8 +1,10 @@
 // Two states of one layout in one browser: what a tab found no room for, and what another tab has stored meanwhile.
 import { expect, test } from 'vitest';
+import { LayoutBook } from '../../../src/layouts/book.ts';
 import { asSent, rowsTogether, sentOf, type Row } from '../../../src/layouts/row.ts';
 import { earlierTogether } from '../../../src/layouts/rules.ts';
 import type { StoredLayout } from '../../../src/layouts/types.ts';
+import { browserHere } from '../../helpers/layouts-here.ts';
 
 const layout = (name: string, height: number): StoredLayout => ({
   version: 1,
@@ -42,6 +44,21 @@ test('both have a later answer: the last one counts, with what the other one has
   // The same answer in both: of two names that of `mine` counts.
   const other = { ...second, value: layout('Other', 2) };
   expect(rowsTogether(before, second, other).value).toEqual(second.value);
+});
+
+test('an answer from before the storage was set back to a backup counts no more once a later one is here', () => {
+  const book = new LayoutBook(browserHere().tab().all, () => 1);
+  const load = (rev: number, value: StoredLayout | null, asked = book.rows) =>
+    book.takeAll([{ id: 'a', at: 1, rev, value }], asked);
+  load(8, layout('Old', 1));
+  const slow = book.rows;
+  load(2, layout('Of the backup', 1));
+  load(3, null);
+  load(9, layout('Old', 9), slow);
+  expect(book.row('a')).toMatchObject({ rev: 3, value: null });
+  // One that was asked for since then counts.
+  load(4, layout('New', 1));
+  expect(book.row('a')).toMatchObject({ rev: 4, value: { name: 'New' } });
 });
 
 test('two that the storage never had: nothing says that it has one of them', () => {
@@ -91,4 +108,17 @@ test('the earlier versions of two tabs: the seven newest, each time once', () =>
   ]);
   const all = earlierTogether(versions('Mine', 9, 7, 5, 3, 1), versions('Theirs', 8, 6, 4, 2));
   expect(all.map(({ at }) => at)).toEqual([9, 8, 7, 6, 5, 4, 3]);
+});
+
+test('an answer that was asked for before a request says nothing about what that has sent', () => {
+  const book = new LayoutBook(browserHere().tab().all, () => 1);
+  const { id, rev, at } = before as Required<Row>;
+  book.take({ id, rev, value: old, at }, null);
+  book.change(id, old, layout('New', 1));
+  const [asked, sent] = [book.row(id)!, book.sending(book.row(id)!)];
+  book.take({ id, rev, value: old, at }, asked);
+  expect(sentOf(book.row(id)!)).toEqual([layout('New', 1)]);
+  // Its own answer does: the storage has refused it.
+  book.take({ id, rev, value: old, at }, sent);
+  expect([sentOf(book.row(id)!), book.row(id)!.value]).toEqual([[], layout('New', 1)]);
 });

@@ -1,7 +1,7 @@
 # Candlespan
 
-An open source WebGL candlestick chart library for trading platforms: live
-financial and stock charts in TypeScript, for any web page, for React, Vue, Svelte and Angular.
+An open source stock chart library for trading platforms: live candlestick and
+financial charts in TypeScript, drawn with WebGL, for any web page, for React, Vue, Svelte and Angular.
 
 **[candlespan.com](https://candlespan.com/)** · [Documentation](https://candlespan.com/docs/) · [Examples](https://candlespan.com/examples/) · [API](https://candlespan.com/api/)
 
@@ -11,7 +11,7 @@ financial and stock charts in TypeScript, for any web page, for React, Vue, Svel
 </picture>
 
 It gives your traders a whole chart, with indicators, drawings, alerts and saved layouts, and
-it runs in your own page: no account, no server of ours, under the Apache 2.0 license. When
+it runs in your own page: no account, no server of ours, no logo of ours on the chart, under the Apache 2.0 license. When
 your datafeed says that its connection is lost, the chart says that its prices are not live,
 and it loads what it has missed when the connection is back.
 
@@ -19,7 +19,8 @@ It works with any framework or with none. [React](#react), [Vue](#vue), [Svelte]
 [Angular](#angular) have packages of their own, and in plain [JavaScript](docs/javascript.md) one
 HTML file without a bundler is enough.
 
-[Candlespan, Lightweight Charts or Advanced Charts](docs/alternatives.md) says which library fits which page.
+[Candlespan, Lightweight Charts or Advanced Charts](docs/alternatives.md) says which library fits which page, and names
+other open source ones.
 
 You bring the prices, for the library has none, and the [browser](#browsers) needs WebGL2.
 **This is the first version:** all of what is here works, and it follows [semver](https://semver.org).

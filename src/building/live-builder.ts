@@ -319,12 +319,13 @@ function lacksLive({ live, least }: Reload, page: readonly Bar[], end = newest(p
 }
 
 /**
- * Whether `bar` is proven to be the later state of the two: while a bar is open, its range and its volume only grow. When
- * neither has grown the close can still differ, and the page was asked for later.
+ * Whether `bar` is proven to be the later state of the two: while a bar is open, its range and its volume only grow, and
+ * closed is the end. Without such a proof the close can still differ, and the page was asked for later.
  */
 function isLater(bar: Bar, other: Bar | undefined): boolean {
   if (!other) return true;
   if (bar.high < other.high || bar.low > other.low || (bar.volume ?? Infinity) < (other.volume ?? 0)) return false;
+  if (bar.closed && !other.closed) return true;
   return bar.high > other.high || bar.low < other.low || (bar.volume ?? 0) > (other.volume ?? Infinity);
 }
 

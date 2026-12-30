@@ -206,6 +206,7 @@ test.each([
   ['a higher high', { high: 13 }],
   ['a lower low', { low: 7 }],
   ['more volume', { volume: 6 }],
+  ['its end', { closed: true }],
 ])('a live bar from before the request with %s than the page is newer', async (_name, later) => {
   const t = await setup().chart(upTo(4));
   const state = { ...at(5), high: 12, low: 8, volume: 5 };

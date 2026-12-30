@@ -146,6 +146,41 @@ test('a history of closed bars only is enough for a reload while the open bar is
   await expect(page).rejects.toThrow('stale');
 });
 
+test('what a page has of the open bar stays, although the chart asked without a disconnect', async () => {
+  const t = await setup().chart([at(0)]);
+  t.source.onBar(at(0));
+  const slept = [{ ...at(0, 12), open: 10, high: 15, low: 10 }, at(1, 11), at(2, 4)];
+  expect(await t.load(slept)).toEqual([built(0, 10, 15, 4, 4)]);
+  t.take();
+  t.source.onBar(at(2, 5));
+  t.source.onBar(at(3, 6));
+  expect(t.take()).toEqual([built(0, 10, 15, 5, 5), built(0, 10, 15, 5, 6)]);
+});
+
+test('small bars that came after the request stay in the open bar, over those of the page', async () => {
+  const t = await setup().chart(upTo(4));
+  t.source.onBar(at(4));
+  const page = deferred();
+  const reload = t.load(page.promise);
+  t.source.onBar(at(4, 20));
+  t.source.onBar(at(5, 3));
+  page.resolve([...upTo(2), at(3, 30), at(4, 11)]);
+  expect(await reload).toEqual([built(0, 10, 30, 3, 3)]);
+  t.take();
+  t.source.onBar(at(6, 12));
+  expect(t.take()).toEqual([built(0, 10, 30, 3, 12)]);
+});
+
+test('a page that holds the next bar already does not close the open one, and still corrects it', async () => {
+  const t = await setup().chart(upTo(14));
+  t.source.onBar(at(14));
+  await t.load([...upTo(12), at(13, 30), at(14), at(15, 7)]);
+  t.take();
+  t.source.onBar(at(14, 12));
+  t.source.onBar(at(15, 8));
+  expect(t.take()).toEqual([built(0, 10, 30, 10, 12), built(15, 8, 8, 8, 8)]);
+});
+
 test('a correction of an earlier small bar in the open bar is built in', async () => {
   const t = await setup().chart([at(-5, 99), ...upTo(4)], '30m');
   t.source.onBar(at(4));

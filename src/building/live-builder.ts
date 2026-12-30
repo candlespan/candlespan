@@ -170,8 +170,13 @@ export class LiveBuilder implements Handlers {
     this.shortEnd = reached < newest(this.known) ? reached : Infinity;
     const bars = mergeBars(page, [...kept, ...onTop]);
     const whole = this.state === 'whole';
-    // It needs nothing from the page, which may hold a next period while live bars of the open one still arrive.
-    if (!whole) this.open = newestPeriod(bars, this.startOf);
+    const last = this.open.at(-1);
+    if (whole && last) {
+      // The page may hold a next period while live bars of the open one still arrive, so the open one stays the same.
+      const own = this.startOf(last.time);
+      const small = bars.filter((bar) => this.startOf(bar.time) === own);
+      if (small.length) this.open = small.map(copyBar);
+    } else this.open = newestPeriod(bars, this.startOf);
     const openStart = this.open[0] ? this.startOf(this.open[0].time)! : -Infinity;
     this.closed = newestPeriods(bars, this.startOf, CORRECTABLE + 1).filter(
       ([one]) => this.startOf(one!.time)! < openStart,

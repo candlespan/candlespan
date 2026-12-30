@@ -41,14 +41,12 @@ async function mountStudy(
       window.studyIsQuick = false;
       window.studySpoken = [];
       const flow: LaterIndicator = {
-        ...{
-          id: 'flow',
-          name: 'Order flow',
-          pane: 'own',
-          runs,
-          credit,
-          plots: { value: { type: 'line', color: 'color', width: 'width' } },
-        },
+        id: 'flow',
+        name: 'Order flow',
+        pane: 'own',
+        runs,
+        credit,
+        plots: { value: { type: 'line', color: 'color', width: 'width' } },
         inputs: {
           length: { type: 'integer', label: 'Length', default: 3, min: 1, max: 500 },
           color: { type: 'color', label: 'Color', default: '#ff00ff' },
@@ -87,7 +85,9 @@ async function mountStudy(
       });
       for (const region of window.chart.box.querySelectorAll('[aria-live]')) {
         new MutationObserver(() => region.textContent && window.studySpoken.push(region.textContent)).observe(region, {
-          ...{ childList: true, characterData: true, subtree: true },
+          childList: true,
+          characterData: true,
+          subtree: true,
         });
       }
     },

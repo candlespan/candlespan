@@ -64,7 +64,12 @@ async function mountTwice(page: Page, { source = false, averages = false } = {})
         call.answer({ type: 'values', values: { value: call.request.bars.map(({ close }) => 2 * close) }, warmup: 0 });
       const last = bars.at(-1)!;
       window.twice = {
-        ...{ bars, module, calls, texts, answer, frames },
+        bars,
+        module,
+        calls,
+        texts,
+        answer,
+        frames,
         arrive: () => list.set({ status: 'ready', groups: [{ title: { text: 'My list' }, indicators: [study] }] }),
         price: (close) =>
           feed.emit({ ...last, close, high: Math.max(last.high, close), low: Math.min(last.low, close) }),

@@ -37,7 +37,10 @@ function chartWith(options: Partial<IndicatorsOptions> = {}, ...before: ReturnTy
   const chart = new IndicatorChart(...before, spied);
   const { host } = chart.fake;
   return {
-    ...{ chart, module: spied, host, settings },
+    chart,
+    module: spied,
+    host,
+    settings,
     get api() {
       return host.apis.indicators as IndicatorsApi;
     },

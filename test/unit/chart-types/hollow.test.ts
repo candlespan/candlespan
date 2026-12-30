@@ -124,7 +124,9 @@ describe.each([1, 1.25, 1.5, 2, 3])('dpr %d', (dpr) => {
   /** Rising, with room for a hole. A wick can be shorter than a pixel, or not there. */
   const rising = [
     // On half a pixel of the screen at 1.25 and at 1.5. Other prices there can move an edge by a pixel.
-    ...[candle(20, 80, 10, 70), candle(21, 79, 9, 65), candle(20.4, 79.6, 9.2, 60.8)],
+    candle(20, 80, 10, 70),
+    candle(21, 79, 9, 65),
+    candle(20.4, 79.6, 9.2, 60.8),
     ...Array.from({ length: 200 }, (_, i) => {
       const open = 10 + 40 * random();
       const close = open + 5 + 30 * random();

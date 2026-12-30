@@ -39,7 +39,13 @@ export function openValueForm(
     line,
     {
       // A date would stand at the top of a block.
-      ...{ display: 'flex', alignItems: 'center', flex: '1', width: 'auto', height, padding: '0 13px', borderRadius },
+      display: 'flex',
+      alignItems: 'center',
+      flex: '1',
+      width: 'auto',
+      height,
+      padding: '0 13px',
+      borderRadius,
       // Below this an iPhone zooms the page in.
       ...(touch && { fontSize: '16px' }),
     },

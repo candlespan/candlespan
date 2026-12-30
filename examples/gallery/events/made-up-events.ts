@@ -19,14 +19,25 @@ const dateOf = (time: number) => new Date(time).toISOString().slice(0, 10);
 
 /** Bought or sold for the last price of a day. */
 const trade = (back: number, side: 'buy' | 'sell', units: number, id = `fill-${back}`): OwnEvent => ({
-  ...{ symbolId, id, kind: 'trade', side },
-  ...{ time: at(back).time + 15 * HOUR, price: at(back).close, quantity: { units, unit: 'shares' } },
+  symbolId,
+  id,
+  kind: 'trade',
+  side,
+  time: at(back).time + 15 * HOUR,
+  price: at(back).close,
+  quantity: { units, unit: 'shares' },
 });
 
 const all: OwnEvent[] = [
-  ...[trade(96, 'buy', 40), trade(70, 'buy', 25), trade(52, 'sell', 30), trade(31, 'buy', 20)],
+  trade(96, 'buy', 40),
+  trade(70, 'buy', 25),
+  trade(52, 'sell', 30),
+  trade(31, 'buy', 20),
   // Several on one day, and on days beside each other.
-  ...[trade(12, 'sell', 5), trade(12, 'sell', 10, 'fill-12b'), trade(11, 'sell', 5), trade(9, 'buy', 15)],
+  trade(12, 'sell', 5),
+  trade(12, 'sell', 10, 'fill-12b'),
+  trade(11, 'sell', 5),
+  trade(9, 'buy', 15),
   { symbolId, id: 'dividend-1', kind: 'dividend', time: dateOf(at(84).time), amount: 0.42, currency: 'USD' },
   { symbolId, id: 'dividend-2', kind: 'dividend', time: dateOf(at(21).time), amount: 0.45, currency: 'USD' },
   { symbolId, id: 'dividend-3', kind: 'dividend', time: dateOf(Date.now() + 20 * DAY), amount: 0.45, currency: 'USD' },

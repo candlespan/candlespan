@@ -63,7 +63,10 @@ async function mountMessages(page: Page, situation: (typeof situations)[number],
 
 /** What stands in the middle of the chart in each situation. */
 const MESSAGES: Record<(typeof situations)[number], string> = {
-  ...{ 'with bars': '', 'legend: false': '', 'no bars': 'No data', 'while it loads': 'Loading' },
+  'with bars': '',
+  'legend: false': '',
+  'no bars': 'No data',
+  'while it loads': 'Loading',
   'the symbol does not exist': 'Unknown symbol',
   'after a draw failure': 'Cannot draw the chart: no format',
   [WITHOUT_WEBGL]: 'WebGL2 is not available in this browser',

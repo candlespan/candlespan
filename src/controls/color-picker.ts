@@ -10,10 +10,38 @@ import { setState } from './state.ts';
 const COLUMNS = 8;
 /** One row of grays, and three of the same colors: as on a dark chart, on any, and on a light one. */
 const PALETTE = [
-  ...['#ffffff', '#d4d4d8', '#a1a1aa', '#71717a', '#52525b', '#3f3f46', '#27272a', '#000000'],
-  ...['#f5a39c', '#f2b27a', '#f0d083', '#93d1a8', '#86d2cb', '#9dc1fb', '#cfadf7', '#eda2c6'],
-  ...['#e0483e', '#d9730d', '#e0a030', '#2f9e5b', '#0f9f94', '#3b82f6', '#a05cf0', '#d9468f'],
-  ...['#96251d', '#8f4a05', '#94660f', '#1a6338', '#08645d', '#1e4fa8', '#6429a8', '#8f215a'],
+  '#ffffff',
+  '#d4d4d8',
+  '#a1a1aa',
+  '#71717a',
+  '#52525b',
+  '#3f3f46',
+  '#27272a',
+  '#000000',
+  '#f5a39c',
+  '#f2b27a',
+  '#f0d083',
+  '#93d1a8',
+  '#86d2cb',
+  '#9dc1fb',
+  '#cfadf7',
+  '#eda2c6',
+  '#e0483e',
+  '#d9730d',
+  '#e0a030',
+  '#2f9e5b',
+  '#0f9f94',
+  '#3b82f6',
+  '#a05cf0',
+  '#d9468f',
+  '#96251d',
+  '#8f4a05',
+  '#94660f',
+  '#1a6338',
+  '#08645d',
+  '#1e4fa8',
+  '#6429a8',
+  '#8f215a',
 ];
 
 const share = (value: number) => Math.max(0, Math.min(1, value));
@@ -60,15 +88,13 @@ export function openColorPicker(
       borderRadius: innerCorner(),
     });
     shielded(element, 'span', {
-      ...{
-        display: 'block',
-        width: '100%',
-        height: '100%',
-        background: each,
-        borderRadius: '50%',
-        pointerEvents: 'none',
-        forcedColorAdjust: 'none',
-      },
+      display: 'block',
+      width: '100%',
+      height: '100%',
+      background: each,
+      borderRadius: '50%',
+      pointerEvents: 'none',
+      forcedColorAdjust: 'none',
       // One that is like the ground needs an edge, and the picked one a ring.
       ...shadow(
         `inset 0 0 0 1px rgb(128 128 128 / 0.4)${isPicked ? ', 0 0 0 2px var(--candlespan-popover), 0 0 0 4px var(--candlespan-ring)' : ''}`,
@@ -106,29 +132,28 @@ export function openColorPicker(
       dialog,
       'div',
       {
-        ...{
-          display: 'block',
-          position: 'relative',
-          flex: 'none',
-          height: `${height}px`,
-          marginTop: '12px',
-          borderRadius: innerCorner(),
-        },
-        ...{ cursor: 'pointer', touchAction: 'none', forcedColorAdjust: 'none' },
+        display: 'block',
+        position: 'relative',
+        flex: 'none',
+        height: `${height}px`,
+        marginTop: '12px',
+        borderRadius: innerCorner(),
+        cursor: 'pointer',
+        touchAction: 'none',
+        forcedColorAdjust: 'none',
       },
       { role: 'slider', 'aria-label': label, 'aria-valuemin': '0', 'aria-valuemax': String(max), tabindex: '0' },
     );
     const thumb = shielded(element, 'span', {
-      ...{
-        display: 'block',
-        position: 'absolute',
-        width: '16px',
-        height: '16px',
-        margin: '-8px 0 0 -8px',
-        border: '2px solid #fff',
-        borderRadius: '50%',
-      },
-      ...{ pointerEvents: 'none', ...shadow('0 0 0 1px rgb(0 0 0 / 0.5)') },
+      display: 'block',
+      position: 'absolute',
+      width: '16px',
+      height: '16px',
+      margin: '-8px 0 0 -8px',
+      border: '2px solid #fff',
+      borderRadius: '50%',
+      pointerEvents: 'none',
+      ...shadow('0 0 0 1px rgb(0 0 0 / 0.5)'),
     });
     const follow = ({ clientX, clientY }: PointerEvent) => {
       const { left, top, width, height } = element.getBoundingClientRect();
@@ -194,7 +219,10 @@ export function openColorPicker(
     const typed = readHex(code.value);
     setState(code, 'aria-invalid', false);
     // Three digits can be the first half of six.
-    if (typed && code.value.replace('#', '').trim().length === 6) ((hsv = toHsv(typed, hsv)), use(typed));
+    if (typed && code.value.replace('#', '').trim().length === 6) {
+      hsv = toHsv(typed, hsv);
+      use(typed);
+    }
   });
   const finish = () => {
     const typed = readHex(code.value);

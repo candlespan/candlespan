@@ -8,8 +8,17 @@ import type { IndicatorsApi } from '../../../src/indicators.ts';
 
 const bars = barsOf([10, 20, 30, 40, 50]);
 const frame = {
-  ...{ bars, from: 0, to: 4, width: 50, height: 100, barWidth: 10, bodyWidth: 7, theme: themeOf('#000000') },
-  ...{ x: (index: number) => index * 10, y: (value: number) => 100 - value, index: (x: number) => Math.round(x / 10) },
+  bars,
+  from: 0,
+  to: 4,
+  width: 50,
+  height: 100,
+  barWidth: 10,
+  bodyWidth: 7,
+  theme: themeOf('#000000'),
+  x: (index: number) => index * 10,
+  y: (value: number) => 100 - value,
+  index: (x: number) => Math.round(x / 10),
 } as unknown as Frame;
 const at = (x: number, y: number) => ({ x, y, reach: 6, index: frame.index(x) }) as PointerAt;
 

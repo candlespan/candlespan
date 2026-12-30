@@ -104,7 +104,11 @@ export function setSteps(host: StepsHost): Steps {
     const own = available.filter(({ fixed }) => !fixed);
     const ofPage = available.filter(({ fixed }) => fixed);
     const rowOf = (item: SetItem): Piece => ({
-      ...{ is: 'row', key: item.id, label: nameOf(item), note: summary(item), run: () => use(item) },
+      is: 'row',
+      key: item.id,
+      label: nameOf(item),
+      note: summary(item),
+      run: () => use(item),
       ...(item.id === defaultId && { mark: text('For new charts') }),
       ...(canSave && {
         more: {
@@ -182,7 +186,9 @@ export function setSteps(host: StepsHost): Steps {
     const saving = writing.has(step);
     const enter = () => take(host.valueOf('name'));
     return {
-      ...{ view, title, back },
+      view,
+      title,
+      back,
       pieces: [
         { is: 'field', key: 'name', label: text('Name'), start, problem: isMissed ? '' : problem, enter },
         ...more,
@@ -263,7 +269,9 @@ export function setSteps(host: StepsHost): Steps {
       },
     ];
     return {
-      ...{ view: `more ${id}`, title: nameOf(item), back: () => go(LIST, moreOf(id)) },
+      view: `more ${id}`,
+      title: nameOf(item),
+      back: () => go(LIST, moreOf(id)),
       pieces: [
         { is: 'text', text: summary(item), muted: true },
         {
@@ -289,7 +297,10 @@ export function setSteps(host: StepsHost): Steps {
     const saving = writing.has(step);
     const back = () => go({ is: 'more', id: item.id }, from);
     return {
-      ...{ view: `${from} ${item.id}`, title, back, asks: true },
+      view: `${from} ${item.id}`,
+      title,
+      back,
+      asks: true,
       pieces: [
         ...pieces,
         { is: 'text', text: problem, live: true },
@@ -309,7 +320,8 @@ export function setSteps(host: StepsHost): Steps {
   ];
   const replace = (item: SetItem) =>
     asked(item, 'replace', {
-      ...{ title: text('Update {name}?', { name: item.name }), take: text('Update') },
+      title: text('Update {name}?', { name: item.name }),
+      take: text('Update'),
       pieces: [...lines(text('Goes'), host.rowsOf(item)), ...lines(text('Comes'), host.rowsNow())],
       run: () => write(() => host.replace(item), stored),
     });
@@ -321,7 +333,8 @@ export function setSteps(host: StepsHost): Steps {
       host.say(text('{name} is deleted', { name: item.name }));
     };
     return asked(item, 'remove', {
-      ...{ title: text('Delete {name}?', { name: item.name }), take: text('Delete') },
+      title: text('Delete {name}?', { name: item.name }),
+      take: text('Delete'),
       pieces: [
         { is: 'lines', name: text('Indicators'), lines: host.rowsOf(item).map(titled) },
         { is: 'text', text: text('The indicators on your charts stay'), muted: true },
@@ -345,7 +358,10 @@ export function setSteps(host: StepsHost): Steps {
         host.close();
       });
     return {
-      ...{ view: `check ${item.id}`, title: nameOf(item), back, asks: true },
+      view: `check ${item.id}`,
+      title: nameOf(item),
+      back,
+      asks: true,
       pieces: [
         ...(changed.length
           ? [

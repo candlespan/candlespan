@@ -172,7 +172,9 @@ export function linked(options: LinkedOptions = {}): Linked {
               told.delete(tell);
             };
           },
-          ...{ set: own.set, update: own.update, activate: () => group.use(member) },
+          set: own.set,
+          update: own.update,
+          activate: () => group.use(member),
         },
         cleanup() {
           crossed.delete(show);

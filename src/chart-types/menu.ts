@@ -26,7 +26,10 @@ export function createTypeMenu(chart: ModuleChart, pick: (id: string, opener: Me
     const shown = failed.has(chosen.id) ? candles : chosen;
     const caption = text(shown.name);
     return {
-      ...{ name: text('Chart type'), caption, label: text('Chart type: {type}', { type: caption }), icon: shown.icon },
+      name: text('Chart type'),
+      caption,
+      label: text('Chart type: {type}', { type: caption }),
+      icon: shown.icon,
       items: available.map(({ id, name, icon }) => {
         const label = text(name);
         const off = failed.has(id) ? text('{module}: error', { module: label }) : undefined;

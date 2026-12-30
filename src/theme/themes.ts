@@ -52,7 +52,12 @@ function load(start: LoadTheme): Promise<Theme> {
 }
 
 const allIn = (color: string): Theme => ({
-  ...{ background: color, grid: color, text: color, up: color, down: color, crosshair: color },
+  background: color,
+  grid: color,
+  text: color,
+  up: color,
+  down: color,
+  crosshair: color,
   fontFamily: dark.fontFamily,
 });
 

@@ -29,7 +29,12 @@ import { localSaved } from '@candlespan/core/storage';
 export function show(container: HTMLElement, datafeed: Datafeed) {
   const { saved, save, moved } = localSaved('person-1', 'main');
   const chart = createChart(container, {
-    ...{ symbol: 'DEMO', interval: '1m', datafeed, saved, onSave: save, onChange: moved },
+    symbol: 'DEMO',
+    interval: '1m',
+    datafeed,
+    saved,
+    onSave: save,
+    onChange: moved,
     modules: [
       drawings({
         available: [

@@ -41,7 +41,9 @@ export function hitOf(
   const from = revision();
   const isGone = () => revision() !== from;
   return {
-    ...{ distance, guarded, icon },
+    distance,
+    guarded,
+    icon,
     get title() {
       return isGone() ? undefined : title(drawn);
     },

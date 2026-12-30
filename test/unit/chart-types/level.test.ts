@@ -30,15 +30,13 @@ function mount(
     type,
     { color: undefined, lineWidth: 2, level: null },
     {
-      ...{
-        level: () => level,
-        changed: {},
-        isNew: () => false,
-        text,
-        symbol: () => 'ACME',
-        format: (price) => price.toFixed(2),
-        open: undefined,
-      },
+      level: () => level,
+      changed: {},
+      isNew: () => false,
+      text,
+      symbol: () => 'ACME',
+      format: (price) => price.toFixed(2),
+      open: undefined,
       ...around,
     },
   );

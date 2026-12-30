@@ -43,7 +43,7 @@ const modules = [
   chartSettings(),
   intervalMenu(),
   indicators({
-    available: [...[sma, macd], mine],
+    available: [sma, macd, mine],
     initial: [...([{ id: 'sma' }, { id: 'macd' }] as const), { id: 'script:4f1c' }],
   }),
 ];
@@ -65,8 +65,13 @@ const lists: Record<string, AnyModule[]> = { '?modules': modules, '?form': [form
 lists['?editor'] = [modules.at(-1)!, editor];
 const { saved, save, moved } = localSaved('ann', 'main');
 export const chart = createChart(box, {
-  ...{ symbol: 'AAPL', interval: '1m', datafeed: feed, modules: lists[location.search] ?? [] },
-  ...{ saved, onSave: save, onChange: moved },
+  symbol: 'AAPL',
+  interval: '1m',
+  datafeed: feed,
+  modules: lists[location.search] ?? [],
+  saved,
+  onSave: save,
+  onChange: moved,
 });
 
 if (location.search === '?editor') {

@@ -10,7 +10,8 @@ test('every function that the sandbox gives is in the list, as its example calls
       .sort(),
   );
   expect(FUNCTIONS.find(({ name }) => name === 'ema')).toEqual({
-    ...{ name: 'ema', text: 'ema(20)' },
+    name: 'ema',
+    text: 'ema(20)',
     about: 'An average in which newer values count more. It starts with the simple average of its first length values.',
   });
   for (const { name, text, about } of FUNCTIONS)

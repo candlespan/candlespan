@@ -34,7 +34,9 @@ export function ownScripts({
   const never = (Object.keys(unsaved) as ScriptId[]).filter((id) => !scripts.some((each) => each.id === id));
   const all = [
     ...own.map(({ id, name, program, runningSource }) => ({
-      ...{ id, name: nameOf(id, name), isUnsaved: unsaved[id] !== undefined },
+      id,
+      name: nameOf(id, name),
+      isUnsaved: unsaved[id] !== undefined,
       hasError: !program || runningSource !== undefined,
       isWaiting: waiting?.ids.includes(id) ?? false,
     })),
@@ -65,7 +67,10 @@ export function listOf(
     .flatMap(({ id, name, author, source }) => (author === undefined || source === null ? [] : [{ id, name, author }]))
     .sort((a, b) => a.author.localeCompare(b.author));
   return {
-    ...{ name: text('My scripts'), caption, label: `${text('My scripts')}: ${caption}`, icon: '' },
+    name: text('My scripts'),
+    caption,
+    label: `${text('My scripts')}: ${caption}`,
+    icon: '',
     items: [
       // Or it would look as if the scripts were gone.
       ...(state.status === 'failed' || state.problem
@@ -81,7 +86,9 @@ export function listOf(
           ]
         : []),
       ...own.map(({ id, name, isUnsaved, hasError, isWaiting }) => ({
-        ...{ key: id, label: text(name), choice: { is: 'one' as const, on: id === session.id } },
+        key: id,
+        label: text(name),
+        choice: { is: 'one' as const, on: id === session.id },
         note: isUnsaved
           ? text('not saved')
           : hasError
@@ -99,7 +106,8 @@ export function listOf(
         off: state.status === 'ready' && !state.problem ? undefined : text('Not loaded. Try again'),
       },
       ...ofOthers.map(({ id, name, author }, i, all) => ({
-        ...{ key: id, label: text(name) },
+        key: id,
+        label: text(name),
         heading: author === all[i - 1]?.author ? undefined : text('From {author}', { author }),
       })),
       // "New script" has the first one.
@@ -118,7 +126,9 @@ export function listOf(
 export function actionsOf(text: ModuleChart['text'], session: EditorSession): MenuButtonContent {
   const item = (key: Action, label: string, off?: string) => ({ key, label, off });
   return {
-    ...{ name: text('This script'), caption: text('More'), icon: DOTS },
+    name: text('This script'),
+    caption: text('More'),
+    icon: DOTS,
     items: [
       item('rename', text('Rename'), session.canRename ? undefined : text('Change its name in the text')),
       item('export', text('Export')),

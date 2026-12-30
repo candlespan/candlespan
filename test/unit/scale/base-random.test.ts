@@ -25,7 +25,11 @@ const markets = Array.from({ length: 2000 }, (_, i) => market(i + 1));
 
 const scaleOf = ({ others, ...market }: Market) =>
   scaleInUse({
-    ...{ chosen: scaleWith({ labels: percent }, others), symbolName: 'MAIN', tickSize: 0.01, picked: null, held: null },
+    chosen: scaleWith({ labels: percent }, others),
+    symbolName: 'MAIN',
+    tickSize: 0.01,
+    picked: null,
+    held: null,
     ...market,
   });
 const counting = ({ others }: Market, { factors }: ReturnType<typeof scaleOf>) =>

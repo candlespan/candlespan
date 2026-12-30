@@ -68,7 +68,12 @@ async function setup({
         return end === undefined ? () => void feed.ended++ : (end as () => void);
       },
     },
-    ...{ symbol: 'aapl', id: 'AAPL', interval: '1m', clock, page, first },
+    symbol: 'aapl',
+    id: 'AAPL',
+    interval: '1m',
+    clock,
+    page,
+    first,
     wall: () => clock.now() + ahead,
     crossed: (before, now) => (crosses(when, 100, before, now) ? [alert] : []),
     fire: (_, fired) => void fires.push(fired),

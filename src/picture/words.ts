@@ -19,15 +19,13 @@ export const captionOf = (state: About, now: number): string => {
 export function fileName(state: About, now: number): string {
   const at = Object.fromEntries(
     new Intl.DateTimeFormat('en-US', {
-      ...{
-        timeZone: state.timezone ?? 'UTC',
-        hourCycle: 'h23',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-      },
+      timeZone: state.timezone ?? 'UTC',
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
     })
       .formatToParts(now)
       .map(({ type, value }) => [type, value]),

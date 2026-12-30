@@ -22,7 +22,13 @@ function browser({ list = [] as StoredScript[], room = Infinity } = {}) {
     const [errors, clock, own] = [[] as string[], new FakeClock(), tabs.open()];
     const changed = vi.fn<() => void>();
     const writing = new ScriptWriting({
-      ...{ clock, runner: new RealRunner(), time: () => ++ids, isBlocked: () => false, unsent, tabs: own, changed },
+      clock,
+      runner: new RealRunner(),
+      time: () => ++ids,
+      isBlocked: () => false,
+      unsent,
+      tabs: own,
+      changed,
       storage: { load: async () => [], save: async () => 'done', remove: async () => 'done' },
       storedOf: (id) => list.find((each) => each.id === id),
       put: (script) => void (list = [...list.filter(({ id }) => id !== script.id), script]),
@@ -172,15 +178,18 @@ test('a store that throws while it is read is reported, and writing goes on', as
     write: vi.fn<(key: string, entry: UnsavedText | null) => void>(),
   };
   const writing = new ScriptWriting({
-    ...{ clock: new FakeClock(), runner: new RealRunner(), time: () => 1, isBlocked: () => false, unsent, tabs },
-    ...{
-      storage: { load: async () => [], save: async () => 'done' },
-      storedOf: () => undefined,
-      put() {},
-      drop() {},
-      reload() {},
-      changed() {},
-    },
+    clock: new FakeClock(),
+    runner: new RealRunner(),
+    time: () => 1,
+    isBlocked: () => false,
+    unsent,
+    tabs,
+    storage: { load: async () => [], save: async () => 'done' },
+    storedOf: () => undefined,
+    put() {},
+    drop() {},
+    reload() {},
+    changed() {},
     report: (error) => void errors.push((error as Error).message),
   });
   writing.takeOver();

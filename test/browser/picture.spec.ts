@@ -31,12 +31,10 @@ async function mountPicture(
       const { rsi, sma } = harness;
       const modules = [
         ...(polish ? [harness.language(harness.pl)] : []),
-        ...[
-          harness.volume(),
-          harness.indicators({ available: [sma, rsi], initial: [{ id: 'sma' }, { id: 'rsi' }] }),
-          harness.picture(options),
-          harness.contextMenu(),
-        ],
+        harness.volume(),
+        harness.indicators({ available: [sma, rsi], initial: [{ id: 'sma' }, { id: 'rsi' }] }),
+        harness.picture(options),
+        harness.contextMenu(),
       ] as unknown as AnyModule[];
       window.chart = harness.mount({ width, height: 420, theme, chart: { modules } });
       window.picture = (window.chart.chart.modules as unknown as { picture: PictureApi }).picture;

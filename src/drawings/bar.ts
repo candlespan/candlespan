@@ -66,13 +66,11 @@ function menuControl(
       isNumber ? `${each}${input.unit ? ` ${input.unit}` : ''}` : text(input.labels?.[each] ?? String(each));
     const iconOf = (each: number | string) => (isNumber ? undefined : input.icons?.[each]);
     return {
-      ...{
-        name,
-        caption: labelOf(value),
-        label: `${name}: ${labelOf(value)}`,
-        icon: iconOf(value) ?? '',
-        word: !iconOf(value),
-      },
+      name,
+      caption: labelOf(value),
+      label: `${name}: ${labelOf(value)}`,
+      icon: iconOf(value) ?? '',
+      word: !iconOf(value),
       items: values.map((each) => ({
         key: String(each),
         label: labelOf(each),
@@ -97,15 +95,14 @@ export function createBar(
     null,
     'div',
     {
-      ...{
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        gap: '2px',
-        padding: '3px',
-        border: '1px solid var(--candlespan-border)',
-      },
-      ...{ borderRadius: 'calc(var(--candlespan-radius) * 1.375)', background: 'var(--candlespan-popover)' },
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: '2px',
+      padding: '3px',
+      border: '1px solid var(--candlespan-border)',
+      borderRadius: 'calc(var(--candlespan-radius) * 1.375)',
+      background: 'var(--candlespan-popover)',
       // `data-scrolls`: a press in it is none on the chart.
     },
     { role: 'group', 'data-part': 'drawing-bar', 'data-scrolls': '' },
@@ -137,7 +134,9 @@ export function createBar(
     hide: () => hideDrawing(drawings, key),
   };
   const contentOfMore = (): MenuButtonContent => ({
-    ...{ name: text('More'), caption: text('More'), icon: DOTS },
+    name: text('More'),
+    caption: text('More'),
+    icon: DOTS,
     items: [
       { key: 'settings', label: text('Settings'), icon: SLIDERS },
       { key: 'front', label: text('Bring to front'), icon: FRONT },
@@ -152,16 +151,16 @@ export function createBar(
   element.append(more.element);
   // A line of its own below the others, which does not make the bar wider.
   const old = shielded(element, 'div', {
-    ...{
-      display: 'none',
-      width: '0',
-      minWidth: '100%',
-      boxSizing: 'border-box',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: '8px',
-    },
-    ...{ margin: '3px 0 0', padding: '3px 0 0 11px', borderTop: '1px solid var(--candlespan-border)' },
+    display: 'none',
+    width: '0',
+    minWidth: '100%',
+    boxSizing: 'border-box',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '8px',
+    margin: '3px 0 0',
+    padding: '3px 0 0 11px',
+    borderTop: '1px solid var(--candlespan-border)',
   });
   const oldText = shielded(
     old,
@@ -216,8 +215,9 @@ export function createBar(
       const { locked = false } = drawing;
       setState(lock, 'aria-pressed', locked);
       if (locked !== isLocked) {
+        isLocked = locked;
         lock.replaceChildren();
-        icon(lock, (isLocked = locked) ? LOCK : UNLOCKED, { pointerEvents: 'none' });
+        icon(lock, isLocked ? LOCK : UNLOCKED, { pointerEvents: 'none' });
       }
       nameButton(copy, text('Copy'));
       nameButton(bin, text('Delete'));

@@ -1,11 +1,12 @@
-// Only rules that find mistakes, none about style. What the compiler and test/unit/architecture*.test.ts find is not here.
+// Rules that find mistakes. The format is the work of oxfmt (.oxfmtrc.jsonc), and what the compiler and test/unit/architecture*.test.ts
+// find is not here.
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "import"],
-  "categories": { "correctness": "off" },
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "categories": { "correctness": "error" },
   "options": { "typeAware": true },
   "rules": {
-    // A failure that nobody hears of. One that is meant has `void`.
+    // Besides that category: a failure that nobody hears of. One that is meant has `void`.
     "typescript/no-floating-promises": "error",
     // An async function whose caller waits for nothing.
     "typescript/no-misused-promises": "error",
@@ -13,10 +14,55 @@
     "typescript/switch-exhaustiveness-check": ["error", { "considerDefaultExhaustiveForUnions": true }],
     // Which file runs first depends on who imports it.
     "import/no-cycle": "error",
+
+    // `done ||= true` and `isOn ? add(it) : remove(it)` are fine as statements.
+    "no-unused-expressions": ["error", { "allowShortCircuit": true, "allowTernary": true }],
+
+    // The compiler finds these, and knows the files that Vite makes.
+    "no-unused-vars": "off",
+    "import/default": "off",
+    "import/namespace": "off",
+    // Our objects are made of functions that need no `this`.
+    "typescript/unbound-method": "off",
+    // It takes the styles of an element for a list.
+    "typescript/no-misused-spread": "off",
+    // `() => void (isOver || read())` returns nothing, whatever `read` returns.
+    "typescript/no-meaningless-void-operator": "off",
+    // `await null` lets the rest of the page run first.
+    "typescript/await-thenable": "off",
+    "unicorn/no-unnecessary-await": "off",
+    // `for (const each of [...all])` goes on when `all` changes on the way.
+    "unicorn/no-useless-spread": "off",
+    // A message about a wrong value has to show any value.
+    "typescript/restrict-template-expressions": "off",
+    "typescript/no-base-to-string": "off",
+    // Only another way to write the same.
+    "unicorn/no-new-array": "off",
+    "unicorn/prefer-string-starts-ends-with": "off",
   },
   "overrides": [
     // Tests do it on purpose, and in an example the browser says what has failed.
     { "files": ["test/**", "examples/**"], "rules": { "typescript/no-misused-promises": "off" } },
+    // Tests make wrong values and hostile code on purpose.
+    {
+      "files": ["test/**"],
+      "rules": {
+        "no-eval": "off",
+        "no-loss-of-precision": "off",
+        "no-setter-return": "off",
+        "no-sparse-arrays": "off",
+        "oxc/erasing-op": "off",
+        "typescript/no-array-delete": "off",
+        "typescript/no-implied-eval": "off",
+        "typescript/no-this-alias": "off",
+        "typescript/no-useless-default-assignment": "off",
+        "typescript/require-array-sort-compare": "off",
+        "unicorn/no-await-in-promise-methods": "off",
+        "unicorn/no-thenable": "off",
+      },
+    },
+    // Here an expression only has to compile, or not to.
+    { "files": ["test/types/**"], "rules": { "no-unused-expressions": "off" } },
   ],
   // As in tsconfig.json: these have types of their own.
   "ignorePatterns": [

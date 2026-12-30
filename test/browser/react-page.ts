@@ -56,7 +56,12 @@ function mount(given: Partial<Props> = {}, { wrap = (tree) => tree, useProps = (
   const first: Props = { ref, ...given, ...props };
   const { box, render, renderLater, unmount } = mountTree(tree(first), seen);
   return {
-    ...{ box, ref, feed: props.datafeed, seen, unmount, props: first as Props & PageProps },
+    box,
+    ref,
+    feed: props.datafeed,
+    seen,
+    unmount,
+    props: first as Props & PageProps,
     canvas: () => canvasIn(box),
     set(props: Partial<Props>, keep = true) {
       this.props = { ...(keep ? this.props : {}), ...props } as Props & PageProps;

@@ -40,7 +40,9 @@ export function hitsAt(
       if (distance > at.reach) return [];
       return [
         {
-          ...{ distance, guarded, icon },
+          distance,
+          guarded,
+          icon,
           get title() {
             return isThere(alert) ? title(alert) : undefined;
           },

@@ -73,7 +73,9 @@ function countsOf(placed: readonly Placed[]): Counts {
 }
 
 const add = (a: Counts, b: Counts): Counts => ({
-  ...{ total: a.total + b.total, buys: a.buys + b.buys, sells: a.sells + b.sells },
+  total: a.total + b.total,
+  buys: a.buys + b.buys,
+  sells: a.sells + b.sells,
   kinds: [...a.kinds, ...b.kinds.filter((kind) => !a.kinds.includes(kind))],
 });
 
@@ -227,15 +229,14 @@ export function signsOf(
     const [{ index, placed, hasNoRoom = false }] = group as [Part];
     const counts = group.map((each) => each.counts).reduce(add);
     signs.push({
-      ...{
-        x: centerOf(index),
-        y: height - HALF,
-        barX: x(index),
-        isAtPrice: false,
-        hasNoRoom: hasNoRoom && counts.total === 1,
-        counts,
-      },
-      ...{ first: placed[0]!, parts: group.map((each) => each.placed) },
+      x: centerOf(index),
+      y: height - HALF,
+      barX: x(index),
+      isAtPrice: false,
+      hasNoRoom: hasNoRoom && counts.total === 1,
+      counts,
+      first: placed[0]!,
+      parts: group.map((each) => each.placed),
     });
   }
   return signs;

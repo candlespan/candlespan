@@ -18,7 +18,10 @@ const [a, b] = [
 ];
 /** The next version, with another program. */
 const newer = (script: StoredScript): StoredScript => ({
-  ...{ ...script, version: 4, versionId: `${script.id} 4`, source: `${script.source} ` },
+  ...script,
+  version: 4,
+  versionId: `${script.id} 4`,
+  source: `${script.source} `,
   program: { ...script.program!, version: 4, code: `${script.program!.code} ` },
 });
 
@@ -29,7 +32,11 @@ function setup(options: Partial<ScriptsOptions> = {}, first: ScriptList = [a, b]
   const load = vi.fn<(signal: AbortSignal) => Promise<ScriptList>>(() => Promise.resolve(page.list));
   const onError = vi.fn<(error: unknown) => void>();
   const outside = {
-    ...{ time: () => 0, clock, openFrame: frames.open, channel: fakeChannel, openTab: new BrowserTabs().open },
+    time: () => 0,
+    clock,
+    openFrame: frames.open,
+    channel: fakeChannel,
+    openTab: new BrowserTabs().open,
     page: {
       visible: () => true,
       onLeave: (run: () => void) => {

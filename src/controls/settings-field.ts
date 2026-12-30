@@ -143,7 +143,10 @@ export function settingsField<Input extends Field>(
           ? 104
           : 92;
   const line = shielded(box, 'label', {
-    ...{ display: 'grid', gridTemplateColumns: `minmax(0, 1fr) ${width}px`, alignItems: 'center', gap: '12px' },
+    display: 'grid',
+    gridTemplateColumns: `minmax(0, 1fr) ${width}px`,
+    alignItems: 'center',
+    gap: '12px',
     ...(hasTouch() && { minHeight: '36px' }),
   });
   const caption = shielded(line, 'span', { overflowWrap: 'anywhere' });
@@ -163,7 +166,11 @@ export function settingsField<Input extends Field>(
     { id, 'aria-live': 'polite' },
   );
   return {
-    ...{ name, input, control: element, read, show },
+    name,
+    input,
+    control: element,
+    read,
+    show,
     speak(text) {
       setText(caption, text(input.label));
       speak?.(text);

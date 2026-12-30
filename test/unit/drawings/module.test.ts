@@ -204,7 +204,10 @@ test('a line that begins before the bars asks for older ones, for five pages at 
 
 test('a tool that fails costs its own drawings, and is told once', () => {
   const broken = defineDrawing({
-    ...{ id: 'broken', name: 'Broken', points: 2, inputs: {} },
+    id: 'broken',
+    name: 'Broken',
+    points: 2,
+    inputs: {},
     shapes() {
       throw new Error('no');
     },

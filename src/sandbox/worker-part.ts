@@ -17,6 +17,7 @@ export interface WorkerGlobal {
 
 function textIsCode(): boolean {
   try {
+    // oxlint-disable-next-line typescript/no-implied-eval -- it only asks whether the browser would allow it
     Function('');
     return true;
   } catch {

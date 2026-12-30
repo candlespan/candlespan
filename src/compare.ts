@@ -93,7 +93,9 @@ export function compare(
       const twinOf = (item: ComparedItem) =>
         list.items.find((other) => other !== item && other.symbol === item.symbol && other.datafeed === item.datafeed);
       const menu = rowMenu(chart, {
-        ...{ find, nameOf: symbols.nameOf, hasTwin: (item) => twinOf(item) !== undefined },
+        find,
+        nameOf: symbols.nameOf,
+        hasTwin: (item) => twinOf(item) !== undefined,
         change: (item, changes) => list.change(item, changes),
       });
       const field = compareField(chart, {
@@ -145,7 +147,9 @@ export function compare(
         chart,
         list,
         {
-          ...{ last: () => undo.last, labelOf: () => text('{symbol} removed', { symbol: removed }), isOn: hasMenu },
+          last: () => undo.last,
+          labelOf: () => text('{symbol} removed', { symbol: removed }),
+          isOn: hasMenu,
           undo() {
             undo.undo();
             field.say(text('{symbol} added', { symbol: removed }));

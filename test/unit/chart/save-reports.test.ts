@@ -37,7 +37,10 @@ async function setup({
     await Promise.resolve();
   }
   return {
-    ...{ calls, chart, saves, note },
+    calls,
+    chart,
+    saves,
+    note,
     does: (next: OnSave | undefined) => void (run = next),
     /** What the keeper does for a `set`. */
     set(text: SavedChart, counted?: object) {

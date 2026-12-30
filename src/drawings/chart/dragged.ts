@@ -50,7 +50,10 @@ export function gripAt(
   const place = found[by];
   if (!place && !level) return null;
   const grip = {
-    ...{ handle, by, level, free },
+    handle,
+    by,
+    level,
+    free,
     dx: place && !level ? frame.x(place.index) - at.x : 0,
     dy: free ? 0 : frame.y(points[handle?.[1] ?? by]!.price) - at.y,
   };

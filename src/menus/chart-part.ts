@@ -32,7 +32,8 @@ export function chartPart(
     fields: {
       ...pairs,
       [ONLY_HERE]: { type: 'switch', label: 'Colors only in this chart', default: false },
-      ...{ grid: grid!, legend: legend! },
+      grid: grid!,
+      legend: legend!,
       timezone: {
         type: 'choice',
         label: 'Time zone',

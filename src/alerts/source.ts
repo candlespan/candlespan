@@ -194,7 +194,8 @@ export function listOf({ source, clock, report, took, changed }: SourceParts): S
     get isSlow() {
       return isSlow;
     },
-    ...{ begin, take: (raw, begun) => take(raw, begun) },
+    begin,
+    take: (raw, begun) => take(raw, begun),
     read: () => void (isEnded || read()),
     wrote: () => void (writtenAt = begin()),
     retry: () => void (isEnded || start()),

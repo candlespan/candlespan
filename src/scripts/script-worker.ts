@@ -209,7 +209,16 @@ export class ScriptWorker {
     const { from, gone } = this.tape.next(series, bars, this.around.clock.now());
     const columns = columnsOf(bars, from);
     const order: RunOrder = {
-      ...{ run: ++this.orders, series, gone, from, columns, known, complete, last, warmup, describe },
+      run: ++this.orders,
+      series,
+      gone,
+      from,
+      columns,
+      known,
+      complete,
+      last,
+      warmup,
+      describe,
       closed: bars.at(-1)?.closed === true,
       // Without colors, so all of them are numbers.
       inputs: isTrial ? null : (inputs as RunOrder['inputs']),

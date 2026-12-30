@@ -413,7 +413,11 @@ describe('the buttons in the legend', () => {
   test('the title writes decimals as the language does, and nothing between the thousands', () => {
     const length = { type: 'number', label: 'Length', default: 2.5 };
     const half = defineIndicator({
-      ...{ ...sma, id: 'half', name: 'Half', inputs: { ...sma.inputs, length }, warmup: () => 0 },
+      ...sma,
+      id: 'half',
+      name: 'Half',
+      inputs: { ...sma.inputs, length },
+      warmup: () => 0,
       calculate: (bars: readonly Bar[]) => ({ value: bars.map(({ close }) => close) }),
     } as unknown as Indicator);
     const title = (length: number, locale?: string) =>

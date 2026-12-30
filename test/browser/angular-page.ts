@@ -94,7 +94,10 @@ function mount(given: Partial<PageProps> = {}, modulesOf?: () => ModuleEntry[], 
     box,
   );
   return {
-    ...{ box, seen, feed: first.datafeed, props: first as PageProps },
+    box,
+    seen,
+    feed: first.datafeed,
+    props: first as PageProps,
     ref: {
       get current() {
         return last?.chart() ?? null;

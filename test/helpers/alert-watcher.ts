@@ -55,7 +55,11 @@ export function watcher(...rows: AlertRow[]) {
   }));
   const changed = vi.fn<() => void>();
   const here = new Here({
-    ...{ list, clock, page, changed, source: { onlyHere: true, fire: store } as never },
+    list,
+    clock,
+    page,
+    changed,
+    source: { onlyHere: true, fire: store } as never,
     chart: {
       datafeed: () => now.feed.datafeed as never,
       scope: () => new AbortController(),

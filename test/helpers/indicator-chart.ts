@@ -59,7 +59,8 @@ export class IndicatorChart {
     const { panes } = this.fake.host;
     this.data.update(panes, { bars, symbol: info, complete, interval });
     return panes.map(({ layers, ...pane }) => ({
-      ...{ range: pane.range, format: pane.format },
+      range: pane.range,
+      format: pane.format,
       layers: layers.map((layer) => drawn(layer, { bars, ...shown })),
     }));
   }
@@ -87,14 +88,20 @@ function drawn(layer: Layer, { bars, from = 0, to = bars.length - 1, at = to }: 
   };
   const range = layer.range?.(from, to) ?? null;
   layer.draw(painter, {
-    ...{ bars, from, to, width: 16, height: 100, barWidth: 1, bodyWidth: 0.7, wickWidth: 1, legendHeight: 0 },
+    bars,
+    from,
+    to,
+    width: 16,
+    height: 100,
+    barWidth: 1,
+    bodyWidth: 0.7,
+    wickWidth: 1,
+    legendHeight: 0,
     theme: themeOf('#000000'),
-    ...{
-      x: (index: number) => index,
-      y: (value: number) => value,
-      value: (y: number) => y,
-      index: (x: number) => Math.round(x),
-    },
+    x: (index: number) => index,
+    y: (value: number) => value,
+    value: (y: number) => y,
+    index: (x: number) => Math.round(x),
   });
   const row = layer.legend?.(at) ?? null;
   return {

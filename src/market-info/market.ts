@@ -33,8 +33,13 @@ export interface Market {
 }
 
 const NOTHING: MarketNow = Object.freeze({
-  ...{ symbolId: null, answer: 'waiting', answered: null, info: null, state: null },
-  ...{ days: Object.freeze([]), timezone: null },
+  symbolId: null,
+  answer: 'waiting',
+  answered: null,
+  info: null,
+  state: null,
+  days: Object.freeze([]),
+  timezone: null,
 } as const);
 
 /**
@@ -121,7 +126,11 @@ export function createMarket(
       }
     }
     return {
-      ...{ symbolId: symbol.id, answer, answered, state: isKnown ? state : null, timezone },
+      symbolId: symbol.id,
+      answer,
+      answered,
+      state: isKnown ? state : null,
+      timezone,
       info: shown(info),
       days: days.map(({ isUsual: _, ...day }) => day),
     };

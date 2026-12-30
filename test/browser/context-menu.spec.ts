@@ -40,7 +40,8 @@ async function mountMenu(page: Page, setup: Setup = {}): Promise<void> {
       },
     };
     window.chart = mount({
-      ...{ width, height },
+      width,
+      height,
       chart: {
         modules: [
           ...(polish ? [language(pl)] : []),

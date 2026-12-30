@@ -39,8 +39,15 @@ export function choice(place: HTMLElement, attributes: Record<string, string>, p
     { border: 'input', fill: 'field' },
   );
   Object.assign(element.style, {
-    ...{ width: '100%', minWidth: '0', height: hasTouch() ? '36px' : '28px', minHeight: '0', padding: '0 26px 0 9px' },
-    ...{ justifyContent: 'start', borderRadius: innerCorner(), fontWeight: '400', ...forFingers() },
+    width: '100%',
+    minWidth: '0',
+    height: hasTouch() ? '36px' : '28px',
+    minHeight: '0',
+    padding: '0 26px 0 9px',
+    justifyContent: 'start',
+    borderRadius: innerCorner(),
+    fontWeight: '400',
+    ...forFingers(),
   });
   const words = shielded(element, 'span', {
     display: 'block',

@@ -14,8 +14,14 @@ const barsOf = (...closes: number[]) => closes.map((close, i) => bar(i, close));
 const main = barsOf(100, 104, 108, 110, 115, 121);
 const view = (from: number, to: number) => ({ from, to });
 const input: Input = {
-  ...{ chosen: { labels: rules }, symbolName: 'MAIN', tickSize: 0.01, bars: main, visible: view(0, 5) },
-  ...{ picked: null, others: [], held: null },
+  chosen: { labels: rules },
+  symbolName: 'MAIN',
+  tickSize: 0.01,
+  bars: main,
+  visible: view(0, 5),
+  picked: null,
+  others: [],
+  held: null,
 };
 
 const OLD = other('OLD', [10, 11, 12, 13, 14, 15]);

@@ -105,18 +105,16 @@ const sandboxHost = {
         Float64Array.from(own, (bar) => bar[name] ?? NaN),
       );
       port.postMessage({
-        ...{
-          run,
-          series: 'A',
-          gone: [],
-          from,
-          columns,
-          closed: bars.at(-1)!.closed === true,
-          inputs,
-          known,
-          last: false,
-          warmup: null,
-        },
+        run,
+        series: 'A',
+        gone: [],
+        from,
+        columns,
+        closed: bars.at(-1)!.closed === true,
+        inputs,
+        known,
+        last: false,
+        warmup: null,
         market: { symbol: 'ACME', tickSize: 0.01, timezone: 'America/New_York', interval: '1m' },
       } satisfies RunOrder);
     });

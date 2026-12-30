@@ -267,8 +267,14 @@ test('prefers-reduced-motion: no animation', async ({ page }) => {
 
 test('Retry, legend buttons, menu, form and search take radius and colors from theme.controls', async ({ page }) => {
   const controls = {
-    ...{ popover: '#102030', border: '#203040', input: '#304050', accent: '#405060' },
-    ...{ mutedForeground: '#aabbcc', ring: '#ffcc00', destructive: '#ff88aa', radius: 4 },
+    popover: '#102030',
+    border: '#203040',
+    input: '#304050',
+    accent: '#405060',
+    mutedForeground: '#aabbcc',
+    ring: '#ffcc00',
+    destructive: '#ff88aa',
+    radius: 4,
   };
   const [popover, border, , accent, muted, ring, destructive] = [
     'rgb(16, 32, 48)',
@@ -388,9 +394,13 @@ async function heights(page: Page) {
     const one = (selector: string) => height(document.querySelector(selector)!);
     const fields = [...document.querySelectorAll('[role=dialog] input')].map(height);
     return {
-      ...{ row: one('[data-part=top-row]'), search: one('[role=combobox]'), opener: one('[aria-haspopup=menu]') },
-      ...{ icon: one('[data-part=legend-action]'), close: one('[role=dialog] [aria-label=Close]') },
-      ...{ reset: one('[role=dialog] button:not([aria-label])'), box: fields },
+      row: one('[data-part=top-row]'),
+      search: one('[role=combobox]'),
+      opener: one('[aria-haspopup=menu]'),
+      icon: one('[data-part=legend-action]'),
+      close: one('[role=dialog] [aria-label=Close]'),
+      reset: one('[role=dialog] button:not([aria-label])'),
+      box: fields,
     };
   });
   return { ...singles, fields: [...new Set(box)], items: [...new Set(await boxHeights(page, 'menuitem'))] };

@@ -25,7 +25,11 @@ test('a time that no calendar has is none: it could not be written on the chart'
 test('everything that is right comes through as it was told', () => {
   const day = new Date('2027-01-05T15:00Z');
   const given = {
-    ...{ description: 'Acme', exchange: 'Northgate', kind: 'Share', base: 'EUR', hours: '24/7' },
+    description: 'Acme',
+    exchange: 'Northgate',
+    kind: 'Share',
+    base: 'EUR',
+    hours: '24/7',
     status: { state: 'open', until: 1000, closes: 900, reason: 'Late session' },
     groups: [
       {

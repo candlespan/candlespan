@@ -6,7 +6,9 @@ import { memoryTable } from '../../helpers/storage/memory-table.ts';
 
 const { signal } = new AbortController();
 const create = (id: string, price = 100): AlertChange => ({
-  ...{ kind: 'create', requestId: `r-${id}`, id },
+  kind: 'create',
+  requestId: `r-${id}`,
+  id,
   value: {
     symbolId: 'AAPL',
     rule: { kind: 'price', price, when: 'reaches' },

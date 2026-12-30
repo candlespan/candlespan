@@ -53,12 +53,15 @@ export function placed(
   const isWhole = points.length === tool.points;
   const each = Array.from({ length: tool.points }, (_, i) => Math.min(i, points.length - 1));
   const drawing = {
-    ...{
-      points: each.map((i) => pixels[i]!),
-      prices: each.map((i) => points[i]?.price as number),
-      bars: each.map((i) => found[i]?.index ?? null),
-    },
-    ...{ inputs, width, height, y, barAt: barAtOf(frame.bars), ...words },
+    points: each.map((i) => pixels[i]!),
+    prices: each.map((i) => points[i]?.price as number),
+    bars: each.map((i) => found[i]?.index ?? null),
+    inputs,
+    width,
+    height,
+    y,
+    barAt: barAtOf(frame.bars),
+    ...words,
   };
   const drawn: readonly Shape[] = isWhole || points.length > 1 ? tool.shapes(drawing) : [];
   const wanted: readonly Px[] = isWhole && tool.pointsAt ? tool.pointsAt(drawing) : pixels;

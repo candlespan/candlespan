@@ -46,7 +46,10 @@ export function waitingLayer(
       return {
         key: entry.id,
         note: noteOf(item, text),
-        ...{ label, values: [], always: true, actions },
+        label,
+        values: [],
+        always: true,
+        actions,
       };
     }),
   };

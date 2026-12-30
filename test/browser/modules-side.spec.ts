@@ -202,11 +202,10 @@ test('two elements at the side: the later one on top, and both can be reached', 
 test('the last element goes: the page is as before', async ({ page }) => {
   await mount(page, 900);
   const look = async () => ({
-    ...{ places: await places(page), picture: await picture(page) },
-    ...{
-      children: await page.evaluate(() => window.chart.box.children.length),
-      style: await root(page).evaluate((each) => each.style.cssText),
-    },
+    places: await places(page),
+    picture: await picture(page),
+    children: await page.evaluate(() => window.chart.box.children.length),
+    style: await root(page).evaluate((each) => each.style.cssText),
   });
   const before = await look();
   await page.evaluate(() => {

@@ -249,7 +249,9 @@ export function changesOf({ source, clock, list, report, changed }: ChangesParts
     get canUndo() {
       return canUndo();
     },
-    ...{ add, change, remove },
+    add,
+    change,
+    remove,
     async undo() {
       if (!canUndo()) return;
       const own = last!;

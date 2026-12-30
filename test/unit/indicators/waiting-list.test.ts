@@ -51,7 +51,11 @@ function chartWith({
   const layers = () => chart.frame({ bars }).flatMap(({ layers }) => layers);
   const row = () => layers().find(({ row }) => row?.key === ID)?.row;
   return {
-    ...{ chart, source, onChange, layers, row },
+    chart,
+    source,
+    onChange,
+    layers,
+    row,
     api: chart.fake.host.apis.indicators as unknown as IndicatorsApi,
     labels: () => layers().map(({ label }) => label),
     stored: () => (chart.fake.host.kept.saved.layout?.indicators as { active?: ActiveIndicator[] } | undefined)?.active,

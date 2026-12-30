@@ -157,7 +157,11 @@ export function profileOf(counted: Rows, tickSize: number, share: number): Omit<
   // Of a part nobody knows where most of it was.
   const levels = covered === bars ? levelsIn(amounts, share, (last - first + 1 - size) / 2 / size) : null;
   return {
-    ...{ rows, total, bars, covered, byPrice },
+    rows,
+    total,
+    bars,
+    covered,
+    byPrice,
     point: levels && rows[levels.point]!,
     area: levels && { low: rows[levels.low]!.low, high: rows[levels.high]!.high },
   };

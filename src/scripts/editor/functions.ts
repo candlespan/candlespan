@@ -26,7 +26,8 @@ export const FUNCTIONS: readonly HelpItem[] = [
   ...SDK.matchAll(/^\/\*\*\n((?: \*.*\n)+?) \*\/\nexport function (\w+)\(/gm),
 ].map(([, comment, name]) => ({
   // As its example calls it, so with a length that makes sense.
-  ...{ name: name!, text: new RegExp(`\\b${name}\\([^)]*\\)`).exec(comment!)?.[0] ?? `${name}()` },
+  name: name!,
+  text: new RegExp(`\\b${name}\\([^)]*\\)`).exec(comment!)?.[0] ?? `${name}()`,
   about: aboutOf(comment!),
 }));
 
@@ -35,7 +36,9 @@ const bar = /^export interface ScriptBar \{\n[^]*?^\}/m.exec(SDK)![0];
 export const OF_A_BAR: readonly HelpItem[] = [
   ...bar.matchAll(/^ {2}\/\*\*\n((?: {3}\*.*\n)+?) {3}\*\/\n {2}readonly (\w+):/gm),
 ].map(([, comment, name]) => ({
-  ...{ name: null, text: `bar.${name}`, about: aboutOf(comment!) },
+  name: null,
+  text: `bar.${name}`,
+  about: aboutOf(comment!),
 }));
 
 /** What brings a function into a text that does not import it yet. */

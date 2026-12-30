@@ -17,7 +17,9 @@ async function mount(page: Page, { search = true, polish, ...size }: Setup): Pro
       const { harness } = window;
       const { sma, ema, rsi, chartTypes, scales } = harness;
       window.chart = harness.mount({
-        ...{ ...size, bare: true, bars: 300 },
+        ...size,
+        bare: true,
+        bars: 300,
         chart: {
           timezone: 'Etc/UTC',
           modules: [

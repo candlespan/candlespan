@@ -190,7 +190,12 @@ function mainScale(
   const main = input.panes[0]!;
   const held = heldAxis(input.held, main, height, true);
   const inUse = scaleInUse({
-    ...{ chosen, symbolName, tickSize, bars, visible, picked },
+    chosen,
+    symbolName,
+    tickSize,
+    bars,
+    visible,
+    picked,
     held: held && { axis: held, before },
   });
   if (!visible) return { scale: inUse, auto: null, axis: null, ticks: [] };

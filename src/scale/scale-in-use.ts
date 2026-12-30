@@ -101,15 +101,13 @@ export interface ScaleInUse extends Counted {
 
 /** Prices on a linear axis, as without any module. */
 export const PRICES: ScaleInUse = {
-  ...{
-    logarithm: null,
-    linearFor: null,
-    rules: null,
-    labels: 'price',
-    base: null,
-    day: null,
-    factors: /* @__PURE__ */ new Map(),
-  },
+  logarithm: null,
+  linearFor: null,
+  rules: null,
+  labels: 'price',
+  base: null,
+  day: null,
+  factors: /* @__PURE__ */ new Map(),
 };
 
 export interface ScaleInput extends CountInput {

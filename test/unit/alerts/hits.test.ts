@@ -24,7 +24,10 @@ function setup() {
     isThere: ({ id }) => !gone.has(id),
     title: ({ id }) => id,
     items: () => [{ key: 'pause', label: 'Pause', run }],
-    ...{ press, drag, guarded: undefined, icon: 'M0 0' },
+    press,
+    drag,
+    guarded: undefined,
+    icon: 'M0 0',
   };
   return {
     press,

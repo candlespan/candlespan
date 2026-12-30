@@ -35,12 +35,13 @@ export function createCapsule(attributes: Record<string, string> = {}): HTMLElem
     null,
     'div',
     {
-      ...{ display: 'flex', flex: 'none', alignItems: 'center', padding: '1px' },
-      ...{
-        border: '1px solid var(--candlespan-border)',
-        borderRadius: BUTTON_RADIUS,
-        background: 'var(--candlespan-field)',
-      },
+      display: 'flex',
+      flex: 'none',
+      alignItems: 'center',
+      padding: '1px',
+      border: '1px solid var(--candlespan-border)',
+      borderRadius: BUTTON_RADIUS,
+      background: 'var(--candlespan-field)',
     },
     attributes,
   );

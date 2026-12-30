@@ -66,7 +66,7 @@ export function pageOf(here: LayoutsHere, clock = { now: 0 }, storage?: LayoutSt
     timers,
   );
   const chart = (name: string, symbol = 'ACME', interval: Interval = '1h', shares = true) => {
-    const at = { ...{ symbol, interval }, ...store.last(name) };
+    const at = { symbol, interval, ...store.last(name) };
     const own = { saved: {} as SavedChart, shares, shown: 0 };
     const to: ChartWithLayouts = {
       state: () => ({ ...at }) as ChartState,
@@ -85,7 +85,10 @@ export function pageOf(here: LayoutsHere, clock = { now: 0 }, storage?: LayoutSt
     const joined = store.join(name, to);
     own.saved = joined.saved;
     return {
-      ...{ at, own, go: to.go, leave: joined.leave },
+      at,
+      own,
+      go: to.go,
+      leave: joined.leave,
       /** As a trader does it in a form. */
       set(changes: SavedChart) {
         const before = own.saved;

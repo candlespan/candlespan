@@ -56,17 +56,16 @@ export interface Pieces {
 
 export function createPieces(meant: (event: MouseEvent) => boolean): Pieces {
   const element = shielded(null, 'div', {
-    ...{
-      display: 'flex',
-      flexDirection: 'column',
-      flex: '0 1 auto',
-      minHeight: '0',
-      gap: '12px',
-      overflow: 'auto',
-      overscrollBehavior: 'contain',
-    },
+    display: 'flex',
+    flexDirection: 'column',
+    flex: '0 1 auto',
+    minHeight: '0',
+    gap: '12px',
+    overflow: 'auto',
+    overscrollBehavior: 'contain',
     // Room for the frame of what has the focus, and for the rows, which are wider than the texts. Without it all would move sideways.
-    ...{ margin: '-4px -14px', padding: '4px 14px' },
+    margin: '-4px -14px',
+    padding: '4px 14px',
   });
   const targets = new Map<string, HTMLElement>();
   /** What a press does now. A drawn button stays while its texts do, and what it is about can have changed. */
@@ -191,7 +190,8 @@ export function createPieces(meant: (event: MouseEvent) => boolean): Pieces {
       { id, 'aria-live': 'polite' },
     );
     const made = {
-      ...{ box, input },
+      box,
+      input,
       say(problem: string) {
         setText(reason, problem);
         reason.style.marginTop = problem ? '4px' : '0';

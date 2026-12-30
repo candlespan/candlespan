@@ -95,8 +95,11 @@ test('prices below 0', () => {
 test('every hour of made-up bars is the same in its day', () => {
   const hours = generateBars(24 * 60, { step: HOUR, start: at('2026-01-05') });
   const own = Array.from({ length: 60 }, (_, i) => hours.slice(i * 24, i * 24 + 24)).map((day) => ({
-    ...{ time: day[0]!.time, open: day[0]!.open, close: day.at(-1)!.close },
-    ...{ high: Math.max(...day.map(({ high }) => high)), low: Math.min(...day.map(({ low }) => low)) },
+    time: day[0]!.time,
+    open: day[0]!.open,
+    close: day.at(-1)!.close,
+    high: Math.max(...day.map(({ high }) => high)),
+    low: Math.min(...day.map(({ low }) => low)),
   }));
   const wrong = hours.filter(
     ({ time, open }) => since({ time, interval: '1h', open }, own, '1D', false, 'UTC') !== 'same',

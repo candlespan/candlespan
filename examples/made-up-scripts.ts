@@ -14,7 +14,13 @@ function stored(id: string, name: string, definition: Definition, source: string
     .replace(/^import (\{.*\}) from '@candlespan\/scripts\/sdk'/, "const $1 = require('@candlespan/scripts/sdk')")
     .replace('export default ', 'exports.default = ');
   return {
-    ...{ id: `script:${id}`, version: 1, versionId: `${id}-1`, basedOn: null, name, author, source },
+    id: `script:${id}`,
+    version: 1,
+    versionId: `${id}-1`,
+    basedOn: null,
+    name,
+    author,
+    source,
     program: { format: 1, version: 1, code, definition },
   };
 }

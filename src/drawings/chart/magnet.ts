@@ -14,7 +14,10 @@ const FINGER = 22;
 
 /** Ctrl, on a Mac Cmd, turns the magnet around while it is held. */
 export const aimOf = ({ x, y, shift, ctrl, touch }: PointerAt, isOn: boolean): Aim => ({
-  ...{ x, y, shift, magnet: isOn === ctrl ? 0 : touch ? FINGER : MOUSE },
+  x,
+  y,
+  shift,
+  magnet: isOn === ctrl ? 0 : touch ? FINGER : MOUSE,
 });
 
 /** The open, high, low or close of this bar that is nearest to `y`. Null: none is near, or there is no bar. */

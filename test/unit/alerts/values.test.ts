@@ -9,7 +9,11 @@ const ALL = { available: ['reaches', 'up', 'down'], channels: { push: 'Push' } }
 
 test('a new alert reaches from both sides, has no text, and stands on a step', () => {
   expect(readNew({ symbolId: 'AAPL', price: 0.05 * 3 }, AAPL, ALL)).toEqual({
-    ...{ symbolId: 'AAPL', tickSize: 0.05, text: '', paused: false, channels: [] },
+    symbolId: 'AAPL',
+    tickSize: 0.05,
+    text: '',
+    paused: false,
+    channels: [],
     rule: { kind: 'price', price: 0.15, when: 'reaches' },
   });
 });

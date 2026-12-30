@@ -263,7 +263,11 @@ export function openForm(
       const written = () => formatTime(Date.parse(clock().day), '1D', 'UTC', locale);
       opener.addEventListener('click', () => {
         const content = {
-          ...{ title: `${name}: ${text('Date')}`, start: clock().day, min: FIRST_DAY, max: LAST_DAY, locale },
+          title: `${name}: ${text('Date')}`,
+          start: clock().day,
+          min: FIRST_DAY,
+          max: LAST_DAY,
+          locale,
           today: Temporal.Now.plainDateISO(zone()).toString(),
           texts: { today: text('Today'), earlier: text('Earlier'), later: text('Later') },
         };

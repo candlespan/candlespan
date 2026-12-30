@@ -34,13 +34,13 @@ export function calendarOf(timezone: string, interval: string): Calendar {
     const newMonth =
       dayBefore === -Infinity || (day !== dayBefore && dateOf(day).slice(0, 7) !== dateOf(dayBefore).slice(0, 7));
     return {
-      ...{
-        date: dateOf(day),
-        hour: Math.floor(minutes / 60),
-        minute: minutes % 60,
-        weekday: day + 4 - weekOf(day) * 7,
-      },
-      ...{ newDay: day !== dayBefore, newWeek, newMonth },
+      date: dateOf(day),
+      hour: Math.floor(minutes / 60),
+      minute: minutes % 60,
+      weekday: day + 4 - weekOf(day) * 7,
+      newDay: day !== dayBefore,
+      newWeek,
+      newMonth,
     };
   };
 }

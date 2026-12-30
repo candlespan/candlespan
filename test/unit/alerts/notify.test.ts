@@ -81,7 +81,13 @@ function setup() {
   const card = placed[0]!.element;
   const buttons = () => (card.isHidden ? [] : card.all('button'));
   return {
-    ...{ notify, open, changed, focus, errors, placed, card },
+    notify,
+    open,
+    changed,
+    focus,
+    errors,
+    placed,
+    card,
     /** What a trader reads on the card, one line for each. */
     get lines() {
       return buttons().flatMap((each, i) => (i % 2 ? [] : [each.textContent]));

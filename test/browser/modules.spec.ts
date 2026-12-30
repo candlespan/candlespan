@@ -142,7 +142,9 @@ test('update({ modules }) in one call: one frame, no blank canvas, and who stays
     return { requested, blank, attached, frames, again: [b, c].map(({ seen }) => [seen.attached, seen.cleaned]) };
   });
   expect(result).toEqual({
-    ...{ requested: 1, blank: false, frames: 2 },
+    requested: 1,
+    blank: false,
+    frames: 2,
     attached: [
       [1, 1],
       [1, 0],
@@ -419,11 +421,12 @@ test('destroy removes elements, listeners and panes', async ({ page }) => {
     chart.update({ modules: [harness.study('b')] });
     await new Promise((resolve) => setTimeout(resolve, 100));
     return {
-      ...{ shown, children: box.childNodes.length, connected: input.isConnected, listeners: live() - before },
-      ...{
-        cleaned: module.seen.cleaned,
-        quiet: String(calls) === String([module.seen.draws, module.seen.states.length]),
-      },
+      shown,
+      children: box.childNodes.length,
+      connected: input.isConnected,
+      listeners: live() - before,
+      cleaned: module.seen.cleaned,
+      quiet: String(calls) === String([module.seen.draws, module.seen.states.length]),
     };
   });
   expect(result).toEqual({ shown: true, children: 0, connected: false, listeners: 0, cleaned: 1, quiet: true });
@@ -455,28 +458,27 @@ test('no WebGL: modules are attached, nothing of theirs is shown, destroy cleans
     chart.destroy();
     const codes = errors.map(({ code }) => code);
     return {
-      ...{
-        early,
-        text,
-        attached,
-        changed,
-        codes,
-        cleaned: b.seen.cleaned,
-        left: box.childNodes.length,
-        calls: feed.calls,
-      },
+      early,
+      text,
+      attached,
+      changed,
+      codes,
+      cleaned: b.seen.cleaned,
+      left: box.childNodes.length,
+      calls: feed.calls,
       state: [state!.symbol, state!.info, state!.status, state!.live],
       themes: a.seen.states.map(({ theme }) => theme.background),
     };
   });
   expect(result).toEqual({
-    ...{
-      early: 0,
-      text: expect.stringMatching(/^bad: error.*WebGL2 is not available/),
-      attached: [1, 0, false],
-      changed: [1, 1],
-    },
-    ...{ codes: ['webgl-unavailable', 'module-failed'], cleaned: 1, left: 0, calls: [] },
+    early: 0,
+    text: expect.stringMatching(/^bad: error.*WebGL2 is not available/),
+    attached: [1, 0, false],
+    changed: [1, 1],
+    codes: ['webgl-unavailable', 'module-failed'],
+    cleaned: 1,
+    left: 0,
+    calls: [],
     // The one of the harness comes with the list.
     themes: ['#101114', '#000000'],
     state: ['AAPL', null, 'failed', false],

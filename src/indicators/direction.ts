@@ -71,14 +71,16 @@ export const aroon = /* @__PURE__ */ defineLive(
 
 export const aroonOscillator = /* @__PURE__ */ oneLine(
   {
-    ...{
-      id: 'aroon-oscillator',
-      name: 'Aroon Oscillator',
-      description: 'Aroon up less Aroon down',
-      keywords: ['Chande'],
-      group: TREND,
-    },
-    ...{ length: 25, color: ORANGE, range: { min: -100, max: 100 }, levels: [0], decimals: 1 },
+    id: 'aroon-oscillator',
+    name: 'Aroon Oscillator',
+    description: 'Aroon up less Aroon down',
+    keywords: ['Chande'],
+    group: TREND,
+    length: 25,
+    color: ORANGE,
+    range: { min: -100, max: 100 },
+    levels: [0],
+    decimals: 1,
   },
   (length) => length,
   (bars, length) => {

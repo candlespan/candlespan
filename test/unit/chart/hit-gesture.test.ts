@@ -68,8 +68,13 @@ test('the last move was outside of the pane: `edge`, also when the chart moved u
   gesture.move({ x: 50, y: 60 });
   gesture.release({ x: 50, y: 60 });
   expect(calls).toEqual([
-    ...['drag 178.00', 'move 300.00', 'release 300.00 edge'],
-    ...['drag 298.00', 'move 300.00', 'move 240.00', 'release 240.00'],
+    'drag 178.00',
+    'move 300.00',
+    'release 300.00 edge',
+    'drag 298.00',
+    'move 300.00',
+    'move 240.00',
+    'release 240.00',
   ]);
 });
 

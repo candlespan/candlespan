@@ -36,21 +36,23 @@ exports.default = script({ plots: { value: { type: 'line' } }, start({ length },
 } })`;
 
 const scriptOf = (name: string, version: number): StoredScript => ({
-  ...{
-    ...stored({ source: null }),
-    id: `script:${name}`,
-    version,
-    versionId: `${name}${version}`,
-    name: `${name}${version}`,
-  },
+  ...stored({ source: null }),
+  id: `script:${name}`,
+  version,
+  versionId: `${name}${version}`,
+  name: `${name}${version}`,
   program: {
-    ...{ format: 1, version, code: codeOf(name, version) },
+    format: 1,
+    version,
+    code: codeOf(name, version),
     definition: {
       inputs: {
         length: { type: 'integer', label: 'Length', default: 3, min: 1, max: 500 },
         color: { type: 'color', label: 'Color', default: '#3b82f6' },
       },
-      ...{ pane: 'main', plots: { value: { type: 'line', color: 'color' } }, history: 'all' },
+      pane: 'main',
+      plots: { value: { type: 'line', color: 'color' } },
+      history: 'all',
     },
   },
 });
@@ -197,7 +199,10 @@ async function play(seed: number): Promise<void> {
   let [isHidden, blocked] = [false, [] as ScriptId[]];
   const scripts = createScripts(
     {
-      ...{ sandbox: '/sandbox.html', runs, limits: { lag: LAG }, onError() {} },
+      sandbox: '/sandbox.html',
+      runs,
+      limits: { lag: LAG },
+      onError() {},
       storage: { load: async () => Object.entries(versions).map(([name, version]) => scriptOf(name, version)) },
     },
     {
@@ -237,11 +242,9 @@ async function play(seed: number): Promise<void> {
   const newBar = (time: number): Bar => ({ ...bar(time, pick(10, 99)), volume: pick(0, 900) });
   const markets = ['ACME', 'Banana'].flatMap((name) =>
     (['1m', '15m'] as const).map((interval): Market => ({
-      ...{
-        symbol: { id: name, name, tickSize: 0.01, timezone: 'UTC', intervals: [] },
-        interval,
-        complete: pick(0, 3) > 0,
-      },
+      symbol: { id: name, name, tickSize: 0.01, timezone: 'UTC', intervals: [] },
+      interval,
+      complete: pick(0, 3) > 0,
       bars: Array.from({ length: pick(2, 20) }, (_, i) => newBar(1000 + i)),
     })),
   );

@@ -4,10 +4,7 @@ import { files, importsOf, packageOf, type SourceFile } from '../helpers/sources
 
 /** Only types, which the build puts into the core: how what a storage keeps looks, what the indicators take, and what finds a symbol. */
 const TYPES_OF: Readonly<Record<string, readonly string[]>> = {
-  storage: [
-    ...['src/alerts/types.ts', 'src/indicators/sets/stored.ts', 'src/layouts/types.ts'],
-    'src/scripts/types.ts',
-  ],
+  storage: ['src/alerts/types.ts', 'src/indicators/sets/stored.ts', 'src/layouts/types.ts', 'src/scripts/types.ts'],
   scripts: ['src/indicators/define.ts', 'src/indicators/later.ts', 'src/indicators/source.ts'],
   script: ['src/indicators/later.ts'],
   tradingview: ['src/symbol-search.ts'],

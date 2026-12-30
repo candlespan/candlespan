@@ -42,7 +42,14 @@ function setup(options?: Partial<VolumeOptions>, more: ModuleEntry[] = []) {
       text() {},
     };
     const frame: Frame = {
-      ...{ bars: shown, from, to, width: 800, height: 500, barWidth: 10, bodyWidth: 7, wickWidth: 1 },
+      bars: shown,
+      from,
+      to,
+      width: 800,
+      height: 500,
+      barWidth: 10,
+      bodyWidth: 7,
+      wickWidth: 1,
       theme: chart.state.current.theme,
       x: (index) => index * 10 + 5,
       y: () => 0,
@@ -381,12 +388,15 @@ function setupPane(options?: VolumeOptions) {
         void columns.push({ y, height, color }),
     };
     const frame = {
-      ...{ bars: shown, from: 0, to: shown.length - 1, height: 100, barWidth: 10, bodyWidth: 7 },
-      ...{
-        theme: chart.state.current.theme,
-        x: (index: number) => index * 10 + 5,
-        y: (value: number) => 100 - value / 100,
-      },
+      bars: shown,
+      from: 0,
+      to: shown.length - 1,
+      height: 100,
+      barWidth: 10,
+      bodyWidth: 7,
+      theme: chart.state.current.theme,
+      x: (index: number) => index * 10 + 5,
+      y: (value: number) => 100 - value / 100,
     };
     of.draw(painter as unknown as Painter, frame as unknown as Frame);
     return columns;

@@ -1,15 +1,44 @@
 import { expect, test, vi } from 'vitest';
-import { Readouts } from '../../../src/chart/readout.ts';
+import { barReadout, Readouts } from '../../../src/chart/readout.ts';
 import type { Readout } from '../../../src/types.ts';
 import { FakeChart, fakeModule } from '../../helpers/fake-module.ts';
 
 const readoutOf = (symbol: string, close = 1): Readout => ({
-  ...{ symbol, interval: '1D', time: 'today', selected: false, direction: 'up', live: true },
+  symbol,
+  interval: '1D',
+  time: 'today',
+  selected: false,
+  direction: 'up',
+  live: true,
   bar: { time: 0, open: 1, high: 1, low: 1, close },
   prices: { open: '1', high: '1', low: '1', close: String(close) },
   last: { price: close, text: String(close), time: 0 },
   notices: [],
   rows: [{ key: '1:SMA', pane: 0, label: 'SMA', values: [{ text: String(close), color: 'red' }] }],
+});
+
+test('the readout of a bar has a copy of the bar, its time in full, and the last price', () => {
+  const bar = { time: 5, open: 1, high: 4, low: 0.5, close: 3 };
+  const last = { time: 9, open: 3, high: 3, low: 2, close: 2 };
+  const quote = {
+    interval: '1D',
+    selected: true,
+    format: (price: number) => `$${price}`,
+    time: (length: string) => `${length} time`,
+  } as unknown as Parameters<typeof barReadout>[0];
+  const readout = barReadout(quote, { symbol: 'A', bar, last, live: true });
+  expect(readout).toEqual({
+    symbol: 'A',
+    interval: '1D',
+    bar,
+    time: 'full time',
+    selected: true,
+    direction: 'up',
+    live: true,
+    prices: { open: '$1', high: '$4', low: '$0.5', close: '$3' },
+    last: { price: 2, text: '$2', time: 9 },
+  });
+  expect(readout.bar).not.toBe(bar);
 });
 
 test('nobody hears the same twice, and a listener that comes later gets the last one at once', () => {

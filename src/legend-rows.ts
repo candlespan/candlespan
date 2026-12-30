@@ -27,7 +27,8 @@ function readRow(row: LegendRow | null | undefined): LegendRow | null {
     always: row.always,
     label: String(row.label),
     values: row.values.map(({ text, color, late, extra }) => ({
-      ...{ text: String(text), color: String(color) },
+      text: String(text),
+      color: String(color),
       ...(late && { late: true }),
       ...(extra && { extra: true }),
     })),

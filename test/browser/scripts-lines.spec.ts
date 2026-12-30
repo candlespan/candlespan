@@ -35,11 +35,13 @@ const inRun: Record<string, { code: string; line: number; text: RegExp }> = {
       '  }',
       '} })',
     ),
-    ...{ line: 4, text: /^TypeError: / },
+    line: 4,
+    text: /^TypeError: /,
   },
   'an error of the script': {
     code: lines(`exports.default = script({ ${plots}, start() {`, "  throw new Error('no volume')", '} })'),
-    ...{ line: 3, text: /^Error: no volume$/ },
+    line: 3,
+    text: /^Error: no volume$/,
   },
   'a wrong call of a function of ours': {
     code: lines(
@@ -49,7 +51,8 @@ const inRun: Record<string, { code: string; line: number; text: RegExp }> = {
       '  return ({ close }) => ({ value: average(close) })',
       '} })',
     ),
-    ...{ line: 4, text: /length/ },
+    line: 4,
+    text: /length/,
   },
   'in a callback': {
     code: lines(
@@ -58,14 +61,16 @@ const inRun: Record<string, { code: string; line: number; text: RegExp }> = {
       '  return () => ({ value: broken() })',
       '} })',
     ),
-    ...{ line: 2, text: /^TypeError: / },
+    line: 2,
+    text: /^TypeError: /,
   },
   'a full stack': {
     code: lines(
       'const deep = () => deep() + 1',
       `exports.default = script({ ${plots}, start: () => () => ({ value: deep() }) })`,
     ),
-    ...{ line: 2, text: /^(RangeError|InternalError): / },
+    line: 2,
+    text: /^(RangeError|InternalError): /,
   },
 };
 for (const [name, { code, line, text }] of Object.entries(inRun)) {

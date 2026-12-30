@@ -25,7 +25,9 @@ function setup(isSafari = false, isMeant: Parameters<typeof ownPress>[1] = () =>
   const person = hands<null>((_, act) => act(), isSafari);
   const at = (timeStamp = time) => ({ timeStamp });
   return {
-    ...{ heard, say, button },
+    heard,
+    say,
+    button,
     down: (way: Way, when?: number) => person.down(way, button, null, at(when)),
     up: (way: Way) => person.up(way, at()),
     enter: () => person.enter(button, null, at()),

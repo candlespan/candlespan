@@ -27,6 +27,21 @@ test('the buttons of a row as words, and the removal last', () => {
   expect(pressed).toEqual(['settings', 'hide', 'undo', 'remove']);
 });
 
+test('each icon has its own word', () => {
+  const words = {
+    settings: 'Settings!',
+    edit: 'Edit!',
+    show: 'Show!',
+    hide: 'Hide!',
+    again: 'Try again!',
+    remove: 'Remove!',
+  };
+  for (const [icon, word] of Object.entries(words) as [keyof typeof words, string][]) {
+    const [item] = rowItems({ label: 'EMA', values: [], actions: [{ icon, label: 'long', run() {} }] }, text);
+    expect(item!.label).toBe(word);
+  }
+});
+
 test('without buttons there is no menu', () => {
   expect(rowItems({ label: 'Volume', values: [] }, text)).toEqual([]);
 });

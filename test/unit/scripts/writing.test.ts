@@ -50,7 +50,12 @@ function setup({
     return answer as StoreAnswer;
   });
   const around = {
-    ...{ clock, runner, time: () => 36 ** 3, isBlocked: () => false, unsent: null, tabs: new BrowserTabs().open() },
+    clock,
+    runner,
+    time: () => 36 ** 3,
+    isBlocked: () => false,
+    unsent: null,
+    tabs: new BrowserTabs().open(),
     storage: { load: async () => [], save },
     storedOf: (id: ScriptId) => scripts.get(id),
     put: vi.fn<WritingAround['put']>((script) => void scripts.set(script.id, script)),
@@ -78,7 +83,8 @@ test('a new script: it is tried with its own defaults, stored with source and pr
   });
   const [[script]] = save.mock.calls as [[StoredScript]];
   expect(script.program).toMatchObject({
-    ...{ format: 1, version: 1 },
+    format: 1,
+    version: 1,
     definition: { pane: 'main', inputs: { length: { default: 2 } }, plots: { value: { type: 'line', color: 'line' } } },
   });
   expect(script.program!.code).not.toContain(': ScriptBar');
@@ -152,8 +158,11 @@ describe('a text that does not work is stored, and says why', () => {
       await writing.save(before.id, trial);
     }
     expect(save.mock.calls.at(-1)![0]).toMatchObject({
-      ...{ version: 5, name: 'Two averages', source: 'const b = {' },
-      ...{ program: before.program, runningSource: 'the text that worked' },
+      version: 5,
+      name: 'Two averages',
+      source: 'const b = {',
+      program: before.program,
+      runningSource: 'the text that worked',
     });
   });
 });

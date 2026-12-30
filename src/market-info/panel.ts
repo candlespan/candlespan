@@ -80,21 +80,22 @@ export function createPanel(close: () => void, retry: () => void): MarketPanel {
     'div',
     { display: 'block', paddingRight: '36px', fontSize: '14px', fontWeight: '600', outline: 'none' },
     {
-      ...{ role: 'heading', 'aria-level': '2', tabindex: '-1' },
+      role: 'heading',
+      'aria-level': '2',
+      tabindex: '-1',
     },
   );
   const part = () => shielded(inner, 'div', { display: 'block' });
   const [who, state, hours, facts] = [part(), part(), part(), part()];
   const pinned = shielded(element, 'div', {
-    ...{
-      display: 'none',
-      position: 'sticky',
-      bottom: '0',
-      padding: '10px 14px',
-      overflowWrap: 'anywhere',
-      whiteSpace: 'pre-line',
-    },
-    ...{ borderTop: '1px solid var(--candlespan-border)', background: 'var(--candlespan-popover)' },
+    display: 'none',
+    position: 'sticky',
+    bottom: '0',
+    padding: '10px 14px',
+    overflowWrap: 'anywhere',
+    whiteSpace: 'pre-line',
+    borderTop: '1px solid var(--candlespan-border)',
+    background: 'var(--candlespan-popover)',
   });
   // At the end for the Tab key, which should begin with what there is to read.
   const cross = iconButton(element, CROSS);
@@ -161,8 +162,13 @@ export function createPanel(close: () => void, retry: () => void): MarketPanel {
       if (now.answer === 'waiting') write(state, text('Loading'), { marginTop: '12px', color: MUTED });
       if (!doubt) return;
       const row = shielded(state, 'div', {
-        ...{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '12px', padding: '8px 10px' },
-        ...{ border: '1px solid var(--candlespan-border)', borderRadius: 'var(--candlespan-radius)' },
+        display: 'flex',
+        alignItems: 'center',
+        gap: '8px',
+        marginTop: '12px',
+        padding: '8px 10px',
+        border: '1px solid var(--candlespan-border)',
+        borderRadius: 'var(--candlespan-radius)',
       });
       write(row, doubt, { flex: '1' });
       const again = button(row);

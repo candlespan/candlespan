@@ -15,9 +15,15 @@ export function field(
     'input',
     {
       ...FONT,
-      ...{ display: 'block', width: '100%', height: hasTouch() ? '36px' : '28px', minWidth: '0', padding: '0 9px' },
-      ...{ border: '1px solid transparent', borderRadius: innerCorner() },
-      ...{ cursor: 'text', textOverflow: 'ellipsis' },
+      display: 'block',
+      width: '100%',
+      height: hasTouch() ? '36px' : '28px',
+      minWidth: '0',
+      padding: '0 9px',
+      border: '1px solid transparent',
+      borderRadius: innerCorner(),
+      cursor: 'text',
+      textOverflow: 'ellipsis',
       ...style,
     },
     { type: 'text', autocomplete: 'off', ...attributes },
@@ -32,7 +38,10 @@ export const forFingers = (): Partial<CSSStyleDeclaration> => (hasTouch() ? { fo
 /** What a field for a color shows: over what the browser paints, which is another thing in each. `place` has a `position`. */
 export const swatchOver = (place: HTMLElement): HTMLElement =>
   shielded(place, 'span', {
-    ...{ display: 'block', position: 'absolute', inset: '4px', pointerEvents: 'none' },
+    display: 'block',
+    position: 'absolute',
+    inset: '4px',
+    pointerEvents: 'none',
     borderRadius: `max(0px, ${innerCorner()} - 4px)`,
     // Or high contrast would hide the color that it is about.
     forcedColorAdjust: 'none',

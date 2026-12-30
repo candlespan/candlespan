@@ -19,7 +19,10 @@ test.describe('screenshots', () => {
         Object.assign(document.body.style, { margin: '0', display: 'grid', gridTemplateColumns: 'repeat(3, 360px)' });
         window.charts = [candles, bars, line, area, hollowCandles, heikinAshi].map((type) =>
           harness.mount({
-            ...{ theme, width: 360, height: 200, bars: 60 },
+            theme,
+            width: 360,
+            height: 200,
+            bars: 60,
             chart: { modules: [chartType({ available: [type] })] },
           }),
         );
@@ -29,7 +32,12 @@ test.describe('screenshots', () => {
         .toBe(true);
       await nextFrame(page);
       expect(await page.evaluate(() => window.charts.map(({ chart }) => chart.state.chartType))).toEqual([
-        ...['candles', 'bars', 'line', 'area', 'hollow-candles', 'heikin-ashi'],
+        'candles',
+        'bars',
+        'line',
+        'area',
+        'hollow-candles',
+        'heikin-ashi',
       ]);
       await expect(page).toHaveScreenshot(`six-types-${theme}.png`, { threshold: 0.05 });
     });

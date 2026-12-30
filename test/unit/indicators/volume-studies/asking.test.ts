@@ -37,7 +37,11 @@ function detailsOf(answer: (request: VolumeRequest, signal: AbortSignal) => unkn
     { interval = '1m', tickSize = 1, id = 'ACME' }: { interval?: Interval; tickSize?: number; id?: string } = {},
   ) => ({ bars, interval, complete: true, symbol: { id, tickSize } }) as unknown as Data;
   return {
-    ...{ clock, getVolume, around, details, source },
+    clock,
+    getVolume,
+    around,
+    details,
+    source,
     want: (
       bars: readonly Bar[],
       ranges: readonly Range[] = [{ from: 0, to: bars.length - 1 }],

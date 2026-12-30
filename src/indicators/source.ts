@@ -82,8 +82,12 @@ export interface UsableState extends Pick<SourceState, 'status' | 'problem' | 'm
 
 /** In place of a state that cannot be read. */
 export const UNREADABLE: UsableState = {
-  ...{ status: 'failed', missing: { text: '' }, groups: [] },
-  ...{ definitions: new Map(), unfinished: new Map(), refused: new Set() },
+  status: 'failed',
+  missing: { text: '' },
+  groups: [],
+  definitions: new Map(),
+  unfinished: new Map(),
+  refused: new Set(),
 };
 
 function checkedUnfinished({ id, name, note }: Unfinished): Unfinished {

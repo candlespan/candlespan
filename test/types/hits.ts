@@ -18,13 +18,14 @@ export const full: Layer = {
   draw() {},
   hit: (at, frame) => [
     {
-      ...{ distance: 0, cursor: 'grab', title: 'Stop 100', icon: 'M4 12h16' },
-      ...{
-        selected: at.shift || at.ctrl || at.alt,
-        covers: false,
-        inside: false,
-        guarded: at.index === frame.index(at.x) ? hitList : undefined,
-      },
+      distance: 0,
+      cursor: 'grab',
+      title: 'Stop 100',
+      icon: 'M4 12h16',
+      selected: at.shift || at.ctrl || at.alt,
+      covers: false,
+      inside: false,
+      guarded: at.index === frame.index(at.x) ? hitList : undefined,
       press() {},
       drag: () => hold,
       menu: () => true,

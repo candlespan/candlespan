@@ -36,20 +36,13 @@ async function mountAll(page: Page, { controls = true, width = 800, panels = fal
       const { bars, candles, chartType, line } = harness.chartTypes;
       const { sma, rsi } = harness;
       const modules = [
-        ...[chartType({ available: [candles, bars, line], controls }), harness.scales.priceScale({ controls })],
-        ...[
-          harness.intervalMenu({ controls }),
-          harness.navigation({ controls }),
-          harness.symbolSearch({ search, controls }),
-        ],
-        ...[
-          harness.compare({ search, controls }),
-          harness.layouts({
-            store: harness.layoutStore({ here: harness.localLayouts('ann') }),
-            chart: 'main',
-            controls,
-          }),
-        ],
+        chartType({ available: [candles, bars, line], controls }),
+        harness.scales.priceScale({ controls }),
+        harness.intervalMenu({ controls }),
+        harness.navigation({ controls }),
+        harness.symbolSearch({ search, controls }),
+        harness.compare({ search, controls }),
+        harness.layouts({ store: harness.layoutStore({ here: harness.localLayouts('ann') }), chart: 'main', controls }),
         harness.indicators({ available: [sma, rsi], initial: [{ id: 'sma' }], controls }),
         harness.drawings({ available: harness.drawingTools, controls }),
         ...(panels

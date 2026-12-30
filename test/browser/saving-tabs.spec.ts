@@ -35,7 +35,13 @@ async function visit(page: Page, user = 'ann'): Promise<Page> {
       harness.language({ locale: 'en-US' }),
     ];
     const chart = {
-      ...{ symbol, interval, barWidth, modules, saved: mine.saved, onSave: mine.save, onChange: mine.moved },
+      symbol,
+      interval,
+      barWidth,
+      modules,
+      saved: mine.saved,
+      onSave: mine.save,
+      onChange: mine.moved,
       onError: ({ code }: ChartError) => void errors.push(code),
     };
     window.chart = harness.mount({ bare: true, chart });

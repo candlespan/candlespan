@@ -88,9 +88,15 @@ export async function mountScales(page: Page, setup: Setup = {}): Promise<void> 
         return new Promise((resolve) => (window.arrive = () => resolve(acme().slice(0, 60))));
       };
       window.chart = harness.mount({
-        ...{ width, bare: true },
+        width,
+        bare: true,
         chart: {
-          ...{ symbol, interval, timezone: 'Etc/UTC', legend, view: { barWidth }, modules: modules(polish) },
+          symbol,
+          interval,
+          timezone: 'Etc/UTC',
+          legend,
+          view: { barWidth },
+          modules: modules(polish),
           datafeed: waits ? { ...datafeed, getBars: half } : datafeed,
           onChange: (state) => window.states.push(state),
         },

@@ -103,7 +103,8 @@ exports.default = script({ plots: { quick: { type: 'line' } }, start() { for (;;
       program: { ...averages.program!, code },
     } as const;
     window.timed = window.harness.scripts({
-      ...{ sandbox: '/sandbox.html', limits: { run: 10_000 } },
+      sandbox: '/sandbox.html',
+      limits: { run: 10_000 },
       storage: { load: async () => [averages, endless] },
     });
   });

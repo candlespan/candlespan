@@ -24,5 +24,5 @@ test('a number that a trader has written into a name is not given twice', () => 
     shown(['script:1', 'Trend'], ['script:2', 'Trend'], ['script:3', 'Trend (2)'], ['script:4', 'Trend']).map(
       ([, name]) => name,
     ),
-  ).toEqual([...['Trend', 'Trend (3)', 'Trend (2)', 'Trend (4)']]);
+  ).toEqual(['Trend', 'Trend (3)', 'Trend (2)', 'Trend (4)']);
 });

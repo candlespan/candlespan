@@ -58,7 +58,10 @@ export function createControls(
     const on = tools.find(({ id }) => id === tool);
     const name = text('Draw');
     return {
-      ...{ name, caption: name, label: on ? `${name}: ${text(on.name)}` : name, icon: on?.icon ?? PENCIL },
+      name,
+      caption: name,
+      label: on ? `${name}: ${text(on.name)}` : name,
+      icon: on?.icon ?? PENCIL,
       items: tools.map(({ id, name, icon }) => ({
         key: id,
         label: text(name),
@@ -117,7 +120,11 @@ export function createControls(
     const { tool, canUndo, canRedo, allHidden, drawings: all } = drawings.state;
     const { now, fixed } = settings;
     const toggle = (key: 'magnet' | 'keep', label: string, icon: string): BarItem => ({
-      ...{ key, label, icon, pressed: now[key], disabled: fixed.includes(key) },
+      key,
+      label,
+      icon,
+      pressed: now[key],
+      disabled: fixed.includes(key),
       press: () => settings.set({ [key]: !settings.now[key] }),
     });
     left.show(
@@ -180,7 +187,10 @@ export function createControls(
   const rowOf = (tools: Tools): readonly RowButton[] => {
     const { tool, canUndo, canRedo } = drawings.state;
     const ofTools = tools.map(({ id, name, icon }) => ({
-      ...{ key: id, label: text(name), icon, pressed: tool === id },
+      key: id,
+      label: text(name),
+      icon,
+      pressed: tool === id,
       press: () => press(id),
     }));
     const { drawings: all, allHidden } = drawings.state;

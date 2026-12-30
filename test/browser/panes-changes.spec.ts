@@ -110,8 +110,11 @@ for (const place of places) {
           chart.feed.info = { ...chart.feed.info, name: 'NEW' };
           chart.feed.pages = [
             harness.generateBars(120, { step: 86_400_000 }).map(({ time, open, high, low, close }) => ({
-              ...{ time, open: open + 1000, high: high + 1000 },
-              ...{ low: low + 1000, close: close + 1000 },
+              time,
+              open: open + 1000,
+              high: high + 1000,
+              low: low + 1000,
+              close: close + 1000,
             })),
           ];
           chart.chart.update(change === 'symbol' ? { symbol: 'NEW' } : { interval: '1h' });
@@ -144,8 +147,11 @@ for (const place of places) {
         window.seen = [];
         window.act = () => {
           const bars = harness.generateBars(120, { step: 86_400_000 }).map(({ time }) => ({
-            ...{ time, open: 1000, high: 1001 },
-            ...{ low: 999, close: 1000 },
+            time,
+            open: 1000,
+            high: 1001,
+            low: 999,
+            close: 1000,
           }));
           const pages = [new Promise<typeof bars>((resolve) => Object.assign(window, { answer: () => resolve(bars) }))];
           if (change === 'reload()') {

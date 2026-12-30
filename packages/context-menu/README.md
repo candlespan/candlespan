@@ -17,7 +17,9 @@ import { chartSettings } from '@candlespan/toolbar/chart-settings';
 
 export function show(container: HTMLElement, datafeed: Datafeed, addAlert: (symbol: string, price: number) => void) {
   return createChart(container, {
-    ...{ symbol: 'DEMO', interval: '1m', datafeed },
+    symbol: 'DEMO',
+    interval: '1m',
+    datafeed,
     modules: [
       contextMenu(),
       customMenuItem({

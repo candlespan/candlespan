@@ -151,7 +151,10 @@ export function attachAlerts(
     if (source) {
       const news = firedSince();
       const list = listOf({
-        ...{ source, clock, report: reportError, changed: show },
+        source,
+        clock,
+        report: reportError,
+        changed: show,
         took(begun) {
           changes.took(begun);
           // In this browser only the tab that was first tells of it.
@@ -201,14 +204,12 @@ export function attachAlerts(
   const board = (): Board => {
     const data = seat.now;
     return {
-      ...{
-        now,
-        words: words(),
-        canWrite: canWrite(),
-        isHere: !!account?.here,
-        available: options.available,
-        channels: options.channels,
-      },
+      now,
+      words: words(),
+      canWrite: canWrite(),
+      isHere: !!account?.here,
+      available: options.available,
+      channels: options.channels,
       symbol: data?.symbol ?? null,
       last: data?.bars.at(-1)!.close ?? null,
       reasonOf: (alert) => account?.here?.reasonOf(alert) ?? null,
@@ -216,7 +217,11 @@ export function attachAlerts(
   };
   const notify = notifyOn({ chart, open: () => dialog.openList(), changed: () => dialog.refresh() });
   const dialog = alertsDialog({
-    ...{ chart, board, notify, problem: () => problem, form: () => options.form },
+    chart,
+    board,
+    notify,
+    problem: () => problem,
+    form: () => options.form,
     actions: { pause: (...given) => actions.pause(...given), remove: (item) => actions.remove(item) },
     save({ item, symbolId }, { rule: { price, when }, ...fields }) {
       const own = account;
@@ -288,7 +293,9 @@ export function attachAlerts(
   const leavePage = page.watch((woke) => woke && account?.list.read());
   setSource();
   const layer: AlertLayer = new AlertLayer({
-    ...{ seat, measure, hasFinger: hasTouch },
+    seat,
+    measure,
+    hasFinger: hasTouch,
     needsBefore: (time) => account?.here?.needsBefore(time) ?? false,
     held: () => held,
     hits(painted, at) {
@@ -296,13 +303,18 @@ export function attachAlerts(
       // Of the same person too.
       const isSame = (alert: Alert) => account === own && isThere(alert);
       return hitsAt(painted, at, {
-        ...{ isThere: isSame, guarded: hitList, icon: BELL, title: nameOf },
+        isThere: isSame,
+        guarded: hitList,
+        icon: BELL,
+        title: nameOf,
         press: (alert) => (canWrite() ? editAt(alert) : dialog.openList()),
         items: (alert) => (canWrite() ? alertItems(alert, text, actions) : []),
         drag: canWrite()
           ? (alert, start) =>
               holdAlert(alert, start, {
-                ...{ show: setHeld, isThere: isSame, tickSize: state.info!.tickSize },
+                show: setHeld,
+                isThere: isSame,
+                tickSize: state.info!.tickSize,
                 frame: () => layer.frame!,
                 drop: (item, price) => attempt(() => api.change(item, { rule: { ...item.rule, price } })),
                 // It can have been cut there, so nobody has chosen this price yet.
@@ -394,7 +406,8 @@ export function attachAlerts(
     plus?.remove();
     plus = options.plus
       ? plusAtCrosshair(chart, {
-          ...{ name: text('New alert at this price'), part: 'alert-plus' },
+          name: text('New alert at this price'),
+          part: 'alert-plus',
           has: () => !!seat.now && canWrite(),
           at(value) {
             const { price, item } = newAt(value) ?? { price: value };

@@ -152,7 +152,9 @@ export function compareField(chart: ModuleChart, on: FieldEvents): CompareField 
     });
     const takeOff = chart.addElement('top', root);
     return {
-      ...{ root, say, close },
+      root,
+      say,
+      close,
       get field() {
         return field;
       },

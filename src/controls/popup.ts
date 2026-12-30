@@ -31,8 +31,11 @@ export function popup(
     'div',
     {
       ...FONT,
-      ...{ display: 'flex', flexDirection: 'column', position: 'absolute' },
-      ...{ overflow: 'auto', overscrollBehavior: 'contain' },
+      display: 'flex',
+      flexDirection: 'column',
+      position: 'absolute',
+      overflow: 'auto',
+      overscrollBehavior: 'contain',
       border: '1px solid transparent',
       borderRadius: corner(),
       ...shadow('0 0 0 0.5px rgb(0 0 0 / 0.16), 0 10px 30px -6px rgb(0 0 0 / 0.3)'),
@@ -83,9 +86,16 @@ export function fadeIn(popup: HTMLElement): void {
 
 /** Of an item in a list. */
 export const itemStyle = (): Partial<CSSStyleDeclaration> => ({
-  ...{ display: 'flex', flex: 'none', width: '100%', minHeight: hasTouch() ? '44px' : '34px', padding: '6px 10px' },
-  ...{ borderRadius: innerCorner(), outlineOffset: '-1px' },
-  ...{ textAlign: 'left', overflowWrap: 'anywhere', cursor: 'pointer' },
+  display: 'flex',
+  flex: 'none',
+  width: '100%',
+  minHeight: hasTouch() ? '44px' : '34px',
+  padding: '6px 10px',
+  borderRadius: innerCorner(),
+  outlineOffset: '-1px',
+  textAlign: 'left',
+  overflowWrap: 'anywhere',
+  cursor: 'pointer',
 });
 
 /** `next` is what Enter would take. It has a line too, which stays with forced colors, where backgrounds are left out. */

@@ -104,16 +104,16 @@ export function createPanel(text: ModuleChart['text'], phone: boolean, events: P
     null,
     'section',
     {
-      ...{
-        display: 'flex',
-        flexDirection: 'column',
-        position: 'relative',
-        width: '100%',
-        height: '100%',
-        outline: 'none',
-      },
+      display: 'flex',
+      flexDirection: 'column',
+      position: 'relative',
+      width: '100%',
+      height: '100%',
+      outline: 'none',
       // Monaco gets the color of what it stands on.
-      ...{ background: 'inherit', fontSize: '13px', lineHeight: '20px' },
+      background: 'inherit',
+      fontSize: '13px',
+      lineHeight: '20px',
     },
     { 'data-part': 'script-editor', tabindex: '-1' },
   );
@@ -186,14 +186,12 @@ export function createPanel(text: ModuleChart['text'], phone: boolean, events: P
     Object.assign(state.style, { order: '1', flexBasis: '100%', marginRight: '-32px' });
   }
   const host = shielded(body, 'div', {
-    ...{
-      display: 'block',
-      position: 'relative',
-      flex: '1 1 240px',
-      minHeight: '120px',
-      overflow: 'hidden',
-      background: 'inherit',
-    },
+    display: 'block',
+    position: 'relative',
+    flex: '1 1 240px',
+    minHeight: '120px',
+    overflow: 'hidden',
+    background: 'inherit',
   });
   const below = shielded(null, 'div', {
     display: 'flex',
@@ -299,7 +297,9 @@ export function createPanel(text: ModuleChart['text'], phone: boolean, events: P
       const isPlace = line !== null;
       const part = shielded(row, isPlace ? 'button' : 'div', {
         ...itemStyle(),
-        ...{ minHeight: '0', padding: '4px 8px', cursor: isPlace ? 'pointer' : 'auto' },
+        minHeight: '0',
+        padding: '4px 8px',
+        cursor: isPlace ? 'pointer' : 'auto',
         ...(isPlace ? {} : { color: RED }),
       });
       if (isPlace) {

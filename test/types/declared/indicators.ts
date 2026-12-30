@@ -3,7 +3,12 @@ import { indicatorSets } from '../../../src/indicators/sets.ts';
 import { volumeStudies } from '../../../src/indicators/volume-studies.ts';
 
 export const change = defineIndicator({
-  ...{ id: 'change', name: 'Change', pane: 'own', range: undefined, levels: undefined, decimals: undefined },
+  id: 'change',
+  name: 'Change',
+  pane: 'own',
+  range: undefined,
+  levels: undefined,
+  decimals: undefined,
   inputs: { color: { type: 'color', label: 'Color', default: '#3b82f6' } },
   warmup: () => 0,
   plots: { value: { type: 'line', color: 'color' } },

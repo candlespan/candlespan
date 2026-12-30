@@ -16,13 +16,11 @@ const wordsOf = (language: Language = { locale: 'en-US' }): Words => ({
   locale: language.locale,
 });
 const known = (hours: MarketHours, more: Partial<Known> = {}): Known => ({
-  ...{
-    times: marketTimes(hours, NEW_YORK, true, null),
-    status: null,
-    isFresh: true,
-    isStatusFresh: true,
-    isSure: true,
-  },
+  times: marketTimes(hours, NEW_YORK, true, null),
+  status: null,
+  isFresh: true,
+  isStatusFresh: true,
+  isSure: true,
   ...more,
 });
 
@@ -95,13 +93,18 @@ test('the hours of a share', () => {
   );
   // On another clock.
   expect(rows('2026-12-23T15:00Z', HOURS.shares, 'Asia/Tokyo')!.slice(0, 4)).toEqual([
-    ...['Wed, Dec 23', 'Pre-market 18:00 – 23:30', '> Main session 23:30 – Thu 06:00', 'After hours Thu 06:00 – 10:00'],
+    'Wed, Dec 23',
+    'Pre-market 18:00 – 23:30',
+    '> Main session 23:30 – Thu 06:00',
+    'After hours Thu 06:00 – 10:00',
   ]);
 });
 
 test('sessions that touch are one, also with those before today', () => {
   expect(rows('2026-12-23T12:00Z', HOURS.forex)).toEqual([
-    ...['> Sun, Dec 20 17:00 – Thu 17:00', 'Fri, Dec 25 Closed (Christmas)', 'Sun, Dec 27 17:00 – Tue 17:00'],
+    '> Sun, Dec 20 17:00 – Thu 17:00',
+    'Fri, Dec 25 Closed (Christmas)',
+    'Sun, Dec 27 17:00 – Tue 17:00',
   ]);
   // The holidays are known until the new year, so a row that goes on after it is in doubt.
   expect(rows('2026-12-30T12:00Z', HOURS.forex)).toEqual([
@@ -114,16 +117,15 @@ test('sessions that touch are one, also with those before today', () => {
 
 test('a break, a night, and a day with other hours and no name', () => {
   expect(rows('2026-12-21T03:00Z', HOURS.tokyo, 'Asia/Tokyo')!.slice(0, 4)).toEqual([
-    ...[
-      'Today',
-      'Main session 09:00 – 11:30',
-      'Main session 12:30 – 15:30',
-      'Tue, Dec 22 09:00 – 11:30, 12:30 – 15:30',
-    ],
+    'Today',
+    'Main session 09:00 – 11:30',
+    'Main session 12:30 – 15:30',
+    'Tue, Dec 22 09:00 – 11:30, 12:30 – 15:30',
   ]);
   const futures = { ...HOURS.futures, exceptions: { '2026-12-24': ['18:00-13:15'] } };
   expect(rows('2026-12-23T12:00Z', futures)!.slice(0, 2)).toEqual([
-    ...['> Tue, Dec 22 18:00 – Wed 17:00', 'Today 18:00 – Thu 13:15 (Other hours than usual)'],
+    '> Tue, Dec 22 18:00 – Wed 17:00',
+    'Today 18:00 – Thu 13:15 (Other hours than usual)',
   ]);
 });
 
@@ -133,7 +135,9 @@ test('a day with early hours only, one that is in doubt, and one that ends at mi
     exceptions: { '2026-12-24': ['09:30-16:00'] },
   };
   expect(rows('2026-12-23T12:00Z', early)).toEqual([
-    ...['Today', '> Pre-market 04:00 – 09:30', 'Thu, Dec 24 09:30 – 16:00 (Other hours than usual)'],
+    'Today',
+    '> Pre-market 04:00 – 09:30',
+    'Thu, Dec 24 09:30 – 16:00 (Other hours than usual)',
   ]);
   // They are over, and a usual day without a main session has no row.
   expect(rows('2026-12-23T15:00Z', early)).toEqual(['Thu, Dec 24 09:30 – 16:00 (Other hours than usual)']);

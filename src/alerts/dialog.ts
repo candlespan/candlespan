@@ -268,7 +268,11 @@ export function alertsDialog(parts: DialogParts): AlertsDialog {
     draw();
     theirs.fill((element, { signal }) =>
       fill({
-        ...{ element, signal, item: own.item, symbolId: own.symbolId, fields: own.fields },
+        element,
+        signal,
+        item: own.item,
+        symbolId: own.symbolId,
+        fields: own.fields,
         tickSize: tickOf(own.item ?? own, board())!,
         save: async (fields) => {
           // It can be another person by now.

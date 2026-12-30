@@ -16,15 +16,16 @@ const layer: Layer = { draw() {} };
 function laidOut(closes: readonly number[], changes: Partial<PanesInput> = {}, height = 400) {
   const input: PanesInput = {
     bars: closes.map((close, i) => bar(i, close)),
-    ...{ panes: [{ layers: [layer] }], manualRange: null, held: null, before: PRICES },
-    ...{
-      chosen: { labels: percent },
-      picked: null,
-      symbolName: 'WTI',
-      tickSize: 0.01,
-      language: { locale: 'en-US' },
-      config: resolveConfig({}),
-    },
+    panes: [{ layers: [layer] }],
+    manualRange: null,
+    held: null,
+    before: PRICES,
+    chosen: { labels: percent },
+    picked: null,
+    symbolName: 'WTI',
+    tickSize: 0.01,
+    language: { locale: 'en-US' },
+    config: resolveConfig({}),
     ...changes,
   };
   const { scale, auto, panes } = layoutPanes(input, height, { from: 0, to: closes.length - 1 });

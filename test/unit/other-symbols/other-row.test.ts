@@ -41,10 +41,8 @@ test('the last bar is closed and it trades on: also the newest price', () => {
 
 const own = { label: '', values: [], actions: [] };
 const ready = {
-  ...{
-    info: { id: 'SPX', name: 'S&P 500', tickSize: 0.01, timezone: 'Etc/UTC', intervals: [], currency: 'USD' },
-    bars: days({ 9: 5, 12: 6 }),
-  },
+  info: { id: 'SPX', name: 'S&P 500', tickSize: 0.01, timezone: 'Etc/UTC', intervals: [], currency: 'USD' },
+  bars: days({ 9: 5, 12: 6 }),
   ...({ status: 'ready', live: true, message: null, format: (price: number) => price.toFixed(2) } as const),
 };
 type Changes = Partial<Omit<OtherFacts, 'symbol'>> & { symbol?: Partial<OtherFacts['symbol']> };
@@ -52,17 +50,18 @@ type Changes = Partial<Omit<OtherFacts, 'symbol'>> & { symbol?: Partial<OtherFac
 /** The whole row as one text, with a ! for `always`, and the kind of its note. */
 function said({ symbol, ...changes }: Changes = {}): string | null {
   const row = otherRow({
-    ...{
-      symbol: { ...ready, ...symbol },
-      missing: null,
-      name: 'SPX',
-      color: 'red',
-      quote: { price: 6, from: null, newest: null },
-      percent: '+20.00%',
-      without: null,
-      wanted: 'percent',
-    },
-    ...{ currency: 'USD', own, language: { locale: 'en-GB' }, dateOf },
+    symbol: { ...ready, ...symbol },
+    missing: null,
+    name: 'SPX',
+    color: 'red',
+    quote: { price: 6, from: null, newest: null },
+    percent: '+20.00%',
+    without: null,
+    wanted: 'percent',
+    currency: 'USD',
+    own,
+    language: { locale: 'en-GB' },
+    dateOf,
     ...changes,
   });
   if (!row) return null;

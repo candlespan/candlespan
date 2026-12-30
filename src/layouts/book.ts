@@ -121,7 +121,10 @@ export class LayoutBook {
     const { rev, sent } = there ?? {};
     const base = there && 'base' in there ? there.base : there?.value;
     this.write(id, {
-      ...{ value, at, rev, sent },
+      value,
+      at,
+      rev,
+      sent,
       ...(rev !== undefined && !sameJson(base, value) && { base }),
       ...((keep || there?.keep) && { keep: true }),
     });

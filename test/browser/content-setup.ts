@@ -57,7 +57,8 @@ export async function mountContent(page: Page, setup: Setup = {}): Promise<void>
       return window.answers!.shift() ?? true;
     };
     window.chart = mount({
-      ...{ width, height },
+      width,
+      height,
       chart: {
         modules: [
           ...(polish ? [language(pl)] : []),
@@ -70,12 +71,10 @@ export async function mountContent(page: Page, setup: Setup = {}): Promise<void>
           }),
           customPanel({ name: 'other', title: 'Other', content: contentOf('other') }),
           customDialog({
-            ...{
-              name: 'deposit',
-              title: 'Deposit',
-              content: contentOf('deposit'),
-              onOpenChange: onOpenChange('deposit'),
-            },
+            name: 'deposit',
+            title: 'Deposit',
+            content: contentOf('deposit'),
+            onOpenChange: onOpenChange('deposit'),
             ...(asks && { beforeClose }),
             ...dialog,
           }),

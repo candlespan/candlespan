@@ -51,7 +51,9 @@ export async function mount(
         harness.compare({ search, ...options, onChange: (symbols) => void window.compared.push(symbols) }),
       ];
       window.chart = harness.mount({
-        ...{ bare: true, width, height: 400 },
+        bare: true,
+        width,
+        height: 400,
         chart: {
           ...chart,
           symbol: 'ACME',

@@ -24,7 +24,9 @@ export const documents: Document[] = globSync(
 
 export function samplesOf({ path, text }: Document): Sample[] {
   return [...text.matchAll(/^```(\w+)\n(.*?)^```$/gms)].map(({ 1: language, 2: code, index }) => ({
-    ...{ path, language: language!, code: code! },
+    path,
+    language: language!,
+    code: code!,
     line: text.slice(0, index).split('\n').length + 1,
   }));
 }

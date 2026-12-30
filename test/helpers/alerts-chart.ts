@@ -99,13 +99,11 @@ export async function chartWith(
     },
     addElement: (_: string, element: DomElement) => add(element),
     text: (words: string, values: Record<string, never> = {}) => translate(undefined, words, values),
-    ...{
-      scope: () => owner,
-      datafeed: () => datafeed,
-      focus() {},
-      redraw: () => void redraws++,
-      addMenu: (menu: MenuPart) => void menus.push(menu),
-    },
+    scope: () => owner,
+    datafeed: () => datafeed,
+    focus() {},
+    redraw: () => void redraws++,
+    addMenu: (menu: MenuPart) => void menus.push(menu),
     notice(text: string | null) {
       notice = text;
       if (text) notices.push(text);
@@ -138,7 +136,17 @@ export async function chartWith(
           ? `[${element.value}]`
           : element.textContent;
   return {
-    ...{ api, errors, notices, feed, clock, pass, cleanup, root, said, places, layer: () => layer },
+    api,
+    errors,
+    notices,
+    feed,
+    clock,
+    pass,
+    cleanup,
+    root,
+    said,
+    places,
+    layer: () => layer,
     get redraws() {
       return redraws;
     },

@@ -48,7 +48,10 @@ async function setup({
   };
   const shown = vi.fn<() => void>();
   const list: SourceList = listOf({
-    ...{ source, clock, report: (error) => void errors.push((error as Error).message), changed: shown },
+    source,
+    clock,
+    report: (error) => void errors.push((error as Error).message),
+    changed: shown,
     took: () => void took.push(list.alerts.length),
   });
   const pass = async (milliseconds: number) => {
@@ -59,7 +62,16 @@ async function setup({
   await pass(0);
   const ids = () => list.alerts.map(({ id }) => id);
   return {
-    ...{ list, clock, asked, log, errors, took, shown, heard, pass, ids },
+    list,
+    clock,
+    asked,
+    log,
+    errors,
+    took,
+    shown,
+    heard,
+    pass,
+    ids,
     push: async () => (changed(), settle()),
     lose: () => lost(),
   };

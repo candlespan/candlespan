@@ -56,7 +56,10 @@ export function showUndoRow<Last extends object>(
         range: () => null,
         draw() {},
         legend: legendRows(() => ({
-          ...{ key: 'undo', label: on.labelOf(last), values: [], always: true },
+          key: 'undo',
+          label: on.labelOf(last),
+          values: [],
+          always: true,
           actions: [{ icon: 'undo', label: text('Undo'), run: () => on.undo() }],
           onHeld: (held) => void (isHeld = held),
         })),

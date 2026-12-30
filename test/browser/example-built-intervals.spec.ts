@@ -51,13 +51,12 @@ function together(bars: readonly Bar[], startOf: (time: number) => number): Bar[
   const groups = new Map<number, Bar[]>();
   for (const bar of bars) groups.set(startOf(bar.time), [...(groups.get(startOf(bar.time)) ?? []), bar]);
   return [...groups].map(([time, all]) => ({
-    ...{
-      time,
-      open: all[0]!.open,
-      close: all.at(-1)!.close,
-      volume: all.reduce((sum, { volume }) => sum + volume!, 0),
-    },
-    ...{ high: Math.max(...all.map(({ high }) => high)), low: Math.min(...all.map(({ low }) => low)) },
+    time,
+    open: all[0]!.open,
+    close: all.at(-1)!.close,
+    volume: all.reduce((sum, { volume }) => sum + volume!, 0),
+    high: Math.max(...all.map(({ high }) => high)),
+    low: Math.min(...all.map(({ low }) => low)),
   }));
 }
 /** The last `count` bars. Of the oldest one that is served a part can be missing, so there are more. */

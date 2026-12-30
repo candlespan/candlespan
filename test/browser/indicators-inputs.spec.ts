@@ -11,7 +11,11 @@ async function mount(page: Page, look: { polish?: boolean; width?: number } = {}
   await page.evaluate(() => {
     const { defineIndicator } = window.harness;
     const chosen = defineIndicator({
-      ...{ id: 'chosen', name: 'Chosen', pane: 'own', plots: { value: { type: 'columns' } }, warmup: () => 0 },
+      id: 'chosen',
+      name: 'Chosen',
+      pane: 'own',
+      plots: { value: { type: 'columns' } },
+      warmup: () => 0,
       inputs: {
         length: { type: 'integer', label: 'Length', default: 5, min: 1 },
         kind: {

@@ -119,7 +119,9 @@ export async function startServers(cases: Readonly<Record<string, Record<string,
     }),
   );
   return {
-    ...{ page: page!, other: other!, heard },
+    page: page!,
+    other: other!,
+    heard,
     async udp() {
       let packets = 0;
       const socket = createSocket('udp4').on('message', () => packets++);

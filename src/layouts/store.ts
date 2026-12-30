@@ -151,7 +151,9 @@ export class Layouts implements LayoutStore {
     const id = newKey();
     const page = this.known?.page;
     const value: StoredLayout = {
-      ...{ version: 1, name, charts: from === 'open' ? { ...this.known?.charts, ...this.present() } : {} },
+      version: 1,
+      name,
+      charts: from === 'open' ? { ...this.known?.charts, ...this.present() } : {},
       ...(page !== undefined && { page }),
     };
     this.undoable = null;

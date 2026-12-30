@@ -48,7 +48,10 @@ function createPage() {
     studies,
   ];
   const chart = createChart(element('chart'), {
-    ...{ symbol: chosen('symbol'), interval: '5s', datafeed: market.datafeed, modules: modules() },
+    symbol: chosen('symbol'),
+    interval: '5s',
+    datafeed: market.datafeed,
+    modules: modules(),
     onError: ({ code, message }) => note('wrong', `${code}: ${message}`),
   });
   return {

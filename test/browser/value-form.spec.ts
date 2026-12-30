@@ -38,7 +38,10 @@ async function mountForm(page: Page, { light = false, width = 800 } = {}): Promi
         Object.assign(window.form, form);
       });
       window.chart = harness.mount({
-        ...{ bare: true, bars: 300, width, height: 400 },
+        bare: true,
+        bars: 300,
+        width,
+        height: 400,
         chart: {
           modules: [harness.theme(light ? harness.light : harness.dark), harness.study('day', { element: host })],
         },

@@ -123,7 +123,10 @@ export class OtherBars {
     const other = isOwn ? bars : ((from[0] as readonly Bar[] | undefined) ?? []);
     const matched = isOwn ? bars : together(bars, other, interval);
     this.asked.set(symbol, {
-      ...{ rules, own: isOwn ? info.name : null, matched, from },
+      rules,
+      own: isOwn ? info.name : null,
+      matched,
+      from,
       first: matched.findIndex(Boolean),
       open: isOwn ? Infinity : openFrom(bars, matched, other),
     });

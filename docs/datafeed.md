@@ -148,7 +148,11 @@ import type { SymbolInfo } from '@candlespan/core';
 const day = ['09:30-16:00'];
 
 export const acme: SymbolInfo = {
-  ...{ id: 'ACME', name: 'ACME', tickSize: 0.01, timezone: 'America/New_York', intervals: ['1m', '1h', '1D'] },
+  id: 'ACME',
+  name: 'ACME',
+  tickSize: 0.01,
+  timezone: 'America/New_York',
+  intervals: ['1m', '1h', '1D'],
   hours: {
     week: { mon: day, tue: day, wed: day, thu: day, fri: day },
     exceptions: { '2026-12-24': ['09:30-13:00'], '2026-12-25': [] },

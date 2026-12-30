@@ -25,7 +25,8 @@ function chartWith(
   const chart = new IndicatorChart(...before, indicators({ available, initial }));
   const { host } = chart.fake;
   return {
-    ...{ chart, host },
+    chart,
+    host,
     api: () => host.apis.indicators as unknown as IndicatorsApi,
     stored: () => (host.kept.saved.layout?.indicators as { active: ActiveIndicator[] } | undefined)?.active,
     open: (active: ActiveIndicator[]) => host.kept.replace({ layout: { indicators: { active } } })(),

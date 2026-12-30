@@ -325,14 +325,12 @@ test('the options of a choice are those of the definition, whatever the page doe
   const options = ['simple', 'fast'];
   const kind = { type: 'choice', label: 'Kind', options, default: 'fast' } as const;
   const { inputs } = defineIndicator({
-    ...{
-      id: 'a',
-      name: 'A',
-      pane: 'main',
-      plots: { value: { type: 'columns' } },
-      warmup: () => 0,
-      calculate: () => ({}),
-    },
+    id: 'a',
+    name: 'A',
+    pane: 'main',
+    plots: { value: { type: 'columns' } },
+    warmup: () => 0,
+    calculate: () => ({}),
     inputs: { kind },
   } as unknown as Indicator);
   options.push('other');

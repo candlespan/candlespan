@@ -42,14 +42,12 @@ function dialog(now: Partial<SetsNow> = {}) {
       () => new Promise((done, reject) => void answers.push({ done, fails: (why) => reject(new Error(why)) })),
     );
   const host = {
-    ...{
-      use: vi.fn<StepsHost['use']>(() => null),
-      save: write(),
-      rename: write(),
-      replace: write(),
-      remove: write(),
-      setDefault: write(),
-    },
+    use: vi.fn<StepsHost['use']>(() => null),
+    save: write(),
+    rename: write(),
+    replace: write(),
+    remove: write(),
+    setDefault: write(),
     text: (text, values) => translate(undefined, text, values),
     nameOf: ({ name }) => name,
     now: () => on.now,
@@ -70,7 +68,12 @@ function dialog(now: Partial<SetsNow> = {}) {
   const named = (label: string) =>
     [...buttons(), ...rows(), ...rows().flatMap(({ more }) => more ?? [])].find((each) => each.label === label);
   return {
-    ...{ on, host, steps, answers, buttons, rows },
+    on,
+    host,
+    steps,
+    answers,
+    buttons,
+    rows,
     title: () => steps.scene().title,
     /** Everything that stands there, without the buttons and the rows. */
     said: () =>

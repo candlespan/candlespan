@@ -277,7 +277,9 @@ test('an indicator that fails says so on a line of its own, and is spoken once',
     Object.assign(window, { spoken });
     for (const region of window.chart.box.querySelectorAll('[role=status], [aria-live]')) {
       new MutationObserver(() => region.textContent && spoken.push(region.textContent)).observe(region, {
-        ...{ childList: true, characterData: true, subtree: true },
+        childList: true,
+        characterData: true,
+        subtree: true,
       });
     }
   });

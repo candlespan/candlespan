@@ -47,8 +47,14 @@ export function drawnOf({
   const axis = new PriceAxis({ min: 40, max: 60 }, 300, logarithmic ? logarithm : null);
   const visible = { from: Math.max(0, bars.length - 55), to: bars.length - 1 };
   const layout: FrameLayout = {
-    ...{ view: { barWidth: 10, rightOffset: 5 }, width: 600, height: 300, visible, timeTicks: [] },
-    ...{ panes: [{ top: 0, height: 300, axis, ticks: [], format: String }], auto: axis.range, scale: PRICES },
+    view: { barWidth: 10, rightOffset: 5 },
+    width: 600,
+    height: 300,
+    visible,
+    timeTicks: [],
+    panes: [{ top: 0, height: 300, axis, ticks: [], format: String }],
+    auto: axis.range,
+    scale: PRICES,
   };
   const look = { bars, theme: themeOf('#000000'), bodyWidth: 7, wickWidth: 1, legendHeight: () => 0 };
   return { layout, panes: [{ layers: [] }], layers: [[]], frames: paneFrames(layout, look), labels: [], texts: [] };

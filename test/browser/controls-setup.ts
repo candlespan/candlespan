@@ -38,7 +38,11 @@ export async function mountControls(page: Page, setup: ControlsSetup = {}): Prom
         ...own,
       ];
       window.chart = harness.mount({
-        ...{ bare: true, bars: 300, unknownSymbol: failed, width, height },
+        bare: true,
+        bars: 300,
+        unknownSymbol: failed,
+        width,
+        height,
         chart: { timezone: 'Etc/UTC', modules: modules(theme, controls) },
       });
       window.setTheme = (name, controls) => window.chart.chart.update({ modules: modules(name, controls) });

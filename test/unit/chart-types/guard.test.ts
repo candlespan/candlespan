@@ -179,7 +179,10 @@ test('what is right goes through unchanged', async () => {
   const seen: unknown[] = [];
   const run = vi.fn();
   const row: LegendRow = {
-    ...{ key: 'a', always: true, label: 'Dots', values: [{ text: 'Dots', color: 'red' }] },
+    key: 'a',
+    always: true,
+    label: 'Dots',
+    values: [{ text: 'Dots', color: 'red' }],
     actions: [{ icon: 'settings', label: 'Settings', run }],
   };
   // An instance, so that every function needs its `this`.

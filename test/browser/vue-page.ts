@@ -32,7 +32,10 @@ function mount(given: Partial<PageProps> = {}, around = (chart: Vue.Component) =
   const app = createApp(defineComponent(() => () => (shown.value ? around(Chart) : null)));
   app.mount(box);
   return {
-    ...{ box, seen, feed: first.datafeed, props: first as PageProps },
+    box,
+    seen,
+    feed: first.datafeed,
+    props: first as PageProps,
     ref: {
       get current() {
         return used!.chart.value;

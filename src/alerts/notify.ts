@@ -187,7 +187,9 @@ export function notifyOn({ chart, open, changed }: NotifyParts): Notify {
     get browser() {
       return browser;
     },
-    ...{ setSound, setBrowser, clear },
+    setSound,
+    setBrowser,
+    clear,
     fired(next) {
       news = [next, ...news.filter(({ id }) => id !== next.id)].slice(0, MOST);
       draw();

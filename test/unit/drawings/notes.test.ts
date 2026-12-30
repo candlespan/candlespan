@@ -22,7 +22,9 @@ test('how many drawings are missing: told once for each number, and a press on i
       text: (english: string, { count }: { count: number }) => english.replace('{count}', String(count)),
     } as unknown as ModuleChart,
     {
-      ...{ count: () => missing, press: () => press, changed },
+      count: () => missing,
+      press: () => press,
+      changed,
     },
   );
   const frame = async () => {

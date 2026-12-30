@@ -30,28 +30,35 @@ const inList = { group: VOLUME, pane: 'main', plots: {}, warmup: () => 0, calcul
 /** In the order of the menu. */
 export const STUDIES: readonly StudyDefinition[] = [
   {
-    ...{ ...inList, id: 'visible', inputs: profile },
+    ...inList,
+    id: 'visible',
+    inputs: profile,
     name: 'Volume profile',
     description: 'Volume by price of the bars in view',
     keywords: ['VPVR', 'VRVP', 'volume by price', 'visible range', 'point of control', 'value area'],
     icon: 'M21 4.5h-6M21 9.5H9M21 14.5H4M21 19.5h-8',
   },
   {
-    ...{ ...inList, id: 'sessions', inputs: atItsBars },
+    ...inList,
+    id: 'sessions',
+    inputs: atItsBars,
     name: 'Session volume profile',
     description: 'Volume by price of each trading day',
     keywords: ['SVP', 'session profile', 'daily profile', 'volume by price'],
     icon: 'M10.5 4.5h-3M10.5 9.5H3M10.5 14.5H5.5M10.5 19.5h-3M21 4.5h-4.5M21 9.5h-3M21 14.5h-7.5M21 19.5h-5',
   },
   {
-    ...{ ...inList, id: 'fixed', inputs: atItsBars },
+    ...inList,
+    id: 'fixed',
+    inputs: atItsBars,
     name: 'Fixed range volume profile',
     description: 'Volume by price between two bars that you pick',
     keywords: ['FRVP', 'fixed range', 'volume by price'],
     icon: 'M3.5 3.5v17M20.5 3.5v17M3.5 7.5h6M3.5 12h11M3.5 16.5h8',
   },
   {
-    ...{ ...inList, id: 'anchoredVwap' },
+    ...inList,
+    id: 'anchoredVwap',
     inputs: {
       color: colorOf('Color', PINK),
       lineWidth: { type: 'number', label: 'Line width', default: 2, min: 0.5, max: 10 },

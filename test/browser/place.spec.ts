@@ -19,7 +19,10 @@ async function mount(page: Page): Promise<void> {
       </style><header></header><aside></aside>`;
     const [header, aside] = document.querySelectorAll<HTMLElement>('header, aside');
     window.chart = harness.mount({
-      ...{ width: 900, height: 400, bare: true, bars: 300 },
+      width: 900,
+      height: 400,
+      bare: true,
+      bars: 300,
       chart: {
         datafeed: harness.manySymbols(),
         timezone: 'Etc/UTC',

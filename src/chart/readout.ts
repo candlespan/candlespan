@@ -16,7 +16,13 @@ export function barReadout(
 ): BarReadout {
   const [open, high, low, close] = [format(bar.open), format(bar.high), format(bar.low), format(bar.close)];
   return {
-    ...{ symbol, interval, bar: { ...bar }, time: time('full'), selected, direction: directionOf(bar), live },
+    symbol,
+    interval,
+    bar: { ...bar },
+    time: time('full'),
+    selected,
+    direction: directionOf(bar),
+    live,
     prices: { open, high, low, close },
     last: { price: last.close, text: format(last.close), time: last.time },
   };

@@ -18,21 +18,27 @@ const [LATE, GONE] = [250, 1000];
 
 const often = <const T>(times: number, kind: T) => Array<T>(times).fill(kind);
 const KINDS = [
-  ...[...often(8, 'time'), ...often(8, 'price'), ...often(3, 'new bar'), ...often(12, 'answer')],
-  ...[
-    'closed',
-    'corrected bar',
-    'older bars',
-    'complete',
-    'symbol',
-    'interval',
-    'length',
-    'color',
-    'second row',
-    'removed',
-    'legend',
-  ],
-  ...['press', 'press', 'press', 'second answer', 'failure', 'broken answer'],
+  ...often(8, 'time'),
+  ...often(8, 'price'),
+  ...often(3, 'new bar'),
+  ...often(12, 'answer'),
+  'closed',
+  'corrected bar',
+  'older bars',
+  'complete',
+  'symbol',
+  'interval',
+  'length',
+  'color',
+  'second row',
+  'removed',
+  'legend',
+  'press',
+  'press',
+  'press',
+  'second answer',
+  'failure',
+  'broken answer',
 ] as const;
 type Kind = (typeof KINDS)[number];
 type Frame = ReturnType<IndicatorChart['frame']>;

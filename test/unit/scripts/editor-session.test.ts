@@ -43,14 +43,12 @@ function setup({
   const unsent = unsentIn<UnsavedText>('ann', () => local);
   const save = vi.fn<ScriptStorage['save']>(async () => answer);
   const writing = new ScriptWriting({
-    ...{
-      clock: new FakeClock(),
-      runner: new RealRunner(),
-      time: () => time++,
-      isBlocked: () => false,
-      unsent,
-      tabs: tabs.open(),
-    },
+    clock: new FakeClock(),
+    runner: new RealRunner(),
+    time: () => time++,
+    isBlocked: () => false,
+    unsent,
+    tabs: tabs.open(),
     storage: { load: async () => [], save, remove: async () => removal },
     storedOf: (id) => scripts.find((each) => each.id === id),
     put(script) {

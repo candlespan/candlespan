@@ -32,7 +32,12 @@ const flat = (time: number, price: number): Bar => ({
   volume: 1,
 });
 const infoOf = (change: Partial<SymbolInfo> = {}): SymbolInfo => ({
-  ...{ id: 'X', name: 'X', tickSize: 0.01, timezone: 'America/New_York', intervals: ['1m', '1h', '1D'], hours: share },
+  id: 'X',
+  name: 'X',
+  tickSize: 0.01,
+  timezone: 'America/New_York',
+  intervals: ['1m', '1h', '1D'],
+  hours: share,
   ...change,
 });
 async function offered(from: BuiltFrom, change?: Partial<SymbolInfo>) {

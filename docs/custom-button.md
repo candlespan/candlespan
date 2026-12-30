@@ -6,7 +6,9 @@ import { customButton } from '@candlespan/core/custom-button';
 
 export function show(container: HTMLElement, datafeed: Datafeed, deposit: () => void) {
   const chart = createChart(container, {
-    ...{ symbol: 'DEMO', interval: '1m', datafeed },
+    symbol: 'DEMO',
+    interval: '1m',
+    datafeed,
     modules: [
       customButton({
         name: 'share',

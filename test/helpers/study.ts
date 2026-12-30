@@ -37,8 +37,10 @@ export function study(name = 'test', { own, color = '#ffff00', layer, actions, e
         update(data) {
           ({ bars } = data);
           seen.updates.push({
-            ...{ last: bars.at(-1)!.close, length: bars.length },
-            ...{ symbol: data.symbol.id, complete: data.complete },
+            last: bars.at(-1)!.close,
+            length: bars.length,
+            symbol: data.symbol.id,
+            complete: data.complete,
           });
         },
         range(from, to) {

@@ -14,7 +14,12 @@ api.update({ source: null });
 export const stop: () => void = api.watch(() => {});
 
 alerts({
-  ...{ source, available: ['up'], channels: { mail: 'Email' }, plus: true, controls: false, color: 'red' },
+  source,
+  available: ['up'],
+  channels: { mail: 'Email' },
+  plus: true,
+  controls: false,
+  color: 'red',
   form: ({ element, fields, save, close }) =>
     element.addEventListener('click', () => void save({ ...fields, text: 'x' }).then(close)),
   onFire: ({ fired }) => fired.price satisfies number,

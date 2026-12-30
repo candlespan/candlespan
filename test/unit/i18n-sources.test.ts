@@ -70,25 +70,42 @@ function textsOf(path: string, source: string): { texts: string[]; unread: strin
 /** The names of our indicators and the labels of their inputs. The chart translates them when it shows them. */
 const namesAndLabels = [...(builtIn as readonly Indicator[]), correlation(['SPX']) as Indicator, ...STUDIES].flatMap(
   ({ name, description, keywords = [], group, inputs }) => [
-    ...[name, description!, ...keywords, group!, ...Object.values(inputs).map(({ label }) => label)],
+    name,
+    description!,
+    ...keywords,
+    group!,
+    ...Object.values(inputs).map(({ label }) => label),
     ...Object.values(inputs).flatMap((input) => (input.type === 'choice' ? Object.values(input.labels ?? {}) : [])),
   ],
 );
 
 /** What the editor suggests to a broker who writes facts about a market. */
 const marketTexts: (Fact['label'] | MarketInfo['kind'])[] = [
-  ...[
-    'Base currency',
-    'Price currency',
-    'Price step',
-    'Contract size',
-    'Smallest order',
-    'Largest order',
-    'Order step',
-    'Smallest stop distance',
-  ],
-  ...['Margin', 'Commission', 'Overnight, long', 'Overnight, short', 'Expires', 'Country', 'Sector', 'ISIN'],
-  ...['Share', 'Fund', 'Index', 'Currency pair', 'Crypto', 'Commodity', 'Future', 'Option', 'CFD'],
+  'Base currency',
+  'Price currency',
+  'Price step',
+  'Contract size',
+  'Smallest order',
+  'Largest order',
+  'Order step',
+  'Smallest stop distance',
+  'Margin',
+  'Commission',
+  'Overnight, long',
+  'Overnight, short',
+  'Expires',
+  'Country',
+  'Sector',
+  'ISIN',
+  'Share',
+  'Fund',
+  'Index',
+  'Currency pair',
+  'Crypto',
+  'Commodity',
+  'Future',
+  'Option',
+  'CFD',
 ];
 
 /** What a script did wrong, alone and with the line. */

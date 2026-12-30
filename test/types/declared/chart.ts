@@ -7,6 +7,8 @@ import { volume } from '../../../src/volume.ts';
 
 export const show = (box: HTMLElement, datafeed: Datafeed, search: SymbolSearch) =>
   createChart(box, {
-    ...{ symbol: 'AAPL', interval: '1D', datafeed },
+    symbol: 'AAPL',
+    interval: '1D',
+    datafeed,
     modules: [volume(), indicators({ available: [sma, rsi] }), symbolSearch({ search })],
   });

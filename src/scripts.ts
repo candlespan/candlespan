@@ -39,7 +39,10 @@ export type {
  */
 export const scripts = (options: ScriptsOptions): Scripts =>
   createScripts(options, {
-    ...{ time: Date.now, clock: systemClock, page: browserPage, openFrame },
+    time: Date.now,
+    clock: systemClock,
+    page: browserPage,
+    openFrame,
     channel: () => new MessageChannel(),
     openTab: () => tabsOf(globalThis.navigator?.locks),
   });

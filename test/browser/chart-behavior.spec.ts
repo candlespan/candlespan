@@ -173,16 +173,17 @@ test('destroy stops listening to the renderer, and ends what is left when one pa
         reports: { hold: (run: () => void) => run() } as never,
         attachInput: () => ({ detach() {}, refresh() {} }),
         createLoader: () => ({
-          ...{ bars: [], symbol: null, complete: false, olderFailed: false },
-          ...{
-            load() {},
-            reload() {},
-            needOlder() {},
-            dropOldest() {},
-            retry() {},
-            destroy: () => {
-              throw new Error('no');
-            },
+          bars: [],
+          symbol: null,
+          complete: false,
+          olderFailed: false,
+          load() {},
+          reload() {},
+          needOlder() {},
+          dropOldest() {},
+          retry() {},
+          destroy: () => {
+            throw new Error('no');
           },
         }),
       },

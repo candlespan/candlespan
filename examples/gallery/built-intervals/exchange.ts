@@ -69,7 +69,10 @@ const session = ['09:30-16:00'];
 /** Your server: it knows bars of a minute and of a day, and when the market is open. */
 export const exchange: Datafeed = {
   resolveSymbol: async (symbol) => ({
-    ...{ id: symbol, name: symbol, tickSize: 0.01, intervals: ['1m', '1D'] },
+    id: symbol,
+    name: symbol,
+    tickSize: 0.01,
+    intervals: ['1m', '1D'],
     // These names count to the other side: Etc/GMT-2 is two hours ahead.
     timezone: `Etc/GMT${AHEAD > 0 ? '-' : '+'}${Math.abs(AHEAD)}`,
     // The first bar of each day begins at 09:30, and the last one ends at 16:00. `exceptions` would have the holidays.

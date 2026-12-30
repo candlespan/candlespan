@@ -1,7 +1,7 @@
 import { isInterval } from '../interval.ts';
 import { reasonOf } from '../reason-of.ts';
 import { isObject } from '../tell-page.ts';
-import type { Alert, AlertBar, AlertList, Crossing } from './types.ts';
+import type { Alert, AlertBar, Crossing } from './types.ts';
 
 export const CROSSINGS: readonly Crossing[] = ['reaches', 'up', 'down'];
 
@@ -54,7 +54,10 @@ export function readAlert(raw: unknown): Alert {
     hit = Object.freeze({ time: time as number, price: at as number });
   }
   return Object.freeze({
-    ...{ id: id as string, symbolId: symbolId as string, text: message as string, fired: hit },
+    id: id as string,
+    symbolId: symbolId as string,
+    text: message as string,
+    fired: hit,
     rule: Object.freeze({ kind: 'price' as const, price: price as number, when: when as Crossing }),
     // One that has fired waits for nothing.
     paused: (isPaused as boolean) && !hit,
@@ -71,7 +74,7 @@ export interface ReadList {
 }
 
 /** All of them, or a throw: a part of a list would look like all of it. */
-export function readList(raw: AlertList | unknown): ReadList {
+export function readList(raw: unknown): ReadList {
   const { alerts, rev } = (isObject(raw) ? raw : {}) as Record<string, unknown>;
   if (!Array.isArray(alerts)) throw new TypeError('expected { alerts } with a list');
   need(isRevision(rev ?? undefined), '"rev" of the list must be a whole number from 0 on');

@@ -25,11 +25,21 @@ function typecheck(documents: Document[]): string {
   const directory = realpathSync(mkdtempSync(join(tmpdir(), 'candlespan-docs-')));
   try {
     const options = {
-      ...{ target: 'es2022', lib: ['es2022', 'dom', 'dom.iterable'], types: [], jsx: 'react-jsx', strict: true },
-      ...{ module: 'esnext', moduleResolution: 'bundler', moduleDetection: 'force', noEmit: true },
-      ...{ verbatimModuleSyntax: true, allowImportingTsExtensions: true },
+      target: 'es2022',
+      lib: ['es2022', 'dom', 'dom.iterable'],
+      types: [],
+      jsx: 'react-jsx',
+      strict: true,
+      module: 'esnext',
+      moduleResolution: 'bundler',
+      moduleDetection: 'force',
+      noEmit: true,
+      verbatimModuleSyntax: true,
+      allowImportingTsExtensions: true,
       // As in a new project of Vite, where people try a sample first.
-      ...{ noUnusedLocals: true, noUnusedParameters: true, erasableSyntaxOnly: true },
+      noUnusedLocals: true,
+      noUnusedParameters: true,
+      erasableSyntaxOnly: true,
       experimentalDecorators: true, // as in one of Angular
       paths: {
         ...Object.fromEntries(entries.map(({ name, source }) => [name, [root + source]])),

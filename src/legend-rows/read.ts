@@ -23,7 +23,9 @@ export function rowsOf(panes: readonly PaneRows[], language: Language): Pick<Rea
     rows: all
       .filter(({ row }) => !row.always)
       .map(({ row, pane }) => ({
-        ...{ key: keyOf(row), pane, label: row.label },
+        key: keyOf(row),
+        pane,
+        label: row.label,
         values: row.values.map(({ text, color, late }) => ({ text, color, ...(late && { late }) })),
         ...(row.note && { note: row.note }),
       })),

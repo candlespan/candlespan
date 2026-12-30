@@ -67,8 +67,11 @@ export function createMarket({
 
   const tick = () => {
     if (last.time < now()) {
-      goOn(now());
-      for (const { onBar } of listeners) onBar(bars.at(-1)!);
+      const from = bars.length;
+      goOn(last.time + step);
+      // A browser runs the timers of a hidden page as rarely as once a minute, so more bars can have closed.
+      catchUp();
+      for (const bar of bars.slice(from)) for (const { onBar } of listeners) onBar(bar);
     }
     // A longer bar has more of these moves, so they are smaller.
     last = withPrice(last, next(last.close, Math.sqrt(STEPS['5s'] / step)));

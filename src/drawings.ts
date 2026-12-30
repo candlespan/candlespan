@@ -25,6 +25,7 @@ export { horizontalLine } from './drawings/tools/horizontal-line.ts';
 export { horizontalRay } from './drawings/tools/horizontal-ray.ts';
 export { measure } from './drawings/tools/measure.ts';
 export { pitchfork } from './drawings/tools/pitchfork.ts';
+export { longPosition, shortPosition } from './drawings/tools/position.ts';
 export { rectangle } from './drawings/tools/rectangle.ts';
 export { regressionChannel } from './drawings/tools/regression-channel.ts';
 export { text } from './drawings/tools/text.ts';

@@ -59,15 +59,15 @@ there has 16.7 ms.
 
 |                                       | Candlespan | Lightweight Charts 5.4 |
 | ------------------------------------- | ---------- | ---------------------- |
-| Moving the chart, 10,000 bars loaded  | 0.7 to 2.2 | 0.4 to 1.8             |
-| Moving the chart, 100,000 bars loaded | 0.7 to 1.9 | 0.5 to 1.6             |
-| A new price, 10,000 bars loaded       | 0.8 to 2   | 2.4 to 4.4             |
-| A new price, 100,000 bars loaded      | 1.2 to 1.9 | 16 to 39               |
+| Moving the chart, 10,000 bars loaded  | 0.7 to 1.8 | 0.5 to 1.8             |
+| Moving the chart, 100,000 bars loaded | 0.5 to 1.7 | 0.6 to 1.6             |
+| A new price, 10,000 bars loaded       | 0.9 to 1.6 | 2.2 to 4.7             |
+| A new price, 100,000 bars loaded      | 0.8 to 1.5 | 17 to 39               |
 
-- **Up to some 10,000 bars you will see no difference.** Both drew 60 frames per second, and moving the chart takes
-  Lightweight Charts a little less time.
+- **Up to some 10,000 bars you will see no difference.** Both drew 60 frames per second. Moving the chart took
+  Lightweight Charts less time in Chromium, most of all with 2,800 bars in view, and Candlespan less in Firefox.
 - **With 100,000 bars a new price takes Lightweight Charts longer**, because it goes through all loaded bars each time. With a new price in
-  every frame it drew 56 frames per second in Chromium and 27 to 29 in Firefox, and Candlespan 60. Most feeds send fewer prices.
+  every frame it drew 55 to 56 frames per second in Chromium and 26 to 28 in Firefox, and Candlespan 60. Most feeds send fewer prices.
 
 Each number has the lowest and the highest of two runs in Chromium and two in Firefox. What the graphics card does is
 not in them. In a copy of our repository `npm run perf -- versus chromium` measures it again, and [Performance](performance.md)

@@ -186,6 +186,30 @@ test.each([
   },
 );
 
+test.each(['removed', 'changed'])(
+  'what was recovered without room and then was %s does not come back, also when two tabs have left it',
+  async (what) => {
+    const { page, local, unsent, texts } = browser();
+    const sources = ['x', 'y'].map((letter) => letter.repeat(300));
+    for (const [i, source] of sources.entries()) unsent.write(`gone${i}/script:a`, { source, basedOn: null });
+    local.room = 800;
+    const full = await page();
+    full.clock.advance(1000);
+    await settled();
+    const ids = Object.keys(full.writing.unsaved) as ScriptId[];
+    // Each one once, also after the second look, and nothing is gone from the browser.
+    expect([ids.length, texts().length]).toEqual([2, 2]);
+    if (what === 'changed') local.room = Infinity;
+    for (const id of ids) {
+      if (what === 'removed') await full.writing.remove(id);
+      else full.writing.write(id, `of ${full.writing.unsaved[id]!.source[0]}`);
+    }
+    full.crash();
+    const left = Object.values((await page()).writing.unsaved).map(({ source }) => source);
+    expect(left.sort()).toEqual(what === 'removed' ? [] : ['of x', 'of y']);
+  },
+);
+
 test('each trader has their own', () => {
   const local = memoryStorage();
   const [ann, bob] = [unsentIn('ann', () => local), unsentIn('ann/unsent', () => local)];

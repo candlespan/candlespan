@@ -128,3 +128,36 @@ test('appDatafeed: a chart lives on the messages of an app, and hears when the a
   await page.evaluate(() => (window as unknown as { app: { chart: { update(to: object): void } } }).app.chart.update({ symbol: 'NOPE' }))
   await expect.poll(state).toEqual(['failed', false, 'Unknown symbol'])
 })
+
+test('withClosedBars: a bar that has ended gets its last state from the history, and a failure asks the chart to look again', async ({ page }) => {
+  await open(page)
+  const result = await page.evaluate(async (url) => {
+    const { withClosedBars } = await import(url)
+    const { FakeDatafeed, generateBars } = window.harness
+    const bars = generateBars(6)
+    const [ended, next, later] = bars.slice(3) as [(typeof bars)[0], (typeof bars)[0], (typeof bars)[0]]
+    const soon = () => new Promise((resolve) => setTimeout(resolve, 50))
+
+    const feed = new FakeDatafeed()
+    const heard: string[] = []
+    const end = withClosedBars(feed).subscribeBars({ symbol: feed.info, interval: '1m' }, {
+      onBar: ({ time, close, closed }: { time: number; close: number; closed?: boolean }) => heard.push([bars.findIndex((bar) => bar.time === time), close, closed].filter((each) => each !== undefined).join(' ')),
+      onDisconnect: () => heard.push('lost'),
+      onReconnect: () => heard.push('back'),
+    })
+    feed.pages = [[{ ...ended, close: 7 }], new Error('down')]
+    feed.emit({ ...ended, close: 5 })
+    feed.emit({ ...ended, close: 6 })
+    await soon()
+    const asked = feed.calls.length
+    feed.emit({ ...next, close: 8 })
+    await soon()
+    feed.emit({ ...later, close: 9 })
+    await soon()
+    end()
+    return { asked, calls: feed.calls.slice(1).map((call) => call.replace(String(next.time), 'next').replace(String(later.time), 'later')), heard }
+  }, await serve(page, other('withClosedBars')))
+  expect(result.asked).toBe(1) // the subscription, and nothing while the same bar goes on
+  expect(result.calls).toEqual(['bars before next', 'bars before later', 'unsubscribe'])
+  expect(result.heard).toEqual(['3 5', '3 6', '4 8', '3 7 true', '5 9', 'lost', 'back'])
+})

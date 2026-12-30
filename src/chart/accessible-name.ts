@@ -69,7 +69,7 @@ export class AccessibleName {
       const time = new Date(price.time).toLocaleTimeString(language?.locale)
       text = translate(language, '{price} at {time}', { price: price.text, time })
     }
-    const label = [name, interval, text, stale].filter(Boolean).join(', ')
+    const label = [name, translate(language, interval), text, stale].filter(Boolean).join(', ')
     if (this.root.getAttribute('aria-label') !== label) this.root.setAttribute('aria-label', label)
   }
 }

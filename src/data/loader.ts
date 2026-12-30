@@ -347,7 +347,7 @@ export class Loader implements BarLoader {
     const [time, lastTime] = [bar, last].map((each) => new Date(each.time).toISOString())
     const reason = `time ${time} is before the last bar at ${lastTime}, check the unit and the timezone`
     const warn = () => {
-      if (!this.warned) console.warn(`candlespan: got a live bar older than the last bar: ${reason}`)
+      if (!this.warned) console.warn(`candlespan: got a live bar older than the last bar: ${reason}. If it corrects a closed bar, nothing is wrong`)
       this.warned = true
     }
     const loaded = barUpTo(this.all.bars, bar.time)

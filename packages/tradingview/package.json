@@ -1,6 +1,6 @@
 {
   "name": "@candlespan/tradingview",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Uses a datafeed that you have written for the TradingView charting library in Candlespan charts.",
   "keywords": [
     "candlespan",
@@ -31,6 +31,6 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.2"
+    "@candlespan/core": "0.1.3"
   }
 }

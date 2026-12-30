@@ -136,3 +136,12 @@ Send `isUp: true` once your live connection is open: until then the chart says "
 Send `false` when the connection is lost or the app goes to the background, and `true` when
 the app is back in front with its connection. Then the chart loads what it has missed. Also
 send it when the page has loaded again, because the page has forgotten it.
+
+## Tests of your page
+
+What helps when Playwright or another tool drives a page with a chart:
+
+- **Wait for the prices, not for the canvas.** The chart is a `group` whose name has its symbol, its interval and the last price: `page.getByRole('group', { name: /^ACME, 1m, \d/ })`.
+- **Compare the bars, not the picture.** With the module [`view`](view.md) in the list, `chart.modules.view.bars.now` has the loaded ones.
+- **A press right after a list or a form has opened does nothing.** For half a second a press counts as the second half of a double click, so that nobody picks what they have not seen yet. Wait 500 ms, or press again until something happens.
+- **The buttons of a row in the legend show while the mouse is over that row**, and always on a touch screen. Move the mouse there first. In the main pane they are in the list behind the button at the end of the line.

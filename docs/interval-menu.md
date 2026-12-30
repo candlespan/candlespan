@@ -29,7 +29,7 @@ A wrong value throws.
 - Where the row is narrower than 480 pixels, as on a phone, the favorites stand first in the list and not beside the button. The row is the element around it that has a `position`, so give an element of yours the whole width and not only that of the buttons.
 - While the list is open nothing moves. The favorites follow when it closes.
 - Up and down go through the list, Enter picks, and right goes to the star.
-- To write `M1` for `1m`, [translate](theme-and-language.md) it: `texts: { '1m': 'M1' }`.
+- To write `M1` for `1m`, [translate](theme-and-language.md) it: `texts: { '1m': 'M1' }`. The legend and the name for screen readers follow from version 0.1.3 on.
 
 The favorites belong to the person: they are the same in all charts and layouts of a
 trader. The page [saves them](saving.md) with everything else that a trader sets. The

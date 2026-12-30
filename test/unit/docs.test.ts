@@ -55,7 +55,7 @@ function oddFences({ path, text }: Document): string[] {
   return text.split('\n').flatMap((line, i) => {
     if (!/```|~~~/.test(line)) return []
     inside = !inside
-    return (inside ? /^```(ts|tsx|vue|svelte|sh|html|css|json|nginx)$/ : /^```$/).test(line) ? [] : [`${path}:${i + 1}: ${line}`]
+    return (inside ? /^```(ts|tsx|vue|svelte|sh|html|css|json|md|nginx)$/ : /^```$/).test(line) ? [] : [`${path}:${i + 1}: ${line}`]
   })
 }
 

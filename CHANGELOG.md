@@ -5,6 +5,14 @@ They follow [semver](https://semver.org): before 1.0 the second number goes up w
 change, as from 0.1 to 0.2, and the third one for what only fixes or adds. Each such change is listed
 here, with what to write in place of the old one.
 
+## 0.1.3
+
+- the legend, the name for screen readers and the note about a day that is too far back write an interval as you have translated it,
+  such as `M1` for `1m`
+- the console no longer sends you to your time zone when a live bar corrects a closed one
+- new in the guides: a server that sends only the open bar, dark or light as the system has it, modules after the first
+  candles, tests of your page, and a text for coding agents
+
 ## 0.1.2
 
 - saved layouts: a change of another device that arrives while an older answer of your server is on its way is loaded too

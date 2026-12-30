@@ -272,6 +272,7 @@ export function show(container: HTMLElement, datafeed: Datafeed) {
 - [Use modules](docs/using-modules.md): the list, loading later, what `chart.modules` and `chart.ready()` give, and types.
 - [Save what a trader sets](docs/saving.md): the indicators, the symbol and the zoom are there again after a reload, in this browser or in an account.
 - [Scripts of traders](docs/script-editor.md): an editor for indicators that traders write, [the sandbox](docs/sandbox.md) in which they run, and [your own server](docs/scripts-on-your-server.md) in its place. Experimental.
+- [Coding agents](docs/coding-agents.md): a text for your `AGENTS.md`, so that an agent reads the guides of the version that you have.
 - [Write a module](docs/modules.md): lines, panes and buttons of your own, from an empty file to a package. The module API is experimental.
 
 ## React

@@ -27,6 +27,28 @@ export function show(container: HTMLElement, datafeed: Datafeed) {
 - If the list has several themes or languages, the last one counts.
 - List a theme directly. If its code is loaded later, the chart starts in the default look and changes when the code is there. For themes that are loaded later there is [`themes`](#several-themes). If your page has several languages, [load only the one of the trader](#load-only-the-language-of-the-trader). A theme is smaller than 1 kB, and Polish is about 7 kB, with the indicators 14 kB.
 
+## Dark or light, as the system has it
+
+The chart does not look at the setting of the system by itself. Your page does, and gives it the theme:
+
+```ts
+import { createChart, type Datafeed } from '@candlespan/core'
+import { dark, light, theme } from '@candlespan/core/theme'
+import { volume } from '@candlespan/indicators/volume'
+
+export function show(container: HTMLElement, datafeed: Datafeed) {
+  const system = matchMedia('(prefers-color-scheme: dark)')
+  const others = [volume()] // made once, so they stay as they are when the look changes
+  const modules = () => [theme(system.matches ? dark : light), ...others]
+  const chart = createChart(container, { symbol: 'DEMO', interval: '1m', datafeed, modules: modules() })
+  // Remove this listener when you call `chart.destroy()`.
+  system.addEventListener('change', () => chart.update({ modules: modules() }))
+  return chart
+}
+```
+
+With a button of your own, let `modules` read what the trader has picked first, and call the same `update` after a press.
+
 ## Languages
 
 | | Import | Name |

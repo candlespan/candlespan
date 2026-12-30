@@ -1,6 +1,6 @@
 {
   "name": "@candlespan/vue",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Candlespan charts as a Vue composable: candlestick charts for trading and finance. No price goes through Vue.",
   "keywords": [
     "candlespan",
@@ -36,7 +36,7 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.2",
+    "@candlespan/core": "0.1.3",
     "vue": "^3.5.0"
   }
 }

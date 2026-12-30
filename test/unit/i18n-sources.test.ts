@@ -207,6 +207,9 @@ const DYNAMIC = [
   // The functions themselves.
   'controls/content.ts: text(english: string, values?: Record<string, string | number>)',
   // An interval such as 1m, for a broker who writes it in another way.
+  'chart/accessible-name.ts: translate(language, interval)',
+  'chart/legend.ts: translate(language, interval)',
+  'scale/relative-rules.ts: translate(language, interval)',
   // From the class of a broker, and the labels in `marketTexts`.
   'market-info/hour-rows.ts: text(name)',
   'market-info/panel.ts: text(about)',

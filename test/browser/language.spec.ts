@@ -194,6 +194,14 @@ test.describe('in a German browser', () => {
   })
 })
 
+test('an interval that the page writes in its own way, in the legend and in the name for a screen reader', async ({ page }) => {
+  await mount(page, { bare: true })
+  const interval = await page.evaluate(() => window.chart.chart.state.interval)
+  await page.evaluate((interval) => window.chart.chart.update({ modules: [window.harness.language({ texts: { [interval]: 'OURS' } })] }), interval)
+  await expect(legend(page)).toContainText('· OURS ·')
+  await expect(page.getByRole('group', { name: /, OURS, \d/ })).toBeVisible()
+})
+
 test('charts with different themes and languages on one page', async ({ page }) => {
   await open(page)
   await page.evaluate(() => {

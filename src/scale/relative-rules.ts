@@ -37,7 +37,7 @@ function note({ since: sinceWhen, none }: Relative, { labels, base, day }: Count
   if (day && since) {
     const date = whole(formatTime(Date.parse(since), '1D', 'UTC', language.locale))
     if (day === 'loading') parts.push(translate(language, 'Loading back to {date}', { date }))
-    else parts.push(translate(language, '{date} is too far back for {interval}', { date, interval }))
+    else parts.push(translate(language, '{date} is too far back for {interval}', { date, interval: translate(language, interval) }))
   }
   if (base) {
     const bar = barText(base.time, about)

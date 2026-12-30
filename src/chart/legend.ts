@@ -60,7 +60,7 @@ export function quoteText(quote: Quote, legend: ChartConfig['legend']): QuoteTex
   // In one line, or the prices would move down, and on its own, or it would turn them and the interval around.
   const plain = name.replace(/[\u202a-\u202e\u2066-\u2069]/g, '').replace(/[\p{Cc}\u2028\u2029]/gu, ' ')
   const shown = TURNS.test(name) ? `\u2068${plain}\u2069` : plain
-  const symbol = legend.symbol ? [shown, interval] : []
+  const symbol = legend.symbol ? [shown, translate(language, interval)] : []
   const known = symbol.length ? { symbol: symbol.join(' · ') } : {}
   if (!bar) return { about: symbol.join(' · '), direction: null, prices: '', ...known }
   const direction = legend.time ? directionOf(bar) : null

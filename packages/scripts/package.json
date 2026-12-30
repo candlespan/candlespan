@@ -1,6 +1,6 @@
 {
   "name": "@candlespan/scripts",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Scripts of traders for Candlespan charts: indicators in TypeScript that run in a sandbox, and an editor for them.",
   "keywords": [
     "candlespan",
@@ -56,6 +56,6 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.2"
+    "@candlespan/core": "0.1.3"
   }
 }

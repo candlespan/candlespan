@@ -85,6 +85,7 @@ Live data:
 
 - `subscribeBars` returns a function that ends the subscription, so it must not be `async`: anything else that it returns, such as a promise, counts as a failed call.
 - `onBar` receives the full current state of a bar, not a single trade.
+- **Send a bar once more when it has closed.** The last trades of a minute can come after your last message about it, and then its close and its volume stay wrong on a chart that is live. If your server sends only the open bar, [ask for the closed one](#a-server-that-sends-only-the-open-bar).
 - A bar with the time of the last bar replaces it. A newer one is appended. An older one is put in its place, so you can correct a closed bar. But one from before the first bar that this subscription has brought, or from before the oldest loaded bar, is dropped. One that repeats the last one you sent with that time brings no prices back, because a page may have corrected them since: with `closed: true` it closes the loaded bar if that has the same prices and volume. The console warns once about older bars, but not about one that only adds `closed: true`.
 - An invalid live bar is dropped and reported through `onError`.
 - After three older or invalid bars in a row the price stands still, so the chart shows "Not live" and reports it once as `invalid-data`. An older bar that only repeats a loaded one, or the last one you sent with that time, does not count. With the next good bar, or your next `onReconnect`, the chart fills the [gap](#gaps) and is live again. It waits 1 second before that request, and 2, 4, 8, 16 and then 30 seconds when it happens again within 10 seconds of the last one.
@@ -278,6 +279,54 @@ export function cleaned(answer: readonly Bar[]): Bar[] {
 - Log what you leave out. Nobody can see on the chart that a bar is missing.
 - Hand broken live bars on as they are. The chart drops them, and has to count them to say "Not live".
 
+## A server that sends only the open bar
+
+Many streams send the open bar about once a second and never say how it ended. This wrapper asks your history for
+the bar before as soon as the next one begins, and corrects it:
+
+```ts
+import type { Datafeed } from '@candlespan/core'
+
+export function withClosedBars(datafeed: Datafeed): Datafeed {
+  return {
+    resolveSymbol: (symbol, signal) => datafeed.resolveSymbol(symbol, signal),
+    getBars: (request, signal) => datafeed.getBars(request, signal),
+    subscribeBars(request, handlers) {
+      const ended = new AbortController()
+      let newest = Infinity
+      const stop = datafeed.subscribeBars(request, {
+        ...handlers,
+        onBar(bar) {
+          handlers.onBar(bar)
+          const isNext = bar.time > newest
+          newest = bar.time
+          if (isNext) void correct(bar.time)
+        },
+      })
+      async function correct(before: number) {
+        try {
+          const last = (await datafeed.getBars({ ...request, before, limit: 1 }, ended.signal)).at(-1)
+          if (last && !ended.signal.aborted) handlers.onBar({ ...last, closed: true })
+        } catch {
+          if (ended.signal.aborted) return
+          // The chart asks for what it has missed, and again until there is an answer.
+          handlers.onDisconnect()
+          handlers.onReconnect()
+        }
+      }
+      return () => {
+        ended.abort()
+        stop()
+      }
+    },
+  }
+}
+```
+
+- Pass `withClosedBars(datafeed)` to the chart, and make it once like the datafeed itself.
+- Your history has to know the closed bar at that moment. If it is some seconds late, wait as long before you ask.
+- The first time that a correction changes a bar, the console says that an older bar has come. That is only a hint.
+
 ## Check your feed
 
 Do this once with your own server, a symbol that trades now, and the console and the network tab
@@ -290,6 +339,8 @@ of the browser open. When a step fails, look at what stands below it, and then i
 2. **Wait for a trade in the same interval.** The close in the legend changes, and no candle is added.
    - Nothing moves: `onBar` is not called, or the console has the error.
    - The legend says "Not live": `time` has to be when the bar opened, and not when the trade was. Or `getBars` leaves the open bar out.
+   - Wait for the next bar, and compare the closed one with your history. Its close or volume differs:
+     your server [sends only the open bar](#a-server-that-sends-only-the-open-bar).
 3. **Break the connection**: stop the live server, or turn the network off. The legend says "Not live", and the price stays.
    - It still looks live: nobody calls `onDisconnect`. A connection can also die without a word, so count the
      seconds without a message, as `examples/websocket/datafeed.ts` does: it waits for 15.

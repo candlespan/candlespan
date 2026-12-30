@@ -17,6 +17,10 @@ const words = 'Open\u00a09  High\u00a012  Low\u00a08  Close\u00a010'
 const values = ['9', '12', '8', '10']
 const letters = 'O\u00a09  H\u00a012  L\u00a08  C\u00a010'
 
+test('writes the interval as the page has translated it', () => {
+  expect(quoteText({ ...quote, language: { texts: { '1m': 'M1' } } }, all)).toMatchObject({ about: 'ACME · M1 · Latest · Dec 24, 2026, 14:30 UTC', symbol: 'ACME · M1' })
+})
+
 test('says which bar the prices are of, when it was, and where it went', () => {
   expect(quoteText(quote, all)).toEqual({ about: 'ACME · 1m · Latest · Dec 24, 2026, 14:30 UTC', direction: 'up', prices: words, values, symbol: 'ACME · 1m' })
   expect(quoteText({ ...quote, selected: true, bar: { ...bar, close: 8 } }, all)).toMatchObject({

@@ -23,6 +23,7 @@ export function show(container: HTMLElement, datafeed: Datafeed, user: { id: str
 After a reload the trader has the same indicators, columns, symbol, interval and
 zoom, in this browser. `localSaved` takes your id of the trader and a name for the
 chart. **Neither may ever change,** because what is stored is found by them.
+A page without accounts passes a fixed text as the id, such as `'guest'`. Then everybody who uses this browser shares the settings.
 
 - `saved` and `save` are for what is set in the chart: all [settings of its modules](modules.md#settings-of-a-trader).
 - `last` and `moved` are for the place: symbol, interval and zoom. `last` is `null` for somebody who was never here.

@@ -6,7 +6,6 @@ import type { ModuleInput } from './chart/module-input.ts';
 import { PageReports } from './chart/page-reports.ts';
 import { attachPointerInput, type PointerInput } from './chart/pointer-input.ts';
 import { checkOptions, checkRequired } from './chart/settings.ts';
-import { unavailableChart } from './chart/unavailable-chart.ts';
 import { attachWheelInput } from './chart/wheel-input.ts';
 import { systemClock } from './clock.ts';
 import { Loader } from './data/loader.ts';
@@ -17,7 +16,7 @@ import { browserPageLife, type PageOfStream } from './page-life.ts';
 import { createFrameScheduler, type FrameScheduler } from './render/frame-scheduler.ts';
 import type { Renderer } from './render/renderer.ts';
 import { createWebGlRenderer } from './render/webgl-renderer.ts';
-import { ChartError, type Chart, type ChartOptions } from './types.ts';
+import type { Chart, ChartOptions } from './types.ts';
 
 export type * from './module-apis.ts';
 export type * from './module-types.ts';
@@ -61,12 +60,7 @@ export function createChart(container: HTMLElement, options: ChartOptions): Char
   if (!container?.nodeType) throw new TypeError('createChart needs an element to put the chart in');
   checkOptions(options);
   checkRequired(options);
-  try {
-    renderer ??= createWebGlRenderer();
-  } catch (error) {
-    if (!(error instanceof ChartError)) throw error;
-    return unavailableChart(container, options, error, reports);
-  }
+  renderer ??= createWebGlRenderer();
   frames ??= createFrameScheduler();
   page ??= browserPageLife(systemClock);
   return new ChartView(container, options, {

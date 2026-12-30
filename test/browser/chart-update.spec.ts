@@ -7,7 +7,6 @@ import {
   mount,
   mountReporting,
   nextFrame,
-  noWebGl,
   open,
   recordTexts,
   reported,
@@ -174,9 +173,7 @@ test('onChange may call update or destroy', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('update after destroy does nothing, and on a chart without WebGL it asks for no prices and tells the page once', async ({
-  page,
-}) => {
+test('update after destroy does nothing', async ({ page }) => {
   await mountReporting(page);
   await expectCandles(page);
   const destroyed = await page.evaluate(() => {
@@ -188,97 +185,75 @@ test('update after destroy does nothing, and on a chart without WebGL it asks fo
     return [feed.calls.length - before, window.states.length, box.childNodes.length];
   });
   expect(destroyed).toEqual([0, 0, 0]);
-
-  await noWebGl(page);
-  await mountReporting(page);
-  const unavailable = await page.evaluate(async () => {
-    const { chart, feed } = window.chart;
-    const { dark, light, theme } = window.harness;
-    const states = [window.states.length];
-    chart.update({ symbol: 'MSFT', modules: [theme(light)] });
-    chart.update({ symbol: 'MSFT' });
-    const told = window.states.map(({ symbol, status, theme }) => [symbol, status, theme.background]);
-    chart.destroy();
-    chart.update({ symbol: 'GONE', modules: [theme(dark)] });
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    return { calls: feed.calls, states: [...states, window.states.length], told, light: light.background };
-  });
-  expect(unavailable).toMatchObject({ calls: [], states: [0, 1], told: [['MSFT', 'failed', unavailable.light]] });
-  await mountReporting(page);
-  await expect(page.locator('[data-part=message]')).toContainText('WebGL2 is not available');
 });
 
-for (const webgl of [true, false]) {
-  const where = webgl ? '' : ', without WebGL2 too';
-  const start = async (page: Page) => {
-    if (!webgl) await noWebGl(page);
-    await mountReporting(page, { bare: true });
-    if (webgl) await expect.poll(() => reported(page)).toEqual(['AAPL/AAPL ready live']);
-    await nextFrame(page); // The first one asks for older bars, and no test may take that for its own doing.
-  };
+const start = async (page: Page) => {
+  await mountReporting(page, { bare: true });
+  await expect.poll(() => reported(page)).toEqual(['AAPL/AAPL ready live']);
+  await nextFrame(page); // The first one asks for older bars, and no test may take that for its own doing.
+};
 
-  test(`update refuses what createChart refuses, and changes nothing${where}`, async ({ page }) => {
-    await start(page);
-    const { thrown, unchanged } = await page.evaluate(async () => {
-      const { chart, feed } = window.chart;
-      const { createChart } = window.harness;
-      const attempt = (call: () => void) => {
-        try {
-          call();
-          return 'nothing';
-        } catch (error) {
-          return (error as Error).name;
-        }
-      };
-      const { state } = chart;
-      const calls = `${feed.calls}`;
-      const bad = [
-        { datafeed: null },
-        { symbol: null },
-        { symbol: undefined },
-        { grid: { vertcal: false } },
-        { timezone: 'Mars/Base' },
-      ];
-      const options = { symbol: 'MSFT', interval: '1h', datafeed: feed };
-      const thrown = bad.map((each) => [
-        attempt(() => chart.update({ ...options, ...each } as never)),
-        attempt(() => createChart(document.createElement('div'), { ...options, ...each } as never)),
-      ]);
-      thrown.push([
-        attempt(() => createChart(document.createElement('div'), { interval: '1h', datafeed: feed } as never)),
-      ]);
-      await new Promise((resolve) => setTimeout(resolve, 50));
-      return { thrown, unchanged: chart.state === state && `${feed.calls}` === calls };
-    });
-    const [type, range] = [
-      ['TypeError', 'TypeError'],
-      ['RangeError', 'RangeError'],
+test('update refuses what createChart refuses, and changes nothing', async ({ page }) => {
+  await start(page);
+  const { thrown, unchanged } = await page.evaluate(async () => {
+    const { chart, feed } = window.chart;
+    const { createChart } = window.harness;
+    const attempt = (call: () => void) => {
+      try {
+        call();
+        return 'nothing';
+      } catch (error) {
+        return (error as Error).name;
+      }
+    };
+    const { state } = chart;
+    const calls = `${feed.calls}`;
+    const bad = [
+      { datafeed: null },
+      { symbol: null },
+      { symbol: undefined },
+      { grid: { vertcal: false } },
+      { timezone: 'Mars/Base' },
     ];
-    expect(thrown).toEqual([type, type, type, type, range, ['TypeError']]);
-    expect(unchanged).toBe(true);
+    const options = { symbol: 'MSFT', interval: '1h', datafeed: feed };
+    const thrown = bad.map((each) => [
+      attempt(() => chart.update({ ...options, ...each } as never)),
+      attempt(() => createChart(document.createElement('div'), { ...options, ...each } as never)),
+    ]);
+    thrown.push([
+      attempt(() => createChart(document.createElement('div'), { interval: '1h', datafeed: feed } as never)),
+    ]);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    return { thrown, unchanged: chart.state === state && `${feed.calls}` === calls };
   });
+  const [type, range] = [
+    ['TypeError', 'TypeError'],
+    ['RangeError', 'RangeError'],
+  ];
+  expect(thrown).toEqual([type, type, type, type, range, ['TypeError']]);
+  expect(unchanged).toBe(true);
+});
 
-  test(`the state, the name and a new module have the symbol of an update, and nothing changes after destroy${where}`, async ({
-    page,
-  }) => {
-    await start(page);
-    const seen = await page.evaluate(() => {
-      const { chart, box } = window.chart;
-      const module = window.harness.study();
-      chart.update({ symbol: 'MSFT', interval: '1h', modules: [module] });
-      const { state } = chart;
-      const texts = [state, module.seen.states[0]!].map(
-        ({ symbol, interval, status }) => `${symbol}, ${interval}, ${status}`,
-      );
-      const name = box.querySelector('[role=group]')!.getAttribute('aria-label');
-      chart.destroy();
-      chart.update({ symbol: 'GONE' });
-      return { texts, name, kept: chart.state === state };
-    });
-    const text = `MSFT, 1h, ${webgl ? 'loading' : 'failed'}`;
-    expect(seen).toEqual({ texts: [text, text], name: 'MSFT, 1h', kept: true });
+test('the state, the name and a new module have the symbol of an update, and nothing changes after destroy', async ({
+  page,
+}) => {
+  await start(page);
+  const seen = await page.evaluate(() => {
+    const { chart, box } = window.chart;
+    const module = window.harness.study();
+    chart.update({ symbol: 'MSFT', interval: '1h', modules: [module] });
+    const { state } = chart;
+    const texts = [state, module.seen.states[0]!].map(
+      ({ symbol, interval, status }) => `${symbol}, ${interval}, ${status}`,
+    );
+    const name = box.querySelector('[role=group]')!.getAttribute('aria-label');
+    chart.destroy();
+    chart.update({ symbol: 'GONE' });
+    return { texts, name, kept: chart.state === state };
   });
-}
+  const text = 'MSFT, 1h, loading';
+  expect(seen).toEqual({ texts: [text, text], name: 'MSFT, 1h', kept: true });
+});
 
 test('onChange: not live after a disconnect', async ({ page }) => {
   await mountReporting(page);

@@ -136,12 +136,8 @@ export const zhCN: Language = Object.freeze({
     chart: '图表',
     '{module}: error': '{module}：错误',
     '{module}: loading': '{module}：加载中',
-    'WebGL2 is not available in this browser': '此浏览器不支持 WebGL2',
     'Cannot draw the chart: {reason}': '无法绘制图表：{reason}',
     'unknown reason': '原因未知',
-    'the browser lost its graphics context. If the chart does not come back, reload the page':
-      '浏览器丢失了图形上下文。如果图表没有恢复，请刷新页面',
-    'the graphics driver rejected the shader': '显卡驱动拒绝了着色器',
     'the chart is too large for this browser': '图表尺寸超出此浏览器的限制',
     // For `@candlespan/events`.
     Trades: '成交',

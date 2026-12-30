@@ -40,7 +40,8 @@ export class ChartError extends Error {
     module?: string | undefined;
   });
 }
-export type ChartErrorCode = 'datafeed' | 'invalid-data' | 'interval-unavailable' | 'webgl-unavailable' | 'render-failed' |
+export type ChartErrorCode = 'datafeed' | 'invalid-data' | 'interval-unavailable' |
+'webgl-unavailable' | 'render-failed' |
 'module-failed' |
 'module-error' |
 'save-failed';

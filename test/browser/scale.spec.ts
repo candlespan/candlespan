@@ -1,7 +1,7 @@
 // A logarithm that a module puts on the price axis: what is drawn, and what the chart says about it.
 import { expect, test, type Page } from '@playwright/test';
 import type { ChartModule, Layer, Logarithm } from '../../src/module-types.ts';
-import { colored, control, nextFrame, noWebGl, open, recordTexts } from './chart-setup.ts';
+import { colored, control, nextFrame, open, recordTexts } from './chart-setup.ts';
 import { heightOf } from './hits-setup.ts';
 import { layout, ready, shown } from './input-setup.ts';
 import { errors, picture, rows } from './modules-setup.ts';
@@ -312,23 +312,6 @@ test('a layer that asks for the price at NaN and at y = -1e9 takes nothing away'
   });
   expect(asked).toEqual([NaN, Infinity, NaN, NaN, NaN, NaN]);
   expect([await scale(page), await errors(page), await rows(page)]).toEqual(['logarithmic', [], ['Log']]);
-});
-
-test('without WebGL2: the state has the chosen scale, no text', async ({ page }) => {
-  await noWebGl(page);
-  await open(page);
-  const scales = await page.evaluate(() => {
-    window.scales = window.harness.logScale();
-    window.chart = window.harness.mount({ chart: { modules: [window.scales] } });
-    const { chart } = window.chart;
-    const before = chart.state.scale;
-    window.scales.set(null);
-    return [before, chart.state.scale];
-  });
-  expect(scales).toEqual(['logarithmic', 'linear']);
-  await page.evaluate(() => window.chart.chart.update({ modules: [(window.scales = window.harness.logScale())] }));
-  await nextFrame(page);
-  expect([await rows(page), await scale(page)]).toEqual([[], 'logarithmic']);
 });
 
 // Type and scale go the same way into the state.

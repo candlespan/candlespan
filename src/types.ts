@@ -6,6 +6,7 @@ export type ChartErrorCode =
   | 'datafeed'
   | 'invalid-data'
   | 'interval-unavailable'
+  /** @deprecated Never reported any more: without WebGL2 the chart is drawn on a 2D canvas. */
   | 'webgl-unavailable'
   | 'render-failed'
   /** The module is gone. */

@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { Drawn } from '../../src/chart/pane-frame.ts';
 import type { Layer } from '../../src/module-types.ts';
-import { control, nextFrame, noWebGl, open, recordTexts } from './chart-setup.ts';
+import { control, nextFrame, open, recordTexts } from './chart-setup.ts';
 import { layout, ready, shown } from './input-setup.ts';
 import { picture, rows } from './modules-setup.ts';
 import { framesAfter, mountPercent, readFrame } from './percent-setup.ts';
@@ -231,19 +231,6 @@ test('prices that tick move no base', async ({ page }) => {
   const after = await readFrame(page);
   expect([after.rows, after.last.close]).toEqual([before.rows, 103.5]);
   expectOneBase(after);
-});
-
-test('without WebGL2: the state has what was chosen, and there is no line', async ({ page }) => {
-  await noWebGl(page);
-  await open(page);
-  const labels = await page.evaluate(() => {
-    window.scales = window.harness.percentScale();
-    window.chart = window.harness.mount({ chart: { modules: [window.scales] } });
-    const before = window.chart.chart.state.priceLabels;
-    window.scales.set(null);
-    return [before, window.chart.chart.state.priceLabels];
-  });
-  expect([labels, await rows(page)]).toEqual([['percent', 'price'], []]);
 });
 
 test('a legend that is higher in prices than in percent, and bars at the left edge that decide which: the picture comes to rest', async ({

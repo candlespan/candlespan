@@ -472,4 +472,3 @@ The answers here are about the React code around it.
 - **No height.** With `min-height` alone the chart has none, and the console says so. [Height](embedding.md#height) shows what to write, also in a flex column.
 - **A Content Security Policy that forbids inline styles.** In a page from a server the browser drops the `style` of the `div`, and React does not set it again. Set the height with `className`.
 - **An option that the chart refuses**, for example an unknown `timezone` or an empty `symbol`. What `createChart` or `update` throws reaches the nearest error boundary, and without one React takes away all that it has rendered. So do not pass `symbol=""` until your data is there: render the chart when the symbol is known, `{symbol && <CandlespanChart symbol={symbol} ... />}`.
-- **No WebGL2.** The chart says "WebGL2 is not available in this browser" then. It needs a [newer browser](../README.md#browsers), or one with hardware acceleration turned on.

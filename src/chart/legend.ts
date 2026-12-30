@@ -184,11 +184,7 @@ export function showQuote(
   legend.style.display = about || prices ? '' : 'none';
 }
 
-export function showMessage(
-  { root, message, messageText, retry }: StateElements,
-  text: string,
-  canRetry: boolean,
-): void {
+function showMessage({ root, message, messageText, retry }: StateElements, text: string, canRetry: boolean): void {
   const loses = !canRetry && focusedIn(retry) === retry;
   setText(messageText, text);
   retry.style.display = canRetry ? 'flex' : 'none';

@@ -5,6 +5,13 @@ They follow [semver](https://semver.org): before 1.0 the second number goes up w
 change, as from 0.1 to 0.2, and the third one for what only fixes or adds. Each such change is listed
 here, with what to write in place of the old one.
 
+## Unreleased
+
+- a browser without WebGL2 gets a whole chart too, drawn on a 2D canvas. Until now it got only a message. The same goes for as long as
+  a browser has lost its graphics context, and for a driver that rejects the shaders: the chart goes on, and there is no `render-failed`
+- a chart that stands still comes back after the end of the graphics process also if WebGL does not
+- deprecated: the error code `webgl-unavailable`. No chart reports it any more, and a later version takes it away
+
 ## 0.1.4
 
 - the candles no longer move to the side when the digits of the last price change, and the price axis has room before a price

@@ -1,7 +1,7 @@
 // The Vue composables: what every wrapper does, and what is of Vue alone.
 import { expect, type Page } from '@playwright/test';
 import type { SettingsApi, VolumeSettings } from '../../src/volume.ts';
-import { countFrames, nextFrame, noWebGl } from './chart-setup.ts';
+import { countFrames, nextFrame } from './chart-setup.ts';
 import { button, testContent } from './wrapper-content.ts';
 import { testLife } from './wrapper-life.ts';
 import { testModules } from './wrapper-modules.ts';
@@ -387,38 +387,6 @@ test('a change after onSave was taken away, before Vue has told the chart: the o
     await done;
   });
   expect(await saves(page)).toEqual([[{ layout: { volume: { height: 0.4 } } }, {}]]);
-});
-
-test('without WebGL2 the state says so from the start, and nothing is asked for', async ({ page }) => {
-  await noWebGl(page);
-  await open(page);
-  const result = await page.evaluate(async () => {
-    const { vue } = window;
-    const { h, shallowRef } = vue;
-    const [datafeed, changes] = [vue.feed(), [] as string[]];
-    const box = document.body.appendChild(document.createElement('div'));
-    vue
-      .createApp(
-        vue.defineComponent(() => {
-          const host = shallowRef<HTMLElement | null>(null);
-          const { chart, state } = vue.useChart(host, () => ({
-            symbol: 'AAPL',
-            interval: '1D',
-            datafeed,
-            onError() {},
-            onChange: ({ status }) => void changes.push(status),
-          }));
-          return () => [
-            h('p', `${state.value?.status} ${chart.value !== null}`),
-            h('div', { ref: host, style: vue.style }),
-          ];
-        }),
-      )
-      .mount(box);
-    await vue.nextTick();
-    return { text: box.querySelector('p')!.textContent, calls: datafeed.calls, changes };
-  });
-  expect(result).toEqual({ text: 'failed true', calls: [], changes: [] });
 });
 
 test('what a server has rendered is taken over: no mismatch, one chart, one load', async ({ page }) => {

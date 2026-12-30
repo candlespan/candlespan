@@ -657,7 +657,7 @@ Nothing else does: another interval, a hidden page, a second finger or a pointer
 that the browser takes away end only what is pressed or dragged, and a new price, a reload or a
 theme not even that.
 
-- **`cancel` comes after `takeInput` has returned**, also when nobody can take the input: with `input: false` of the page, or in a browser without WebGL.
+- **`cancel` comes after `takeInput` has returned**, also when nobody can take the input, with `input: false` of the page.
 - `at.value` has all digits. A price for an order has to be on a tick, see `movableLevel` above.
 - Only the plot of the main pane is yours. A press on an axis or in another pane is for the chart, and so are the wheel, two fingers and the keys.
 - Buttons and elements over the plot let every press through as long as it is on. What stands there to be read can still be read.

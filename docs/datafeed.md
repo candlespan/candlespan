@@ -125,7 +125,6 @@ Failures:
 | "Not live"                                                 |                        | `onDisconnect` was called and `onReconnect` was not, or the newest page [lacks a bar](#gaps)                             |
 | "Not live" again and again                                 | `invalid-data`         | Live bars are older than the last one or broken. Send the whole bar, with the time when it opened                        |
 | A price that stands still and looks live                   |                        | Nobody called `onDisconnect`: the chart cannot see your connection                                                       |
-| "WebGL2 is not available in this browser"                  | `webgl-unavailable`    | Use a [newer browser](../README.md#browsers), and turn its hardware acceleration on                                      |
 | No volume below the candles                                |                        | The bars have no `volume`                                                                                                |
 | In React everything loads again and again                  |                        | Create the datafeed and the modules once, see [Why does it keep loading again?](react.md#why-does-it-keep-loading-again) |
 

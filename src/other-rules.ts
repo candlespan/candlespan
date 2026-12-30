@@ -66,7 +66,7 @@ export interface OtherSymbols {
 
 /** What `OtherSymbolRules` can do. It comes with the module that loads a symbol, and a chart without one does not have it. */
 export interface OtherRules extends BarsRules {
-  /** For a chart that cannot draw, and for a module that has left. It asks for nothing and says that it loads. */
+  /** For a module that has left. It asks for nothing and says that it loads. */
   readonly none: OtherSymbol;
   /** Nobody asks before `begin`. */
   create(chart: OthersChart): OtherSymbols;

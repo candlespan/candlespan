@@ -138,12 +138,8 @@ export const ptBR: Language = Object.freeze({
     chart: 'gráfico',
     '{module}: error': '{module}: erro',
     '{module}: loading': '{module}: carregando',
-    'WebGL2 is not available in this browser': 'O WebGL2 não está disponível neste navegador',
     'Cannot draw the chart: {reason}': 'Não é possível desenhar o gráfico: {reason}',
     'unknown reason': 'motivo desconhecido',
-    'the browser lost its graphics context. If the chart does not come back, reload the page':
-      'o navegador perdeu o contexto gráfico. Se o gráfico não voltar, recarregue a página',
-    'the graphics driver rejected the shader': 'o driver gráfico rejeitou o shader',
     'the chart is too large for this browser': 'o gráfico é grande demais para este navegador',
     Trades: 'Operações',
     Dividends: 'Dividendos',

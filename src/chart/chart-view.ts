@@ -196,6 +196,9 @@ export class ChartView implements Chart<ModuleEntry> {
     });
     this.dom.retry.addEventListener('click', () => this.loader.retry());
     this.unsubscribeRestore = renderer.onRestore(() => this.picture.invalidate());
+    // The end of the graphics process empties them, and until the next price nothing else would draw.
+    for (const { canvas } of [this.dom.base, this.dom.overlay])
+      canvas.addEventListener('contextrestored', () => this.picture.invalidate());
     // The ring first: it must see a press before the press moves the focus.
     this.detachRing = attachFocusRing(this.dom.root);
     this.input = this.attachInput();

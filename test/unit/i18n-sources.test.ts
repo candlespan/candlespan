@@ -44,14 +44,12 @@ const src = fileURLToPath(new URL('../../src/', import.meta.url));
 /** Where a source has a text for traders. Some reach the chart as the message of an error. */
 const callsOf = (path: string): RegExp[] => [
   /\b(?:text|translate)\(/g,
-  /\bChartError\(\s*'webgl-unavailable',/g,
   // Why a frame cannot be drawn.
   ...(path.endsWith('webgl-renderer.ts') ? [/\bnew Error\(/g] : []),
   ...(path.endsWith('reason-of.ts') ? [/\breturn (?=['"`])/g] : []),
 ];
 
-const BEFORE_TEXT =
-  /(?:text\(|translate\((?:[^,()'"`]|\(\))+,|new Error\(|ChartError\(\s*'[\w-]+',|finding\((?:[^,()]+,){2}|return)\s*/;
+const BEFORE_TEXT = /(?:text\(|translate\((?:[^,()'"`]|\(\))+,|new Error\(|finding\((?:[^,()]+,){2}|return)\s*/;
 const PLAIN_TEXT = /(?:'([^'\\]+)'|"([^"\\]+)"|`([^`\\$]+)`)\s*[,)};]/;
 const READABLE = new RegExp(`^${BEFORE_TEXT.source}${PLAIN_TEXT.source}`);
 /** To its end, or to a call in it that has arguments. */
@@ -375,7 +373,6 @@ test('the search for texts finds them in every form, and says which it cannot re
     label = text("Two's {count}", { count })
     label = translate(this.language, 'Three')
     context.fillText('no', x, y)
-    throw new ChartError('webgl-unavailable', 'Four')
     throw new ChartError('datafeed', 'no')
     throw new Error('Five')
     if (!label) { return 'Six' }
@@ -391,10 +388,9 @@ test('the search for texts finds them in every form, and says which it cannot re
       + name)
     label = text(\`No \${name}\`)
     label = text('Nobody\\'s')
-    label = translate(pick(a, 'no'), 'no')
-    throw new ChartError('webgl-unavailable', reason)`;
+    label = translate(pick(a, 'no'), 'no')`;
   expect(textsOf('volume.ts', source)).toEqual({
-    texts: ['One', "Two's {count}", 'Three', 'Seven', 'Eight', 'Four'],
+    texts: ['One', "Two's {count}", 'Three', 'Seven', 'Eight'],
     unread: [
       "volume.ts: text(on ? 'Hide' : 'Show')",
       'volume.ts: text(name)',
@@ -403,7 +399,6 @@ test('the search for texts finds them in every form, and says which it cannot re
       'volume.ts: text(`No ${name}`)',
       "volume.ts: text('Nobody\\'s')",
       'volume.ts: translate(pick',
-      "volume.ts: ChartError('webgl-unavailable', reason)",
     ],
   });
   expect(textsOf('render/webgl-renderer.ts', source).texts).toContain('Five');

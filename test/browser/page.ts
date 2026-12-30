@@ -40,6 +40,7 @@ import { otherSymbols, pricesAt } from '../../src/other-symbols.ts';
 import type { ChartModule, Layer, ModuleEntry } from '../../src/module-types.ts';
 import { cssColors } from '../../src/render/css-color.ts';
 import { DrawList } from '../../src/render/draw-list.ts';
+import { drawOnCanvas } from '../../src/render/draw-on-canvas.ts';
 import { createPainter } from '../../src/render/pane-painter.ts';
 import type { Renderer } from '../../src/render/renderer.ts';
 import { resolveTheme, STALE_CSS } from '../../src/render/theme.ts';
@@ -268,12 +269,16 @@ function pane(width: number, height: number, area: Partial<Parameters<typeof cre
 const config = resolveConfig({});
 const DEFAULT_VIEW: View = { barWidth: config.view.barWidth, rightOffset: config.view.rightBars };
 
+/** What the renderer does where there is no WebGL. */
+const onCanvas: Renderer = { draw: drawOnCanvas, onRestore: () => () => {} };
+
 // Each test is its own composition root: it creates the one renderer of its page.
 const harness = {
   scripts,
   stored,
   createRuns,
   createWebGlRenderer,
+  onCanvas,
   DrawList,
   cssColors,
   createChart,

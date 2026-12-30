@@ -362,4 +362,3 @@ The answers here are about the Angular code around it.
 
 - **No height.** With `min-height` alone the chart has none, and the console says so. [Height](embedding.md#height) shows what to write, also in a flex column.
 - **An option that the chart refuses**, for example an unknown `timezone` or an empty `symbol`. The error reaches the `ErrorHandler` of your app. The chart stays as it was until the options are good again. If the symbol is not known yet, leave the chart out with `@if (symbol())`.
-- **No WebGL2.** The chart says "WebGL2 is not available in this browser" then. It needs a [newer browser](../README.md#browsers), or one with hardware acceleration turned on.

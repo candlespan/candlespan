@@ -23,6 +23,8 @@ A frame on a screen with 60 Hz has 16.7 ms. A chart draws only when something ha
 - **More than eight charts that change in every frame are slower in Firefox.** The charts of a
   page share one WebGL context, and each picture is copied out of it.
 - **A graphics card matters.** Without one, as in a headless browser, drawing is much slower.
+- **Without WebGL2 a chart draws on a 2D canvas**, and also while the browser has lost its graphics context.
+  The picture is the same but for the edges of lines and areas. Lines and areas of thousands of visible bars take longer.
 - While the newest bar is in view, a chart keeps about 50,000: see [`view.maxBars`](options.md#look-and-input).
 
 Not measured yet: Safari, phones, Windows and Linux, memory, and the time until the first picture.

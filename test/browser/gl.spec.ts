@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { exposeContext, noWebGl, open } from './chart-setup.ts';
+import { exposeContext, open } from './chart-setup.ts';
 
 const red = [255, 0, 0, 255];
 const blue = [0, 0, 255, 255];
@@ -214,17 +214,4 @@ test('restores after context loss', async ({ page }) => {
     return { lost, restored, removed, pixels };
   });
   expect(result).toEqual({ lost: true, restored: 1, removed: 0, pixels: [red, black] });
-});
-
-test('throws ChartError when WebGL2 is unavailable', async ({ page }) => {
-  await noWebGl(page);
-  await open(page);
-  const code = await page.evaluate(() => {
-    try {
-      window.harness.createWebGlRenderer();
-    } catch (error) {
-      if (error instanceof window.harness.ChartError) return error.code;
-    }
-  });
-  expect(code).toBe('webgl-unavailable');
 });

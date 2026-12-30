@@ -21,7 +21,7 @@ HTML file without a bundler is enough.
 
 [Candlespan, Lightweight Charts or Advanced Charts](docs/alternatives.md) says which library fits which page.
 
-You bring the prices, for the library has none, and the [browser](#browsers) needs WebGL2.
+You bring the prices, for the library has none.
 **This is the first version:** all of what is here works, and it follows [semver](https://semver.org).
 0.1.x only fixes and adds, and 0.2 may change names and options. There is no trading from the chart. [Scripts of traders](docs/script-editor.md) are
 experimental, and nobody outside of the project has audited [their sandbox](docs/sandbox.md).
@@ -370,8 +370,8 @@ uses. The library was not run on these old versions.
 Where a browser has no `Temporal` yet, such as Safari before 27.3, a day is picked in
 the date field of the browser in place of our calendar.
 
-WebGL2 is required. There is no Canvas 2D fallback. In native mobile apps the
-chart runs in a WebView (iOS 17 or newer).
+The chart is drawn with WebGL2, and on a 2D canvas where a browser has none or has lost it. In native
+mobile apps it runs in a WebView (iOS 17 or newer).
 
 [Performance](docs/performance.md) has measured times with 100,000 bars, and says what many charts
 cost in Firefox.

@@ -1,6 +1,6 @@
 // What the page changes, and what becomes of it in the chart. For every wrapper.
 import { expect } from '@playwright/test';
-import { countFrames, nextFrame, noWebGl, recordTexts } from './chart-setup.ts';
+import { countFrames, nextFrame, recordTexts } from './chart-setup.ts';
 import { calls, expectLive, loads, mountLive, picture, seen, test, type Open } from './wrapper-setup.ts';
 
 declare global {
@@ -164,22 +164,6 @@ export function testOptions(open: Open): void {
     expect(asked).toContain('resolve MSFT');
     // Only of the wrappers that slow down a page that makes a datafeed in every render.
     for (const text of logged.splice(0)) expect(text).toMatch(/^candlespan: "datafeed" /);
-  });
-
-  test('without WebGL2 another symbol reaches the page as in any other chart, once', async ({ page }) => {
-    await noWebGl(page);
-    await open(page);
-    const told = await page.evaluate(async () => {
-      const told: string[] = [];
-      const app = window.wrapper.mount({
-        onError() {},
-        onChange: ({ symbol, interval, status }) => void told.push(`${symbol} ${interval} ${status}`),
-      });
-      await app.set({ symbol: 'MSFT', interval: '1h', timezone: 'Asia/Tokyo' });
-      await app.set({ className: 'other' });
-      return [...told, `${app.ref.current!.state.symbol} in the chart`];
-    });
-    expect(told).toEqual(['MSFT 1h failed', 'MSFT in the chart']);
   });
 
   test('timezone, another theme module, another language module: frames, no request, the other modules are not attached again', async ({

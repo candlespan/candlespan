@@ -346,4 +346,3 @@ The answers here are about the Vue code around it.
 
 - **No height.** With `min-height` alone the chart has none, and the console says so. [Height](embedding.md#height) shows what to write, also in a flex column.
 - **An option that the chart refuses**, for example an unknown `timezone` or an empty `symbol`. The error reaches `onErrorCaptured` and `app.config.errorHandler`. The chart stays as it was until the options are good again. An option with a wrong name is refused too, and TypeScript does not find that one inside of a function. If the symbol is not known yet, leave the element out with `v-if="symbol"`: without it nobody calls `getOptions`.
-- **No WebGL2.** The chart says "WebGL2 is not available in this browser" then. It needs a [newer browser](../README.md#browsers), or one with hardware acceleration turned on.

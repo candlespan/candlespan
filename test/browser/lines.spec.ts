@@ -139,7 +139,7 @@ test('the page never shines through, wherever lines and translucent shapes are',
 });
 
 for (const failure of ['throws', 'loses the context'] as const) {
-  test(`a draw that ${failure} in the middle of a line shows nothing and leaves the next chart right`, async ({
+  test(`a draw that ${failure} in the middle of a line leaves no half of it, and the next chart right`, async ({
     page,
   }) => {
     await exposeContext(page);
@@ -193,8 +193,9 @@ for (const failure of ['throws', 'loses the context'] as const) {
       }
       return { before, broken, after: picture() };
     }, failure);
-    const message = failure === 'throws' ? 'boom' : expect.stringContaining('lost its graphics context');
-    expect(broken).toEqual([1, 2, 3].map(() => ({ message, painted: 0 })));
+    // Without the context the whole picture is drawn on the canvas itself.
+    const expected = failure === 'throws' ? { message: 'boom', painted: 0 } : { message: '', painted: 3600 };
+    expect(broken).toEqual([1, 2, 3].map(() => expected));
     expect(after).toBe(before);
   });
 }

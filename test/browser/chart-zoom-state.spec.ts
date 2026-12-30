@@ -1,7 +1,7 @@
 // How far a chart is zoomed is in its state, for the next one to start with.
 import { expect, test, type Page } from '@playwright/test';
 import type { ChartState } from '../../src/types.ts';
-import { control, mount, nextFrame, noWebGl, open } from './chart-setup.ts';
+import { control, mount, nextFrame } from './chart-setup.ts';
 
 declare global {
   interface Window {
@@ -79,16 +79,4 @@ test('destroy right after a zoom: nobody is told, and the state has the new one'
   });
   await page.waitForTimeout(RESTED);
   expect([width, await told(page)]).toEqual([16, []]);
-});
-
-test('without WebGL2 it has the limits too, and follows view', async ({ page }) => {
-  await noWebGl(page);
-  await open(page);
-  const seen = await page.evaluate(() => {
-    const { chart } = window.harness.mount({ chart: { barWidth: 200, view: { maxBarWidth: 40 }, onError() {} } });
-    const first = chart.state.barWidth;
-    chart.update({ view: { barWidth: 12 } });
-    return [first, chart.state.barWidth];
-  });
-  expect(seen).toEqual([40, 12]);
 });

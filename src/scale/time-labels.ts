@@ -20,8 +20,8 @@ export const TICK_SPACING = 80;
 const M = 60_000,
   H = 60 * M,
   D = 24 * H;
-// Heaviest first. Year and month come before these; their lengths vary.
-const PERIODS = [7 * D, D, 12 * H, 6 * H, 3 * H, H, 30 * M, 15 * M, 5 * M, M];
+// Lightest first, and each one is a multiple of the one before it. Month and year come after these; their lengths vary.
+const PERIODS = [M, 5 * M, 15 * M, 30 * M, H, 3 * H, 6 * H, 12 * H, D, 7 * D];
 const YEAR = PERIODS.length + 2;
 const MONTH = YEAR - 1;
 const DAY = PERIODS.length - 1;
@@ -35,8 +35,14 @@ function weightOf(previous: number, time: number): number {
     if (a.getUTCMonth() !== b.getUTCMonth()) return MONTH;
   }
   // 1970-01-01 was a Thursday: three days more make the weeks start on Monday.
-  const i = PERIODS.findIndex((p) => Math.floor((time + 3 * D) / p) !== Math.floor((previous + 3 * D) / p));
-  return i < 0 ? 0 : PERIODS.length - i;
+  // Where a period does not begin, no longer one does, so most bars need only a step or two.
+  let weight = 0;
+  while (
+    weight < PERIODS.length &&
+    Math.floor((time + 3 * D) / PERIODS[weight]!) !== Math.floor((previous + 3 * D) / PERIODS[weight]!)
+  )
+    weight++;
+  return weight;
 }
 
 const DATE_PARTS = {
@@ -110,12 +116,12 @@ export function timeTicks(
 
   const blocked = new Uint8Array(count);
   const placed = new Uint8Array(count);
-  for (let weight = YEAR; weight >= 0; weight--) {
-    for (let i = 0; i < count; i++) {
-      if (weights[i] !== weight || blocked[i]) continue;
-      blocked.fill(1, Math.max(0, i - gap + 1), i + gap);
-      placed[i] = 1;
-    }
+  const ofWeight = Array.from({ length: YEAR + 1 }, (): number[] => []);
+  for (let i = 0; i < count; i++) ofWeight[weights[i]!]!.push(i);
+  for (const i of ofWeight.reverse().flat()) {
+    if (blocked[i]) continue;
+    blocked.fill(1, Math.max(0, i - gap + 1), i + gap);
+    placed[i] = 1;
   }
 
   const ticks: TimeTick[] = [];

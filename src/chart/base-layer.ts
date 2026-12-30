@@ -13,6 +13,7 @@ import { AxisHold } from './axis-hold.ts';
 import type { ChartDom } from './chart-dom.ts';
 import type { ChartConfig } from './config.ts';
 import { LabelSpacing, layoutFrame, type LayoutInput } from './frame-layout.ts';
+import { KeptTicks } from './kept-ticks.ts';
 import { paneFrames, type Drawn } from './pane-frame.ts';
 import type { ViewState } from './view-state.ts';
 
@@ -31,6 +32,7 @@ export class BaseLayer {
   private readonly list = new DrawList();
   private readonly color = cssColors();
   private readonly spacing = new LabelSpacing();
+  private readonly ticks = new KeptTicks();
   readonly axisHold = new AxisHold();
   private readonly dom: ChartDom;
   private readonly renderer: Renderer;
@@ -58,7 +60,7 @@ export class BaseLayer {
     const measure = () => {
       const { shown: view, manualRange, held } = viewState;
       const input = { ...data, size, view, manualRange, held, axisWidth, before: this.before };
-      return layoutFrame(input, (text) => overlay.measureText(text).width, this.spacing);
+      return layoutFrame(input, (text) => overlay.measureText(text).width, this.spacing, this.ticks);
     };
     let layout = measure();
     // Keeping bars inside the plot can bring wider prices into view, which narrows the plot again.

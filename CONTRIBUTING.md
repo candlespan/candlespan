@@ -43,7 +43,9 @@ run one file.
 
 The check **CI ok** is green when all of these are:
 
-- types, linter, format, unit tests, sizes, packages, examples, and the browser tests with their pictures
+- types, linter, format, unit tests, sizes, packages, examples, and the browser tests with their pictures. A pull request
+  runs them in Chromium. Firefox and WebKit follow in the merge queue, and a failure there takes the pull request out of it:
+  run the tests of what you have changed in all three before, with `npm run test:browser -- NAME.spec.ts`
 - `mutation`: breaks the lines of `src/` that you changed in small ways, one at a time. Unit tests have to
   notice 75% of those that they run, and one alone never fails. `node test/mutation-changed.ts origin/main` does the same with what you have
   committed, and writes a page with the details to `reports/mutation/`. If one changes nothing that anybody could notice, write

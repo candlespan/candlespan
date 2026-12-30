@@ -102,34 +102,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # A part takes 6 to 8 minutes in Chromium and WebKit, and 10 to 15 in Firefox, on five threads.
-        part:
-          - chromium 1/6
-          - chromium 2/6
-          - chromium 3/6
-          - chromium 4/6
-          - chromium 5/6
-          - chromium 6/6
-          - firefox 1/14
-          - firefox 2/14
-          - firefox 3/14
-          - firefox 4/14
-          - firefox 5/14
-          - firefox 6/14
-          - firefox 7/14
-          - firefox 8/14
-          - firefox 9/14
-          - firefox 10/14
-          - firefox 11/14
-          - firefox 12/14
-          - firefox 13/14
-          - firefox 14/14
-          - webkit 1/6
-          - webkit 2/6
-          - webkit 3/6
-          - webkit 4/6
-          - webkit 5/6
-          - webkit 6/6
+        # A pull request runs Chromium only. The merge queue and a release run all three, so main has nothing that they did not see.
+        # GitHub runs 20 jobs at a time, and 45 seconds of each part are setup: with more parts than these, all of it takes longer.
+        part: >-
+          ${{ fromJSON(github.event_name == 'pull_request' && '[
+          "chromium 1/8", "chromium 2/8", "chromium 3/8", "chromium 4/8", "chromium 5/8", "chromium 6/8", "chromium 7/8", "chromium 8/8"
+          ]' || '[
+          "chromium 1/4", "chromium 2/4", "chromium 3/4", "chromium 4/4",
+          "firefox 1/7", "firefox 2/7", "firefox 3/7", "firefox 4/7", "firefox 5/7", "firefox 6/7", "firefox 7/7",
+          "webkit 1/6", "webkit 2/6", "webkit 3/6", "webkit 4/6", "webkit 5/6", "webkit 6/6"
+          ]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }

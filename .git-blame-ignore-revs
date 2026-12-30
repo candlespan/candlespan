@@ -1,0 +1,5 @@
+# Commits that `git blame` should not stop at. GitHub reads this file by itself. For your own git, once:
+# git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# The format of oxfmt for every file
+6611c4098ab4f9fa7052eadb8279e74bce396c35

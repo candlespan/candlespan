@@ -2,6 +2,12 @@ import { LINE } from '../controls/element.ts';
 import { bottomOf, type LegendLook } from '../controls/legend-view.ts';
 import type { ChartDom } from './chart-dom.ts';
 
+/**
+ * The text that stands for all that are as wide, so that a price that ticks changes nothing: all digits are equally wide,
+ * and so are the signs of a price above and below the open.
+ */
+export const asWide = (text: string) => text.replace(/\d/g, '0').replaceAll('\u25bc', '\u25b2');
+
 const rightOf = (element: HTMLElement) => element.offsetLeft + element.offsetWidth;
 
 /**
@@ -52,7 +58,7 @@ export class LegendFit {
   /** `rows` is the box below the prices. */
   fit(messages: readonly HTMLElement[], rows: HTMLElement, look: LegendLook, rooms: Rooms): void {
     const { root, header, legend, stale } = this.dom;
-    const text = header.textContent!.replace(/\d/g, '0');
+    const text = asWide(header.textContent!);
     const elements = header.getElementsByTagName('*').length;
     const key = JSON.stringify([look, rooms, text, elements, messages.length, root.style.fontFamily]);
     // Measuring makes the browser lay out the page in the middle of a frame, for every price of a live chart.

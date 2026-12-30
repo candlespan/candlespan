@@ -131,9 +131,9 @@ test('the prices of a live chart do not make the browser lay out the page in eve
   await mount(page, { width: 400, height: 300 });
   await expectCandles(page);
   await confirmLive(page);
-  const measured = (width: number, height: number) =>
+  const measured = (width: number, height: number, above = 0.01) =>
     page.evaluate(
-      async ([width, height]) => {
+      async ([width, height, above]) => {
         const { box, feed } = window.chart;
         Object.assign(box.style, { width: `${width}px`, height: `${height}px` });
         const frame = async () => {
@@ -152,14 +152,16 @@ test('the prices of a live chart do not make the browser lay out the page in eve
           },
         });
         const last = window.harness.generateBars(120, { step: 86_400_000 }).at(-1)!;
-        feed.emit({ ...last, close: last.close + 0.01 });
+        feed.emit({ ...last, close: last.close + above });
         await frame();
         Object.defineProperty(prototype, 'offsetHeight', original);
         return reads;
       },
-      [width, height] as const,
+      [width, height, above] as const,
     );
   expect(await measured(400, 300)).toBe(0);
+  // Above the open, below it and above it again: the sign turns.
+  for (const above of [0.1, -0.1, 0.1]) expect(await measured(400, 300, above)).toBe(0);
   // Of a watchlist with a chart in every cell.
   expect(await measured(320, 160)).toBe(0);
   // A low one has to know whether its legend fits.

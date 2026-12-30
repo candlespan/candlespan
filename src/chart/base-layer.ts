@@ -22,6 +22,7 @@ export type BaseInput = Omit<LayoutInput, 'size' | 'view' | 'manualRange' | 'hel
   stale: boolean;
   config: Pick<ChartConfig, 'candles' | 'grid'>;
   legendHeight(pane: number): number;
+  digits: number; // their width, by which another font is noticed
 };
 
 /** What is no order counts as the default. */
@@ -33,6 +34,8 @@ export class BaseLayer {
   private readonly color = cssColors();
   private readonly spacing = new LabelSpacing();
   private readonly ticks = new KeptTicks();
+  /** Of texts, in one font. */
+  private widths = { digits: 0, font: '', of: new Map<string, number>() };
   readonly axisHold = new AxisHold();
   private readonly dom: ChartDom;
   private readonly renderer: Renderer;
@@ -45,7 +48,7 @@ export class BaseLayer {
     this.viewState = viewState;
   }
 
-  draw({ palette, stale, legendHeight, ...data }: BaseInput): Drawn {
+  draw({ palette, stale, legendHeight, digits, ...data }: BaseInput): Drawn {
     const { dom, viewState } = this;
     const { size, overlay } = dom;
     overlay.font = axisFont(palette.theme);
@@ -57,10 +60,19 @@ export class BaseLayer {
     } = viewState;
     const around = [size.width, size.height, config, data.chosen, barWidth, rightOffset, range?.min, range?.max];
     const axisWidth = this.axisHold.atLeast(...around, bars.length, bars[0]?.time);
+    const { font } = overlay;
+    if (digits !== this.widths.digits || font !== this.widths.font || this.widths.of.size > 999)
+      this.widths = { digits, font, of: new Map() };
+    const { of } = this.widths;
+    const widthOf = (text: string) => {
+      let width = of.get(text);
+      if (width === undefined) of.set(text, (width = overlay.measureText(text).width));
+      return width;
+    };
     const measure = () => {
       const { shown: view, manualRange, held } = viewState;
       const input = { ...data, size, view, manualRange, held, axisWidth, before: this.before };
-      return layoutFrame(input, (text) => overlay.measureText(text).width, this.spacing, this.ticks);
+      return layoutFrame(input, widthOf, this.spacing, this.ticks);
     };
     let layout = measure();
     // Keeping bars inside the plot can bring wider prices into view, which narrows the plot again.

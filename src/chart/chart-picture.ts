@@ -27,7 +27,7 @@ import { legendRowsOf, notesOf, paneRows } from './pane-rows.ts';
 import { futureOf, type PaneSource } from './panes.ts';
 import type { PictureDependencies } from './picture-types.ts';
 import { FormatFailure } from './price-format.ts';
-import { isLive, quotesOf, type Quoted, type Quotes } from './quotes.ts';
+import { isLive, KeptQuotes, type Quoted, type Quotes } from './quotes.ts';
 import { Readouts, SpokenBar } from './readout.ts';
 import { same } from './state-store.ts';
 import { zoneNote } from './zone-note.ts';
@@ -56,6 +56,7 @@ export class ChartPicture implements Drawable {
   private baseChanged = true;
   private legendHeights: number[] = []; // that modules have read from the frames in `drawn`, by pane
   private legendRoom: { key: readonly unknown[]; share: number } = { key: [], share: 0 }; // that the prices of the last frame have left free
+  private readonly kept = new KeptQuotes();
   private digits = 0; // their width in the last frame
   private own: CrosshairAt | null = null; // the crosshair of this chart in the last frame
   private drawFailure: string | null = null; // why the last frame could not be drawn
@@ -286,7 +287,14 @@ export class ChartPicture implements Drawable {
       this.drawn = null;
       this.legendHeights = [];
       const legendHeight = (pane: number) => (this.legendHeights[pane] ??= this.rows.heights[pane] ?? 0);
-      this.drawn = this.baseLayer.draw({ ...look, panes, palette, legendHeight, legendRoom: this.legendRoom.share });
+      this.drawn = this.baseLayer.draw({
+        ...look,
+        panes,
+        palette,
+        legendHeight,
+        digits,
+        legendRoom: this.legendRoom.share,
+      });
     }
     const drawn = this.drawn!;
     const { layout, frames, labels, texts } = drawn;
@@ -453,9 +461,10 @@ export class ChartPicture implements Drawable {
       dom: { overlay },
     } = this.chart;
     const { plot } = this.legendLook();
-    return quotesOf(
+    return this.kept.of(
       { bars, symbol, options, state, language, now, isRead: this.readouts.wanted, overlay, plot },
       index,
+      this.digits,
     );
   }
 

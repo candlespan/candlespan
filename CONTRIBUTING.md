@@ -83,6 +83,18 @@ Tests check many of these.
   from other charting libraries, neither code nor types nor documents.
 - Code, comments and documents are in plain English with short sentences.
 
+## A release
+
+Only the maintainer can.
+
+1. Open a pull request with what `npm run raise -- 0.1.4` writes, and with the part `## 0.1.4` in `CHANGELOG.md`. Merge it.
+2. In Actions, Release, press "Run workflow". It runs CI again, publishes all packages to npm, makes the tag and the release on GitHub,
+   and opens a pull request in [candlespan-docs](https://github.com/candlespan/candlespan-docs). That one merges itself when its checks are
+   green, and then the website goes online.
+
+If a job fails, choose "Re-run failed jobs": what is on npm already is left out. If the checks of the website fail, for example because a
+new guide is missing in its `pages.ts`, push the fix to the branch of that pull request.
+
 ## License of what you send
 
 Candlespan is under the [Apache License 2.0](LICENSE). By sending a change you say that you may

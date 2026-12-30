@@ -1,16 +1,43 @@
-# A tag such as v0.1.1 publishes all packages to npm. It does nothing before the variable PUBLISH of the repository is "on".
-# npm knows this file by its name (trusted publishing), so there is no token, and somebody has to approve the environment "npm".
+# Releases the version that package.json has on main, by hand: Actions, Release, "Run workflow". Only the maintainer can.
+# It runs all of CI, publishes every package to npm, makes the tag and the release on GitHub, and opens the pull request that
+# shows the version on candlespan.com. That one merges itself when its checks are green, and candlespan-docs puts it online.
+# npm knows this file by its name (trusted publishing), so there is no token. The lock is the environment "npm", which takes main only:
+# the "if" below only stops the run of anybody else early.
 name: Release
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
+  version:
+    if: github.triggering_actor == 'drax98' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, package-manager-cache: false }
+      - run: node build/release-notes.ts # fails when the changelog does not have the version
+      - id: version
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          if commit=$(git rev-parse --verify --quiet "refs/tags/$tag^{commit}") && [ "$commit" != "$GITHUB_SHA" ]; then
+            echo "::error::$tag is released already. Raise the version first, as CONTRIBUTING.md says."
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
   checks:
-    if: vars.PUBLISH == 'on'
+    needs: version
     uses: ./.github/workflows/ci.yml
 
   publish:
@@ -26,7 +53,69 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 26, registry-url: 'https://registry.npmjs.org', package-manager-cache: false }
-      - run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
       - run: npm ci
       - run: npm run build
       - run: npm run release
+
+  tag:
+    needs: [version, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # for the tag and the release
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, package-manager-cache: false }
+      - run: node build/release-notes.ts > "$RUNNER_TEMP/notes.md"
+      - run: gh release view "$TAG" || gh release create "$TAG" --target "$GITHUB_SHA" --title "Candlespan ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md"
+
+  website:
+    needs: [version, tag]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm # has the key of the app
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      # A pull request made with the token of a workflow would start no checks, and that token ends at this repository.
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: app
+        with:
+          client-id: ${{ vars.DOCS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DOCS_APP_PRIVATE_KEY }}
+          owner: candlespan
+          repositories: candlespan-docs
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { repository: candlespan/candlespan-docs, persist-credentials: false, submodules: true, fetch-depth: 0 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, package-manager-cache: false }
+      - run: node raise.ts "$TAG"
+      - name: Pull request that merges itself
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          BOT: ${{ steps.app.outputs.app-slug }}[bot]
+        run: |
+          if git diff --quiet; then echo "The site has $TAG already"; exit; fi
+          branch="candlespan-${TAG#v}"
+          title="Candlespan ${TAG#v}"
+          gh auth setup-git
+          # After a failure below, the branch is there, maybe with a fix.
+          if ! git ls-remote --exit-code origin "refs/heads/$branch"; then
+            git config user.name "$BOT"
+            git config user.email "$(gh api "/users/$BOT" --jq .id)+$BOT@users.noreply.github.com"
+            git switch --create "$branch"
+            git commit --all --message "$title"
+            git push origin "$branch"
+          fi
+          if [ -z "$(gh pr list --head "$branch" --json number --jq '.[].number')" ]; then
+            gh pr create --head "$branch" --title "$title" --body "Made by the release of $TAG. It merges itself when the checks are green, and then the site goes online."
+          fi
+          gh pr merge "$branch" --auto --squash
+          gh pr view "$branch" --json url --jq '"The website: " + .url' >> "$GITHUB_STEP_SUMMARY"

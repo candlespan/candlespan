@@ -63,8 +63,8 @@ export const entries: readonly Entry[] = packages.flatMap((owner) =>
 /** For Vite: each name leads to its source, below `root`. */
 export const aliases = (root: string) =>
   entries.map(({ name, source }) => ({
-    find: new RegExp(`^${name.replace('*', '(.+)')}$`),
-    replacement: root + source.replace('*', '$1'),
+    find: new RegExp(`^${name.replaceAll('*', '(.+)')}$`),
+    replacement: root + source.replaceAll('*', '$1'),
   }));
 
 const isEntry = (file: string) => !file.startsWith('internal/');
@@ -89,7 +89,7 @@ export function entryOf(source: string): Entry | undefined {
 export function nameOf(source: string): string {
   const { name, source: pattern } = entryOf(source)!;
   const [before, after = ''] = pattern.split('*') as [string, string?];
-  return name.replace('*', source.slice(before.length, source.length - after.length));
+  return name.replaceAll('*', source.slice(before.length, source.length - after.length));
 }
 
 /** The build writes them with these quotes, and a message to a developer that shows an import has the others. */

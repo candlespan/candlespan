@@ -47,7 +47,7 @@ if (report('@candlespan/core:', core.code, `, limit ${kilobytes(LIMIT)}`) > LIMI
 
 for (const input of globSync((packaging as { entry: string[] }).entry).filter((path) => path !== CORE)) {
   const { code } = await bundle(input, core.files);
-  report(`${entryOf(input)!.name.replace('*', basename(input, '.ts'))} adds`, code);
+  report(`${entryOf(input)!.name.replaceAll('*', basename(input, '.ts'))} adds`, code);
 }
 
 const sandbox = Buffer.from(await sandboxFile());

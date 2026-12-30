@@ -62,7 +62,7 @@ function numberField(
   return {
     element,
     read() {
-      const value = isShare ? element.value.replace('%', '') : element.value;
+      const value = isShare ? element.value.replaceAll('%', '') : element.value;
       // 1,000 would be taken for 1. This is no whole number, which is the reason to show.
       if (input.type === 'integer' && /[.,]/.test(value)) return 0.5;
       // NaN for what is no number. The keyboard of a phone may have a comma and no point.

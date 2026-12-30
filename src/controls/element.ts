@@ -52,7 +52,7 @@ export function setText(part: HTMLElement, text: string): void {
   if (part.textContent === text) return;
   const { firstChild } = part;
   // The same node with another text: in Safari a press on a node that is gone when it ends is no click.
-  if (firstChild?.nodeType === 3 && !firstChild.nextSibling) (firstChild as Text).data = text;
+  if (firstChild?.nodeType === 3 && !firstChild.nextSibling) firstChild.nodeValue = text;
   else part.textContent = text;
 }
 

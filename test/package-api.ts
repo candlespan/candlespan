@@ -19,7 +19,7 @@ const entriesOf = ({ name, folder, exports }: Package): ApiEntry[] =>
       .map((file) => ({
         name: posix.join(
           name,
-          path.replace('*', file.slice(before!.length, after === undefined ? undefined : -after.length)),
+          path.replaceAll('*', file.slice(before!.length, after === undefined ? undefined : -after.length)),
         ),
         file,
       }));

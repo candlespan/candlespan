@@ -8,7 +8,10 @@ let file = '';
 beforeAll(async () => void (file = await sandboxFile()));
 
 const scripts = () =>
-  [...file.matchAll(/<script([^>]*)>([^]*?)<\/script>/g)].map(([, attributes, text]) => ({ attributes, text: text! }));
+  [...file.matchAll(/<script([^>]*)>([^]*?)<\/script[^>]*>/gi)].map(([, attributes, text]) => ({
+    attributes,
+    text: text!,
+  }));
 
 test('the policy has the hash of the only script that runs, and allows nothing else', () => {
   expect(scripts().map(({ attributes }) => attributes)).toEqual([

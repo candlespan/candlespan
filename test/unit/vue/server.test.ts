@@ -16,8 +16,9 @@ test('a component with a chart gives its empty element, asks for no options and 
     found.push(chart.value, state.value);
     return () => [h('div', { ref: host, style: 'height:480px' }), h(Outlet)];
   });
-  expect((await renderToString(createSSRApp(Page))).replaceAll(/<!--.*?-->/g, '')).toBe(
-    '<div style="height:480px"></div>',
+  // The comments are of Vue: they mark where a list begins and ends.
+  expect(await renderToString(createSSRApp(Page))).toBe(
+    '<!--[--><div style="height:480px"></div><!--[--><!--]--><!--]-->',
   );
   expect(getOptions).not.toHaveBeenCalled();
   expect(found).toEqual([null, null]);

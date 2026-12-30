@@ -7,7 +7,7 @@ import { entries } from '../../build/packages.ts';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
 const all = entries.flatMap(({ name, source }) =>
-  globSync(source, { cwd: root }).map((path) => ({ entry: name.replace('*', basename(path, '.ts')), path })),
+  globSync(source, { cwd: root }).map((path) => ({ entry: name.replaceAll('*', basename(path, '.ts')), path })),
 );
 
 test('every name leads to a source', () => {

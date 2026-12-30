@@ -18,7 +18,7 @@ import {
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
-import { extname, join, resolve } from 'node:path';
+import { extname, join, resolve, sep } from 'node:path';
 import { chromium, expect, type Browser, type Page } from '@playwright/test';
 import { core, entries, importOf, packages, peersOf } from '../build/packages.ts';
 import { packed, type Packed } from './helpers/packed.ts';
@@ -121,7 +121,9 @@ createChart(document.querySelector('#chart'), { symbol: 'DEMO', interval: '1D', 
 const typesOf = (owners: string[]) =>
   entries
     .filter(({ owner }) => owners.includes(owner.name))
-    .flatMap(({ name }) => (name.includes('*') ? [name.replace('*', name.includes('i18n') ? 'pl' : 'ledger')] : [name]))
+    .flatMap(({ name }) =>
+      name.includes('*') ? [name.replaceAll('*', name.includes('i18n') ? 'pl' : 'ledger')] : [name],
+    )
     .map((name, i) => `import * as n${i} from '${name}'\nexport const v${i}: object = n${i}\n`)
     .join('');
 const TSCONFIG = JSON.stringify({
@@ -149,10 +151,10 @@ const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javas
 async function open(browser: Browser, app: string, look: (page: Page) => Promise<void>): Promise<string[]> {
   const server = createServer((request, response) => {
     const path = request.url === '/' ? '/index.html' : request.url!;
+    const file = join(app, path);
     try {
-      response
-        .writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'text/plain' })
-        .end(readFileSync(join(app, path)));
+      if (!file.startsWith(app + sep)) throw new Error(`${path} is outside of the app`);
+      response.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'text/plain' }).end(readFileSync(file));
     } catch {
       response.writeHead(path === '/favicon.ico' ? 204 : 404).end();
     }

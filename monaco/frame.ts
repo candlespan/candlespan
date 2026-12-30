@@ -1,13 +1,14 @@
 import type { FromMonaco, MonacoReady, ToMonaco } from '../src/scripts/editor/messages.ts';
 
 /** The words of Monaco, by language. English is in it. */
-const words = import.meta.glob('../node_modules/monaco-editor/esm/vs/nls/lang/*.js');
+const words = new Map(Object.entries(import.meta.glob('../node_modules/monaco-editor/esm/vs/nls/lang/*.js')));
 function wordsOf(language: string): Promise<unknown> | undefined {
   const [short] = language.toLowerCase().split('-');
-  const load = [language.toLowerCase(), short, { pt: 'pt-br', zh: 'zh-cn' }[short!]].map(
-    (name) => words[`../node_modules/monaco-editor/esm/vs/nls/lang/${name}.js`],
+  const found = [language.toLowerCase(), short, { pt: 'pt-br', zh: 'zh-cn' }[short!]].map((name) =>
+    words.get(`../node_modules/monaco-editor/esm/vs/nls/lang/${name}.js`),
   );
-  return load.find((each) => each)?.();
+  const load = found.find((each) => each);
+  return typeof load === 'function' ? load() : undefined;
 }
 
 type Hear = (message: ToMonaco) => void;

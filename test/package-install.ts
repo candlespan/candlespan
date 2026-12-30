@@ -48,8 +48,8 @@ function entryPoints(name: string): string[] {
         : globSync(code, { cwd: installed }).map((file) => file.slice(start.length, -end.length));
     assert.ok(names.length, `no file fits ${code}`);
     for (const each of names)
-      assert.ok(existsSync(join(installed, types.replace('*', each))), `${path} has no ${types}`);
-    return names.map((each) => join(name, path.replace('*', each)));
+      assert.ok(existsSync(join(installed, types.replaceAll('*', each))), `${path} has no ${types}`);
+    return names.map((each) => join(name, path.replaceAll('*', each)));
   });
 }
 

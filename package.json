@@ -147,6 +147,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-vue": "~6.1",
+    "lightweight-charts": "~5.4",
     "monaco-editor": "^0.58.0",
     "oxfmt": "~0.85",
     "oxlint": "~1.100",

@@ -30,7 +30,7 @@ const shapes = ({ points, inputs: { color, width, style, extend, text }, width: 
   ...(text ? [{ text, at: middleOf(points, extend, right), align: 'center', color } as const] : []),
 ];
 
-export const trendLine = defineDrawing({
+export const trendLine = /* @__PURE__ */ defineDrawing({
   id: 'trend-line',
   name: 'Trend line',
   icon: 'M6.8 17.2L17.2 6.8M3 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
@@ -41,7 +41,7 @@ export const trendLine = defineDrawing({
 });
 
 /** A trend line that goes on to the right from the start. */
-export const ray = defineDrawing({
+export const ray = /* @__PURE__ */ defineDrawing({
   id: 'ray',
   name: 'Ray',
   icon: 'M6.8 17.2L20 4M14 4h6v6M3 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0',

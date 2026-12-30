@@ -1,7 +1,7 @@
 import { COLOR, defineDrawing } from './define.ts';
 
 /** From one place to another: how far the price has gone, and in how many bars. */
-export const measure = defineDrawing({
+export const measure = /* @__PURE__ */ defineDrawing({
   id: 'measure',
   name: 'Measure',
   icon: 'M3 16L16 3l5 5L8 21zM7 12l2 2M10 9l3 3M13 6l2 2',

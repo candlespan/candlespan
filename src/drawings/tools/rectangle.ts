@@ -1,6 +1,6 @@
 import { COLOR, defineDrawing } from './define.ts';
 
-export const rectangle = defineDrawing({
+export const rectangle = /* @__PURE__ */ defineDrawing({
   id: 'rectangle',
   name: 'Rectangle',
   icon: 'M7 6h12v10M17 18H5V8M3 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0',

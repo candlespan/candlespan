@@ -12,7 +12,7 @@ import { timeOfPoint } from './chart/words.ts';
 import { goToDrawing } from './go-to.ts';
 import { HIDDEN, LOCK, SHOWN, UNLOCKED } from './icons.ts';
 import { openPanel } from './panel.ts';
-import { timeOf } from './tools/define.ts';
+import { ofOwnTimes, timeOf, type AnyTool } from './tools/define.ts';
 import type { ShownDrawing } from './types.ts';
 import { undoInside } from './undo-key.ts';
 
@@ -27,6 +27,9 @@ interface Row {
 }
 
 const MUTED = { fontSize: '12px', lineHeight: '16px', fontWeight: '400', color: 'var(--candlespan-muted-foreground)' };
+
+/** Of more than three only the first and the last one, so that a row stays short. */
+const few = <T>(each: readonly T[]): readonly T[] => (each.length > 3 ? [each[0]!, each.at(-1)!] : each);
 
 /** All drawings of the symbol, also those that are hidden or out of the picture. `isMissing`: its start is older than all bars that are loaded. */
 export function openList(
@@ -57,13 +60,13 @@ export function openList(
   });
   const rows = new Map<string, Row>();
 
-  const places = ({ drawing: { points } }: ShownDrawing) => {
+  const places = ({ drawing: { points } }: ShownDrawing, tool: AnyTool) => {
     const { timezone, language } = state();
     const write = (each: ShownDrawing['drawing']['points'][number]) => {
       const isGuess = drawings.scene?.places.indexOf(each.time, each.interval)?.approximate ?? false;
       return timeOfPoint(each, isGuess, timezone ?? 'UTC', language.locale, 'needed');
     };
-    return points.map(write).join(' – ');
+    return few(ofOwnTimes(points, tool)).map(write).join(' – ');
   };
 
   const createRow = (key: string): Row => {
@@ -133,10 +136,15 @@ export function openList(
           drawnIcon = tool.icon;
         }
         if (drawn) drawn.style.color = typeof drawing.inputs.color === 'string' ? drawing.inputs.color : '';
-        const prices = tool.price === 'none' ? '' : drawing.points.map(({ price }) => main.format(price)).join(' – ');
+        const prices =
+          tool.price === 'none'
+            ? ''
+            : few(drawing.points)
+                .map(({ price }) => main.format(price))
+                .join(' – ');
         const own = typeof drawing.inputs.text === 'string' ? drawing.inputs.text : '';
         setText(title, own ? `${name}: ${own}` : name);
-        const times = timeOf(tool) === 'none' ? '' : places(item);
+        const times = timeOf(tool) === 'none' ? '' : places(item, tool);
         const { upTo } = drawing;
         const note = isChanged
           ? text('Prices have changed')

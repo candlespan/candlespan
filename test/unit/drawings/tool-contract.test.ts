@@ -158,7 +158,8 @@ test('a stored drawing with another number of points than its tool is kept as it
 
 test('a point can only take the time of one that has its own', () => {
   const lines = { points: 3, inputs: {}, shapes: () => [] } as const;
-  for (const timeFrom of [{ 0: 0 }, { 1: 0, 2: 1 }, { 0: 1, 1: 0 }, { 2: 3 }, { 3: 0 }]) {
+  const wrong: readonly Record<number, number>[] = [{ 0: 0 }, { 1: 0, 2: 1 }, { 0: 1, 1: 0 }, { 2: 3 }, { 3: 0 }];
+  for (const timeFrom of wrong) {
     expect(() => chartWith(defineDrawing({ id: 'a', name: 'A', timeFrom, ...lines }))).toThrow(
       'drawings: "timeFrom" of "a" has to take times from points that have their own',
     );

@@ -80,6 +80,32 @@ test('a live bar that a page has left out stays in the open bar', async () => {
   expect(await t.load([...upTo(4), at(6)])).toEqual([built(0, 10, 30, 10, 10)]);
 });
 
+test('an open bar without its first small bars does not stay over a page that has them', async () => {
+  const t = await setup().chart(upTo(12));
+  t.source.onBar(at(12));
+  t.source.onDisconnect();
+  t.source.onReconnect();
+  t.source.onBar(at(17));
+  t.source.onReconnect(); // the connection has begun anew once more, and the history is late
+  const late = t.load(upTo(12));
+  for (let i = 0; i < 3; i++) {
+    t.feed.pages.push(upTo(12));
+  }
+  await vi.advanceTimersByTimeAsync(7000);
+  await late;
+  t.source.onBar(at(17, 11));
+  expect(t.take().at(-1)).toEqual(built(15, 11, 11, 11, 11));
+  await t.load([...upTo(14), at(15, 20), at(16), at(17, 11)]);
+  expect(t.take()).toEqual([built(15, 20, 20, 10, 11)]);
+});
+
+test('a page that corrects an open bar keeps what only it has of the next minutes', async () => {
+  const t = await setup().chart(upTo(4));
+  t.source.onBar(at(4));
+  await t.load([...upTo(3), { ...at(4), high: 20 }, at(5, 99), at(15, 7)]);
+  expect(t.take().at(-1)).toEqual(built(0, 10, 99, 10, 99));
+});
+
 test('a page that ends before what a young market has already shown is refused', async () => {
   const t = await setup().chart([at(0), at(1, 20)]);
   t.source.onDisconnect();

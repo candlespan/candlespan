@@ -203,6 +203,9 @@ export function pair(left: HTMLElement, right: HTMLElement, datafeed: Datafeed) 
 Each chart takes back only what was drawn in it. If the other one has changed that
 drawing since, it says so and does nothing.
 
+A chart that you add later begins with its own `saved`, and shares every change from then on. With
+[`localSaved`](saving.md) for each chart, that is what the others have stored.
+
 `fixed: ['drawings.all']` lets nobody draw, move or delete.
 
 ## From code

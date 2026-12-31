@@ -437,6 +437,39 @@ describe('deleting', () => {
   });
 });
 
+test('older texts: the request ends with the sign out, and when the caller wants them no more', async () => {
+  const one = storedScript({ id: 'script:one' });
+  const ends: [string, (writing: ScriptWriting, caller: AbortController) => void][] = [
+    ['scripts: used after destroy()', (writing) => writing.destroy()],
+    ['closed', (_, caller) => caller.abort(new Error('closed'))],
+  ];
+  for (const [why, end] of ends) {
+    const asked: AbortSignal[] = [];
+    let answer = (_: readonly EarlierText[]) => {};
+    const earlier: ScriptStorage['earlier'] = (_, signal) => {
+      asked.push(signal);
+      return new Promise((resolve) => (answer = resolve));
+    };
+    const storage = { load: async () => [], save: async () => 'done' as const, earlier };
+    const { writing } = setup({ list: [one], storage });
+    const caller = new AbortController();
+    const texts = writing.earlier(one.id, caller.signal);
+    expect(asked.map(({ aborted }) => aborted)).toEqual([false]);
+    end(writing, caller);
+    expect(asked.map(({ aborted, reason }) => [aborted, (reason as Error).message])).toEqual([[true, why]]);
+    // A storage that does not listen to the signal.
+    answer([]);
+    await expect(texts).rejects.toThrow(why);
+  }
+  const earlier = vi.fn<NonNullable<ScriptStorage['earlier']>>(async () => []);
+  const { writing } = setup({ list: [one], storage: { load: async () => [], save: async () => 'done', earlier } });
+  await expect(writing.earlier(one.id, AbortSignal.abort(new Error('closed')))).rejects.toThrow('closed');
+  expect(earlier).not.toHaveBeenCalled();
+  // After an answer nothing of the request stays behind.
+  await writing.earlier(one.id, new AbortController().signal);
+  expect(earlier.mock.calls[0]![1].aborted).toBe(true);
+});
+
 test('older texts: the newest first, without the one of now, and only what has the right shape', async () => {
   const one = storedScript({ id: 'script:one', source: 'now' });
   const { signal } = new AbortController();

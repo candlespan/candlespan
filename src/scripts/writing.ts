@@ -128,9 +128,19 @@ export class ScriptWriting implements ScriptEditing {
   async earlier(id: ScriptId, signal: AbortSignal): Promise<readonly EarlierText[]> {
     const { storage, storedOf } = this.around;
     if (!storage.earlier) throw new Error('scripts: "storage" has no "earlier"');
-    const texts: unknown = await storage.earlier(id, signal);
-    this.end.signal.throwIfAborted();
     signal.throwIfAborted();
+    // The sign out ends it too. Without AbortSignal.any, which Safari 17.0 does not have.
+    const own = new AbortController();
+    const both = [signal, this.end.signal];
+    for (const each of both) each.addEventListener('abort', () => own.abort(each.reason), { signal: own.signal });
+    let texts: unknown;
+    try {
+      texts = await storage.earlier(id, own.signal);
+      own.signal.throwIfAborted();
+    } finally {
+      // Takes the listeners away.
+      own.abort();
+    }
     if (!Array.isArray(texts) || !texts.every(isEarlier))
       throw new TypeError('it gave no list of texts with "version", "at" and "source"');
     const sorted = texts

@@ -193,13 +193,28 @@ test('a logo that its server lets nobody read is told to the page, and a trader 
     ),
   );
   expect(said).toBe(
-    'picture: the logo https://logos.example/broker.svg could not be loaded. If it is from another site, its server has to send "Access-Control-Allow-Origin"',
+    'picture: the logo https://logos.example/broker.svg could not be loaded. If it is from another site, its server has to send "Access-Control-Allow-Origin". If this page has a Content-Security-Policy, "img-src" has to allow the address',
   );
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Picture of the chart' }).click();
   await page.getByRole('menuitem', { name: 'Save picture' }).click();
   await download;
   expect(await errors(page)).toEqual([expect.stringContaining('Access-Control-Allow-Origin')]);
+});
+
+test('under a policy without img-src the logo is not loaded, and the error names it', async ({ page }) => {
+  await page.goto('/test/browser/csp.html');
+  const said = await page.evaluate(async () => {
+    const path = '/src/picture/logo.ts';
+    const { loadLogo } = (await import(path)) as { loadLogo(url: string): Promise<unknown> };
+    const logo = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>';
+    return loadLogo(logo).then(
+      () => 'loaded',
+      (error: Error) => error.message,
+    );
+  });
+  expect(said).toContain('"img-src" has to allow the address');
+  await expect(page.locator('body')).toHaveAttribute('data-violations', /img-src/);
 });
 
 test('a trader saves it with the button, and copies it with a right click', async ({ page }) => {

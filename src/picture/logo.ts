@@ -7,7 +7,9 @@ export async function loadLogo(url: string): Promise<HTMLImageElement> {
   try {
     await image.decode();
   } catch (cause) {
-    const why = 'If it is from another site, its server has to send "Access-Control-Allow-Origin"';
+    const why =
+      'If it is from another site, its server has to send "Access-Control-Allow-Origin". ' +
+      'If this page has a Content-Security-Policy, "img-src" has to allow the address';
     throw new Error(`picture: the logo ${url.slice(0, 200)} could not be loaded. ${why}`, { cause });
   }
   if (!image.naturalWidth)

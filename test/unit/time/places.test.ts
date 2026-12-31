@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
+import { toZoned } from '../../../src/scale/time-zone.ts';
 import { placesOf } from '../../../src/time/places.ts';
 import type { Interval } from '../../../src/types.ts';
+import { randomSource } from '../../helpers/markets.ts';
 
 const at = (text: string) => Date.parse(`${text}Z`);
 const barsOf = (...texts: string[]) => texts.map((text) => ({ time: at(text) }));
@@ -247,4 +249,123 @@ test('weeks that begin on Sunday have their Sunday in them, and all others are a
   // The week before the first one had ended when that began, also with the whole history.
   const whole = placesOf(weeks, '1W', 'UTC', { complete: true, fromSunday: true });
   expect(whole.indexOf(at('2026-11-29T00:00'), '1W')).toBeNull();
+});
+
+describe('in the weeks after a change of the clocks the next week is as the market has it', () => {
+  const [HOUR, DAY] = [3_600_000, 86_400_000];
+  const isWeekday = (local: number) => new Date(local).getUTCDay() % 6 !== 0;
+  const hourOf = (local: number) => (local % DAY) / HOUR;
+  /** Whether a bar begins at a moment, and at that time on the clock of the exchange. */
+  const markets: Readonly<Record<string, [Interval, (time: number, local: number) => boolean]>> = {
+    'around the clock, four hours of UTC': ['4h', (time) => time % (4 * HOUR) === 0],
+    'around the clock, two hours of UTC': ['2h', (time) => time % (2 * HOUR) === 0],
+    'closed at the weekend of UTC, four hours of UTC': ['4h', (time) => time % (4 * HOUR) === 0 && isWeekday(time)],
+    'around the clock, hours': ['1h', (time) => time % HOUR === 0],
+    'around the clock, four hours of the exchange': ['4h', (_, local) => local % (4 * HOUR) === 0],
+    'shares, from 9:30 to 16:00': [
+      '1h',
+      (_, local) => isWeekday(local) && hourOf(local) % 1 === 0.5 && hourOf(local) > 9 && hourOf(local) < 16,
+    ],
+    'futures, from 18:00 to 17:00 of the next day': [
+      '1h',
+      (_, local) => local % HOUR === 0 && isWeekday(local + 6 * HOUR) && hourOf(local) !== 17,
+    ],
+    'futures, four hours from 18:00 on': [
+      '4h',
+      (_, local) => isWeekday(local + 6 * HOUR) && (local + 6 * HOUR) % (4 * HOUR) === 0,
+    ],
+  };
+  const changes = [
+    ['America/New_York', '2026-11-01T06:00'],
+    ['America/New_York', '2027-03-14T07:00'],
+    ['Europe/London', '2026-10-25T01:00'],
+    ['Europe/London', '2027-03-28T01:00'],
+    ['Australia/Sydney', '2026-10-03T16:00'],
+    ['Australia/Sydney', '2027-04-03T16:00'],
+  ] as const;
+  /** Days after the change on which the market was closed. */
+  const holidays = { 'no holiday': [0, 0], 'a holiday': [3, 4], 'closed for the whole new week': [0, 7] } as const;
+
+  test.each(Object.keys(markets))('%s', (name) => {
+    const [interval, begins] = markets[name]!;
+    const wrong: string[] = [];
+    for (const [zone, change] of changes) {
+      const all: number[] = [];
+      for (let time = at(change) - 40 * DAY; time < at(change) + 45 * DAY; time += HOUR / 2) {
+        if (begins(time, toZoned(time, zone))) {
+          all.push(time);
+        }
+      }
+      for (const [holiday, [from, to]] of Object.entries(holidays)) {
+        for (let hours = 5; hours < 34 * 24; hours += 13) {
+          const now = at(change) + hours * HOUR;
+          const isClosed = (time: number) => time >= at(change) + from * DAY && time < at(change) + to * DAY;
+          const bars = all.filter((time) => time <= now && !isClosed(time)).map((time) => ({ time }));
+          const last = bars.at(-1)!.time;
+          // Before the first bar of the new time nobody can know which of both clocks the market follows.
+          if (last < at(change)) {
+            continue;
+          }
+          const next = all.filter((time) => time > last && time <= last + 7 * DAY);
+          if (next.some(isClosed)) {
+            continue;
+          }
+          const places = placesOf(bars, interval, zone);
+          const isRight = next.every(
+            (time, i) =>
+              places.timeOf(bars.length + i) === time && places.indexOf(time, interval)!.index === bars.length + i,
+          );
+          if (!isRight) {
+            wrong.push(`${zone} ${change}, ${holiday}, ${Math.floor(hours / 24)} days later`);
+          }
+        }
+      }
+    }
+    expect([...new Set(wrong)]).toEqual([]);
+  });
+
+  test.each([
+    ['5m', 0.1],
+    ['5m', 0.7],
+    ['1h', 0.4],
+    ['1h', 0.9],
+  ] as const)(
+    'shares whose %s bars are there with a chance of %d keep the hours of the exchange',
+    (interval, chance) => {
+      for (const [zone, change] of changes) {
+        for (let seed = 1; seed <= 5; seed++) {
+          const random = randomSource(seed);
+          const isOpen = (local: number) => isWeekday(local) && hourOf(local) >= 9.5 && hourOf(local) < 16;
+          const all: { time: number }[] = [];
+          for (let time = at(change) - 30 * DAY; time < at(change) + 10 * DAY; time += 5 * 60_000) {
+            const local = toZoned(time, zone);
+            if (isOpen(local) && (interval === '5m' || hourOf(local) % 1 === 0.5) && random() < chance) {
+              all.push({ time });
+            }
+          }
+          for (let hours = 32; hours < 240; hours += 9) {
+            const bars = all.filter(({ time }) => time <= at(change) + hours * HOUR);
+            const places = placesOf(bars, interval, zone);
+            for (let later = 0; later < 40; later++) {
+              expect(isOpen(toZoned(places.timeOf(bars.length + later)!, zone))).toBe(true);
+            }
+          }
+        }
+      }
+    },
+  );
+
+  test('one week of shares is enough, also when it is an hour shorter in UTC', () => {
+    const [begins, zone] = [markets['shares, from 9:30 to 16:00']![1], 'America/New_York'];
+    const from = at('2027-03-08T14:30');
+    const all = Array.from({ length: 30 * 24 }, (_, i) => ({ time: from + i * HOUR })).filter(({ time }) =>
+      begins(time, toZoned(time, zone)),
+    );
+    // Until Monday at 9:30.
+    const bars = all.filter(({ time }) => time <= at('2027-03-15T13:30'));
+    const places = placesOf(bars, '1h', zone);
+    expect(all.slice(bars.length, bars.length + 40).map((_, i) => ({ time: places.timeOf(bars.length + i) }))).toEqual(
+      all.slice(bars.length, bars.length + 40),
+    );
+  });
 });

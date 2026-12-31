@@ -158,7 +158,9 @@ export function attachAlerts(
         took(begun) {
           changes.took(begun);
           // In this browser only the tab that was first tells of it.
-          if (!here) news(list.alerts).forEach(tellFired);
+          if (here) return;
+          // The page can sign out when it hears of one, and then the others are no matter of who comes next.
+          for (const each of news(list.alerts)) if (account?.list === list) tellFired(each);
         },
       });
       const changes = changesOf({ source, clock, list, report: reportError, changed: show });

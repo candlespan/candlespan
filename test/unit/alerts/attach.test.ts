@@ -90,6 +90,18 @@ test('a server that answers once from an older copy does not let an alert fire t
   expect(onFire).toHaveBeenCalledTimes(1);
 });
 
+test('after a sign out in onFire nobody hears of the others that have fired with it', async () => {
+  const { server, source } = plainServer([alertAt(100), alertAt(101)]);
+  const next = vi.fn<() => void>();
+  const onFire = vi.fn<() => void>(() => chart.api.update({ source: null, onFire: next }));
+  const chart: Chart = await chartWith({ source, onFire });
+  server.alerts = [alertAt(100, hit(100)), alertAt(101, { ...hit(101), text: 'private' })];
+  server.changed();
+  await settle();
+  expect([onFire.mock.calls.length, next.mock.calls.length, chart.api.now.status]).toEqual([1, 0, 'off']);
+  expect(chart.said()).not.toMatch(/reached|private/);
+});
+
 test('a sign out while a bell is dragged throws nothing', async () => {
   const { source } = plainServer([alertAt(100)]);
   const chart = await chartWith({ source });

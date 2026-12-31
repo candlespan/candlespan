@@ -116,6 +116,9 @@ test('the trading day of a moment', () => {
   expect(day('2026-12-23T15:00Z', HOURS.shares)).toBe('2026-12-23');
   expect(day('2026-12-24T04:59Z', HOURS.shares)).toBe('2026-12-23');
   expect(day('2026-12-22T06:00Z', { week: { mon: ['20:00-26:00'] } })).toBe('2026-12-21');
+  // Sunday, before 18:00 in New York and from then on.
+  expect(day('2026-12-20T22:59Z', HOURS.futures)).toBe('2026-12-20');
+  expect(day('2026-12-20T23:00Z', HOURS.futures)).toBe('2026-12-21');
 });
 
 test.each<[unknown, string | null]>([

@@ -36,6 +36,7 @@ export function createChartModules(search: SymbolSearch): (look: string, locale:
       import('../src/drawings.ts').then(
         ({
           arrow,
+          brush,
           callout,
           channel,
           drawings,
@@ -78,6 +79,7 @@ export function createChartModules(search: SymbolSearch): (look: string, locale:
               triangle,
               ellipse,
               path,
+              brush,
               xabcd,
               headAndShoulders,
               elliottImpulse,

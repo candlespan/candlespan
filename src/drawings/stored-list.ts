@@ -12,11 +12,14 @@ import type { DrawingPoint, StoredDrawing } from './types.ts';
 export const isTime = (time: unknown): boolean =>
   Number.isFinite(time) && Math.abs(time as number) < 8.64e15 - 9 * 864e5;
 
+const isPart = (part: unknown): boolean => part === undefined || (typeof part === 'number' && part >= 0 && part < 1);
+
 export const isPoint = (point: unknown): point is DrawingPoint =>
   isObject(point) &&
   isTime((point as DrawingPoint).time) &&
   Number.isFinite((point as DrawingPoint).price) &&
-  isInterval((point as DrawingPoint).interval);
+  isInterval((point as DrawingPoint).interval) &&
+  isPart((point as DrawingPoint).part);
 
 const isReadable = ({ tool, points, inputs }: StoredDrawing) =>
   typeof tool === 'string' && Array.isArray(points) && points.length > 0 && points.every(isPoint) && isObject(inputs);

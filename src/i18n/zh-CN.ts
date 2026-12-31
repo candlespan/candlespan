@@ -56,6 +56,7 @@ export const zhCN: Language = Object.freeze({
     Triangle: '三角形',
     Ellipse: '椭圆',
     Path: '路径',
+    Brush: '画笔',
     Finish: '完成',
     Callout: '标注',
     'Fibonacci extension': '斐波那契扩展',

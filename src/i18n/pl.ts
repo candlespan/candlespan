@@ -57,6 +57,7 @@ const polish = Object.freeze({
     Triangle: 'Trójkąt',
     Ellipse: 'Elipsa',
     Path: 'Ścieżka',
+    Brush: 'Pędzel',
     Finish: 'Zakończ',
     Callout: 'Objaśnienie',
     'Fibonacci extension': 'Rozszerzenie Fibonacciego',

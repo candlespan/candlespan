@@ -37,6 +37,10 @@ export function withOptions(
   if (odd) {
     throw new TypeError(`drawings: "maxPoints" of "${odd.id}" has to be a whole number that is not below "points"`);
   }
+  const loose = available.find(({ freehand, maxPoints }) => freehand && maxPoints === undefined);
+  if (loose) {
+    throw new TypeError(`drawings: "${loose.id}" is drawn freehand and needs "maxPoints"`);
+  }
   const lost = available.find(({ points, timeFrom = {} }) =>
     Object.entries(timeFrom).some(
       ([to, from]) => Number(to) >= points || from! >= points || timeFrom[from!] !== undefined,

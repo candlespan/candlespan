@@ -4,7 +4,7 @@ import type { AnyTool, FillShape, DrawingInputValues, Px, Shape, TextShape } fro
 import { handlesOf, timeOf } from '../tools/define.ts';
 import type { StoredDrawing } from '../types.ts';
 import type { Scene } from './dragged.ts';
-import { withTimes } from './points.ts';
+import { standsAt, withTimes } from './points.ts';
 import { strokesOf, type Stroke } from './strokes.ts';
 import type { Words } from './words.ts';
 
@@ -35,13 +35,13 @@ function barAtOf(bars: Frame['bars']): BarAt {
 export function placed(
   { points: given, inputs }: Pick<StoredDrawing, 'points' | 'inputs'>,
   tool: AnyTool,
-  { frame, places }: Scene,
+  { frame, places, series }: Scene,
   words: Words,
 ): Placed | null {
   const points = withTimes(given, tool);
   const { width, height, y } = frame;
   const time = timeOf(tool);
-  const found = points.map((point) => places.indexOf(point.time, point.interval));
+  const found = points.map((point) => standsAt(point, places, series));
   if (time === 'slope' && found.includes(null)) {
     return null;
   }
@@ -61,7 +61,7 @@ export function placed(
   const drawing = {
     points: each.map((i) => pixels[i]!),
     prices: each.map((i) => points[i]?.price as number),
-    bars: each.map((i) => found[i]?.index ?? null),
+    bars: each.map((i) => (found[i] ? Math.floor(found[i].index) : null)),
     inputs,
     width,
     height,

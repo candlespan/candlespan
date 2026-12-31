@@ -139,6 +139,11 @@ export interface DrawingTool<
   /** Then `points` is the least number, and the trader says when it is done: with a press at the last point, a second Enter or our button "Finish". */
   readonly maxPoints?: M | undefined;
   /**
+   * It is drawn with one drag, as with a pen, and not point by point. Its points stand between bars too, without the magnet and
+   * without ticks, at most `maxPoints` of them. Afterwards only all of it can be moved.
+   */
+  readonly freehand?: boolean | undefined;
+  /**
    * What the times of its points decide. 'slope': how steep a line is, so it is not drawn while one of them is not loaded.
    * Default from two points on. 'ends': only where something begins and ends, as for a box. Default for one point. 'none':
    * nothing, as for a horizontal line, which is never a guess.
@@ -172,8 +177,8 @@ export const takes = ({ points, maxPoints = points }: AnyTool, count: number): b
   count >= points && count <= maxPoints;
 
 /** `count`: of the points that the drawing has. */
-export const handlesOf = ({ handles }: AnyTool, count: number): readonly Handle[] =>
-  handles ?? Array.from({ length: count }, (_, i) => [i, i]);
+export const handlesOf = ({ handles, freehand }: AnyTool, count: number): readonly Handle[] =>
+  freehand ? [] : (handles ?? Array.from({ length: count }, (_, i) => [i, i]));
 
 /** One thing for each point, without those of points that take the time of another one. */
 export const ofOwnTimes = <T>(each: readonly T[], { timeFrom }: AnyTool): readonly T[] =>

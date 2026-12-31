@@ -5,6 +5,7 @@ import type { DrawingPoint } from '../types.ts';
 import { EMPTY, farFrom, isSamePlace, pointOf, type Draft } from './draft.ts';
 import { inPane, type Scene } from './dragged.ts';
 import { aimOf } from './magnet.ts';
+import { drawnOn, simpler } from './freehand.ts';
 import { priceStep, toTick } from './points.ts';
 import { FINGER } from './strokes.ts';
 
@@ -134,6 +135,10 @@ export class ByHand {
   }
 
   private press(at: PointerAt, frame: Frame): void {
+    // A pen that does not move leaves nothing.
+    if (this.tool.freehand) {
+      return;
+    }
     const aimed = at.touch && this.isAimed ? this.cross : null;
     this.letGo();
     if (at.touch && !aimed && this.isOnLast(at, frame)) {
@@ -149,6 +154,9 @@ export class ByHand {
 
   /** As the first gesture of a mouse a drag draws the whole line. After the first point it moves the chart, so the second one can lie outside of the picture. */
   private drag(at: PointerAt, frame: Frame): Hold | null {
+    if (this.tool.freehand) {
+      return this.pen(at, frame);
+    }
     if (at.touch) {
       return this.slide(at);
     }
@@ -168,6 +176,38 @@ export class ByHand {
         this.draft = EMPTY;
         this.on.changed();
       },
+    };
+  }
+
+  /** The whole line in one drag, also with a finger: it draws where it touches. Two fingers move the chart. */
+  private pen(at: PointerAt, frame: Frame): Hold {
+    this.letGo();
+    const go = (at: PointerAt, frame?: Frame) => {
+      const scene = this.on.scene(frame);
+      const { pen = [] } = this.draft;
+      if (scene) {
+        this.draft = { ...EMPTY, pen: drawnOn(pen, at, scene) };
+      }
+      this.on.changed();
+    };
+    const drop = () => {
+      this.draft = EMPTY;
+      this.on.changed();
+    };
+    go(at, frame);
+    return {
+      move: (at) => go(at),
+      release: (at) => {
+        go(at);
+        const scene = this.on.scene();
+        const points = scene && simpler(this.draft.pen!, this.tool.maxPoints!, scene);
+        if (!points || !takes(this.tool, points.length)) {
+          return drop();
+        }
+        this.taken.end();
+        this.close(points);
+      },
+      cancel: drop,
     };
   }
 

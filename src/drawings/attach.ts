@@ -189,10 +189,11 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
         throw new RangeError(`drawings: there is no drawing "${key}"`);
       };
       const pointsFor = (tool: AnyTool, points: readonly Partial<DrawingPoint>[]): readonly DrawingPoint[] => {
-        const all = points.map(({ time, price, interval: at = state.interval }) => ({
+        const all = points.map(({ time, price, interval: at = state.interval, part }) => ({
           time: time!,
           price: price!,
           interval: at,
+          ...(part !== undefined && { part }),
         }));
         if (takes(tool, all.length) && all.every(isPoint)) {
           return all;

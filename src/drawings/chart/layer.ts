@@ -32,9 +32,13 @@ interface ToPaint {
   readonly inputs: DrawingInputValues;
   readonly at: Placed;
   readonly handles: Placed['points'];
+  /** Of a selected one that can only be moved as a whole. */
+  readonly ends?: Placed['points'];
 }
 
 const BESIDE = 18;
+/** How much wider than the line the mark at its end is, in CSS pixels. */
+const END = 5;
 
 /** Below the middle of what is seen between its points, or above it at the bottom. Null: nothing of that is seen. */
 function besideIt(points: readonly Px[], { width, height }: Frame): Px | null {
@@ -134,7 +138,7 @@ export class DrawingLayer implements Layer {
 
   draw(painter: Painter, { theme }: Frame): void {
     const changed = this.words.text('Prices have changed');
-    for (const { inputs, at, handles, old } of this.painted) {
+    for (const { inputs, at, handles, ends = [], old } of this.painted) {
       for (const stroke of at.strokes) {
         paintStroke(painter, stroke, this.clear(stroke.color, theme), at.approximate);
       }
@@ -150,6 +154,10 @@ export class DrawingLayer implements Layer {
       }
       const line = typeof inputs.color === 'string' ? this.clear(inputs.color, theme) : theme.text;
       paintHandles(painter, handles, { line, background: theme.background }, this.drawings.finger);
+      for (const [x, y] of ends) {
+        // Without the hole of a handle: it cannot be dragged.
+        painter.line([x, y, x, y], END + Number(inputs.width ?? 0), line);
+      }
     }
   }
 
@@ -191,10 +199,11 @@ export class DrawingLayer implements Layer {
       const at = this.place(each.drawing, each.tool, scene);
       return at ? { ...each, at } : [];
     });
-    this.painted = this.picture.map(({ drawing: { inputs }, at, isSelected, prices }) => ({
+    this.painted = this.picture.map(({ drawing: { inputs }, tool, at, isSelected, prices }) => ({
       inputs,
       at,
       handles: isSelected ? at.handles : [],
+      ends: isSelected && tool.freehand ? [at.points[0]!, at.points.at(-1)!] : [],
       old: prices === 'changed' ? besideIt(at.points, frame) : null,
     }));
     const { byHand } = drawings;

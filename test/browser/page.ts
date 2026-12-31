@@ -16,6 +16,7 @@ import { readMatches } from '../../src/controls/search/matches.ts';
 import { openValueForm } from '../../src/controls/value-form.ts';
 import {
   arrow,
+  brush,
   callout,
   channel,
   drawings,
@@ -399,6 +400,7 @@ const harness = {
     triangle,
     ellipse,
     path,
+    brush,
     xabcd,
     headAndShoulders,
     elliottImpulse,

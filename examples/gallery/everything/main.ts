@@ -6,6 +6,7 @@ import { contextMenu } from '@candlespan/context-menu';
 import { customDialog } from '@candlespan/core/custom-dialog';
 import {
   arrow,
+  brush,
   callout,
   channel,
   drawings,
@@ -82,6 +83,7 @@ createChart(document.querySelector<HTMLElement>('#chart')!, {
         triangle,
         ellipse,
         path,
+        brush,
         xabcd,
         headAndShoulders,
         elliottImpulse,

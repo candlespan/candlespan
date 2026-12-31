@@ -56,6 +56,7 @@ export const ptBR: Language = Object.freeze({
     Triangle: 'Triângulo',
     Ellipse: 'Elipse',
     Path: 'Caminho',
+    Brush: 'Pincel',
     Finish: 'Concluir',
     Callout: 'Balão',
     'Fibonacci extension': 'Extensão de Fibonacci',

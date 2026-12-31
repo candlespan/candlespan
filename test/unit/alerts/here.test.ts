@@ -553,3 +553,19 @@ test('after the end nothing is stored again, told or shown', async () => {
     expect(now.feed.handlers).toHaveLength(1);
   }
 });
+
+test('a look at all alerts of the symbol takes a step for each, not one for each pair', async () => {
+  const { here, show, list } = watcher(...Array.from({ length: 200 }, (_, i) => row(103 + i, { id: `a${i}` })));
+  let reads = 0;
+  list.alerts = list.alerts.map(({ id, ...each }) => ({
+    ...each,
+    get id() {
+      reads++;
+      return id;
+    },
+  }));
+  await show();
+  reads = 0;
+  expect(here.worstOf(list.alerts)).toBeNull();
+  expect(reads).toBeLessThan(200 * 10);
+});

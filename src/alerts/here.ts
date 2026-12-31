@@ -50,6 +50,7 @@ export class Here {
   private readonly basis: Basis;
   private watched: Watched | null = null;
   private standing: readonly Alert[] = [];
+  private standingIds: ReadonlySet<string> = new Set();
   private data: ChartData | null = null;
   /** Of the symbol on the chart, for those that do not stand. */
   private reasons = new Map<string, Reason>();
@@ -79,6 +80,7 @@ export class Here {
     this.symbolId = state.info?.id;
     this.reasons = new Map();
     this.standing = data ? waiting.filter((each) => this.isRight(each, state, data)) : [];
+    this.standingIds = new Set(this.standing.map(({ id }) => id));
     this.follow(state, data);
     return this.standing;
   }
@@ -102,7 +104,7 @@ export class Here {
     if (this.unsaved.has(alert.id)) return 'unsaved';
     if (alert.symbolId !== this.symbolId) return 'elsewhere';
     const { stream } = this.watched ?? {};
-    if (this.standing.some(({ id }) => id === alert.id)) {
+    if (this.standingIds.has(alert.id)) {
       if (stream?.isFailing) return 'failing';
       return this.isMissed(alert) ? 'missed' : stream?.isWaiting ? 'waiting' : null;
     }

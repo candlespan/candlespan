@@ -12,7 +12,6 @@ test('nothing is opened before the first run, and nothing is started before hell
     'starting',
   ]);
   frame().hello();
-  frame().hello();
   expect(frame().started.map(({ code }) => code)).toEqual(['A', 'B']);
   worker().says.ready();
   worker().says.values(1, valuesOf(5));

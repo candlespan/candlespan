@@ -411,3 +411,20 @@ test('a press out of `report`: the status stays that of the new try', () => {
     ['starting', 'unavailable', 'starting'],
   ]);
 });
+
+test('the iframe says hello again: its Workers have gone, and what ran in them begins again in a new one', async () => {
+  const { clock, errors, frame, frames, run, runs, worker } = runsSetup();
+  const { answer } = run();
+  frame().hello();
+  worker().says.ready();
+  worker().says.begins(1);
+  frame().hello();
+  expect([frames.opened.map(({ there }) => there), runs.status]).toEqual([[false, true], 'starting']);
+  frame().hello();
+  worker().says.ready();
+  worker().says.values(1, valuesOf(5));
+  expect([await answer(), errors()]).toEqual([answerOf(5), []]);
+  // With nothing to run there is no new one.
+  frame().hello();
+  expect([frames.opened.length, frame().there, runs.status, clock.waiting]).toEqual([2, false, 'not started', 0]);
+});

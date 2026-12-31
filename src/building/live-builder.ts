@@ -242,6 +242,7 @@ export class LiveBuilder implements Handlers {
     // Some datafeeds send their last bars again with every update. Nothing is lost then.
     if (repeated && last && bar.time < last.time) return;
     const [start, openStart] = [this.startOf(bar.time)!, last ? this.startOf(last.time)! : -Infinity];
+    const isWaiting = this.late >= MAX_REJECTED;
     this.late = last && bar.time < last.time ? this.late + 1 : 0;
     if (start < openStart) return this.takeLate(bar, start, openStart);
     if (!this.late && this.rejected >= MAX_REJECTED) {
@@ -250,6 +251,8 @@ export class LiveBuilder implements Handlers {
       this.patient = true;
       return this.askForRepair(bar);
     }
+    // The loader has not got the last corrections, and nobody would tell it of them after this one.
+    if (isWaiting && start > openStart) this.emit();
     if (last && start > openStart) this.closed = [...this.closed, this.open].slice(-CORRECTABLE);
     this.open = withBar(start > openStart ? [] : this.open, bar);
     this.known = newestThree(this.known, [bar]);

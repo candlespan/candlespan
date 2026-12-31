@@ -97,6 +97,21 @@ test('earlier versions, and a removed layout is gone after 30 days', () => {
   expect([table.load('ann').map(({ id }) => id), table.earlier('ann', 'a')]).toEqual([['b'], []]);
 });
 
+test('at the limit there is room again once a layout is deleted, and "Undo" of that does not get around the limit', () => {
+  const save = (id: string, basedOn: number, value: LayoutChange['value']) =>
+    table.save('ann', [{ id, basedOn, value }], 0)[0]!;
+  const many = Array.from({ length: 500 }, (_, i) => ({ ...first, id: `n${i}` }));
+  table.save('ann', many, 0);
+  const full = { refused: { text: 'You have too many layouts. Delete one first' } };
+  expect(save('new', 0, layout('New'))).toEqual({ id: 'new', ...full });
+  expect(save('n0', 1, layout('Changed'))).toMatchObject({ rev: 2 });
+  expect(save('n0', 2, null)).toMatchObject({ rev: 3 });
+  expect(save('new', 0, layout('New'))).toMatchObject({ rev: 1 });
+  expect(save('n0', 3, layout('Undone'))).toEqual({ id: 'n0', ...full });
+  expect(save('n1', 1, null)).toMatchObject({ rev: 2 });
+  expect(save('n0', 3, layout('Undone'))).toMatchObject({ rev: 4 });
+});
+
 test('nobody reaches the layouts of somebody else, and what is no change is refused', async () => {
   const ann = storageOf('ann');
   await ann.save([first], call);

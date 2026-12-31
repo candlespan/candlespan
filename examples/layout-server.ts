@@ -8,8 +8,8 @@ import { applyLayouts } from '../src/layouts/rules.ts';
 
 /** Bytes of one layout. All drawings of a trader are in one of the rows. */
 const LARGEST = 5_000_000;
-/** Rows of one trader, the removed ones too. */
-const MOST_ROWS = 500;
+/** Layouts of one trader. A removed one is a small row for 30 days, and does not count. */
+const MOST_LAYOUTS = 500;
 
 export function layoutTable(file = ':memory:') {
   const db = new DatabaseSync(file);
@@ -31,7 +31,8 @@ export function layoutTable(file = ':memory:') {
     const before = new Map(load(owner).map((row) => [row.id, row]));
     const user = { rows: new Map(before), earlier: new Map(changes.map(({ id }) => [id, earlier(owner, id)])) };
     const answers = changes.map((change): LayoutAnswer => {
-      if (user.rows.size >= MOST_ROWS && !user.rows.has(change.id))
+      const isNew = change.value !== null && !user.rows.get(change.id)?.value;
+      if (isNew && [...user.rows.values()].filter(({ value }) => value).length >= MOST_LAYOUTS)
         return { id: change.id, refused: { text: 'You have too many layouts. Delete one first' } };
       // This one alone: the others are stored, and the trader reads why.
       if (Buffer.byteLength(JSON.stringify(change.value)) > LARGEST)
@@ -125,7 +126,8 @@ export function layoutServer(
     const body = await bodyOf(request);
     if (body === null) return 413;
     const changes: unknown = JSON.parse(body);
-    return Array.isArray(changes) && changes.length <= MOST_ROWS && changes.every(isChange)
+    // At most all of them removed, and as many new ones.
+    return Array.isArray(changes) && changes.length <= 2 * MOST_LAYOUTS && changes.every(isChange)
       ? table.save(owner, changes)
       : 400;
   };

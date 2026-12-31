@@ -59,6 +59,16 @@ test('with the hours of the symbol its trading day counts: Tuesday 18:00 of a fu
   expect(hours.map(({ time }) => sharedBar(days, market('1D'), time, market('1h')))).toEqual([0, 0, 1, null]);
 });
 
+test('bars around a session after midnight are found, also the one before it that is in no session', () => {
+  const night = ['09:00-17:00', '25:00-27:00'];
+  const own = (interval: Market['interval']) => market(interval, 'UTC', { week: { mon: night, tue: night } });
+  // Monday 16:00, Tuesday 00:00, 01:00 and 09:00.
+  const hours = at('2026-03-09T16:00Z', '2026-03-10T00:00Z', '2026-03-10T01:00Z', '2026-03-10T09:00Z');
+  const days = at('2026-03-09', '2026-03-10');
+  expect(hours.map(({ time }) => sharedBar(days, own('1D'), time, own('1h')))).toEqual([0, 0, 0, 1]);
+  expect(days.map(({ time }) => sharedBar(hours, own('1h'), time, own('1D')))).toEqual([0, 3]);
+});
+
 test('a bar that goes on after midnight is of the day on which it began', () => {
   const fives = at('2026-03-10T20:00Z', '2026-03-11T00:00Z');
   expect(found(fives, market('5h', 'UTC'), '2026-03-11', market('1D', 'UTC'))).toBe(1);

@@ -65,7 +65,8 @@ export function attachPointerInput(
   let tapped = [false, false]; // whether the last two presses were taps
   // What the drag ran past the end of the data, so that the bar is under the pointer again on the way back.
   let owed = 0;
-  let seen = 0; // the view changes as of the drag's last pan: after any other, nothing is owed
+  let panned: Point = { x: 0, y: 0 }; // how far the drag has moved the chart
+  let seen = 0; // the view changes as of the drag's last pan: after any other, nothing is owed or taken back
   let hover: Point | null = null; // where the cursor is
   let gesture: Gesture | undefined; // while a pointer is pressed, whose that is
   let detached = false;
@@ -149,6 +150,7 @@ export function attachPointerInput(
       moved = true;
     }
     owed = 0;
+    panned = { x: 0, y: 0 };
     pressed.set(event.pointerId, point);
     if (pressed.size === 1) {
       gesture = owners?.gesture;
@@ -192,9 +194,15 @@ export function attachPointerInput(
       controls.scalePrice(Math.exp((point.y - before.y) / 200));
       return;
     }
-    if (controls.viewChanges() !== seen) owed = 0;
+    if (controls.viewChanges() !== seen) {
+      owed = 0;
+      panned = { x: 0, y: 0 };
+    }
     const wanted = owed + point.x - before.x;
-    owed = wanted - pan(wanted, point.y - before.y);
+    const dy = point.y - before.y;
+    const applied = pan(wanted, dy);
+    owed = wanted - applied;
+    panned = { x: panned.x + applied, y: panned.y + dy };
     seen = controls.viewChanges();
   };
 
@@ -250,13 +258,20 @@ export function attachPointerInput(
 
   const lost = (event: PointerEvent) => release(event.pointerId);
 
+  /** The browser scrolls the page with a swipe up or down, and tells it only some pixels after the chart has begun to pan. */
+  const cancelled = (event: PointerEvent) => {
+    const isUpright = Math.abs(panned.y) > Math.abs(panned.x + owed);
+    if (pressed.has(event.pointerId) && isUpright && controls.viewChanges() === seen) pan(-panned.x, -panned.y);
+    lost(event);
+  };
+
   const detach = [
     listen(root, { pointerdown: swallow, mousedown: swallow, click: swallow, dblclick: swallow }, { capture: true }),
     listen(root, {
       pointerdown: down,
       pointermove: move,
       pointerup: up,
-      pointercancel: lost,
+      pointercancel: cancelled,
       // Preventing this, not pointerdown, keeps mousedown for the host's menus and still stops selection.
       mousedown: (event) => {
         const point = chartPoint(root, event);

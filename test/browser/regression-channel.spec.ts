@@ -70,7 +70,8 @@ test('its settings: deviations and on to the right, two dates and no price', asy
   await field.fill('two');
   await field.press('Enter');
   await expect(form(page)).toContainText('Not a number');
-  await field.fill('1.5');
+  // With the wide digits of a Japanese keyboard, and stored with the usual ones.
+  await field.fill('１．５');
   await field.press('Enter');
   await expect(form(page)).not.toContainText('Not a number');
   await choose(choiceIn(form(page), 'Extend'), 'Right');

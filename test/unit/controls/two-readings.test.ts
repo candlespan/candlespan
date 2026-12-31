@@ -73,6 +73,8 @@ test('settings of the chart: two readings are refused with both of them', () => 
     undefined,
     'Can be read as 1.500 or 1,500',
   ]);
+  // With the wide digits of a Japanese keyboard.
+  expect(chartSettings('ja', { ...size, type: 'percent' })('１，５００％')[1]).toBe('Can be read as 1.500 or 1,500');
 });
 
 test('settings of an indicator: two readings are refused, and the chart keeps what it had', () => {

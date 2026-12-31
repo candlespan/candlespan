@@ -71,6 +71,20 @@ test('a long drag on a logarithm ends just above half a tick of the symbol', () 
   expect(viewState.manualRange.min).toBeCloseTo(0.0051, 9);
 });
 
+test('there is no crosshair while its place is outside of the plot, as after a turn of the phone', () => {
+  const { controller, layout } = setup();
+  const { width, height } = layout();
+  expect(controller.hasCrosshair()).toBe(false);
+  for (const [x, y, isSeen] of [
+    [width - 1, height - 1, true],
+    [width, 50, false],
+    [300, height, false],
+  ] as const) {
+    controller.setCrosshair({ x, y });
+    expect(controller.hasCrosshair()).toBe(isSeen);
+  }
+});
+
 describe('the crosshair without a pointer', () => {
   test('begins at the last bar and at its close, then goes by bars and keeps its height', () => {
     const { controller, data, layout, bar } = setup();

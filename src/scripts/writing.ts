@@ -153,7 +153,11 @@ export class ScriptWriting implements ScriptEditing {
 
   /** Saves and deletes of one script wait for each other. `before`: what has come of the one before it. */
   private inTurn<T>(id: ScriptId, work: (before?: string) => Promise<T>): Promise<T> {
-    const next = (result: unknown) => work((result as { readonly type?: string } | undefined)?.type);
+    const next = (result: unknown) => {
+      // The trader can have signed out before its turn.
+      this.end.signal.throwIfAborted();
+      return work((result as { readonly type?: string } | undefined)?.type);
+    };
     const done = (this.saves.get(id) ?? Promise.resolve()).then(next, next).finally(() => {
       if (this.saves.get(id) !== done) return;
       this.saves.delete(id);

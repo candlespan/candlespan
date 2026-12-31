@@ -93,6 +93,17 @@ test('new, rename, open, delete with "Undo": and all of it is there after a relo
   expect(await page.evaluate(() => window.charts[0]!.chart.state.symbol)).toBe('ZETA');
 });
 
+test('somebody who has only looked at another symbol finds it again after a reload', async ({ page }) => {
+  await visit(page);
+  await page.evaluate(() => window.charts[0]!.chart.update({ symbol: 'ZETA', interval: '1h' }));
+  await visit(page);
+  const at = await page.evaluate(() => {
+    const { symbol, interval } = window.charts[0]!.chart.state;
+    return [symbol, interval, window.layoutStore.state.layouts.length];
+  });
+  expect(at).toEqual(['ZETA', '1h', 0]);
+});
+
 test('a name that is missing or taken is not stored, and "Back" leads out of the earlier versions', async ({
   page,
 }) => {

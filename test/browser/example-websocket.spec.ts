@@ -8,7 +8,7 @@ const SERVER = 'https://prices.example';
 const legend = (page: Page) => page.locator('[data-part=legend]');
 
 /** A chart of this server. `bars` is what it has, `sockets` are those that a chart has opened. */
-async function openChart(page: Page) {
+async function openChart(page: Page, address = SERVER) {
   const server = { bars: generateBars(200), sockets: [] as WebSocketRoute[], asked: [] as string[] };
   const headers = { 'access-control-allow-origin': '*' };
   await page.route(`${SERVER}/symbols/*`, (route) =>
@@ -32,7 +32,7 @@ async function openChart(page: Page) {
     window.chart = window.harness.mount({
       chart: { symbol: 'ACME', interval: '1m', datafeed: createDatafeed(server) },
     });
-  }, SERVER);
+  }, address);
   await expect.poll(() => server.sockets.length).toBe(1);
   return server;
 }
@@ -71,6 +71,13 @@ test('not live until the server is ready, and what was missed while the connecti
     (window.chart.chart as unknown as { loader: { bars: Bar[] } }).loader.bars.slice(-3).map(({ close }) => close),
   );
   expect(closes).toEqual([50, 51, 52]);
+});
+
+test('an address with a slash at its end is the same server', async ({ page }) => {
+  const server = await openChart(page, `${SERVER}/`);
+  send(server.sockets[0]!, { type: 'ready' });
+  await expect.poll(() => isLive(page)).toBe(true);
+  await expect(legend(page)).toContainText('Close');
 });
 
 test('a connection that says nothing for 15 seconds, or something that nobody can read, is replaced. Without a chart there is none', async ({

@@ -14,8 +14,9 @@ const SILENCE = 15_000;
 
 /** `server` is an address such as `https://prices.example`. */
 export function createDatafeed(server: string): Datafeed {
+  const base = server.replace(/\/+$/, ''); // `https://prices.example/` is the same server
   async function get<T>(path: string, signal: AbortSignal): Promise<T> {
-    const response = await fetch(server + path, { signal, cache: 'no-store' }).catch(() => null);
+    const response = await fetch(base + path, { signal, cache: 'no-store' }).catch(() => null);
     // Traders read this text on the chart.
     if (!response?.ok) throw new Error('No prices at the moment');
     return response.json() as Promise<T>;
@@ -32,7 +33,7 @@ export function createDatafeed(server: string): Datafeed {
 
     subscribeBars({ symbol, interval }, handlers) {
       const query = new URLSearchParams({ symbol: symbol.id, interval });
-      return follow(`${server.replace(/^http/, 'ws')}/live?${query}`, handlers);
+      return follow(`${base.replace(/^http/, 'ws')}/live?${query}`, handlers);
     },
   };
 }

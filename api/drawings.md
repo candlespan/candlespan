@@ -194,6 +194,7 @@ export interface ToDraw<D extends DrawingInputs, N extends number, M extends num
   format(price: number): string;
   text(english: string, values?: Record<string, string | number>): string;
   percent(change: number): string;
+  number(value: number, decimals?: number): string;
 }
 export const arrow: DrawingTool<"arrow", {
   readonly text: {

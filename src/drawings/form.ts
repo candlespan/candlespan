@@ -6,6 +6,7 @@ import { field } from '../controls/field.ts';
 import { isOfInputMethod } from '../controls/input-method.ts';
 import { reasonAgainst, type Field } from '../controls/inputs.ts';
 import { plainSigns, readPrice, typedPrice } from '../controls/price-text.ts';
+import { writeNumber } from '../controls/write-number.ts';
 import { settingsField } from '../controls/settings-field.ts';
 import type { SmallDialog } from '../controls/small-dialog.ts';
 import { setState } from '../controls/state.ts';
@@ -182,14 +183,19 @@ export function openForm(
         body,
         label,
         {},
-        () => String(value()),
+        () =>
+          String(value())
+            .split(' ')
+            .map((each) => writeNumber(each, locale))
+            .join(' '),
         (given) => {
           const typed = plainSigns(given);
           const count = numbersIn(typed)?.length ?? 0;
           if (!count || count > max) {
             return max === 1 ? text('Not a number') : text('1 to {max} numbers between spaces', { max });
           }
-          change(typed.trim());
+          // Stored with a point, for it can also be seen in a language that has a comma between thousands.
+          change(typed.trim().replaceAll(',', '.'));
           return null;
         },
       );

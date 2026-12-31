@@ -25,7 +25,7 @@ export interface Speech {
 /** `say` puts a text where screen readers find it. Of several that wait only the last one is said. */
 export function createSpeech(
   drawings: Pick<ChartDrawings, 'scene'>,
-  words: Omit<Words, 'percent'> & { state(): Pick<ChartState, 'timezone' | 'language'> },
+  words: Pick<Words, 'text' | 'format'> & { state(): Pick<ChartState, 'timezone' | 'language'> },
   say: (text: string) => void,
 ): Speech {
   const { text, format } = words;

@@ -113,6 +113,8 @@ export interface ToDraw<D extends DrawingInputs, N extends number, M extends num
   text(english: string, values?: Record<string, string | number>): string;
   /** '+4.50%' for 4.5, in the language of the chart. */
   percent(change: number): string;
+  /** A number that is no price, such as a ratio: '1,618' for 1.618 in German. `decimals`: always so many. */
+  number(value: number, decimals?: number): string;
 }
 
 /** The number of the point whose time it moves, and of the one whose price. */

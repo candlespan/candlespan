@@ -42,7 +42,7 @@ export const xabcd = /* @__PURE__ */ defineDrawing({
   icon: 'M2 19L7 4L12 14L17 7L22 20L12 14L2 19',
   points: 5,
   inputs: INPUTS,
-  shapes({ points, prices, inputs }) {
+  shapes({ points, prices, inputs, number }) {
     const { color } = inputs;
     const [x, a, b, c, d] = points;
     const [px, pa, pb, pc, pd] = prices;
@@ -62,7 +62,7 @@ export const xabcd = /* @__PURE__ */ defineDrawing({
       const value = Math.abs(move / base);
       if (Number.isFinite(value)) {
         shapes.push({
-          text: value.toFixed(3),
+          text: number(value, 3),
           at: [from[0] / 2 + to[0] / 2, from[1] / 2 + to[1] / 2],
           color,
           align: 'center',

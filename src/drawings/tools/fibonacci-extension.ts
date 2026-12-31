@@ -13,7 +13,7 @@ export const fibonacciExtension = /* @__PURE__ */ defineDrawing({
     extend: { ...EXTEND, default: 'right' },
     levels: { type: 'numbers', label: 'Levels', default: '0 0.618 1 1.272 1.618 2.618' },
   },
-  shapes({ points: [a, b, c], prices: [from, to, start], inputs: { color, extend, levels }, y, format }) {
+  shapes({ points: [a, b, c], prices: [from, to, start], inputs: { color, extend, levels }, y, format, number }) {
     // A line without a width would not go on to the right.
     const right = c[0] + Math.max(1, Math.abs(b[0] - a[0]));
     // Not for levels that have left the picture at the left. At the right the labels go along.
@@ -36,7 +36,7 @@ export const fibonacciExtension = /* @__PURE__ */ defineDrawing({
           ...(isSeen
             ? [
                 {
-                  text: `${level} (${format(price)})`,
+                  text: `${number(level)} (${format(price)})`,
                   at: [extend === 'both' ? 4 : Math.max(4, c[0] + 4), height - 9],
                   color,
                 } as const,

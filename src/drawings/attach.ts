@@ -2,6 +2,7 @@ import { focusLater } from '../controls/surface.ts';
 import { parseInterval } from '../interval.ts';
 import { textIn } from '../keyed.ts';
 import type { ChartModule } from '../module-types.ts';
+import { writeNumber } from '../controls/write-number.ts';
 import { percentText } from '../scale/relative.ts';
 import type { ChartState } from '../types.ts';
 import { ChartDrawings } from './chart/chart-drawings.ts';
@@ -128,6 +129,8 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
       const layer = new DrawingLayer(own, {
         ...words,
         percent: (change) => percentText(change, 2, state.language.locale),
+        number: (value, decimals) =>
+          writeNumber(decimals === undefined ? value : value.toFixed(decimals), state.language.locale),
         reportError,
         items,
       });

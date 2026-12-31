@@ -10,6 +10,7 @@ export const pane = {
   format: (price: number) => price.toFixed(1),
   text: (english: string, values = {}) => translate({}, english, values),
   percent: (change: number) => `+${change.toFixed(2)}%`.replace('+-', '-'),
+  number: (value: number, decimals?: number) => (decimals === undefined ? String(value) : value.toFixed(decimals)),
 };
 
 /** Each text of a drawing with its place. */

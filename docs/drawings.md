@@ -333,7 +333,7 @@ A shape is a `line`, a `fill` with three or more corners that bulges nowhere inw
 below the candles. `points` has the places of the points, `prices` their prices,
 `bars` the numbers of their bars, to count them, `barAt(number)` the prices of such a bar (the same function until a bar changes, so a `WeakMap` can keep for it what you have counted), `y(price)` the place of any other price,
 and `width` and `height` are those of the pane. `format(price)` writes a price, `percent(4.5)`
-a percentage, and `text('Bars: {count}', { count })` takes the language of the chart. Each of the `inputs` gets a control: an `integer`, a `color` and a `choice` in the bar
+a percentage, `number(1.618)` or `number(ratio, 2)` any other number, and `text('Bars: {count}', { count })` takes the language of the chart. Each of the `inputs` gets a control: an `integer`, a `color` and a `choice` in the bar
 of the selected drawing, a `text` and `numbers` in its settings. `numbersIn` reads the numbers.
 `handles` is only for a tool that can be taken somewhere else than at its points: a corner
 with the time of the first point and the price of the second one is `[0, 1]`. `opensForm` opens the

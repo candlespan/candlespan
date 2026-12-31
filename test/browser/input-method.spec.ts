@@ -4,7 +4,7 @@ import type { SetsApi } from '../../src/indicators/sets.ts';
 import { api, mountAlerts } from './alerts-setup.ts';
 import { bar, button, fromMenu, inputs, mountDrawings } from './drawings-setup.ts';
 import { dialog, mount, openSets, press } from './indicator-sets-setup.ts';
-import { menuButton } from './indicators-setup.ts';
+import { field as input, menuButton, mountIndicators, openForm } from './indicators-setup.ts';
 import { drag } from './input-setup.ts';
 
 /** As Chromium sends it, and as Safari does once the composition has ended. */
@@ -72,4 +72,19 @@ test('the settings of a drawing stay open after a word of its text', async ({ pa
   await field.press('Escape');
   await expect(field).toBeHidden();
   await expect(bar(page)).toBeVisible();
+});
+
+test('the colors stay open after a word in the field of the code', async ({ page }) => {
+  await mountIndicators(page, [{ id: 'sma', inputs: { color: '#3b82f6' } }]);
+  await openForm(page, 'SMA 20');
+  await input(page, 'Color').click();
+  const code = page.getByRole('textbox', { name: 'Color code' });
+  const color = () => page.evaluate(() => window.api.active[0]!.inputs.color);
+  await code.fill('0F8');
+  await takeWord(code, 'Enter');
+  await expect(code).toHaveValue('0F8');
+  expect(await color()).toBe('#3b82f6');
+  await code.press('Enter');
+  await expect(code).toBeHidden();
+  expect(await color()).toBe('#00ff88');
 });

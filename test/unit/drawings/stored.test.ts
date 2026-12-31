@@ -15,9 +15,16 @@ test.each([
   ['a price that is no number', { points: [LINE[0], { ...LINE[1], price: null }] }],
   ['an interval that is no text', { points: [LINE[0], { ...LINE[1], interval: 5 }] }],
   ['an interval that nobody knows', { points: [LINE[0], { ...LINE[1], interval: 'soon' }] }],
+  ['a time that no date can hold', { points: [LINE[0], { ...LINE[1], time: 1.7e18 }] }],
+  ['one that is as far back', { points: [{ ...LINE[0], time: -1.7e18 }, LINE[1]] }],
   ['no inputs', { inputs: undefined }],
 ])('a stored drawing with %s is left out, and the others are there', (_, broken) => {
   expect(readDrawings([{ ...GOOD, key: 'b', ...broken }, GOOD])).toEqual([GOOD]);
+});
+
+test('the last moment that a date can hold is one', () => {
+  const last = { ...GOOD, points: [LINE[0], { ...LINE[1], time: 8.64e15 }] };
+  expect(readDrawings([last])).toEqual([last]);
 });
 
 test('what is no list, or no object of looks, is refused as a whole', () => {

@@ -4,6 +4,7 @@ import { BIN, icon } from '../controls/icons.ts';
 import { createPressGuard } from '../controls/meant.ts';
 import { setState } from '../controls/state.ts';
 import { popoverColors } from '../controls/values.ts';
+import { isInterval } from '../interval.ts';
 import type { ModuleChart } from '../module-types.ts';
 import type { ChartState } from '../types.ts';
 import { WARNING } from './chart/changed-prices.ts';
@@ -150,7 +151,7 @@ export function openList(
           ? text('Prices have changed')
           : isMissing(key)
             ? text('Starts before the bars that are loaded')
-            : upTo
+            : isInterval(upTo)
               ? text('Only up to {interval}', { interval: text(upTo) })
               : '';
         [prices, times, note].forEach((line, i) => setText(details[i]!, line));

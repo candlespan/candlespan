@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { DrawingsApi } from '../../src/drawings.ts';
 import { choiceIn, choose } from './choose.ts';
-import { bar, fromMenu, inputs, lines, mountDrawings, state } from './drawings-setup.ts';
+import { bar, button, fromMenu, inputs, lines, mountDrawings, state } from './drawings-setup.ts';
 import { at, drag, move } from './input-setup.ts';
 import { errors } from './modules-setup.ts';
 
@@ -116,6 +116,35 @@ test('"Show on" and "Use as default" at the end of the settings', async ({ page 
   );
   expect(newest).toMatchObject({ inputs: { width: 4 } });
   expect(newest).not.toHaveProperty('upTo');
+  expect(await errors(page)).toEqual([]);
+});
+
+test('stored drawings with a time or a limit that nobody can read: the list and the settings open, and both stay stored', async ({
+  page,
+}) => {
+  await mountDrawings(page);
+  await button(page).click();
+  await drag(page, [300, 300], [500, 200]);
+  const all = () => page.evaluate(() => (window.chart.chart.saved as any).person.drawings.all as object[]);
+  await page.evaluate(() => {
+    const { chart } = window.chart;
+    const { person, ...saved } = structuredClone(chart.saved) as any;
+    const [line] = person.drawings.all;
+    const [first, last] = line.points;
+    const lost = { ...line, key: 'lost', points: [first, { ...last, time: 1.7e18 }] };
+    chart.open({ ...saved, person: { ...person, drawings: { all: [{ ...line, key: 'a', upTo: 'soon' }, lost] } } });
+  });
+  await page.getByRole('button', { name: 'List of drawings' }).click();
+  const list = page.locator('[data-part=drawing-list]');
+  await expect(list.getByRole('listitem')).toHaveCount(1);
+  await expect(list).not.toContainText('soon');
+  await list.getByRole('button', { name: 'Lock' }).click();
+  expect(await all()).toMatchObject([{ key: 'a', upTo: 'soon', locked: true }, { key: 'lost' }]);
+  await list.getByRole('button', { name: /^Trend line/ }).click();
+  await fromMenu(page, 'Settings');
+  await expect(choiceIn(form(page), 'Show on')).toContainText('All intervals');
+  await form(page).getByRole('button', { name: 'Close' }).click();
+  await expect(form(page)).toHaveCount(0);
   expect(await errors(page)).toEqual([]);
 });
 

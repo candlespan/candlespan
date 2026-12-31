@@ -237,6 +237,7 @@ export function intervalMenu(
             );
             if ('favorites' in changes) settings.setDefaults({ favorites: current.favorites });
             if (current.place !== before.place) {
+              menu.close();
               takeOff();
               takeOff = stand();
             }

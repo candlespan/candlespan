@@ -427,3 +427,17 @@ test('the end of the module while the list is open gives the focus to the chart,
   // Of the button, of the favorites, and of the width around the chart.
   expect([await observers(page), await errors(page)]).toEqual([before - 3, []]);
 });
+
+test('a button that is taken away closes its list, so that the page can open it again with one call', async ({
+  page,
+}) => {
+  await mountIntervals(page);
+  await openWith(page, button(page));
+  await page.evaluate(() => window.intervals.update({ controls: false }));
+  await expect(menu(page)).toHaveCount(0);
+  expect(await page.evaluate(() => window.intervals.isOpen)).toBe(false);
+  await expect(chart(page)).toBeFocused();
+  await page.evaluate(() => window.intervals.open());
+  await expect(menu(page)).toBeVisible();
+  expect(await errors(page)).toEqual([]);
+});

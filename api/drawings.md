@@ -10,6 +10,7 @@ export interface DrawingChanges<Point = DrawingPoint> {
   readonly inputs?: DrawingInputValues | undefined;
   readonly locked?: boolean | undefined;
   readonly hidden?: boolean | undefined;
+  readonly from?: Interval | null | undefined;
   readonly upTo?: Interval | null | undefined;
 }
 export type DrawingInput = {
@@ -58,7 +59,7 @@ export interface DrawingSettings {
   keep: boolean;
   folded: boolean;
 }
-export type DrawingStart = Pick<StoredDrawing, 'inputs' | 'upTo'>;
+export type DrawingStart = Pick<StoredDrawing, 'inputs' | 'from' | 'upTo'>;
 export type DrawingStarts = Readonly<Record<string, DrawingStart>>;
 export interface DrawingTool<Id extends string = string, D extends DrawingInputs = DrawingInputs, N extends number = number, M extends number | undefined = undefined> {
   readonly id: Id;
@@ -162,6 +163,7 @@ export interface StoredDrawing {
   readonly inputs: DrawingInputValues;
   readonly locked?: boolean | undefined;
   readonly hidden?: boolean | undefined;
+  readonly from?: Interval | undefined;
   readonly upTo?: Interval | undefined;
   readonly lastBar?: LastBar | undefined;
 }

@@ -155,14 +155,20 @@ export function openList(
         const times = timeOf(tool) === 'none' ? '' : places(item, tool);
         // Several can be of one tool.
         const which = [titled, prices || times].filter(Boolean).join(' ');
-        const { upTo } = drawing;
+        const [from, upTo] = [drawing.from, drawing.upTo].map((each) => (isInterval(each) ? text(each) : null));
+        const limits =
+          from && upTo
+            ? text('Only from {from} to {to}', { from, to: upTo })
+            : from
+              ? text('Only from {interval}', { interval: from })
+              : upTo
+                ? text('Only up to {interval}', { interval: upTo })
+                : '';
         const note = isChanged
           ? text('Prices have changed')
           : isMissing(key)
             ? text('Starts before the bars that are loaded')
-            : isInterval(upTo)
-              ? text('Only up to {interval}', { interval: text(upTo) })
-              : '';
+            : limits;
         [prices, times, note].forEach((line, i) => setText(details[i]!, line));
         details[2]!.style.color = isChanged ? popoverColors(state().theme).clear(WARNING, 4.5) : MUTED.color;
         words.style.opacity = drawing.hidden ? '0.5' : '1';

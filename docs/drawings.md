@@ -139,9 +139,9 @@ inside only selects them. A line of the brush moves as a whole, and a dot marks 
 
 **The settings** have the exact price, date and time of each point, on the clock of the
 time axis, but not of a path, which can have 100 of them. A line of the brush has none either. A time goes to its bar. The lines have a text there, and Fibonacci its levels.
-With "Show on" a drawing is only seen up to an interval, such as a line for 5 minutes that says
-nothing on a day. While it is selected it is seen in any case, and the list has it always.
-"Use as default" gives its colors, its width and its "Show on" to every new one of the same tool.
+With "Show from" and "Show up to" a drawing is only seen on some intervals, such as a line for 5 minutes that says
+nothing on a day, or a line of the week that would only be in the way on one minute. While it is selected it is seen in any case, and the list has it always.
+"Use as default" gives its colors, its width and its two limits to every new one of the same tool.
 
 **The bar** stands left of the chart: the tools, then three switches. Tools of one kind share a button, which shows the one that was used last. The narrow arrow beside it opens the list of all of them, and with the keys the right arrow does. "Magnet" can be
 turned off, "Keep the tool on" draws one after the other, and "Hide all" leaves only the
@@ -270,7 +270,7 @@ export async function showWithLevel(container: HTMLElement, datafeed: Datafeed) 
 keys do. `add` and `copy` return the drawing, and each of the others takes it, or its `key`. `goTo(drawing)` brings a drawing into the plot, as a press in the list does. `edit` opens our settings of a drawing, also for a page with buttons of its own.
 `list.open()`, `list.close()` and `list.isOpen` are for our list of all drawings.
 `change(drawing, { locked: true })` locks one, `hidden` hides it, and `upTo: '5m'` hides it on longer
-intervals, `null` shows it everywhere again. `useAsDefault(drawing)` is the button.
+intervals and `from: '1h'` on shorter ones. `null` takes a limit away. `useAsDefault(drawing)` is the button.
 `prices` of each drawing in `now.drawings` is `'changed'` after a split.
 
 ## A tool of your own

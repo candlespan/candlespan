@@ -57,6 +57,10 @@ export function showTimes(travel: TimeTravel, wanted: WantedTimes): Promise<bool
   if (to !== undefined) {
     checkTime('view.times: "to"', to);
   }
+  // A day is neither before nor after a time here, as `'2026-03-12' > 5` is false: only the symbol tells when it begins.
+  if (from! > to!) {
+    throw new RangeError(`view.times: "from" must not be after "to", got ${from} and ${to}`);
+  }
   if (rightBars !== undefined && !(Number.isFinite(rightBars) && rightBars >= 0)) {
     throw new RangeError(`view.times: "rightBars" must be 0 or more, got ${String(rightBars)}`);
   }

@@ -198,9 +198,9 @@ Any other pair throws, and so does one that is built from a built one: name `1m`
 - What trades outside of `hours` is in no built bar. So put the closing auction and extended hours into them if you send those bars.
 - The smaller bars must not reach over the start of a session. With a session from 09:30, `4h` needs `30m` or less, and from `1h` it is not offered. The console says that too.
 - `1D` has the date of its trading day, also when the session begins on the evening before. A week begins on Monday, and on Sunday where the market is open on Sunday and closed on Saturday.
-- A live bar of yours can also correct one of the last ten bars that have closed since the chart began to get live prices. After a [gap](#gaps) the ones from before it count only if the newest page has them whole: 1000 bars of `1m` have the last three or four closed ones of `4h`, and none of `1D`. Any other one counts after the next load, such as `chart.reload()`.
+- A live bar of yours can also correct one of the last ten bars that have closed since the chart began to get live prices. After a [gap](#gaps) the ones from before it count only if the newest page has them whole: in a market that never closes 1000 bars of `1m` have the last three or four closed ones of `4h`, and none of `1D`. Any other one counts after the next load, such as `chart.reload()`.
 - One page can take many requests to your server: `4h` from `1m` has 240 of its bars in one. Choose the largest one that fits.
-- A whole built bar has to come within 20 answers of your server, or the page fails: `1D` from `1s` does with a server that sends at most 1,000 bars per answer. Then build from a larger interval, such as `1m`, or send more bars per answer.
+- A whole built bar has to come within 20 answers of your server, or the page fails: `1D` from `1s` of a market that never closes does with a server that sends at most 1,000 bars per answer. Then build from a larger interval, such as `1m`, or send more bars per answer.
 - All [rules](#rules) count for the smaller bars, above all to return the open bar and nothing from a cache.
 - A wrapper of yours around it has to hand on the same `SymbolInfo` object, and is made with a spread: `{ ...built, getBars }`.
 

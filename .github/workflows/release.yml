@@ -1,10 +1,14 @@
-# Releases the version that package.json has on main, by hand: Actions, Release, "Run workflow". Only the maintainer can.
+# Releases the version that package.json has on main, as soon as a merge has raised it. By hand it is Actions, Release, "Run workflow",
+# which only the maintainer can.
 # It runs all of CI, publishes every package to npm, makes the tag and the release on GitHub, and opens the pull request that
 # shows the version on candlespan.com. That one merges itself when its checks are green, and candlespan-docs puts it online.
 # npm knows this file by its name (trusted publishing), so there is no token. The lock is the environment "npm", which takes main only:
 # the "if" below only stops the run of anybody else early.
 name: Release
 on:
+  push:
+    branches: [main]
+    paths: [package.json]
   workflow_dispatch:
 
 permissions:
@@ -16,11 +20,12 @@ concurrency:
 
 jobs:
   version:
-    if: github.triggering_actor == 'drax98' && github.ref == 'refs/heads/main'
+    # A push to main is a merge, and its actor is the merge queue.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.triggering_actor == 'drax98')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      tag: ${{ steps.version.outputs.tag }}
+      tag: ${{ steps.version.outputs.tag }} # empty when there is nothing to release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false, fetch-depth: 0 }
@@ -28,8 +33,15 @@ jobs:
         with: { node-version: 26, package-manager-cache: false }
       - run: node build/release-notes.ts # fails when the changelog does not have the version
       - id: version
+        env:
+          BEFORE: ${{ github.event.before }} # main before the push; empty when started by hand
         run: |
-          tag="v$(node -p "require('./package.json').version")"
+          version=$(node -p "require('./package.json').version")
+          if [ -n "$BEFORE" ]; then
+            before=$(git show "$BEFORE:package.json" | node -p "JSON.parse(fs.readFileSync(0, 'utf8')).version")
+            if [ "$before" = "$version" ]; then echo "The version is still $version: nothing to release"; exit; fi
+          fi
+          tag="v$version"
           if commit=$(git rev-parse --verify --quiet "refs/tags/$tag^{commit}") && [ "$commit" != "$GITHUB_SHA" ]; then
             echo "::error::$tag is released already. Raise the version first, as CONTRIBUTING.md says."
             exit 1
@@ -38,6 +50,7 @@ jobs:
 
   checks:
     needs: version
+    if: needs.version.outputs.tag != '' # without it the jobs below are left out too
     uses: ./.github/workflows/ci.yml
 
   publish:

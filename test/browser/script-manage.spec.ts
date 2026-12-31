@@ -444,3 +444,42 @@ test('a broker has a server since today: the scripts of the browser are there to
   await expect(row(page, 'Two averages')).toHaveText(/\d\.\d\d(, late)?$/, { timeout: 20_000 });
   await expect(row(page, 'Trend')).toHaveText(/not in this browser, perhaps on another device$/);
 });
+
+test('what the keyboard has reached has a line around it: a function, a problem, a version, a found script and its text', async ({
+  page,
+}) => {
+  /** After a key, what gets the focus is marked as if Tab had brought it there. */
+  const isMarked = async (part: Locator) => {
+    await expect(part).toHaveCSS('outline-style', 'none');
+    await page.keyboard.press('Tab');
+    await part.focus();
+    await expect(part).toHaveCSS('outline-style', 'solid');
+    await part.blur();
+    await expect(part).toHaveCSS('outline-style', 'none');
+  };
+  const inPanel = (name: RegExp) => panel(page).getByRole('button', { name }).first();
+  await page.getByRole('button', { name: 'New script' }).click();
+  await press(page, 'Functions');
+  await isMarked(inPanel(/^sma\(/));
+  await press(page, 'Back to the script');
+  await press(page, 'Add to chart');
+  await expect(row(page, 'Trend')).toHaveText(/\d\.\d\d(, late)?$/, SLOW);
+  const first = await field(page).inputValue();
+  await field(page).fill(first.replace('sma(slow)', 'nope(slow)'));
+  await press(page, 'Save');
+  await expect(inPanel(/^line \d+: .*nope/)).toBeVisible(SLOW);
+  await isMarked(inPanel(/^line \d+: .*nope/));
+  await press(page, 'Earlier versions');
+  const version = inPanel(/^Version 1, /);
+  await expect(version).toHaveAttribute('aria-current', 'true');
+  const fill = () => version.evaluate((each) => getComputedStyle(each).backgroundColor);
+  const picked = await fill();
+  await isMarked(version);
+  // It is still the one whose text is shown.
+  expect(await fill()).toBe(picked);
+  await isMarked(page.getByRole('region', { name: 'Version 1' }));
+  await press(page, 'Back to the script');
+  const scripts = ['Slope', 'Range'].map((name) => ({ name, source: first.replace('Trend', name) }));
+  await choose(page, 'scripts.json', JSON.stringify({ type: 'candlespan scripts', version: 1, scripts }));
+  await isMarked(inPanel(/^Slope$/));
+});

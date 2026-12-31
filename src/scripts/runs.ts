@@ -174,7 +174,8 @@ export class Runs implements Runner {
     if (!isObject(message)) return;
     const said = message as FromFrame;
     if (said.is === 'hello') {
-      if (this.state === 'ready') return;
+      // The page has moved the iframe, and it has loaded anew, without its Workers.
+      if (this.state === 'ready') return this.died();
       const isOlder = !has(said.messages, MESSAGES) || !FORMATS.every((format) => has(said.formats, format));
       if (isOlder)
         return this.unavailable(

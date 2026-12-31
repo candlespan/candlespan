@@ -34,6 +34,17 @@ export function barsOfDay({ symbol: { hours }, interval }: About): number {
   return Math.ceil(Math.max(...lengths) / intervalMs(interval));
 }
 
+/** The bars that the longest trading day has with trading in them: a break has none, and they begin anew behind it. */
+export function tradedBarsOfDay({ symbol: { hours }, interval }: About): number {
+  const { week } = readHours(hours ?? '24/7');
+  const length = intervalMs(interval);
+  const counts = [...week.values()].map((sessions) =>
+    // Rounded, because 09:31 is no whole number of milliseconds there.
+    sessions.reduce((sum, { start, end }) => sum + Math.ceil(Math.round(end - start) / length), 0),
+  );
+  return Math.max(...counts);
+}
+
 /** Whether a trading day begins with this bar, by bar. From `1D` on each bar has its own. */
 export function beginningsOfDays(memory: Memory, bars: readonly Bar[], about: About): boolean[] {
   if (isCalendarInterval(about.interval)) return bars.map(() => true);

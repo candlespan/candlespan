@@ -144,7 +144,7 @@ export function streamOf(parts: StreamParts): Stream {
         { symbol: found, interval },
         {
           onBar: (bar) => void (signal.aborted || isOver || onBar(bar)),
-          onDisconnect: () => void (signal.aborted || set(null)),
+          onDisconnect: () => void (signal.aborted || isOver || set(null)),
           onReconnect() {},
         },
       );

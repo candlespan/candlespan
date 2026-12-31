@@ -35,6 +35,44 @@ test('a page that ends before the first live bar since the gap is asked for agai
   expect(t.take()).toEqual([...ASKED, built(0, 10, 30, 10, 10), built(0, 10, 30, 10, 14)]);
 });
 
+test('the last small bar once more after a reconnect does not hide that the page lacks the first new one', async () => {
+  const t = await setup().chart(upTo(4));
+  t.source.onBar(at(4));
+  t.source.onDisconnect();
+  t.source.onReconnect();
+  t.source.onBar(at(4));
+  t.source.onBar(at(8));
+  const page = t.load(upTo(5));
+  t.feed.pages.push([...upTo(5), at(6, 30), at(7), at(8)]);
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(await page).toEqual([built(0, 10, 30, 10, 10)]);
+});
+
+test.each([
+  ['the first new one after a page that lacks some is one after a gap', upTo(5), at(8), 1],
+  ['the newest one of the page is enough', upTo(5), at(5, 12), 0],
+  ['a page that ends with it has nothing to prove', upTo(4), at(5, 12), 0],
+])('the last small bar once more before the page of a reconnect: %s', async (_name, page, next, gaps) => {
+  const t = await setup().chart(upTo(4));
+  t.source.onBar(at(4));
+  t.source.onDisconnect();
+  t.source.onReconnect();
+  t.source.onBar(at(4));
+  await t.load(page);
+  t.take();
+  t.source.onBar(next);
+  expect(t.take().filter((each) => each === 'disconnect')).toHaveLength(gaps);
+});
+
+test('a listing without a history that gets its first bar after a reconnect is not asked for again', async () => {
+  const t = await setup().chart([]);
+  t.source.onDisconnect();
+  t.source.onReconnect();
+  t.source.onBar(at(5, 12));
+  // Without a second: the page of a new listing is empty, and not late.
+  expect(await t.load([])).toEqual([built(0, 12, 12, 12, 12)]);
+});
+
 test('after rejected small bars a page that lacks the live one is asked for again, although the last one lacked it too', async () => {
   const t = await setup().chart(upTo(4));
   t.source.onBar(at(5));

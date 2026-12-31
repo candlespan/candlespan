@@ -1,7 +1,7 @@
 import { COLOR, defineDrawing, numbersIn, STYLE, WIDTH, type LineShape } from './define.ts';
 
-/** Lines nearer than this would be a wall, in CSS pixels. */
-const NEAR = 4;
+/** So much of the chart is seen between two lines at least, in CSS pixels. Without it they would be a wall. */
+const GAP = 2;
 
 const upright = (x: number, height: number): LineShape['line'] => [
   [x, 0],
@@ -19,9 +19,11 @@ export const fibonacciTimeZones = /* @__PURE__ */ defineDrawing({
   endless: true,
   inputs: { color: COLOR, levels: { type: 'numbers', label: 'Levels', default: '0 1 2 3 5 8 13 21 34 55 89 144' } },
   shapes({ points: [[start], [end]], inputs: { color, levels }, height }) {
-    // Until there is a second point all of them stand at the first one.
-    const shown = start === end ? [0] : numbersIn(levels)!;
-    return shown.flatMap((level) => {
+    // Before there is a second point, or on a longer interval where both are in one bar, all of them stand there.
+    if (start === end) {
+      return [{ line: upright(start, height), color }];
+    }
+    return numbersIn(levels)!.flatMap((level) => {
       const x = start + level * (end - start);
       return [
         { line: upright(x, height), color },
@@ -48,7 +50,7 @@ export const cyclicLines = /* @__PURE__ */ defineDrawing({
       return [{ line: upright(start, height), ...look }];
     }
     // On a chart that shows years only every second, fourth or eighth one.
-    const every = 2 ** Math.max(0, Math.ceil(Math.log2(NEAR / Math.abs(apart))));
+    const every = 2 ** Math.max(0, Math.ceil(Math.log2((width + GAP) / Math.abs(apart))));
     const step = every * apart;
     const [one, other] = [-start / step, (right - start) / step];
     const first = Math.max(0, Math.ceil(Math.min(one, other)));

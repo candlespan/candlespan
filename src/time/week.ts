@@ -12,7 +12,8 @@ export interface Ahead {
   until(time: number): number;
 }
 
-const WEEK = 7 * 86_400_000;
+const HOUR = 3_600_000;
+const WEEK = 7 * 24 * HOUR;
 /** So many weeks are looked at, so that a holiday in one of them closes no day. */
 const WEEKS = 4;
 
@@ -58,7 +59,9 @@ function learn(bars: readonly Timed[], interval: Interval, zone: string) {
   // Without a change of the clocks both looks find the same number of times. This runs with every new bar, so the second one is left out then.
   const last = bars.at(-1)!.time;
   const offsetAt = (time: number) => toZoned(time, zone) - time;
-  const utc = offsetAt(last) === offsetAt(last - WEEKS * WEEK) ? own : lookAt(bars, 'UTC');
+  // Bars of an hour or less say nothing about it either, and where many are missing they would say it by chance.
+  const isAlike = intervalMs(interval) <= HOUR || offsetAt(last) === offsetAt(last - WEEKS * WEEK);
+  const utc = isAlike ? own : lookAt(bars, 'UTC');
   const isUtc = utc.weeks > 0 && own.times > utc.times * CLEARLY;
   const { weeks, found, zone: followed } = isUtc ? utc : own;
   const starts = [...found].flatMap(([start, count]) => (count * 2 >= weeks ? start : [])).sort((a, b) => a - b);

@@ -326,6 +326,7 @@ describe('in the weeks after a change of the clocks the next week is as the mark
 
   test.each([
     ['5m', 0.1],
+    ['5m', 0.3],
     ['5m', 0.7],
     ['1h', 0.4],
     ['1h', 0.9],
@@ -333,11 +334,12 @@ describe('in the weeks after a change of the clocks the next week is as the mark
     'shares whose %s bars are there with a chance of %d keep the hours of the exchange',
     (interval, chance) => {
       for (const [zone, change] of changes) {
-        for (let seed = 1; seed <= 5; seed++) {
+        for (let seed = 1; seed <= 10; seed++) {
           const random = randomSource(seed);
           const isOpen = (local: number) => isWeekday(local) && hourOf(local) >= 9.5 && hourOf(local) < 16;
           const all: { time: number }[] = [];
-          for (let time = at(change) - 30 * DAY; time < at(change) + 10 * DAY; time += 5 * 60_000) {
+          // With a short history a few missing bars are a large part of the times of a day.
+          for (let time = at(change) - (seed % 2 ? 30 : 10) * DAY; time < at(change) + 10 * DAY; time += 5 * 60_000) {
             const local = toZoned(time, zone);
             if (isOpen(local) && (interval === '5m' || hourOf(local) % 1 === 0.5) && random() < chance) {
               all.push({ time });

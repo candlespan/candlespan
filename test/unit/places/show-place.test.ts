@@ -288,7 +288,14 @@ test('the latest bar, with its price', async () => {
 
 test('nothing to show', async () => {
   const chart = charted();
-  const asked = [{}, { from: NaN }, { from: 10, high: Infinity }].map((place) => chart.ask(place));
+  const wrong = [
+    {},
+    { from: NaN },
+    { from: 10, high: Infinity },
+    { from: 10, fills: true, rightBars: NaN },
+    { from: 10, fills: true, rightBars: Infinity },
+  ];
+  const asked = wrong.map((place) => chart.ask(place));
   await settled();
-  expect([asked.map(({ answer }) => answer), chart.redraws]).toEqual([[false, false, false], 0]);
+  expect([asked.map(({ answer }) => answer), chart.redraws]).toEqual([wrong.map(() => false), 0]);
 });

@@ -37,9 +37,9 @@ export class ShowPlace implements Places {
 
   ask(place: ShownPlace): Promise<boolean> {
     this.end();
-    const { from, to, low, high, pages = PAGES } = place === 'latest' ? {} : place;
+    const { from, to, low, high, pages = PAGES, rightBars = 0 } = place === 'latest' ? {} : place;
     const given = [from, to, low, high].filter((each) => each !== undefined);
-    if (place !== 'latest' && (!given.length || !given.every(isFinite))) return Promise.resolve(false);
+    if (place !== 'latest' && (!given.length || ![...given, rightBars].every(isFinite))) return Promise.resolve(false);
     return new Promise((answer) => {
       this.asked = {
         place,

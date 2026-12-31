@@ -102,7 +102,10 @@ export class Importing {
         break;
       }
       this.now = found;
-      const id = scripts.create(found.source);
+      // With the id of the last try: where no list has come since then, the storage says whether it has that one.
+      let id = this.tried.get(found);
+      if (id && !scripts.state.scripts.some((each) => each.id === id)) scripts.write(id, found.source, null);
+      else id = scripts.create(found.source);
       this.tried.set(found, id);
       const result = await scripts.save(id, bars);
       this.rest = others;

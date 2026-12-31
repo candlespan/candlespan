@@ -106,7 +106,7 @@ export function show(container: HTMLElement, datafeed: Datafeed, notify: (text: 
 
 - `values` has the plots of the definition by name: a number, the text of a mark, or `null` for none.
 - They are about the newest bar. With `closed: false` the next price can change them. When a bar ends, you hear of it with `closed: true` first, and then of the next one. An indicator with [bars of another symbol](#bars-of-another-symbol) says it only when no bar of that one can change the value any more, which can be after the first price of the next bar.
-- A [study from your own server](#a-study-from-your-own-server) tells of the last bar that it has answered for.
+- A [study from your own server](#a-study-from-your-own-server) tells of the last bar that it has answered for. With `runs: 'price'` it says `closed: true` once it has answered for the last price of that bar, which can be after the next one has opened.
 - Both take an item of `active`, also after its inputs have changed.
 - **A hidden chart calculates nothing**, for example in a tab in the background, so this is for what your page shows beside the chart. An alert that somebody relies on belongs on your server.
 

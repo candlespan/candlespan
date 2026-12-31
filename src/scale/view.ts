@@ -79,7 +79,7 @@ export function nearestIndex(view: View, width: number, length: number, x: numbe
   return Math.min(last, Math.max(0, Math.round(indexAtX(view, width, length, x))));
 }
 
-/** The bar at a point of a plot, null for a point outside of it. */
+/** The bar at a point of a plot, null for a point outside of it, or one whose x is no number. A y that is none has no say. */
 export function barAt(
   view: View,
   { width, height }: { width: number; height: number },
@@ -87,6 +87,6 @@ export function barAt(
   { x, y }: { x: number; y: number },
   last?: number,
 ): number | null {
-  if (!length || x < 0 || x >= width || y < 0 || y >= height) return null;
+  if (!length || !(x >= 0 && x < width) || y < 0 || y >= height) return null;
   return nearestIndex(view, width, length, x, last);
 }

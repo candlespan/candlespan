@@ -44,7 +44,7 @@ export type DrawingRules = Pick<Required<DrawingsLiveOptions>, 'available' | 'ma
 
 /** The drawings of one chart: which of them it shows, the one that is selected, and the tool that is on. */
 export class ChartDrawings {
-  /** Of the last picture. */
+  /** Of the last picture. Null: there is none of this symbol yet. */
   scene: Scene | null = null;
   /** The last press was that of a finger: handles are larger. */
   finger = false;
@@ -153,6 +153,8 @@ export class ChartDrawings {
 
   follow({ symbol, info, interval }: Pick<ChartState, 'symbol' | 'info' | 'interval'>): void {
     this.interval = interval;
+    // Its bars and prices are those of the symbol before, until the next picture.
+    if (symbol !== this.name) this.scene = null;
     const id = info?.id ?? (symbol === this.name ? this.symbolId : null);
     const isOther = symbol !== this.name || id !== this.symbolId;
     this.together(() => {

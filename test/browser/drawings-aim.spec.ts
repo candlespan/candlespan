@@ -25,6 +25,21 @@ test('a line with the keyboard alone, moved and taken away again', async ({ page
   expect([await lines(page), await errors(page)]).toEqual([[], []]);
 });
 
+test('Alt+T and Enter while another symbol loads: no point of the one before, and the drawings go on', async ({
+  page,
+}) => {
+  await mountDrawings(page);
+  await page.evaluate(() => {
+    const { chart, feed } = window.chart;
+    feed.resolveSymbol = () => new Promise(() => {});
+    chart.update({ symbol: 'NEXT' });
+  });
+  await page.locator('[aria-roledescription=chart]').focus();
+  await page.keyboard.press('Alt+KeyT');
+  for (const key of ['ArrowLeft', 'Enter', 'ArrowUp', 'Enter']) await page.keyboard.press(key);
+  expect([await state(page), await errors(page)]).toEqual([{ tool: 'trend-line', points: 0 }, []]);
+});
+
 test('a screen reader hears the crosshair in the middle of a drawing', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'only Chromium shows its accessibility tree');
   await mountDrawings(page);

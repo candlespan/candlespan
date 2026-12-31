@@ -56,7 +56,9 @@ export interface Entry {
 export const entries: readonly Entry[] = packages.flatMap((owner) =>
   Object.entries(owner.exports).flatMap(([path, entry]) => {
     const file = typeof entry === 'string' ? undefined : entry.default;
-    if (!file || path.startsWith('./internal/')) return [];
+    if (!file || path.startsWith('./internal/')) {
+      return [];
+    }
     return { source: file.replace(/^\.\/dist\/(.+)\.js$/, 'src/$1.ts'), name: posix.join(owner.name, path), owner };
   }),
 );
@@ -103,15 +105,23 @@ const targetOf = (file: string, path: string) =>
 export function cut(files: ReadonlyMap<string, string>): Map<string, { folder: string; text: string }> {
   const users = new Map<string, Set<string>>();
   for (const file of files.keys()) {
-    if (!isEntry(file)) continue;
+    if (!isEntry(file)) {
+      continue;
+    }
     const entry = entryOf(sourceOf(file));
-    if (!entry) throw new Error(`${file} is an entry point of no package`);
+    if (!entry) {
+      throw new Error(`${file} is an entry point of no package`);
+    }
     // A set also visits what is added on the way.
     const reached = new Set([file]);
     for (const each of reached) {
-      if (!files.has(each)) throw new Error(`${file} needs ${each}, which is not there`);
+      if (!files.has(each)) {
+        throw new Error(`${file} needs ${each}, which is not there`);
+      }
       users.set(each, (users.get(each) ?? new Set()).add(entry.owner.folder));
-      for (const [, , path] of files.get(each)!.matchAll(IMPORT)) reached.add(targetOf(each, path!));
+      for (const [, , path] of files.get(each)!.matchAll(IMPORT)) {
+        reached.add(targetOf(each, path!));
+      }
     }
   }
   const folderOf = (file: string) => (users.get(file)?.size === 1 ? [...users.get(file)!][0]! : '');
@@ -119,17 +129,22 @@ export function cut(files: ReadonlyMap<string, string>): Map<string, { folder: s
   for (const [file, text] of files) {
     const folder = folderOf(file);
     const owner = isEntry(file) ? entryOf(sourceOf(file))!.owner : undefined;
-    if (owner && owner.folder !== folder) throw new Error(`${owner.name} has ${file}, and another package needs it`);
+    if (owner && owner.folder !== folder) {
+      throw new Error(`${owner.name} has ${file}, and another package needs it`);
+    }
     const own = text.replace(IMPORT, (all, start: string, path: string) => {
       const target = targetOf(file, path);
-      if (folderOf(target) === folder) return all;
+      if (folderOf(target) === folder) {
+        return all;
+      }
       const shared = isEntry(target) ? `${INTERNAL}/${target}` : target;
       // An import map has no line for an entry point that the page itself does not import, but one for all internal files.
-      if (shared !== target)
+      if (shared !== target) {
         result.set(shared, {
           folder: '',
           text: `export * from "${posix.relative(posix.dirname(shared), target.replace(/\.d\.ts$/, '.js'))}"\n`,
         });
+      }
       return `${start}"${core.name}/${shared.replace(/\.d\.ts$/, '.js')}"`;
     });
     result.set(file, { folder, text: own });
@@ -146,14 +161,21 @@ if (import.meta.main) {
     copyFileSync(at('LICENSE'), at(`${folder}/LICENSE`));
   }
   for (const [name, { folder, text }] of files) {
-    if (!folder && names.includes(name)) continue;
+    if (!folder && names.includes(name)) {
+      continue;
+    }
     const to = at(join(folder, 'dist', name));
     mkdirSync(dirname(to), { recursive: true });
     writeFileSync(to, text);
-    if (!folder) continue;
+    if (!folder) {
+      continue;
+    }
     rmSync(join(dist, name));
-    if (existsSync(join(dist, `${name}.map`))) renameSync(join(dist, `${name}.map`), `${to}.map`);
+    if (existsSync(join(dist, `${name}.map`))) {
+      renameSync(join(dist, `${name}.map`), `${to}.map`);
+    }
   }
-  for (const { name, folder } of packages)
+  for (const { name, folder } of packages) {
     console.log(`${name}: ${[...files.values()].filter((file) => file.folder === folder).length} files`);
+  }
 }

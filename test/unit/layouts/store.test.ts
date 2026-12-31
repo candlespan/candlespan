@@ -139,7 +139,9 @@ test('deleting the open one opens the one before it, and "Undo" brings it back u
   main.set(volume(0.25));
   store.undo();
   expect(names()).toEqual(['A', 'B']);
-  for (const { id } of store.state.layouts) store.remove(id);
+  for (const { id } of store.state.layouts) {
+    store.remove(id);
+  }
   expect([store.state.open, names()]).toEqual([null, []]);
   // The chart stays as it is, and the next change makes a new one.
   main.set(volume(0.5));
@@ -250,7 +252,9 @@ test('what waits for room is put together with what another tab has stored meanw
   expect(drawnIn(inA)).toEqual(['a', 'b', 'x']);
   inA.set(volume(0.4));
   expect(a.store.state.onlyOnThisPage).toBe(false);
-  for (const chart of [inA, inB, pageOf(browser.tab()).chart('main')]) expect(drawnIn(chart)).toEqual(['a', 'b', 'x']);
+  for (const chart of [inA, inB, pageOf(browser.tab()).chart('main')]) {
+    expect(drawnIn(chart)).toEqual(['a', 'b', 'x']);
+  }
 });
 
 test('earlier versions and a removed layout that wait for room take nothing away from another tab', async () => {
@@ -339,7 +343,9 @@ test('no room for the first layout: what the charts had before still counts on t
   const on = { isFull: true };
   // There is room for a few characters.
   here.all.write = (name, text) => {
-    if (on.isFull && (text?.length ?? 0) > 50) throw new DOMException('full', 'QuotaExceededError');
+    if (on.isFull && (text?.length ?? 0) > 50) {
+      throw new DOMException('full', 'QuotaExceededError');
+    }
     write(name, text);
   };
   const page = pageOf(here);
@@ -396,8 +402,9 @@ test('one of a newer version is in the list and cannot be opened, and junk is no
   const browser = browserHere();
   const put = (id: string, value: unknown) => browser.all.set(`row/${id}`, JSON.stringify({ value, at: 1 }));
   put('new', { version: 2, name: 'Next', charts: [] });
-  for (const [i, junk] of [5, 'a', [], {}, { version: 1 }, { version: 1, name: 3, charts: {} }].entries())
+  for (const [i, junk] of [5, 'a', [], {}, { version: 1 }, { version: 1, name: 3, charts: {} }].entries()) {
     put(`junk${i}`, junk);
+  }
   browser.all.set('row/broken', '{');
   const { store, chart } = pageOf(browser.tab());
   chart('main');

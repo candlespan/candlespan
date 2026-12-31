@@ -256,7 +256,9 @@ test('onChange that calls set comes in order, and two charts that follow each ot
   first.api.update({
     onChange({ scale }) {
       seen.push(`begin ${scale}`);
-      if (scale === 'logarithmic') first.api.use(LINEAR);
+      if (scale === 'logarithmic') {
+        first.api.use(LINEAR);
+      }
       seen.push(`end ${scale}`);
     },
   });

@@ -103,7 +103,9 @@ test('keys pick a tool, move the crosshair by a bar and a pixel, with Shift by t
   expect(chart.key('R', { altKey: true, shiftKey: true, code: 'KeyR' })).toBe(true);
   expect(chart.api.now.tool).toBe('rectangle');
   // To the edge of the picture and no farther: five free bars right of the last one.
-  for (let i = 0; i < 3; i++) chart.key('ArrowRight', { shiftKey: true });
+  for (let i = 0; i < 3; i++) {
+    chart.key('ArrowRight', { shiftKey: true });
+  }
   chart.key('Enter');
   expect(chart.api.now.points).toBe(1);
   expect(chart.lines.at(-1)!.points[0]).toBe(595);
@@ -116,7 +118,9 @@ test('arrows move the selected drawing, and a key that is held is one step of th
   chart.api.select(key);
   chart.paint();
   chart.key('ArrowLeft');
-  for (const repeat of [false, true, true]) chart.key('ArrowUp', { repeat });
+  for (const repeat of [false, true, true]) {
+    chart.key('ArrowUp', { repeat });
+  }
   expect(pointsOf(chart)).toEqual([
     [88, 47.51],
     [98, 51.01],

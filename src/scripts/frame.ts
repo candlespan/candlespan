@@ -20,12 +20,15 @@ export const openFrame: OpenFrame = (url, hear, refused) => {
 
   const onMessage = ({ source, origin, data }: MessageEvent) => {
     // Another origin than 'null': the attribute does not work here. Then nothing may count as an answer.
-    if (source && source === frame.contentWindow && origin === 'null') hear(data);
+    if (source && source === frame.contentWindow && origin === 'null') {
+      hear(data);
+    }
   };
   const onViolation = ({ disposition, effectiveDirective, blockedURI }: SecurityPolicyViolationEvent) => {
     // One that only reports lets it through.
-    if (disposition === 'enforce' && effectiveDirective === 'frame-src' && blockedURI && href.startsWith(blockedURI))
+    if (disposition === 'enforce' && effectiveDirective === 'frame-src' && blockedURI && href.startsWith(blockedURI)) {
       refused();
+    }
   };
   addEventListener('message', onMessage);
   document.addEventListener('securitypolicyviolation', onViolation);

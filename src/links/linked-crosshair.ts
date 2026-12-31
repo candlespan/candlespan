@@ -20,16 +20,22 @@ export class LinkedCrosshair {
   }
 
   show(at: CrosshairAt | null): void {
-    if (isSame(at, this.at)) return;
+    if (isSame(at, this.at)) {
+      return;
+    }
     this.at = at && { index: at.index, price: at.price };
-    if (at) this.chart.own.crosshair = null;
+    if (at) {
+      this.chart.own.crosshair = null;
+    }
     this.chart.picture.repaint();
   }
 
   /** In the main pane. Undefined: that of the pointer counts, if there is one. */
   crossOn(frame: Frame): Crosshair | undefined {
     const { own } = this.chart;
-    if (!this.at || own.crosshair || !own.showsCrosshair()) return undefined;
+    if (!this.at || own.crosshair || !own.showsCrosshair()) {
+      return undefined;
+    }
     const { index, price } = this.at;
     const y = price === null ? NaN : frame.y(price);
     // Without a height it is a line at the time alone.
@@ -38,8 +44,14 @@ export class LinkedCrosshair {
 
   /** After a frame, with the own one in it. */
   drawn(at: CrosshairAt | null): void {
-    if (isSame(at, this.told)) return;
+    if (isSame(at, this.told)) {
+      return;
+    }
     this.told = at;
-    for (const listener of [...this.listeners]) if (this.listeners.has(listener)) listener(at);
+    for (const listener of [...this.listeners]) {
+      if (this.listeners.has(listener)) {
+        listener(at);
+      }
+    }
   }
 }

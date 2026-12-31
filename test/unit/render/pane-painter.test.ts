@@ -8,7 +8,9 @@ const GREEN = 0xff00ff00;
 function pane(area: { top?: number; width?: number; height?: number; dpr?: number } = {}) {
   const list = new DrawList();
   const painter = createPainter(list, { top: 0, width: 100, height: 100, dpr: 1, ...area }, (css) => {
-    if (css !== 'green') throw new TypeError(`unreadable: ${css}`);
+    if (css !== 'green') {
+      throw new TypeError(`unreadable: ${css}`);
+    }
     return GREEN;
   });
   return { list, painter };
@@ -46,9 +48,13 @@ describe('rectangles', () => {
   test('neighbours share an edge at every pixel density', () => {
     for (const dpr of [1, 1.1, 1.25, 1.5, 2, 2.625, 3]) {
       const { list, painter } = pane({ dpr });
-      for (let i = 0; i < 9; i++) painter.rect(i * 7.3, 0, 7.3, 10, 'green');
+      for (let i = 0; i < 9; i++) {
+        painter.rect(i * 7.3, 0, 7.3, 10, 'green');
+      }
       const rects = drawnRects(list);
-      for (let i = 1; i < 9; i++) expect(rects[i]!.x).toBe(rects[i - 1]!.x + rects[i - 1]!.w);
+      for (let i = 1; i < 9; i++) {
+        expect(rects[i]!.x).toBe(rects[i - 1]!.x + rects[i - 1]!.w);
+      }
     }
   });
 
@@ -88,7 +94,9 @@ describe('lines', () => {
 
   test('fewer than two points draw nothing', () => {
     const { list, painter } = pane();
-    for (const points of [[], [1], [1, 1], [1, 1, 2]]) painter.line(points, 2, 'green');
+    for (const points of [[], [1], [1, 1], [1, 1, 2]]) {
+      painter.line(points, 2, 'green');
+    }
     expect(list.batches).toEqual([]);
   });
 });
@@ -168,7 +176,9 @@ describe('fill', () => {
 
   test('fewer than two points draw nothing', () => {
     const { list, painter } = pane();
-    for (const points of [[], [1], [1, 1], [1, 1, 2]]) painter.fill(points, [...points], 'green');
+    for (const points of [[], [1], [1, 1], [1, 1, 2]]) {
+      painter.fill(points, [...points], 'green');
+    }
     expect(list.batches).toEqual([]);
   });
 });
@@ -256,14 +266,19 @@ test('axisLabel hands over value, text and color', () => {
 test('an axis label in a color that cannot be read throws, NaN and Infinity are left out', () => {
   const labels: unknown[] = [];
   const read = (css: string) => {
-    if (css !== 'green') throw new TypeError(`unreadable: ${css}`);
+    if (css !== 'green') {
+      throw new TypeError(`unreadable: ${css}`);
+    }
     return GREEN;
   };
   const painter = createPainter(new DrawList(), { top: 0, width: 10, height: 10, dpr: 1 }, read, (...label) =>
     labels.push(label),
   );
-  for (const value of [1, NaN])
+  for (const value of [1, NaN]) {
     expect(() => painter.axisLabel(value, 'x', 'nope')).toThrow(new TypeError('unreadable: nope'));
-  for (const value of [NaN, Infinity, -Infinity]) painter.axisLabel(value, 'x', 'green');
+  }
+  for (const value of [NaN, Infinity, -Infinity]) {
+    painter.axisLabel(value, 'x', 'green');
+  }
   expect(labels).toEqual([]);
 });

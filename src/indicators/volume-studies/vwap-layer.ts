@@ -43,7 +43,9 @@ export class VwapLayer implements StudyLayer {
 
   follow(item: ActiveItem): void {
     this.item = item;
-    if (item.entry.hidden) this.forget();
+    if (item.entry.hidden) {
+      this.forget();
+    }
   }
 
   leave(): void {
@@ -59,27 +61,39 @@ export class VwapLayer implements StudyLayer {
     const { item, data, around } = this;
     this.frame = frame;
     around.drawn(frame);
-    if (!data || item.entry.hidden) return;
+    if (!data || item.entry.hidden) {
+      return;
+    }
     this.count(data, frame);
     const { counted } = this;
-    if (!counted) return;
+    if (!counted) {
+      return;
+    }
     const { color, lineWidth } = item.inputs as { color: string; lineWidth: number };
     const { values, from } = counted;
     const points: number[] = [];
     // One more on each side, so that the line goes to the edge.
-    for (let i = Math.max(from, frame.from - 1); i <= Math.min(values.length - 1, frame.to + 1); i++)
+    for (let i = Math.max(from, frame.from - 1); i <= Math.min(values.length - 1, frame.to + 1); i++) {
       points.push(frame.x(i), frame.y(values[i]!));
+    }
     painter.line(points, lineWidth, color);
-    if (from < frame.from || from > frame.to || Number.isNaN(values[from]!)) return;
+    if (from < frame.from || from > frame.to || Number.isNaN(values[from]!)) {
+      return;
+    }
     const [x, y] = [frame.x(from), frame.y(values[from]!)];
-    if (around.isSelected(item.key)) paintHandle(painter, x, y, color, frame.theme.background);
-    else painter.line([x, y, x, y], lineWidth + 5, color);
+    if (around.isSelected(item.key)) {
+      paintHandle(painter, x, y, color, frame.theme.background);
+    } else {
+      painter.line([x, y, x, y], lineWidth + 5, color);
+    }
   }
 
   hit(at: PointerAt): readonly Hit[] {
     const { counted, frame, item, around } = this;
     const grip = around.gripOf(item);
-    if (!counted || !frame || !grip) return [];
+    if (!counted || !frame || !grip) {
+      return [];
+    }
     const { values, from } = counted;
     const isSelected = around.isSelected(item.key);
     const start = Math.hypot(at.x - frame.x(from), at.y - frame.y(values[from]!));
@@ -106,9 +120,13 @@ export class VwapLayer implements StudyLayer {
     const { ranges, problem } = this.ranges.find(data, frame, item.entry as Place);
     this.problem = problem;
     const [range] = ranges;
-    if (range && counted?.bars === bars && counted.from === range.from && counted.symbolId === symbol.id) return;
+    if (range && counted?.bars === bars && counted.from === range.from && counted.symbolId === symbol.id) {
+      return;
+    }
     this.counted = range ? { ...vwapFrom(bars, range.from), bars, from: range.from, symbolId: symbol.id } : null;
-    if (!this.counted && !counted) return;
+    if (!this.counted && !counted) {
+      return;
+    }
     const last = bars.at(-1)!;
     const value = this.counted?.values.at(-1) ?? NaN;
     around.shown(
@@ -135,7 +153,9 @@ export class VwapLayer implements StudyLayer {
   private row(index: number): LegendRow {
     const { item, around, counted, data } = this;
     const { row, isDone } = plainRow(item, around, this.problem);
-    if (isDone || !counted || !data) return row;
+    if (isDone || !counted || !data) {
+      return row;
+    }
     const { text, format, dateOf } = around;
     const { values, brokenAt, from, bars } = counted;
     const since = text('since {date}', { date: dateOf(bars[from]!.time, data.interval) });
@@ -145,7 +165,9 @@ export class VwapLayer implements StudyLayer {
       ...(Number.isNaN(value) ? [] : [{ text: format(value), color }]),
       { text: since, color: around.state().theme.text, extra: true },
     ];
-    if (brokenAt === null) return { ...row, values: shown };
+    if (brokenAt === null) {
+      return { ...row, values: shown };
+    }
     return {
       ...row,
       always: true,

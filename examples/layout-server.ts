@@ -32,19 +32,31 @@ export function layoutTable(file = ':memory:') {
     const user = { rows: new Map(before), earlier: new Map(changes.map(({ id }) => [id, earlier(owner, id)])) };
     const answer = (change: LayoutChange): LayoutAnswer => {
       const isNew = change.value !== null && !user.rows.get(change.id)?.value;
-      if (isNew && [...user.rows.values()].filter(({ value }) => value).length >= MOST_LAYOUTS)
+      if (isNew && [...user.rows.values()].filter(({ value }) => value).length >= MOST_LAYOUTS) {
         return { id: change.id, refused: { text: 'You have too many layouts. Delete one first' } };
+      }
       // This one alone: the others are stored, and the trader reads why.
-      if (Buffer.byteLength(JSON.stringify(change.value)) > LARGEST)
+      if (Buffer.byteLength(JSON.stringify(change.value)) > LARGEST) {
         return { id: change.id, refused: { text: 'This layout is too large. Delete some of its drawings' } };
+      }
       return applyLayouts(user, [change], now)[0]!;
     };
     const answers = new Map<LayoutChange, LayoutAnswer>();
     // The removed ones first, for they make room for the new ones.
-    for (const change of changes) if (change.value === null) answers.set(change, answer(change));
-    for (const change of changes) if (change.value !== null) answers.set(change, answer(change));
+    for (const change of changes) {
+      if (change.value === null) {
+        answers.set(change, answer(change));
+      }
+    }
+    for (const change of changes) {
+      if (change.value !== null) {
+        answers.set(change, answer(change));
+      }
+    }
     for (const [id, row] of user.rows) {
-      if (row === before.get(id)) continue;
+      if (row === before.get(id)) {
+        continue;
+      }
       db.prepare('insert or replace into layouts values (?, ?, ?, ?, ?)').run(
         owner,
         id,
@@ -60,9 +72,12 @@ export function layoutTable(file = ':memory:') {
     }
     // Those that were removed long ago.
     for (const id of before.keys()) {
-      if (user.rows.has(id)) continue;
-      for (const table of ['layouts', 'earlier'])
+      if (user.rows.has(id)) {
+        continue;
+      }
+      for (const table of ['layouts', 'earlier']) {
         db.prepare(`delete from ${table} where owner = ? and id = ?`).run(owner, id);
+      }
     }
     return changes.map((change) => answers.get(change)!);
   }
@@ -94,7 +109,9 @@ async function bodyOf(request: IncomingMessage): Promise<string | null> {
   let size = 0;
   for await (const part of request as AsyncIterable<Buffer>) {
     size += part.length;
-    if (size > LARGEST_BODY) return null;
+    if (size > LARGEST_BODY) {
+      return null;
+    }
     parts.push(part);
   }
   return Buffer.concat(parts).toString();
@@ -121,14 +138,26 @@ export function layoutServer(
   const answerTo = async (request: IncomingMessage): Promise<number | object> => {
     const { pathname } = new URL(request.url ?? '/', 'http://localhost');
     const [, users, owner, layouts, id, earlier, ...more] = pathname.split('/').map(decodeURIComponent);
-    if (users !== 'users' || !owner || layouts !== 'layouts' || more.length) return 404;
+    if (users !== 'users' || !owner || layouts !== 'layouts' || more.length) {
+      return 404;
+    }
     // Another one can have signed in since the page was opened: then nothing of it goes to the wrong account.
-    if (userOf(request) !== owner) return 403;
-    if (request.method === 'GET' && id === undefined) return table.load(owner);
-    if (request.method === 'GET' && earlier === 'earlier') return table.earlier(owner, id!);
-    if (request.method !== 'PATCH' || id !== undefined) return 404;
+    if (userOf(request) !== owner) {
+      return 403;
+    }
+    if (request.method === 'GET' && id === undefined) {
+      return table.load(owner);
+    }
+    if (request.method === 'GET' && earlier === 'earlier') {
+      return table.earlier(owner, id!);
+    }
+    if (request.method !== 'PATCH' || id !== undefined) {
+      return 404;
+    }
     const body = await bodyOf(request);
-    if (body === null) return 413;
+    if (body === null) {
+      return 413;
+    }
     const changes: unknown = JSON.parse(body);
     // At most all of them removed, and as many new ones.
     return Array.isArray(changes) && changes.length <= 2 * MOST_LAYOUTS && changes.every(isChange)
@@ -139,8 +168,12 @@ export function layoutServer(
     void answerTo(request)
       .catch((cause: unknown) => {
         // An address or a body that nobody can read is not a fault of the server.
-        if (cause instanceof SyntaxError || cause instanceof URIError) return 400;
-        if ((cause as NodeJS.ErrnoException).code === 'ERR_INVALID_URL') return 400;
+        if (cause instanceof SyntaxError || cause instanceof URIError) {
+          return 400;
+        }
+        if ((cause as NodeJS.ErrnoException).code === 'ERR_INVALID_URL') {
+          return 400;
+        }
         console.error(cause);
         return 500;
       })

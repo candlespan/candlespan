@@ -43,8 +43,12 @@ function asked() {
 
 test('labels are made again only at the end of those that are there', () => {
   const { at, made } = asked();
-  for (let from = 500; from <= 600; from++) expect([at(from)[0], at(from).at(-1)]).toEqual([from, from + 99]);
-  for (let from = 600; from >= 400; from--) at(from);
+  for (let from = 500; from <= 600; from++) {
+    expect([at(from)[0], at(from).at(-1)]).toEqual([from, from + 99]);
+  }
+  for (let from = 600; from >= 400; from--) {
+    at(from);
+  }
   expect(made()).toBe(1);
   expect(at(399)[0]).toBe(399);
   expect(made()).toBe(2);
@@ -85,7 +89,9 @@ test('a chart that keeps its labels has the same ones as a new chart in every fr
     const start = Math.floor(Date.UTC(2026, 9, 20) / step) * step;
     let bars: readonly Bar[] = [bar(start)];
     const older = (count: number) => {
-      for (let i = 0; i < count; i++) bars = [bar(bars[0]!.time - gap()), ...bars];
+      for (let i = 0; i < count; i++) {
+        bars = [bar(bars[0]!.time - gap()), ...bars];
+      }
     };
     older(600);
     let timezone = 'UTC';
@@ -96,14 +102,23 @@ test('a chart that keeps its labels has the same ones as a new chart in every fr
     for (let frame = 0; frame < 120; frame++) {
       const kind = below(20);
       kinds |= 1 << kind;
-      if (kind === 0) older(1 + below(40));
-      else if (kind === 1) bars = [...bars, bar(bars.at(-1)!.time + gap())];
-      else if (kind === 2) view = { ...view, barWidth: [0.6, 2, 8, 30][below(4)]! };
-      else if (kind === 3) timezone = ['UTC', 'America/New_York', 'Asia/Kolkata'][below(3)]!;
-      else if (kind === 4) late = below(5) * step;
-      else if (kind === 5) [interval, step] = intervals[below(4)]!;
-      else if (kind < 9) bars = [...bars.slice(0, -1), bar(bars.at(-1)!.time, 10 + below(9))];
-      else view = { ...view, rightOffset: Math.max(-bars.length + 5, Math.min(40, view.rightOffset + below(61) - 30)) };
+      if (kind === 0) {
+        older(1 + below(40));
+      } else if (kind === 1) {
+        bars = [...bars, bar(bars.at(-1)!.time + gap())];
+      } else if (kind === 2) {
+        view = { ...view, barWidth: [0.6, 2, 8, 30][below(4)]! };
+      } else if (kind === 3) {
+        timezone = ['UTC', 'America/New_York', 'Asia/Kolkata'][below(3)]!;
+      } else if (kind === 4) {
+        late = below(5) * step;
+      } else if (kind === 5) {
+        [interval, step] = intervals[below(4)]!;
+      } else if (kind < 9) {
+        bars = [...bars.slice(0, -1), bar(bars.at(-1)!.time, 10 + below(9))];
+      } else {
+        view = { ...view, rightOffset: Math.max(-bars.length + 5, Math.min(40, view.rightOffset + below(61) - 30)) };
+      }
       const given = { ...input, bars, view, interval, timezone, panes };
       expect(ticksOf(given, kept), `chart ${chart}, frame ${frame}`).toEqual(ticksOf(given));
     }

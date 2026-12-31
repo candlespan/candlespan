@@ -26,7 +26,10 @@ test.each<[Interval, number[], number]>([
   const bars = opens.map((hour) => bar(START + hour * HOUR));
   const frame = { bars, from: 0, to: bars.length - 1, x: (i: number) => i, height: 100, theme: {} };
   const painter = { line, text() {} };
-  for (const { layers } of chart.host.panes)
-    for (const layer of layers) layer.draw(painter as unknown as Painter, frame as unknown as Frame);
+  for (const { layers } of chart.host.panes) {
+    for (const layer of layers) {
+      layer.draw(painter as unknown as Painter, frame as unknown as Frame);
+    }
+  }
   expect(line.mock.calls.map(([points]) => points[0])).toEqual([marked]);
 });

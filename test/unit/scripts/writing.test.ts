@@ -46,7 +46,9 @@ function setup({
   const errors: string[] = [];
   const scripts = new Map(list.map((each) => [each.id, each]));
   const save = vi.fn<ScriptStorage['save']>(async () => {
-    if (answer instanceof Error) throw answer;
+    if (answer instanceof Error) {
+      throw answer;
+    }
     return answer as StoreAnswer;
   });
   const around = {
@@ -255,7 +257,9 @@ test('what is discarded or written anew right after the press does not change wh
     const { writing, save } = setup({ list: [theirs] });
     writing.write(theirs.id, 'mine', null);
     const saving = writing.save(theirs.id, trial);
-    for (const source of next) writing.write(theirs.id, source);
+    for (const source of next) {
+      writing.write(theirs.id, source);
+    }
     expect(await saving).toEqual({ type: 'newer', script: theirs });
     expect(save).not.toHaveBeenCalled();
   }
@@ -310,8 +314,11 @@ describe('a list comes before the answer to a save', () => {
     const { writing, save, scripts, around } = setup({ list: [before] });
     save.mockImplementationOnce(async (script) => {
       const now = listed(script);
-      if (now) scripts.set(before.id, now);
-      else scripts.delete(before.id);
+      if (now) {
+        scripts.set(before.id, now);
+      } else {
+        scripts.delete(before.id);
+      }
       writing.listed();
       return 'done';
     });

@@ -39,7 +39,9 @@ describe('heights', () => {
     for (let total = 0; total < 1500; total += 0.5) {
       for (const extra of [1, 2, 3, 4, 7]) {
         const each = Math.floor(total / Math.max(5, 2 * extra));
-        if (heights(total, extra)[1] !== each) expect.fail(`${total} px, ${extra} panes: not ${each}`);
+        if (heights(total, extra)[1] !== each) {
+          expect.fail(`${total} px, ${extra} panes: not ${each}`);
+        }
       }
     }
   });
@@ -127,7 +129,9 @@ describe('an extra pane', () => {
     expect(from(0, { min: 5, max: 10 })).toEqual({ min: 0, max: 11 });
     expect(from(0, { min: -5, max: 10 })).toEqual({ min: 0, max: 11 });
     // All of it is below: an axis nevertheless, and it begins where it was told to.
-    for (const max of [0, -3]) expect(from(0, { min: -5, max })).toEqual({ min: 0, max: 1 });
+    for (const max of [0, -3]) {
+      expect(from(0, { min: -5, max })).toEqual({ min: 0, max: 1 });
+    }
     expect(from(0, null)).toBeNull();
   });
 
@@ -327,7 +331,9 @@ describe('a price format that rounds', () => {
       const labels = ticks(from, from * (1 + 10 ** (-next(100, 400) / 100)), format);
       const off = labels.filter(([tick, label]) => Math.abs(priceOf(`${label}`) - Number(tick)) > 1e-6);
       // One alone says nothing about how large a move is.
-      if (labels.length > 1 && off.length) wrong.push(labels);
+      if (labels.length > 1 && off.length) {
+        wrong.push(labels);
+      }
     }
     expect(wrong).toEqual([]);
   });
@@ -481,8 +487,9 @@ describe('a logarithm on the main pane', () => {
   });
 
   test('a layer with nothing above 0 is left out', () => {
-    for (const max of [-1, 0])
+    for (const max of [-1, 0]) {
       expect(withLayers({ min: -20, max })).toMatchObject({ scale: inUse, auto: laidOut().auto });
+    }
   });
 
   test('an end of a layer between 0 and about half a tick, which rounds to 0, does not count either', () => {

@@ -33,7 +33,9 @@ const histories: Record<string, Bar[]> = { ACME: weeks(370, 100_000, 0.25), OIL:
 
 export const datafeed: Datafeed = {
   async resolveSymbol(symbol) {
-    if (!(symbol in histories)) throw new Error(`There are no made-up prices of ${symbol}`);
+    if (!(symbol in histories)) {
+      throw new Error(`There are no made-up prices of ${symbol}`);
+    }
     return { id: symbol, name: symbol, tickSize: 0.01, timezone: 'Etc/UTC', intervals: ['1W'] };
   },
   // Everything at once: there is nothing older, and nothing changes.

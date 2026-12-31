@@ -55,8 +55,12 @@ export async function mountEvents(
             : scale
               ? [chartType({ available: [candles, heikinAshi], initial: 'heikin-ashi' })]
               : [];
-      if (line !== undefined) modules.push(pickable([{ name: 'line', value: line, title: 'Line' }]));
-      if (polish) modules.push(language(pl));
+      if (line !== undefined) {
+        modules.push(pickable([{ name: 'line', value: line, title: 'Line' }]));
+      }
+      if (polish) {
+        modules.push(language(pl));
+      }
       window.chart.chart.update({ modules: [...modules, events(options as never) as AnyModule, contextMenu(), probe] });
     },
     { options, ...beside },
@@ -111,8 +115,11 @@ export async function painted(page: Page, { x, y }: { x: number; y: number }, he
         .getImageData((x - half) * devicePixelRatio, (y - half) * devicePixelRatio, size, size);
       const wanted = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
       let found = 0;
-      for (let i = 0; i < data.length; i += 4)
-        if (wanted.every((channel, at) => Math.abs(data[i + at]! - channel) < 8)) found++;
+      for (let i = 0; i < data.length; i += 4) {
+        if (wanted.every((channel, at) => Math.abs(data[i + at]! - channel) < 8)) {
+          found++;
+        }
+      }
       return found;
     },
     { x, y, hex, half },

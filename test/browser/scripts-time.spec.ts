@@ -26,7 +26,9 @@ declare global {
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    if (window !== top) return;
+    if (window !== top) {
+      return;
+    }
     const [now, set, clear, frame] = [
       performance.now.bind(performance),
       setTimeout.bind(window),
@@ -41,7 +43,9 @@ test.beforeEach(async ({ page }) => {
     Object.assign(window, {
       setTimeout(run: () => void, milliseconds = 0, ...rest: unknown[]) {
         const id = Number(set(() => (long.delete(id), run.apply(null, rest as [])), milliseconds));
-        if (milliseconds >= 5000) long.set(id, { at: performance.now() + milliseconds, run });
+        if (milliseconds >= 5000) {
+          long.set(id, { at: performance.now() + milliseconds, run });
+        }
         return id;
       },
       clearTimeout: (id: number) => (long.delete(id), clear(id)),
@@ -55,7 +59,9 @@ test.beforeEach(async ({ page }) => {
     });
     const { postMessage } = MessagePort.prototype;
     MessagePort.prototype.postMessage = function (message: unknown, more?: object) {
-      if (Object(message).series) sent.runs++;
+      if (Object(message).series) {
+        sent.runs++;
+      }
       postMessage.call(this, message, more);
     };
     window.timedPage = {
@@ -65,12 +71,16 @@ test.beforeEach(async ({ page }) => {
         const waiting = held ?? [];
         held = isSeen ? null : [];
         document.dispatchEvent(new Event('visibilitychange'));
-        for (const run of waiting) requestAnimationFrame(run);
+        for (const run of waiting) {
+          requestAnimationFrame(run);
+        }
       },
       moveOn(milliseconds) {
         ahead += milliseconds;
         for (const [id, { at, run }] of [...long].sort(([, a], [, b]) => a.at - b.at)) {
-          if (at > performance.now() || !long.delete(id)) continue;
+          if (at > performance.now() || !long.delete(id)) {
+            continue;
+          }
           clear(id);
           run();
         }
@@ -126,7 +136,9 @@ const addChart = (page: Page, rows: readonly Row[], options: Pick<MountOptions, 
       );
       const last = harness.generateBars(bars, { step: 60_000 }).at(-1)!;
       window.timedPrice = (close) => {
-        for (const { feed } of window.charts) feed.emit({ ...last, close, high: 500, low: 1 });
+        for (const { feed } of window.charts) {
+          feed.emit({ ...last, close, high: 500, low: 1 });
+        }
       };
     },
     { rows, ...options },
@@ -163,12 +175,16 @@ test('a hidden page for a minute, then seen: no old number in its first frame, t
     timedPage.show(true);
     await new Promise(requestAnimationFrame);
     const first = look();
-    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+    for (let i = 0; i < 3; i++) {
+      await new Promise(requestAnimationFrame);
+    }
     return { before, first, asked: timedPage.sent.workers - workers };
   });
   expect(seen.first.own).not.toEqual(seen.before.own);
   // A dash, unless the answer was there already.
-  if (seen.first.script.length) expect(seen.first.script).toEqual(seen.first.own);
+  if (seen.first.script.length) {
+    expect(seen.first.script).toEqual(seen.first.own);
+  }
   // In its first frames, by a new Worker: the one before had nothing to do for too long. How long the answer takes is up to the machine.
   expect(seen.asked).toBe(1);
   await expectSame(page);
@@ -211,7 +227,9 @@ onEachReact((version) => {
       for (let i = 0; i < 100; i++) {
         // As a parent that writes the list into its JSX: the same modules in another list.
         app.set({ modules: [...app.props.modules!] });
-        if (i % 10 === 0) await new Promise(requestAnimationFrame);
+        if (i % 10 === 0) {
+          await new Promise(requestAnimationFrame);
+        }
       }
       await new Promise((resolve) => setTimeout(resolve, 300));
     });
@@ -228,7 +246,9 @@ test('50 charts made and destroyed: one iframe, and 71 s after the last one none
   for (let i = 0; i < 50; i++) {
     await addChart(page, [AVERAGES]);
     // Most of them go while their run is on its way.
-    if (i % 10 === 0) await expectSame(page);
+    if (i % 10 === 0) {
+      await expectSame(page);
+    }
     await page.evaluate(() => {
       const { chart, box } = window.charts.pop()!;
       chart.destroy();
@@ -273,7 +293,9 @@ test('four rows over 49,900 bars and a price every 100 ms, then a fifth that nev
         // The chart has asked for the first one before this does, and draws in it.
         await new Promise(requestAnimationFrame);
         const text = box.querySelector('[data-part=legend]')!.textContent!;
-        if (!text.endsWith(price)) late.push(`${price}: ${text}`);
+        if (!text.endsWith(price)) {
+          late.push(`${price}: ${text}`);
+        }
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
       return late;

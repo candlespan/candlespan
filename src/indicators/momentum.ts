@@ -77,9 +77,13 @@ export const cci = /* @__PURE__ */ defineLive(
       return {
         value: simpleAverage(prices, length).map((mean, i) => {
           // Or it would divide one rounding error by another.
-          if (Number.isNaN(mean) || top[i] === bottom[i]) return top[i]! - bottom[i]!;
+          if (Number.isNaN(mean) || top[i] === bottom[i]) {
+            return top[i]! - bottom[i]!;
+          }
           let sum = 0;
-          for (let each = i - length + 1; each <= i; each++) sum += Math.abs(prices[each]! - mean);
+          for (let each = i - length + 1; each <= i; each++) {
+            sum += Math.abs(prices[each]! - mean);
+          }
           return (prices[i]! - mean) / ((LAMBERT * sum) / length);
         }),
       };

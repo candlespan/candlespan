@@ -65,7 +65,9 @@ const dock = (page: Page) =>
   });
 async function resize(page: Page, width: number): Promise<void> {
   await page.evaluate((width) => (window.chart.box.style.width = `${width}px`), width);
-  for (let i = 0; i < 4; i++) await nextFrame(page);
+  for (let i = 0; i < 4; i++) {
+    await nextFrame(page);
+  }
 }
 
 test.describe('on a phone', () => {

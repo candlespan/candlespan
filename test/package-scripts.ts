@@ -31,8 +31,9 @@ function install(): void {
     mkdirSync(join(app, 'node_modules', name), { recursive: true });
     execFileSync('tar', ['-xzf', tarball, '-C', join(app, 'node_modules', name), '--strip-components=1']);
   }
-  for (const name of ['sucrase', 'typescript', 'vite', '@types'])
+  for (const name of ['sucrase', 'typescript', 'vite', '@types']) {
     symlinkSync(resolve('node_modules', name), join(app, 'node_modules', name));
+  }
 }
 
 function command(line: string): { status: number | null; said: string } {
@@ -93,7 +94,9 @@ async function tryPreview(): Promise<void> {
     env: { ...process.env, NO_COLOR: '1' },
   });
   let terminal = '';
-  for (const stream of [server.stdout, server.stderr]) stream.on('data', (text: Buffer) => void (terminal += text));
+  for (const stream of [server.stdout, server.stderr]) {
+    stream.on('data', (text: Buffer) => void (terminal += text));
+  }
   const browser = await chromium.launch();
   try {
     await expect.poll(() => terminal, { timeout: 30_000 }).toMatch(/http:\/\/localhost:\d+/);

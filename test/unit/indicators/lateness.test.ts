@@ -134,7 +134,9 @@ describe('a dash that stays', () => {
 
   test('a price that is asked about twice makes one dash', () => {
     const lateness = inTime();
-    for (const now of [0, 500, 1100, 1200, 1300]) lateness.behind(0, now, false);
+    for (const now of [0, 500, 1100, 1200, 1300]) {
+      lateness.behind(0, now, false);
+    }
     expect(lateness.look(1300)).toBe('none');
   });
 
@@ -273,7 +275,9 @@ test('next never lies', () => {
     let now = 0;
     for (let step = 1; step <= 40; step++) {
       now += random(0, 4) ? random(0, 400) : random(0, 6000);
-      if (!random(0, 30)) lateness.restart();
+      if (!random(0, 30)) {
+        lateness.restart();
+      }
       lateness.behind(random(0, 2) ? now - random(0, 300) : null, now, random(0, 1) === 1);
       const look = lateness.look(now);
       const next = lateness.next(now);

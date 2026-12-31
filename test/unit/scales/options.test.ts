@@ -87,7 +87,9 @@ test('each wrong choice throws with its message', () => {
 
 test('what a choice wants, and nothing if it does not say it', () => {
   const all = { scale: 'logarithmic', labels: 'percent', since: '2026-03-12' };
-  for (const choice of [{ scale: 'linear' }, { since: null }, {}, all]) expect(changesOf(choice, ALL)).toEqual(choice);
+  for (const choice of [{ scale: 'linear' }, { since: null }, {}, all]) {
+    expect(changesOf(choice, ALL)).toEqual(choice);
+  }
   expect(Object.keys(changesOf({ scale: undefined, labels: 'price', since: undefined }, ALL))).toEqual(['labels']);
   // The defaults are always on offer, and a day does not depend on it.
   const plain = { scale: 'linear', labels: 'price', since: '2026-03-12' };
@@ -108,8 +110,9 @@ test('readChoice: as it came, or the reason', () => {
   for (const nothing of [{ scale: 'log' }, { scale: 'log', labels: 'change', x: 1 }]) {
     expect(() => readChoice(nothing)).toThrow(new RangeError(`${WORDS}, got "log"`));
   }
-  for (const choice of ['log', [], null, 5, undefined])
+  for (const choice of ['log', [], null, 5, undefined]) {
     expect(() => readChoice(choice)).toThrow(new TypeError(NO_CHOICE));
+  }
 });
 
 test('normal: the default for what is missing, wrong or not on offer', () => {
@@ -143,8 +146,9 @@ test('the start: what does not fit has a reason', () => {
     choice: { since: '2026-03-12', x: 1 },
     flaws: [new Error(`priceScale: a field of "initial" cannot be used: ${WORDS}, got "log"`)],
   });
-  for (const initial of ['logarithmic', 5, () => ({ scale: 'linear' })])
+  for (const initial of ['logarithmic', 5, () => ({ scale: 'linear' })]) {
     expect(start(initial)).toEqual(because(NO_CHOICE));
+  }
   // Such as a draft of a state library, whose fields can no longer be read.
   const unreadable = {
     get scale(): never {

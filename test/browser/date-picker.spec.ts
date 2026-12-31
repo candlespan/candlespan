@@ -39,7 +39,9 @@ test('what it shows: the picked day, today, and what cannot be picked', async ({
   await expect(button(page, 'Later')).toHaveAttribute('aria-disabled', 'true');
   await wait(page);
   // Tomorrow, and a page that has nothing.
-  for (const each of [cell(page, 'Saturday, March 21, 2026'), button(page, 'Later')]) await each.click({ force: true });
+  for (const each of [cell(page, 'Saturday, March 21, 2026'), button(page, 'Later')]) {
+    await each.click({ force: true });
+  }
   await expect(dialog(page).getByRole('grid')).toHaveAccessibleName('March 2026');
   expect(await picked(page)).toEqual([]);
   await cell(page, 'Tuesday, March 3, 2026').click();
@@ -103,7 +105,9 @@ test('a day years ago with the mouse, and today', async ({ page }) => {
 test('with the keyboard only', async ({ page }) => {
   await mountScales(page, { initial: AT });
   await openCalendar(page);
-  for (const key of ['ArrowUp', 'ArrowUp', 'ArrowLeft']) await page.keyboard.press(key);
+  for (const key of ['ArrowUp', 'ArrowUp', 'ArrowLeft']) {
+    await page.keyboard.press(key);
+  }
   await expect(cell(page, 'Wednesday, February 25, 2026')).toBeFocused();
   await expect(dialog(page).getByRole('grid')).toHaveAccessibleName('February 2026');
   // One cell can be reached with Tab.
@@ -111,7 +115,9 @@ test('with the keyboard only', async ({ page }) => {
   await page.keyboard.press('Shift+PageUp');
   await expect(cell(page, 'Tuesday, February 25, 2025')).toBeFocused();
   // Not after today.
-  for (const key of ['Shift+PageDown', 'PageDown', 'End', 'ArrowDown']) await page.keyboard.press(key);
+  for (const key of ['Shift+PageDown', 'PageDown', 'End', 'ArrowDown']) {
+    await page.keyboard.press(key);
+  }
   await expect(cell(page, 'Friday, March 20, 2026')).toBeFocused();
   await page.keyboard.press('Home');
   await page.keyboard.press('Enter');
@@ -131,7 +137,9 @@ test('in Polish: the week begins on Monday, and another language closes it', asy
   await expect(cell(page, 'czwartek, 12 marca 2026')).toBeFocused();
   await expect(dialog(page).getByRole('grid')).toHaveAccessibleName('marzec 2026');
   expect((await heads(page)).map((head) => head.toUpperCase())).toEqual(['P', 'W', 'Ś', 'C', 'P', 'S', 'N']);
-  for (const name of ['Wcześniej', 'Później', 'Dzisiaj']) await expect(button(page, name)).toBeVisible();
+  for (const name of ['Wcześniej', 'Później', 'Dzisiaj']) {
+    await expect(button(page, name)).toBeVisible();
+  }
   await setLook(page, { polish: false });
   await expect(dialog(page)).toHaveCount(0);
 });
@@ -148,7 +156,9 @@ test('in a low chart it scrolls to the day that has the focus, and the page stay
   await openCalendar(page, 'From the start of Mar 30, 2026');
   await expect(cell(page, 'Monday, March 30, 2026')).toBeFocused();
   expect([await isSeen(), await page.evaluate(() => scrollY)]).toEqual([true, 0]);
-  for (const key of ['ArrowDown', 'Home', 'PageUp', 'PageUp', 'ArrowDown', 'ArrowDown']) await page.keyboard.press(key);
+  for (const key of ['ArrowDown', 'Home', 'PageUp', 'PageUp', 'ArrowDown', 'ArrowDown']) {
+    await page.keyboard.press(key);
+  }
   expect([await isSeen(), await isInside(page, 'dialog'), await page.evaluate(() => scrollY)]).toEqual([true, true, 0]);
 });
 

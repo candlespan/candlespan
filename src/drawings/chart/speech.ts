@@ -41,14 +41,18 @@ export function createSpeech(
   };
   return {
     crosshair({ cross, tool }, isStart) {
-      if (!cross) return;
+      if (!cross) {
+        return;
+      }
       const { time, price } = placeOf(cross);
       later(REST, `${isStart ? `${text(tool.name)}, ` : ''}${time}, ${price}`);
     },
     pointSet({ draft: { set }, tool }) {
       const values = { number: set.length, count: tool.points, ...placeOf(set.at(-1)!) };
       const name: string | undefined = tool.pointNames?.[set.length - 1];
-      if (name !== undefined) return later(SOON, `${text(name)}: ${values.time}, ${values.price}`);
+      if (name !== undefined) {
+        return later(SOON, `${text(name)}: ${values.time}, ${values.price}`);
+      }
       later(SOON, text('Point {number} of {count}: {time}, {price}', values));
     },
     added({ points: all }, tool) {

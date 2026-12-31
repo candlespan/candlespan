@@ -29,19 +29,29 @@ export function aboveKeyboard(panel: HTMLElement, host: HTMLElement, clock: Cloc
   };
   const grow = () => {
     endWait();
-    if (isLarge) return;
+    if (isLarge) {
+      return;
+    }
     isLarge = true;
     place();
     // Over everything of the page, whatever it has around the chart. An older browser leaves it among the parts of the chart.
     panel.showPopover?.();
-    for (const type of ['resize', 'scroll']) view?.addEventListener(type, place);
+    for (const type of ['resize', 'scroll']) {
+      view?.addEventListener(type, place);
+    }
   };
   const shrink = () => {
     endWait();
-    if (!isLarge) return;
+    if (!isLarge) {
+      return;
+    }
     isLarge = false;
-    for (const type of ['resize', 'scroll']) view?.removeEventListener(type, place);
-    if (panel.isConnected) panel.hidePopover?.();
+    for (const type of ['resize', 'scroll']) {
+      view?.removeEventListener(type, place);
+    }
+    if (panel.isConnected) {
+      panel.hidePopover?.();
+    }
     Object.assign(panel.style, before, { top: '', left: '' });
   };
   const leave = () => {

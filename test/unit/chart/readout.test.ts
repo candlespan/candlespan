@@ -91,7 +91,9 @@ test('the page hears at the start that there is nothing yet, once', () => {
 test('once a listener has changed the symbol, the next one does not get the old one any more', () => {
   const readouts = new Readouts(() => undefined);
   readouts.watch((readout) => {
-    if (readout?.symbol === 'A') readouts.show(null);
+    if (readout?.symbol === 'A') {
+      readouts.show(null);
+    }
   });
   const seen: unknown[] = [];
   readouts.watch((readout) => seen.push(readout?.symbol));
@@ -130,7 +132,9 @@ test('a module that has left hears nothing any more, and one that throws is out'
   const seen: unknown[] = [];
   good.charts[0]!.watchReadout((readout) => seen.push(readout?.symbol));
   bad.charts[0]!.watchReadout((readout) => {
-    if (readout) throw new Error('boom');
+    if (readout) {
+      throw new Error('boom');
+    }
   });
   chart.readouts.show(readoutOf('A'));
   expect(chart.host.failed).toEqual(['bad']);

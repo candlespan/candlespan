@@ -63,9 +63,13 @@ test('a page that says which bars are closed is not taken for rewritten history'
 
 test('the bar before the newest one is sent once more as closed: it has the field, no warning, no error, still live', async () => {
   const t = await loaded(range(1, 3));
-  for (const time of [3, 4, 5, 6]) t.feed.emit({ ...bar(time), volume: 5 });
+  for (const time of [3, 4, 5, 6]) {
+    t.feed.emit({ ...bar(time), volume: 5 });
+  }
   t.onBars.mockClear();
-  for (const time of [3, 4, 5]) t.feed.emit({ ...closed(time), volume: 5 });
+  for (const time of [3, 4, 5]) {
+    t.feed.emit({ ...closed(time), volume: 5 });
+  }
   expect(t.onBars.mock.calls).toEqual([[0], [0], [0]]);
   expect(t.loader.bars.map((each) => each.closed)).toEqual([undefined, undefined, true, true, true, undefined]);
   t.feed.emit({ ...closed(5), volume: 5 }); // with every update, as some datafeeds do
@@ -77,17 +81,23 @@ test('the bar before the newest one is sent once more as closed: it has the fiel
 
 test('a late bar without the field is worth the warning still', async () => {
   const t = await loaded(range(1, 3));
-  for (const time of [3, 4, 3]) t.feed.emit(bar(time));
+  for (const time of [3, 4, 3]) {
+    t.feed.emit(bar(time));
+  }
   expect(console.warn).toHaveBeenCalledTimes(1);
 });
 
 test('a late bar that is closed at another price or volume counts as before', async () => {
   const t = await loaded(range(1, 3));
-  for (const time of [3, 4, 5, 6]) t.feed.emit(bar(time));
+  for (const time of [3, 4, 5, 6]) {
+    t.feed.emit(bar(time));
+  }
   t.feed.emit({ ...closed(3), volume: 5 });
   expect(console.warn).toHaveBeenCalledTimes(1);
   expect(t.loader.bars[2]).toStrictEqual({ ...closed(3), volume: 5 });
-  for (const time of [3, 4, 5]) t.feed.emit(closed(time, 11));
+  for (const time of [3, 4, 5]) {
+    t.feed.emit(closed(time, 11));
+  }
   expect(t.states.at(-1)).toEqual(stale);
 });
 
@@ -105,13 +115,21 @@ test.each([
       const page = deferred();
       const over = sent === 'before it starts over';
       const t = await loaded(range(1, 3), ...(over ? [deferred().promise] : []), page.promise);
-      for (const time of [3, 4, 5]) t.feed.emit(bar(time));
+      for (const time of [3, 4, 5]) {
+        t.feed.emit(bar(time));
+      }
       t.feed.reconnect();
-      if (sent !== 'after the repair') t.feed.emit(closed(4));
-      if (over) t.feed.reconnect();
+      if (sent !== 'after the repair') {
+        t.feed.emit(closed(4));
+      }
+      if (over) {
+        t.feed.reconnect();
+      }
       page.resolve([bar(3), inPage, bar(5)]);
       await flush();
-      if (sent === 'after the repair') t.feed.emit(closed(4));
+      if (sent === 'after the repair') {
+        t.feed.emit(closed(4));
+      }
       expect(t.loader.bars, sent).toStrictEqual([bar(1), bar(2), bar(3), shown, bar(5)]);
     }
   },
@@ -121,7 +139,9 @@ test('the page of a repair wins over a bar that came during it and then once mor
   const page = deferred();
   const t = await loaded(range(1, 3), page.promise);
   t.feed.reconnect();
-  for (const each of [bar(4), bar(5), closed(4)]) t.feed.emit(each);
+  for (const each of [bar(4), bar(5), closed(4)]) {
+    t.feed.emit(each);
+  }
   page.resolve([bar(3), bar(4, 12), bar(5)]);
   await flush();
   expect(t.loader.bars).toStrictEqual([bar(1), bar(2), bar(3), bar(4, 12), bar(5)]);
@@ -129,11 +149,15 @@ test('the page of a repair wins over a bar that came during it and then once mor
 
 test('the old prices of a closed bar come once more without the field: nothing changes', async () => {
   const t = await loaded(range(1, 3), [bar(3), closed(4, 12), bar(5)]);
-  for (const each of [bar(3), closed(4), bar(5)]) t.feed.emit(each);
+  for (const each of [bar(3), closed(4), bar(5)]) {
+    t.feed.emit(each);
+  }
   t.feed.reconnect();
   await flush();
   t.onBars.mockClear();
-  for (const each of [bar(4), closed(4), bar(4)]) t.feed.emit(each);
+  for (const each of [bar(4), closed(4), bar(4)]) {
+    t.feed.emit(each);
+  }
   expect(t.loader.bars).toStrictEqual([bar(1), bar(2), bar(3), closed(4, 12), bar(5)]);
   expect(t.onBars).not.toHaveBeenCalled();
 });

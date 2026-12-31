@@ -52,7 +52,9 @@ test('it stands in the plot of the prices, or where the page says', () => {
   api.update({ where: undefined });
   expect(itemAt()?.label).toBe('New');
   expect(() => api.update({ label: '' })).toThrow('"label" must be a text');
-  for (const wrong of [null, 'New']) expect(() => api.update(wrong as never)).toThrow('options must be an object');
+  for (const wrong of [null, 'New']) {
+    expect(() => api.update(wrong as never)).toThrow('options must be an object');
+  }
 });
 
 test('a press gets the chart, the place and a signal, and what it throws is reported', async () => {

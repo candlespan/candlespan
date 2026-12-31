@@ -20,7 +20,9 @@ export function symbolsInUse<Found>(): SymbolsInUse<Found> {
     },
     of(symbol) {
       const found = inUse.get(symbol) ?? newest.get(symbol.id);
-      if (!found) throw new Error(`Unknown symbol: "${symbol.id}"`);
+      if (!found) {
+        throw new Error(`Unknown symbol: "${symbol.id}"`);
+      }
       inUse.set(symbol, found);
       return found;
     },

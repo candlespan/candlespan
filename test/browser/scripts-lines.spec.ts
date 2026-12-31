@@ -10,8 +10,9 @@ async function ask(page: Page, code: string) {
   return page.evaluate(async (code) => {
     const begin = performance.now();
     const answer = await window.sandboxRuns.ask(`mistake-${begin}`, code, window.scriptBars);
-    if (typeof answer === 'string' || answer.type !== 'problem')
+    if (typeof answer === 'string' || answer.type !== 'problem') {
       return { text: JSON.stringify(answer).slice(0, 200), line: 0, after: 0 };
+    }
     const { text, values = {} } = answer.problem;
     return { text: String(values.problem ?? text), line: answer.line, after: performance.now() - begin };
   }, code);
@@ -91,16 +92,17 @@ test('a program that cannot be read: at once, in Chromium with its line', async 
   for (const [name, code] of Object.entries(programs)) {
     const { text, line, after } = await ask(page, code);
     expect(after, name).toBeLessThan(1000);
-    if (browserName !== 'chromium')
+    if (browserName !== 'chromium') {
       expect({ text, line }, name).toEqual({
         text: expect.stringMatching(/^cannot be read, look for/) as unknown,
         line: null,
       });
-    else
+    } else {
       expect({ text, line }, name).toEqual({
         text: expect.stringMatching(/^SyntaxError: /) as unknown,
         line: name === 'a bracket that is not closed' ? 4 : 3,
       });
+    }
   }
 });
 

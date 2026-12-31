@@ -58,7 +58,9 @@ export function createUndo<Item extends { readonly key: string }, Entry, More ex
   let last: Own | null = null;
   let coming: Own | null = null; // of the change that is being made
   list.watch((isNews) => {
-    if (!isNews) return;
+    if (!isNews) {
+      return;
+    }
     last = coming;
     coming = null;
   });
@@ -84,10 +86,14 @@ export function createUndo<Item extends { readonly key: string }, Entry, More ex
     },
     remove(key) {
       const item = list.entries.find((each) => each.key === key);
-      if (item) change({ is: 'removed', item }, () => list.remove(key));
+      if (item) {
+        change({ is: 'removed', item }, () => list.remove(key));
+      }
     },
     reset() {
-      if (this.canReset) change({ is: 'reset' }, () => list.put(undefined));
+      if (this.canReset) {
+        change({ is: 'reset' }, () => list.put(undefined));
+      }
     },
     put(entries, what, isStored) {
       // What the page or the person has is still there, below the one of the layout.
@@ -99,7 +105,9 @@ export function createUndo<Item extends { readonly key: string }, Entry, More ex
     step: (what, run) => change(what, run),
     forget: () => void (last = null),
     undo() {
-      if (last?.opened === store.opened) list.put(last.entries, last.home);
+      if (last?.opened === store.opened) {
+        list.put(last.entries, last.home);
+      }
     },
   };
 }

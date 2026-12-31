@@ -26,14 +26,24 @@ export class Picked implements Ranges {
     const { bars, interval, symbol, complete } = data;
     const { from, to, interval: own = interval } = place;
     const first = bars[0]?.time;
-    if (from === undefined || first === undefined) return { ranges: [] };
+    if (from === undefined || first === undefined) {
+      return { ranges: [] };
+    }
     const isSame = own === interval;
-    if (from < first && complete && (isSame || first >= endOf(from, own))) return gone(from);
+    if (from < first && complete && (isSame || first >= endOf(from, own))) {
+      return gone(from);
+    }
     if (from < first && !complete) {
       const of = `${symbol.id} ${interval} ${from}`;
-      if (of !== this.pages.of) this.pages = { of, first: NaN, count: 0 };
-      if (first !== this.pages.first) this.pages = { of, first, count: this.pages.count + 1 };
-      if (this.pages.count > PAGES) return { ranges: [], problem: { text: texts.startsAt, date: from, isFar: true } };
+      if (of !== this.pages.of) {
+        this.pages = { of, first: NaN, count: 0 };
+      }
+      if (first !== this.pages.first) {
+        this.pages = { of, first, count: this.pages.count + 1 };
+      }
+      if (this.pages.count > PAGES) {
+        return { ranges: [], problem: { text: texts.startsAt, date: from, isFar: true } };
+      }
       this.history = view.from + 1;
       return { ranges: [] };
     }
@@ -48,15 +58,20 @@ export class Picked implements Ranges {
         (to !== undefined && last >= 0 && endOf(bars[last]!.time, interval) > end));
     // The date of a day is not the moment at which its market opens.
     const isOther = isCalendarInterval(own) !== isCalendarInterval(interval);
-    if (isCut || isOther) return { ranges: [], problem: { text: texts.otherInterval, interval: own } };
+    if (isCut || isOther) {
+      return { ranges: [], problem: { text: texts.otherInterval, interval: own } };
+    }
     // The next one would be another bar than the trader has picked. On other intervals any of the time of that bar will do.
     const begin = bars[start]?.time ?? Infinity;
-    if (isSame ? begin !== from : begin >= endOf(from, own)) return gone(from);
+    if (isSame ? begin !== from : begin >= endOf(from, own)) {
+      return gone(from);
+    }
     if (
       to !== undefined &&
       (isSame ? bars[last]?.time !== to : last < start || endOf(bars[last]!.time, interval) <= to)
-    )
+    ) {
       return gone(to);
+    }
     return { ranges: [{ from: start, to: last }] };
   }
 }

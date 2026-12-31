@@ -3,7 +3,9 @@ import type { DomElement } from './fake-dom.ts';
 /** A browser sends the end of a press only to what is still there. */
 export const isThere = (element: DomElement): boolean => {
   let last = element;
-  while (last.parentNode) last = last.parentNode;
+  while (last.parentNode) {
+    last = last.parentNode;
+  }
   return last !== element && !element.isHidden;
 };
 
@@ -29,18 +31,24 @@ export function hands<Read>(saying: (read: Read, act: () => void) => void, isSaf
     /** `values`: such as the time of a press that the page hears of late. */
     down(way: Way, button: DomElement, read: Read, values: Values = {}) {
       held.set(way, { button, read });
-      if (way === 'space') button.fire('keydown', { key: ' ', repeat: false, ...values });
-      else button.fire('pointerdown', { ...POINTERS[way], ...values });
+      if (way === 'space') {
+        button.fire('keydown', { key: ' ', repeat: false, ...values });
+      } else {
+        button.fire('pointerdown', { ...POINTERS[way], ...values });
+      }
     },
     up(way: Way, values: Values = {}) {
       const press = held.get(way);
       held.delete(way);
       // A browser sends the end of a press only to what is still there.
-      if (!press || !isThere(press.button)) return;
+      if (!press || !isThere(press.button)) {
+        return;
+      }
       const { button, read } = press;
       saying(read, () => {
-        if (way === 'space')
+        if (way === 'space') {
           return void (button.fire('keyup', { key: ' ', ...values }) && click(button, { detail: 0, ...values }));
+        }
         button.fire('pointerup', { ...POINTERS[way], ...values });
         // There every tap ends as a click of the mouse.
         click(button, { ...POINTERS[isSafari ? 'mouse' : way], detail: 1, ...values });

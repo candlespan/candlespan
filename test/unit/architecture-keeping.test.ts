@@ -45,8 +45,9 @@ function forbiddenInStorage(sources: SourceFile[]): string[] {
             .map(({ target }) => target)
         : (file.text.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '').match(inBrowser) ?? []);
       // What `removeLocalData` does not find would stay on a public computer.
-      if (isStorage(file.path) && file.path !== 'src/storage/user.ts' && file.text.includes('candlespan/'))
+      if (isStorage(file.path) && file.path !== 'src/storage/user.ts' && file.text.includes('candlespan/')) {
         found.push('a key without keysOf');
+      }
       return found.map((each) => `${file.path} -> ${each}`);
     });
 }

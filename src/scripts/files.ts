@@ -59,7 +59,9 @@ export function exportScripts({ state }: Pick<Scripts, 'state'>, id?: ScriptId):
   const ofOne = (id: ScriptId, stored?: StoredScript) => {
     const saved = stored?.source ?? undefined;
     const source = unsaved[id]?.source ?? saved;
-    if (source === undefined) return [];
+    if (source === undefined) {
+      return [];
+    }
     return [
       {
         name: nameIn(source),
@@ -74,10 +76,14 @@ export function exportScripts({ state }: Pick<Scripts, 'state'>, id?: ScriptId):
       id,
       scripts.find((each) => each.id === id && each.author === undefined),
     );
-    if (!one) throw new RangeError(`exportScripts: there is no text of "${id}"`);
+    if (!one) {
+      throw new RangeError(`exportScripts: there is no text of "${id}"`);
+    }
     return [{ name: `${nameOfFile(one.name)}.ts`, text: one.source }];
   }
-  if (status !== 'ready' || problem) throw new Error('exportScripts: the list of scripts is not there');
+  if (status !== 'ready' || problem) {
+    throw new Error('exportScripts: the list of scripts is not there');
+  }
   const own = scripts.filter(({ author }) => author === undefined);
   const never = (Object.keys(unsaved) as ScriptId[]).filter((id) => !scripts.some((each) => each.id === id));
   const all = [...own.flatMap((each) => ofOne(each.id, each)), ...never.flatMap((id) => ofOne(id))];
@@ -109,14 +115,21 @@ export function readScripts({ name, text }: ScriptFile): FoundScripts {
   const left: FoundScripts['left'][number][] = [];
   const take = (given: unknown, called: unknown, is?: 'saved' | 'worked') => {
     const name = String(called).slice(0, 60);
-    if (typeof given !== 'string' || !given.trim()) left.push({ name, problem: { text: texts.unreadable } });
-    else if (given.length > MOST_SOURCE)
+    if (typeof given !== 'string' || !given.trim()) {
+      left.push({ name, problem: { text: texts.unreadable } });
+    } else if (given.length > MOST_SOURCE) {
       left.push({ name, problem: { text: texts.tooLarge, values: { size: '200 kB' } } });
-    else scripts.push({ name: nameIn(given), source: given, ...(is && { is }) });
+    } else {
+      scripts.push({ name: nameIn(given), source: given, ...(is && { is }) });
+    }
   };
-  if (text.length > MOST_TEXT) return none({ text: texts.tooLarge, values: { size: '20 MB' } });
+  if (text.length > MOST_TEXT) {
+    return none({ text: texts.tooLarge, values: { size: '20 MB' } });
+  }
   if (!/\.json$/i.test(name)) {
-    if (!text.trim()) return none({ text: texts.noScripts });
+    if (!text.trim()) {
+      return none({ text: texts.noScripts });
+    }
     take(text.replace(/^\ufeff/, '').replaceAll('\r\n', '\n'), name);
     return { scripts, left };
   }
@@ -127,14 +140,24 @@ export function readScripts({ name, text }: ScriptFile): FoundScripts {
     return none({ text: texts.noScripts });
   }
   const { type, version, scripts: list } = Object(file) as Record<string, unknown>;
-  if (type !== 'candlespan scripts' || !Array.isArray(list) || !list.length) return none({ text: texts.noScripts });
-  if (version !== 1) return none({ text: texts.newerPage });
-  if (list.length > MOST_SCRIPTS) return none({ text: texts.tooMany, values: { count: MOST_SCRIPTS } });
+  if (type !== 'candlespan scripts' || !Array.isArray(list) || !list.length) {
+    return none({ text: texts.noScripts });
+  }
+  if (version !== 1) {
+    return none({ text: texts.newerPage });
+  }
+  if (list.length > MOST_SCRIPTS) {
+    return none({ text: texts.tooMany, values: { count: MOST_SCRIPTS } });
+  }
   list.forEach((each: unknown, i) => {
     const { name = i + 1, source, saved, worked } = (isObject(each) ? each : {}) as Record<string, unknown>;
     take(source, name);
-    if (saved !== undefined) take(saved, name, 'saved');
-    if (worked !== undefined) take(worked, name, 'worked');
+    if (saved !== undefined) {
+      take(saved, name, 'saved');
+    }
+    if (worked !== undefined) {
+      take(worked, name, 'worked');
+    }
   });
   return { scripts, left };
 }

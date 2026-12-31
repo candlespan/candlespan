@@ -29,7 +29,9 @@ test('a price of another symbol: only the layers of its module hear of it', asyn
     const study = harness.study('study');
     chart.chart.update({ modules: [others, study] });
     const frame = () => new Promise(requestAnimationFrame);
-    for (let i = 0; i < 3; i++) await frame();
+    for (let i = 0; i < 3; i++) {
+      await frame();
+    }
     const { state } = chart.chart;
     const before = { updates: others.updates.length, study: study.seen.updates.length, draws: study.seen.draws };
     for (const price of [101, 102, 103]) {
@@ -88,8 +90,9 @@ test('another interval while both have a page on its way: no bar of the old one 
     // The other symbol asks as soon as the main one has its first older page, and that asks for a second one then.
     feed.answers = (call) => {
       const isFirst = feed.log.filter((each) => each === 'AAPL: bars older').length === 1;
-      if (call.endsWith('older') && !(isFirst && call.startsWith('AAPL')))
+      if (call.endsWith('older') && !(isFirst && call.startsWith('AAPL'))) {
         return new Promise<void>((resolve) => waiting.push(resolve));
+      }
     };
     chart.chart.update({
       modules: [
@@ -157,7 +160,9 @@ test('another datafeed: a symbol without one of its own follows', async ({ page 
     const next = new harness.ManyFeed();
     own.log.length = 0;
     chart.chart.update({ datafeed: next });
-    while (!others.loaded.SPX!.live) await new Promise(requestAnimationFrame);
+    while (!others.loaded.SPX!.live) {
+      await new Promise(requestAnimationFrame);
+    }
     return { next: next.log, own: own.log };
   });
   expect(next.next.filter((call) => call.endsWith('subscribe')).sort()).toEqual(['AAPL: subscribe', 'SPX: subscribe']);
@@ -175,12 +180,15 @@ for (const how of ['in one call', 'in two calls'] as const) {
     const next = await page.evaluate(async (how) => {
       const { chart, harness } = window;
       const next = new harness.ManyFeed();
-      if (how === 'in one call') chart.chart.update({ datafeed: next, symbol: 'MSFT' });
-      else {
+      if (how === 'in one call') {
+        chart.chart.update({ datafeed: next, symbol: 'MSFT' });
+      } else {
         chart.chart.update({ datafeed: next });
         chart.chart.update({ symbol: 'MSFT' });
       }
-      while (!chart.chart.state.live || !chart.errors.length) await new Promise(requestAnimationFrame);
+      while (!chart.chart.state.live || !chart.errors.length) {
+        await new Promise(requestAnimationFrame);
+      }
       return next.log;
     }, how);
     expect(next.filter((call) => call.startsWith('SPX: bars') || call === 'SPX: subscribe')).toEqual([]);
@@ -206,10 +214,14 @@ test('a page that picks another interval as soon as the chart is ready: the othe
     const feed = new harness.ManyFeed();
     const loads = harness.loads({ SPX: undefined });
     const onChange = ({ status, interval }: ChartState) => {
-      if (status === 'ready' && interval === '1m') chart.chart.update({ interval: '1h' });
+      if (status === 'ready' && interval === '1m') {
+        chart.chart.update({ interval: '1h' });
+      }
     };
     const chart = harness.mount({ chart: { interval: '1m', datafeed: feed, modules: [loads], onChange } });
-    while (!loads.loaded.SPX?.live) await new Promise(requestAnimationFrame);
+    while (!loads.loaded.SPX?.live) {
+      await new Promise(requestAnimationFrame);
+    }
     return feed.log.filter((call) => call.includes('bars'));
   });
   expect(calls).toEqual(['AAPL: bars latest', 'AAPL: bars latest', 'SPX: bars latest']);
@@ -222,13 +234,17 @@ test('a page that ends the chart as soon as it is ready: the other symbol asks f
     const feed = new harness.ManyFeed();
     let gone = false;
     const onChange = ({ status }: ChartState) => {
-      if (status === 'ready') chart.chart.destroy();
+      if (status === 'ready') {
+        chart.chart.destroy();
+      }
       gone ||= status === 'ready';
     };
     const chart = harness.mount({
       chart: { interval: '1m', datafeed: feed, modules: [harness.loads({ SPX: undefined })], onChange },
     });
-    while (!gone) await new Promise(requestAnimationFrame);
+    while (!gone) {
+      await new Promise(requestAnimationFrame);
+    }
     await new Promise((resolve) => setTimeout(resolve, 100));
     return { calls: feed.log.filter((call) => call.startsWith('SPX')), live: [...feed.live.values()].flat().length };
   });
@@ -261,7 +277,9 @@ test('a second chart with the same datafeed has symbols and subscriptions of its
     const { harness, feed } = window;
     const loads = harness.loads({ SPX: undefined });
     const second = harness.mount({ chart: { interval: '1h', datafeed: feed, modules: [loads] } });
-    while (!loads.loaded.SPX!.live) await new Promise(requestAnimationFrame);
+    while (!loads.loaded.SPX!.live) {
+      await new Promise(requestAnimationFrame);
+    }
     const both = feed.live.get('SPX')!.length;
     second.chart.destroy();
     return { both, after: feed.live.get('SPX')!.length, first: window.others.loaded.SPX!.live };
@@ -276,9 +294,13 @@ for (const end of ['remove', 'module', 'chart'] as const) {
     await expectLive(page);
     const live = await page.evaluate(async (end) => {
       const { chart, feed, others } = window;
-      if (end === 'remove') others.loaded.SPX!.remove();
-      else if (end === 'module') chart.chart.update({ modules: [] });
-      else chart.chart.destroy();
+      if (end === 'remove') {
+        others.loaded.SPX!.remove();
+      } else if (end === 'module') {
+        chart.chart.update({ modules: [] });
+      } else {
+        chart.chart.destroy();
+      }
       await new Promise(requestAnimationFrame);
       return ['AAPL', 'SPX'].map((symbol) => feed.live.get(symbol)!.length);
     }, end);
@@ -311,11 +333,15 @@ test('its bars fail: the error has the name of the module and of the symbol, and
   const other = await page.evaluate(async () => {
     const { chart, harness, own } = window;
     own.answers = (call) => {
-      if (call.endsWith('latest')) throw new Error('Too many requests');
+      if (call.endsWith('latest')) {
+        throw new Error('Too many requests');
+      }
     };
     const loads = harness.loads({ DAX: own }, 'more');
     chart.chart.update({ modules: [loads] });
-    while (loads.loaded.DAX?.status !== 'failed') await new Promise(requestAnimationFrame);
+    while (loads.loaded.DAX?.status !== 'failed') {
+      await new Promise(requestAnimationFrame);
+    }
     return { message: loads.loaded.DAX.message, status: chart.chart.state.status };
   });
   expect(other).toEqual({ message: 'Too many requests', status: 'ready' });

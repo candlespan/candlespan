@@ -23,7 +23,9 @@ export class RetryTimers<Kind extends string> {
   }
 
   clear(): void {
-    for (const id of this.timers.values()) clearTimeout(id);
+    for (const id of this.timers.values()) {
+      clearTimeout(id);
+    }
     this.failures.clear();
   }
 }

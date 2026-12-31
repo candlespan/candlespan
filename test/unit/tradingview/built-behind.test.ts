@@ -42,7 +42,9 @@ test('after rejected small bars a page that lacks the live one is asked for agai
   t.feed.pages.push(upTo(4), upTo(4), upTo(4));
   await vi.advanceTimersByTimeAsync(7000);
   await first;
-  for (let i = 0; i < 3; i++) t.source.onBar({ ...at(5), close: NaN });
+  for (let i = 0; i < 3; i++) {
+    t.source.onBar({ ...at(5), close: NaN });
+  }
   t.source.onBar(at(6));
   const page = t.load(upTo(5));
   t.feed.pages.push([...upTo(4), at(5, 30), at(6)]);
@@ -66,10 +68,14 @@ test.each([
   t.take();
   const page = deferred();
   const load = t.load(page.promise);
-  if (!isAfter) t.source.onBar(said);
+  if (!isAfter) {
+    t.source.onBar(said);
+  }
   page.resolve([...upTo(4), corrected]);
   await load;
-  if (isAfter) t.source.onBar(said);
+  if (isAfter) {
+    t.source.onBar(said);
+  }
   expect(t.take()).toMatchObject([{ high: 30, close: 25 }]);
   t.source.onBar(at(6, 12));
   expect(t.take()).toMatchObject([{ high: 30, close: 12 }]);
@@ -90,7 +96,9 @@ test('the last small bar once more wins over a history that is behind, and so do
   t.source.onReconnect();
   const next = deferred();
   const again = t.load(next.promise);
-  for (let i = 0; i < 2; i++) t.source.onBar(at(5, 21));
+  for (let i = 0; i < 2; i++) {
+    t.source.onBar(at(5, 21));
+  }
   next.resolve([...upTo(4), corrected]);
   expect(await again).toMatchObject([{ close: 21 }]);
 });
@@ -107,7 +115,9 @@ test.each([[], [at(5, 13)], [at(6, 14)]])(
     let page: unknown = null;
     void t.load(upTo(4)).then((bars) => (page = bars));
     t.feed.pages.push(upTo(4), upTo(4), upTo(4));
-    for (const each of after) t.source.onBar(each);
+    for (const each of after) {
+      t.source.onBar(each);
+    }
     await vi.advanceTimersByTimeAsync(6999);
     expect([page, t.take(), vi.mocked(console.warn).mock.calls.length]).toEqual([null, [], 0]);
     await vi.advanceTimersByTimeAsync(1);
@@ -131,7 +141,9 @@ test.each([
   if (gap === 'a disconnect') {
     t.source.onDisconnect();
     t.source.onReconnect();
-  } else await vi.advanceTimersByTimeAsync(31_000);
+  } else {
+    await vi.advanceTimersByTimeAsync(31_000);
+  }
   t.source.onBar(at(next, 13));
   const page = t.load(upTo(5));
   t.feed.pages.push(upTo(5), upTo(5), upTo(5));
@@ -218,7 +230,9 @@ test('the last small bar of a page is kept as it came, although the datafeed cha
 
 test('the first small bar of a new built bar: a page for another chart that ends just before it is used too', async () => {
   const t = await setup().chart(upTo(13));
-  for (const minute of [13, 14, 15]) t.source.onBar(at(minute));
+  for (const minute of [13, 14, 15]) {
+    t.source.onBar(at(minute));
+  }
   const page = t.load(upTo(14));
   t.feed.pages.push(upTo(14), upTo(14), upTo(14));
   await vi.advanceTimersByTimeAsync(7000);

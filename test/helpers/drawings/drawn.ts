@@ -105,10 +105,16 @@ export class DrawingChart extends FakeChart {
       axisLabel() {},
     };
     const { layers } = panes[0]!;
-    for (const layer of layers)
+    for (const layer of layers) {
       layer.update?.({ bars: frame.bars, symbol: info, complete: this.isComplete, interval, waited: 0 });
-    for (const isBelow of [true, false])
-      for (const layer of layers) if ((layer.order === 'below') === isBelow) layer.draw(painter, frame);
+    }
+    for (const isBelow of [true, false]) {
+      for (const layer of layers) {
+        if ((layer.order === 'below') === isBelow) {
+          layer.draw(painter, frame);
+        }
+      }
+    }
     this.history = Math.max(0, ...layers.map(({ history = 0 }) => history));
     Object.assign(this, { lines, fills, texts });
   }
@@ -138,7 +144,9 @@ export class DrawingChart extends FakeChart {
   drag(...to: [x: number, y: number, keys?: Point['keys']][]): boolean {
     const isTaken = this.owner!.drag();
     for (const [x, y, keys] of to) {
-      if (isTaken) this.owner!.move({ x, y, ...(keys && { keys }) });
+      if (isTaken) {
+        this.owner!.move({ x, y, ...(keys && { keys }) });
+      }
       this.paint();
     }
     return !isTaken;
@@ -162,8 +170,11 @@ export class DrawingChart extends FakeChart {
   }
 
   cancel(reason: 'escape' | 'pointer' | 'interval'): void {
-    if (this.inputs.gesture) this.inputs.cancel(reason);
-    else this.hits.cancel(reason);
+    if (this.inputs.gesture) {
+      this.inputs.cancel(reason);
+    } else {
+      this.hits.cancel(reason);
+    }
     this.paint();
   }
 
@@ -190,13 +201,14 @@ export class DrawingChart extends FakeChart {
       const found = withChildren(element as unknown as FakeElement).find(
         (each) => each.attributes['data-part'] === part,
       );
-      if (found)
+      if (found) {
         return (
           place(this.drawn.frames[0]!, null) &&
           withChildren(found)
             .map(({ textContent }) => textContent)
             .join('')
         );
+      }
     }
     throw new Error(`There is no element "${part}"`);
   }

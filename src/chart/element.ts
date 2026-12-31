@@ -1,13 +1,17 @@
 /** Whether `inner` is in `outer`, also through shadow roots. */
 export function isInside(outer: Node, inner: Node): boolean {
   let node: Node | undefined = inner;
-  while (node && node !== outer) node = node.parentNode ?? (node as Partial<ShadowRoot>).host;
+  while (node && node !== outer) {
+    node = node.parentNode ?? (node as Partial<ShadowRoot>).host;
+  }
   return node !== undefined;
 }
 
 /** For what a page or a module gives to the chart at `root`. */
 export const checkAround = (root: HTMLElement) => (element: HTMLElement) => {
-  if (isInside(element, root)) throw new TypeError('An element cannot contain the chart it is added to');
+  if (isInside(element, root)) {
+    throw new TypeError('An element cannot contain the chart it is added to');
+  }
 };
 
 const CONTROLS = 'button, input, select, textarea, a[href], [contenteditable], [data-scrolls]';

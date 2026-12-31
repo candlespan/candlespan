@@ -52,7 +52,7 @@ function marksOf(plots: readonly Marks[], { from, to }: Pick<Frame, 'from' | 'to
     for (let index = from; index <= to; index++) {
       const bar = index - shift;
       const text = textAt(values[bar] ?? NaN);
-      if (text)
+      if (text) {
         found.push({
           index,
           out: plot.place === 'above' ? -1 : 1,
@@ -60,6 +60,7 @@ function marksOf(plots: readonly Marks[], { from, to }: Pick<Frame, 'from' | 'to
           color: colorAt(bar) ?? (inputs[plot.color] as string),
           isHollow: unconfirmed >= 0 && bar >= unconfirmed,
         });
+      }
     }
     return found;
   });
@@ -85,18 +86,26 @@ export function rangeOfMarks(
   edges: Edges,
 ): { min: number; max: number } | null {
   const marks = marksOf(plots, { from, to });
-  if (!marks.length) return null;
+  if (!marks.length) {
+    return null;
+  }
   let [low, high] = [Infinity, -Infinity];
   for (let index = Math.max(0, from); index <= to; index++) {
     const at = edges(index);
-    if (at) [low, high] = [Math.min(low, at.low), Math.max(high, at.high)];
+    if (at) {
+      [low, high] = [Math.min(low, at.low), Math.max(high, at.high)];
+    }
   }
   const room = (high - low) * ROOM;
   let [min, max] = [low, high];
   for (const { index, out } of marks) {
     const at = edges(index);
-    if (at && out > 0) min = Math.min(min, at.low - room);
-    if (at && out < 0) max = Math.max(max, at.high + room);
+    if (at && out > 0) {
+      min = Math.min(min, at.low - room);
+    }
+    if (at && out < 0) {
+      max = Math.max(max, at.high + room);
+    }
   }
   return min <= max ? { min, max } : null;
 }
@@ -104,7 +113,9 @@ export function rangeOfMarks(
 /** Arrows that point at their bars, with their texts behind them. `edges`: what they stand at, null for the middle of the pane. */
 export function drawMarks(painter: Painter, frame: Frame, plots: readonly Marks[], edges: Edges): void {
   const marks = marksOf(plots, frame);
-  if (!marks.length) return;
+  if (!marks.length) {
+    return;
+  }
   const { ends, texts } = taken.get(frame) ?? { ends: new Map<number, number>(), texts: [] };
   taken.set(frame, { ends, texts });
   const keyOf = (index: number, out: number) => out * (index + 1);
@@ -118,13 +129,16 @@ export function drawMarks(painter: Painter, frame: Frame, plots: readonly Marks[
     const tip = endOf(index, out) + out * (ends.has(keyOf(index, out)) ? BETWEEN : GAP);
     const base = tip + out * ARROW;
     // It can go again, so it must not look like one that stays.
-    if (!isHollow)
+    if (!isHollow) {
       painter.fill([x - HALF, base, x, tip, x + HALF, base], [x - HALF, base, x, base, x + HALF, base], color);
+    }
     // The edge of an area is not smooth.
     painter.line([x - HALF, base, x, tip, x + HALF, base, x - HALF, base], 1, color);
     ends.set(keyOf(index, out), base);
   }
-  if (frame.barWidth < LEAST_BAR) return;
+  if (frame.barWidth < LEAST_BAR) {
+    return;
+  }
   for (const { index, out, text, color } of marks) {
     const width = text.length * LETTER;
     const x = Math.max(width / 2 + 2, Math.min(frame.width - width / 2 - 2, frame.x(index)));
@@ -132,14 +146,16 @@ export function drawMarks(painter: Painter, frame: Frame, plots: readonly Marks[
     const reach = Math.ceil((width / 2 + Math.abs(x - frame.x(index))) / frame.barWidth);
     let end = endOf(index, out);
     for (let other = Math.max(frame.from, index - reach); other <= Math.min(frame.to, index + reach); other++) {
-      if (Math.abs(frame.x(other) - x) < (width + frame.barWidth) / 2)
+      if (Math.abs(frame.x(other) - x) < (width + frame.barWidth) / 2) {
         end = out < 0 ? Math.min(end, endOf(other, out)) : Math.max(end, endOf(other, out));
+      }
     }
     const y = end + out * TO_TEXT;
     if (
       texts.some((each) => Math.abs(each.x - x) < (each.width + width) / 2 + 4 && Math.abs(each.y - y) < 2 * HALF_TEXT)
-    )
+    ) {
       continue;
+    }
     painter.text(x, y, text, { color, align: 'center' });
     texts.push({ x, y, width });
     ends.set(keyOf(index, out), y + out * HALF_TEXT);

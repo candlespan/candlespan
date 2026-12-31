@@ -21,10 +21,12 @@ function walk({ price, when }: PriceRule, then: LastBar, { bars, interval, symbo
   for (let i = bars.length - 2; i >= 0 && periodOf(bars[i]!.time, interval, timezone).start >= end; i--) {
     const { open, high, low, close } = bars[i]!;
     const before = bars[i - 1]?.close ?? open;
-    if (when !== 'down' && high >= price && (before < price || open < price || (low < price && close >= price)))
+    if (when !== 'down' && high >= price && (before < price || open < price || (low < price && close >= price))) {
       return true;
-    if (when !== 'up' && low <= price && (before > price || open > price || (high > price && close <= price)))
+    }
+    if (when !== 'up' && low <= price && (before > price || open > price || (high > price && close <= price))) {
       return true;
+    }
   }
   return false;
 }
@@ -49,7 +51,9 @@ test('in 3,000 cases it is what a walk over all bars says, also when it goes on 
     const bars: Bar[] = [];
     // January, when no clock of these is changed. The last ones reach into February only.
     for (let i = 0, count = 2 + random() * 40; i < count; i++) {
-      if (random() < 0.15) continue;
+      if (random() < 0.15) {
+        continue;
+      }
       // Some open somewhere else than the one before has closed.
       const open = random() < 0.2 ? close + Math.round(random() * 6 - 3) : close;
       close = open + Math.round(random() * 4 - 2);
@@ -62,7 +66,9 @@ test('in 3,000 cases it is what a walk over all bars says, also when it goes on 
         close,
       });
     }
-    if (!bars.length) continue;
+    if (!bars.length) {
+      continue;
+    }
     const data = dataOf(bars, interval, pick(['UTC', 'America/New_York', 'Asia/Kolkata']));
     const then = { time: pick(bars).time, interval: pick(INTERVALS), open: 100 };
     const rule = {

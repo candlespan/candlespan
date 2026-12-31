@@ -49,7 +49,9 @@ test('with the keyboard only', async ({ page }) => {
   await nextFrame(page);
   expect(await colored(page, dark.up)).toBeGreaterThan(100);
   await openWith(page, typeButton(page));
-  for (const key of ['ArrowDown', 'ArrowDown', 'Enter']) await page.keyboard.press(key);
+  for (const key of ['ArrowDown', 'ArrowDown', 'Enter']) {
+    await page.keyboard.press(key);
+  }
   await nextFrame(page);
   expect([await shownType(page), await colored(page, dark.up)]).toEqual(['line', 0]);
   await expect(typeButton(page)).toBeFocused();
@@ -173,8 +175,11 @@ test('controls: false while the focus is in the list gives it to the chart, and 
     // Of the button, and of the width that decides whether that is in the dock.
     expect(await observers(page)).toBe(before + 2);
     await page.evaluate((end) => {
-      if (end === 'menu') window.typesApi.update({ controls: false });
-      else window.chart.chart.update({ modules: [] });
+      if (end === 'menu') {
+        window.typesApi.update({ controls: false });
+      } else {
+        window.chart.chart.update({ modules: [] });
+      }
     }, end);
     await expect(chartRoot(page)).toBeFocused();
     await expect(row(page)).toHaveCount(0);
@@ -293,7 +298,9 @@ test('legend, accessible name and axis are the same with candles, bars and line'
   });
   await nextFrame(page);
   const [live, after] = [await readings(page), await all()];
-  for (const part of ['name', 'legend', 'axis'] as const) expect(live[part]).not.toEqual(candles[part]);
+  for (const part of ['name', 'legend', 'axis'] as const) {
+    expect(live[part]).not.toEqual(candles[part]);
+  }
   expect(after).toEqual([live, live, live]);
 });
 

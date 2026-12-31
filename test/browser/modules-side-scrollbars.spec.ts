@@ -47,7 +47,9 @@ for (const [name, style] of [
     };
     const high = await widths(900, 700);
     expect(high).toEqual({ chart: high.chart, seen: 300, all: 300, barAtTheBottom: 0 });
-    if (browserName !== 'firefox') expect(high.chart).toBe(585);
+    if (browserName !== 'firefox') {
+      expect(high.chart).toBe(585);
+    }
     expect(await widths(900, 100)).toEqual(high);
     // Below the chart it needs no room for a bar in advance.
     expect(await widths(390, 100)).toEqual({ chart: 390, seen: 390, all: 390, barAtTheBottom: 0 });

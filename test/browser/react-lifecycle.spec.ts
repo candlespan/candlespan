@@ -117,7 +117,9 @@ onEachReact((version) => {
       const pause = () => new Promise((resolve) => setTimeout(resolve, 100));
       let waiting: Promise<unknown> | null = null;
       function Neighbor() {
-        if (waiting) throw waiting;
+        if (waiting) {
+          throw waiting;
+        }
         return 'neighbor';
       }
       window.app = react.mount(
@@ -217,7 +219,9 @@ onEachReact((version) => {
       const pause = () => new Promise((resolve) => setTimeout(resolve, 50));
       const late: string[] = [];
       const broken = (when: string) => (chart: Chart | null) => {
-        if (chart) throw new Error(when);
+        if (chart) {
+          throw new Error(when);
+        }
       };
       const onChange = () => late.push('onChange');
       const atMount = react.mount({ ref: broken('at mount'), onChange }, { wrap });

@@ -8,7 +8,9 @@ const p95 = (times: number[]) => round([...times].sort((a, b) => a - b)[Math.flo
 const frame = () => new Promise<number>(requestAnimationFrame);
 
 export async function until(done: () => boolean): Promise<void> {
-  while (!done()) await frame();
+  while (!done()) {
+    await frame();
+  }
 }
 
 /**
@@ -39,10 +41,14 @@ export async function measure(charts: readonly Pick<Internals, 'picture'>[], ste
     // The draws requested by the step run in the next frame, before this promise resolves.
     now = await frame();
     frames++;
-    if (spent) times.push(stepped + spent);
+    if (spent) {
+      times.push(stepped + spent);
+    }
     spent = 0;
   }
-  if (!times.length) throw new Error('nothing was drawn');
+  if (!times.length) {
+    throw new Error('nothing was drawn');
+  }
   const seconds = (now - start) / 1000;
   return {
     fps: round(frames / seconds),

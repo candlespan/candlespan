@@ -20,7 +20,9 @@ const setup = () => ({ scheduler: createFrameScheduler(), ...fakeWindow() });
 test('many requests before a frame are one draw, and a frame draws only what asked since the last one', () => {
   const { scheduler, frames, item, next } = setup();
   const [a, b] = [item(), item()];
-  for (const item of [a, b, a]) scheduler.request(item);
+  for (const item of [a, b, a]) {
+    scheduler.request(item);
+  }
   next();
   scheduler.request(b);
   next();
@@ -32,7 +34,9 @@ test('a chart that cancels is not drawn, the others are, and later requests work
   const { scheduler, item, next } = setup();
   const [a, b] = [item(), item()];
   scheduler.cancel(a);
-  for (const item of [a, b]) scheduler.request(item);
+  for (const item of [a, b]) {
+    scheduler.request(item);
+  }
   scheduler.cancel(a);
   next();
   scheduler.request(a);
@@ -84,7 +88,9 @@ test('a chart that throws does not stop the others in the same frame', () => {
   scheduler.request(others[1]!);
   expect(frames).toHaveLength(1);
   next();
-  for (const { draw } of others) expect(draw).toHaveBeenCalledTimes(1);
+  for (const { draw } of others) {
+    expect(draw).toHaveBeenCalledTimes(1);
+  }
   expect(log).toHaveBeenCalledWith(broken);
 });
 
@@ -93,7 +99,9 @@ test('a window without frames holds up only what stands in it, and nothing that 
   const scheduler = createFrameScheduler();
   const [stays, moves, other] = [hidden.item(), hidden.item(), seen.item()];
   const drawn = () => [stays, moves, other].map(({ draw }) => draw.mock.calls.length);
-  for (const item of [stays, moves, other]) scheduler.request(item);
+  for (const item of [stays, moves, other]) {
+    scheduler.request(item);
+  }
   moves.view = seen.view;
   scheduler.request(moves);
   seen.next();

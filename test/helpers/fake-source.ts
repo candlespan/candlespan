@@ -24,7 +24,9 @@ export class FakeSource implements IndicatorSource {
 
   /** Without another state. */
   tell(): void {
-    for (const listener of [...this.listeners]) listener();
+    for (const listener of [...this.listeners]) {
+      listener();
+    }
   }
 
   watch(listener: () => void): () => void {

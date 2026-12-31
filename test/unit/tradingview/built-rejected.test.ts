@@ -72,7 +72,9 @@ test('after invalid small bars the open bar is right again, not only until the n
   const lost = [at(101, 150), at(102, 60), at(103), at(104)];
   vi.setSystemTime(START + 104 * M);
   t.feed.past.push(...lost);
-  for (const each of lost) t.send({ ...each, close: String(each.close) });
+  for (const each of lost) {
+    t.send({ ...each, close: String(each.close) });
+  }
   expect(t.state()).toEqual(stale);
   expect(t.errors).toHaveLength(3);
 
@@ -89,7 +91,9 @@ test('after invalid small bars the open bar is right again, not only until the n
 test('a reset of the datafeed or good small bars in between need no repair of their own', async () => {
   const t = await quarters(100);
   const invalid = (count: number) => {
-    for (let i = 0; i < count; i++) t.send({ ...at(100), close: 'x' });
+    for (let i = 0; i < count; i++) {
+      t.send({ ...at(100), close: 'x' });
+    }
   };
   t.feed.tick(at(100));
   for (let i = 0; i < 5; i++) {
@@ -112,13 +116,17 @@ test('small bars of closed bars only: a small bar came from the future', async (
   const t = await quarters(100);
   t.feed.tick(at(100));
   t.send(at(500, 7));
-  for (let i = 101; i < 200; i++) t.feed.tick(at(i, i));
+  for (let i = 101; i < 200; i++) {
+    t.feed.tick(at(i, i));
+  }
   expect(t.last().close).toBe(7);
   expect(t.state()).toEqual(stale);
   expect(t.errors.map((error) => error.code)).toEqual(['invalid-data']);
   expect(t.request).toHaveBeenCalledTimes(1);
 
-  for (let i = 200; i < 500; i++) t.feed.tick(at(i, i));
+  for (let i = 200; i < 500; i++) {
+    t.feed.tick(at(i, i));
+  }
   vi.setSystemTime(START + 501 * M);
   t.feed.tick(at(500, 130));
   await tick(1);
@@ -132,13 +140,17 @@ test('earlier small bars of the open bar only: a small bar came from the future'
   const t = await quarters(91);
   t.feed.tick(at(91));
   t.send(at(104, 7));
-  for (let i = 91; i < 100; i++) t.feed.tick(at(i, i));
+  for (let i = 91; i < 100; i++) {
+    t.feed.tick(at(i, i));
+  }
   expect(t.last().close).toBe(7);
   expect(t.state()).toEqual(stale);
   expect(t.errors).toHaveLength(1);
 
   vi.setSystemTime(START + 104 * M);
-  for (let i = 100; i <= 104; i++) t.feed.tick(at(i, i));
+  for (let i = 100; i <= 104; i++) {
+    t.feed.tick(at(i, i));
+  }
   await tick(1);
   t.feed.tick(at(104, 131));
   expect(t.state()).toEqual(live);
@@ -182,11 +194,15 @@ test('small bars that keep changing between good and bad ask for history like a 
   const start = Date.now();
   t.request.mockImplementation((...args) => {
     // Not the second one of a page that ends early.
-    if (args[2].firstDataRequest) requests.push((Date.now() - start) / 1000);
+    if (args[2].firstDataRequest) {
+      requests.push((Date.now() - start) / 1000);
+    }
     SimulatedForeignDatafeed.prototype.getBars.apply(t.feed, args);
   });
   for (let i = 0; i < 1200; i++) {
-    for (let j = 0; j < 3; j++) t.send({ ...at(100), close: 'x' });
+    for (let j = 0; j < 3; j++) {
+      t.send({ ...at(100), close: 'x' });
+    }
     t.feed.tick(at(100, i));
     await tick(0.1);
   }
@@ -205,7 +221,9 @@ test.each([100, 104, 119])(
     for (let i = 0; i < 40; i++) {
       vi.setSystemTime(START + (minute + i) * M);
       t.feed.tick(at(minute + i, 100 + i));
-      for (let again = 0; again < 3; again++) t.feed.past.slice(-5).forEach(t.send);
+      for (let again = 0; again < 3; again++) {
+        t.feed.past.slice(-5).forEach(t.send);
+      }
       expect(t.state()).toEqual(live);
     }
     expect(t.errors).toEqual([]);
@@ -221,7 +239,9 @@ test('small bars that turn bad while a page loads: the chart does not get live w
   const replies: Reply[] = [];
   t.feed.reply = (reply) => replies.push(reply);
   t.feed.tick(at(103, 101)); // after a pause, so the chart asks for a page
-  for (let i = 0; i < 4; i++) t.send({ ...at(103), close: 'x' });
+  for (let i = 0; i < 4; i++) {
+    t.send({ ...at(103), close: 'x' });
+  }
   t.feed.reply = ({ answer }) => answer();
   const requests = t.request.mock.calls.length;
   replies[0]!.answer();
@@ -238,7 +258,9 @@ test('small bars that turn bad while a page loads: the chart does not get live w
 test('the same price as before after rejected small bars makes the chart live again', async () => {
   const t = await quarters(100);
   t.feed.tick(at(100));
-  for (let i = 0; i < 3; i++) t.send({ ...at(100), close: 'x' });
+  for (let i = 0; i < 3; i++) {
+    t.send({ ...at(100), close: 'x' });
+  }
   expect(t.state()).toEqual(stale);
   t.feed.tick(at(100));
   await tick(1);

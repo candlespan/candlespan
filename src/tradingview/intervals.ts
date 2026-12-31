@@ -23,8 +23,11 @@ export function intervalSources(
   const sources = new Map<Interval, Interval | null>();
   for (const interval of listed) {
     const source = sourceFor(interval, served, sessionStarts);
-    if (served.includes(interval)) sources.set(interval, null);
-    else if (source) sources.set(interval, source);
+    if (served.includes(interval)) {
+      sources.set(interval, null);
+    } else if (source) {
+      sources.set(interval, source);
+    }
   }
   return sources;
 }
@@ -64,10 +67,14 @@ export function sourceFor(
 ): Interval | null {
   const { count, unit } = parseInterval(target);
   // More days, or more weeks, are counted across holidays that only the exchange knows.
-  if (unit === 'M' || (unit === 'W' && count === 1)) return served.includes('1D') ? '1D' : null;
+  if (unit === 'M' || (unit === 'W' && count === 1)) {
+    return served.includes('1D') ? '1D' : null;
+  }
   const length = intervalMs(target);
   // The count restarts every session, so a longer bar would hold less than it says.
-  if (length > DAY) return null;
+  if (length > DAY) {
+    return null;
+  }
   return served
     .filter(
       (source) =>

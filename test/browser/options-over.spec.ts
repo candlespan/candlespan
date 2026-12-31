@@ -64,7 +64,9 @@ test('a grid that is off stays off through update', async ({ page }) => {
   await setOver(page, { grid: false });
   expect(await colored(page, GRID)).toBe(0);
   await page.evaluate(() => {
-    for (let i = 0; i < 20; i++) window.chart.chart.update({ grid: { vertical: true, horizontal: false } });
+    for (let i = 0; i < 20; i++) {
+      window.chart.chart.update({ grid: { vertical: true, horizontal: false } });
+    }
   });
   await nextFrame(page);
   expect(await colored(page, GRID)).toBe(0);
@@ -140,8 +142,9 @@ test('a theme that changes: no state and no frame has the pair of the other one'
         await new Promise(requestAnimationFrame);
         const base = window.chart.canvas('base');
         const ups = ['#0050aa', '#00c8ff', light.up, dark.up].filter((color) => count(base, color) > 50);
-        if (ups.length)
+        if (ups.length) {
           frames.add(`${window.chart.box.querySelector<HTMLElement>('[role=group]')!.style.backgroundColor} ${ups}`);
+        }
       }
     };
     await wait(30);
@@ -206,8 +209,12 @@ test('a listener that destroys the chart, or gives it another symbol', async ({ 
   const symbol = await page.evaluate(() => {
     let calls = 0;
     window.over.watchOptions(() => {
-      if (++calls === 2) window.over.update({ interval: '1h' });
-      if (calls === 3) window.chart.chart.destroy();
+      if (++calls === 2) {
+        window.over.update({ interval: '1h' });
+      }
+      if (calls === 3) {
+        window.chart.chart.destroy();
+      }
     });
     window.chart.chart.update({ grid: false });
     const { interval } = window.chart.chart.state;

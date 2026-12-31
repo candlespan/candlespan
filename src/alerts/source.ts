@@ -68,7 +68,9 @@ export function listOf({ source, clock, report, took, changed }: SourceParts): S
       known?.rev !== undefined && next.rev !== undefined
         ? next.rev < known.rev && !isAnew
         : begun < Math.max(writtenAt, knownFrom);
-    if (isOld) return false;
+    if (isOld) {
+      return false;
+    }
     known = next;
     knownFrom = begun;
     took(begun);
@@ -78,15 +80,21 @@ export function listOf({ source, clock, report, took, changed }: SourceParts): S
   const poll = () => {
     cancelPoll();
     // One that was behind is asked again also where `watch` tells of changes: it has told of this one already.
-    if (isEnded || (isWatched && state === 'ready' && !behind)) return;
+    if (isEnded || (isWatched && state === 'ready' && !behind)) {
+      return;
+    }
     cancelPoll = clock.after(POLL, () => {
-      if (!isWatched) listen();
+      if (!isWatched) {
+        listen();
+      }
       read();
     });
   };
 
   const ask = () => {
-    if (isEnded) return;
+    if (isEnded) {
+      return;
+    }
     isAskedAgain = false;
     cancelPoll();
     const own = (controller = new AbortController());
@@ -100,17 +108,23 @@ export function listOf({ source, clock, report, took, changed }: SourceParts): S
       isSlow = false;
     };
     const fail = (cause: unknown) => {
-      if (isOver()) return;
+      if (isOver()) {
+        return;
+      }
       const isNews = state !== 'failed';
       over('failed');
       own.abort();
-      if (isNews) report(because('"getAlerts" of the source failed', cause));
+      if (isNews) {
+        report(because('"getAlerts" of the source failed', cause));
+      }
       poll();
       changed();
     };
     const cancels = [
       clock.after(SLOW, () => {
-        if (state !== 'loading') return;
+        if (state !== 'loading') {
+          return;
+        }
         isSlow = true;
         changed();
       }),
@@ -121,24 +135,35 @@ export function listOf({ source, clock, report, took, changed }: SourceParts): S
     void Promise.resolve()
       .then(() => source.getAlerts(signal))
       .then((raw) => {
-        if (isOver()) return;
+        if (isOver()) {
+          return;
+        }
         const isNew = take(raw, begun, behind >= BEHIND);
-        if (isNew && behind >= BEHIND)
+        if (isNew && behind >= BEHIND) {
           report(new Error('The "rev" of the list has gone back. It has to become higher with each change'));
+        }
         behind = isNew ? 0 : behind + 1;
         // Who hears of the list can have ended all of this.
-        if (isOver()) return;
+        if (isOver()) {
+          return;
+        }
         over('ready');
         // Something was written while it was asked.
-        if (isAskedAgain || (!isNew && begun < writtenAt)) ask();
-        else poll();
+        if (isAskedAgain || (!isNew && begun < writtenAt)) {
+          ask();
+        } else {
+          poll();
+        }
         changed();
       })
       .catch(fail);
   };
   const read = () => {
-    if (controller) isAskedAgain = true;
-    else ask();
+    if (controller) {
+      isAskedAgain = true;
+    } else {
+      ask();
+    }
   };
 
   const listen = () => {
@@ -147,21 +172,29 @@ export function listOf({ source, clock, report, took, changed }: SourceParts): S
     const end = endWatch;
     endWatch = () => {};
     end();
-    if (!source.watch || isOver()) return;
+    if (!source.watch || isOver()) {
+      return;
+    }
     let stop: unknown;
     const stopIt = () => {
       try {
-        if (typeof stop === 'function') stop();
+        if (typeof stop === 'function') {
+          stop();
+        }
       } catch (cause) {
         report(because('the end of "watch" of the source threw', cause));
       }
       stop = undefined;
     };
     const lose = () => {
-      if (isOver() || !isWatched) return;
+      if (isOver() || !isWatched) {
+        return;
+      }
       // From now on it is asked every 15 seconds, and each time it can begin to tell again.
       isWatched = false;
-      if (!controller) poll();
+      if (!controller) {
+        poll();
+      }
     };
     endWatch = stopIt;
     isWatched = true;
@@ -170,13 +203,19 @@ export function listOf({ source, clock, report, took, changed }: SourceParts): S
       // One that calls at once is asked anyway.
       stop = source.watch(() => void (isOver() || isStarting || read()), lose);
     } catch (cause) {
-      if (isOver()) return;
-      if (state !== 'failed') report(because('"watch" of the source threw', cause));
+      if (isOver()) {
+        return;
+      }
+      if (state !== 'failed') {
+        report(because('"watch" of the source threw', cause));
+      }
       lose();
     }
     isStarting = false;
     // It has ended in the middle of that call, when nobody knew yet how.
-    if (isOver()) stopIt();
+    if (isOver()) {
+      stopIt();
+    }
   };
   const start = () => {
     listen();
@@ -200,7 +239,9 @@ export function listOf({ source, clock, report, took, changed }: SourceParts): S
     wrote: () => void (writtenAt = begin()),
     retry: () => void (isEnded || start()),
     end() {
-      if (isEnded) return;
+      if (isEnded) {
+        return;
+      }
       // First: a source can call back while it is stopped.
       isEnded = true;
       known = null;

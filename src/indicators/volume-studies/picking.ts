@@ -67,7 +67,9 @@ export class Picking {
   /** What the trader has to do next. */
   get says(): ShownText {
     const { session } = this;
-    if (session?.isAimed === true && this.isTouched) return { text: 'Tap anywhere to set the point' };
+    if (session?.isAimed === true && this.isTouched) {
+      return { text: 'Tap anywhere to set the point' };
+    }
     return { text: session?.first ? steps.pickLast : steps.pickFirst };
   }
   private isTouched = false;
@@ -89,18 +91,26 @@ export class Picking {
 
   /** What is held is let go, too. */
   end(): void {
-    if (this.held) this.draft = this.held = null;
+    if (this.held) {
+      this.draft = this.held = null;
+    }
     this.session?.taken.end();
     this.finish();
   }
 
   /** Whether a key of the chart was for it. */
   pressed({ key, shiftKey, repeat, altKey, ctrlKey, metaKey }: KeyboardEvent): boolean {
-    if (!this.session || altKey || ctrlKey || metaKey) return false;
+    if (!this.session || altKey || ctrlKey || metaKey) {
+      return false;
+    }
     const step = ARROWS[key];
-    if (step !== undefined) this.moveCross(step * (shiftKey ? 10 : 1));
-    else if (key !== 'Enter') return false;
-    else if (!repeat) this.set(this.session.time ?? this.newest());
+    if (step !== undefined) {
+      this.moveCross(step * (shiftKey ? 10 : 1));
+    } else if (key !== 'Enter') {
+      return false;
+    } else if (!repeat) {
+      this.set(this.session.time ?? this.newest());
+    }
     return true;
   }
 
@@ -112,7 +122,9 @@ export class Picking {
   /** The crosshair begins at the newest bar in view. shortcut: it stays in the picture, bring the bar into view once keys pick bars out of sight. */
   moveCross(bars: number): void {
     const [{ session }, frame] = [this, this.host.frame()];
-    if (!session || !frame?.bars.length) return;
+    if (!session || !frame?.bars.length) {
+      return;
+    }
     const now = session.time === null ? frame.to : placeOf(frame, session.time);
     this.aim(frame, Math.max(frame.from, Math.min(frame.to, now + bars)));
     const { time, close } = barAt(frame, placeOf(frame, session.time!))!;
@@ -123,45 +135,62 @@ export class Picking {
   hold(item: ActiveItem, range: Range, grip: 'from' | 'to' | 'both', start: PointerAt, done: Session['done']): Hold {
     const frame = this.host.frame();
     const pressed = frame && barAt(frame, start.index);
-    if (this.session || !frame || !pressed) return NOTHING;
+    if (this.session || !frame || !pressed) {
+      return NOTHING;
+    }
     const [from, to] = [frame.bars[range.from]!.time, frame.bars[range.to]!.time];
     const isOne = item.entry.id !== 'fixed';
     let times: PickedTimes | null = null;
     const held = (this.held = {});
     /** The chart can have gone to another symbol or layout, where the bars are other ones. */
     const drop = (): boolean => {
-      if (this.held !== held) return false;
+      if (this.held !== held) {
+        return false;
+      }
       this.held = this.draft = null;
       return true;
     };
     return {
       move: (at) => {
-        if (this.held !== held) return;
+        if (this.held !== held) {
+          return;
+        }
         const now = this.host.frame()!;
         const bar = barAt(now, at.index)!;
-        if (isOne) times = { from: bar.time };
-        else if (grip === 'both') {
+        if (isOne) {
+          times = { from: bar.time };
+        } else if (grip === 'both') {
           const [first, last] = [placeOf(now, from), placeOf(now, to)];
           const by = Math.max(-first, Math.min(now.bars.length - 1 - last, at.index - placeOf(now, pressed.time)));
           times = { from: now.bars[first + by]!.time, to: now.bars[last + by]!.time };
-        } else times = inOrder(grip === 'from' ? to : from, bar.time);
+        } else {
+          times = inOrder(grip === 'from' ? to : from, bar.time);
+        }
         this.draft = this.host.placed(item, times);
         this.host.changed();
       },
       release: () => {
-        if (!drop()) return;
-        if (times) done(times);
+        if (!drop()) {
+          return;
+        }
+        if (times) {
+          done(times);
+        }
         this.host.changed();
       },
       cancel: () => {
-        if (drop()) this.host.changed();
+        if (drop()) {
+          this.host.changed();
+        }
       },
     };
   }
 
   private move(bar: { readonly time: number } | null): void {
     const { session } = this;
-    if (!session) return;
+    if (!session) {
+      return;
+    }
     this.letGo();
     session.time = bar?.time ?? null;
     this.show();
@@ -181,11 +210,19 @@ export class Picking {
   /** As the first gesture of a mouse a drag picks both ends. A finger moves the crosshair the same way, and never covers it. */
   private drag(at: PointerAt, frame: Frame): Hold | null {
     const { session } = this;
-    if (!session) return null;
-    if (at.touch) return this.slide(at, session);
-    if (session.first || session.count === 1) return null;
+    if (!session) {
+      return null;
+    }
+    if (at.touch) {
+      return this.slide(at, session);
+    }
+    if (session.first || session.count === 1) {
+      return null;
+    }
     const cancel = () => {
-      if (this.session !== session) return;
+      if (this.session !== session) {
+        return;
+      }
       session.first = null;
       this.show();
     };
@@ -199,7 +236,9 @@ export class Picking {
 
   private slide(start: PointerAt, session: Session): Hold | null {
     const frame = this.host.frame();
-    if (!frame?.bars.length) return null;
+    if (!frame?.bars.length) {
+      return null;
+    }
     const before = session.time;
     const x = frame.x(session.time === null ? frame.to : placeOf(frame, session.time));
     return {
@@ -231,21 +270,27 @@ export class Picking {
   /** The crosshair is at the pointer again. */
   private letGo(): void {
     const { session } = this;
-    if (!session?.isAimed) return;
+    if (!session?.isAimed) {
+      return;
+    }
     session.isAimed = this.isTouched = false;
     session.taken.cross(null);
   }
 
   private set(time: number | undefined, isDrag = false): void {
     const { session, host } = this;
-    if (!session || time === undefined) return;
+    if (!session || time === undefined) {
+      return;
+    }
     const { first, count, done, taken } = session;
     if (!first && count === 2) {
       session.first = { time, at: host.clock.now() };
       host.said({ text: steps.pickLast });
       return this.show();
     }
-    if (first?.time === time && (isDrag || host.clock.now() - first.at < DOUBLE)) return;
+    if (first?.time === time && (isDrag || host.clock.now() - first.at < DOUBLE)) {
+      return;
+    }
     taken.end();
     this.finish();
     done(first ? inOrder(first.time, time) : { from: time });
@@ -253,7 +298,9 @@ export class Picking {
 
   private show(): void {
     const { session, host } = this;
-    if (!session) return;
+    if (!session) {
+      return;
+    }
     const { item, first, time } = session;
     const end = time ?? first?.time;
     this.draft = host.placed(
@@ -264,7 +311,9 @@ export class Picking {
   }
 
   private finish(): void {
-    if (!this.session) return;
+    if (!this.session) {
+      return;
+    }
     this.session = this.draft = null;
     this.host.changed();
   }

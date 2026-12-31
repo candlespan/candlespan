@@ -72,7 +72,7 @@ Tests check many of these.
   this repository gets, the pure helpers, `src/controls/` and its own files.
 - What touches the outside world, such as a datafeed, a clock, `fetch` or WebGL, comes in
   through the constructor or a parameter.
-- `npm run format` writes the format, with semicolons. There is no other rule of style, and nothing to talk about in a review.
+- `npm run format` writes the format, with semicolons, and `npx oxlint --fix` the braces of each `if` and loop. There is no other rule of style, and nothing to talk about in a review.
 - One reason to change per file, tests included.
 - TypeScript in strict mode, ES modules, `.ts` in relative imports, no runtime dependency.
 - No `eval`, no injected `<style>` or `<script>`. Importing a module touches neither

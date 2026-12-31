@@ -71,7 +71,9 @@ export class Layouts implements LayoutStore {
     this.book = new LayoutBook(here.all, now);
     this.openId = this.found(this.readTab(OPEN)) ?? this.newest();
     this.known = this.layout(this.openId);
-    if (storage) this.sync = new LayoutSync(this.book, storage, clock, () => this.arrived(), onError);
+    if (storage) {
+      this.sync = new LayoutSync(this.book, storage, clock, () => this.arrived(), onError);
+    }
     this.current = this.made();
     this.watching.push(
       here.all.watch(() => {
@@ -80,17 +82,23 @@ export class Layouts implements LayoutStore {
       }),
     );
     try {
-      if (storage?.watch) this.watching.push(storage.watch(() => void this.sync!.load()));
+      if (storage?.watch) {
+        this.watching.push(storage.watch(() => void this.sync!.load()));
+      }
     } catch (error) {
       // The layouts are loaded and saved all the same.
       onError(error);
     }
-    if (here.page) this.watching.push(here.page.watch((isSeen) => (isSeen ? void this.sync?.load() : this.leave())));
+    if (here.page) {
+      this.watching.push(here.page.watch((isSeen) => (isSeen ? void this.sync?.load() : this.leave())));
+    }
     void this.sync?.load();
   }
 
   async ready(): Promise<void> {
-    if (this.openId || !this.sync) return;
+    if (this.openId || !this.sync) {
+      return;
+    }
     await new Promise<void>((resolve) => {
       const cancel = this.clock.after(FIRST, resolve);
       void this.sync!.run().then(() => {
@@ -137,10 +145,14 @@ export class Layouts implements LayoutStore {
   }
 
   join(chart: string, to: ChartWithLayouts): JoinedChart {
-    if (this.charts.has(chart)) throw new Error(`layouts: two charts have the name "${chart}"`);
+    if (this.charts.has(chart)) {
+      throw new Error(`layouts: two charts have the name "${chart}"`);
+    }
     this.charts.set(chart, to);
     this.first.delete(chart);
-    if (this.addBefore(chart)) this.wrote();
+    if (this.addBefore(chart)) {
+      this.wrote();
+    }
     return {
       saved: this.savedOf(chart),
       changed: (saved, before) => this.changed(chart, saved, before),
@@ -151,7 +163,9 @@ export class Layouts implements LayoutStore {
   }
 
   open(id: string): void {
-    if (id === this.openId || !this.layout(id)) return;
+    if (id === this.openId || !this.layout(id)) {
+      return;
+    }
     this.undoable = null;
     this.show(id);
     this.tell();
@@ -168,12 +182,16 @@ export class Layouts implements LayoutStore {
     };
     this.undoable = null;
     // An empty one has nothing of what the charts had before, so that gets a layout of its own.
-    if (from === 'page' && !this.openId && [...this.charts.keys()].some((chart) => this.before(chart).layout))
+    if (from === 'page' && !this.openId && [...this.charts.keys()].some((chart) => this.before(chart).layout)) {
       this.begin();
+    }
     this.isFirst(id);
     this.book.put(id, value);
-    if (from === 'page') this.show(id);
-    else this.enter(id);
+    if (from === 'page') {
+      this.show(id);
+    } else {
+      this.enter(id);
+    }
     this.wrote();
     return id;
   }
@@ -187,13 +205,17 @@ export class Layouts implements LayoutStore {
   }
 
   setPage(page: Json): void {
-    if (!this.openId) this.begin();
+    if (!this.openId) {
+      this.begin();
+    }
     this.edit(this.openId!, (layout) => ({ ...layout, page }));
   }
 
   remove(id: string): void {
     const value = this.layout(id);
-    if (!value) return;
+    if (!value) {
+      return;
+    }
     const wasOpen = id === this.openId;
     this.book.put(id, null);
     this.undoable = { shown: { is: 'removed', name: value.name }, id, value, made: null, wasOpen };
@@ -201,26 +223,35 @@ export class Layouts implements LayoutStore {
       const next =
         [...this.visited].reverse().find((each) => this.layout(each)) ??
         this.made().layouts.find(({ isNewer }) => !isNewer)?.id;
-      if (next) this.show(next);
-      else this.enter(null);
+      if (next) {
+        this.show(next);
+      } else {
+        this.enter(null);
+      }
     }
     this.wrote();
   }
 
   undo(): void {
     const last = this.undoable;
-    if (!last) return;
+    if (!last) {
+      return;
+    }
     this.undoable = null;
     // What another device has changed since then stays. A removed one that somebody has gone on with is there already.
     const before = last.made ?? (this.layout(last.id) && last.value);
     this.book.change(last.id, before, last.value);
-    if (last.wasOpen) this.show(last.id);
+    if (last.wasOpen) {
+      this.show(last.id);
+    }
     this.wrote();
   }
 
   async earlier(id: string) {
     const { storage, sync } = this;
-    if (!storage?.earlier || !sync) return this.book.earlier(id);
+    if (!storage?.earlier || !sync) {
+      return this.book.earlier(id);
+    }
     try {
       const all = (await sync.ask((call) => storage.earlier!(id, call))).filter(
         (each) => Number.isFinite(each?.at) && isLayout(each.value),
@@ -239,17 +270,23 @@ export class Layouts implements LayoutStore {
       this.layout(id),
       [...(this.given.get(id) ?? []), ...this.book.earlier(id)].find((each) => each.at === at),
     ];
-    if (!now || !then) return;
+    if (!now || !then) {
+      return;
+    }
     const wasOpen = id === this.openId;
     this.book.put(id, then.value, true);
     this.undoable = { shown: { is: 'went-back', name: now.name }, id, value: now, made: then.value, wasOpen };
-    if (wasOpen) this.show(id);
+    if (wasOpen) {
+      this.show(id);
+    }
     this.wrote();
   }
 
   destroy(): void {
     this.leave();
-    for (const unwatch of this.watching) unwatch();
+    for (const unwatch of this.watching) {
+      unwatch();
+    }
     this.sync?.end();
     this.listeners.clear();
   }
@@ -263,25 +300,37 @@ export class Layouts implements LayoutStore {
         settings: SavedModules;
       };
       for (const [name, each] of [...this.charts]) {
-        if (name !== chart && !sameJson(each.settings().person ?? {}, person.settings))
+        if (name !== chart && !sameJson(each.settings().person ?? {}, person.settings)) {
           each.show({ ...each.settings(), person: person.settings });
+        }
       }
     }
     if (!sameJson(saved.layout ?? {}, before.layout ?? {})) {
-      if (this.openId) this.keep(chart, before.layout, saved.layout);
-      else {
-        if (!this.early.has(chart)) this.early.set(chart, before.layout);
-        if (!this.isLoading) this.useEarly();
+      if (this.openId) {
+        this.keep(chart, before.layout, saved.layout);
+      } else {
+        if (!this.early.has(chart)) {
+          this.early.set(chart, before.layout);
+        }
+        if (!this.isLoading) {
+          this.useEarly();
+        }
       }
     }
     this.wrote();
   }
 
   private isNew(chart: string, later: () => void): boolean | undefined {
-    if (this.openId) return this.first.get(chart) === this.openId;
+    if (this.openId) {
+      return this.first.get(chart) === this.openId;
+    }
     // Not open yet, because somebody types on the page.
-    if (this.newest()) return false;
-    if (!this.sync || this.sync.state.loading === 'loaded') return true;
+    if (this.newest()) {
+      return false;
+    }
+    if (!this.sync || this.sync.state.loading === 'loaded') {
+      return true;
+    }
     this.asking.add(later);
     return undefined;
   }
@@ -299,22 +348,30 @@ export class Layouts implements LayoutStore {
 
   private moved(chart: string, { symbol, interval, barWidth }: ChartState): void {
     // Without a layout too: for a trader who has set nothing yet, and for one whose layout is removed in another tab.
-    for (const id of [this.openId, null])
+    for (const id of [this.openId, null]) {
       this.writeTab(`place/${id}/${chart}`, JSON.stringify({ symbol, interval, barWidth }));
+    }
   }
 
   // What comes from another tab or device.
 
   private arrived(): void {
     // At once: a change of the person goes on from there.
-    for (const chart of this.charts.keys()) this.addBefore(chart);
+    for (const chart of this.charts.keys()) {
+      this.addBefore(chart);
+    }
     const run = () => {
-      if (!this.isLoading) this.useEarly();
+      if (!this.isLoading) {
+        this.useEarly();
+      }
       this.follow();
     };
     // Before the first chart nothing can jump, and whoever waits with `ready` has a field with the focus, such as that of a password.
-    if (this.here.page && this.charts.size) this.here.page.whenFree(run);
-    else run();
+    if (this.here.page && this.charts.size) {
+      this.here.page.whenFree(run);
+    } else {
+      run();
+    }
     this.tell();
   }
 
@@ -324,16 +381,26 @@ export class Layouts implements LayoutStore {
 
   /** On a new device the layout that was stored last, with what a trader has changed while it was on its way. Symbol and interval stay. Else a first one. */
   private useEarly(): void {
-    if (this.openId) return;
+    if (this.openId) {
+      return;
+    }
     const id = this.sync && !this.visited.length ? this.newest() : null;
     const early = [...this.early].filter(([chart]) => this.charts.has(chart));
     this.early.clear();
-    if (!id) return early.length ? this.begin() : undefined;
+    if (!id) {
+      return early.length ? this.begin() : undefined;
+    }
     this.openId = id;
     this.known = this.layout(id);
-    if (this.here.before) this.book.setFirst(id);
-    for (const [chart, before] of early) this.keep(chart, before, this.charts.get(chart)!.settings().layout);
-    for (const [chart, to] of this.charts) to.show(this.savedOf(chart));
+    if (this.here.before) {
+      this.book.setFirst(id);
+    }
+    for (const [chart, before] of early) {
+      this.keep(chart, before, this.charts.get(chart)!.settings().layout);
+    }
+    for (const [chart, to] of this.charts) {
+      to.show(this.savedOf(chart));
+    }
     this.enter(id);
     this.tell();
   }
@@ -345,10 +412,13 @@ export class Layouts implements LayoutStore {
     for (const [chart, to] of [...this.charts]) {
       const [now, saved] = [to.settings(), this.savedOf(chart)];
       const isOther = next && !sameJson(now.layout ?? {}, saved.layout ?? {});
-      if (isOther || !sameJson(now.person ?? {}, saved.person ?? {}))
+      if (isOther || !sameJson(now.person ?? {}, saved.person ?? {})) {
         to.show(next ? saved : { ...saved, layout: now.layout });
+      }
     }
-    if (!sameJson(was, this.known)) this.tell();
+    if (!sameJson(was, this.known)) {
+      this.tell();
+    }
   }
 
   private leave(): void {
@@ -376,7 +446,9 @@ export class Layouts implements LayoutStore {
     this.known = this.layout(id);
     this.visited = [...this.visited.filter((each) => each !== id), ...(id ? [id] : [])];
     this.writeTab(OPEN, id);
-    for (const [chart, to] of this.charts) this.moved(chart, to.state());
+    for (const [chart, to] of this.charts) {
+      this.moved(chart, to.state());
+    }
   }
 
   /** All charts get what this layout has. */
@@ -392,7 +464,9 @@ export class Layouts implements LayoutStore {
         () =>
           to.hold(inner),
       () => {
-        for (const [chart, to] of charts) to.show(this.savedOf(chart));
+        for (const [chart, to] of charts) {
+          to.show(this.savedOf(chart));
+        }
         charts.forEach(([, to], i) => {
           // The symbol on the screen stays, except in a chart that has one for itself.
           const shares = charts.length === 1 || to.sharesSymbol();
@@ -407,10 +481,14 @@ export class Layouts implements LayoutStore {
 
   private edit(id: string, change: (layout: StoredLayout) => StoredLayout): void {
     const layout = this.layout(id);
-    if (!layout) return;
+    if (!layout) {
+      return;
+    }
     this.undoable = null;
     const value = this.book.change(id, layout, change(layout));
-    if (id === this.openId) this.known = value as StoredLayout;
+    if (id === this.openId) {
+      this.known = value as StoredLayout;
+    }
     this.wrote();
   }
 
@@ -432,7 +510,9 @@ export class Layouts implements LayoutStore {
 
   /** Before the first layout is stored. */
   private isFirst(id: string): void {
-    if (this.here.before && !this.book.hasLayouts) this.book.setFirst(id);
+    if (this.here.before && !this.book.hasLayouts) {
+      this.book.setFirst(id);
+    }
   }
 
   private addBefore(chart: string): boolean {
@@ -492,7 +572,9 @@ export class Layouts implements LayoutStore {
   private made(): LayoutsState {
     const rows = this.book.rows;
     const layouts = rows.flatMap(({ id, value }) => {
-      if (id === PERSON || value === null) return [];
+      if (id === PERSON || value === null) {
+        return [];
+      }
       const isNewer = Number((value as Partial<StoredLayout>).version) > 1;
       const { name, always } = value as Partial<StoredLayout>;
       const shown = { name: typeof name === 'string' ? name : null, always: isSymbol(always) ? always : null };
@@ -516,9 +598,15 @@ export class Layouts implements LayoutStore {
 
   private tell(): void {
     this.current = this.made();
-    for (const listener of [...this.listeners]) if (this.listeners.has(listener)) listener();
+    for (const listener of [...this.listeners]) {
+      if (this.listeners.has(listener)) {
+        listener();
+      }
+    }
     const asking = [...this.asking];
     this.asking.clear();
-    for (const later of asking) later();
+    for (const later of asking) {
+      later();
+    }
   }
 }

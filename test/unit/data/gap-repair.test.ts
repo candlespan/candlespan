@@ -12,7 +12,9 @@ function source(...pages: (Bar[] | Error)[]) {
       requests.push(before);
       limits.push(limit);
       const page = pages.shift() ?? [];
-      if (page instanceof Error) throw page;
+      if (page instanceof Error) {
+        throw page;
+      }
       return page;
     },
   };
@@ -119,7 +121,9 @@ test.each([
   const { history, requests } = source(...pages, range(4, 7));
   const page: HistorySource['page'] = (...request) => {
     const answer = history.page(...request);
-    if (requests.length === pages.length) controller.abort();
+    if (requests.length === pages.length) {
+      controller.abort();
+    }
     return answer;
   };
   await expect(fetchGap({ page }, 5, controller.signal)).rejects.toThrow();

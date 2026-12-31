@@ -134,11 +134,12 @@ test.describe('with a finger', () => {
     const swipe = async (from: [number, number], to: [number, number]) => {
       const [[x, y], [x2, y2]] = [await at(page, ...from), await at(page, ...to)];
       await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-      for (let i = 1; i <= 5; i++)
+      for (let i = 1; i <= 5; i++) {
         await client.send('Input.dispatchTouchEvent', {
           type: 'touchMove',
           touchPoints: [{ x: x + ((x2 - x) * i) / 5, y: y + ((y2 - y) * i) / 5 }],
         });
+      }
       await nextFrame(page);
       await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       await nextFrame(page);

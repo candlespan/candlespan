@@ -29,7 +29,9 @@ test('typing arrows, + and - in an element of the row does not move the chart', 
   await nextFrame(page);
   const before = await shown(page);
   await page.locator('#field').click();
-  for (const key of ['a', '+', '-', '=', 'ArrowLeft', 'ArrowRight', 'End', 'Escape']) await page.keyboard.press(key);
+  for (const key of ['a', '+', '-', '=', 'ArrowLeft', 'ArrowRight', 'End', 'Escape']) {
+    await page.keyboard.press(key);
+  }
   await expect(page.locator('#field')).toHaveValue('a+-=');
   await expect(page.locator('#field')).toBeFocused();
   // A drag over the row is one over the text of the field.
@@ -211,7 +213,9 @@ test('an element whose code changes the modules while it enters or leaves the pa
   const result = await page.evaluate(async () => {
     const { harness } = window;
     const frames = async () => {
-      for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+      for (let i = 0; i < 3; i++) {
+        await new Promise(requestAnimationFrame);
+      }
     };
     const act = { enter() {}, leave() {} };
     customElements.define(
@@ -265,7 +269,9 @@ test('a page that destroys the chart when it loses the focus can add and remove 
       const { box, chart, errors } = harness.mount({ chart: { modules: modules(from) } });
       const root = box.querySelector<HTMLElement>('[role=group]')!;
       root.focus();
-      for (const event of ['focusout', 'focusin']) box.addEventListener(event, () => chart.destroy());
+      for (const event of ['focusout', 'focusin']) {
+        box.addEventListener(event, () => chart.destroy());
+      }
       chart.update({ modules: modules(to) });
       // Not every browser says that a focused element is moved. All of them say that it has the focus again.
       return {

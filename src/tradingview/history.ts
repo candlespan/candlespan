@@ -57,10 +57,15 @@ export async function fetchHistory(
       if (before === undefined && lead >= lag + Math.min(step, DAY)) {
         lag = lead;
         end = last + step + Math.min(2000 * step, LONGEST_CLOSE);
-      } else isNear = last + step >= Math.min(end, before ?? asked + 1); // one may have started right then
-      if (isNear && (before !== undefined || !isCalendarInterval(interval) || asked < last + EARLIEST)) return bars;
-      if (!isNear && requests >= MAX_RESTS)
+      } else {
+        isNear = last + step >= Math.min(end, before ?? asked + 1); // one may have started right then
+      }
+      if (isNear && (before !== undefined || !isCalendarInterval(interval) || asked < last + EARLIEST)) {
+        return bars;
+      }
+      if (!isNear && requests >= MAX_RESTS) {
         throw new Error(`The answer is still cut at its end after ${MAX_RESTS} more requests`);
+      }
       const [rest] = await ask({
         // From the last bar itself on: some datafeeds report an error for a window without bars. Nor is a month always
         // as long as `step`.
@@ -69,13 +74,19 @@ export async function fetchHistory(
         countBack: Math.min(limit, Math.ceil((end - last) / step)),
         firstDataRequest: false,
       });
-      if (!Array.isArray(rest)) return rest;
+      if (!Array.isArray(rest)) {
+        return rest;
+      }
       // With the last bar itself: it may have closed since the answer that ended with it.
       const newer = rest.filter((bar) => isOlder(bar) && !(bar?.time < last)).map(foreignBar);
-      if (checkBars(newer) !== null) return newer;
+      if (checkBars(newer) !== null) {
+        return newer;
+      }
       // A server that sends only the newest bars of a window may have left some out right after `last`.
       bars = lag && newer.length && newer[0]!.time > last ? newer : mergeBars(bars, newer);
-      if (bars.at(-1)!.time === last) return bars;
+      if (bars.at(-1)!.time === last) {
+        return bars;
+      }
     }
     return bars; // a bad one, which the loader reports
   };
@@ -92,24 +103,33 @@ export async function fetchHistory(
     };
     const [bars, meta] = await ask(period);
     // Not an array: the loader reports it.
-    if (!Array.isArray(bars)) return bars;
+    if (!Array.isArray(bars)) {
+      return bars;
+    }
     // Only a real number is cut: anything else must reach the loader's check.
     const older = bars.filter(isOlder);
-    if (older.length) return withRest(older.map(foreignBar));
+    if (older.length) {
+      return withRest(older.map(foreignBar));
+    }
 
     // Nothing older than 0 can be asked for.
-    if (period.from === 0) break;
+    if (period.from === 0) {
+      break;
+    }
     // nextTime wins over noData. Some datafeeds send it in seconds. One that would lie years ahead then is in milliseconds.
     const nextTime = meta?.nextTime;
     const short = range < LONGEST_CLOSE;
     // Datafeeds send noData for any empty window, also one that only covers a closed night.
-    if (!nextTime && meta?.noData && !short) break;
+    if (!nextTime && meta?.noData && !short) {
+      break;
+    }
     // One second past nextTime, because `to` is exclusive.
     const next = nextTime
       ? (nextTime * 1000 > Math.max(to, asked) + 366 * DAY ? nextTime : nextTime * 1000) + 1000
       : NaN;
-    if (next < to) end = to = next;
-    else {
+    if (next < to) {
+      end = to = next;
+    } else {
       end = period.from * 1000;
       range *= short ? 4 : 2;
     }

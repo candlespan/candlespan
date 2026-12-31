@@ -110,7 +110,11 @@ test('by chance: whatever happens to the bars, each profile is that of a slow co
   // Every fifth hour is missing or so, and once a whole day.
   const between = (from: number, to: number) => {
     const bars: Bar[] = [];
-    for (let time = from; time < to; time += STEP) if (whole(5) && Math.floor(time / DAY) % 6) bars.push(barAt(time));
+    for (let time = from; time < to; time += STEP) {
+      if (whole(5) && Math.floor(time / DAY) % 6) {
+        bars.push(barAt(time));
+      }
+    }
     return bars;
   };
   const start = MONDAY + 7 * HOUR;
@@ -129,10 +133,18 @@ test('by chance: whatever happens to the bars, each profile is that of a slow co
   for (let run = 0; run < 250; run++) {
     const last = bars.at(-1)!;
     const what = whole(5);
-    if (what === 0) bars = [...bars.slice(0, -1), barAt(last.time)];
-    if (what === 1) bars = [...bars, barAt(last.time + STEP * (1 + whole(3)))];
-    if (what === 2) bars = [...between(bars[0]!.time - whole(30) * STEP, bars[0]!.time), ...bars];
-    if (what === 3) bars = bars.map((bar, i) => (i === (run * 7) % bars.length ? barAt(bar.time) : bar));
+    if (what === 0) {
+      bars = [...bars.slice(0, -1), barAt(last.time)];
+    }
+    if (what === 1) {
+      bars = [...bars, barAt(last.time + STEP * (1 + whole(3)))];
+    }
+    if (what === 2) {
+      bars = [...between(bars[0]!.time - whole(30) * STEP, bars[0]!.time), ...bars];
+    }
+    if (what === 3) {
+      bars = bars.map((bar, i) => (i === (run * 7) % bars.length ? barAt(bar.time) : bar));
+    }
     const from = whole(bars.length);
     const to = from + whole(Math.min(80, bars.length - from));
     chart.frame(bars, { from, to, interval: '1h' });
@@ -141,9 +153,12 @@ test('by chance: whatever happens to the bars, each profile is that of a slow co
     const dayOf = (time: number) => Math.floor(time / DAY);
     const wanted = [...new Set(bars.slice(from, to + 1).map(({ time }) => dayOf(time)))];
     expect(byDay.map((each) => dayOf(each.from))).toEqual(wanted);
-    for (const each of [...visible, ...byDay]) check(each);
-    for (const each of byDay)
+    for (const each of [...visible, ...byDay]) {
+      check(each);
+    }
+    for (const each of byDay) {
       expect(each.bars).toBe(bars.filter(({ time }) => dayOf(time) === dayOf(each.from)).length);
+    }
   }
 });
 

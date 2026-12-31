@@ -48,7 +48,9 @@ export function fromTradingViewDatafeed(
         feed.resolveSymbol(name, resolve, reject),
       );
       const id = symbol.ticker || symbol.full_name || symbol.name;
-      if (!id) throw new Error(`Symbol "${name}" has neither ticker nor name`);
+      if (!id) {
+        throw new Error(`Symbol "${name}" has neither ticker nor name`);
+      }
       if (symbol.delay || symbol.data_status === 'delayed_streaming' || symbol.data_status === 'endofday') {
         warn(
           `candlespan: prices of "${id}" are delayed or of the end of the day, but the chart cannot say so and shows them as live`,
@@ -64,7 +66,9 @@ export function fromTradingViewDatafeed(
         intervals: [...feeds.keys()],
       };
       const hours = tradingHours(symbol);
-      if (hours) info.hours = hours;
+      if (hours) {
+        info.hours = hours;
+      }
       symbols.add(info, { foreign: symbol, feeds });
       return info;
     },

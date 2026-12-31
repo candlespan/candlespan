@@ -50,17 +50,22 @@ export function createLooks(
     name: string,
     isRight: (answer: unknown) => boolean,
   ) => {
-    if (!asked.has(from)) asked.set(from, new WeakMap());
+    if (!asked.has(from)) {
+      asked.set(from, new WeakMap());
+    }
     const answers = asked.get(from)!;
     if (!answers.has(event)) {
       let answer: string | undefined;
       try {
         const given: unknown = (from as (event: ChartEvent) => unknown)(event);
-        if (!isRight(given)) throw new TypeError(`it gave ${reasonOf(given)}`);
+        if (!isRight(given)) {
+          throw new TypeError(`it gave ${reasonOf(given)}`);
+        }
         answer = given as string;
       } catch (cause) {
-        if (!failed.has(from))
+        if (!failed.has(from)) {
           reportError(new Error(`"looks.${event.kind}.${name}" cannot be used: ${reasonOf(cause)}`, { cause }));
+        }
         failed.add(from);
       }
       answers.set(event, answer);

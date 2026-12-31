@@ -40,7 +40,9 @@ export function symbolSearch(options: SymbolSearchOptions): ChartModule<'symbolS
         const opener = openerOf(at, { host: field.element, place: () => ({}), focus: () => {} });
         boxed?.close();
         if (opener.host === field.element) {
-          if (!isActive()) back = opener.focus;
+          if (!isActive()) {
+            back = opener.focus;
+          }
           return field.focus();
         }
         const make = (leave: SearchEvents['leave']) =>
@@ -68,15 +70,20 @@ export function symbolSearch(options: SymbolSearchOptions): ChartModule<'symbolS
           },
           open,
           close() {
-            if (boxed) boxed.close();
-            else if (isActive()) back();
+            if (boxed) {
+              boxed.close();
+            } else if (isActive()) {
+              back();
+            }
           },
           update(changes) {
             const { place, controls } = settings;
             settings = withOptions(settings, changes);
             field.update(settings);
             boxed?.field.update(settings);
-            if (settings.place === place && settings.controls === controls) return;
+            if (settings.place === place && settings.controls === controls) {
+              return;
+            }
             takeOff();
             takeOff = stand();
           },

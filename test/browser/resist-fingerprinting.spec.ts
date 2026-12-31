@@ -21,8 +21,9 @@ test('Firefox that gives noise for the pixels of a canvas still shows the colors
         height: 300,
         chart: { modules: [volume({ pane: 'main', color: 'direction' })], candles: { hollow: false } },
       });
-      while (chart.state.status !== 'ready' || !box.querySelector('[data-part=legend-row]'))
+      while (chart.state.status !== 'ready' || !box.querySelector('[data-part=legend-row]')) {
         await new Promise(requestAnimationFrame);
+      }
       const colors = ['#ff0000', 'hsl(120 100% 50% / 0.5)', 'rebeccapurple', 'transparent'].map(cssColors());
       return { errors: errors.map(String), colors };
     });
@@ -41,8 +42,12 @@ test('Firefox that gives noise for the pixels of a canvas still shows the colors
       const found = { up: 0, down: 0 };
       for (let i = 0; i < data.length; i += 4) {
         const color = data.subarray(i, i + 3).join();
-        if (color === '0,255,0') found.up++;
-        if (color === '255,0,0') found.down++;
+        if (color === '0,255,0') {
+          found.up++;
+        }
+        if (color === '255,0,0') {
+          found.down++;
+        }
       }
       return found;
     }, picture);

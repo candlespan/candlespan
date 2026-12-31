@@ -35,7 +35,9 @@ export interface Menu extends Pick<MenuButton, 'element' | 'opener' | 'isOpen' |
 
 /** Those with a heading of their own, in the order in which the first ones stand. Those without one come first. */
 function byHeading(group: Group): readonly Group[] {
-  if (group.title) return [group];
+  if (group.title) {
+    return [group];
+  }
   const headings = new Set(['', ...group.indicators.map((each) => each.group ?? '')]);
   return [...headings]
     .map((heading) => ({
@@ -116,17 +118,27 @@ export function createMenu(
     search: isLong() ? { label: text('Search indicators'), nothing: text('No indicators found') } : undefined,
   });
   const pick = (key: string, at: MenuOpener) => {
-    if (key === DEFAULT) return on.reset();
-    if (key === on.sets?.item().key) return on.sets.open(at);
+    if (key === DEFAULT) {
+      return on.reset();
+    }
+    if (key === on.sets?.item().key) {
+      return on.sets.open(at);
+    }
     const door = on
       .doors()
       .find(({ prefix, unfinished }) => key === `${NEW}${prefix}` || unfinished.some(({ id }) => id === key));
-    if (door) return door.show(key.startsWith(NEW) ? undefined : key);
+    if (door) {
+      return door.show(key.startsWith(NEW) ? undefined : key);
+    }
     const failed = groups.find(({ source, status }) => status === 'not loaded' && source?.prefix === key)?.source;
     const lock = on.lockOf(key);
-    if (failed) on.reload(failed);
-    else if (lock) lock.press?.();
-    else on.pick(key);
+    if (failed) {
+      on.reload(failed);
+    } else if (lock) {
+      lock.press?.();
+    } else {
+      on.pick(key);
+    }
   };
   const button = menuButton(
     { width: 280, phone: true, kind: 'word', pick, toggled: (isOpen) => isOpen && showTexts() },

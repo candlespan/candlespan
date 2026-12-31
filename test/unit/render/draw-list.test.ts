@@ -40,8 +40,12 @@ test('neighbours of one kind and clip share a batch', () => {
 
 test('segments of another color start a new batch, rectangles do not', () => {
   const list = new DrawList();
-  for (const color of [1, 1, 2, 1]) list.segment(0, 0, 10, 10, 2, color);
-  for (const color of [1, 2]) list.rect(0, 0, 10, 10, color);
+  for (const color of [1, 1, 2, 1]) {
+    list.segment(0, 0, 10, 10, 2, color);
+  }
+  for (const color of [1, 2]) {
+    list.rect(0, 0, 10, 10, color);
+  }
   expect(batches(list)).toEqual([
     ['line', 0, 2],
     ['line', 2, 1],
@@ -64,7 +68,9 @@ test('clear forgets shapes, batches and the clip', () => {
 test('more segments than the first buffer holds', () => {
   const list = new DrawList();
   // A color that is a NaN when it is read as float32 must keep its bits.
-  for (let i = 0; i < 3000; i++) list.segment(i, 0, i + 1, 1, 2, 0xffaaaa00 + (i % 256));
+  for (let i = 0; i < 3000; i++) {
+    list.segment(i, 0, i + 1, 1, 2, 0xffaaaa00 + (i % 256));
+  }
   const segments = drawnSegments(list);
   expect(segments).toHaveLength(3000);
   expect(segments[2999]).toEqual({ from: [2999, 0], to: [3000, 1], width: 2, color: 0xffaaaa00 + (2999 % 256) });
@@ -154,10 +160,14 @@ describe('segments', () => {
 
   test('of no width are left out, an absurd width stays a number the shader can use', () => {
     const list = new DrawList();
-    for (const width of [0, -1, NaN, Infinity, 1e300]) list.segment(0, 0, 10, 10, width, 1);
+    for (const width of [0, -1, NaN, Infinity, 1e300]) {
+      list.segment(0, 0, 10, 10, width, 1);
+    }
     const widths = drawnSegments(list).map((segment) => segment.width);
     expect(widths).toHaveLength(2);
-    for (const width of widths) expect(width).toBeLessThan(1e5);
+    for (const width of widths) {
+      expect(width).toBeLessThan(1e5);
+    }
   });
 
   test('a point is a dot', () => {
@@ -250,7 +260,9 @@ describe('strips', () => {
 
   test('with a point 1e9 px away get small numbers, and the edge is where it belongs', () => {
     const cut = pieces([0, -1e9, 50], [100, 1e9, 50]);
-    for (const number of cut.flat(2)) expect(number >= 0 && number <= 100).toBe(true);
+    for (const number of cut.flat(2)) {
+      expect(number >= 0 && number <= 100).toBe(true);
+    }
     expect(cut[0]![0]).toEqual([0, 0, 50]);
     expect(cut[0]![1]![0]).toBeCloseTo(50, 4);
     expect(cut.at(-1)![1]).toEqual([100, 100, 50]);
@@ -295,11 +307,15 @@ describe('strips', () => {
     const random = numbers(7);
     const one = Array.from({ length: 300 }, (_, i) => random(0, 1e6) / 1e4 + (i % 5 ? 0 : random(0, 1) ? far : -far));
     const x = (i: number) => i * 7.3 * 1.1;
-    for (let i = 1; i < 300; i++) list.strip(x(i - 1), one[i - 1]!, 50, x(i), one[i]!, 50, 1);
+    for (let i = 1; i < 300; i++) {
+      list.strip(x(i - 1), one[i - 1]!, 50, x(i), one[i]!, 50, 1);
+    }
     const strips = drawnStrips(list);
     // At least the ways out of the pane and back, and the crossings.
     expect(strips.length).toBeGreaterThan(400);
-    for (let i = 1; i < strips.length; i++) expect(strips[i]!.from).toEqual(strips[i - 1]!.to);
+    for (let i = 1; i < strips.length; i++) {
+      expect(strips[i]!.from).toEqual(strips[i - 1]!.to);
+    }
     expect([strips[0]!.from[0], strips.at(-1)!.to[0]]).toEqual([0, Math.fround(x(299))]);
   });
 
@@ -312,7 +328,9 @@ describe('strips', () => {
 
   test('more than the first buffer holds, with a color that is a NaN as a float', () => {
     const list = new DrawList();
-    for (let i = 0; i < 3000; i++) list.strip(i, 0, 5, i + 1, 1, 6, 0xffaaaa00 + (i % 256));
+    for (let i = 0; i < 3000; i++) {
+      list.strip(i, 0, 5, i + 1, 1, 6, 0xffaaaa00 + (i % 256));
+    }
     const strips = drawnStrips(list);
     expect(strips).toHaveLength(3000);
     expect(strips[2999]).toEqual({

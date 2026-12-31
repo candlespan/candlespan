@@ -54,7 +54,9 @@ export class ByHand {
 
   /** Takes the last point away. False: none is set. */
   back(): boolean {
-    if (!this.draft.set.length) return false;
+    if (!this.draft.set.length) {
+      return false;
+    }
     this.draft = { ...this.draft, set: this.draft.set.slice(0, -1) };
     this.say();
     this.on.changed();
@@ -68,7 +70,9 @@ export class ByHand {
   moveCross(bars: number, steps: number): void {
     const scene = this.on.scene();
     const from = scene && this.crossPlace(scene);
-    if (!from) return;
+    if (!from) {
+      return;
+    }
     const { frame, places, series } = scene;
     const last = frame.index(frame.width - 1);
     const index = Math.max(frame.index(0), Math.min(last, from.index + bars));
@@ -77,15 +81,20 @@ export class ByHand {
       : from.price;
     const y = frame.y(price);
     const time = places.timeOf(Math.max(0, index));
-    if (time === null || !(y >= 0 && y <= frame.height)) return;
+    if (time === null || !(y >= 0 && y <= frame.height)) {
+      return;
+    }
     this.aim({ time, price, interval: series.interval }, scene);
   }
 
   /** Enter. */
   setAtCross(): void {
     const { cross } = this;
-    if (cross) this.set(cross);
-    else if (this.draft.next) this.set(this.draft.next);
+    if (cross) {
+      this.set(cross);
+    } else if (this.draft.next) {
+      this.set(this.draft.next);
+    }
   }
 
   /** What comes next: a finger that has aimed has to tap, and a point can have a name. */
@@ -97,7 +106,9 @@ export class ByHand {
   }
 
   private tell(said: string | null): void {
-    if (said !== this.said) this.chart.notice(said);
+    if (said !== this.said) {
+      this.chart.notice(said);
+    }
     this.said = said;
   }
 
@@ -112,17 +123,25 @@ export class ByHand {
     this.letGo();
     this.set(aimed ?? aimOf(at, this.on.magnet()), frame);
     // A finger is nowhere once it is up.
-    if (at.touch) this.follow(null);
+    if (at.touch) {
+      this.follow(null);
+    }
   }
 
   /** As the first gesture of a mouse a drag draws the whole line. After the first point it moves the chart, so the second one can lie outside of the picture. */
   private drag(at: PointerAt, frame: Frame): Hold | null {
-    if (at.touch) return this.slide(at);
-    if (this.draft.set.length || this.tool.points !== 2) return null;
+    if (at.touch) {
+      return this.slide(at);
+    }
+    if (this.draft.set.length || this.tool.points !== 2) {
+      return null;
+    }
     this.letGo();
     const aim = (at: PointerAt) => aimOf(at, this.on.magnet());
     this.set(aim(at), frame);
-    if (!this.draft.set.length) return null;
+    if (!this.draft.set.length) {
+      return null;
+    }
     return {
       move: (at) => this.follow(aim(at)),
       release: (at) => this.set(aim(at)),
@@ -137,7 +156,9 @@ export class ByHand {
   private slide(start: PointerAt): Hold | null {
     const scene = this.on.scene();
     const from = scene && this.crossPlace(scene);
-    if (!from) return null;
+    if (!from) {
+      return null;
+    }
     const [x, y] = [scene.frame.x(from.index), scene.frame.y(from.price)];
     const before = this.cross;
     return {
@@ -146,7 +167,9 @@ export class ByHand {
         // The price of a finger that lies still a few pixels beside the magnet has to be reached too: as near as with a mouse.
         const aim = aimOf({ ...at, x: x + at.x - start.x, y: y + at.y - start.y, touch: false }, this.on.magnet());
         const point = now && pointOf(aim, undefined, now);
-        if (point) this.aim(point, now);
+        if (point) {
+          this.aim(point, now);
+        }
       },
       release: () => {
         this.isAimed = this.cross !== null;
@@ -155,7 +178,9 @@ export class ByHand {
       // A second finger, or the browser has taken it. Nobody has aimed at where it was.
       cancel: () => {
         const now = this.on.scene();
-        if (before && now) return this.aim(before, now);
+        if (before && now) {
+          return this.aim(before, now);
+        }
         this.letGo();
         this.follow(null);
       },
@@ -170,7 +195,9 @@ export class ByHand {
     const last = frame.bars[frame.to];
     const at =
       from && place ? { index: place.index, price: from.price } : last && { index: frame.to, price: last.close };
-    if (!at) return null;
+    if (!at) {
+      return null;
+    }
     // The last point can have left the picture meanwhile.
     const { x, y } = inPane({ x: frame.x(at.index), y: frame.y(at.price) }, frame);
     const isIn = x === frame.x(at.index) && y === frame.y(at.price);
@@ -179,7 +206,9 @@ export class ByHand {
 
   private aim(point: DrawingPoint, { places }: Scene): void {
     const place = places.indexOf(point.time, point.interval);
-    if (!place) return;
+    if (!place) {
+      return;
+    }
     this.cross = point;
     this.taken.cross({ index: place.index, value: point.price });
     this.follow(point);
@@ -187,7 +216,9 @@ export class ByHand {
 
   /** The crosshair is at the pointer again. */
   private letGo(): void {
-    if (!this.cross) return;
+    if (!this.cross) {
+      return;
+    }
     this.cross = null;
     this.isAimed = false;
     this.taken.cross(null);
@@ -199,7 +230,9 @@ export class ByHand {
     const { set } = this.draft;
     const last = set.at(-1);
     const point = scene && pointOf(at, last, scene);
-    if (!point || (last && isSamePlace(last, point, scene))) return;
+    if (!point || (last && isSamePlace(last, point, scene))) {
+      return;
+    }
     const points = [...set, point];
     this.draft = { set: points, next: at };
     if (points.length < this.tool.points) {

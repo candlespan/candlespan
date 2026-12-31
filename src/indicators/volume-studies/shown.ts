@@ -45,18 +45,26 @@ export class ShownStudies {
     const at = items.findIndex((item, i) => !shown[i] || !isOf(shown[i], item));
     const same = at < 0 ? items.length : at;
     const others = shown.slice(same);
-    for (const { end } of others) end();
+    for (const { end } of others) {
+      end();
+    }
     this.shown = items.map((item, i) =>
       i < same ? shown[i]! : this.put(item, others.find((each) => isOf(each, item))?.layer),
     );
     // First: with the key goes what the page reads of it.
-    for (const each of others) if (!items.some((item) => isOf(each, item))) each.layer.leave();
+    for (const each of others) {
+      if (!items.some((item) => isOf(each, item))) {
+        each.layer.leave();
+      }
+    }
     items.forEach((item, i) => this.shown[i]!.layer.follow(item));
   }
 
   /** The chart goes to another symbol or interval. */
   leave(): void {
-    for (const { layer } of this.shown) layer.leave();
+    for (const { layer } of this.shown) {
+      layer.leave();
+    }
   }
 
   /** The one whose row says for all that numbers are estimates: the first that shows some at this bar. */

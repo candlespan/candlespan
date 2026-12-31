@@ -50,13 +50,17 @@ export interface ChartDom {
 /** The CSS `zoom` of an element with that of everything around it. Not every WebKit has `currentCSSZoom`. */
 function zoomOf(element: Element): number {
   const { currentCSSZoom } = element as { currentCSSZoom?: number };
-  if (currentCSSZoom !== undefined) return currentCSSZoom;
+  if (currentCSSZoom !== undefined) {
+    return currentCSSZoom;
+  }
   const around = element.assignedSlot ?? element.parentElement ?? (element.getRootNode() as Partial<ShadowRoot>).host;
   return (Number(getComputedStyle(element).zoom) || 1) * (around ? zoomOf(around) : 1);
 }
 
 const write = (style: CSSStyleDeclaration, values: Readonly<Record<string, string>>) => {
-  for (const [name, value] of Object.entries(values)) style.setProperty(`--candlespan-${name}`, value);
+  for (const [name, value] of Object.entries(values)) {
+    style.setProperty(`--candlespan-${name}`, value);
+  }
 };
 
 /** Without a window of its own, as after that was closed, the one of the library: the prices go on there. */
@@ -141,7 +145,9 @@ export function createChartDom(container: HTMLElement, onResize: () => void): Ch
   let size: ChartSize = { width: 0, height: 0, pixelWidth: 0, pixelHeight: 0, dpr: 1 };
   const onSize: ResizeObserverCallback = ([entry]) => {
     // From the window that the chart has left. The next one reports it too, in its own pixels.
-    if (watched !== root.ownerDocument) return void follow();
+    if (watched !== root.ownerDocument) {
+      return void follow();
+    }
     const { width, height } = entry!.contentRect;
     const device = entry!.devicePixelContentBoxSize?.[0];
     // `zoom` in the CSS of the page comes on top. shortcut: Safari, which has no device-pixel box, reports only a change of the size, so
@@ -193,7 +199,9 @@ export function createChartDom(container: HTMLElement, onResize: () => void): Ch
   const borrowers = new Set<{ style: CSSStyleDeclaration }>();
   let names: string[] = []; // of what they have
   const paint = () => {
-    if (!palette) return;
+    if (!palette) {
+      return;
+    }
     const { theme, scheme, glass } = palette;
     const controls = { ...palette.controls, ...(!solid.matches && canBlur && glass) };
     const { ring, destructive } = controls;
@@ -215,19 +223,27 @@ export function createChartDom(container: HTMLElement, onResize: () => void): Ch
     const { up, down } = theme;
     const lent = { ...controls, ...strong, background, up, down };
     names = Object.keys(lent);
-    for (const { style } of borrowers) write(style, lent);
+    for (const { style } of borrowers) {
+      write(style, lent);
+    }
   };
 
   const speak = () => {
     // Without a locale nobody knows which language the texts are in, and that is what an empty `lang` says.
     const lang = language.texts ? (language.locale ?? '') : 'en';
-    for (const part of parts()) part.lang = lang;
+    for (const part of parts()) {
+      part.lang = lang;
+    }
   };
 
   const takeBack = (borrower: { style: CSSStyleDeclaration }) => {
     // The page can have asked twice for one element.
-    if (!borrowers.delete(borrower) || [...borrowers].some(({ style }) => style === borrower.style)) return;
-    for (const name of names) borrower.style.removeProperty(`--candlespan-${name}`);
+    if (!borrowers.delete(borrower) || [...borrowers].some(({ style }) => style === borrower.style)) {
+      return;
+    }
+    for (const name of names) {
+      borrower.style.removeProperty(`--candlespan-${name}`);
+    }
   };
 
   // All of it by the window that shows the chart: a hidden one reports nothing, and can have another density.
@@ -245,27 +261,37 @@ export function createChartDom(container: HTMLElement, onResize: () => void): Ch
   const watch = () => {
     watched = root.ownerDocument;
     view = viewOf(watched);
-    if (view !== window) view.addEventListener('pagehide', onClosed, { once: true });
+    if (view !== window) {
+      view.addEventListener('pagehide', onClosed, { once: true });
+    }
     observer = new view.ResizeObserver(onSize);
     contrast = view.matchMedia('(prefers-contrast: more)');
     contrast.addEventListener('change', paint);
     solid = view.matchMedia(SOLID);
     solid.addEventListener('change', paint);
-    for (const type of ['beforeprint', 'afterprint']) view.addEventListener(type, onPrint);
+    for (const type of ['beforeprint', 'afterprint']) {
+      view.addEventListener(type, onPrint);
+    }
     measure();
     watchDensity();
   };
   const unwatch = () => {
     observer.disconnect();
     cancelAnimationFrame(looking);
-    if (view !== window) view.removeEventListener('pagehide', onClosed);
+    if (view !== window) {
+      view.removeEventListener('pagehide', onClosed);
+    }
     density.removeEventListener('change', onDensity);
     contrast.removeEventListener('change', paint);
     solid.removeEventListener('change', paint);
-    for (const type of ['beforeprint', 'afterprint']) view.removeEventListener(type, onPrint);
+    for (const type of ['beforeprint', 'afterprint']) {
+      view.removeEventListener(type, onPrint);
+    }
   };
   const follow = () => {
-    if (watched === root.ownerDocument) return;
+    if (watched === root.ownerDocument) {
+      return;
+    }
     unwatch();
     watch();
   };
@@ -291,8 +317,12 @@ export function createChartDom(container: HTMLElement, onResize: () => void): Ch
     },
     fit() {
       for (const { canvas } of [base, overlay]) {
-        if (canvas.width !== size.pixelWidth) canvas.width = size.pixelWidth;
-        if (canvas.height !== size.pixelHeight) canvas.height = size.pixelHeight;
+        if (canvas.width !== size.pixelWidth) {
+          canvas.width = size.pixelWidth;
+        }
+        if (canvas.height !== size.pixelHeight) {
+          canvas.height = size.pixelHeight;
+        }
       }
     },
     clear() {

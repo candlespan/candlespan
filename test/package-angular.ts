@@ -65,12 +65,15 @@ async function check(folder: string, core = folder): Promise<void> {
     linkPackages(app, ['@angular/core'], join(core, 'node_modules'));
     mkdirSync(join(app, 'src'));
     const files = globSync('test/types/angular/*.ts');
-    for (const file of files) writeFileSync(join(app, 'src', basename(file)), asInApp(file));
+    for (const file of files) {
+      writeFileSync(join(app, 'src', basename(file)), asInApp(file));
+    }
     const good = files.map((file) => `src/${basename(file)}`).filter((file) => !file.endsWith('mistakes.ts'));
     assert.equal(await ngc('good', good), '');
     // With another version of candlespan nobody could read such declarations.
-    for (const each of globSync('out/good/**/*.d.ts', { cwd: app }))
+    for (const each of globSync('out/good/**/*.d.ts', { cwd: app })) {
       assert.doesNotMatch(readFileSync(join(app, each), 'utf8'), /@candlespan\/core\/internal\//, each);
+    }
 
     const mistakes = await ngc('mistakes', ['src/mistakes.ts']);
     const found = [...mistakes.matchAll(/mistakes\.ts[:(](\d+)/g)].map(([, line]) => Number(line));

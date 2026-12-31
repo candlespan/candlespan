@@ -10,11 +10,17 @@ export function createErrorBanner(box: HTMLElement, onDismiss: () => void) {
     const text = [...errors.keys()].at(-1);
     box.hidden = !text;
     // Written again, a screen reader would say it again. Texts may quote the network or the input: textContent only.
-    if (text && text !== line.textContent) line.textContent = text;
+    if (text && text !== line.textContent) {
+      line.textContent = text;
+    }
   };
   /** Drops the errors that are over, by default all. */
   const clear = (isOver: (error: ChartError) => boolean = () => true) => {
-    for (const [text, error] of errors) if (isOver(error)) errors.delete(text);
+    for (const [text, error] of errors) {
+      if (isOver(error)) {
+        errors.delete(text);
+      }
+    }
     update();
   };
 

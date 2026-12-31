@@ -89,7 +89,9 @@ export function importView(text: ModuleChart['text'], events: ImportEvents): Imp
       : kept
         ? text('Not deleted, because they were changed since: {count}', { count: kept })
         : '';
-    if (!done) return reason;
+    if (!done) {
+      return reason;
+    }
     const count = done;
     const now = rest.length
       ? text('Imported: {count} of {all}', { count, all: count + rest.length })
@@ -109,7 +111,9 @@ export function importView(text: ModuleChart['text'], events: ImportEvents): Imp
       })),
     ];
     const now = JSON.stringify([most, rows.map(({ name, note }) => [name, note])]);
-    if (now === listed) return;
+    if (now === listed) {
+      return;
+    }
     listed = now;
     list.replaceChildren();
     buttons = [];
@@ -122,19 +126,24 @@ export function importView(text: ModuleChart['text'], events: ImportEvents): Imp
         found ? { type: 'button' } : {},
       );
       part.textContent = name;
-      if (note)
+      if (note) {
         shielded(part, 'span', {
           display: 'inline',
           marginLeft: '8px',
           color: 'var(--candlespan-muted-foreground)',
         }).textContent = note;
-      if (!found) continue;
+      }
+      if (!found) {
+        continue;
+      }
       markFocus(part);
       part.addEventListener('click', () => events.pick(found));
       buttons.push({ found, part });
     }
     const more = rows.length - most;
-    if (more <= 0) return;
+    if (more <= 0) {
+      return;
+    }
     const next = wordButton(
       element(list, 'li', { display: 'block', margin: '0', padding: '4px 0' }),
       text('and {count} more', { count: more }),
@@ -142,7 +151,9 @@ export function importView(text: ModuleChart['text'], events: ImportEvents): Imp
     next.addEventListener('click', () => {
       const first = most;
       most += PAGE;
-      if (of) showList(of);
+      if (of) {
+        showList(of);
+      }
       list.children[first]?.querySelector('button')?.focus();
     });
   };
@@ -151,18 +162,26 @@ export function importView(text: ModuleChart['text'], events: ImportEvents): Imp
     element: view,
     show(importing, canUndo) {
       view.style.display = importing ? 'flex' : 'none';
-      if (importing !== of) most = PAGE;
+      if (importing !== of) {
+        most = PAGE;
+      }
       of = importing;
-      if (!importing) return;
+      if (!importing) {
+        return;
+      }
       const { rest, picked, done } = importing;
       ({ isRunning } = importing);
       setText(line, ofAnother(text));
       list.setAttribute('aria-label', text('Import'));
       showList(importing);
-      for (const { found, part } of buttons) markPicked(part, found === picked);
+      for (const { found, part } of buttons) {
+        markPicked(part, found === picked);
+      }
       code.style.display = picked ? 'block' : 'none';
       setText(code, picked?.source ?? '');
-      if (picked) code.setAttribute('aria-label', picked.name);
+      if (picked) {
+        code.setAttribute('aria-label', picked.name);
+      }
       setText(start, text('Import ({count})', { count: rest.length }));
       start.style.display = rest.length && !isRunning ? 'flex' : 'none';
       setText(undo, text('Undo'));

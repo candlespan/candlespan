@@ -72,7 +72,9 @@ element('reset').onclick = () => {
 element('choose').onclick = () => file.click();
 file.onchange = async () => {
   const [chosen] = file.files!;
-  if (!chosen) return;
+  if (!chosen) {
+    return;
+  }
   try {
     field.value = await textOf(chosen);
     plot();

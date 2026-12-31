@@ -61,7 +61,9 @@ export function builtIntervals(datafeed: Datafeed, from: BuiltFrom): Datafeed {
     },
     async resolveSymbol(name, signal) {
       const theirs = await inTime(datafeed, (each) => datafeed.resolveSymbol(name, each), signal);
-      if (checkSymbol(theirs)) return theirs; // the chart says what is wrong with it
+      if (checkSymbol(theirs)) {
+        return theirs; // the chart says what is wrong with it
+      }
       const feeds = feedsFor(copySymbol(theirs), pairs, own, warn);
       const info: SymbolInfo = { ...theirs, ...copySymbol(theirs), intervals: [...theirs.intervals, ...feeds.keys()] };
       symbols.add(info, { theirs, feeds });
@@ -85,7 +87,9 @@ function feedsFor(
   const starts = calendar ? sessionStarts(calendar) : [];
   const feeds = new Map<Interval, BarFeed>();
   for (const [target, source] of pairs) {
-    if (intervals.includes(target) || !intervals.includes(source)) continue;
+    if (intervals.includes(target) || !intervals.includes(source)) {
+      continue;
+    }
     if (!calendar && parseInterval(target).unit !== 'M') {
       warn(
         `candlespan: ${target} of "${id}" is not built, because nobody knows when its bars begin. Its hours: ${flaw}`,
@@ -94,7 +98,9 @@ function feedsFor(
       warn(
         `candlespan: ${target} of "${id}" is not built, because a ${source} bar can reach over the start of a session. Build it from a smaller interval`,
       );
-    } else feeds.set(target, buildFeed(own, source, calendar, warn));
+    } else {
+      feeds.set(target, buildFeed(own, source, calendar, warn));
+    }
   }
   return feeds;
 }
@@ -104,9 +110,12 @@ function checkedPairs(from: BuiltFrom): [Interval, Interval][] {
     source === undefined ? [] : [[target, source] as [Interval, Interval]],
   );
   for (const [target, source] of pairs) {
-    if (!canBuild(target, source)) throw new RangeError(`"${target}" cannot be built from "${source}"`);
-    if (pairs.some(([other]) => other === source))
+    if (!canBuild(target, source)) {
+      throw new RangeError(`"${target}" cannot be built from "${source}"`);
+    }
+    if (pairs.some(([other]) => other === source)) {
       throw new RangeError(`"${target}" is built from "${source}", which is built too. Name one that the datafeed has`);
+    }
   }
   return pairs;
 }
@@ -114,8 +123,12 @@ function checkedPairs(from: BuiltFrom): [Interval, Interval][] {
 /** Several days or weeks are counted over holidays, and only the exchange knows from which day on. */
 function canBuild(target: Interval, source: Interval): boolean {
   const [{ count, unit }, small] = [parseInterval(target), parseInterval(source)];
-  if (unit === 'M') return source === '1D' || (small.unit === 'M' && small.count < count && count % small.count === 0);
-  if (unit === 'W') return count === 1 && source === '1D';
+  if (unit === 'M') {
+    return source === '1D' || (small.unit === 'M' && small.count < count && count % small.count === 0);
+  }
+  if (unit === 'W') {
+    return count === 1 && source === '1D';
+  }
   const length = intervalMs(target);
   // The count begins anew with every session, so nothing is longer than a day.
   return (

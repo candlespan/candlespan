@@ -50,8 +50,11 @@ test('forced colors: a switch that is on can be told from one that is off, with 
   for (const pressed of ['false', 'true', 'false']) {
     await expect(keep).toHaveAttribute('aria-pressed', pressed);
     for (const isFocused of [true, false]) {
-      if (isFocused) await keep.focus();
-      else await keep.blur();
+      if (isFocused) {
+        await keep.focus();
+      } else {
+        await keep.blur();
+      }
       looks.push((await keep.screenshot({ animations: 'disabled' })).toString('base64'));
     }
     await keep.press('Enter');

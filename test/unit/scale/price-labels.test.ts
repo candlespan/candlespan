@@ -12,7 +12,9 @@ describe('price labels', () => {
   it('writes a price like Intl, also the second time and after many others', () => {
     const usual = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const prices = Array.from({ length: 2500 }, (_, i) => i * 1.37);
-    for (const price of [...prices, ...prices]) expect(formatPrice(price, 0.01, 'en-US')).toBe(usual.format(price));
+    for (const price of [...prices, ...prices]) {
+      expect(formatPrice(price, 0.01, 'en-US')).toBe(usual.format(price));
+    }
     expect([formatPrice(1.5, 0.01, 'de-DE'), formatPrice(1.5, 0.001, 'en-US'), formatPrice(-0, 0.01, 'en-US')]).toEqual(
       ['1,50', '1.500', '0.00'],
     );
@@ -43,7 +45,9 @@ describe('price labels', () => {
   it('stays inside a negative range and a range narrower than one tick', () => {
     const negative = priceTicks({ min: -42, max: -18 }, 200, 0.01);
     expect(negative.length).toBeGreaterThan(0);
-    for (const v of negative) expect(v >= -42 && v <= -18).toBe(true);
+    for (const v of negative) {
+      expect(v >= -42 && v <= -18).toBe(true);
+    }
     expect(priceTicks({ min: 1.001, max: 1.002 }, 200, 0.01).length).toBeLessThanOrEqual(1);
     expect(priceTicks({ min: 0.999, max: 1.001 }, 200, 0.01)).toEqual([1]);
   });

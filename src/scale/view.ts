@@ -57,7 +57,9 @@ export function afterAppend(view: View, appended: number): View {
  * with `rightBars` empty ones after the last.
  */
 export function keepPlace(view: View, before: readonly Bar[], after: readonly Bar[], rightBars: number): View {
-  if (view.rightOffset >= -0.5) return view;
+  if (view.rightOffset >= -0.5) {
+    return view;
+  }
   const edge = Math.max(0, Math.ceil(before.length + view.rightOffset) - 1);
   const time = before[edge]?.time;
   const [first, last] = [after[0], after.at(-1)];
@@ -69,7 +71,9 @@ export function keepPlace(view: View, before: readonly Bar[], after: readonly Ba
 }
 
 export function clampView(view: View, width: number, length: number): View {
-  if (length === 0) return view;
+  if (length === 0) {
+    return view;
+  }
   // Never below 0: an unsized (hidden) plot must not scroll the view away from the last bar.
   const max = Math.max(0, width / view.barWidth - 1);
   return { ...view, rightOffset: Math.min(max, Math.max(1 - length, view.rightOffset)) };
@@ -87,6 +91,8 @@ export function barAt(
   { x, y }: { x: number; y: number },
   last?: number,
 ): number | null {
-  if (!length || !(x >= 0 && x < width) || y < 0 || y >= height) return null;
+  if (!length || !(x >= 0 && x < width) || y < 0 || y >= height) {
+    return null;
+  }
   return nearestIndex(view, width, length, x, last);
 }

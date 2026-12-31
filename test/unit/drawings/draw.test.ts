@@ -106,10 +106,14 @@ test('Escape, another symbol, the same button: the tool is off and nothing is st
     for (const clicks of [0, 1]) {
       const chart = picked();
       const { api } = chart;
-      if (clicks) chart.click(445, 190.5);
+      if (clicks) {
+        chart.click(445, 190.5);
+      }
       end(chart);
       expect([what, chart.isTaken, chart.saved, chart.errors]).toEqual([what, false, {}, []]);
-      if (what !== 'leaves') expect(api.now).toMatchObject({ tool: null, points: 0 });
+      if (what !== 'leaves') {
+        expect(api.now).toMatchObject({ tool: null, points: 0 });
+      }
     }
   }
 });
@@ -136,7 +140,9 @@ test('right of the last bar the line is dotted until the bars are there', () => 
 test('a listener that picks the tool again when it has ended keeps drawing', () => {
   const chart = picked();
   chart.api.watch(() => {
-    if (chart.api.now.tool === null) chart.api.use('trend-line');
+    if (chart.api.now.tool === null) {
+      chart.api.use('trend-line');
+    }
   });
   chart.pull([445, 190.5], [545, 138]);
   chart.pull([445, 150], [545, 100]);

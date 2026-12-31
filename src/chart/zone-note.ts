@@ -8,7 +8,9 @@ export function zoneNote(
   exchange: string | undefined,
 ): string | null {
   const [expected, zone] = [page ?? exchange, shown ?? exchange];
-  if (!expected || !zone || expected === zone) return null;
+  if (!expected || !zone || expected === zone) {
+    return null;
+  }
   // The sign in "Etc/GMT+5" is the wrong way round, which only the whole name says.
   return zone.startsWith('Etc/') ? zone : zone.split('/').at(-1)!.replaceAll('_', ' ');
 }

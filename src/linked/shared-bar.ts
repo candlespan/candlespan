@@ -20,9 +20,13 @@ function spanOf(
   { interval, timezone, sessions }: Market,
   byDate: boolean,
 ): readonly [start: number, end: number] {
-  if (isCalendarInterval(interval)) return [startOf(time, interval), endOf(time, interval)];
+  if (isCalendarInterval(interval)) {
+    return [startOf(time, interval), endOf(time, interval)];
+  }
   const length = intervalMs(interval);
-  if (!byDate) return [time, time + length];
+  if (!byDate) {
+    return [time, time + length];
+  }
   const session = sessions?.next(time);
   const today = dayAt(time, timezone);
   // Also one that opens in the middle of the bar. Outside of them the clock counts, but no day comes before an earlier one: a

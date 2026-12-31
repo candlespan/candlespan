@@ -22,7 +22,9 @@ test('zooming on "No data" leaves a new listing following its newest bars', asyn
     await page.waitForFunction(() => window.chart.feed.handlers.length);
     await page.evaluate((zoom) => {
       const { controls } = window.chart.chart as unknown as { controls: { zoomBy(x: number, factor: number): void } };
-      if (zoom) controls.zoomBy(0, 2);
+      if (zoom) {
+        controls.zoomBy(0, 2);
+      }
       for (const [day, open, close] of [
         [1, 10, 11],
         [2, 11, 12],
@@ -51,7 +53,9 @@ test('zooming while a symbol loads changes nothing', async ({ page }) => {
         }),
       ];
       chart.update({ symbol: 'MSFT' });
-      if (zoom) (chart as unknown as { controls: { zoomBy(x: number, factor: number): void } }).controls.zoomBy(0, 2);
+      if (zoom) {
+        (chart as unknown as { controls: { zoomBy(x: number, factor: number): void } }).controls.zoomBy(0, 2);
+      }
       load();
     }, zoom);
     await expect(page.locator('[data-part=legend]')).toContainText('C');
@@ -83,7 +87,9 @@ test('a throwing onError does not stop the density watch', async ({ page }) => {
       }) as unknown as MediaQueryList;
     const original = CanvasRenderingContext2D.prototype.drawImage as (...args: unknown[]) => void;
     CanvasRenderingContext2D.prototype.drawImage = function (this: CanvasRenderingContext2D, ...args: unknown[]) {
-      if ((window as unknown as { breakDraw?: boolean }).breakDraw) throw new Error('boom');
+      if ((window as unknown as { breakDraw?: boolean }).breakDraw) {
+        throw new Error('boom');
+      }
       original.apply(this, args);
     };
   });
@@ -189,7 +195,9 @@ test('a chart that is created while the context is lost is drawn at once', async
       const original = prototype.getContext;
       prototype.getContext = function (this: HTMLCanvasElement, ...args: Parameters<typeof original>) {
         const context = original.apply(this, args);
-        if (args[0] === 'webgl2') (context as WebGL2RenderingContext).getExtension('WEBGL_lose_context')!.loseContext();
+        if (args[0] === 'webgl2') {
+          (context as WebGL2RenderingContext).getExtension('WEBGL_lose_context')!.loseContext();
+        }
         return context;
       } as typeof original;
     }
@@ -209,7 +217,9 @@ test('another symbol takes the message of a failed draw back, also in a chart th
       throw new Error('boom');
     };
     const frames = async () => {
-      for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+      for (let i = 0; i < 2; i++) {
+        await new Promise(requestAnimationFrame);
+      }
     };
     const text = () => box.querySelector('[data-part=message] > div')!.textContent;
     chart.update({ timezone: 'Asia/Tokyo' });
@@ -234,7 +244,9 @@ test('after a draw that failed in the overlay the next move of the crosshair bri
     const broken = { now: true };
     Object.assign(window, { broken });
     const format = (_: number, kind: 'tick' | 'crosshair') => {
-      if (broken.now && kind === 'crosshair') throw new Error('boom');
+      if (broken.now && kind === 'crosshair') {
+        throw new Error('boom');
+      }
       return kind;
     };
     window.chart.chart.update({ timeAxis: { format } });

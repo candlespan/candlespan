@@ -62,7 +62,9 @@ test('for the website it keeps the comments of what is exported, and nothing els
   expect(texts[0]).toContain('/** Makes one. */\nexport function make(feed');
   expect(texts[1]).toContain('export class Store {\n  /** The newest. */\n  get(): Bar;');
   // Of a private field, and of a type that no page can import.
-  for (const text of texts) expect(text).not.toMatch(/Ours|In UTC/);
+  for (const text of texts) {
+    expect(text).not.toMatch(/Ours|In UTC/);
+  }
   expect(texts.map((text) => text.replace(/^ *\/\*\*.*\n/gm, ''))).toEqual([reportOf(core), reportOf(more)]);
 });
 
@@ -91,7 +93,9 @@ test('files that the build has cut in another way give the same, and another typ
       text.replaceAll('1a2b', '9f').replaceAll('Bar$1', 'Bar$7'),
     ]),
   );
-  for (const entries of [core, more]) expect(reportOf(entries, renamed)).toBe(reportOf(entries));
+  for (const entries of [core, more]) {
+    expect(reportOf(entries, renamed)).toBe(reportOf(entries));
+  }
   const changed = {
     ...files,
     'dist/internal/types-1a2b.d.ts': files['dist/internal/types-1a2b.d.ts'].replace('time: number', 'time: string'),

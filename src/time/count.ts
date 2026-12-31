@@ -3,8 +3,11 @@ export function countFirst(length: number, comesFirst: (at: number) => boolean):
   let [low, high] = [0, length];
   while (low < high) {
     const middle = (low + high) >>> 1;
-    if (comesFirst(middle)) low = middle + 1;
-    else high = middle;
+    if (comesFirst(middle)) {
+      low = middle + 1;
+    } else {
+      high = middle;
+    }
   }
   return low;
 }

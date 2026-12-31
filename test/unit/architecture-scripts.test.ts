@@ -19,11 +19,21 @@ function forbiddenInScripts(sources: SourceFile[]): string[] {
     const own = sandboxPart(file.path);
     const allowed = ({ target, typeOnly }: { target: string; typeOnly: boolean }) => {
       const part = sandboxPart(target);
-      if (target === FOR_NODE) return false;
-      if (target === 'sucrase') return file.path === COMPILER;
-      if (file.path === FOR_NODE) return typeOnly || part === 'run' || checksOfPage.test(target);
-      if (!own) return !part;
-      if (target === messages) return own === 'sandbox' || (own === 'run' && typeOnly);
+      if (target === FOR_NODE) {
+        return false;
+      }
+      if (target === 'sucrase') {
+        return file.path === COMPILER;
+      }
+      if (file.path === FOR_NODE) {
+        return typeOnly || part === 'run' || checksOfPage.test(target);
+      }
+      if (!own) {
+        return !part;
+      }
+      if (target === messages) {
+        return own === 'sandbox' || (own === 'run' && typeOnly);
+      }
       return (
         part === own ||
         (own === 'run' && (part === 'script' || SHARED.includes(target))) ||

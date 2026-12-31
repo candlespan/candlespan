@@ -27,7 +27,9 @@ function placer(interval: Interval, times: readonly string[], market: Market = N
   return (when: string) => {
     const day = readDate(when);
     const found = place(day === null ? { time: Date.parse(when), isDay: false } : { time: day, isDay: true });
-    if (typeof found === 'string') return found;
+    if (typeof found === 'string') {
+      return found;
+    }
     return { period: `${found.index}`, gap: `>${found.index}`, first: `${found.index} first` }[found.by];
   };
 }

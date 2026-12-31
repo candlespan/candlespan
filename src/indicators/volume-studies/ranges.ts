@@ -65,20 +65,30 @@ export class Days implements Ranges {
 
   find(data: Data, view: View): Found {
     this.history = 0;
-    if (isCalendarInterval(data.interval)) return { ranges: [], problem: { text: texts.belowDay } };
+    if (isCalendarInterval(data.interval)) {
+      return { ranges: [], problem: { text: texts.belowDay } };
+    }
     const begins = this.beginnings(data);
     const { complete } = data;
     let from = view.from;
-    while (from > 0 && !begins[from]) from--;
+    while (from > 0 && !begins[from]) {
+      from--;
+    }
     // The start of all history counts as that of its first day. Nobody knows what is missing of any other.
     const isKnown = begins[from] || complete;
     this.history = barsOfDay(data) + (isKnown ? 0 : view.from);
-    if (!isKnown) while (from <= view.to && !begins[from]) from++;
+    if (!isKnown) {
+      while (from <= view.to && !begins[from]) {
+        from++;
+      }
+    }
     const cut = from > view.from && !isKnown ? { from: view.from, to: Math.min(view.to, from - 1) } : undefined;
     const ranges: Range[] = [];
     while (from <= view.to) {
       let to = from;
-      while (to + 1 < begins.length && !begins[to + 1]) to++;
+      while (to + 1 < begins.length && !begins[to + 1]) {
+        to++;
+      }
       ranges.push({ from, to });
       from = to + 1;
     }

@@ -24,7 +24,9 @@ async function open(message: Extract<ToMonaco, { type: 'open' }>, tell: (message
 // Opened by itself it is an empty page, and so it is in a page of another origin.
 if (parent !== window) {
   const onOpen = ({ source, origin, data, ports: [port] }: MessageEvent<ToMonaco>) => {
-    if (source !== parent || origin !== location.origin || data.type !== 'open' || !port) return;
+    if (source !== parent || origin !== location.origin || data.type !== 'open' || !port) {
+      return;
+    }
     removeEventListener('message', onOpen);
     const tell = (message: FromMonaco) => port.postMessage(message);
     open(data, tell).then(

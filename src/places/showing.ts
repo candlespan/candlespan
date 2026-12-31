@@ -15,11 +15,14 @@ export function showing(
   { minBarWidth }: BarWidthLimits,
 ): View | null {
   const half = view.barWidth / 2;
-  if (xOfIndex(view, width, length, from) - half > -0.01 && xOfIndex(view, width, length, to) + half < width + 0.01)
+  if (xOfIndex(view, width, length, from) - half > -0.01 && xOfIndex(view, width, length, to) + half < width + 0.01) {
     return view;
+  }
   const count = to - from + 1;
   const barWidth = Math.min(view.barWidth, Math.max(minBarWidth, (width * FILLED) / count));
-  if (count * barWidth > width) return null;
+  if (count * barWidth > width) {
+    return null;
+  }
   return clampView({ barWidth, rightOffset: width / barWidth / 2 - (length - 0.5 - (from + to) / 2) }, width, length);
 }
 

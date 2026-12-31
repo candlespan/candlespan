@@ -58,7 +58,9 @@ async function setup({
     clock.advance(milliseconds);
     await settle();
   };
-  if (isEnded) list.end();
+  if (isEnded) {
+    list.end();
+  }
   await pass(0);
   const ids = () => list.alerts.map(({ id }) => id);
   return {
@@ -88,7 +90,9 @@ test('it watches first and asks once, also if the watch calls at once', async ()
 
 test('several changes during a question are one more question, and one that is missing in the answer is gone', async () => {
   const { asked, push, ids } = await setup();
-  for (let i = 0; i < 3; i++) await push();
+  for (let i = 0; i < 3; i++) {
+    await push();
+  }
   expect(asked).toHaveLength(1);
   await asked[0]!.answer({ alerts: [alertAt(1), alertAt(2)] });
   expect(asked).toHaveLength(2);
@@ -330,7 +334,9 @@ test('while the source is away a watch that throws too is told only the first ti
   let isDown = false;
   const { asked, errors, lose, pass } = await setup({
     during: () => {
-      if (isDown) throw new Error('no socket');
+      if (isDown) {
+        throw new Error('no socket');
+      }
     },
   });
   await asked[0]!.answer({ alerts: [] });

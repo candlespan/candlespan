@@ -129,21 +129,31 @@ function pixel(canvas: HTMLCanvasElement, x: number, y: number): number[] {
 
 /** How many pixels of the canvas are not fully transparent. */
 function painted(canvas: HTMLCanvasElement): number {
-  if (!canvas.width || !canvas.height) return 0;
+  if (!canvas.width || !canvas.height) {
+    return 0;
+  }
   const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
   let found = 0;
-  for (let i = 3; i < data.length; i += 4) if (data[i]) found++;
+  for (let i = 3; i < data.length; i += 4) {
+    if (data[i]) {
+      found++;
+    }
+  }
   return found;
 }
 
 /** How many pixels of the canvas have exactly this color. */
 function count(canvas: HTMLCanvasElement, hex: string): number {
-  if (!canvas.width || !canvas.height) return 0;
+  if (!canvas.width || !canvas.height) {
+    return 0;
+  }
   const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
   const wanted = parseInt(hex.slice(1), 16);
   let found = 0;
   for (let i = 0; i < data.length; i += 4) {
-    if (data[i + 3] === 255 && ((data[i]! << 16) | (data[i + 1]! << 8) | data[i + 2]!) === wanted) found++;
+    if (data[i + 3] === 255 && ((data[i]! << 16) | (data[i + 1]! << 8) | data[i + 2]!) === wanted) {
+      found++;
+    }
   }
   return found;
 }
@@ -178,10 +188,14 @@ function panesModule([main, ...extra]: readonly PaneSource[], name = 'panes'): C
   return {
     name,
     attach(chart) {
-      for (const layer of main?.layers ?? []) chart.main.addLayer(layer);
+      for (const layer of main?.layers ?? []) {
+        chart.main.addLayer(layer);
+      }
       for (const { layers, ...options } of extra) {
         const pane = chart.addPane(options);
-        for (const layer of layers) pane.addLayer(layer);
+        for (const layer of layers) {
+          pane.addLayer(layer);
+        }
       }
     },
   };
@@ -250,7 +264,9 @@ function mount(options: MountOptions = {}) {
     const { update } = chart;
     // A test that changes the list keeps the look.
     chart.update = (changes) => {
-      if ('modules' in changes) own = changes.modules;
+      if ('modules' in changes) {
+        own = changes.modules;
+      }
       update.call(chart, 'modules' in changes ? { ...changes, modules: [...look, ...(own ?? [])] } : changes);
     };
   }

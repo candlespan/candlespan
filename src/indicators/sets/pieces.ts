@@ -120,13 +120,17 @@ export function createPieces(meant: (event: MouseEvent) => boolean): Pieces {
       },
       { type: 'button' },
     );
-    if (path) icon(row, path, { color: MUTED, pointerEvents: 'none' }, box);
+    if (path) {
+      icon(row, path, { color: MUTED, pointerEvents: 'none' }, box);
+    }
     const words = shielded(row, 'span', { display: 'block', flex: '1', minWidth: '0', pointerEvents: 'none' });
     shielded(words, 'span', { display: 'block', fontWeight: '500', overflowWrap: 'anywhere' }).textContent = label;
-    for (const each of [note, off])
-      if (each)
+    for (const each of [note, off]) {
+      if (each) {
         shielded(words, 'span', { ...SMALL, display: 'block', color: MUTED, overflowWrap: 'anywhere' }).textContent =
           each;
+      }
+    }
     if (mark) {
       const look = {
         ...SMALL,
@@ -153,10 +157,14 @@ export function createPieces(meant: (event: MouseEvent) => boolean): Pieces {
     row.addEventListener('blur', () => markItem(row, 'none'));
     row.addEventListener('keydown', (event) => event.key === 'Enter' && event.repeat && event.preventDefault());
     pressed(row, piece);
-    if (off !== undefined) row.style.opacity = '0.6';
+    if (off !== undefined) {
+      row.style.opacity = '0.6';
+    }
     if (more) {
       const opener = iconButton(line, more.icon, more.label, 24);
-      if (hasTouch()) Object.assign(opener.style, { width: '44px', height: '44px' });
+      if (hasTouch()) {
+        Object.assign(opener.style, { width: '44px', height: '44px' });
+      }
       pressed(opener, more);
     }
     return line;
@@ -164,7 +172,9 @@ export function createPieces(meant: (event: MouseEvent) => boolean): Pieces {
 
   const drawField = ({ key, label, start }: Piece & { is: 'field' }) => {
     const known = fields.get(key);
-    if (known) return known;
+    if (known) {
+      return known;
+    }
     const id = `candlespan-${Math.random().toString(36).slice(2)}`;
     const box = shielded(null, 'label', { display: 'block', flex: 'none' });
     const name = shielded(box, 'span', { ...SMALL, display: 'block', marginBottom: '4px', color: MUTED });
@@ -178,10 +188,14 @@ export function createPieces(meant: (event: MouseEvent) => boolean): Pieces {
     input.value = start;
     input.addEventListener('focus', () => input.select(), { once: true });
     input.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter' || isOfInputMethod(event)) return;
+      if (event.key !== 'Enter' || isOfInputMethod(event)) {
+        return;
+      }
       // It would submit a form of the page around the chart.
       event.preventDefault();
-      if (!event.repeat) runs.get(key)?.();
+      if (!event.repeat) {
+        runs.get(key)?.();
+      }
     });
     // Always there: a live region that appears together with its text is not announced.
     const reason = shielded(
@@ -215,14 +229,17 @@ export function createPieces(meant: (event: MouseEvent) => boolean): Pieces {
       return made;
     };
     if (piece.is === 'text') {
-      if (piece.live) return liveText(piece.text);
+      if (piece.live) {
+        return liveText(piece.text);
+      }
       return block(piece.muted ? { color: MUTED, fontSize: '13px' } : {}, piece.text);
     }
-    if (piece.is === 'heading')
+    if (piece.is === 'heading') {
       return block({ ...SMALL, margin: '2px 0 -8px', color: MUTED }, piece.text, {
         role: 'heading',
         'aria-level': '3',
       });
+    }
     if (piece.is === 'lines') {
       const box = shielded(
         null,
@@ -236,11 +253,14 @@ export function createPieces(meant: (event: MouseEvent) => boolean): Pieces {
         },
         { role: 'list', 'aria-label': piece.name },
       );
-      for (const line of piece.lines)
+      for (const line of piece.lines) {
         box.append(block({ padding: '2px 0', fontSize: '13px' }, line, { role: 'listitem' }));
+      }
       return box;
     }
-    if (piece.is === 'row') return drawRow(piece);
+    if (piece.is === 'row') {
+      return drawRow(piece);
+    }
     if (piece.is === 'field') {
       const made = drawField(piece);
       made.say(piece.problem);
@@ -261,7 +281,9 @@ export function createPieces(meant: (event: MouseEvent) => boolean): Pieces {
         each.main ? { fill: 'primary', color: 'primary-foreground', main: true } : undefined,
       );
       made.textContent = each.label;
-      if (hasTouch()) Object.assign(made.style, { flex: '1 1 0', minHeight: '44px' });
+      if (hasTouch()) {
+        Object.assign(made.style, { flex: '1 1 0', minHeight: '44px' });
+      }
       pressed(made, each);
     }
     return line;
@@ -279,24 +301,34 @@ export function createPieces(meant: (event: MouseEvent) => boolean): Pieces {
     show(view, pieces) {
       runs.clear();
       for (const piece of pieces) {
-        if (piece.is === 'field') runs.set(piece.key, piece.enter);
+        if (piece.is === 'field') {
+          runs.set(piece.key, piece.enter);
+        }
         const more = piece.is === 'row' ? piece.more : undefined;
         const pressables = piece.is === 'row' ? [piece] : piece.is === 'buttons' ? piece.buttons : [];
-        for (const { key, run } of more ? [...pressables, more] : pressables) runs.set(key, run);
+        for (const { key, run } of more ? [...pressables, more] : pressables) {
+          runs.set(key, run);
+        }
       }
       const next = JSON.stringify([view, pieces]);
-      if (next === written) return false;
+      if (next === written) {
+        return false;
+      }
       written = next;
       const focused = [...targets].find(([, target]) => target === focusedIn(element))?.[0];
-      if (view !== shown) fields.clear();
+      if (view !== shown) {
+        fields.clear();
+      }
       shown = view;
       targets.clear();
       const drawn: HTMLElement[] = [];
       for (const [i, piece] of pieces.entries()) {
         const made = draw(piece);
-        if (piece.is !== 'row') drawn.push(made);
-        else if (pieces[i - 1]?.is === 'row') drawn.at(-1)!.append(made);
-        else {
+        if (piece.is !== 'row') {
+          drawn.push(made);
+        } else if (pieces[i - 1]?.is === 'row') {
+          drawn.at(-1)!.append(made);
+        } else {
           // Under their heading, and as wide as the card.
           const list = shielded(null, 'div', { display: 'block', flex: 'none', margin: '0 -10px' }, { role: 'list' });
           list.append(made);
@@ -306,7 +338,9 @@ export function createPieces(meant: (event: MouseEvent) => boolean): Pieces {
       const { scrollTop } = element;
       element.replaceChildren(...drawn);
       element.scrollTop = scrollTop;
-      if (focused !== undefined) focus(focused);
+      if (focused !== undefined) {
+        focus(focused);
+      }
       return true;
     },
     valueOf: (key) => fields.get(key)?.input.value ?? '',

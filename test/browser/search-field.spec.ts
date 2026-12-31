@@ -319,17 +319,27 @@ test.describe('with a finger', () => {
     await mountField(page, { width: 390 });
     const coarse = await page.evaluate(() => matchMedia('(pointer: coarse)').matches);
     // Real only there, see giveFinger.
-    if (browserName === 'chromium') expect(coarse).toBe(true);
+    if (browserName === 'chromium') {
+      expect(coarse).toBe(true);
+    }
     await field(page).tap();
     await expect(matches(page)).toHaveCount(2);
-    if (coarse) expect(await css(field(page), 'font-size')).toEqual(['16px']);
-    for (const row of await matches(page).all()) expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    if (coarse) {
+      expect(await css(field(page), 'font-size')).toEqual(['16px']);
+    }
+    for (const row of await matches(page).all()) {
+      expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
     await find(page, 'a', [ABC, { symbol: 'X' }]);
-    for (const row of await matches(page).all()) expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    for (const row of await matches(page).all()) {
+      expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
     await matches(page).first().tap();
     await expect(list(page)).toBeHidden();
     expect(await did(page)).toEqual(['pick ABC undefined', ...(coarse ? ['away'] : [])]);
-    if (!coarse) return;
+    if (!coarse) {
+      return;
+    }
     await expect(field(page)).not.toBeFocused();
     await field(page).tap();
     await matches(page).last().tap();

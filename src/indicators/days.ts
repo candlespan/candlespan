@@ -18,7 +18,9 @@ function openings({ symbol: { hours, timezone } }: About): (time: number) => num
     // The first session of a day can begin the evening before.
     for (let day = today - DAY; day <= today + DAYS_AHEAD * DAY; day += DAY) {
       const first = on(day)[0];
-      if (first && first.start >= time) return first.start;
+      if (first && first.start >= time) {
+        return first.start;
+      }
     }
     return Infinity;
   };
@@ -26,7 +28,9 @@ function openings({ symbol: { hours, timezone } }: About): (time: number) => num
 
 /** The bars of the longest trading day. */
 export function barsOfDay({ symbol: { hours }, interval }: About): number {
-  if (isCalendarInterval(interval)) return 0;
+  if (isCalendarInterval(interval)) {
+    return 0;
+  }
   const { week } = readHours(hours ?? '24/7');
   const lengths = [...week.values()].map((sessions) =>
     sessions.length ? sessions.at(-1)!.end - sessions[0]!.start : 0,
@@ -47,14 +51,18 @@ export function tradedBarsOfDay({ symbol: { hours }, interval }: About): number 
 
 /** Whether a trading day begins with this bar, by bar. From `1D` on each bar has its own. */
 export function beginningsOfDays(memory: Memory, bars: readonly Bar[], about: About): boolean[] {
-  if (isCalendarInterval(about.interval)) return bars.map(() => true);
+  if (isCalendarInterval(about.interval)) {
+    return bars.map(() => true);
+  }
   const length = intervalMs(about.interval);
   const nextFrom = openings(about);
   const own = memory.keep({ next: null as number | null });
   return bars.map(({ time }) => {
     own.next ??= nextFrom(time);
     // An hour from 9:00 on has the opening at 9:30 in it.
-    if (time + length <= own.next) return false;
+    if (time + length <= own.next) {
+      return false;
+    }
     own.next = nextFrom(time + length);
     return true;
   });

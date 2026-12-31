@@ -75,17 +75,22 @@ export function walk(
     );
     program(exports, require);
     const definition = exports.default;
-    if (!isDefinition(definition)) return rules.stop({ text: RUN_TEXTS.script });
+    if (!isDefinition(definition)) {
+      return rules.stop({ text: RUN_TEXTS.script });
+    }
     const rows = new Rows(definition, bars.length);
     rules.knows(definition.history);
     const text = start.inputs && !start.describe ? undefined : textOf(definition);
     const inputs = Object.freeze({ ...(start.inputs ?? defaultsIn(text!)) });
     // Everything but a text is none, also the `true` of `fast < slow || 'Fast has to be below Slow'`.
     const reason = definition.validate?.(inputs);
-    if (reason && typeof reason === 'string')
+    if (reason && typeof reason === 'string') {
       return { problem: { text: '{problem}', values: { problem: reason.slice(0, 200) }, line: null, ofInputs: true } };
+    }
     const rule = definition.start(inputs, Object.freeze({ ...start.market }));
-    if (typeof rule !== 'function') return rules.stop({ text: RUN_TEXTS.rule });
+    if (typeof rule !== 'function') {
+      return rules.stop({ text: RUN_TEXTS.rule });
+    }
     rules.started();
     for (let i = from; i < bars.length; i++) {
       rows.take(rule(bars[i]), i);

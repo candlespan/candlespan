@@ -74,7 +74,9 @@ function gets(lists: ('below' | 'front' | Parts)[][], touch = false) {
   const numbers = new Map<Hit, number>();
   const main = lists.map((list): Layer => {
     const hits = list.filter((each) => typeof each === 'object');
-    for (const hit of hits) numbers.set(hit, numbers.size);
+    for (const hit of hits) {
+      numbers.set(hit, numbers.size);
+    }
     return { order: list.find((each) => typeof each === 'string'), draw() {}, hit: () => hits };
   });
   const { press, drag, menu, asks, list, cursor } = whoGets(hitsAt(drawnPanes({ main }), { x: 10, y: 120 }, touch));

@@ -12,7 +12,9 @@ const closes = Array.from({ length: 50 }, (_, i) => 100 + ((i * 7) % 50)); // no
 
 function start(code: string, options?: RealmOptions, ours = part) {
   const started = realm(ours, code, options);
-  if ('unreadable' in started) throw new Error(started.unreadable);
+  if ('unreadable' in started) {
+    throw new Error(started.unreadable);
+  }
   return started;
 }
 

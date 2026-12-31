@@ -71,8 +71,9 @@ test('a type of the page that says derived is named in the legend, in the langua
     const { chartTypes, language, mount, pl } = window.harness;
     const layer: Layer = {
       draw(painter, { bars, from, to, x, y, theme }) {
-        for (let i = from; i <= to; i++)
+        for (let i = from; i <= to; i++) {
           painter.rect(x(i) - 1.5, y((bars[i]!.high + bars[i]!.low) / 2) - 1.5, 3, 3, theme.text);
+        }
       },
     };
     const averages = chartTypes.defineChartType({

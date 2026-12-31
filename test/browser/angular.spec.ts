@@ -130,12 +130,16 @@ function testAll(hasZone: boolean, open: (page: Page) => Promise<void>): void {
       );
       Object.assign(window, { app: { feed } });
     });
-    for (let i = 0; i < 80; i++) await page.clock.runFor(250);
+    for (let i = 0; i < 80; i++) {
+      await page.clock.runFor(250);
+    }
     const loads = (await calls(page)).filter((call) => call === 'resolve AAPL').length;
     expect(loads).toBeLessThanOrEqual(10);
     expect(loads).toBeGreaterThan(1);
     // In development Angular says too that the value has changed after it was checked.
-    for (const error of await caught(page)) expect(error).toMatch(/NG0?(100|103)/);
+    for (const error of await caught(page)) {
+      expect(error).toMatch(/NG0?(100|103)/);
+    }
     expect(logged.splice(0)).toEqual([expect.stringMatching(/^candlespan: "datafeed" .*field of the component/)]);
   });
 
@@ -175,11 +179,15 @@ function testAll(hasZone: boolean, open: (page: Page) => Promise<void>): void {
         }),
       );
     });
-    for (let i = 0; i < 40; i++) await page.clock.runFor(250);
+    for (let i = 0; i < 40; i++) {
+      await page.clock.runFor(250);
+    }
     const loads = await page.evaluate(() => window.loads);
     expect(loads).toBeLessThanOrEqual(12);
     expect(loads).toBeGreaterThan(4);
-    for (const error of await caught(page)) expect(error).toMatch(/NG0?(100|103)/);
+    for (const error of await caught(page)) {
+      expect(error).toMatch(/NG0?(100|103)/);
+    }
     expect(logged.splice(0)).toEqual([expect.stringMatching(/^candlespan: "modules" .*field of the component/)]);
   });
 

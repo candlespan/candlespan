@@ -36,7 +36,9 @@ test('a finger has 22 px to each side of a sign', async ({ page, browserName }) 
 test('a swipe over a sign moves the chart and opens nothing', async ({ page, browserName }) => {
   const { touch, x, y } = await setup(page, browserName);
   await touch('start', [0, x, y]);
-  for (const way of [15, 30, 45]) await touch('move', [0, x + way, y]);
+  for (const way of [15, 30, 45]) {
+    await touch('move', [0, x + way, y]);
+  }
   await touch('end', [0, x + 45, y]);
   expect(await api(page, (events) => events.isOpen)).toBe(false);
   expect((await placeOf(page, 2)).x).toBeGreaterThan(x + 20);
@@ -77,5 +79,7 @@ test('on a phone the list is a sheet as wide as the page, with room for a finger
     ...(await dialog(page).getByRole('listitem').getByRole('button').all()),
   ];
   expect(targets.length).toBe(7);
-  for (const each of targets) expect((await each.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  for (const each of targets) {
+    expect((await each.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
 });

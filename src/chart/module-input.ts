@@ -124,10 +124,14 @@ export class ModuleInput {
     const there = [...this.parts].find(([each, owner]) => each === part && owner === module);
     const added = there ?? ([part, module] as const);
     this.parts.add(added);
-    if (OURS in part && part[OURS] === 'menus') (this.menus = part as OwnMenus).start(this, controls);
+    if (OURS in part && part[OURS] === 'menus') {
+      (this.menus = part as OwnMenus).start(this, controls);
+    }
     return () => {
       this.parts.delete(added);
-      if (this.menus === part) this.menus = null;
+      if (this.menus === part) {
+        this.menus = null;
+      }
     };
   }
 
@@ -135,7 +139,10 @@ export class ModuleInput {
   end(reason: HitEnd, drops = false): void {
     this.hits.cancel(reason);
     this.list.close();
-    if (drops) this.taken.drop(reason);
-    else this.taken.cancel(reason);
+    if (drops) {
+      this.taken.drop(reason);
+    } else {
+      this.taken.cancel(reason);
+    }
   }
 }

@@ -13,7 +13,9 @@ export type DrawingStarts = Readonly<Record<string, DrawingStart>>;
 
 /** What the setting takes. A tool that we cannot read begins as it always does. */
 export function readStarts(value: unknown): DrawingStarts {
-  if (!isObject(value) || Array.isArray(value)) throw new TypeError('What new drawings begin with has to be an object');
+  if (!isObject(value) || Array.isArray(value)) {
+    throw new TypeError('What new drawings begin with has to be an object');
+  }
   return Object.fromEntries(
     Object.entries(value).filter(([, start]) => isObject(start) && isObject((start as DrawingStart).inputs)),
   );

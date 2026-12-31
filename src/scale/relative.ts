@@ -64,6 +64,8 @@ function ticksOf(
   // Not `decimalsOf`: it takes 1e-9 of a number for a float error, and near -100 % two ticks can differ by less.
   let digits = 0;
   const inexact = (tick: number) => Math.abs(Number(tick.toFixed(digits)) - tick) > Math.abs(tick) * 1e-15;
-  while (digits < MAX_DECIMALS && ticks.some(inexact)) digits++;
+  while (digits < MAX_DECIMALS && ticks.some(inexact)) {
+    digits++;
+  }
   return { prices: ticks.map(from), digits };
 }

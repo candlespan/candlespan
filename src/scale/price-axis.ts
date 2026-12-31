@@ -25,8 +25,12 @@ const lifted = (range: PriceRange, tickSize: number) =>
 
 /** The range as it can stand on this scale, null for one that cannot. A linear scale takes every one. */
 export function placed(range: PriceRange, logarithm: Logarithm | null, tickSize: number): PriceRange | null {
-  if (!logarithm) return range;
-  if (!(range.min > 0)) return null;
+  if (!logarithm) {
+    return range;
+  }
+  if (!(range.min > 0)) {
+    return null;
+  }
   const own = lifted(range, tickSize);
   const size = placeOf(own.max, logarithm) - placeOf(own.min, logarithm);
   return own.max > own.min && size > 0 && size < Infinity ? own : null;
@@ -91,7 +95,9 @@ const smallest = (center: number, now: PriceRange, { auto, tickSize }: Limits) =
 /** Keeps a hand-scaled range drawable: not too small, bounded, and never NaN. */
 function limited(range: PriceRange, now: PriceRange, limits: Limits): PriceRange {
   const { auto, tickSize } = limits;
-  if (!Number.isFinite(range.min) || !Number.isFinite(range.max)) return auto;
+  if (!Number.isFinite(range.min) || !Number.isFinite(range.max)) {
+    return auto;
+  }
   const center = (range.min + range.max) / 2;
   const min = smallest(center, now, limits);
   const max = Math.max(1000 * (auto.max - auto.min), 100 * Math.abs(center), 1000 * tickSize);
@@ -135,7 +141,9 @@ export class PriceAxis {
   /** Multiples of `step`, at least `spacing` pixels apart. */
   ticks(step: number, spacing: number): number[] {
     const { range, height, logarithm } = this;
-    if (!logarithm) return priceTicks(range, height, step, spacing);
+    if (!logarithm) {
+      return priceTicks(range, height, step, spacing);
+    }
     return logarithm.ticks(range, height, step, spacing, 0).filter((tick) => tick >= range.min && tick <= range.max);
   }
 
@@ -155,7 +163,9 @@ export class PriceAxis {
     const { bottom, top, logarithm } = this;
     const center = (bottom + top) / 2;
     const half = ((top - bottom) / 2) * factor;
-    if (!logarithm) return limited({ min: center - half, max: center + half }, this.range, limits);
+    if (!logarithm) {
+      return limited({ min: center - half, max: center + half }, this.range, limits);
+    }
     // The smallest range with the same middle.
     const middle = priceAt(center, logarithm);
     const size = smallest(middle, this.range, limits);

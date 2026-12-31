@@ -13,7 +13,9 @@ export interface Stay {
 /** `set`: of each row on the chart that shows the script. */
 export function staysOf(before: InputDefinitions, now: InputDefinitions, set: readonly InputValues[]): Stay[] {
   return Object.entries(now).flatMap(([name, input]) => {
-    if (!Object.hasOwn(before, name) || before[name]!.default === input.default) return [];
+    if (!Object.hasOwn(before, name) || before[name]!.default === input.default) {
+      return [];
+    }
     const values = new Set(
       set.flatMap((inputs) => (Object.hasOwn(inputs, name) && inputs[name] !== input.default ? [inputs[name]!] : [])),
     );

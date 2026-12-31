@@ -27,7 +27,9 @@ export const areSamePrices = (one: ShownPrices, other: ShownPrices) =>
 
 export function setPrices(chart: InsideChart | undefined, wanted: WantedPrices): void {
   const { low, high, isAuto = false } = withChanges<ShownPrices>('view.prices', ['low', 'high', 'isAuto'], {}, wanted);
-  if (typeof isAuto !== 'boolean') throw new TypeError(`view.prices: "isAuto" must be a boolean, got ${typeof isAuto}`);
+  if (typeof isAuto !== 'boolean') {
+    throw new TypeError(`view.prices: "isAuto" must be a boolean, got ${typeof isAuto}`);
+  }
   const isRange = low !== undefined || high !== undefined;
   // Closer ones than that cannot be told apart in a picture.
   if (
@@ -41,11 +43,19 @@ export function setPrices(chart: InsideChart | undefined, wanted: WantedPrices):
   ) {
     throw new RangeError(`view.prices: "low" must be below "high", got ${String(low)} and ${String(high)}`);
   }
-  if (!isRange && wanted.isAuto === undefined) throw new TypeError('view.prices: needs "low" and "high", or "isAuto"');
-  if (!chart) return;
+  if (!isRange && wanted.isAuto === undefined) {
+    throw new TypeError('view.prices: needs "low" and "high", or "isAuto"');
+  }
+  if (!chart) {
+    return;
+  }
   const { viewState, picture } = chart;
-  if (isAuto) viewState.fitPrices();
-  else if (isRange) viewState.manualRange = { min: low!, max: high! };
-  else viewState.manualRange ??= picture.drawn?.layout.panes[0]?.axis?.range ?? null;
+  if (isAuto) {
+    viewState.fitPrices();
+  } else if (isRange) {
+    viewState.manualRange = { min: low!, max: high! };
+  } else {
+    viewState.manualRange ??= picture.drawn?.layout.panes[0]?.axis?.range ?? null;
+  }
   picture.invalidate();
 }

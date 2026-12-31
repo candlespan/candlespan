@@ -30,6 +30,8 @@ test('a translation that is no text counts as missing, and an empty one too: "No
     string,
     string
   >;
-  for (const key of Object.keys(broken)) expect(translate({ texts: broken }, key)).toBe(key);
+  for (const key of Object.keys(broken)) {
+    expect(translate({ texts: broken }, key)).toBe(key);
+  }
   expect(translate({ texts: null as never }, 'Close')).toBe('Close');
 });

@@ -28,9 +28,13 @@ export function watchTriggers(
   root.addEventListener(
     'keydown',
     (event) => {
-      if (event.key !== 'ContextMenu' && !(event.key === 'F10' && event.shiftKey)) return;
+      if (event.key !== 'ContextMenu' && !(event.key === 'F10' && event.shiftKey)) {
+        return;
+      }
       const target = partOf(event);
-      if (target !== root && target.closest(FIELDS)) return;
+      if (target !== root && target.closest(FIELDS)) {
+        return;
+      }
       // Or some browsers would open their own when the key goes up.
       event.preventDefault();
       const { left, top, width, height } = target.getBoundingClientRect();
@@ -54,8 +58,12 @@ export function watchTriggers(
     'contextmenu',
     (event) => {
       const button = partOf(event).closest?.('button');
-      if (event.defaultPrevented || !button || button.closest(FIELDS) || !(event.button === 2 || event.ctrlKey)) return;
-      if (ask(inChart(root, event))) event.preventDefault();
+      if (event.defaultPrevented || !button || button.closest(FIELDS) || !(event.button === 2 || event.ctrlKey)) {
+        return;
+      }
+      if (ask(inChart(root, event))) {
+        event.preventDefault();
+      }
     },
     { signal },
   );

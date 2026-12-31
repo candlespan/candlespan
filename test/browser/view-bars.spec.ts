@@ -62,7 +62,9 @@ test('above the limit the oldest bars go once the newest is in view, and load ag
   await show(200, 250);
   await expect.poll(count).toBe(900);
   await page.evaluate((last) => {
-    for (let i = 1; i <= 250; i++) window.chart.feed.emit({ ...last, time: last.time + i * 86_400_000 });
+    for (let i = 1; i <= 250; i++) {
+      window.chart.feed.emit({ ...last, time: last.time + i * 86_400_000 });
+    }
   }, last);
   await expect.poll(count).toBe(1150);
   await page.evaluate(

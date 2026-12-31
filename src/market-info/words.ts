@@ -31,9 +31,15 @@ export const dateOf = (day: number, { locale }: Words) =>
 /** Without its day if that is today. `isLong`: with the date, where there is room. */
 export function momentIn(time: number, zone: string, now: number, words: Words, isLong: boolean): string {
   const [day, today] = [dayIn(time, zone), dayIn(now, zone)];
-  if (day === today) return clockIn(time, zone);
-  if (isLong) return `${dateOf(day, words)}, ${clockIn(time, zone)}`;
-  if (Math.abs(day - today) < 7 * DAY) return `${weekday(day, words)} ${clockIn(time, zone)}`;
+  if (day === today) {
+    return clockIn(time, zone);
+  }
+  if (isLong) {
+    return `${dateOf(day, words)}, ${clockIn(time, zone)}`;
+  }
+  if (Math.abs(day - today) < 7 * DAY) {
+    return `${weekday(day, words)} ${clockIn(time, zone)}`;
+  }
   return formatTime(time, '1m', zone, words.locale, 'short');
 }
 
@@ -111,10 +117,18 @@ export interface Step {
 export function stepsOf({ is, next, opens }: MarketState, words: Words): readonly Step[] {
   const { text } = words;
   const begin = opens && { moment: opens, say: (time: string) => text('opens {time}', { time }) };
-  if (!next) return begin ? [begin] : [];
-  if (next.what === 'back') return [{ moment: next, say: (time) => text('expected back {time}', { time }) }];
-  if (is === 'open') return [{ moment: next, say: (time) => text('closes {time}', { time }) }];
-  if (begin && opens.time === next.time) return [begin];
+  if (!next) {
+    return begin ? [begin] : [];
+  }
+  if (next.what === 'back') {
+    return [{ moment: next, say: (time) => text('expected back {time}', { time }) }];
+  }
+  if (is === 'open') {
+    return [{ moment: next, say: (time) => text('closes {time}', { time }) }];
+  }
+  if (begin && opens.time === next.time) {
+    return [begin];
+  }
   const { phase } = next;
   const first = {
     moment: next,
@@ -145,8 +159,12 @@ export const isOtherClock = (time: number, { zone, own }: Pick<Clocks, 'zone' | 
 /** What stands on the chart, or null as long as the market is certainly open. */
 export function lineOf(state: MarketState | null, isSlow: boolean, clocks: Clocks, words: Words): string | null {
   const isDoubt = state ? state.is === 'open' && !state.certain : isSlow;
-  if (isDoubt) return words.text('Market state not certain');
-  if (!state || state.is === 'open') return null;
+  if (isDoubt) {
+    return words.text('Market state not certain');
+  }
+  if (!state || state.is === 'open') {
+    return null;
+  }
   const [step] = stepsOf(state, words);
   const doubt = state.certain || state.is === 'unknown' ? '' : '≈ ';
   const next = step && step.say(`${step.moment.certain ? '' : '≈ '}${ownTime(step.moment.time, clocks, words)}`);
@@ -156,7 +174,9 @@ export function lineOf(state: MarketState | null, isSlow: boolean, clocks: Clock
 /** A value in a row, as the chart writes it. */
 export function valueOf({ value, unit }: Pick<Fact, 'value' | 'unit'>, zone: string, words: Words): string {
   const { text, locale } = words;
-  if (value === null) return text('Not known');
+  if (value === null) {
+    return text('Not known');
+  }
   const written =
     typeof value === 'string'
       ? text(value)

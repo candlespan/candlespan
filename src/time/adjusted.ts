@@ -20,7 +20,9 @@ export function periodOf(
   interval: Interval,
   timezone: string,
 ): { readonly start: number; readonly end: number } {
-  if (isCalendarInterval(interval)) return { start: startOf(time, interval), end: endOf(time, interval) };
+  if (isCalendarInterval(interval)) {
+    return { start: startOf(time, interval), end: endOf(time, interval) };
+  }
   const start = toZoned(time, timezone);
   return { start, end: start + intervalMs(interval) };
 }
@@ -50,7 +52,9 @@ export function pricesSince(
   }
   // Half of a day says nothing about its open.
   const isWhole = first > 0 || complete || (bars.length > 0 && at(0).start <= then.start);
-  if (low > high || !isWhole) return 'unknown';
+  if (low > high || !isWhole) {
+    return 'unknown';
+  }
   const { open } = lastBar;
   return open > high + OUTSIDE * Math.abs(high) || open < low - OUTSIDE * Math.abs(low) ? 'changed' : 'same';
 }

@@ -52,14 +52,18 @@ export interface ScriptEditorApi {
  */
 export function scriptEditor(options: ScriptEditorOptions): ChartModule<'scriptEditor', ScriptEditorApi> {
   const { scripts, monaco, place = 'side', onExport, examples } = options;
-  if (typeof (scripts as Scripts | undefined)?.inChart !== 'function')
+  if (typeof (scripts as Scripts | undefined)?.inChart !== 'function') {
     throw new TypeError('scriptEditor: "scripts" has to be what scripts(…) gives');
-  if (monaco !== undefined && (typeof monaco !== 'string' || !monaco))
+  }
+  if (monaco !== undefined && (typeof monaco !== 'string' || !monaco)) {
     throw new TypeError('scriptEditor: "monaco" must be the address of a file');
-  if (place !== 'side' && !isElement(place))
+  }
+  if (place !== 'side' && !isElement(place)) {
     throw new TypeError('scriptEditor: "place" must be "side" or an element of the page');
-  if (onExport !== undefined && typeof onExport !== 'function')
+  }
+  if (onExport !== undefined && typeof onExport !== 'function') {
     throw new TypeError('scriptEditor: "onExport" must be a function');
+  }
   if (
     examples !== undefined &&
     !(Array.isArray(examples) && examples.length && examples.every((each) => typeof each === 'string' && each.trim()))
@@ -80,27 +84,43 @@ export function scriptEditor(options: ScriptEditorOptions): ChartModule<'scriptE
       let told: readonly unknown[] = [false, null];
       const tell = () => {
         const next = [isOpen(), nowOpen()];
-        if (next.every((each, i) => each === told[i])) return;
+        if (next.every((each, i) => each === told[i])) {
+          return;
+        }
         told = next;
-        for (const listener of [...listeners]) if (listeners.has(listener)) listener();
+        for (const listener of [...listeners]) {
+          if (listeners.has(listener)) {
+            listener();
+          }
+        }
       };
 
       const load = async () => {
-        if (loading) return;
+        if (loading) {
+          return;
+        }
         loading = true;
         try {
           const { openEditor } = await import('./editor/open-editor.ts');
-          if (isOver) return;
+          if (isOver) {
+            return;
+          }
           editor = openEditor(chart, scripts, { monaco, place, onExport, examples }, systemClock, tell);
-          if (wanted) editor.show(wanted.id);
+          if (wanted) {
+            editor.show(wanted.id);
+          }
         } catch (cause) {
-          if (isOver) return;
+          if (isOver) {
+            return;
+          }
           wanted = null;
           chart.notice(chart.text('The editor could not be loaded'));
           chart.reportError(because('scriptEditor: it could not be loaded', cause));
         } finally {
           loading = false;
-          if (!isOver) tell();
+          if (!isOver) {
+            tell();
+          }
         }
       };
       /** One without a text for the trader is of the broker, who does not show it. */
@@ -112,8 +132,11 @@ export function scriptEditor(options: ScriptEditorOptions): ChartModule<'scriptE
       const show = (id?: ScriptId) => {
         chart.notice(null);
         wanted = { id };
-        if (editor) editor.show(id);
-        else void load();
+        if (editor) {
+          editor.show(id);
+        } else {
+          void load();
+        }
         tell();
       };
       // What the menu of the indicators and their rows open.
@@ -125,7 +148,9 @@ export function scriptEditor(options: ScriptEditorOptions): ChartModule<'scriptE
       // With another symbol the chart has another scope.
       chart.watch(() => {
         const next = scripts.inChart(chart.scope());
-        if (next === parts) return;
+        if (next === parts) {
+          return;
+        }
         shut();
         parts = next;
         Object.assign(parts, { open: show, canOpen: canShow } satisfies PartsInChart<ScriptId>);
@@ -155,9 +180,12 @@ export function scriptEditor(options: ScriptEditorOptions): ChartModule<'scriptE
           open(id) {
             const { scripts: all, unsaved } = scripts.state;
             const script = all.find((each) => each.id === id);
-            if (id !== undefined && !script && !unsaved[id])
+            if (id !== undefined && !script && !unsaved[id]) {
               throw new RangeError(`scriptEditor: "${id}" is not loaded`);
-            if (script?.source === null) throw new RangeError(`scriptEditor: "${id}" has no "source" to show`);
+            }
+            if (script?.source === null) {
+              throw new RangeError(`scriptEditor: "${id}" has no "source" to show`);
+            }
             show(id);
           },
           close() {

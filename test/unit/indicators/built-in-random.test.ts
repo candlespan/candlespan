@@ -10,11 +10,16 @@ const style = { color: '#000000', width: 1 };
 /** The largest distance between two series. A value that only one of them has is infinitely far away. */
 function distance(plot: PlotValues, expected: readonly number[]): number {
   const found = plot as ArrayLike<number | null>; // none of these has colors
-  if (found.length !== expected.length) return Infinity;
+  if (found.length !== expected.length) {
+    return Infinity;
+  }
   let most = 0;
   expected.forEach((value, i) => {
-    if (Number.isNaN(value) !== Number.isNaN(found[i])) most = Infinity;
-    else if (!Number.isNaN(value)) most = Math.max(most, Math.abs(value - found[i]!));
+    if (Number.isNaN(value) !== Number.isNaN(found[i])) {
+      most = Infinity;
+    } else if (!Number.isNaN(value)) {
+      most = Math.max(most, Math.abs(value - found[i]!));
+    }
   });
   return most;
 }
@@ -26,7 +31,11 @@ describe('random series of 1 to 600 bars, random lengths', () => {
     // Some stand still for a while, as an illiquid symbol does.
     const [from, until] = [pick(0, 600), pick(0, 600)];
     const close = bars[from]?.close;
-    if (close !== undefined) for (let i = from; i < Math.min(until, bars.length); i++) bars[i] = { ...bars[i]!, close };
+    if (close !== undefined) {
+      for (let i = from; i < Math.min(until, bars.length); i++) {
+        bars[i] = { ...bars[i]!, close };
+      }
+    }
     return { bars, closes: bars.map((bar) => bar.close), length: pick(1, seed % 3 ? 50 : 500) };
   });
 

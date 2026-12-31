@@ -17,9 +17,13 @@ async function follow(seed: number, start: number) {
   const listeners = new Set<() => void>();
   datafeed.subscribeBars(request, {
     onBar(bar) {
-      if (bars.at(-1)!.time === bar.time) bars.pop();
+      if (bars.at(-1)!.time === bar.time) {
+        bars.pop();
+      }
       bars.push(bar);
-      for (const listener of listeners) listener();
+      for (const listener of listeners) {
+        listener();
+      }
     },
     onDisconnect() {},
     onReconnect() {},
@@ -38,8 +42,9 @@ function together(bars: readonly Bar[], interval: Interval): Bar[] {
     const time = Math.floor(bar.time / step) * step;
     const last = longer.at(-1);
     const isLastPart = bar.time + PART === time + step;
-    if (last?.time !== time) longer.push({ ...bar, time, closed: isLastPart && bar.closed });
-    else {
+    if (last?.time !== time) {
+      longer.push({ ...bar, time, closed: isLastPart && bar.closed });
+    } else {
       longer[longer.length - 1] = {
         ...last,
         high: Math.max(last.high, bar.high),
@@ -55,7 +60,9 @@ function together(bars: readonly Bar[], interval: Interval): Bar[] {
 
 export const datafeed: Datafeed = {
   async resolveSymbol(symbol) {
-    if (!marketOf(symbol)) throw new Error(`There are no made-up prices of ${symbol}`);
+    if (!marketOf(symbol)) {
+      throw new Error(`There are no made-up prices of ${symbol}`);
+    }
     return {
       id: symbol,
       name: symbol,

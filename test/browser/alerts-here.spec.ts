@@ -51,9 +51,11 @@ const trade = (page: Page, ...prices: number[]) =>
   page.evaluate((prices) => {
     const { feed } = window.chart;
     const bar = window.harness.generateBars(120, { step: 86_400_000 }).at(-1)!;
-    for (const close of prices)
-      for (const { onBar } of [...feed.handlers])
+    for (const close of prices) {
+      for (const { onBar } of [...feed.handlers]) {
         onBar({ ...bar, high: Math.max(bar.high, 200), low: Math.min(bar.low, 1), close });
+      }
+    }
   }, prices);
 
 /** How many streams of prices are open: that of the chart, and one more while an alert waits. */

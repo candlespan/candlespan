@@ -194,7 +194,9 @@ test('the line of an indicator has the menu of its row, and a press on it is sti
     // Down a column until the line is there.
     for (let y = 0; y < 400; y++) {
       const at = { x: 400, y, reach: 1, index: frame.index(400) } as never;
-      if (drawn.layers[0]!.some((layer) => [layer.hit?.(at, frame) ?? []].flat().length)) return [400, y];
+      if (drawn.layers[0]!.some((layer) => [layer.hit?.(at, frame) ?? []].flat().length)) {
+        return [400, y];
+      }
     }
     return null;
   });
@@ -303,8 +305,9 @@ test.describe('with a finger', () => {
     await page.waitForTimeout(600);
     await touch('end', [0, 150, 400]);
     await expect(items(page)).toHaveText([/^Kopiuj cenę/, 'Add alert', /najnowsz/, /skala/i]);
-    for (const { height } of await items(page).evaluateAll((all) => all.map((each) => each.getBoundingClientRect())))
+    for (const { height } of await items(page).evaluateAll((all) => all.map((each) => each.getBoundingClientRect()))) {
       expect(height).toBeGreaterThanOrEqual(44);
+    }
     const box = (await menu(page).boundingBox())!;
     expect([box.x >= 0, box.x + box.width <= 390]).toEqual([true, true]);
     // A finger that moves drags the chart.

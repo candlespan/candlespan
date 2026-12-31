@@ -48,7 +48,9 @@ export const priceOnChart = ({ price, chartPrice }: Trade): number | null =>
 
 /** Null for one without a date. */
 export function whenOf({ time }: ChartEvent): When | null {
-  if (time === null) return null;
+  if (time === null) {
+    return null;
+  }
   return typeof time === 'string' ? { time: readDate(time)!, isDay: true } : { time, isDay: false };
 }
 
@@ -61,7 +63,9 @@ export function instantOf(event: ChartEvent, timezone: string): number {
 const NONE: Counts = { total: 0, buys: 0, sells: 0, kinds: [] };
 
 function countsOf(placed: readonly Placed[]): Counts {
-  if (!placed.length) return NONE;
+  if (!placed.length) {
+    return NONE;
+  }
   const sides = placed.map(({ event }) => (event.kind === 'trade' ? event.side : null));
   const count = (side: string) => sides.filter((each) => each === side).length;
   return {
@@ -119,8 +123,12 @@ export function indexOf(
   const byBar = new Map<number, Placed[]>();
   for (const each of all) {
     const { place } = each;
-    if (place === null || typeof place === 'string') continue;
-    if (!byBar.has(place.index)) byBar.set(place.index, []);
+    if (place === null || typeof place === 'string') {
+      continue;
+    }
+    if (!byBar.has(place.index)) {
+      byBar.set(place.index, []);
+    }
     byBar.get(place.index)!.push(each);
   }
   return { all, slots: [...byBar].sort(([a], [b]) => a - b).map(([index, placed]) => slotOf(index, placed)) };
@@ -175,15 +183,20 @@ export function signsOf(
   spacing = TARGET,
 ): readonly Sign[] {
   // Not one of them would fit. The list still has all of them.
-  if (width < TARGET || height - legendHeight < TARGET) return [];
+  if (width < TARGET || height - legendHeight < TARGET) {
+    return [];
+  }
   const centerOf = (index: number, half = HALF) => Math.min(width - half, Math.max(half, x(index)));
   /** From the first one of each group, so that a chain of near ones does not become one group. */
   const grouped = <T extends { readonly index: number }>(all: readonly T[], size = TARGET) => {
     const groups: T[][] = [];
     for (const each of all) {
       const group = groups.at(-1);
-      if (group && centerOf(each.index, size / 2) - centerOf(group[0]!.index, size / 2) < size) group.push(each);
-      else groups.push([each]);
+      if (group && centerOf(each.index, size / 2) - centerOf(group[0]!.index, size / 2) < size) {
+        group.push(each);
+      } else {
+        groups.push([each]);
+      }
     }
     return groups;
   };
@@ -213,7 +226,7 @@ export function signsOf(
         first: priced[0]!,
         parts: [priced],
       });
-    } else
+    } else {
       row.push(
         ...group.map((each) => ({
           index: each.index,
@@ -222,9 +235,13 @@ export function signsOf(
           hasNoRoom: isAlone,
         })),
       );
+    }
   }
-  for (const { index, row: placed, counts } of visible)
-    if (placed.length) row.push({ index, placed, counts: counts.row });
+  for (const { index, row: placed, counts } of visible) {
+    if (placed.length) {
+      row.push({ index, placed, counts: counts.row });
+    }
+  }
   for (const group of grouped(row.sort((a, b) => a.index - b.index))) {
     const [{ index, placed, hasNoRoom = false }] = group as [Part];
     const counts = group.map((each) => each.counts).reduce(add);

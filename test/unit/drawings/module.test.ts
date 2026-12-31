@@ -95,7 +95,9 @@ test('a line that goes between the press and the drag, or in the middle of it, s
     const { chart, key } = withLine();
     chart.click(495, 164);
     chart.press(495, 164);
-    if (isHeld) chart.drag([505, 150]);
+    if (isHeld) {
+      chart.drag([505, 150]);
+    }
     chart.api.remove(key);
     chart.drag([525, 100]);
     chart.release(525, 100);

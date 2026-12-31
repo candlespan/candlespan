@@ -100,12 +100,20 @@ export class Here {
   }
 
   reasonOf(alert: Alert): Reason {
-    if (alert.fired || alert.paused) return null;
-    if (this.unsaved.has(alert.id)) return 'unsaved';
-    if (alert.symbolId !== this.symbolId) return 'elsewhere';
+    if (alert.fired || alert.paused) {
+      return null;
+    }
+    if (this.unsaved.has(alert.id)) {
+      return 'unsaved';
+    }
+    if (alert.symbolId !== this.symbolId) {
+      return 'elsewhere';
+    }
     const { stream } = this.watched ?? {};
     if (this.standingIds.has(alert.id)) {
-      if (stream?.isFailing) return 'failing';
+      if (stream?.isFailing) {
+        return 'failing';
+      }
       return this.isMissed(alert) ? 'missed' : stream?.isWaiting ? 'waiting' : null;
     }
     return this.reasons.get(alert.id) ?? 'waiting';
@@ -124,7 +132,9 @@ export class Here {
 
   private isMissed(alert: Alert): boolean {
     const { data } = this;
-    if (!data || !alert.bar || this.firing.has(alert.id)) return false;
+    if (!data || !alert.bar || this.firing.has(alert.id)) {
+      return false;
+    }
     const { bars } = data;
     const { missed: before } = this;
     if (before?.bars !== bars) {
@@ -137,11 +147,12 @@ export class Here {
     }
     const { of } = this.missed!;
     let known = of.get(alert);
-    if (known?.count !== bars.length)
+    if (known?.count !== bars.length) {
       of.set(
         alert,
         (known = { count: bars.length, was: known?.was || wasMissed(alert.rule, alert.bar, data, known?.count) }),
       );
+    }
     return known!.was;
   }
 
@@ -151,7 +162,9 @@ export class Here {
     this.watched = null;
     this.standing = [];
     this.basis.end();
-    for (const cancel of this.firing.values()) cancel();
+    for (const cancel of this.firing.values()) {
+      cancel();
+    }
   }
 
   private isRight(alert: Alert, { symbol }: ChartState, data: ChartData): boolean {
@@ -161,7 +174,9 @@ export class Here {
     const past: PastBars = async (interval, before, limit, signal) =>
       datafeed.getBars({ symbol: await datafeed.resolveSymbol(symbol, signal), interval, before, limit }, signal);
     const prices = this.basis.since(alert, data, past, signal);
-    if (prices === 'same') return true;
+    if (prices === 'same') {
+      return true;
+    }
     this.reasons.set(alert.id, prices === 'changed' ? 'check' : prices === 'unknown' ? 'unsure' : 'waiting');
     return false;
   }
@@ -176,10 +191,14 @@ export class Here {
       watched.symbol === symbol &&
       watched.id === data.symbol.id &&
       watched.interval === data.interval;
-    if (isSame && standing.length) return;
+    if (isSame && standing.length) {
+      return;
+    }
     this.watched = null;
     watched?.stream.end();
-    if (!data || !standing.length || this.isEnded) return;
+    if (!data || !standing.length || this.isEnded) {
+      return;
+    }
     const { clock, page, chart, changed } = parts;
     const { interval } = data;
     const { id, tickSize } = data.symbol;
@@ -212,31 +231,46 @@ export class Here {
   /** Tries until it is stored or somebody was faster: the price that was seen does not come again. */
   private async fire(item: Alert, fired: Fired, failures = 0): Promise<void> {
     const { source, list, chart, clock, changed } = this.parts;
-    if (!failures && this.firing.has(item.id)) return;
+    if (!failures && this.firing.has(item.id)) {
+      return;
+    }
     this.firing.set(item.id, () => {});
     let answer: AlertList | null;
     try {
       answer = await source.fire(item, fired);
     } catch (cause) {
-      if (this.isEnded) return;
-      if (!failures) chart.reportError(because('An alert has fired and could not be stored', cause));
+      if (this.isEnded) {
+        return;
+      }
+      if (!failures) {
+        chart.reportError(because('An alert has fired and could not be stored', cause));
+      }
       this.firing.set(
         item.id,
         clock.after(Math.min(POLL, AGAIN * 2 ** failures), () => void this.fire(item, fired, failures + 1)),
       );
-      if (failures + 1 < PATIENCE) return;
+      if (failures + 1 < PATIENCE) {
+        return;
+      }
       this.unsaved.set(item.id, { ...item, fired });
       return changed();
     }
     this.firing.delete(item.id);
     this.unsaved.delete(item.id);
-    if (this.isEnded) return;
+    if (this.isEnded) {
+      return;
+    }
     // Another tab was faster, or somebody has changed it.
-    if (!answer) list.read();
-    else list.take(answer, list.begin());
+    if (!answer) {
+      list.read();
+    } else {
+      list.take(answer, list.begin());
+    }
     changed();
     // Who hears of the change can have signed out.
-    if (!answer || this.isEnded) return;
+    if (!answer || this.isEnded) {
+      return;
+    }
     const now = list.alerts.find(({ id }) => id === item.id);
     this.parts.fired(now?.fired ? now : { ...item, fired });
   }

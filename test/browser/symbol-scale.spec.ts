@@ -10,7 +10,9 @@ async function open(page: Page): Promise<void> {
     const { chart, feed } = window.chart;
     feed.pages = [window.harness.generateBars(120, { step: 86_400_000 })];
     window.addEventListener('keydown', ({ key }) => {
-      if (key === 'e') chart.update({ symbol: 'EURUSD' });
+      if (key === 'e') {
+        chart.update({ symbol: 'EURUSD' });
+      }
     });
   });
 }
@@ -30,7 +32,9 @@ test('a symbol that comes during a drag of the price axis', async ({ page }) => 
   await page.mouse.down();
   let pressed: Promise<void> | undefined;
   for (let i = 0; i < 60; i++) {
-    if (i === 30) pressed = page.keyboard.press('e');
+    if (i === 30) {
+      pressed = page.keyboard.press('e');
+    }
     await page.mouse.move(x, y + (i % 20));
   }
   await pressed;
@@ -53,16 +57,24 @@ for (const [from, inFrame] of [
       let isAsked = false;
       if (inFrame) {
         const draw = () => {
-          if (isAsked) return;
+          if (isAsked) {
+            return;
+          }
           isAsked = true;
           change();
         };
         chart.update({ modules: [window.harness.study('own', { layer: { draw } })] });
-        while (!isAsked) await new Promise(requestAnimationFrame);
-      } else change();
+        while (!isAsked) {
+          await new Promise(requestAnimationFrame);
+        }
+      } else {
+        change();
+      }
       let frames = 0;
       requestAnimationFrame(() => frames++);
-      for (let i = 0; i < 1000 && !chart.state.info; i++) await Promise.resolve();
+      for (let i = 0; i < 1000 && !chart.state.info; i++) {
+        await Promise.resolve();
+      }
       const root = box.querySelector('[role=group]')!;
       const { right, top } = root.getBoundingClientRect();
       root.dispatchEvent(

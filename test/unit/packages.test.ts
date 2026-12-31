@@ -45,8 +45,9 @@ test('all packages have one version, and need exactly that one of the core', () 
 });
 
 test('the build and the checks leave out a framework with all its parts, and nothing else', () => {
-  for (const name of ['@angular/core', 'react', 'react-dom/client', 'vue', 'svelte/store'])
+  for (const name of ['@angular/core', 'react', 'react-dom/client', 'vue', 'svelte/store']) {
     expect(name).toMatch(isPeer);
+  }
   for (const name of [
     '@candlespan/angular',
     '@candlespan/core',
@@ -55,8 +56,9 @@ test('the build and the checks leave out a framework with all its parts, and not
     'svelte-check',
     './react/candlespan-chart.ts',
     '@candlespan/react',
-  ])
+  ]) {
     expect(name).not.toMatch(isPeer);
+  }
 });
 
 test('what is built has one name each, and each name is built', () => {

@@ -44,7 +44,9 @@ test('an indicator and the candles come from the same bars in every frame', asyn
         row!.slice(4),
         legend.split('Close\u00a0')[1],
       ];
-      if (found.some((each) => each !== price)) wrong.push([price, ...found]);
+      if (found.some((each) => each !== price)) {
+        wrong.push([price, ...found]);
+      }
     }
     return { wrong, mixed: studies[0]!.seen.mixed, draws: studies[0]!.seen.draws };
   });
@@ -131,13 +133,19 @@ test('update({ modules }) in one call: one frame, no blank canvas, and who stays
     chart.chart.update({ modules: [c, b] });
     const requested = counter.frameRequests - before;
     const blank = !harness.painted(chart.canvas('base'));
-    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+    for (let i = 0; i < 3; i++) {
+      await new Promise(requestAnimationFrame);
+    }
     const attached = [a, b, c].map(({ seen }) => [seen.attached, seen.cleaned]);
     // The same modules in another order, and in a new array.
     chart.chart.update({ modules: [b, c] });
-    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+    for (let i = 0; i < 3; i++) {
+      await new Promise(requestAnimationFrame);
+    }
     chart.chart.update({ modules: [b, c] });
-    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+    for (let i = 0; i < 3; i++) {
+      await new Promise(requestAnimationFrame);
+    }
     return { requested, blank, attached, frames, again: [b, c].map(({ seen }) => [seen.attached, seen.cleaned]) };
   });
   expect(result).toEqual({
@@ -241,12 +249,20 @@ for (const place of places) {
         ...(!['attach', 'watch'].includes(place) && !place.startsWith('format') && { layer }),
         attach({ addPane, watch }) {
           addPane({ range: { min: 0, max: 1 } });
-          if (place === 'attach') fail();
-          if (place === 'watch') watch((state) => !state.live && fail());
-          if (place === 'format') addPane({ range: { min: 0, max: 1 }, format: fail });
+          if (place === 'attach') {
+            fail();
+          }
+          if (place === 'watch') {
+            watch((state) => !state.live && fail());
+          }
+          if (place === 'format') {
+            addPane({ range: { min: 0, max: 1 }, format: fail });
+          }
           // While only the crosshair moves, the layout of the frame before stays.
           const format = () => (picture.layout && window.act ? fail() : '');
-          if (place === 'format under the crosshair') addPane({ range: { min: 0, max: 1 }, format });
+          if (place === 'format under the crosshair') {
+            addPane({ range: { min: 0, max: 1 }, format });
+          }
         },
       });
       window.act = null;
@@ -263,7 +279,9 @@ for (const place of places) {
       await control(page, 'setCrosshair', { x: 300, y: top + 20 });
       await control(page, 'setCrosshair', null);
     }
-    if (place === 'watch') await page.evaluate(() => window.chart.feed.disconnect());
+    if (place === 'watch') {
+      await page.evaluate(() => window.chart.feed.disconnect());
+    }
     await nextFrame(page);
     if (place === 'watch') {
       await page.evaluate(() => {
@@ -289,7 +307,9 @@ for (const place of places) {
     const other = await page.evaluateHandle(async () => {
       const { harness } = window;
       const other = harness.mount({ bars: 300, chart: { modules: [harness.study('good')] } });
-      while (!other.box.textContent!.includes('Close\u00a0')) await new Promise(requestAnimationFrame);
+      while (!other.box.textContent!.includes('Close\u00a0')) {
+        await new Promise(requestAnimationFrame);
+      }
       const last = harness.generateBars(300, { step: 86_400_000 }).at(-1)!;
       other.feed.emit({ ...last, close: 101.25 });
       return other;
@@ -320,7 +340,9 @@ test('symbol change: no value of the old symbol in the legend, also in onChange'
     return seen;
   });
   expect(seen).toHaveLength(2);
-  for (const text of seen) expect(text).not.toMatch(/\d\d\.\d\d|main|own/);
+  for (const text of seen) {
+    expect(text).not.toMatch(/\d\d\.\d\d|main|own/);
+  }
   expect(seen[1]).toContain('MSFT · 1D');
   await nextFrame(page);
   expect(await rows(page)).toEqual([]);
@@ -349,7 +371,9 @@ test('a hidden chart gets a module, then is shown', async ({ page }) => {
       new Promise((resolve) => {
         // Created after the chart's observer, so it runs after it, still before the paint.
         new ResizeObserver(([entry]) => {
-          if (!entry!.contentRect.width) return;
+          if (!entry!.contentRect.width) {
+            return;
+          }
           const { chart, harness } = window;
           const { panes } = (chart.chart as unknown as { picture: { layout: { panes: unknown[] } } }).picture.layout;
           const row = chart.box.querySelector('[data-part=legend-row]')?.textContent;
@@ -411,7 +435,9 @@ test('destroy removes elements, listeners and panes', async ({ page }) => {
       actions: [{ icon: 'remove', label: 'Remove', run() {} }],
     });
     const { box, chart, feed } = harness.mount({ chart: { modules: [module] } });
-    while (!box.querySelector('[data-part=legend-row]')) await new Promise(requestAnimationFrame);
+    while (!box.querySelector('[data-part=legend-row]')) {
+      await new Promise(requestAnimationFrame);
+    }
     const shown = input.isConnected;
     chart.destroy();
     const calls = [module.seen.draws, module.seen.states.length];

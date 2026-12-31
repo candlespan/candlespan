@@ -29,14 +29,18 @@ const MANY = 5000;
 const NO_BARS: readonly Bar[] = Object.freeze([]);
 
 function reaches({ bars: [oldest], state, complete, interval }: Omit<Shown, 'missing'>, time: number): boolean {
-  if (complete || !oldest) return complete || state.kind === 'empty';
+  if (complete || !oldest) {
+    return complete || state.kind === 'empty';
+  }
   // The first one also for a time that is no date, such as Infinity.
   return oldest.time <= time || startOf(oldest.time, interval) <= startOf(time, interval);
 }
 
 function missingAt(shown: Omit<Shown, 'missing'>, view: number): Missing {
   const { state, olderFailed } = shown;
-  if (state.kind === 'loading') return 'loading';
+  if (state.kind === 'loading') {
+    return 'loading';
+  }
   // Not to and fro with each try.
   return state.kind !== 'ready' || reaches(shown, view) ? null : olderFailed ? 'failed' : 'loading';
 }
@@ -83,7 +87,9 @@ export class LoadedSymbol implements OtherSymbol {
     this.chart = chart;
     this.place = place;
     const ifItCounts = (act: () => void) => {
-      if (this.interval && !this.removed) act();
+      if (this.interval && !this.removed) {
+        act();
+      }
     };
     this.loader = chart.createLoader(datafeed, {
       onBars: () => {
@@ -99,7 +105,9 @@ export class LoadedSymbol implements OtherSymbol {
       onError: (error) =>
         ifItCounts(() => {
           // One of an older page is no other state.
-          if (this.now().missing !== this.told) this.tell();
+          if (this.now().missing !== this.told) {
+            this.tell();
+          }
           chart.report(owner, `${name}: ${error.message}`, error);
         }),
       oldestNeeded: () => this.view,
@@ -124,7 +132,9 @@ export class LoadedSymbol implements OtherSymbol {
   }
 
   set isBehind(next: boolean) {
-    if (this.behind === next) return;
+    if (this.behind === next) {
+      return;
+    }
     this.behind = next;
     this.tell();
   }
@@ -148,7 +158,9 @@ export class LoadedSymbol implements OtherSymbol {
 
   get message(): string | null {
     const { state } = this.shown;
-    if (state === BEHIND) return translate(this.chart.language(), 'Not from the data source of the chart');
+    if (state === BEHIND) {
+      return translate(this.chart.language(), 'Not from the data source of the chart');
+    }
     return state.kind === 'failed' ? translate(this.chart.language(), state.message) : null;
   }
 
@@ -161,14 +173,20 @@ export class LoadedSymbol implements OtherSymbol {
 
   readonly reload = (datafeed?: Datafeed): void => {
     // From here on it is one of its own, whatever the chart gets.
-    if (datafeed) this.follows = false;
-    if (!this.behind || this.removed) return this.reloadFrom(datafeed);
+    if (datafeed) {
+      this.follows = false;
+    }
+    if (!this.behind || this.removed) {
+      return this.reloadFrom(datafeed);
+    }
     this.behind = false;
     this.startOver(datafeed ?? this.place.joins());
   };
 
   readonly remove = (): void => {
-    if (this.removed) return;
+    if (this.removed) {
+      return;
+    }
     this.removed = true;
     this.state = { kind: 'empty' };
     this.place.gone();
@@ -177,8 +195,12 @@ export class LoadedSymbol implements OtherSymbol {
   };
 
   load(interval: Interval): void {
-    if (this.removed) return;
-    if (this.fresh) this.known = null;
+    if (this.removed) {
+      return;
+    }
+    if (this.fresh) {
+      this.known = null;
+    }
     this.interval = interval;
     const { fresh } = this;
     this.fresh = false;
@@ -195,23 +217,32 @@ export class LoadedSymbol implements OtherSymbol {
   }
 
   reloadFrom(datafeed = this.feed): void {
-    if (this.removed) return;
+    if (this.removed) {
+      return;
+    }
     this.feed = datafeed;
-    if (!this.interval) this.fresh = true;
-    else {
-      if (this.state.kind !== 'ready') this.known = null;
+    if (!this.interval) {
+      this.fresh = true;
+    } else {
+      if (this.state.kind !== 'ready') {
+        this.known = null;
+      }
       this.loader.reload(datafeed);
     }
   }
 
   /** Nothing of the datafeed before is seen until the new bars are there. */
   startOver(datafeed: Datafeed): void {
-    if (this.removed) return;
+    if (this.removed) {
+      return;
+    }
     this.feed = datafeed;
     this.fresh = true;
     const { interval } = this;
     this.clear();
-    if (interval) this.load(interval);
+    if (interval) {
+      this.load(interval);
+    }
   }
 
   /**
@@ -219,18 +250,27 @@ export class LoadedSymbol implements OtherSymbol {
    * that the chart has.
    */
   need(view: number, ask: number, first = ask): void {
-    if (!this.interval || this.removed || this.behind) return;
+    if (!this.interval || this.removed || this.behind) {
+      return;
+    }
     this.view = view;
-    if (!reaches(this.now(), ask)) this.loader.needOlder();
-    else this.dropBefore(Math.min(ask, first));
-    if (this.now().missing !== this.told) this.tell();
+    if (!reaches(this.now(), ask)) {
+      this.loader.needOlder();
+    } else {
+      this.dropBefore(Math.min(ask, first));
+    }
+    if (this.now().missing !== this.told) {
+      this.tell();
+    }
   }
 
   /** The chart has let its oldest bars go, and nothing needs those of this symbol from before them. */
   private dropBefore(time: number): void {
     const { bars } = this.loader;
     const count = countFirst(bars.length, (i) => bars[i]!.time <= time) - 1;
-    if (count >= MANY) this.loader.dropOldest(count);
+    if (count >= MANY) {
+      this.loader.dropOldest(count);
+    }
   }
 
   /** Its bars begin no later than this bar of the chart, or there are no older ones. */
@@ -265,7 +305,9 @@ export class LoadedSymbol implements OtherSymbol {
   private now(): Shown {
     const { loader, interval, state } = this;
     const isKnown = interval !== null && !this.removed;
-    if (isKnown && loader.symbol) this.known = loader.symbol;
+    if (isKnown && loader.symbol) {
+      this.known = loader.symbol;
+    }
     const isOn = isKnown && !this.behind;
     const shown = {
       info: this.known,

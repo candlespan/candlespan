@@ -22,8 +22,9 @@ test('a trend line: one line between its points, and what extends it is handed o
   const line = { line: points, extend: undefined, color, width: 2, dashed: false };
   expect(trendLine.shapes({ ...two, inputs })).toEqual([line]);
   expect(trendLine.shapes({ ...two, inputs: { ...inputs, style: 'dashed' } })).toEqual([{ ...line, dashed: true }]);
-  for (const extend of ['right', 'both'] as const)
+  for (const extend of ['right', 'both'] as const) {
     expect(trendLine.shapes({ ...two, inputs: { ...inputs, extend } })).toEqual([{ ...line, extend }]);
+  }
   expect([trendLine.inputs.extend.default, ray.inputs.extend.default]).toEqual(['none', 'right']);
 });
 
@@ -138,8 +139,9 @@ test('which texts are levels', () => {
     undefined,
     undefined,
   ]);
-  for (const levels of ['', '0; 1', '1e3', 'Infinity', Array(21).fill('1').join(' ')])
+  for (const levels of ['', '0; 1', '1e3', 'Infinity', Array(21).fill('1').join(' ')]) {
     expect(wrong(levels)).toContain('1 to 20 numbers between spaces');
+  }
   expect(() => checkInputs(trendLine, { text: 'x'.repeat(101) })).toThrow('at most 100 characters');
 });
 

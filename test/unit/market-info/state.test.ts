@@ -52,8 +52,9 @@ test.each<[string, MarketHours, string, string]>([
   ],
   ['a market that never closes', HOURS.coins, '2026-12-25T12:00Z', 'open'],
 ])('%s', (_, hours, time, state) => {
-  if (state.endsWith('opens'))
+  if (state.endsWith('opens')) {
     return expect(at(time, hours)).toMatch(/^closed \| Christmas \| begins main 2026-12-27T23:00/);
+  }
   expect(at(time, hours)).toBe(state);
 });
 

@@ -22,12 +22,16 @@ const INSIDE = {
 
 /** For what opens from a button in a capsule: it is none itself. */
 export function leaveCapsule({ style }: HTMLElement): void {
-  for (const name of Object.keys(INSIDE)) style.setProperty(name, 'initial');
+  for (const name of Object.keys(INSIDE)) {
+    style.setProperty(name, 'initial');
+  }
 }
 
 /** For an element with a surface of its own. */
 export function beCapsule({ style }: HTMLElement): void {
-  for (const [name, value] of Object.entries(INSIDE)) style.setProperty(name, value);
+  for (const [name, value] of Object.entries(INSIDE)) {
+    style.setProperty(name, value);
+  }
 }
 
 export function createCapsule(attributes: Record<string, string> = {}): HTMLElement {
@@ -51,6 +55,9 @@ export function createCapsule(attributes: Record<string, string> = {}): HTMLElem
 
 /** Says of which kind a button is. One without a kind stands alone. */
 export function setKind(element: HTMLElement, kind: Kind | undefined): void {
-  if (kind) element.dataset.kind = kind;
-  else delete element.dataset.kind;
+  if (kind) {
+    element.dataset.kind = kind;
+  } else {
+    delete element.dataset.kind;
+  }
 }

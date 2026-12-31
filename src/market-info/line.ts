@@ -39,11 +39,17 @@ export function addLine({ main, addElement }: Pick<ModuleChart, 'main' | 'addEle
       // Another wording is not spoken, such as the next opening after midnight.
       const is = state ? `${state.is} ${state.reason} ${state.certain || state.is !== 'open'}` : text ? 'doubt' : '';
       const isFirst = last.about !== about || !last.is;
-      if (!isFirst && is === last.is) return;
+      if (!isFirst && is === last.is) {
+        return;
+      }
       last = { about, is };
-      if (text) setText(spoken, text);
-      else if (!isFirst && state) setText(spoken, stateName(state, words));
-      else setText(spoken, '');
+      if (text) {
+        setText(spoken, text);
+      } else if (!isFirst && state) {
+        setText(spoken, stateName(state, words));
+      } else {
+        setText(spoken, '');
+      }
     },
   };
 }

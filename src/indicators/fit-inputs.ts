@@ -16,14 +16,18 @@ export function fitInputs(definition: IndicatorDefinition & Pick<Rules, 'read'>,
   const read: unknown = definition.read ? definition.read(own) : own;
   const given = isObject(read) ? (read as InputValues) : {};
   const first = checkInputs(definition, given, english);
-  if ('values' in first) return { values: first.values, lost: {} };
+  if ('values' in first) {
+    return { values: first.values, lost: {} };
+  }
   const { errors } = first;
   const lost = Object.fromEntries(
     Object.entries(errors).filter(([name]) => !name || !definition.read || Object.hasOwn(definition.inputs, name)),
   );
   const fitting = Object.fromEntries(Object.entries(given).filter(([name]) => !Object.hasOwn(errors, name)));
   const second = checkInputs(definition, fitting, english);
-  if ('values' in second) return { values: second.values, lost };
+  if ('values' in second) {
+    return { values: second.values, lost };
+  }
   const defaults = Object.fromEntries(Object.entries(definition.inputs).map(([name, input]) => [name, input.default]));
   return { values: Object.freeze(defaults), lost: { ...lost, ...second.errors } };
 }

@@ -23,8 +23,11 @@ function drawn(bar: Bar, { dpr = 1, barWidth = 10, hollow = true, wicks = true }
 function pixels(rects: ReturnType<typeof drawn>): Map<string, number> {
   const painted = new Map<string, number>();
   for (const { x, y, w, h } of rects) {
-    for (let i = x; i < x + w; i++)
-      for (let j = y; j < y + h; j++) painted.set(`${i},${j}`, (painted.get(`${i},${j}`) ?? 0) + 1);
+    for (let i = x; i < x + w; i++) {
+      for (let j = y; j < y + h; j++) {
+        painted.set(`${i},${j}`, (painted.get(`${i},${j}`) ?? 0) + 1);
+      }
+    }
   }
   return painted;
 }

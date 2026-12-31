@@ -8,8 +8,12 @@ type Listener<State> = (state: State) => void;
  * three levels down. What the page put below them could refer to itself, so there only the same object is equal.
  */
 export function same(a: unknown, b: unknown, depth = 3): boolean {
-  if (Object.is(a, b)) return true;
-  if (!depth || !isObject<Record<string, unknown>>(a) || !isObject<Record<string, unknown>>(b)) return false;
+  if (Object.is(a, b)) {
+    return true;
+  }
+  if (!depth || !isObject<Record<string, unknown>>(a) || !isObject<Record<string, unknown>>(b)) {
+    return false;
+  }
   const keys = Object.keys(a);
   return keys.length === Object.keys(b).length && keys.every((key) => key in b && same(a[key], b[key], depth - 1));
 }
@@ -43,20 +47,27 @@ export class StateStore<State extends object = ChartState> {
     const entries = Object.entries(next).map(
       ([key, value]) => [key, same(old[key], value, key === 'info' ? 4 : 3) ? old[key] : value] as const,
     );
-    if (entries.every(([key, value]) => value === old[key])) return () => {};
+    if (entries.every(([key, value]) => value === old[key])) {
+      return () => {};
+    }
     const held = Object.freeze(Object.fromEntries(entries)) as unknown as State;
     this.state = held;
     return () => {
       // Called by a watcher: the running report tells it, after that watcher has returned. A newer one has told its own.
-      if (!this.telling && this.state === held) this.report([...this.watchers]);
+      if (!this.telling && this.state === held) {
+        this.report([...this.watchers]);
+      }
     };
   }
 
   /** With `now` the listener also hears the current state, before this returns. */
   watch(listener: Listener<State>, now = false): () => void {
     this.watchers.add(listener);
-    if (now && this.telling) this.tell(listener, this.state);
-    else if (now) this.report([listener]);
+    if (now && this.telling) {
+      this.tell(listener, this.state);
+    } else if (now) {
+      this.report([listener]);
+    }
     return () => void this.watchers.delete(listener);
   }
 
@@ -70,11 +81,16 @@ export class StateStore<State extends object = ChartState> {
           this.tell(listener, told);
           return this.state !== told;
         });
-        if (!changer) return;
-        if (round === MAX_ROUNDS)
+        if (!changer) {
+          return;
+        }
+        if (round === MAX_ROUNDS) {
           console.error('candlespan: state listeners keep changing the state, now ignoring them');
+        }
         // The others still have to end on the state that the chart is in. An ignored one can end on an older state.
-        if (round >= MAX_ROUNDS) ignored.add(changer);
+        if (round >= MAX_ROUNDS) {
+          ignored.add(changer);
+        }
         // Start over with the newer state.
         listeners = [...this.watchers].filter((listener) => !ignored.has(listener));
       }
@@ -84,7 +100,9 @@ export class StateStore<State extends object = ChartState> {
   }
 
   private tell(listener: Listener<State>, state: State): void {
-    if (!this.watchers.has(listener)) return;
+    if (!this.watchers.has(listener)) {
+      return;
+    }
     try {
       listener(state);
     } catch (error) {

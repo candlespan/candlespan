@@ -35,7 +35,8 @@ test('every file of the examples stays as it is to the letter', () => {
     const all = [...pieces(code, path.endsWith('.html'))];
     expect(all.map(({ text }) => text).join('')).toBe(code);
     // A quote that begins in the wrong place leaves another one over.
-    if (path.endsWith('.ts') && path !== 'highlight.ts')
+    if (path.endsWith('.ts') && path !== 'highlight.ts') {
       expect(all.filter(({ kind, text }) => !kind && /['"`]/.test(text))).toEqual([]);
+    }
   }
 });

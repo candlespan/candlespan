@@ -43,8 +43,12 @@ function rowsOf(
   answer: readonly LayoutAnswer[] | LayoutsRefused,
   isAnswer: (row: unknown) => boolean,
 ): readonly LayoutAnswer[] {
-  if (isObject(answer) && 'refused' in answer) throw new Refused(answer.refused);
-  if (Array.isArray(answer) && answer.every(isAnswer)) return answer;
+  if (isObject(answer) && 'refused' in answer) {
+    throw new Refused(answer.refused);
+  }
+  if (Array.isArray(answer) && answer.every(isAnswer)) {
+    return answer;
+  }
   throw new TypeError('layouts: the storage has to answer with a list of { id, rev, value, at }');
 }
 
@@ -85,7 +89,9 @@ export class LayoutSync {
   /** Something has changed in the book. `soon`: milliseconds. */
   later(soon = SOON): void {
     // After a failure the next try has its time.
-    if (this.isOver || this.failures || !this.toSend().length) return;
+    if (this.isOver || this.failures || !this.toSend().length) {
+      return;
+    }
     const now = this.clock.now();
     this.waitsSince ??= now;
     this.plan(Math.min(soon, Math.max(0, this.waitsSince + LATEST - now)));
@@ -101,15 +107,21 @@ export class LayoutSync {
     this.isAgain = true;
     return (this.running ??= this.rounds().finally(() => {
       this.running = undefined;
-      if (this.isAgain && !this.failures && !this.isOver) void this.run();
+      if (this.isAgain && !this.failures && !this.isOver) {
+        void this.run();
+      }
     }));
   }
 
   /** The page may end now, so nobody waits for an answer. */
   leave(): void {
     const rows = this.isOver ? [] : this.toSend();
-    if (!rows.length) return;
-    for (const row of rows) this.book.sending(row);
+    if (!rows.length) {
+      return;
+    }
+    for (const row of rows) {
+      this.book.sending(row);
+    }
     this.mustLoad = true;
     const { signal } = new AbortController();
     new Promise((start) => start(this.storage.save(rows.map(changeOf), { signal, leaving: true }))).catch(() => {});
@@ -140,11 +152,15 @@ export class LayoutSync {
     try {
       for (let conflicts = 0; this.isAgain && !this.isOver; conflicts++) {
         this.isAgain = false;
-        if (this.mustLoad) await this.loadAll();
+        if (this.mustLoad) {
+          await this.loadAll();
+        }
         await this.saveAll();
         // Not after the load already: a storage that gives and does not take would be asked every second.
         this.failures = 0;
-        if (conflicts > 10) throw new Error('layouts: the storage answers with something else than it has stored');
+        if (conflicts > 10) {
+          throw new Error('layouts: the storage answers with something else than it has stored');
+        }
       }
     } catch (error) {
       this.failed(error);
@@ -156,7 +172,9 @@ export class LayoutSync {
     this.mustLoad = false;
     const before = this.book.rows;
     const rows = rowsOf(await this.ask((call) => this.storage.load(call)), isRow) as readonly LayoutRow[];
-    if (this.isOver) return;
+    if (this.isOver) {
+      return;
+    }
     this.book.takeAll(rows, before);
     this.refused.clear();
     this.hasLoaded = true;
@@ -166,17 +184,23 @@ export class LayoutSync {
 
   private async saveAll(): Promise<void> {
     const sent = this.toSend();
-    if (!sent.length || this.isOver) return;
+    if (!sent.length || this.isOver) {
+      return;
+    }
     const asked = sent.map((row) => this.book.sending(row));
     const answers = rowsOf(
       await this.ask((call) => this.storage.save(sent.map(changeOf), call)),
       (each) => isRow(each) || isObject((each as { refused?: unknown } | null)?.refused),
     );
-    if (this.isOver) return;
+    if (this.isOver) {
+      return;
+    }
     for (const row of asked) {
       const { id, value } = row;
       const answer = answers.find((each) => each.id === id);
-      if (!answer) throw new TypeError(`layouts: the storage has no answer for "${id}"`);
+      if (!answer) {
+        throw new TypeError(`layouts: the storage has no answer for "${id}"`);
+      }
       if ('refused' in answer) {
         this.refused.set(id, { value, shown: answer.refused });
         this.book.refuse(row);
@@ -188,7 +212,9 @@ export class LayoutSync {
     // First: with the first row of a person the store adds what the charts had before.
     this.changed();
     // What has changed meanwhile, or was put together with something newer.
-    if (this.toSend().length) this.isAgain = true;
+    if (this.toSend().length) {
+      this.isAgain = true;
+    }
   }
 
   private toSend(): readonly Row[] {
@@ -198,13 +224,17 @@ export class LayoutSync {
   }
 
   private failed(error: unknown): void {
-    if (this.isOver) return;
+    if (this.isOver) {
+      return;
+    }
     this.mustLoad = true;
     this.problem = error instanceof Refused ? error.shown : null;
     this.plan(Math.min(1000 * 2 ** this.failures++, LONGEST_WAIT));
     this.changed();
     // The first one of several in a row.
-    if (this.failures === 1 && !this.problem) this.onError(error);
+    if (this.failures === 1 && !this.problem) {
+      this.onError(error);
+    }
   }
 
   private plan(milliseconds: number): void {

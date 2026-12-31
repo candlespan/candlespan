@@ -18,12 +18,20 @@ test('the same pixels as the candles of the chart', () => {
   const random = randomSource(7);
   const candle = (open: number, high: number, low: number, close: number) => ({ time: 0, open, high, low, close });
   const bars = Array.from({ length: 200 }, (_, i) => {
-    if (i === 199) return candle(9, 9, 9, 9); // the lowest one, at the edge of the pane
+    if (i === 199) {
+      return candle(9, 9, 9, 9); // the lowest one, at the edge of the pane
+    }
     // Begin in the last half pixel above the edge when the range cuts them: a body, and a wick.
-    if (i === 198) return candle(30, 50, 10, 15);
-    if (i === 197) return candle(20, 30, 12, 14);
+    if (i === 198) {
+      return candle(30, 50, 10, 15);
+    }
+    if (i === 197) {
+      return candle(20, 30, 12, 14);
+    }
     const [open, close] = [20 + 60 * random(), 20 + 60 * random()];
-    if (i % 5 === 0) return candle(open, open, open, open);
+    if (i % 5 === 0) {
+      return candle(open, open, open, open);
+    }
     return candle(
       open,
       Math.max(open, close) + 10 * random(),

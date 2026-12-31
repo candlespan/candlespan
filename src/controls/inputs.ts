@@ -78,18 +78,28 @@ export function reasonAgainst(field: Field, value: unknown, text: ModuleChart['t
       return oneOf(Object.keys(PRICES), value);
     case 'text': {
       const { max = 200 } = field;
-      if (typeof value !== 'string') return 'Not a text';
+      if (typeof value !== 'string') {
+        return 'Not a text';
+      }
       return value.length <= max ? null : `Longer than ${max} characters`;
     }
     case 'integer':
     case 'number':
     case 'percent': {
       const { type, min, max } = field;
-      if (typeof value !== 'number' || !Number.isFinite(value)) return text('Not a number');
-      if (type === 'integer' && !Number.isInteger(value)) return text('Whole numbers only');
+      if (typeof value !== 'number' || !Number.isFinite(value)) {
+        return text('Not a number');
+      }
+      if (type === 'integer' && !Number.isInteger(value)) {
+        return text('Whole numbers only');
+      }
       // Written so that a limit that is NaN fails too.
-      if (min !== undefined && !(value >= min)) return text('At least {min}', { min });
-      if (max !== undefined && !(value <= max)) return text('At most {max}', { max });
+      if (min !== undefined && !(value >= min)) {
+        return text('At least {min}', { min });
+      }
+      if (max !== undefined && !(value <= max)) {
+        return text('At most {max}', { max });
+      }
       return null;
     }
     default:
@@ -102,7 +112,9 @@ export const inPercent = (share: number): number => Number((share * 100).toPreci
 
 /** As `reasonAgainst`, with the limits as the form shows them. */
 export function reasonInForm(field: Field, value: unknown, text: ModuleChart['text']): string | null {
-  if (field.type !== 'percent') return reasonAgainst(field, value, text);
+  if (field.type !== 'percent') {
+    return reasonAgainst(field, value, text);
+  }
   return reasonAgainst(field, value, (english, values = {}) =>
     text(
       english,

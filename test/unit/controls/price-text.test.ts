@@ -2,8 +2,9 @@ import { expect, test } from 'vitest';
 import { readPrice, typedPrice } from '../../../src/controls/price-text.ts';
 
 test.each(['en', 'de', 'pl'])('a point and a comma are the same sign in "%s"', (locale) => {
-  for (const text of ['48.5', '48,5', ' 48.5 ', '48.50'])
+  for (const text of ['48.5', '48,5', ' 48.5 ', '48.50']) {
     expect(readPrice(text, locale), text).toEqual({ price: 48.5 });
+  }
   expect(readPrice('49.', locale)).toEqual({ price: 49 });
   expect(readPrice(',5', locale)).toEqual({ price: 0.5 });
 });

@@ -16,7 +16,9 @@ export interface Picture {
 
 /** So many bars later it is drawn, below 0 earlier. */
 export function shiftOf(plot: Plot, inputs: InputValues): number {
-  if (plot.type === 'columns') return 0;
+  if (plot.type === 'columns') {
+    return 0;
+  }
   const count = (of: number | string | undefined) => (typeof of === 'string' ? (inputs[of] as number) : (of ?? 0));
   return (plot.type === 'mark' ? 0 : count(plot.ahead)) - count(plot.back);
 }
@@ -40,7 +42,9 @@ function drawColumns(
   const zero = y(0);
   for (let i = from; i <= to; i++) {
     const value = values[i]!;
-    if (Number.isNaN(value)) continue;
+    if (Number.isNaN(value)) {
+      continue;
+    }
     painter.rect(
       x(i) - bodyWidth / 2,
       zero,
@@ -60,7 +64,9 @@ export function distanceToPlot(
   shift: number,
 ): number {
   const y = (bar: number) => frame.y(values[bar - shift] ?? NaN);
-  if (type !== 'columns') return nearLine(frame, at, y);
+  if (type !== 'columns') {
+    return nearLine(frame, at, y);
+  }
   const [zero, end] = [frame.y(0), y(at.index)];
   // Below 0 in a column.
   return Number.isNaN(end) ? Infinity : Math.max(0, Math.min(zero, end) - at.y, at.y - Math.max(zero, end));
@@ -68,9 +74,13 @@ export function distanceToPlot(
 
 export function drawPlot(painter: Painter, frame: Frame, picture: Picture): void {
   const { plot, values, inputs, colorAt } = picture;
-  if (plot.type === 'columns') return drawColumns(painter, frame, picture);
+  if (plot.type === 'columns') {
+    return drawColumns(painter, frame, picture);
+  }
   // Not here: they need to know what else stands at a bar.
-  if (plot.type === 'mark') return;
+  if (plot.type === 'mark') {
+    return;
+  }
   const isLine = plot.type === 'line';
   const width = plot.width === undefined ? (isLine ? LINE_WIDTH : POINT_WIDTH) : (inputs[plot.width] as number);
   const shift = shiftOf(plot, inputs);
@@ -92,9 +102,14 @@ export function drawPlot(painter: Painter, frame: Frame, picture: Picture): void
       color = next;
     }
     // A line from a point to itself is a dot.
-    if (!isLine) points.push(...point, ...point, NaN, NaN);
-    else points.push(...point);
-    if (isLine && !isGap(i) && isGap(i - 1) && isGap(i + 1)) painter.line([...point, ...point], width, color);
+    if (!isLine) {
+      points.push(...point, ...point, NaN, NaN);
+    } else {
+      points.push(...point);
+    }
+    if (isLine && !isGap(i) && isGap(i - 1) && isGap(i + 1)) {
+      painter.line([...point, ...point], width, color);
+    }
   }
   end();
 }

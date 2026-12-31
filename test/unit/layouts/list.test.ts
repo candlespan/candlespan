@@ -33,8 +33,9 @@ test('without a place of its own a page opens the layout that was stored last', 
     ['a', 1],
     ['b', 7],
     ['c', 3],
-  ] as const)
+  ] as const) {
     browser.all.set(`row/${id}`, row(layout(id), at));
+  }
   const { store } = pageOf(browser.tab());
   expect([store.state.open, store.state.savedAt]).toEqual(['b', 7]);
 });
@@ -48,8 +49,9 @@ test('the list is by name, and those of one name always in the same order', () =
     ['y', 'Same'],
     ['2', null],
     ['3', 'a'],
-  ] as const)
+  ] as const) {
     browser.all.set(`row/${id}`, row(layout(name)));
+  }
   expect(pageOf(browser.tab()).store.state.layouts.map(({ id }) => id)).toEqual(['2', '3', '1', 'x', 'y', 'z']);
 });
 
@@ -189,7 +191,9 @@ test('opening one that is not there, or the open one, changes nothing', () => {
   const { store, main, a, b } = two();
   store.remove(a);
   main.own.shown = 0;
-  for (const id of ['nobody', 'person', a, b]) store.open(id);
+  for (const id of ['nobody', 'person', a, b]) {
+    store.open(id);
+  }
   expect([store.state.open, main.own.shown, store.state.canUndo]).toEqual([b, 0, { is: 'removed', name: 'A' }]);
 });
 
@@ -229,7 +233,9 @@ test('a listener that throws is told and stops no other one, and one that has en
   let isBad = false;
   let endOther: (() => void) | undefined;
   store.watch(() => {
-    if (isBad) throw new Error('mine');
+    if (isBad) {
+      throw new Error('mine');
+    }
     endOther?.();
   });
   const other = vi.fn();
@@ -277,8 +283,9 @@ test('texts in the browser that are no layouts do no harm, also a setting of a p
     ['row/null', 'null'],
     ['row/list', '[]'],
     ['row/no-time', '{"value":{"version":1,"name":"No time","charts":{}}}'],
-  ] as const)
+  ] as const) {
     browser.all.set(name, text);
+  }
   browser.all.set('row/person', row({ version: 2, settings: {} }));
   browser.all.set('row/next', row({ version: 2, name: 5 }));
   const { store, chart, names } = pageOf(browser.tab());
@@ -325,7 +332,9 @@ test('a page without a server that is hidden, seen again and ended', async () =>
   let seen = (_: boolean) => {};
   let watching = 0;
   const watch = (hears?: typeof seen) => {
-    if (hears) seen = hears;
+    if (hears) {
+      seen = hears;
+    }
     watching++;
     return () => void watching--;
   };

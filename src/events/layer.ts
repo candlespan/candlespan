@@ -54,7 +54,9 @@ export class EventLayer implements Layer {
   draw(painter: Painter, frame: Frame): void {
     const { feeds, looks, read, moved, hasFinger } = this.parts;
     const { theme, from, to } = frame;
-    if (this.kept?.theme !== theme) this.kept = { theme, of: signColors(theme, read) };
+    if (this.kept?.theme !== theme) {
+      this.kept = { theme, of: signColors(theme, read) };
+    }
     const colors = this.kept.of;
     const { index } = this.follow();
     this.drawn = signsOf(index, frame, hasFinger() ? TARGET : TIGHT).map((sign) =>
@@ -64,12 +66,16 @@ export class EventLayer implements Layer {
     this.index = index;
     this.bars = { from, to };
     feeds.drawn(frame);
-    if (isMoved) moved();
+    if (isMoved) {
+      moved();
+    }
   }
 
   hit(at: PointerAt): Hit | null {
     const found = signAt(this.drawn, at);
-    if (!at.touch) this.parts.hover(found?.drawn ?? null);
+    if (!at.touch) {
+      this.parts.hover(found?.drawn ?? null);
+    }
     return found && hitOf(found.drawn, found.distance, this.actions);
   }
 }

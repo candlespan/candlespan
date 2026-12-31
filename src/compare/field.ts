@@ -104,7 +104,9 @@ export function compareField(chart: ModuleChart, on: FieldEvents): CompareField 
         root.style,
         field && !narrow ? { flex: '1 1 96px', maxWidth: '176px' } : { flex: 'none', maxWidth: '' },
       );
-      if (!field) return;
+      if (!field) {
+        return;
+      }
       const over = {
         position: 'absolute',
         left: '8px',
@@ -119,20 +121,28 @@ export function compareField(chart: ModuleChart, on: FieldEvents): CompareField 
     };
     const draw = () => {
       opener.show({ label: text('Compare'), icon: PLUS, iconOnly: true, look: 'quiet', disabled: false, busy: false });
-      if (field) fill(field, content);
+      if (field) {
+        fill(field, content);
+      }
     };
     const close = (how?: 'escape' | 'away') => {
       const old = field;
-      if (!old) return;
+      if (!old) {
+        return;
+      }
       field = undefined;
       place();
-      if (how === 'escape') back();
+      if (how === 'escape') {
+        back();
+      }
       old.destroy();
       old.element.remove();
     };
     /** In a wide row the field is ready for the next one. In a narrow one it covers the other controls. */
     const picked = () => {
-      if (narrow) close('escape');
+      if (narrow) {
+        close('escape');
+      }
     };
     const open = (focus: () => void) => {
       back = focus;
@@ -159,8 +169,11 @@ export function compareField(chart: ModuleChart, on: FieldEvents): CompareField 
         return field;
       },
       open(focus: () => void) {
-        if (field) field.focus();
-        else open(focus);
+        if (field) {
+          field.focus();
+        } else {
+          open(focus);
+        }
       },
       show(next: FieldContent) {
         content = next;
@@ -171,7 +184,9 @@ export function compareField(chart: ModuleChart, on: FieldEvents): CompareField 
         // First: the chart takes the focus from what goes.
         takeOff();
         // Not when the module itself leaves: then the chart takes the row away later than the field goes.
-        if (root.contains(focusedIn(root))) chart.focus();
+        if (root.contains(focusedIn(root))) {
+          chart.focus();
+        }
         unwatch();
         close();
       },
@@ -181,19 +196,25 @@ export function compareField(chart: ModuleChart, on: FieldEvents): CompareField 
   return {
     show(content) {
       shown = content ?? undefined;
-      if (!content) boxed?.close();
-      else if (boxed) {
+      if (!content) {
+        boxed?.close();
+      } else if (boxed) {
         fill(boxed.field, content);
         boxed.field.update(settingsOf(content));
       }
-      if (content?.hasButton && inRow) return inRow.show(content);
+      if (content?.hasButton && inRow) {
+        return inRow.show(content);
+      }
       const old = inRow;
       inRow = content?.hasButton ? create(content) : undefined;
       old?.end();
     },
     say(said) {
-      if (boxed) speakIn(boxed.news)(said);
-      else inRow?.say(said);
+      if (boxed) {
+        speakIn(boxed.news)(said);
+      } else {
+        inRow?.say(said);
+      }
     },
     get isOpen() {
       return !!(boxed ?? inRow?.field);
@@ -201,10 +222,14 @@ export function compareField(chart: ModuleChart, on: FieldEvents): CompareField 
     open(at) {
       const row = inRow;
       const opener = openerOf(at, row && { host: row.root, place: () => ({}), focus: () => {} });
-      if (!shown) return;
+      if (!shown) {
+        return;
+      }
       const content = shown;
       boxed?.close();
-      if (row && opener.host === row.root) return row.open(opener.focus);
+      if (row && opener.host === row.root) {
+        return row.open(opener.focus);
+      }
       row?.close();
       boxed = boxedSearch(
         opener,
@@ -214,8 +239,11 @@ export function compareField(chart: ModuleChart, on: FieldEvents): CompareField 
       fill(boxed.field, content);
     },
     close() {
-      if (boxed) boxed.close();
-      else if (inRow?.field) inRow.close(inRow.field.element.contains(focusedIn(inRow.root)) ? 'escape' : 'away');
+      if (boxed) {
+        boxed.close();
+      } else if (inRow?.field) {
+        inRow.close(inRow.field.element.contains(focusedIn(inRow.root)) ? 'escape' : 'away');
+      }
     },
   };
 }

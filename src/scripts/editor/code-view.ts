@@ -31,7 +31,9 @@ export function codeView(parent: HTMLElement): HTMLElement {
 /** Draws the line of `markItem` while the keyboard is there, and leaves the fill alone, which says what is picked. */
 export function markFocus(part: HTMLElement): void {
   part.addEventListener('focus', () => {
-    if (part.matches(':focus-visible')) part.style.outline = '1px solid var(--candlespan-ring)';
+    if (part.matches(':focus-visible')) {
+      part.style.outline = '1px solid var(--candlespan-ring)';
+    }
   });
   part.addEventListener('blur', () => (part.style.outline = 'none'));
 }

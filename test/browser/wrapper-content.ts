@@ -54,7 +54,9 @@ export function testContent(open: Open, { logsCaught }: { logsCaught: boolean })
     await button(page, 'News').click();
     await expect(panel(page).getByRole('alert')).toContainText('Could not be shown');
     expect(await news(page)).toEqual([expect.stringContaining('no news')]);
-    if (logsCaught) expect(logged.splice(0).length).toBeGreaterThan(0);
+    if (logsCaught) {
+      expect(logged.splice(0).length).toBeGreaterThan(0);
+    }
     await page.evaluate(() => (window.newsFails = false));
     await panel(page).getByRole('button', { name: 'Retry' }).click();
     await expect(panel(page).locator('output')).toHaveText('AAPL for Ann');

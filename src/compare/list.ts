@@ -69,19 +69,26 @@ export class ComparedList {
   }
 
   add(symbol: string, options: Omit<ComparedSymbol, 'symbol' | 'key' | 'hidden'> = {}): ComparedItem {
-    if (typeof symbol !== 'string' || !symbol) throw new TypeError('compare: a symbol must be a text');
+    if (typeof symbol !== 'string' || !symbol) {
+      throw new TypeError('compare: a symbol must be a text');
+    }
     const { datafeed: given, pane = 'main', color } = this.checked(options, ['datafeed', 'pane', 'color']);
     this.show();
-    if (given !== undefined && !this.feedOf(given)) throw new RangeError(`No datafeed has the name "${given}"`);
+    if (given !== undefined && !this.feedOf(given)) {
+      throw new RangeError(`No datafeed has the name "${given}"`);
+    }
     const datafeed = given ?? this.nameOfChart();
     const wanted: KeyedSymbol = { symbol, key: newKey(), ...(datafeed !== undefined && { datafeed }), pane };
     // As it is stored: one with a pane that nobody knows here only looks as if it were in the main one.
     const there = this.list.find((item) => isTwin(this.entryOf(item), wanted));
-    if (there) return there;
+    if (there) {
+      return there;
+    }
     const loaded = this.list.filter(({ canLoad: available }) => available);
     const { max } = this.settings;
-    if (loaded.length >= max)
+    if (loaded.length >= max) {
       throw new RangeError(`At most ${max} ${max === 1 ? 'symbol' : 'symbols'} can be compared`);
+    }
     const flaws: Flaw[] = [];
     const entry = {
       ...wanted,
@@ -102,21 +109,28 @@ export class ComparedList {
     const given = this.checked(changes, ['pane', 'color', 'hidden']);
     this.show();
     const { key, symbol } = changed;
-    if (!this.list.some((each) => isSame(each, changed))) throw new RangeError(`"${symbol}" is not compared any more`);
+    if (!this.list.some((each) => isSame(each, changed))) {
+      throw new RangeError(`"${symbol}" is not compared any more`);
+    }
     const news = Object.fromEntries(Object.entries(given).filter(([, value]) => value !== undefined));
     const entries = this.saved();
     const at = entries.findIndex((entry) => entry.key === key);
     const next: { -readonly [Name in keyof KeyedSymbol]: KeyedSymbol[Name] } = { ...entries[at]!, ...news };
-    if (!next.hidden) delete next.hidden;
-    if (sameJson(next, entries[at])) return;
+    if (!next.hidden) {
+      delete next.hidden;
+    }
+    if (sameJson(next, entries[at])) {
+      return;
+    }
     const isThere = entries.some((entry, i) => i !== at && isTwin(entry, next));
     this.put(entries.flatMap((entry, i) => (i !== at ? entry : isThere ? [] : next)));
   }
 
   remove(removed: ComparedItem): void {
     this.show();
-    if (this.list.some((each) => isSame(each, removed)))
+    if (this.list.some((each) => isSame(each, removed))) {
       this.put(this.saved().filter(({ key }) => key !== removed.key));
+    }
   }
 
   /** Stores a whole list, or takes it back, and shows what counts then. */
@@ -136,10 +150,11 @@ export class ComparedList {
 
   /** Why a symbol cannot be loaded from there, in English for the developer. Null: it can. */
   flawOf(symbol: string, datafeed: string | undefined): string | null {
-    if (datafeed !== undefined)
+    if (datafeed !== undefined) {
       return this.feedOf(datafeed)
         ? null
         : `"${symbol}" is from the datafeed "${datafeed}", and this page has none of that name`;
+    }
     return this.isNaming() ? `"${symbol}" has no datafeed, and this page names its datafeeds` : null;
   }
 
@@ -154,16 +169,23 @@ export class ComparedList {
   }
 
   private checked<Given extends Omit<ComparedSymbol, 'symbol' | 'key'>>(given: Given, names: readonly string[]): Given {
-    if (!isObject(given)) throw new TypeError('compare: what a symbol has must be an object');
+    if (!isObject(given)) {
+      throw new TypeError('compare: what a symbol has must be an object');
+    }
     const unknown = Object.keys(given).find((name) => !names.includes(name));
-    if (unknown !== undefined) throw new TypeError(`compare: a symbol has no "${unknown}" that can be set here`);
+    if (unknown !== undefined) {
+      throw new TypeError(`compare: a symbol has no "${unknown}" that can be set here`);
+    }
     const { pane, color, hidden } = given;
-    if (pane !== undefined && !isPane(pane))
+    if (pane !== undefined && !isPane(pane)) {
       throw new TypeError(`compare: "pane" must be "main" or "own", got "${String(pane)}"`);
-    if (color !== undefined && !this.canPaint(color))
+    }
+    if (color !== undefined && !this.canPaint(color)) {
       throw new TypeError(`compare: "color" must be a CSS color, got "${String(color)}"`);
-    if (hidden !== undefined && typeof hidden !== 'boolean')
+    }
+    if (hidden !== undefined && typeof hidden !== 'boolean') {
       throw new TypeError(`compare: "hidden" must be a boolean, got ${typeof hidden}`);
+    }
     return given;
   }
 
@@ -171,13 +193,19 @@ export class ComparedList {
     this.noteName();
     const { now } = this.store;
     const isNews = now !== this.shown;
-    if (!isNews && !retry) return;
+    if (!isNews && !retry) {
+      return;
+    }
     this.shown = now;
     const flaws: Flaw[] = [];
     const next = this.itemsOf(now, flaws);
     const isChanged = isNews || next.some((item, i) => item !== this.list[i]);
     this.list = next;
-    if (isChanged) for (const listener of [...this.listeners]) listener(isNews);
+    if (isChanged) {
+      for (const listener of [...this.listeners]) {
+        listener(isNews);
+      }
+    }
     // Last: they run code of the page, which may change the list.
     this.tellAll(flaws);
   }
@@ -187,13 +215,19 @@ export class ComparedList {
     const shown = entries.filter((entry, i) => entries.findIndex((other) => isTwin(entry, other)) === i);
     const known = shown.map((entry) => this.list.find((item) => isSame(item, entry as ComparedItem)));
     const flawAt = shown.map(({ symbol, datafeed, pane = 'main' }, i) => {
-      if (!isPane(pane)) return `"${symbol}" has an unknown pane: "${String(pane)}"`;
+      if (!isPane(pane)) {
+        return `"${symbol}" has an unknown pane: "${String(pane)}"`;
+      }
       // What is loaded stays, whatever `datafeeds` and `max` say now.
       return known[i]?.canLoad ? null : this.flawOf(symbol, datafeed);
     });
     let room = max - known.filter((item, i) => item?.canLoad && flawAt[i] === null).length;
     const isLoaded = shown.map((_, i) => flawAt[i] === null && (known[i]?.canLoad || room-- > 0));
-    for (const text of flawAt) if (text) flaws.push({ about: [text], text });
+    for (const text of flawAt) {
+      if (text) {
+        flaws.push({ about: [text], text });
+      }
+    }
     const above = shown.filter((_, i) => !isLoaded[i] && flawAt[i] === null).map(({ key }) => key);
     flaws.push({
       about: above,
@@ -201,20 +235,27 @@ export class ComparedList {
     });
 
     const colors = shown.map(({ symbol, color }, i) => {
-      if (color !== undefined && this.canPaint(color)) return color;
-      if (!isLoaded[i]) return undefined;
+      if (color !== undefined && this.canPaint(color)) {
+        return color;
+      }
+      if (!isLoaded[i]) {
+        return undefined;
+      }
       const text = `"${symbol}" has a color that cannot be painted: "${String(color)}"`;
-      if (color !== undefined) flaws.push({ about: [text], text });
+      if (color !== undefined) {
+        flaws.push({ about: [text], text });
+      }
       return known[i]?.color;
     });
     return Object.freeze(
       shown.map(({ symbol, key, datafeed, pane, hidden }, i) => {
         const available = isLoaded[i]!;
-        if (available)
+        if (available) {
           colors[i] ??= this.freeColor(
             colors.filter((_, at) => isLoaded[at]),
             flaws,
           );
+        }
         const color = colors[i];
         const item = {
           symbol,
@@ -234,7 +275,9 @@ export class ComparedList {
   /** Of those that are used least the first one. */
   private freeColor(used: readonly (string | undefined)[], flaws: Flaw[]): string {
     const paintable = this.settings.colors.filter((color) => {
-      if (this.canPaint(color)) return true;
+      if (this.canPaint(color)) {
+        return true;
+      }
       const text = `"colors" has one that cannot be painted: "${color}"`;
       flaws.push({ about: [text], text });
       return false;
@@ -267,9 +310,15 @@ export class ComparedList {
 
   /** For a symbol that is added without one. A new login changes the datafeed of the chart and `datafeeds` in two calls. */
   private nameOfChart(): string | undefined {
-    if (!this.isNaming()) return undefined;
-    if (this.noteName()) return this.own;
-    if (this.own === undefined || !this.feedOf(this.own)) throw new RangeError(NOT_NAMED);
+    if (!this.isNaming()) {
+      return undefined;
+    }
+    if (this.noteName()) {
+      return this.own;
+    }
+    if (this.own === undefined || !this.feedOf(this.own)) {
+      throw new RangeError(NOT_NAMED);
+    }
     this.tellAll([{ about: [NOT_NAMED], text: NOT_NAMED }]);
     return this.own;
   }
@@ -277,8 +326,12 @@ export class ComparedList {
   private tellAll(flaws: readonly Flaw[]): void {
     for (const { about, text } of flaws) {
       const news = about.filter((each) => !this.told.has(each));
-      for (const each of news) this.told.add(each);
-      if (news.length) this.chart.report(new Error(text));
+      for (const each of news) {
+        this.told.add(each);
+      }
+      if (news.length) {
+        this.chart.report(new Error(text));
+      }
     }
   }
 }

@@ -124,7 +124,9 @@ function drawable({ inputs, plots, fills = [] }: IndicatorDefinition): [string, 
   const opacities = new Set(fills.map(({ opacity }) => opacity));
   return Object.entries(inputs).map(([name, input]) => {
     const limit = widths.has(name) ? MOST_WIDTH : opacities.has(name) ? 100 : null;
-    if (limit === null || !isNumber(input)) return [name, input];
+    if (limit === null || !isNumber(input)) {
+      return [name, input];
+    }
     return [name, { ...input, min: Math.max(0, input.min ?? 0), max: Math.min(limit, input.max ?? limit) }];
   });
 }
@@ -142,28 +144,43 @@ export function checkInputs(
     const value = given.get(name) === undefined ? input.default : given.get(name);
     given.delete(name);
     const reason = reasonAgainst(input, value, text);
-    if (reason === null) values[name] = value as InputValue;
-    else errors[name] = reason;
+    if (reason === null) {
+      values[name] = value as InputValue;
+    } else {
+      errors[name] = reason;
+    }
   }
   // A typo would do nothing, and nobody would find it.
-  for (const name of given.keys()) errors[name] = text('Unknown setting');
-  if (Object.keys(errors).length) return { errors };
+  for (const name of given.keys()) {
+    errors[name] = text('Unknown setting');
+  }
+  if (Object.keys(errors).length) {
+    return { errors };
+  }
   Object.freeze(values);
   const reason = indicator.validate?.(values);
   return reason ? { errors: { '': text(reason) } } : { values };
 }
 
 function flawOfFills({ inputs, plots, fills = [] }: IndicatorDefinition): string | null {
-  if (!Array.isArray(fills)) return 'has fills that are no list';
+  if (!Array.isArray(fills)) {
+    return 'has fills that are no list';
+  }
   for (const { between, color, below = color, opacity } of fills as readonly PlotFill[]) {
     if (!Array.isArray(between) || between.length !== 2 || !between.every((plot) => Object.hasOwn(plots, plot))) {
       return `has a fill between ${JSON.stringify(between)}, which are not two of its plots`;
     }
-    if (between.some((plot) => plots[plot]?.type === 'mark')) return 'has a fill beside marks, which have no height';
-    for (const each of [color, below])
-      if (inputs[each]?.type !== 'color') return `has a fill that needs a color input, "${each}" is none`;
-    if (opacity !== undefined && !isNumber(inputs[opacity]))
+    if (between.some((plot) => plots[plot]?.type === 'mark')) {
+      return 'has a fill beside marks, which have no height';
+    }
+    for (const each of [color, below]) {
+      if (inputs[each]?.type !== 'color') {
+        return `has a fill that needs a color input, "${each}" is none`;
+      }
+    }
+    if (opacity !== undefined && !isNumber(inputs[opacity])) {
       return `has a fill that needs a number input for its opacity, "${opacity}" is none`;
+    }
   }
   return null;
 }
@@ -185,14 +202,23 @@ function flawOfOptions(
   name: string,
   { options, labels = {} }: Extract<InputDefinition, { type: 'choice' }>,
 ): string | null {
-  if (!Array.isArray(options) || !options.length) return `has no options for the input "${name}"`;
-  if (!options.every((option) => option && typeof option === 'string'))
+  if (!Array.isArray(options) || !options.length) {
+    return `has no options for the input "${name}"`;
+  }
+  if (!options.every((option) => option && typeof option === 'string')) {
     return `has an option of the input "${name}" that is no text`;
+  }
   const twice = options.find((option, i) => options.indexOf(option) !== i);
-  if (twice !== undefined) return `has the option "${twice}" twice for the input "${name}"`;
-  if (!isObject(labels)) return `has labels that are no object for the input "${name}"`;
+  if (twice !== undefined) {
+    return `has the option "${twice}" twice for the input "${name}"`;
+  }
+  if (!isObject(labels)) {
+    return `has labels that are no object for the input "${name}"`;
+  }
   const other = Object.keys(labels).find((option) => !options.includes(option));
-  if (other !== undefined) return `has a label for "${other}", which is no option of the input "${name}"`;
+  if (other !== undefined) {
+    return `has a label for "${other}", which is no option of the input "${name}"`;
+  }
   return Object.values(labels).every((label) => typeof label === 'string')
     ? null
     : `has a label of the input "${name}" that is no text`;
@@ -205,9 +231,15 @@ function flawOfInput(name: string, input: InputDefinition): string | null {
   if (!Object.hasOwn(INPUT_TYPES, String(type))) {
     return `has the input "${name}" of the unknown type "${type}", the types are ${Object.keys(INPUT_TYPES).join(', ')}`;
   }
-  if (!input.label || typeof input.label !== 'string') return `has no label for the input "${name}"`;
-  if (input.type === 'choice') return flawOfOptions(name, input);
-  if (!isNumber(input)) return null;
+  if (!input.label || typeof input.label !== 'string') {
+    return `has no label for the input "${name}"`;
+  }
+  if (input.type === 'choice') {
+    return flawOfOptions(name, input);
+  }
+  if (!isNumber(input)) {
+    return null;
+  }
   return [input.min, input.max].every((limit) => limit === undefined || typeof limit === 'number')
     ? null
     : `has a limit of the input "${name}" that is no number`;
@@ -217,21 +249,37 @@ const MOST_SHIFT = 500;
 
 /** What stands before the name of the plot, and after it. */
 function flawOfPlot(plot: Plot | undefined, inputs: InputDefinitions): readonly [string, string] | null {
-  if (!['line', 'points', 'columns', 'mark'].includes(plot?.type as string)) return ['has the', 'of an unknown type'];
+  if (!['line', 'points', 'columns', 'mark'].includes(plot?.type as string)) {
+    return ['has the', 'of an unknown type'];
+  }
   const { type, color, scales } = plot as { type: string; color?: string; scales?: unknown };
-  if (scales !== undefined && (typeof scales !== 'boolean' || (type !== 'line' && type !== 'points')))
+  if (scales !== undefined && (typeof scales !== 'boolean' || (type !== 'line' && type !== 'points'))) {
     return ['', 'takes "scales" as true or false, and only as a line or points'];
-  if (type === 'columns' && color === undefined) return null;
-  if (inputs[color!]?.type !== 'color') return ['', `needs a color input, "${color}" is none`];
-  if (type === 'columns') return null;
+  }
+  if (type === 'columns' && color === undefined) {
+    return null;
+  }
+  if (inputs[color!]?.type !== 'color') {
+    return ['', `needs a color input, "${color}" is none`];
+  }
+  if (type === 'columns') {
+    return null;
+  }
   const { width, ahead, back, place } = plot as { [Key in 'width' | 'ahead' | 'back' | 'place']?: string };
   if (type === 'mark') {
-    if (place !== 'above' && place !== 'below') return ['', 'needs a place, "above" or "below"'];
-    if (ahead !== undefined || width !== undefined) return ['', 'is a mark, which has no "ahead" and no "width"'];
+    if (place !== 'above' && place !== 'below') {
+      return ['', 'needs a place, "above" or "below"'];
+    }
+    if (ahead !== undefined || width !== undefined) {
+      return ['', 'is a mark, which has no "ahead" and no "width"'];
+    }
   }
-  if (width !== undefined && !isNumber(inputs[width]))
+  if (width !== undefined && !isNumber(inputs[width])) {
     return ['', `needs a number input for its width, "${width}" is none`];
-  if (ahead !== undefined && back !== undefined) return ['', 'cannot be drawn ahead and back'];
+  }
+  if (ahead !== undefined && back !== undefined) {
+    return ['', 'cannot be drawn ahead and back'];
+  }
   for (const shift of [ahead, back]) {
     const input = typeof shift === 'string' ? inputs[shift] : undefined;
     const [min, max] = input?.type === 'integer' ? [input.min ?? 0, input.max ?? Infinity] : [shift, shift];
@@ -261,17 +309,28 @@ export function flawOfDefinition(indicator: IndicatorDefinition): string | null 
     decimals = 0,
     plots,
   } = indicator;
-  if (!id || typeof id !== 'string' || !name || typeof name !== 'string') return 'needs an id and a name';
-  if (typeof description !== 'string' || typeof group !== 'string')
+  if (!id || typeof id !== 'string' || !name || typeof name !== 'string') {
+    return 'needs an id and a name';
+  }
+  if (typeof description !== 'string' || typeof group !== 'string') {
     return 'has a description or a group that is no text';
-  if (!Array.isArray(keywords) || !keywords.every((word) => typeof word === 'string'))
+  }
+  if (!Array.isArray(keywords) || !keywords.every((word) => typeof word === 'string')) {
     return 'has keywords that are no list of texts';
-  if (!icon || typeof icon !== 'string') return 'needs an icon as the path data of an SVG';
-  if (!isObject(inputs) || !isObject(plots)) return 'needs inputs and plots';
+  }
+  if (!icon || typeof icon !== 'string') {
+    return 'needs an icon as the path data of an SVG';
+  }
+  if (!isObject(inputs) || !isObject(plots)) {
+    return 'needs inputs and plots';
+  }
   // An assignment to that name would change the object and not one of its members.
-  if ([inputs, plots].some((names) => Object.hasOwn(names, '__proto__')))
+  if ([inputs, plots].some((names) => Object.hasOwn(names, '__proto__'))) {
     return 'cannot have an input or a plot with the name "__proto__"';
-  if (pane !== 'main' && pane !== 'own') return 'needs a pane, "main" or "own"';
+  }
+  if (pane !== 'main' && pane !== 'own') {
+    return 'needs a pane, "main" or "own"';
+  }
   if (pane === 'main' && (range || indicator.levels || indicator.decimals !== undefined)) {
     return 'can have a range, levels and decimals only in an own pane';
   }
@@ -286,22 +345,38 @@ export function flawOfDefinition(indicator: IndicatorDefinition): string | null 
   ) {
     return `cannot have a range from ${range.min} to ${range.max}`;
   }
-  if (!Array.isArray(levels)) return 'has levels that are no list';
-  if (!levels.every(Number.isFinite)) return `cannot have the levels ${levels.join(', ')}`;
-  if (!Number.isInteger(decimals) || decimals < 0 || decimals > 20) return `cannot have ${decimals} decimals`;
+  if (!Array.isArray(levels)) {
+    return 'has levels that are no list';
+  }
+  if (!levels.every(Number.isFinite)) {
+    return `cannot have the levels ${levels.join(', ')}`;
+  }
+  if (!Number.isInteger(decimals) || decimals < 0 || decimals > 20) {
+    return `cannot have ${decimals} decimals`;
+  }
   for (const [input, definition] of Object.entries(inputs)) {
     const flaw = flawOfInput(input, definition);
-    if (flaw) return flaw;
+    if (flaw) {
+      return flaw;
+    }
   }
-  if (!Object.keys(plots).length) return 'has no plots';
+  if (!Object.keys(plots).length) {
+    return 'has no plots';
+  }
   for (const [plot, definition] of Object.entries(plots)) {
     const flaw = flawOfPlot(definition, inputs);
-    if (flaw) return `${flaw[0]} plot "${plot}" ${flaw[1]}`.trimStart();
+    if (flaw) {
+      return `${flaw[0]} plot "${plot}" ${flaw[1]}`.trimStart();
+    }
   }
   const flaw = flawOfFills(indicator);
-  if (flaw) return flaw;
+  if (flaw) {
+    return flaw;
+  }
   const checked = checkInputs(indicator, {}, english);
-  if ('values' in checked) return null;
+  if ('values' in checked) {
+    return null;
+  }
   const reasons = Object.entries(checked.errors).map(([name, reason]) => (name ? `${name} (${reason})` : reason));
   return `has defaults that are not allowed: ${reasons.join(', ')}`;
 }

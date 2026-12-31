@@ -52,7 +52,9 @@ test('without a connection it waits twice as long each time, half a minute at mo
   for (let second = 1; second <= 100; second++) {
     main.set(volume(second / 100));
     await page.after(1000);
-    if (asked.loads > last) at.push(second);
+    if (asked.loads > last) {
+      at.push(second);
+    }
     last = asked.loads;
   }
   expect(at).toEqual([1, 3, 7, 15, 31, 61, 91]);

@@ -38,7 +38,9 @@ export function others(datafeed: FakeDatafeed) {
       new SwitchingLoader((datafeed, events) => new Loader(datafeed, events), datafeed, events),
     changed: ({ name }) => changed.push(name),
     fitPrices() {
-      if (!prices.held) prices.fitted++;
+      if (!prices.held) {
+        prices.fitted++;
+      }
       return !prices.held;
     },
     report: ({ name }, message, error) =>

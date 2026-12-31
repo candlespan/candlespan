@@ -135,7 +135,9 @@ for (const isAsync of [false, true]) {
       });
       const format = (price: number) => {
         const { currency } = document.body.dataset;
-        if (!currency) throw new Error('no currency yet');
+        if (!currency) {
+          throw new Error('no currency yet');
+        }
         return `${currency}${price.toFixed(2)}`;
       };
       document.body.dataset.currency = '$';
@@ -175,13 +177,17 @@ for (const redraws of [false, true]) {
       let change = 'no text';
       const update = async () => {
         calls++;
-        if (redraws) module.seen.chart!.redraw();
+        if (redraws) {
+          module.seen.chart!.redraw();
+        }
         change = module.seen.chart!.main.format(-1);
       };
       const legend = () => ({ label: `${calls} calls, ${change}`, values: [] });
       const module = study('change', { layer: { update, range: () => null, draw() {}, legend } });
       const format = (price: number) => {
-        if (price < 0) throw new Error('no price below zero');
+        if (price < 0) {
+          throw new Error('no price below zero');
+        }
         return price.toFixed(2);
       };
       window.chart = mount({ chart: { priceAxis: { format }, modules: [module] } });
@@ -225,7 +231,9 @@ test('an async update leaves nothing of the old symbol when onError itself sets 
       },
     });
     const format = (price: number) => {
-      if (price < 0) throw new Error('no price below zero');
+      if (price < 0) {
+        throw new Error('no price below zero');
+      }
       return `$${price}`;
     };
     const onError = () => window.chart.chart.update({ priceAxis: undefined });

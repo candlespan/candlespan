@@ -29,7 +29,9 @@ test('the crosshair of another chart goes with the module that has shown it, and
   expect(all.crossOn(frame)).toEqual({ x: 40, y: NaN, linked: true });
   expect(module.unwatch).toHaveLength(2);
   module.left = true;
-  for (const end of module.unwatch) end();
+  for (const end of module.unwatch) {
+    end();
+  }
   crosshair.show({ index: 5, price: null });
   all.drawn(null);
   expect([all.crossOn(frame), heard.mock.calls]).toEqual([undefined, [[{ index: 1, price: 2 }]]]);

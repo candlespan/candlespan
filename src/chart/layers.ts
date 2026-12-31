@@ -22,21 +22,27 @@ export function pageOptions(
 }
 
 function layeredGrid(page: Settings['grid'], on: boolean): Settings['grid'] {
-  if (!on) return false;
+  if (!on) {
+    return false;
+  }
   return page && (page.vertical || page.horizontal) ? page : { vertical: true, horizontal: true };
 }
 
 const NO_LEGEND = { symbol: false, time: false, prices: false, modules: false, background: 0 };
 
 function layeredLegend(page: Settings['legend'], { prices, modules }: OptionsOver): Settings['legend'] {
-  if (!page && !prices && !modules) return page;
+  if (!page && !prices && !modules) {
+    return page;
+  }
   const legend = page || NO_LEGEND;
   return { ...legend, prices: prices ?? legend.prices, modules: modules ?? legend.modules };
 }
 
 /** The options that the chart is drawn with. `page` itself if nothing is over it. */
 export function layered(page: Settings, over: OptionsOver | null): Settings {
-  if (!over) return page;
+  if (!over) {
+    return page;
+  }
   const { grid, prices, modules, timezone } = over;
   const changes = {
     ...(grid !== undefined && { grid: layeredGrid(page.grid, grid) }),
@@ -52,7 +58,9 @@ export function layered(page: Settings, over: OptionsOver | null): Settings {
  */
 export function coloredTheme(theme: Theme, over: OptionsOver | null, destructive: string): Theme {
   const { up = theme.up, down = theme.down } = over ?? {};
-  if (up === theme.up && down === theme.down) return theme;
+  if (up === theme.up && down === theme.down) {
+    return theme;
+  }
   return Object.freeze({
     ...theme,
     up,

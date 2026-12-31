@@ -10,7 +10,9 @@ import { apiReport, type ApiEntry } from './helpers/api-report.ts';
 /** Of a package, in the order of its package.json. */
 const entriesOf = ({ name, folder, exports }: Package): ApiEntry[] =>
   Object.entries(exports).flatMap(([path, entry]) => {
-    if (typeof entry === 'string' || path.startsWith('./internal/')) return [];
+    if (typeof entry === 'string' || path.startsWith('./internal/')) {
+      return [];
+    }
     const pattern = posix.join(folder, entry.types);
     const [before, after] = pattern.split('*');
     return globSync(pattern)
@@ -38,7 +40,9 @@ try {
     const now = isRenewal ? path : join(forSite ?? folder, path);
     mkdirSync(dirname(now), { recursive: true });
     writeFileSync(now, report);
-    if (isRenewal || forSite || (existsSync(path) && readFileSync(path, 'utf8') === report)) continue;
+    if (isRenewal || forSite || (existsSync(path) && readFileSync(path, 'utf8') === report)) {
+      continue;
+    }
     process.exitCode = 1;
     const { stdout } = spawnSync(
       'git',
@@ -52,8 +56,9 @@ try {
   for (const path of globSync('api/*.md').filter(
     (path) => !packages.some((each) => fileOf(each) === path.replaceAll('\\', '/')),
   )) {
-    if (isRenewal) rmSync(path);
-    else {
+    if (isRenewal) {
+      rmSync(path);
+    } else {
       process.exitCode = 1;
       console.log(`FAILED ${path}: there is no such package`);
     }

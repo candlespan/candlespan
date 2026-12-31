@@ -12,7 +12,9 @@ export class PageReports {
 
   /** `report` for this `key`, at once or when nothing is held any more. Of several that wait the newest counts whose `asker` is still there, at the place of the first. */
   tell(key: object, report: () => void, asker = PAGE): void {
-    if (!this.depth) return this.now(report);
+    if (!this.depth) {
+      return this.now(report);
+    }
     const asked = this.waiting.get(key) ?? new Map<Asker, () => void>();
     asked.delete(asker); // or it would keep its old place
     this.waiting.set(key, asked.set(asker, report));
@@ -36,7 +38,9 @@ export class PageReports {
       this.waiting.delete(key);
       const [, report] = [...asked].reverse().find(([{ left }]) => !left) ?? [];
       try {
-        if (report) this.now(report);
+        if (report) {
+          this.now(report);
+        }
       } catch (error) {
         console.error('candlespan: a listener of the page threw', error);
       }

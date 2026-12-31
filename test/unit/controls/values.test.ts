@@ -184,7 +184,9 @@ test('glass: a popup is as opaque as the theme says, and nothing on it is faint'
     surface: 'rgba(255, 255, 255, 0.4)',
     'surface-filter': 'blur(9px) saturate(2)',
   });
-  for (const none of [undefined, {}, { glass: false }]) expect(of(dark, none)).toBeNull();
+  for (const none of [undefined, {}, { glass: false }]) {
+    expect(of(dark, none)).toBeNull();
+  }
   for (const [name, wrong] of [
     ['opacity', 1.1],
     ['opacity', -1],
@@ -217,8 +219,9 @@ for (const name of ['dark', 'light'] as const) {
     const pairs = [theme, ledger.greenRed[name]];
     for (const css of [theme.background, ...pairs.flatMap(({ up, down }) => [up, down])]) {
       const ground = on(surface, behind(on(css, [0, 0, 0]), filter));
-      for (const each of [ground, on(values.accent, ground)])
+      for (const each of [ground, on(values.accent, ground)]) {
         expect(contrast(on(text, each), each), css).toBeGreaterThanOrEqual(4.5);
+      }
     }
   });
 }
@@ -277,8 +280,9 @@ describe('a theme with a color that is too faint for the focus or for a text', (
       const { popover, accent, ring, destructive } = controlValues(theme, read);
       const page = on(theme.background, [0, 0, 0]);
       const list = on(popover, page);
-      for (const ground of [page, list, on(accent, list)])
+      for (const ground of [page, list, on(accent, list)]) {
         expect(contrast(on(ring, ground), ground)).toBeGreaterThanOrEqual(3);
+      }
       expect(contrast(on(destructive, list), list)).toBeGreaterThanOrEqual(4.5);
     });
   }
@@ -321,8 +325,9 @@ describe('contrast in both themes', () => {
     // The reason for a wrong value stands on a popup and never on the accent, where the color for falling prices has 3.9.
     test(`${name}: text, muted and destructive on popover, text and muted on accent at least 4.5, ring at least 3`, () => {
       for (const [ground, color] of Object.entries(grounds)) {
-        for (const text of [theme.text, muted!])
+        for (const text of [theme.text, muted!]) {
           expect(contrast(on(text, color), color), `${text} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+        }
         expect(contrast(on(ring!, color), color), `ring on ${ground}`).toBeGreaterThanOrEqual(3);
         expect(contrast(on(chosen!, color), color), `chosen on ${ground}`).toBeGreaterThanOrEqual(4.5);
       }

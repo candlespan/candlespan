@@ -26,12 +26,16 @@ function split(points: readonly number[], level: number): { all: number[]; above
     const [x0, y0] = i ? [points[i - 2]!, points[i - 1]!] : [x, y];
     if (y <= level !== y0 <= level) {
       const meeting = [x0 + ((level - y0) / (y - y0)) * (x - x0), level];
-      for (const list of [all, above, below]) list.push(...meeting);
+      for (const list of [all, above, below]) {
+        list.push(...meeting);
+      }
     }
     const [own, other] = y <= level ? [above, below] : [below, above];
     all.push(x, y);
     own.push(x, y);
-    if (!Number.isNaN(other.at(-1))) other.push(NaN, NaN);
+    if (!Number.isNaN(other.at(-1))) {
+      other.push(NaN, NaN);
+    }
   }
   return { all, above, below };
 }
@@ -47,7 +51,9 @@ export const baseline: ChartTypeDefinition<'baseline'> = /* @__PURE__ */ defineC
     draw(painter, frame: Frame) {
       const { theme, width } = frame;
       const closes = closesOf(frame);
-      if (price === null) return painter.line(closes, lineWidth, color ?? theme.text);
+      if (price === null) {
+        return painter.line(closes, lineWidth, color ?? theme.text);
+      }
       const level = drawnY(frame, price);
       const { all, above, below } = split(closes, level);
       const sides = [
@@ -55,15 +61,20 @@ export const baseline: ChartTypeDefinition<'baseline'> = /* @__PURE__ */ defineC
         { own: below, css: theme.down, clamp: Math.max },
       ].filter(({ own }) => own.some(Number.isFinite));
       const flat = all.map((each, i) => (i % 2 ? level : each));
-      for (const { css, clamp } of sides)
+      for (const { css, clamp } of sides) {
         painter.fill(
           all.map((each, i) => (i % 2 ? clamp(each, level) : each)),
           flat,
           css,
           OPACITY,
         );
-      for (let x = 0; x < width; x += DASHES) painter.rect(x, level, DASH, 1, color ?? theme.text);
-      for (const { own, css } of sides) painter.line(own, lineWidth, css);
+      }
+      for (let x = 0; x < width; x += DASHES) {
+        painter.rect(x, level, DASH, 1, color ?? theme.text);
+      }
+      for (const { own, css } of sides) {
+        painter.line(own, lineWidth, css);
+      }
     },
   }),
 });

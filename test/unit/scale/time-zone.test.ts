@@ -51,7 +51,9 @@ describe('toZoned and fromZoned', () => {
   it('a year of hours asks the browser at most 400 times, and never for UTC', () => {
     const asked = vi.spyOn(Intl.DateTimeFormat.prototype, 'formatToParts');
     try {
-      for (let hour = 0; hour < 8760; hour++) toZoned(utc(2026, 0, 1, hour), 'America/Halifax');
+      for (let hour = 0; hour < 8760; hour++) {
+        toZoned(utc(2026, 0, 1, hour), 'America/Halifax');
+      }
       expect(asked.mock.calls.length).toBeLessThanOrEqual(400);
       asked.mockClear();
       expect(toZoned(utc(2026, 0, 1, 7), 'UTC')).toBe(utc(2026, 0, 1, 7));
@@ -71,8 +73,9 @@ describe('toZoned and fromZoned', () => {
       [utc(2026, 2, 22, 1, 59), 0],
       [utc(2026, 2, 22, 2), HOUR],
     ];
-    for (const [time, offset] of backwards ? times.reverse() : times)
+    for (const [time, offset] of backwards ? times.reverse() : times) {
       expect(fresh.toZoned(time, 'Africa/Casablanca')).toBe(time + offset);
+    }
   });
 
   it('rejects an unknown timezone', () => {

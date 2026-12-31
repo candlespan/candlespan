@@ -22,5 +22,7 @@ test('a component with a chart gives its empty element, asks for no options and 
   );
   expect(getOptions).not.toHaveBeenCalled();
   expect(found).toEqual([null, null]);
-  for (const each of logged) expect(each).not.toHaveBeenCalled();
+  for (const each of logged) {
+    expect(each).not.toHaveBeenCalled();
+  }
 });

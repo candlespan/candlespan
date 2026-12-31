@@ -109,11 +109,15 @@ test('panes lie below each other, with a line between them and their own labels'
     [378, 94],
   ]);
   expect(height).toBe(472);
-  for (const { top } of panes.slice(1)) expect(await count(page, 'overlay', '#404040', [0, top, 800, 1])).toBe(800);
+  for (const { top } of panes.slice(1)) {
+    expect(await count(page, 'overlay', '#404040', [0, top, 800, 1])).toBe(800);
+  }
   expect(await count(page, 'overlay', '#404040', [0, 283, width, 1])).toBe(0);
   for (const { top, height } of panes) {
     // The line of the layer, and labels.
-    if (top) expect(await count(page, 'base', '#ffff00', [0, top, width, height])).toBeGreaterThan(width);
+    if (top) {
+      expect(await count(page, 'base', '#ffff00', [0, top, width, height])).toBeGreaterThan(width);
+    }
     expect(await count(page, 'overlay', '#bdbdbd', [width + 1, top + 1, 799 - width, height - 1])).toBeGreaterThan(0);
   }
   const texts = await page.evaluate(() =>
@@ -147,14 +151,22 @@ test('the crosshair: vertical in all panes, horizontal and tag only under the po
   for (const [i, pane] of panes.entries()) {
     await move(page, 300, pane.top + 40);
     await nextFrame(page);
-    for (const vertical of await painted(280, 40)) expect(vertical).toBeGreaterThan(40);
+    for (const vertical of await painted(280, 40)) {
+      expect(vertical).toBeGreaterThan(40);
+    }
     for (const [j, horizontal] of (await painted(0, 200)).entries()) {
-      if (i === j) expect(horizontal).toBeGreaterThan(90);
-      else expect(horizontal).toBe(0);
+      if (i === j) {
+        expect(horizontal).toBeGreaterThan(90);
+      } else {
+        expect(horizontal).toBe(0);
+      }
     }
     for (const [j, tag] of (await tags()).entries()) {
-      if (i === j) expect(tag).toBeGreaterThan(100);
-      else expect(tag).toBe(0);
+      if (i === j) {
+        expect(tag).toBeGreaterThan(100);
+      } else {
+        expect(tag).toBe(0);
+      }
     }
   }
 });
@@ -244,7 +256,9 @@ for (const failing of [false, true]) {
       // Knows what the elements around them cut off.
       const entries = await new Promise<IntersectionObserverEntry[]>((resolve) => {
         const observer = new IntersectionObserver(resolve);
-        for (const part of parts) observer.observe(part);
+        for (const part of parts) {
+          observer.observe(part);
+        }
       });
       return entries.map(({ target, boundingClientRect, intersectionRect, intersectionRatio }) => ({
         text: target.textContent,
@@ -257,12 +271,16 @@ for (const failing of [false, true]) {
     // Whole lines of 22 px: a digit cut in half can be read as another one. All of them would be 5.
     expect([0, 22, 44, 66]).toContain(prices!.height);
     expect(prices!.end).toBeLessThanOrEqual(panes[1]!.top);
-    if (!failing) return;
+    if (!failing) {
+      return;
+    }
     // Not live is what a trader has to know first.
     expect(messages).toMatchObject([
       { text: 'theme: error', visible: 1 },
       { text: 'Not live', visible: 1 },
     ]);
-    for (const { end } of messages) expect(end).toBeLessThanOrEqual(panes[1]!.top);
+    for (const { end } of messages) {
+      expect(end).toBeLessThanOrEqual(panes[1]!.top);
+    }
   });
 }

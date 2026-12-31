@@ -48,7 +48,9 @@ function volumeOf({ volume }: Bar): number | undefined {
 
 function largestOf(bars: readonly Bar[], from: number, to: number): number {
   let largest = 0;
-  for (let i = from; i <= to; i++) largest = Math.max(largest, volumeOf(bars[i]!) ?? 0);
+  for (let i = from; i <= to; i++) {
+    largest = Math.max(largest, volumeOf(bars[i]!) ?? 0);
+  }
   return largest;
 }
 
@@ -59,7 +61,9 @@ export function volume(
   // At once, and not in the chart: whoever has made the mistake calls this.
   const wanted = changesOf('volume', TABLE, options);
   for (const [key, value] of wanted) {
-    if (value !== undefined) checkField('volume', key, TABLE[key as keyof VolumeSettings], value);
+    if (value !== undefined) {
+      checkField('volume', key, TABLE[key as keyof VolumeSettings], value);
+    }
   }
   return {
     name: 'volume',
@@ -79,7 +83,9 @@ export function volume(
       });
 
       const colorOf = ({ open, close }: Bar, theme: Theme) => {
-        if (settings.now.color === 'neutral') return theme.text;
+        if (settings.now.color === 'neutral') {
+          return theme.text;
+        }
         return close >= open ? theme.up : theme.down;
       };
 
@@ -93,10 +99,14 @@ export function volume(
           const left = leftOf(i);
           let bar = bars[i]!;
           for (next = i + 1; next <= to && leftOf(next) === left; next++) {
-            if ((volumeOf(bars[next]!) ?? 0) > (volumeOf(bar) ?? 0)) bar = bars[next]!;
+            if ((volumeOf(bars[next]!) ?? 0) > (volumeOf(bar) ?? 0)) {
+              bar = bars[next]!;
+            }
           }
           const amount = volumeOf(bar);
-          if (!amount) continue;
+          if (!amount) {
+            continue;
+          }
           // The painter draws at least one pixel, so that a traded bar next to a spike does not look untraded.
           const y = top(amount);
           painter.rect(left, y, bodyWidth, bottom - y, colorOf(bar, theme), settings.now.opacity);
@@ -104,7 +114,9 @@ export function volume(
       };
 
       const row = (index: number) => {
-        if (!settings.now.legend || !hasVolume) return null;
+        if (!settings.now.legend || !hasVolume) {
+          return null;
+        }
         const bar = loaded[index]!;
         const value = volumeOf(bar);
         const values = value === undefined ? [] : [{ text: format.format(value), color: colorOf(bar, legendTheme) }];
@@ -144,7 +156,9 @@ export function volume(
           const { bars, from, to, height } = frame;
           const { height: share, pane: where } = settings.now;
           const largest = where === 'main' && largestOf(bars, from, to);
-          if (largest) drawColumns(painter, frame, height, (amount) => height - (amount / largest) * share * height);
+          if (largest) {
+            drawColumns(painter, frame, height, (amount) => height - (amount / largest) * share * height);
+          }
         },
         legend: legendRows((index) => (settings.now.pane === 'main' ? row(index) : null)),
       });

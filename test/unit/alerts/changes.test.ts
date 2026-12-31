@@ -100,7 +100,9 @@ test('a lost answer is unknown until a list shows how it ended, and is never sen
     await pass(29_000);
     expect([made.is, changes.open.size, requests.length]).toEqual(['open', 1, 1]);
     server.isDown = false;
-    if (isSaved) server.alerts = [alertAt(103)];
+    if (isSaved) {
+      server.alerts = [alertAt(103)];
+    }
     await pass(15_000);
     expect([made.is, changes.open.size, requests.length]).toEqual([isSaved ? at('at-103') : texts.unsure, 0, 1]);
     expect(errors[0]).toBe('"save" of the source failed, and its list shows whether it was saved: cut');
@@ -198,11 +200,19 @@ test('what was saved is waited for while the list is behind, and after 30 second
     const { changes, requests, server, follow, pass, at } = await changesWith({ alerts: [alertAt(1)] });
     const [made, moved] = [follow(changes.add(NEW)), follow(changes.change(at('at-1'), to(2)))];
     await settle();
-    for (const each of requests) await each.answer();
-    for (const milliseconds of [1000, 2000, 4000]) await pass(milliseconds);
+    for (const each of requests) {
+      await each.answer();
+    }
+    for (const milliseconds of [1000, 2000, 4000]) {
+      await pass(milliseconds);
+    }
     expect([made.is, moved.is, changes.open.size]).toEqual(['open', 'open', 2]);
-    if (!isLate) server.alerts = [alertAt(2, { id: 'at-1' }), alertAt(103)];
-    for (const milliseconds of [8000, 15_000, 15_000]) await pass(milliseconds);
+    if (!isLate) {
+      server.alerts = [alertAt(2, { id: 'at-1' }), alertAt(103)];
+    }
+    for (const milliseconds of [8000, 15_000, 15_000]) {
+      await pass(milliseconds);
+    }
     expect([made.is, moved.is]).toEqual(isLate ? [texts.unshown, texts.unshown] : [at('at-103'), at('at-1')]);
   }
 });
@@ -243,7 +253,9 @@ test('a new alert at a step of the server is not taken for another one that is o
   const [one, two] = [follow(changes.add({ ...NEW, ...to(103.02) })), follow(changes.add({ ...NEW, ...to(104) }))];
   await settle();
   server.alerts = [alertAt(104)];
-  for (const each of requests) await each.answer();
+  for (const each of requests) {
+    await each.answer();
+  }
   expect([one.is, two.is]).toEqual(['open', at('at-104')]);
   server.alerts = [alertAt(104), alertAt(103)];
   await pass(1000);
@@ -259,8 +271,11 @@ test('an undo that was refused can be tried again, but not one that could make a
     await requests[0]!.answer();
     const undone = follow(changes.undo());
     await settle();
-    if (isLost) await requests[1]!.fail();
-    else await requests[1]!.answer({ refused: { text: 'Busy. Try it again' } });
+    if (isLost) {
+      await requests[1]!.fail();
+    } else {
+      await requests[1]!.answer({ refused: { text: 'Busy. Try it again' } });
+    }
     expect([undone.is, changes.canUndo]).toEqual(isLost ? [texts.unsure, false] : ['Busy. Try it again', true]);
   }
 });
@@ -282,8 +297,9 @@ test('two alerts are the same only if they say the same', () => {
     { rule: { kind: 'price', price: 2, when: 'reaches' } },
     { rule: { kind: 'price', price: 1, when: 'up' } },
   ];
-  for (const other of others)
+  for (const other of others) {
     expect([other, sameAlert(at(), at(other)), sameAlert(at(other), at())]).toEqual([other, false, false]);
+  }
 });
 
 test('a write whose answer is lost is done only if the list says all of it', async () => {
@@ -298,7 +314,9 @@ test('a write whose answer is lost is done only if the list says all of it', asy
       const moved = follow(changes.change(at('at-1'), wanted));
       await settle();
       expect(requests[0]!.change).toMatchObject({ value: wanted });
-      if (isSaved) server.alerts = [{ ...alertAt(1), ...wanted }];
+      if (isSaved) {
+        server.alerts = [{ ...alertAt(1), ...wanted }];
+      }
       await requests[0]!.fail();
       expect([wanted, moved.is]).toEqual([wanted, isSaved ? at('at-1') : texts.notSaved]);
     }

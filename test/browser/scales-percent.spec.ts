@@ -32,7 +32,9 @@ test('with the keyboard only: percent, then a day', async ({ page }) => {
   await setToday(page, '2026-03-13');
   await mountScales(page);
   await openWith(page, scaleButton(page));
-  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.press('ArrowDown');
+  }
   await expect(item(page, 'Percent')).toBeFocused();
   await page.keyboard.press('Enter');
   await nextFrame(page);
@@ -44,7 +46,9 @@ test('with the keyboard only: percent, then a day', async ({ page }) => {
   await expect(form(page)).toHaveAccessibleName('From the start of a day');
   // Today has the focus. Three days earlier, and a week.
   await expect(day(page)).toBeFocused();
-  for (const key of ['ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowUp']) await page.keyboard.press(key);
+  for (const key of ['ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowUp']) {
+    await page.keyboard.press(key);
+  }
   expect(await saved(page)).toEqual([PERCENT]);
   await page.keyboard.press('Enter');
   await nextFrame(page);
@@ -127,7 +131,9 @@ test.describe('the button in both languages', () => {
 
   for (const width of [1240, 390]) {
     test(`${width} px`, async ({ page }) => {
-      if (width < 400) await page.setViewportSize({ width: 406, height: 700 });
+      if (width < 400) {
+        await page.setViewportSize({ width: 406, height: 700 });
+      }
       await mountScales(page, { width, others: true, initial: PERCENT });
       const looks = [
         [{ scale: 'linear' }, '%', 'Percent', 'Procenty'],
@@ -149,7 +155,9 @@ test.describe('the button in both languages', () => {
       await item(page, 'Od początku wybranego dnia').tap();
       expect(await isInside(page, 'dialog')).toBe(true);
       const today = form(page).getByRole('button', { name: 'Dzisiaj' });
-      for (const part of [day(page), today]) expect((await part.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      for (const part of [day(page), today]) {
+        expect((await part.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      }
       // Its texts are those of the language that it was opened in.
       await setLook(page, { polish: false });
       await expect(form(page)).toHaveCount(0);

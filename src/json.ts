@@ -5,14 +5,20 @@
 export function plain(value: unknown): unknown {
   const text = JSON.stringify(value);
   // Undefined, a function or a symbol.
-  if (text === undefined) throw new TypeError('JSON has no such value');
+  if (text === undefined) {
+    throw new TypeError('JSON has no such value');
+  }
   return JSON.parse(text, (_, each) => Object.freeze(each));
 }
 
 /** By content, for what came out of JSON. The order of names does not count, that of a list does. A list is never an object. */
 export function sameJson(a: unknown, b: unknown): boolean {
-  if (a === b) return true;
-  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b || Array.isArray(a) !== Array.isArray(b)) return false;
+  if (a === b) {
+    return true;
+  }
+  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b || Array.isArray(a) !== Array.isArray(b)) {
+    return false;
+  }
   return Object.keys({ ...a, ...b }).every((name) => sameJson(ownValue(a, name), ownValue(b, name)));
 }
 

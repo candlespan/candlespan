@@ -120,7 +120,9 @@ test('two pans between two frames add up', () => {
   const state = viewState();
   const drawn = layout();
   state.manualRange = { min: 0, max: 100 };
-  for (let i = 0; i < 2; i++) state.pan(0, 10, drawn, 3, 0.01);
+  for (let i = 0; i < 2; i++) {
+    state.pan(0, 10, drawn, 3, 0.01);
+  }
   expect(state.manualRange).toEqual({ min: 20, max: 120 });
 });
 
@@ -154,9 +156,12 @@ test('the price is not scaled by a factor that is none, or while no bar is shown
     return state.manualRange;
   };
   expect(scaled(2)).toEqual({ min: 8, max: 12 });
-  for (const factor of [0, -1, NaN]) expect(scaled(factor)).toBeNull();
-  for (const missing of [layout(), { ...ready, visible: null }, { ...ready, auto: null }])
+  for (const factor of [0, -1, NaN]) {
+    expect(scaled(factor)).toBeNull();
+  }
+  for (const missing of [layout(), { ...ready, visible: null }, { ...ready, auto: null }]) {
     expect(scaled(2, missing)).toBeNull();
+  }
   // The bars were replaced by fewer ones since that layout.
   expect(scaled(2, ready, bars.slice(0, 2))).toBeNull();
 });
@@ -167,7 +172,9 @@ describe('a range by hand and a logarithm', () => {
   const settled = (manualRange: PriceRange, drawn = logarithmic, held = false) => {
     const state = viewState();
     state.manualRange = manualRange;
-    if (held) state.held = { layer: { draw() {} }, axis: drawn.panes[0]!.axis! };
+    if (held) {
+      state.held = { layer: { draw() {} }, axis: drawn.panes[0]!.axis! };
+    }
     state.settle(drawn, 0.01);
     return state;
   };

@@ -56,7 +56,9 @@ test('it says which bars are those of the copy before', () => {
   const snapshot = new BarSnapshot();
   const list = [bar(1), bar(2), bar(3)];
   const read = (bars: readonly Bar[], ...changes: (number | undefined)[]) => {
-    for (const from of changes) snapshot.invalidate(from);
+    for (const from of changes) {
+      snapshot.invalidate(from);
+    }
     snapshot.read(bars);
     return snapshot.changedFrom;
   };

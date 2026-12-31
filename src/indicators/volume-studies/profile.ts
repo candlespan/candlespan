@@ -55,13 +55,17 @@ export class Rows {
 
   /** `low` and `high` are ticks, both included. */
   add(low: number, high: number, volume: number): void {
-    if (!volume) return;
+    if (!volume) {
+      return;
+    }
     const { first, size, parts, steps, through } = this;
     const each = volume / (high - low + 1);
     const from = Math.floor((low - first) / size);
     const to = Math.floor((high - first) / size);
     this.total += volume;
-    if (from === to) return void (parts[from]! += volume);
+    if (from === to) {
+      return void (parts[from]! += volume);
+    }
     parts[from]! += (first + (from + 1) * size - low) * each;
     parts[to]! += (high - first - to * size + 1) * each;
     steps[from + 1]! += size * each;
@@ -75,12 +79,18 @@ export class Rows {
     if (detail) {
       const { spans, isByPrice } = detail;
       this.covered++;
-      if (isByPrice) this.byPrice++;
-      for (let i = 0; i < spans.length; i += 3) this.add(spans[i]!, spans[i + 1]!, spans[i + 2]!);
+      if (isByPrice) {
+        this.byPrice++;
+      }
+      for (let i = 0; i < spans.length; i += 3) {
+        this.add(spans[i]!, spans[i + 1]!, spans[i + 2]!);
+      }
       return;
     }
     const volume = volumeOf(bar);
-    if (volume === undefined) return;
+    if (volume === undefined) {
+      return;
+    }
     this.covered++;
     this.add(tickAt(bar.low, tickSize), tickAt(bar.high, tickSize), volume);
   }
@@ -111,9 +121,13 @@ export function countRows(
     high = Math.max(high, bars[i]!.high);
   }
   const [first, last] = [tickAt(low, tickSize), tickAt(high, tickSize)];
-  if (!(first <= last)) return null;
+  if (!(first <= last)) {
+    return null;
+  }
   const counted = new Rows(first, last, Math.ceil((last - first + 1) / rows));
-  for (let i = from; i <= to; i++) counted.addBar(bars[i]!, tickSize, detailOf?.(i));
+  for (let i = from; i <= to; i++) {
+    counted.addBar(bars[i]!, tickSize, detailOf?.(i));
+  }
   return counted;
 }
 
@@ -127,18 +141,26 @@ export interface Levels {
 /** The fullest row, and the rows around it that have `share` percent of the volume. Null if nothing was traded. */
 export function levelsIn(amounts: ArrayLike<number>, share: number, middle = (amounts.length - 1) / 2): Levels | null {
   let total = 0;
-  for (let i = 0; i < amounts.length; i++) total += amounts[i]!;
-  if (!total) return null;
+  for (let i = 0; i < amounts.length; i++) {
+    total += amounts[i]!;
+  }
+  if (!total) {
+    return null;
+  }
   const isMore = (one: number, other: number) => one - other > total * FLOAT_ERROR;
   let point = 0;
   for (let i = 1; i < amounts.length; i++) {
     const [amount, most] = [amounts[i]!, amounts[point]!];
-    if (isMore(amount, most) || (!isMore(most, amount) && Math.abs(i - middle) < Math.abs(point - middle))) point = i;
+    if (isMore(amount, most) || (!isMore(most, amount) && Math.abs(i - middle) < Math.abs(point - middle))) {
+      point = i;
+    }
   }
   let [low, high, sum] = [point, point, amounts[point]!];
   while (isMore((total * share) / 100, sum)) {
     const [below, above] = [amounts[low - 1] ?? -Infinity, amounts[high + 1] ?? -Infinity];
-    if (below === above && below === -Infinity) break;
+    if (below === above && below === -Infinity) {
+      break;
+    }
     sum += isMore(above, below) ? amounts[++high]! : amounts[--low]!;
   }
   return { point, low, high };

@@ -12,7 +12,11 @@ export function settingsApi<Set extends object>({
 }: Pick<ModuleChart<Set>, 'settings' | 'reportError'>): SettingsApi<Set> {
   let listeners: readonly (() => void)[] = [];
   settings.watch(() => {
-    for (const listener of listeners) if (listeners.includes(listener)) listener();
+    for (const listener of listeners) {
+      if (listeners.includes(listener)) {
+        listener();
+      }
+    }
   });
   return {
     get now() {

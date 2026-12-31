@@ -52,7 +52,9 @@ function withOptions(name: string, current: Partial<Options>, changes: Partial<O
   const wrong = (reason: string) => new TypeError(`customDialog "${name}": ${reason}`);
   const { options, settings } = contentSettings(wrong, { usualWidth: 360, more: ['beforeClose'] }, current, changes);
   const { beforeClose } = options;
-  if (beforeClose !== undefined && typeof beforeClose !== 'function') throw wrong('"beforeClose" must be a function');
+  if (beforeClose !== undefined && typeof beforeClose !== 'function') {
+    throw wrong('"beforeClose" must be a function');
+  }
   return { options, settings: { ...settings, beforeClose } };
 }
 
@@ -61,7 +63,9 @@ export function customDialog<const Name extends string>({
   name,
   ...first
 }: CustomDialogOptions<Name>): ChartModule<Name, CustomDialogApi> {
-  if (typeof name !== 'string' || !name) throw new TypeError('customDialog: "name" must be a text');
+  if (typeof name !== 'string' || !name) {
+    throw new TypeError('customDialog: "name" must be a text');
+  }
   const initial = withOptions(name, {}, first);
   return {
     name,
@@ -97,11 +101,15 @@ export function customDialog<const Name extends string>({
         nameButton(cross, text('Close'));
         box.speak();
         button.show(settings.button, { open: isOpen });
-        if (isOpen) layOut();
+        if (isOpen) {
+          layOut();
+        }
       };
       const tell = () => {
         show();
-        if (told === isOpen) return;
+        if (told === isOpen) {
+          return;
+        }
         told = isOpen;
         try {
           settings.onOpenChange?.(isOpen);
@@ -112,18 +120,26 @@ export function customDialog<const Name extends string>({
 
       const view = window.visualViewport;
       const end = () => {
-        if (!isOpen) return;
+        if (!isOpen) {
+          return;
+        }
         isOpen = false;
         asking = undefined;
         // Not always the upper one: a dialog can close while its question is still open.
         const others = home && openIn.get(home)!.filter((each) => each !== self);
-        if (others) openIn.set(home!, others);
+        if (others) {
+          openIn.set(home!, others);
+        }
         hidden.disconnect();
-        for (const type of ['resize', 'scroll']) view?.removeEventListener(type, layOut);
+        for (const type of ['resize', 'scroll']) {
+          view?.removeEventListener(type, layOut);
+        }
         // The browser gives the focus back to what had it.
         dialog.close();
         dialog.style.display = 'none';
-        if (!settings.keep || hasLeft) box.clear();
+        if (!settings.keep || hasLeft) {
+          box.clear();
+        }
         tell();
       };
 
@@ -137,12 +153,16 @@ export function customDialog<const Name extends string>({
         }
       };
       const tryClose = (): Promise<boolean> => {
-        if (!isOpen) return Promise.resolve(true);
+        if (!isOpen) {
+          return Promise.resolve(true);
+        }
         if (!settings.beforeClose) {
           end();
           return Promise.resolve(true);
         }
-        if (asking) return asking;
+        if (asking) {
+          return asking;
+        }
         let answer!: (may: boolean) => void;
         // Before it is asked: `beforeClose` can call `close()`, or open another dialog.
         const own = (asking = new Promise((resolve) => (answer = resolve)));
@@ -150,7 +170,9 @@ export function customDialog<const Name extends string>({
           // The page can have hidden the chart meanwhile. Then the answer is not about a dialog that is open again.
           if (asking === own) {
             asking = undefined;
-            if (may) end();
+            if (may) {
+              end();
+            }
           }
           // Whoever waited for it to close would close the one that is open now.
           answer(may && !isOpen);
@@ -167,38 +189,57 @@ export function customDialog<const Name extends string>({
       const hidden = new ResizeObserver(() => dialog.getClientRects().length || end());
 
       const begin = () => {
-        if (isOpen || hasLeft) return;
+        if (isOpen || hasLeft) {
+          return;
+        }
         // Or the release after it would move something to a price that nobody sees any more.
         window.dispatchEvent(new Event(COVERED));
         isOpen = true;
         home = dialog.parentNode;
-        if (home) openIn.set(home, [...(openIn.get(home) ?? []), self]);
+        if (home) {
+          openIn.set(home, [...(openIn.get(home) ?? []), self]);
+        }
         layOut();
-        if (!box.isFilled) box.fill(settings.content);
+        if (!box.isFilled) {
+          box.fill(settings.content);
+        }
         // The content can have closed it already.
-        if (!isOpen) return;
+        if (!isOpen) {
+          return;
+        }
         markOpen(dialog);
-        if (dialog.isConnected) dialog.showModal();
+        if (dialog.isConnected) {
+          dialog.showModal();
+        }
         if (!dialog.getClientRects().length) {
           // Nobody could see it, and the page would not take any input.
           reportError(new Error(`customDialog "${name}" cannot open: the chart is hidden`));
           return end();
         }
-        for (const type of ['resize', 'scroll']) view?.addEventListener(type, layOut);
+        for (const type of ['resize', 'scroll']) {
+          view?.addEventListener(type, layOut);
+        }
         hidden.observe(dialog);
         tell();
       };
       const open = () => {
-        if (isOpen) return;
+        if (isOpen) {
+          return;
+        }
         const other = dialog.parentNode && openIn.get(dialog.parentNode)?.at(-1);
-        if (other && !other.isAsking) void other.tryClose().then((may) => may && open());
-        else begin();
+        if (other && !other.isAsking) {
+          void other.tryClose().then((may) => may && open());
+        } else {
+          begin();
+        }
       };
 
       shade.addEventListener('click', () => void tryClose());
       cross.addEventListener('click', () => void tryClose());
       dialog.addEventListener('keydown', (event) => {
-        if (!isOwnEscape(dialog, event)) return;
+        if (!isOwnEscape(dialog, event)) {
+          return;
+        }
         // The browser would close it without asking at the second one. And it is no key for a page around it.
         event.preventDefault();
         event.stopPropagation();
@@ -206,22 +247,30 @@ export function customDialog<const Name extends string>({
       });
       // The Back of Android, for example.
       dialog.addEventListener('cancel', (event) => {
-        if (event.target !== dialog) return;
+        if (event.target !== dialog) {
+          return;
+        }
         event.preventDefault();
         void tryClose();
       });
       dialog.addEventListener('close', (event) => {
         // It comes later, so the dialog can be open again.
-        if (event.target !== dialog || !isOpen || dialog.open) return;
+        if (event.target !== dialog || !isOpen || dialog.open) {
+          return;
+        }
         // The browser has closed it without asking, or a form in it with `method="dialog"`.
-        if (settings.beforeClose) dialog.showModal();
+        if (settings.beforeClose) {
+          dialog.showModal();
+        }
         void tryClose();
       });
 
       const button = pageButton(chart, open);
       chart.addElement('over', dialog);
       chart.watch((state) => {
-        if (state.language === language) return;
+        if (state.language === language) {
+          return;
+        }
         ({ language } = state);
         show();
       });
@@ -236,8 +285,11 @@ export function customDialog<const Name extends string>({
             const before = settings;
             ({ options, settings } = withOptions(name, options, changes));
             show();
-            if (box.isFilled && settings.content !== before.content) box.fill(settings.content);
-            else if (!isOpen && !settings.keep) box.clear();
+            if (box.isFilled && settings.content !== before.content) {
+              box.fill(settings.content);
+            } else if (!isOpen && !settings.keep) {
+              box.clear();
+            }
           },
         },
         cleanup() {

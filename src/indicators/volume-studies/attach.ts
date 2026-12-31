@@ -65,7 +65,9 @@ export function attachStudies(
 
   const listeners = new Set<() => void>();
   const tell = () => {
-    for (const listener of [...listeners]) listener();
+    for (const listener of [...listeners]) {
+      listener();
+    }
   };
   const showNow = () => {
     const { draft } = hands.picking;
@@ -80,13 +82,17 @@ export function attachStudies(
     remove: (key) => undo.remove(key),
     changed: () => {
       showNow();
-      if (hands.picking.key !== picking) tell();
+      if (hands.picking.key !== picking) {
+        tell();
+      }
       picking = hands.picking.key;
     },
   });
   let picking: string | null = null;
   const again = (item: ActiveItem, isGone?: boolean): LegendButtons => {
-    if (!isPicked(item.entry.id)) return [];
+    if (!isPicked(item.entry.id)) {
+      return [];
+    }
     return [
       {
         icon: isGone ? 'again' : 'edit',
@@ -120,14 +126,18 @@ export function attachStudies(
   const tellFlaws = () => {
     for (const { key, entry } of list.entries) {
       const flaw = flawOf(entry);
-      if (!flaw || flawed.has(key)) continue;
+      if (!flaw || flawed.has(key)) {
+        continue;
+      }
       flawed.add(key);
       reportError(because(`A study is not shown, because nobody can know its bars`, flaw));
     }
   };
   list.watch(() => {
     // Another layout can have other studies under the same keys.
-    if (opened !== settings.opened) hands.leave();
+    if (opened !== settings.opened) {
+      hands.leave();
+    }
     opened = settings.opened;
     hands.follow();
     showNow();
@@ -154,7 +164,9 @@ export function attachStudies(
       undoRow?.show();
     }
     of = now;
-    if (before && before.info?.id === next.info?.id) return;
+    if (before && before.info?.id === next.info?.id) {
+      return;
+    }
     showNow();
     tell();
   });
@@ -162,7 +174,9 @@ export function attachStudies(
   /** From a menu, for the trader. */
   const pick = (id: string) => {
     const study = current.available.find((each) => each.id === id);
-    if (!study || !canChange()) return;
+    if (!study || !canChange()) {
+      return;
+    }
     const { id: picked } = study;
     if (isPicked(picked)) {
       const draft = studies.draftOf(picked);
@@ -173,7 +187,9 @@ export function attachStudies(
     }
     const { key } = studies.add({ id: picked as Exclude<Study['id'], PickedId> });
     const item = studies.items.find((each) => each.key === key);
-    if (item) controls?.sayAdded(item);
+    if (item) {
+      controls?.sayAdded(item);
+    }
   };
   const guest = (): Guest | null =>
     hasControls()
@@ -193,7 +209,9 @@ export function attachStudies(
     });
   const seat = meetIn('guest', chart, () => showControls());
   const showControls = () => {
-    if (!hasControls()) return controls?.hide();
+    if (!hasControls()) {
+      return controls?.hide();
+    }
     controls ??= makeControls();
     // In the menu of the indicators if there is one, and never in both.
     controls.show(
@@ -215,14 +233,21 @@ export function attachStudies(
   let could: boolean | undefined;
   settings.watch(() => {
     list.show();
-    if (canChange() === could) return;
+    if (canChange() === could) {
+      return;
+    }
     could = canChange();
-    if (!could) hands.leave();
+    if (!could) {
+      hands.leave();
+    }
     follow();
     undoRow.show();
   });
-  if (settings.from.active === 'page')
-    for (const { at, why } of start.flaws) reportError(because(`Entry ${at} of "initial" is left out`, why));
+  if (settings.from.active === 'page') {
+    for (const { at, why } of start.flaws) {
+      reportError(because(`Entry ${at} of "initial" is left out`, why));
+    }
+  }
   tellFlaws();
 
   return {
@@ -248,8 +273,12 @@ export function attachStudies(
         return { picking: key === null ? null : (draft!.entry.id as PickedId) };
       },
       use(id) {
-        if (id === null) return hands.picking.end();
-        if (!isPicked(id)) throw new RangeError(`volumeStudies: nobody picks bars for "${String(id)}"`);
+        if (id === null) {
+          return hands.picking.end();
+        }
+        if (!isPicked(id)) {
+          throw new RangeError(`volumeStudies: nobody picks bars for "${String(id)}"`);
+        }
         pick(id);
       },
       add: <S extends Study>(study: S) => studies.add(study) as ActiveStudy & { readonly id: S['id'] },
@@ -263,7 +292,9 @@ export function attachStudies(
       },
       remove(item) {
         const found = studies.find(item);
-        if (found) undo.remove(found.key);
+        if (found) {
+          undo.remove(found.key);
+        }
       },
       undo: () => undo.undo(),
       update(changes) {

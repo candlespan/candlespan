@@ -15,13 +15,19 @@ export function openSubscription(
   try {
     const unsubscribe = datafeed.subscribeBars(request, {
       onBar(bar) {
-        if (!ignored()) handlers.onBar(bar);
+        if (!ignored()) {
+          handlers.onBar(bar);
+        }
       },
       onDisconnect() {
-        if (!ignored()) handlers.onDisconnect();
+        if (!ignored()) {
+          handlers.onDisconnect();
+        }
       },
       onReconnect() {
-        if (!ignored()) handlers.onReconnect();
+        if (!ignored()) {
+          handlers.onReconnect();
+        }
       },
     });
     if (typeof unsubscribe !== 'function') {

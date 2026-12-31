@@ -27,7 +27,9 @@ export interface Surface {
 /** What has the focus in the page, also in a shadow root. Null: nothing that could get it back. */
 function focused(): HTMLElement | null {
   let found = document.activeElement;
-  while (found?.shadowRoot?.activeElement) found = found.shadowRoot.activeElement;
+  while (found?.shadowRoot?.activeElement) {
+    found = found.shadowRoot.activeElement;
+  }
   return found === document.body ? null : (found as HTMLElement | null);
 }
 
@@ -38,13 +40,17 @@ export function focusLater(chart: Pick<ModuleChart, 'focus'>, at?: HTMLElement):
     // Safari gives the focus to no button that is pressed.
     const to = had?.isConnected ? had : at;
     to?.focus({ preventScroll: true });
-    if (!to || focusedIn(to) !== to) chart.focus();
+    if (!to || focusedIn(to) !== to) {
+      chart.focus();
+    }
   };
 }
 
 /** For all that the page opens, before it does: closes what is open, as a press would. Returns what gives the focus back. */
 export function beforeOpen(chart: Pick<ModuleChart, 'focus'>, at?: HTMLElement): () => void {
-  if (at !== undefined && !isElement(at)) throw new TypeError(`"open" takes an element of the page, got ${typeof at}`);
+  if (at !== undefined && !isElement(at)) {
+    throw new TypeError(`"open" takes an element of the page, got ${typeof at}`);
+  }
   const back = focusLater(chart, at);
   leaveAll();
   return back;
@@ -63,7 +69,9 @@ export function pageOpener(
   /** Lies over `at` and above everything, so that no box of the page cuts off what opens in it. */
   const over = (own: HTMLElement, at: HTMLElement) => {
     const follow = () => {
-      if (!own.childElementCount) return following.abort();
+      if (!own.childElementCount) {
+        return following.abort();
+      }
       cover();
     };
     const cover = () => {
@@ -76,16 +84,19 @@ export function pageOpener(
       own.popover = 'manual';
       own.showPopover();
     }
-    for (const type of ['scroll', 'resize'])
+    for (const type of ['scroll', 'resize']) {
       addEventListener(type, follow, { capture: true, passive: true, signal: following.signal });
+    }
   };
 
   return (at, own) => {
     const back = beforeOpen(chart, at);
-    if (!at && own?.host.offsetWidth) return { ...own, focus: back };
+    if (!at && own?.host.offsetWidth) {
+      return { ...own, focus: back };
+    }
     following.abort();
     following = new AbortController();
-    if (!host)
+    if (!host) {
       chart.addElement(
         'over',
         (host = shielded(
@@ -95,8 +106,11 @@ export function pageOpener(
           { 'data-part': 'opened-by-page' },
         )),
       );
+    }
     // Again, so that it lies above what has come since.
-    if (host.popover) host.popover = null;
+    if (host.popover) {
+      host.popover = null;
+    }
     if (at) {
       standsAt.set(host, at);
       over(host, at);

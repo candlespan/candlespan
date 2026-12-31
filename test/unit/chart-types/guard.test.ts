@@ -82,7 +82,9 @@ test('each function that throws fails the type once', () => {
     expect(failed).not.toHaveBeenCalled();
     call(layer!);
     expect(failed.mock.calls).toEqual([[failure]]);
-    for (const again of Object.values(calls)) again(layer!);
+    for (const again of Object.values(calls)) {
+      again(layer!);
+    }
     expect(failed).toHaveBeenCalledTimes(1);
   }
 });
@@ -151,7 +153,9 @@ test('after a failure nothing of the type is called any more', () => {
   const { actions } = layer!.legend!(0)!;
   layer!.draw(painter, frame);
   expect(draw).toHaveBeenCalledTimes(1);
-  for (const call of Object.values(calls)) call(layer!);
+  for (const call of Object.values(calls)) {
+    call(layer!);
+  }
   actions![0]!.run(element('button'));
   expect([draw.mock.calls.length, update.mock.calls.length, run.mock.calls.length]).toEqual([1, 0, 0]);
   expect([layer!.range!(0, 1), layer!.legend!(0), layer!.history]).toEqual([null, null, 0]);

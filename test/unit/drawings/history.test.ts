@@ -21,7 +21,9 @@ test('the changes of one gesture are one step, and those of the next one another
   change(4, 5);
   change(5, 6);
   const widths = [6];
-  while (history.canUndo) widths.push(history.go('undo', [drawing(widths.at(-1)!)])![0]!.after!.inputs.width as number);
+  while (history.canUndo) {
+    widths.push(history.go('undo', [drawing(widths.at(-1)!)])![0]!.after!.inputs.width as number);
+  }
   expect(widths).toEqual([6, 5, 4, 3, 1]);
 });
 

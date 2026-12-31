@@ -50,7 +50,9 @@ export class MadeUpServer {
     resolveSymbol: async () => ({ id: 'ACME', name: 'ACME', tickSize: 0.01, timezone: 'Etc/UTC', intervals: ['1m'] }),
 
     getBars: async ({ before, limit }, signal) => {
-      if (before !== undefined) return this.bars.filter(({ time }) => time < before).slice(-limit);
+      if (before !== undefined) {
+        return this.bars.filter(({ time }) => time < before).slice(-limit);
+      }
       const bars = this.bars.slice(-limit); // what the server knows now, for an answer that can arrive later
       this.tell(`The chart asks for the newest ${limit} bars.`);
       if (this.failuresLeft > 0) {
@@ -101,7 +103,9 @@ export class MadeUpServer {
   }
 
   private send() {
-    if (!this.isConnected || !this.live) return;
+    if (!this.isConnected || !this.live) {
+      return;
+    }
     const bar = this.bars.at(-1)!;
     this.tell(`A live bar comes. ${closesOf([bar])}`);
     this.live.onBar(bar);

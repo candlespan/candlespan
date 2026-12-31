@@ -31,7 +31,9 @@ async function open(page: Page): Promise<void> {
 const frame = (page: Page) => page.clock.runFor(40);
 /** The exchange has one trade each half a second. Leaps, because a frame for each 16 ms takes long without a graphics card. */
 async function trades(page: Page, count: number): Promise<void> {
-  for (let i = 0; i < count; i++) await page.clock.fastForward(500);
+  for (let i = 0; i < count; i++) {
+    await page.clock.fastForward(500);
+  }
   await frame(page);
 }
 
@@ -49,7 +51,9 @@ const served = (page: Page, interval: Interval, limit: number): Promise<readonly
 /** The plainest way: what begins the same goes together. */
 function together(bars: readonly Bar[], startOf: (time: number) => number): Bar[] {
   const groups = new Map<number, Bar[]>();
-  for (const bar of bars) groups.set(startOf(bar.time), [...(groups.get(startOf(bar.time)) ?? []), bar]);
+  for (const bar of bars) {
+    groups.set(startOf(bar.time), [...(groups.get(startOf(bar.time)) ?? []), bar]);
+  }
   return [...groups].map(([time, all]) => ({
     time,
     open: all[0]!.open,
@@ -62,10 +66,11 @@ function together(bars: readonly Bar[], startOf: (time: number) => number): Bar[
 /** The last `count` bars. Of the oldest one that is served a part can be missing, so there are more. */
 async function expected(page: Page, interval: keyof typeof STEPS | '1W', count = 1): Promise<Bar[]> {
   // The first day of 1970 was a Thursday.
-  if (interval === '1W')
+  if (interval === '1W') {
     return together(await served(page, '1D', (count + 1) * 7), (time) => time - ((time / DAY + 3) % 7) * DAY).slice(
       -count,
     );
+  }
   return together(await served(page, '1m', ((count + 1) * STEPS[interval]) / MINUTE), (time) => {
     const opened = Math.floor((time + 3 * HOUR) / DAY) * DAY + OPENS;
     return opened + Math.floor((time - opened) / STEPS[interval]) * STEPS[interval];

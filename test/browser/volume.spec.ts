@@ -207,7 +207,9 @@ for (const deviceScaleFactor of [1, 2]) {
             theme: { ...colors, grid: '#000000' },
             chart: { interval: '1m', view: { barWidth }, modules: [volume(options)] },
           });
-          while (!painted(canvas('base'))) await new Promise(requestAnimationFrame);
+          while (!painted(canvas('base'))) {
+            await new Promise(requestAnimationFrame);
+          }
           const { height } = canvas('base');
           const { data } = canvas('base')
             .getContext('2d')!
@@ -269,13 +271,17 @@ test.describe('at a density of 1.5', () => {
         pages: [[bar]],
         chart: { candles: { hollow: false }, modules: [module] },
       });
-      for (let i = 0; i < 5; i++) await new Promise(requestAnimationFrame);
+      for (let i = 0; i < 5; i++) {
+        await new Promise(requestAnimationFrame);
+      }
       const context = canvas('base').getContext('2d')!;
       const columns = (y: number, color: string) => {
         const { data } = context.getImageData(0, Math.round(y * 1.5), context.canvas.width, 1);
         const found: number[] = [];
         for (let x = 0; x < data.length / 4; x++) {
-          if (`${data[4 * x]},${data[4 * x + 1]},${data[4 * x + 2]}` === color) found.push(x);
+          if (`${data[4 * x]},${data[4 * x + 1]},${data[4 * x + 2]}` === color) {
+            found.push(x);
+          }
         }
         return found;
       };

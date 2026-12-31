@@ -95,7 +95,9 @@ export async function overRow(page: Page, label: string, which: 'first' | 'last'
 
 /** With the keyboard. An open one stays. Under a mouse there is none while every row fits: the buttons are in the rows then. */
 export async function openList(page: Page): Promise<void> {
-  if ((await moreList(page).count()) || !(await more(page).isVisible())) return;
+  if ((await moreList(page).count()) || !(await more(page).isVisible())) {
+    return;
+  }
   await more(page).focus();
   await page.keyboard.press('Enter');
 }
@@ -152,7 +154,9 @@ export async function exposeContext(page: Page): Promise<void> {
       const original = prototype.getContext;
       prototype.getContext = function (this: HTMLCanvasElement, ...args: Parameters<typeof original>) {
         const context = original.apply(this, args);
-        if (args[0] === 'webgl2') Object.assign(window, { sharedContext: context });
+        if (args[0] === 'webgl2') {
+          Object.assign(window, { sharedContext: context });
+        }
         return context;
       } as typeof original;
     }

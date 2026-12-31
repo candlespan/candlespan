@@ -76,7 +76,9 @@ describe('readActive', () => {
     const unknown = { id: 'vwap', key: 'k', inputs: { a: [1] }, color: 'x' };
     const list = [unknown, 5, 'sma', {}, { id: '' }, { id: 5 }, [], { id: 'sma', key: 'l', inputs: 5 }];
     expect(JSON.stringify(readActive(list))).toBe(JSON.stringify([unknown, list.at(-1)]));
-    for (const wrong of [{}, null, 'sma', undefined]) expect(() => readActive(wrong)).toThrow('have to be a list');
+    for (const wrong of [{}, null, 'sma', undefined]) {
+      expect(() => readActive(wrong)).toThrow('have to be a list');
+    }
   });
 });
 
@@ -118,7 +120,9 @@ describe('what is stored', () => {
     }));
     const initial = [{ id: 'sma', key: 'own', hidden: true }, ...strange] as unknown as ActiveIndicator[];
     const { api, stored } = chartWith({ initial });
-    for (let length = 1; length <= 10; length++) api.change(api.active[0]!, { inputs: { length } });
+    for (let length = 1; length <= 10; length++) {
+      api.change(api.active[0]!, { inputs: { length } });
+    }
     const [own, ...others] = stored()!;
     expect(own).toMatchObject({ id: 'sma', key: 'own', hidden: true, inputs: { length: 10 } });
     expect(JSON.stringify(others)).toBe(JSON.stringify(strange));
@@ -180,7 +184,9 @@ describe('a list from elsewhere', () => {
     const next = indicators({ available, initial: [{ id: 'macd' }] });
     const [never, changed] = [chartWith({ initial: [{ id: 'sma' }] }), chartWith({ initial: [{ id: 'sma' }] })];
     changed.api.add({ id: 'ema' });
-    for (const { host } of [never, changed]) host.set([next]);
+    for (const { host } of [never, changed]) {
+      host.set([next]);
+    }
     expect([never.labels(), changed.labels()]).toEqual([[[], ['MACD 12 26 9']], [['SMA 20', 'EMA 20']]]);
   });
 
@@ -189,7 +195,9 @@ describe('a list from elsewhere', () => {
     const own = chartWith({
       onChange: (active) => {
         told.push(active.length);
-        if (active.length > 1) return;
+        if (active.length > 1) {
+          return;
+        }
         const added = [own.api.add({ id: 'ema' }), own.api.add({ id: 'rsi' })];
         expect(added.map(({ id }) => id)).toEqual(['ema', 'rsi']);
         own.api.change(added[0]!, { inputs: { length: 7 } });
@@ -288,7 +296,9 @@ describe('an entry that cannot be shown', () => {
         },
       },
     })();
-    for (let length = 1; length <= 10; length++) api.change(api.active[0]!, { inputs: { length } });
+    for (let length = 1; length <= 10; length++) {
+      api.change(api.active[0]!, { inputs: { length } });
+    }
     const report = 'Module "indicators": Entry 1 of the saved list is not shown: Unknown indicator: "vwap"';
     expect(chart.errors).toEqual([report]);
     host.set([]);
@@ -303,7 +313,9 @@ describe('an entry that cannot be shown', () => {
       expect.stringContaining('Unknown indicator: "other"'),
     ];
     expect(chart.errors).toEqual(both);
-    for (let i = 0; i < 3; i++) api.update({ available: [...available] as never });
+    for (let i = 0; i < 3; i++) {
+      api.update({ available: [...available] as never });
+    }
     expect(chart.errors).toEqual(both);
   });
 
@@ -349,7 +361,9 @@ describe('the next version of an indicator', () => {
     const report =
       'Module "indicators": Entry 1 of the saved list is shown with defaults for what does not fit: "trend" does not take these inputs: length: 80 (At most 50), smooth: 5 (Unknown setting)';
     expect(chart.errors).toEqual([report]);
-    for (let length = 1; length <= 5; length++) api.change(api.active[0]!, { inputs: { length } });
+    for (let length = 1; length <= 5; length++) {
+      api.change(api.active[0]!, { inputs: { length } });
+    }
     expect(stored()![1]!.inputs).toEqual(INPUTS);
     api.change(api.active[1]!, { inputs: { length: 30 } });
     expect(stored()![1]!.inputs).toEqual({ length: 30, color: '#112233', width: 1.5 });

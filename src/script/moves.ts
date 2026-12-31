@@ -19,7 +19,9 @@ export function rsi(length: number): (value: number) => number {
     if (count++ <= length) {
       gain += up;
       loss += down;
-      if (count <= length) return NaN;
+      if (count <= length) {
+        return NaN;
+      }
     } else {
       still++;
       // Without a move both shrink alike and the result stays. Shrinking them anyway would end at 0. Not as a power: engines differ in it.
@@ -39,7 +41,9 @@ export function rsi(length: number): (value: number) => number {
 export function trueRange(): (bar: Prices) => number {
   let before = NaN;
   return ({ high, low, close }) => {
-    if (![high, low, close].every(Number.isFinite)) return NaN;
+    if (![high, low, close].every(Number.isFinite)) {
+      return NaN;
+    }
     const range = Number.isNaN(before) ? high - low : Math.max(high, before) - Math.min(low, before);
     before = close;
     return range;

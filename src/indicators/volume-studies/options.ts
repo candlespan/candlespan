@@ -24,14 +24,19 @@ export interface Settings {
 export function withOptions(current: Partial<VolumeStudiesLiveOptions>, changes: VolumeStudiesLiveOptions): Settings {
   const given = withChanges<VolumeStudiesLiveOptions>('volumeStudies', NAMES, current, changes);
   const { available = IDS, controls = true, defaults, vwap, source } = given;
-  if (!Array.isArray(available)) throw new TypeError('volumeStudies: "available" must be a list');
+  if (!Array.isArray(available)) {
+    throw new TypeError('volumeStudies: "available" must be a list');
+  }
   const unknown = available.find((id) => !IDS.includes(id));
-  if (unknown !== undefined)
+  if (unknown !== undefined) {
     throw new RangeError(`volumeStudies: there is no "${String(unknown)}". There are: ${IDS.join(', ')}`);
-  if (typeof controls !== 'boolean')
+  }
+  if (typeof controls !== 'boolean') {
     throw new TypeError(`volumeStudies: "controls" must be a boolean, got ${typeof controls}`);
-  if (source !== undefined && typeof source?.getVolume !== 'function')
+  }
+  if (source !== undefined && typeof source?.getVolume !== 'function') {
     throw new TypeError('volumeStudies: "source" needs a function "getVolume"');
+  }
   const all = studiesWith(defaults, vwap);
   return {
     given,

@@ -52,13 +52,17 @@ export class WatchedValues {
 
   /** Something may have changed. Not at once: this can be inside of a frame, and the listeners are code of the page. */
   changed(): void {
-    if (this.watchers.size) this.stop ??= this.clock.after(0, () => this.tell());
+    if (this.watchers.size) {
+      this.stop ??= this.clock.after(0, () => this.tell());
+    }
   }
 
   /** Another symbol or interval: no bar goes on where the last one ended. */
   restart(): void {
     this.round++;
-    for (const watcher of this.watchers) Object.assign(watcher, { told: null, open: [] });
+    for (const watcher of this.watchers) {
+      Object.assign(watcher, { told: null, open: [] });
+    }
   }
 
   destroy(): void {
@@ -71,27 +75,41 @@ export class WatchedValues {
     const { round } = this;
     for (const watcher of [...this.watchers]) {
       // A listener has taken the chart to another symbol. The next frame tells the others.
-      if (round !== this.round) return;
+      if (round !== this.round) {
+        return;
+      }
       const { key, told } = watcher;
       const newest = this.read(key, 0);
       // For example after a call that has failed. The bar that was open can end meanwhile, and the next values say so.
-      if (!newest) continue;
+      if (!newest) {
+        continue;
+      }
       const hasNext = told && newest.time > told.time;
       const known = hasNext ? [...watcher.open, told] : watcher.open;
       const before: IndicatorValues[] = [];
       for (let back = 1; known.length; back++) {
         const each = this.read(key, back);
-        if (!each || each.time < known[0]!.time) break;
+        if (!each || each.time < known[0]!.time) {
+          break;
+        }
         // Many bars can come at once, and one that was open waits behind them.
-        if (back <= LATEST || known.some(({ time }) => time === each.time)) before.unshift(each);
+        if (back <= LATEST || known.some(({ time }) => time === each.time)) {
+          before.unshift(each);
+        }
       }
       watcher.told = newest;
       watcher.open = before.filter(({ closed }) => !closed);
       // Many feeds never say that a bar has closed. The next one says it, and an alert waits for that.
       const news = before.filter((each) => !known.some((one) => isSame(each, one)));
-      if (!(told && isSame(newest, told))) news.push(newest);
+      if (!(told && isSame(newest, told))) {
+        news.push(newest);
+      }
       // The listener can end it, or take the chart to another symbol.
-      for (const each of news) if (round === this.round && this.watchers.has(watcher)) this.call(watcher, each);
+      for (const each of news) {
+        if (round === this.round && this.watchers.has(watcher)) {
+          this.call(watcher, each);
+        }
+      }
     }
   }
 

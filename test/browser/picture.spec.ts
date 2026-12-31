@@ -73,15 +73,22 @@ async function difference(
       const block = 4 * (scale as number);
       const light = ({ data, width }: ImageData, left: number, top: number) => {
         let sum = 0;
-        for (let y = top; y < top + block; y++)
-          for (let x = left; x < left + block; x++) for (let i = 0; i < 3; i++) sum += data[(y * width + x) * 4 + i]!;
+        for (let y = top; y < top + block; y++) {
+          for (let x = left; x < left + block; x++) {
+            for (let i = 0; i < 3; i++) {
+              sum += data[(y * width + x) * 4 + i]!;
+            }
+          }
+        }
         return sum / (3 * block * block);
       };
       let total = 0;
       for (let top = 0; top + block <= seen.height; top += block) {
         for (let left = 0; left + block <= seen.width; left += block) {
           total++;
-          if (Math.abs(light(seen, left, top) - light(taken, left, top)) > 40) off++;
+          if (Math.abs(light(seen, left, top) - light(taken, left, top)) > 40) {
+            off++;
+          }
         }
       }
       return { off, total, size: [taken.width, taken.height] };
@@ -121,7 +128,11 @@ test('the texts are in it, and a button under the mouse is not', async ({ page }
       const count = ({ left, top, width, height }: DOMRect) => {
         const { data } = context.getImageData(left - root.left, top - root.top, width, height);
         let found = 0;
-        for (let i = 0; i < data.length; i += 4) if (data[i]! + data[i + 1]! + data[i + 2]! > 330) found++;
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i]! + data[i + 1]! + data[i + 2]! > 330) {
+            found++;
+          }
+        }
         return found;
       };
       const row = document.querySelector('[data-part=legend-row]')!;
@@ -161,7 +172,11 @@ test('the caption is a line below, with a logo that the page may read', async ({
     context.drawImage(image, 0, 0);
     const { data } = context.getImageData(0, seen, image.width, image.height - seen);
     let pink = 0;
-    for (let i = 0; i < data.length; i += 4) if (data[i]! > 250 && data[i + 1]! < 5 && data[i + 2]! > 250) pink++;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i]! > 250 && data[i + 1]! < 5 && data[i + 2]! > 250) {
+        pink++;
+      }
+    }
     return [image.height, pink];
   }, seen);
   expect(height).toBe(seen + 36);
@@ -266,7 +281,9 @@ test('without our button the page takes it, and a chart without a size says so',
   const said = await page.evaluate(async () => {
     window.chart.box.style.display = 'none';
     // The chart hears of its size at the end of a frame.
-    for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+    for (let i = 0; i < 2; i++) {
+      await new Promise(requestAnimationFrame);
+    }
     return window.picture.take().then(
       () => '',
       (error: Error) => error.message,

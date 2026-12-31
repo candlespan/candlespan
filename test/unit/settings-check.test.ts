@@ -39,7 +39,9 @@ test('a RangeError for the right type, else a TypeError', () => {
   expect(check(0.5)).not.toThrow();
   expect(check(1.01)).toThrow(new RangeError('volume: "height" cannot be 1.01: At most 1'));
   expect(check(Number.NaN)).toThrow(new RangeError('volume: "height" cannot be NaN: Not a number'));
-  for (const wrong of ['0.2', null, true]) expect(check(wrong)).toThrow(TypeError);
+  for (const wrong of ['0.2', null, true]) {
+    expect(check(wrong)).toThrow(TypeError);
+  }
 });
 
 test('a value that cannot be written as a text', () => {

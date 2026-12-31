@@ -21,7 +21,9 @@ export class HitListPlace {
   /** With the list among the elements of its pane. It closes when that pane has gone. */
   withList(panes: readonly PaneSource[]): readonly PaneSource[] {
     const { open } = this;
-    if (!open) return panes;
+    if (!open) {
+      return panes;
+    }
     if (!panes.some(({ key }) => key === open.pane)) {
       this.close();
       return panes;
@@ -43,16 +45,24 @@ export class HitListPlace {
         const found = things[i]!;
         const { hit, at } = found;
         // It has gone since the last frame.
-        if (!hit.title) return;
-        if (asked === 'press' || !chart.ask(found)) hit.press?.(at);
+        if (!hit.title) {
+          return;
+        }
+        if (asked === 'press' || !chart.ask(found)) {
+          hit.press?.(at);
+        }
       },
       closed: (focus) => {
         this.open = null;
         this.chart.changed();
-        if (focus) this.chart.focus();
+        if (focus) {
+          this.chart.focus();
+        }
       },
     });
-    if (!opened) return;
+    if (!opened) {
+      return;
+    }
     this.open = { list: opened, pane };
     this.chart.changed();
   }

@@ -38,13 +38,17 @@ export function datafeed(bars: readonly Bar[], live?: (tick: Tick) => () => void
     resolveSymbol: async (symbol) => ({ id: symbol, name: symbol, tickSize: 0.01, timezone: 'UTC', intervals: ['1m'] }),
     getBars: (request) => history.getBars({ ...request, limit: bars.length }),
     subscribeBars(_, { onBar }) {
-      if (!live) return () => {};
+      if (!live) {
+        return () => {};
+      }
       let last = bars.at(-1)!;
       let ticks = 0;
       onBar(last);
       return live((opensBar) => {
         ticks++;
-        if (opensBar) last = { ...last, time: last.time + 60_000, open: last.close };
+        if (opensBar) {
+          last = { ...last, time: last.time + 60_000, open: last.close };
+        }
         const close = last.open + Math.sin(ticks);
         last = { ...last, close, high: Math.max(last.high, close), low: Math.min(last.low, close) };
         onBar(last);

@@ -18,7 +18,11 @@ function cut(first: readonly number[], other: readonly number[], isUnder: readon
       const way = (oldOne - oldTwo) / (oldOne - oldTwo - (one - two));
       const crossing = [oldX + way * (x - oldX), oldOne + way * (one - oldOne)];
       // Next to a gap there is none.
-      if (Number.isFinite(way)) for (const line of [edge, over, under]) line.push(...crossing);
+      if (Number.isFinite(way)) {
+        for (const line of [edge, over, under]) {
+          line.push(...crossing);
+        }
+      }
     }
     edge.push(x, two);
     over.push(x, isUnder[i] ? two : one);
@@ -54,7 +58,9 @@ export function drawFill(
     other.push(x, frame.y(two));
     isUnder.push(one < two);
   }
-  if (inputs[color] === inputs[below]) return painter.fill(first, other, inputs[color] as string, share);
+  if (inputs[color] === inputs[below]) {
+    return painter.fill(first, other, inputs[color] as string, share);
+  }
   const { edge, over, under } = cut(first, other, isUnder);
   painter.fill(over, edge, inputs[color] as string, share);
   painter.fill(under, edge, inputs[below] as string, share);

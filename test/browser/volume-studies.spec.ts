@@ -97,7 +97,9 @@ test('a fixed range: one drag picks it, its line selects it, and an end can be m
   let y = top + 60;
   for (; y < top + 400; y += 3) {
     await page.mouse.move(x, y);
-    if ((await pointed()) === 'pointer') break;
+    if ((await pointed()) === 'pointer') {
+      break;
+    }
   }
   await page.mouse.click(x, y);
   const [end] = await inPlot(page, 450, 0);

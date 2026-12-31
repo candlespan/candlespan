@@ -28,7 +28,9 @@ function setup() {
       update(changes) {
         const before = JSON.stringify(at);
         Object.assign(at, changes);
-        if (JSON.stringify(at) === before) return;
+        if (JSON.stringify(at) === before) {
+          return;
+        }
         reports.hold(() => {
           group.changed(member);
           reports.tell(member, () => {
@@ -127,15 +129,25 @@ test('of keys, presses and choices of a page in any order the last one that was 
       const member = members[random(0, 2)]!;
       const what = random(0, 3);
       // Three of four are a use, and a key says so only later.
-      if (what) last = member;
-      if (what === 1) group.use(member);
-      else if (what === 2) group.beginUse(member)();
-      else {
-        const use = group.beginUse(member);
-        if (what) late.push(use);
+      if (what) {
+        last = member;
       }
-      if (random(0, 3)) continue;
-      for (const use of late) use();
+      if (what === 1) {
+        group.use(member);
+      } else if (what === 2) {
+        group.beginUse(member)();
+      } else {
+        const use = group.beginUse(member);
+        if (what) {
+          late.push(use);
+        }
+      }
+      if (random(0, 3)) {
+        continue;
+      }
+      for (const use of late) {
+        use();
+      }
       late = [];
       expect(group.active?.state().symbol, `seed ${seed}, step ${i}`).toBe(last.state().symbol);
     }

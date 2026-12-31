@@ -41,7 +41,9 @@ export function signHover({ chart, drawn, lines }: HoverParts): SignHover {
   let [isPressed, isSeen] = [false, false];
 
   const set = (next: Drawn | null) => {
-    if (next?.sign === current?.sign) return;
+    if (next?.sign === current?.sign) {
+      return;
+    }
     current = next;
     const words = next ? lines(next) : [];
     words.forEach((line, i) => {
@@ -61,7 +63,9 @@ export function signHover({ chart, drawn, lines }: HoverParts): SignHover {
     'pointermove',
     ({ buttons }) => {
       isPressed = buttons !== 0;
-      if (!current) return;
+      if (!current) {
+        return;
+      }
       isSeen = false;
       setTimeout(() => isSeen || set(null));
     },
@@ -80,7 +84,9 @@ export function signHover({ chart, drawn, lines }: HoverParts): SignHover {
   addEventListener('blur', () => set(null), options);
 
   chart.main.addElement(element, ({ width, height }) => {
-    if (!current) return null;
+    if (!current) {
+      return null;
+    }
     const { sign } = current;
     // The same one at the same place. With a view that has moved, the mouse is on something else.
     const now = drawn().find(
@@ -103,7 +109,9 @@ export function signHover({ chart, drawn, lines }: HoverParts): SignHover {
   return {
     at(next) {
       isSeen = true;
-      if (!isPressed) set(next);
+      if (!isPressed) {
+        set(next);
+      }
     },
     end: () => listening.abort(),
   };

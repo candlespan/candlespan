@@ -33,8 +33,12 @@ async function mountSaving(
       window.shown = true;
       const wrap = (tree: React.ReactElement) => {
         const mode = window.shown ? 'visible' : 'hidden';
-        if (around === 'StrictMode') return react.createElement(react.StrictMode, null, tree);
-        if (around === 'Activity') return react.createElement(react.Activity, { mode, children: tree });
+        if (around === 'StrictMode') {
+          return react.createElement(react.StrictMode, null, tree);
+        }
+        if (around === 'Activity') {
+          return react.createElement(react.Activity, { mode, children: tree });
+        }
         return react.createElement(react.Fragment, null, window.earlier, tree);
       };
       window.app = react.mount(window.savingProps(props, note), { wrap });
@@ -46,7 +50,9 @@ async function mountSaving(
 /** Hides the chart and shows it again. */
 async function comeBack(page: Page): Promise<void> {
   await page.evaluate(() => {
-    for (window.shown of [false, true]) window.app.set({});
+    for (window.shown of [false, true]) {
+      window.app.set({});
+    }
   });
 }
 
@@ -121,11 +127,15 @@ onEachReact((version) => {
       );
       const { app } = window;
       const { controls } = app.ref.current as unknown as { controls: Zoom };
-      while (!app.ref.current!.state.live || !controls.plotWidth()) await new Promise(requestAnimationFrame);
+      while (!app.ref.current!.state.live || !controls.plotWidth()) {
+        await new Promise(requestAnimationFrame);
+      }
       const before = app.seen.parent;
       controls.zoomBy(400, 1.2);
       controls.zoomBy(400, 1.25);
-      while (app.seen.parent === before) await new Promise(requestAnimationFrame);
+      while (app.seen.parent === before) {
+        await new Promise(requestAnimationFrame);
+      }
       // And no other one after it.
       await new Promise((resolve) => setTimeout(resolve, 700));
       return [app.seen.parent - before, app.ref.current!.state.barWidth, app.seen.charts];
@@ -133,7 +143,9 @@ onEachReact((version) => {
     expect(seen).toEqual([1, 30, 1]);
   });
 
-  if (version < 19) return;
+  if (version < 19) {
+    return;
+  }
 
   test('hidden and shown again by an Activity: the chart has what the trader has set, and the zoom', async ({
     page,
@@ -142,7 +154,9 @@ onEachReact((version) => {
     await page.evaluate(async () => {
       window.volumeOf().set({ height: 0.5 });
       const { controls } = window.app.ref.current as unknown as { controls: Zoom };
-      while (!controls.plotWidth()) await new Promise(requestAnimationFrame);
+      while (!controls.plotWidth()) {
+        await new Promise(requestAnimationFrame);
+      }
       controls.zoomBy(400, 1.5);
     });
     await comeBack(page);

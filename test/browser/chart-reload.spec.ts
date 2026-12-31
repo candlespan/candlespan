@@ -78,7 +78,9 @@ test('update({ datafeed }): canvas, zoom and focus stay, no blank frame', async 
       const stale = chart.box.querySelector('[role=status]')!.textContent;
       const picture = !harness.painted(canvas) ? 'blank' : harness.count(canvas, '#00ff00') ? 'candles' : 'no candles';
       const frame = `${picture}, ${legend.startsWith('Next') ? 'new' : 'old'}${stale && `, ${stale}`}`;
-      if (frames.at(-1) !== frame) frames.push(frame);
+      if (frames.at(-1) !== frame) {
+        frames.push(frame);
+      }
       requestAnimationFrame(sample);
     };
     sample();
@@ -108,7 +110,9 @@ test('a view that is scrolled back stays at its bar', async ({ page }) => {
   await mount(page);
   await expectCandles(page);
   await root(page).focus();
-  for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowLeft');
+  for (let i = 0; i < 5; i++) {
+    await page.keyboard.press('ArrowLeft');
+  }
   const before = await shown(page);
   expect(before.rightOffset).toBeLessThan(-1);
   await prepare(page, { bars: 130 });
@@ -249,7 +253,9 @@ test('bars, info and state change in one step', async ({ page }) => {
     // Older bars are asked for while the swap is drawn. A change from in there must not find half of it.
     const { getBars } = window.next;
     window.next.getBars = (request, signal) => {
-      if (request.before !== undefined) window.chart.setLook({ theme: 'light' });
+      if (request.before !== undefined) {
+        window.chart.setLook({ theme: 'light' });
+      }
       return getBars.call(window.next, request, signal);
     };
     chart.update({ datafeed: window.next });
@@ -274,7 +280,9 @@ test('a reload with the same symbol info: no report but "Not live", and the same
     const before = chart.state.info;
     feed.pages = [window.harness.generateBars(120, { step: 86_400_000 })];
     chart.reload();
-    while (!chart.state.live) await new Promise(requestAnimationFrame);
+    while (!chart.state.live) {
+      await new Promise(requestAnimationFrame);
+    }
     return window.states.map(({ info }) => info === before);
   });
   expect(await reported(page)).toEqual(['AAPL/AAPL ready live', 'AAPL/AAPL ready -', 'AAPL/AAPL ready live']);
@@ -293,7 +301,9 @@ test('a new datafeed that fails leaves no old bars', async ({ page }) => {
   });
   await expect(page.locator('[data-part=message]')).toContainText('Expired token');
   await nextFrame(page);
-  for (const color of ['#00ff00', '#ff0000']) expect(await colored(page, color)).toBe(0);
+  for (const color of ['#00ff00', '#ff0000']) {
+    expect(await colored(page, color)).toBe(0);
+  }
   await expect(legend(page)).toHaveText('AAPL · 1D');
   await expect(root(page)).toHaveAttribute('aria-label', 'AAPL, 1D');
   expect((await reported(page)).slice(1)).toEqual(['AAPL/AAPL ready -', 'AAPL/null failed -']);
@@ -342,28 +352,44 @@ async function interrupt(page: Page, moment: string, act: 'reload' | 'update' | 
       Object.assign(window, { last });
       let pending = true;
       const run = () => {
-        if (!pending) return;
+        if (!pending) {
+          return;
+        }
         pending = false;
-        if (act === 'reload') chart.reload();
-        if (act === 'update') chart.update({ datafeed: last });
-        if (act === 'theme') window.chart.setLook({ theme: 'light' });
-        if (act === 'destroy') chart.destroy();
+        if (act === 'reload') {
+          chart.reload();
+        }
+        if (act === 'update') {
+          chart.update({ datafeed: last });
+        }
+        if (act === 'theme') {
+          window.chart.setLook({ theme: 'light' });
+        }
+        if (act === 'destroy') {
+          chart.destroy();
+        }
       };
       const changes: Partial<ChartOptions> = {
         onChange: (state) => {
           window.states.push(state);
-          if (moment === (state.live ? 'swap' : 'not live')) run();
+          if (moment === (state.live ? 'swap' : 'not live')) {
+            run();
+          }
         },
       };
       // The subscription of the first datafeed is closed by its own unsubscribe, which a test cannot replace later.
       const { calls } = window.chart.feed;
       calls.push = (...added: string[]) => {
-        if (moment === 'unsubscribe' && added[0] === 'unsubscribe') run();
+        if (moment === 'unsubscribe' && added[0] === 'unsubscribe') {
+          run();
+        }
         return Array.prototype.push.apply(calls, added);
       };
       const { resolveSymbol } = window.next;
       window.next.resolveSymbol = (symbol, signal) => {
-        if (moment === 'resolveSymbol') run();
+        if (moment === 'resolveSymbol') {
+          run();
+        }
         return resolveSymbol.call(window.next, symbol, signal);
       };
       window.states = [];

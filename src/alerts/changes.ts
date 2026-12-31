@@ -84,7 +84,9 @@ export function changesOf({ source, clock, list, report, changed }: ChangesParts
   /** What the list says of a change. Undefined: not that it was done. */
   const shownOf = ({ change, known, savedAt }: Open): Alert | null | undefined => {
     const own = list.alerts.find(({ id }) => id === change.id);
-    if (change.kind === 'remove') return own ? undefined : null;
+    if (change.kind === 'remove') {
+      return own ? undefined : null;
+    }
     if (change.kind === 'change') {
       const isLater = change.basedOn === undefined || own?.rev === undefined || own.rev > change.basedOn;
       return own && isLater && (sameFields(own, change.value) || (own.fired && sameRule(own.rule, change.value.rule)))
@@ -107,7 +109,9 @@ export function changesOf({ source, clock, list, report, changed }: ChangesParts
 
   /** Why a change that a list does not show was not done. A new alert without an answer can still be on its way, and a second one must not follow it. */
   const reasonOf = ({ change }: Open, own: Alert | undefined) => {
-    if (change.kind === 'create') return texts.unsure;
+    if (change.kind === 'create') {
+      return texts.unsure;
+    }
     return !own ? texts.gone : own.fired ? texts.fired : texts.notSaved;
   };
   /** Whether it is saved and the list has to be asked for again. */
@@ -118,17 +122,27 @@ export function changesOf({ source, clock, list, report, changed }: ChangesParts
     let reason = reasonOf(each, own);
     if (shown === undefined && savedAt !== null) {
       // It was saved, and then somebody else was faster than the list.
-      if (change.kind === 'change' && own && !sameAlert(own, before!)) shown = own;
-      else if (change.kind !== 'change' || own) {
+      if (change.kind === 'change' && own && !sameAlert(own, before!)) {
+        shown = own;
+      } else if (change.kind !== 'change' || own) {
         // The list can come from a copy that is a moment behind.
-        if (clock.now() - savedAt < LIMIT) return true;
+        if (clock.now() - savedAt < LIMIT) {
+          return true;
+        }
         reason = texts.unshown;
       }
     }
     open.delete(change.id);
-    if (shown) for (const { known } of open.values()) known.add(shown.id);
-    if (shown !== undefined) each.resolve(shown);
-    else each.reject(new Error(reason));
+    if (shown) {
+      for (const { known } of open.values()) {
+        known.add(shown.id);
+      }
+    }
+    if (shown !== undefined) {
+      each.resolve(shown);
+    } else {
+      each.reject(new Error(reason));
+    }
     return false;
   };
 
@@ -160,7 +174,9 @@ export function changesOf({ source, clock, list, report, changed }: ChangesParts
         changed();
       };
       const lose = (cause: unknown) => {
-        if (isOver()) return;
+        if (isOver()) {
+          return;
+        }
         over();
         controller.abort();
         report(because('"save" of the source failed, and its list shows whether it was saved', cause));
@@ -174,10 +190,14 @@ export function changesOf({ source, clock, list, report, changed }: ChangesParts
         // Who has asked for it can have signed out in the same moment, and was told that it is not done.
         .then(() => (isEnded ? undefined : source.save!(change, controller.signal)))
         .then((answer: unknown) => {
-          if (isOver()) return;
+          if (isOver()) {
+            return;
+          }
           const refused = isObject(answer) ? (answer as { refused?: { text?: unknown } }).refused : undefined;
           if (refused !== undefined) {
-            if (!isText(refused?.text)) throw new TypeError('"refused" must be { text }');
+            if (!isText(refused?.text)) {
+              throw new TypeError('"refused" must be { text }');
+            }
             over();
             open.delete(change.id);
             each.reject(new Error(refused.text));
@@ -190,7 +210,9 @@ export function changesOf({ source, clock, list, report, changed }: ChangesParts
             each.from = begun;
             // Its list settles this one, unless another write has ended since.
             if (list.take(answer, begun)) {
-              if (isOver()) return;
+              if (isOver()) {
+                return;
+              }
               over();
               list.wrote();
               return changed();
@@ -201,7 +223,9 @@ export function changesOf({ source, clock, list, report, changed }: ChangesParts
         })
         .catch((cause: unknown) => {
           // Its time is up, the signal has stopped it, and the list was asked how it ended.
-          if (isOver()) return;
+          if (isOver()) {
+            return;
+          }
           each.savedAt = null;
           each.from = null;
           lose(cause);
@@ -211,14 +235,28 @@ export function changesOf({ source, clock, list, report, changed }: ChangesParts
 
   /** Throws for a trader why it cannot be sent now. */
   const check = (item?: Alert): void => {
-    if (isEnded) throw new Error(texts.otherList);
-    if (!source.save) throw new Error(texts.readOnly);
-    if (list.state !== 'ready') throw new Error(texts.unavailable);
-    if (!item) return;
-    if (open.has(item.id)) throw new Error(texts.saving);
+    if (isEnded) {
+      throw new Error(texts.otherList);
+    }
+    if (!source.save) {
+      throw new Error(texts.readOnly);
+    }
+    if (list.state !== 'ready') {
+      throw new Error(texts.unavailable);
+    }
+    if (!item) {
+      return;
+    }
+    if (open.has(item.id)) {
+      throw new Error(texts.saving);
+    }
     const now = list.alerts.find(({ id }) => id === item.id);
-    if (!now) throw new Error(texts.gone);
-    if (!sameAlert(now, item)) throw new Error(now.fired ? texts.fired : texts.changed);
+    if (!now) {
+      throw new Error(texts.gone);
+    }
+    if (!sameAlert(now, item)) {
+      throw new Error(now.fired ? texts.fired : texts.changed);
+    }
   };
 
   const add = async (value: NewValue): Promise<Alert> => {
@@ -228,9 +266,13 @@ export function changesOf({ source, clock, list, report, changed }: ChangesParts
   };
   const change = async (item: Alert, changes: Partial<Saved>): Promise<Alert> => {
     check(item);
-    if (item.fired) throw new Error(texts.fired);
+    if (item.fired) {
+      throw new Error(texts.fired);
+    }
     const value = { ...fieldsOf(item), ...changes };
-    if (sameFields(value, item) && sameBar(value.bar, item.bar)) return item;
+    if (sameFields(value, item) && sameBar(value.bar, item.bar)) {
+      return item;
+    }
     last = null;
     const after = (await send({ kind: 'change', requestId: newKey(), id: item.id, value, basedOn: item.rev }))!;
     // It can be what somebody else has made of it since. An undo would take that back too.
@@ -246,7 +288,9 @@ export function changesOf({ source, clock, list, report, changed }: ChangesParts
     changed();
   };
   const canUndo = () => {
-    if (!last || !source.save || list.state !== 'ready') return false;
+    if (!last || !source.save || list.state !== 'ready') {
+      return false;
+    }
     const { after } = last;
     return !after || (!after.fired && !open.has(after.id) && list.alerts.some((each) => sameAlert(each, after)));
   };
@@ -260,17 +304,24 @@ export function changesOf({ source, clock, list, report, changed }: ChangesParts
     change,
     remove,
     async undo() {
-      if (!canUndo()) return;
+      if (!canUndo()) {
+        return;
+      }
       const own = last!;
       const { before, after } = own;
       try {
-        if (after) await change(after, fieldsOf(before));
-        else await add({ ...fieldsOf(before), symbolId: before.symbolId, tickSize: before.tickSize });
+        if (after) {
+          await change(after, fieldsOf(before));
+        } else {
+          await add({ ...fieldsOf(before), symbolId: before.symbolId, tickSize: before.tickSize });
+        }
         last = null;
       } catch (cause) {
         const { message } = cause as Error;
         // It was not done, so it can be tried again. Not where it can still appear: that would make two of it.
-        if (!isEnded && message !== texts.unsure && message !== texts.unshown) last ??= own;
+        if (!isEnded && message !== texts.unsure && message !== texts.unshown) {
+          last ??= own;
+        }
         throw cause;
       } finally {
         changed();
@@ -278,14 +329,18 @@ export function changesOf({ source, clock, list, report, changed }: ChangesParts
     },
     took(begun) {
       const behind = [...open.values()].filter((each) => each.from !== null && begun >= each.from && settle(each));
-      if (!behind.length) return;
+      if (!behind.length) {
+        return;
+      }
       // Once for all of them.
       cancelAgain();
       cancelAgain = clock.after(wait, () => list.read());
       wait = Math.min(POLL, wait * 2);
     },
     end() {
-      if (isEnded) return;
+      if (isEnded) {
+        return;
+      }
       isEnded = true;
       last = null;
       cancelAgain();
@@ -297,7 +352,9 @@ export function changesOf({ source, clock, list, report, changed }: ChangesParts
         cancel();
         controller.abort();
       }
-      for (const each of all) each.reject(new Error(texts.otherList));
+      for (const each of all) {
+        each.reject(new Error(texts.otherList));
+      }
     },
   };
 }

@@ -48,7 +48,9 @@ export function savingChart({
       tell();
     },
     destroy() {
-      for (const each of attached.values()) kept.close(each);
+      for (const each of attached.values()) {
+        kept.close(each);
+      }
       saves.close();
     },
   };

@@ -33,7 +33,9 @@ export class Truth {
   constructor(symbol: string, count: number) {
     this.symbol = symbol;
     this.minute = 1000 + count;
-    for (let minute = 1001; minute <= this.minute; minute++) this.versions.set(minute, 0);
+    for (let minute = 1001; minute <= this.minute; minute++) {
+      this.versions.set(minute, 0);
+    }
   }
 
   change(minute: number): void {
@@ -100,7 +102,9 @@ export class TrueFeed implements Datafeed {
   }
 
   resolveSymbol(name: string): Promise<SymbolInfo> {
-    if (this.mode === 'down') return Promise.reject(new Error('down'));
+    if (this.mode === 'down') {
+      return Promise.reject(new Error('down'));
+    }
     return Promise.resolve({ id: name, name, tickSize: 1, timezone: 'UTC', intervals: ['1m'] });
   }
 
@@ -119,22 +123,33 @@ export class TrueFeed implements Datafeed {
     const page = truth.page(before, Math.min(limit, this.most), late);
     if (before === Infinity) {
       const isGood = mode !== 'down' && mode !== 'broken';
-      if (isGood) this.isLate = late > 0;
+      if (isGood) {
+        this.isLate = late > 0;
+      }
       this.proof = isGood ? truth.known(late) : null;
     }
     // With other prices in the oldest bar that both have, the page replaces all bars, and only the page counts.
     if (
       page.some((bar) => Math.floor(bar.volume! / 2) !== Math.floor((truth.shown.get(bar.time / M) ?? bar.volume!) / 2))
-    )
+    ) {
       truth.closed.clear();
-    if (this.isSlow) await new Promise((resolve) => setTimeout(resolve, this.pick(1, 9) * 400));
-    if (mode === 'down') throw new Error('down');
-    if (mode === 'broken' && page.length) page[0] = { ...page[0]!, close: NaN };
+    }
+    if (this.isSlow) {
+      await new Promise((resolve) => setTimeout(resolve, this.pick(1, 9) * 400));
+    }
+    if (mode === 'down') {
+      throw new Error('down');
+    }
+    if (mode === 'broken' && page.length) {
+      page[0] = { ...page[0]!, close: NaN };
+    }
     return page;
   }
 
   subscribeBars(_: unknown, handlers: LiveHandlers): () => void {
-    if (this.refuses) throw new Error('refused');
+    if (this.refuses) {
+      throw new Error('refused');
+    }
     this.subscriptions++;
     this.handlers = handlers;
     this.said.clear();
@@ -142,10 +157,14 @@ export class TrueFeed implements Datafeed {
     this.first = Infinity;
     this.corrected.clear();
     this.loses();
-    if (!this.isConnected) handlers.onDisconnect();
+    if (!this.isConnected) {
+      handlers.onDisconnect();
+    }
     return () => {
       this.subscriptions--;
-      if (this.handlers === handlers) this.handlers = null;
+      if (this.handlers === handlers) {
+        this.handlers = null;
+      }
     };
   }
 
@@ -168,7 +187,9 @@ export class TrueFeed implements Datafeed {
 
   /** The chart is live, so what the page has proved is on it. */
   settled(until: number): void {
-    if (!this.proof || !this.isConnected) return;
+    if (!this.proof || !this.isConnected) {
+      return;
+    }
     const last = Math.max(...this.proof.keys());
     for (const [minute, version] of this.proof) {
       // A correction stays over the page. If a newer one was lost in silence, nobody can know, and the same goes for the newest bar.
@@ -177,8 +198,9 @@ export class TrueFeed implements Datafeed {
         this.corrected.has(minute) ||
         this.untold.has(minute) ||
         (this.isMute && minute === last)
-      )
+      ) {
         continue;
+      }
       raise(this.truth.heard, minute, version);
     }
     // Once newer ones have come, nobody can know that a correction of the last one was lost in silence.
@@ -188,9 +210,13 @@ export class TrueFeed implements Datafeed {
 
   /** A page was taken while the stream was down or silent: what is lost from now on begins at its last bar. */
   taken(until: number): void {
-    if ((this.isConnected && !this.isMute) || !this.proof) return;
+    if ((this.isConnected && !this.isMute) || !this.proof) {
+      return;
+    }
     const last = Math.max(...this.proof.keys());
-    if (until < last) return;
+    if (until < last) {
+      return;
+    }
     this.lostFrom = Math.max(this.lostFrom, last);
     this.proof = null;
   }
@@ -198,23 +224,34 @@ export class TrueFeed implements Datafeed {
   /** Changes a bar, or adds one, and tells the chart if the stream works. */
   trade(minute: number, closed = false, told = true): void {
     this.truth.change(minute);
-    if (this.isConnected && !this.isMute) this.untold.add(minute);
-    else this.untold.delete(minute);
-    if (told) this.send(minute, closed);
+    if (this.isConnected && !this.isMute) {
+      this.untold.add(minute);
+    } else {
+      this.untold.delete(minute);
+    }
+    if (told) {
+      this.send(minute, closed);
+    }
   }
 
   send(minute: number, closed = false): void {
-    if (!this.handlers || !this.isConnected || this.isMute) return;
+    if (!this.handlers || !this.isConnected || this.isMute) {
+      return;
+    }
     const { truth } = this;
     const bar = truth.bar(minute, undefined, closed);
     if (minute === truth.minute) {
       this.first = Math.min(this.first, minute);
       this.isBack = true;
-    } else this.corrected.add(minute);
+    } else {
+      this.corrected.add(minute);
+    }
     if (minute >= this.first) {
       this.untold.delete(minute);
       raise(truth.heard, minute, bar.volume!);
-      if (closed) truth.closed.set(minute, bar.volume!);
+      if (closed) {
+        truth.closed.set(minute, bar.volume!);
+      }
       this.said.set(minute, bar);
     }
     this.handlers.onBar(bar);
@@ -222,18 +259,24 @@ export class TrueFeed implements Datafeed {
 
   repeat(minute: number): void {
     const bar = this.said.get(minute);
-    if (bar && minute < this.truth.minute && this.isConnected && !this.isMute) this.handlers?.onBar(bar);
+    if (bar && minute < this.truth.minute && this.isConnected && !this.isMute) {
+      this.handlers?.onBar(bar);
+    }
   }
 
   disconnect(): void {
-    if (!this.isConnected) return;
+    if (!this.isConnected) {
+      return;
+    }
     this.loses();
     this.isConnected = false;
     this.handlers?.onDisconnect();
   }
 
   reconnect(): void {
-    if (this.isConnected) this.loses();
+    if (this.isConnected) {
+      this.loses();
+    }
     this.isConnected = true;
     this.proof = null;
     this.corrected.clear();

@@ -79,6 +79,8 @@ export class MadeUpEvents implements EventSource<Kind> {
   buy(units: number) {
     const fill = trade(0, 'buy', units, crypto.randomUUID());
     all.push(fill);
-    for (const tell of this.told) tell(fill);
+    for (const tell of this.told) {
+      tell(fill);
+    }
   }
 }

@@ -29,12 +29,16 @@ export const slowWma = (bars: readonly Bar[], n: number): Series =>
 export function slowHma(bars: readonly Bar[], n: number): Series {
   const half = n === 1 ? 1 : (n - (n % 2)) / 2;
   let root = 1;
-  while ((root + 1) ** 2 <= n) root++;
+  while ((root + 1) ** 2 <= n) {
+    root++;
+  }
   const quick = slowWma(bars, half);
   const slow = slowWma(bars, n);
   return each(bars, n + root - 1, (at) => {
     const values: Series = [];
-    for (let back = root - 1; back >= 0; back--) values.push(2 * quick[at - back]! - slow[at - back]!);
+    for (let back = root - 1; back >= 0; back--) {
+      values.push(2 * quick[at - back]! - slow[at - back]!);
+    }
     return weighted(values);
   });
 }
@@ -44,9 +48,13 @@ function slowEmaOf(values: Series, n: number): Series {
   const first = values.findIndex((value) => !Number.isNaN(value));
   const keep = 1 - 2 / (n + 1);
   return values.map((_, at) => {
-    if (first < 0 || at < first + n - 1) return NaN;
+    if (first < 0 || at < first + n - 1) {
+      return NaN;
+    }
     let result = (keep ** (at - first - n + 1) * sum(values.slice(first, first + n))) / n;
-    for (let i = first + n; i <= at; i++) result += (1 - keep) * keep ** (at - i) * values[i]!;
+    for (let i = first + n; i <= at; i++) {
+      result += (1 - keep) * keep ** (at - i) * values[i]!;
+    }
     return result;
   });
 }
@@ -70,9 +78,13 @@ export function slowAtr(bars: readonly Bar[], n: number): Series {
   bars.forEach(({ high, low }, at) => {
     const before = at ? bars[at - 1]!.close : NaN;
     ranges.push(at ? Math.max(high - low, Math.abs(high - before), Math.abs(low - before)) : high - low);
-    if (at < n - 1) out.push(NaN);
-    else if (at === n - 1) out.push(sum(ranges) / n);
-    else out.push((out[at - 1]! * (n - 1) + ranges[at]!) / n);
+    if (at < n - 1) {
+      out.push(NaN);
+    } else if (at === n - 1) {
+      out.push(sum(ranges) / n);
+    } else {
+      out.push((out[at - 1]! * (n - 1) + ranges[at]!) / n);
+    }
   });
   return out;
 }
@@ -91,7 +103,9 @@ export function slowStochastic(
   };
   const mean = (count: number, at: number, value: (at: number) => number) => {
     let all = 0;
-    for (let back = 0; back < count; back++) all += value(at - back);
+    for (let back = 0; back < count; back++) {
+      all += value(at - back);
+    }
     return all / count;
   };
   const k = (at: number) => mean(smoothing, at, place);

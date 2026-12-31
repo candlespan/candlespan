@@ -13,7 +13,9 @@ function madeUpDays(): Bar[] {
   };
   for (let time = Date.UTC(2010, 0, 4); time <= Date.now(); time += DAY) {
     const weekday = new Date(time).getUTCDay();
-    if (weekday === 0 || weekday === 6) continue;
+    if (weekday === 0 || weekday === 6) {
+      continue;
+    }
     const open = close;
     close = Math.max(1, Math.round(open * (1 + random() / 25) * 100) / 100);
     const [low, high] = [Math.min(open, close) * 0.995, Math.max(open, close) * 1.005];

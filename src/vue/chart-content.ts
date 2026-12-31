@@ -26,7 +26,9 @@ const IN_HANDLER = /event handler$|#runtime-[56]$/;
 const Filled = defineComponent(
   ({ host, chart, component }: Place & { component: Component }) => {
     onErrorCaptured((error, _, info) => {
-      if (IN_HANDLER.test(info)) return; // what is shown still stands, with all that was typed
+      if (IN_HANDLER.test(info)) {
+        return; // what is shown still stands, with all that was typed
+      }
       chart.fail(error);
       return false;
     });

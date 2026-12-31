@@ -41,8 +41,11 @@ interface Question {
 
 async function questionOf(request: IncomingMessage): Promise<Question | null> {
   let text = '';
-  for await (const part of request.setEncoding('utf8') as AsyncIterable<string>)
-    if ((text += part).length > LARGEST) return null;
+  for await (const part of request.setEncoding('utf8') as AsyncIterable<string>) {
+    if ((text += part).length > LARGEST) {
+      return null;
+    }
+  }
   return JSON.parse(text) as Question;
 }
 
@@ -63,18 +66,30 @@ export function studyServer({ userOf, scriptsOf, barsOf, runApart }: AroundScrip
     pressed: boolean,
   ): Promise<number | object> => {
     // The page has an older list.
-    if (asked.version !== version) return 409;
+    if (asked.version !== version) {
+      return 409;
+    }
     const market = barsOf(user, asked.symbol, asked.interval);
-    if (!market) return problem('Not for this market', 'change');
+    if (!market) {
+      return problem('Not for this market', 'change');
+    }
     const last = market.bars.findIndex(({ time }) => time === asked.to);
     // Not there yet. The chart asks again after two seconds.
-    if (last < 0) return 503;
+    if (last < 0) {
+      return 503;
+    }
     // A value for another price would be a wrong one.
-    if (market.bars[last]!.close !== asked.close) return problem('The server has other prices', 'bars');
+    if (market.bars[last]!.close !== asked.close) {
+      return problem('The server has other prices', 'bars');
+    }
 
     const key = JSON.stringify([user, id, version]);
-    if (pressed) stopped.delete(key);
-    if (stopped.has(key)) return problem('stopped, too slow', 'press');
+    if (pressed) {
+      stopped.delete(key);
+    }
+    if (stopped.has(key)) {
+      return problem('stopped, too slow', 'press');
+    }
     const bars = market.bars.slice(0, last + 1).map((bar): Bar => ({ ...bar, closed: true }));
     const signal = AbortSignal.timeout(LIMIT);
     const tooSlow = new Promise<null>((resolve) => signal.addEventListener('abort', () => resolve(null)));
@@ -83,8 +98,9 @@ export function studyServer({ userOf, scriptsOf, barsOf, runApart }: AroundScrip
       stopped.add(key);
       return problem('stopped, too slow', 'press');
     }
-    if (answer.type === 'problem')
+    if (answer.type === 'problem') {
       return { type: 'problem', problem: answer.problem, again: 'bars' } satisfies LaterAnswer;
+    }
     // Only what the page has asked for, with the times, so that no value gets to another bar.
     const first = bars.findIndex(({ time }) => time >= asked.from);
     const part = <T>(lists: Readonly<Record<string, readonly T[]>>) =>
@@ -99,24 +115,35 @@ export function studyServer({ userOf, scriptsOf, barsOf, runApart }: AroundScrip
 
   const answerTo = async (request: IncomingMessage): Promise<number | object> => {
     const user = userOf(request);
-    if (user === null) return 401;
+    if (user === null) {
+      return 401;
+    }
     const { pathname, searchParams } = new URL(request.url ?? '/', 'http://localhost');
     const [, studies, id, ...more] = pathname.split('/').map(decodeURIComponent);
-    if (studies !== 'studies' || more.length) return 404;
+    if (studies !== 'studies' || more.length) {
+      return 404;
+    }
     const scripts = scriptsOf(user);
     // What it looks like, and never its code.
-    if (request.method === 'GET' && id === undefined)
+    if (request.method === 'GET' && id === undefined) {
       return scripts.map(({ id, name, version, program: { definition } }) => ({ id, name, version, definition }));
+    }
     const script = scripts.find((each) => each.id === id);
-    if (request.method !== 'POST' || !script) return 404;
+    if (request.method !== 'POST' || !script) {
+      return 404;
+    }
     const question = await questionOf(request);
     return question ? valuesFor(user, script, question, searchParams.has('pressed')) : 413;
   };
   return createServer((request, response) => {
     void answerTo(request)
       .catch((cause: unknown) => {
-        if (cause instanceof SyntaxError || cause instanceof URIError) return 400;
-        if ((cause as NodeJS.ErrnoException).code === 'ERR_INVALID_URL') return 400;
+        if (cause instanceof SyntaxError || cause instanceof URIError) {
+          return 400;
+        }
+        if ((cause as NodeJS.ErrnoException).code === 'ERR_INVALID_URL') {
+          return 400;
+        }
         console.error(cause);
         return 500;
       })

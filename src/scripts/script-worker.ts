@@ -28,8 +28,11 @@ export function pendingRun(
   const answered = new Promise<ScriptAnswer>((answer, fail) => {
     run = { request, signal, answer, fail };
     const abort = () => fail(signal.reason as Error);
-    if (signal.aborted) abort();
-    else signal.addEventListener('abort', abort, { once: true });
+    if (signal.aborted) {
+      abort();
+    } else {
+      signal.addEventListener('abort', abort, { once: true });
+    }
   });
   return { run, answered };
 }
@@ -57,16 +60,26 @@ export interface WorkerAround {
 /** What a Worker says, or null for what is no message of ours. The program in it cannot be trusted with the port either. */
 function read(message: unknown): FromWorker | null {
   try {
-    if (!isObject(message)) return null;
+    if (!isObject(message)) {
+      return null;
+    }
     const { is, run, why, values, definition, warmup, bars, problem, forGood } = message as {
       readonly [
         Name in 'is' | 'run' | 'why' | 'values' | 'definition' | 'warmup' | 'bars' | 'problem' | 'forGood'
       ]?: unknown;
     };
-    if (is === 'ready') return { is };
-    if (is === 'unsafe') return { is, why: String(why) };
-    if (typeof run !== 'number') return null;
-    if (is === 'begins') return { is, run };
+    if (is === 'ready') {
+      return { is };
+    }
+    if (is === 'unsafe') {
+      return { is, why: String(why) };
+    }
+    if (typeof run !== 'number') {
+      return null;
+    }
+    if (is === 'begins') {
+      return { is, run };
+    }
     // A list as long as the memory of a Worker costs it nothing to send, and the page dearly to read by name.
     if (is === 'values' && isObject(values) && !ArrayBuffer.isView(values)) {
       // The chart refuses a wrong number.
@@ -78,8 +91,12 @@ function read(message: unknown): FromWorker | null {
         warmup: warmup as number,
       };
     }
-    if (is === 'more') return { is, run, bars: bars as number };
-    if (is !== 'problem' || !isObject(problem)) return null;
+    if (is === 'more') {
+      return { is, run, bars: bars as number };
+    }
+    if (is !== 'problem' || !isObject(problem)) {
+      return null;
+    }
     const { text, values: words, line, ofInputs } = problem as Problem;
     return { is, run, problem: { text, values: words, line, ofInputs }, forGood: forGood === true };
   } catch {
@@ -127,8 +144,12 @@ export class ScriptWorker {
   }
 
   add(run: PendingRun): void {
-    if (this.unread) return run.answer(this.unread);
-    if (run.signal.aborted) return;
+    if (this.unread) {
+      return run.answer(this.unread);
+    }
+    if (run.signal.aborted) {
+      return;
+    }
     this.waiting.push(run);
     this.idle = null;
     run.signal.addEventListener('abort', () => this.drop(run), { once: true });
@@ -143,10 +164,14 @@ export class ScriptWorker {
 
   /** The browser cannot read the program. Every run gets that, now and later. */
   unreadable(problem: Problem | null): void {
-    if (this.state !== 'starting') return;
+    if (this.state !== 'starting') {
+      return;
+    }
     this.unread = answerOf(problem ?? { text: texts.unreadableProgram, line: null });
     const runs = this.end('unreadable');
-    for (const run of runs) run.answer(this.unread);
+    for (const run of runs) {
+      run.answer(this.unread);
+    }
   }
 
   /** Leaves no timer and no open port, and gives back the runs that have no answer. */
@@ -185,13 +210,19 @@ export class ScriptWorker {
   }
 
   private rest(): void {
-    if (!this.current && !this.waiting.length) this.idle ??= this.around.clock.now();
+    if (!this.current && !this.waiting.length) {
+      this.idle ??= this.around.clock.now();
+    }
   }
 
   private next(): void {
-    if (this.state !== 'ready' || this.code === null || this.current) return;
+    if (this.state !== 'ready' || this.code === null || this.current) {
+      return;
+    }
     const run = this.waiting.shift();
-    if (!run) return this.rest();
+    if (!run) {
+      return this.rest();
+    }
     const {
       bars,
       symbol,
@@ -237,18 +268,28 @@ export class ScriptWorker {
   }
 
   private hear(message: FromWorker | null): void {
-    if (!message) return;
+    if (!message) {
+      return;
+    }
     if (message.is === 'ready' || message.is === 'unsafe') {
-      if (this.state !== 'starting') return;
-      if (message.is === 'unsafe') return this.stop(message, () => false);
+      if (this.state !== 'starting') {
+        return;
+      }
+      if (message.is === 'unsafe') {
+        return this.stop(message, () => false);
+      }
       this.state = 'ready';
       this.endTime();
       return this.next();
     }
     const { current } = this;
-    if (message.run !== current?.order) return;
+    if (message.run !== current?.order) {
+      return;
+    }
     if (message.is === 'begins') {
-      if (current.walks++ >= MOST_WALKS) return;
+      if (current.walks++ >= MOST_WALKS) {
+        return;
+      }
       this.endTime();
       const { length } = current.run.request.bars;
       this.endTime = this.count(this.around.limit(), () =>
@@ -272,7 +313,10 @@ export class ScriptWorker {
               ...(message.definition !== undefined && { definition: message.definition, code: this.code! }),
             };
     run.answer(answer);
-    if (message.is === 'problem' && message.forGood) this.stop({ is: 'caught', answer }, () => false);
-    else this.next();
+    if (message.is === 'problem' && message.forGood) {
+      this.stop({ is: 'caught', answer }, () => false);
+    } else {
+      this.next();
+    }
   }
 }

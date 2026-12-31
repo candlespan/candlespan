@@ -49,10 +49,13 @@ function changesOf({ inputs = {}, pane }: SetEntry, item: ActiveItem, words: Wor
   const { text } = words;
   const { indicator } = item;
   const changes = Object.entries(inputs).flatMap(([name, saved]) => {
-    if (!Object.hasOwn(indicator.inputs, name))
+    if (!Object.hasOwn(indicator.inputs, name)) {
       return [text('{input} {value} is gone', { input: name, value: written(saved, undefined, name, words) })];
+    }
     const now = item.inputs[name];
-    if (now === saved) return [];
+    if (now === saved) {
+      return [];
+    }
     return [
       text('{input} {before} → {now}', {
         input: text(indicator.inputs[name]!.label),
@@ -61,15 +64,20 @@ function changesOf({ inputs = {}, pane }: SetEntry, item: ActiveItem, words: Wor
       }),
     ];
   });
-  if (pane && pane !== indicator.pane)
+  if (pane && pane !== indicator.pane) {
     changes.push(indicator.pane === 'main' ? text('is drawn over the prices now') : text('has a pane of its own now'));
+  }
   return changes;
 }
 
 /** The same inputs say nothing about what an indicator of a list calculates. */
 function versionChange({ versionId }: SetEntry, now: ReturnType<typeof versionOf>, text: Words['text']): string[] {
-  if (versionId === undefined || versionId === (now?.versionId ?? '')) return [];
-  if (!now || !versionId) return [text('nobody can tell whether the indicator has changed')];
+  if (versionId === undefined || versionId === (now?.versionId ?? '')) {
+    return [];
+  }
+  if (!now || !versionId) {
+    return [text('nobody can tell whether the indicator has changed')];
+  }
   return [
     now.lastWorking
       ? text('the indicator has changed, and its last working version runs')

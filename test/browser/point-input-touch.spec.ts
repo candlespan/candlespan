@@ -25,7 +25,9 @@ test('a swipe moves the chart and not the page, up and down too', async ({ page,
   const touch = await toucher(page, browserName);
   const swipe = async () => {
     await touch('start', [0, 300, 300]);
-    for (let y = 290; y >= 200; y -= 10) await touch('move', [0, 300, y]);
+    for (let y = 290; y >= 200; y -= 10) {
+      await touch('move', [0, 300, y]);
+    }
     await touch('end', [0, 300, 200]);
     await page.waitForTimeout(100);
     return page.evaluate(() => scrollY);
@@ -45,7 +47,9 @@ for (const held of [false, true]) {
     await mountTaker(page);
     const touch = await toucher(page, browserName);
     await touch('start', [0, 300, 200]);
-    if (held) await touch('move', [0, 300, 220]);
+    if (held) {
+      await touch('move', [0, 300, 220]);
+    }
     const y = held ? 220 : 200;
     expect(await heard(page)).toEqual(held ? ['drag 300 200', 'to 300 220'] : []);
     const before = await view(page);

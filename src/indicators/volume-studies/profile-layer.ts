@@ -29,10 +29,18 @@ interface Counted extends Range {
 }
 
 const hasSameBars = (one: Counted, bars: readonly Bar[], { from, to }: Range): boolean => {
-  if (one.bars === bars && one.from === from) return one.to === to;
-  if (one.to - one.from !== to - from) return false;
+  if (one.bars === bars && one.from === from) {
+    return one.to === to;
+  }
+  if (one.to - one.from !== to - from) {
+    return false;
+  }
   // The newest first: mostly that is the one that has another price.
-  for (let i = to; i >= from; i--) if (!isSameAt(one.bars, one.from + i - from, bars, i)) return false;
+  for (let i = to; i >= from; i--) {
+    if (!isSameAt(one.bars, one.from + i - from, bars, i)) {
+      return false;
+    }
+  }
   return true;
 };
 
@@ -54,7 +62,9 @@ export class ProfileLayer implements StudyLayer {
     this.item = item;
     this.ranges = ranges;
     this.around = around;
-    if (isPicked(item.entry.id)) this.above = new RangeMarks(around, () => this.marked());
+    if (isPicked(item.entry.id)) {
+      this.above = new RangeMarks(around, () => this.marked());
+    }
   }
 
   get history(): number {
@@ -69,7 +79,9 @@ export class ProfileLayer implements StudyLayer {
   /** The same one with other inputs, or hidden. */
   follow(item: ActiveItem): void {
     this.item = item;
-    if (item.entry.hidden) this.forget();
+    if (item.entry.hidden) {
+      this.forget();
+    }
   }
 
   /** The chart goes to another symbol or interval. */
@@ -86,14 +98,18 @@ export class ProfileLayer implements StudyLayer {
     const { item, data } = this;
     this.around.drawn(frame);
     this.frame = frame;
-    if (!data || item.entry.hidden) return;
+    if (!data || item.entry.hidden) {
+      return;
+    }
     const { ranges, cut, problem } = this.ranges.find(data, frame, item.entry as Place);
     this.problem = problem;
     this.cut = cut;
     this.count(data, ranges);
     const { barWidth, width, x } = frame;
     for (const { from, to, profile } of this.counted) {
-      if (!profile) continue;
+      if (!profile) {
+        continue;
+      }
       const span =
         item.entry.id === 'visible'
           ? { left: 0, right: width }
@@ -116,7 +132,9 @@ export class ProfileLayer implements StudyLayer {
     this.counted = ranges.map(({ from, to }) => {
       const { time } = bars[from]!;
       // Both go from the left to the right.
-      while (next < before.length && before[next]!.time < time) next++;
+      while (next < before.length && before[next]!.time < time) {
+        next++;
+      }
       const same = before[next];
       if (
         same?.time === time &&
@@ -124,8 +142,9 @@ export class ProfileLayer implements StudyLayer {
         same.of === of &&
         hasSameBars(same, bars, { from, to }) &&
         (same.inputs === inputs || sameJson(same.inputs, inputs))
-      )
+      ) {
         return { ...same, bars, from, to, inputs };
+      }
       const rows = countRows(bars, from, to, symbol.tickSize, inputs.rows as number, detailOf);
       const open = to === bars.length - 1 && bars[to]!.closed !== true;
       const profile = rows && {
@@ -136,8 +155,12 @@ export class ProfileLayer implements StudyLayer {
       };
       return { time, of, bars, from, to, inputs, profile, version };
     });
-    if (this.counted.length === before.length && this.counted.every(({ profile }, i) => profile === before[i]!.profile))
+    if (
+      this.counted.length === before.length &&
+      this.counted.every(({ profile }, i) => profile === before[i]!.profile)
+    ) {
       return;
+    }
     const profiles = this.counted.flatMap(({ profile }) => profile ?? []);
     this.around.shown(
       key,
@@ -164,7 +187,9 @@ export class ProfileLayer implements StudyLayer {
     const { counted, cut, frame } = this;
     const own = counted.find(({ from, to }) => index >= from && index <= to);
     // The numbers of one day must not stand beside a bar of another one that is in view.
-    if (own || (cut && frame && index >= frame.from && index <= frame.to)) return own;
+    if (own || (cut && frame && index >= frame.from && index <= frame.to)) {
+      return own;
+    }
     return counted.at(-1);
   }
 
@@ -179,21 +204,29 @@ export class ProfileLayer implements StudyLayer {
   private row(index: number): LegendRow {
     const { item, around, data } = this;
     const { row, isDone } = plainRow(item, around, this.problem);
-    if (isDone) return row;
+    if (isDone) {
+      return row;
+    }
     const { text, format } = around;
     const profile = this.at(index)?.profile;
-    if (this.cut && !profile)
+    if (this.cut && !profile) {
       return { ...row, note: { text: shownText(text, { text: texts.notLoaded }), kind: 'quiet' } };
-    if (!data || !profile) return row;
+    }
+    if (!data || !profile) {
+      return row;
+    }
     const { point, area, covered, byPrice, bars, total } = profile;
     // A part of the volume looks like all of it, so this is said in any case.
-    if (covered && covered < bars)
+    if (covered && covered < bars) {
       return {
         ...row,
         always: true,
         note: { text: text('volume of {count} of {all} bars', { count: covered, all: bars }), kind: 'quiet' },
       };
-    if (!total || !point || !area) return { ...row, note: { text: text('no volume'), kind: 'quiet' } };
+    }
+    if (!total || !point || !area) {
+      return { ...row, note: { text: text('no volume'), kind: 'quiet' } };
+    }
     const color = around.state().theme.text;
     return {
       ...row,

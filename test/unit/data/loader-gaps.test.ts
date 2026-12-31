@@ -262,10 +262,14 @@ test.each([
   async (first, seconds) => {
     const t = await loaded(range(1, 10));
     t.feed.getBars = async () => range(1, 10);
-    if (!first) t.feed.emit(at(10));
+    if (!first) {
+      t.feed.emit(at(10));
+    }
     t.feed.emit(at(60, 7));
     await tick(7);
-    for (let i = 0; i < 3; i++) t.feed.emit(at(10, 11 + i));
+    for (let i = 0; i < 3; i++) {
+      t.feed.emit(at(10, 11 + i));
+    }
     expect(t.states.at(-1)).toEqual(stale);
     t.states.length = 0;
     t.feed.disconnect();

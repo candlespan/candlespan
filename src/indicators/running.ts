@@ -9,7 +9,9 @@ export function exponential(memory: Memory, values: readonly number[], length: n
   const own = memory.keep({ count: 0, base: 0, average: 0 });
   const factor = 2 / (length + 1);
   return values.map((value) => {
-    if (!own.count) own.base = own.average = value;
+    if (!own.count) {
+      own.base = own.average = value;
+    }
     own.average += own.count < length ? (value - own.base) / length : factor * (value - own.average);
     return ++own.count < length ? NaN : own.average;
   });
@@ -50,7 +52,9 @@ export function strength(memory: Memory, values: readonly number[], length: numb
     if (place <= length) {
       own.gain += up;
       own.loss += down;
-      if (place < length) return NaN;
+      if (place < length) {
+        return NaN;
+      }
       own.largest = Math.max(own.gain + own.loss, own.largest);
     } else {
       own.still++;

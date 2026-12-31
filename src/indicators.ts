@@ -170,8 +170,11 @@ export function indicators(
       catalog.set(current.available);
       const flawed = (index: number, why: Error, isShown: boolean) => {
         const at = isOfPage() ? start.places[index]! : index;
-        if (early) early.push({ at, tell: () => tellFlaw(at, why, isShown) });
-        else tellFlaw(at, why, isShown);
+        if (early) {
+          early.push({ at, tell: () => tellFlaw(at, why, isShown) });
+        } else {
+          tellFlaw(at, why, isShown);
+        }
       };
       const list = new ActiveList(singlesOf(current.available), store, flawed, catalog, current.denied);
       list.show();
@@ -182,7 +185,9 @@ export function indicators(
       const doors = () =>
         current.available.filter(isSource).flatMap((source) => {
           const parts = partsOf(source);
-          if (!parts?.open) return [];
+          if (!parts?.open) {
+            return [];
+          }
           const unfinished = catalog.unfinishedOf(source).filter(({ id }) => parts.canOpen?.(id));
           return [{ prefix: source.prefix, unfinished, show: (id?: string) => parts.open?.(id) }];
         });
@@ -206,7 +211,9 @@ export function indicators(
       /** With those of a guest behind the single ones, so that both have the same headings. */
       const groups = (): readonly Group[] => {
         const [first, ...others] = catalog.groups;
-        if (!seat.guest) return catalog.groups;
+        if (!seat.guest) {
+          return catalog.groups;
+        }
         const isSingle = first?.source === null;
         const single = {
           title: null,
@@ -218,9 +225,14 @@ export function indicators(
       };
       const follow = () => {
         seat.take(hasMenu() ? store : null);
-        if (hasMenu()) makeControls();
-        if (canChange()) controls?.show(groups(), current.controls && current.place);
-        else controls?.hide();
+        if (hasMenu()) {
+          makeControls();
+        }
+        if (canChange()) {
+          controls?.show(groups(), current.controls && current.place);
+        } else {
+          controls?.hide();
+        }
       };
       const makeControls = () =>
         (controls ??= createTraderControls(chart, list, undo, {
@@ -233,8 +245,12 @@ export function indicators(
         }));
       /** Without a menu of ours they are made when the page opens one. */
       const openable = () => {
-        if (isOver || !canChange()) return;
-        if (!controls) makeControls().show(groups(), false);
+        if (isOver || !canChange()) {
+          return;
+        }
+        if (!controls) {
+          makeControls().show(groups(), false);
+        }
         return controls;
       };
       follow();
@@ -266,7 +282,9 @@ export function indicators(
       let told = store.now;
       list.watch(() => {
         // The same list can also come from somewhere else, and that is no news for the page.
-        if (store.now === told) return;
+        if (store.now === told) {
+          return;
+        }
         told = store.now;
         tell(list.entries.map(savedOf));
       });
@@ -278,7 +296,9 @@ export function indicators(
       let could = canChange();
       settings.watch(() => {
         list.show();
-        if (canChange() === could) return;
+        if (canChange() === could) {
+          return;
+        }
         could = !could;
         follow();
         sets?.show();
@@ -286,10 +306,15 @@ export function indicators(
       });
 
       const addOnce = (id: string) => {
-        if (isOver || !canChange() || list.entries.some(({ entry }) => entry.id === id)) return;
+        if (isOver || !canChange() || list.entries.some(({ entry }) => entry.id === id)) {
+          return;
+        }
         const lock = lockOf(id);
-        if (lock) lock.press?.();
-        else list.add(id);
+        if (lock) {
+          lock.press?.();
+        } else {
+          list.add(id);
+        }
       };
       const inputsOf = (id: string) =>
         list.entries.flatMap(({ entry }) =>
@@ -298,7 +323,9 @@ export function indicators(
       const offer = () => {
         for (const each of current.available) {
           const parts = isSource(each) ? partsOf(each) : undefined;
-          if (parts) Object.assign(parts, { add: addOnce, inputsOf } satisfies PartsInChart);
+          if (parts) {
+            Object.assign(parts, { add: addOnce, inputsOf } satisfies PartsInChart);
+          }
         }
       };
       // With another symbol the chart has another scope.
@@ -313,24 +340,36 @@ export function indicators(
       }
       const reports = early.sort((a, b) => a.at - b.at);
       early = undefined;
-      for (const { tell } of reports) tell();
+      for (const { tell } of reports) {
+        tell();
+      }
 
       const api = createApi(list, undo, watched, { get: () => controls, openable }, (changes) => {
         const before = current;
         const next = withOptions(current, changes);
         // A `validate` of the page may have destroyed the chart.
-        if (isOver) return;
+        if (isOver) {
+          return;
+        }
         current = next;
         const { available, denied } = current;
-        if (available !== before.available) catalog.set(available);
-        if (available !== before.available || denied !== before.denied) list.setAvailable(singlesOf(available), denied);
-        if (available !== before.available) offer();
+        if (available !== before.available) {
+          catalog.set(available);
+        }
+        if (available !== before.available || denied !== before.denied) {
+          list.setAvailable(singlesOf(available), denied);
+        }
+        if (available !== before.available) {
+          offer();
+        }
         follow();
         sets?.show();
         undoRow.show();
         chart.redraw();
       });
-      if (sets) Object.assign(api, { sets: sets.api });
+      if (sets) {
+        Object.assign(api, { sets: sets.api });
+      }
       const cleanup = () => {
         isOver = true;
         seat.leave();

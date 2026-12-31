@@ -33,8 +33,12 @@ export function oilOfApril2020(): Bar[] {
   const close = (i: number) =>
     i < 35 ? between(47, 18.27, i / 34, 6, 0.06) : between(10.01, 35, (i - 36) / 28, 6, 0.06);
   return weekdays(Date.UTC(2020, 2, 2), 65).map((time, i) => {
-    if (i === 35) return { time, open: 17.73, high: 17.85, low: -40.32, close: -37.63 };
-    if (i === 36) return { time, open: -14, high: 13.86, low: -16.74, close: 10.01 };
+    if (i === 35) {
+      return { time, open: 17.73, high: 17.85, low: -40.32, close: -37.63 };
+    }
+    if (i === 36) {
+      return { time, open: -14, high: 13.86, low: -16.74, close: 10.01 };
+    }
     return bar(time, close(i - 1), close(i));
   });
 }
@@ -55,7 +59,9 @@ export function historyFeed(
 ): Datafeed {
   return {
     async resolveSymbol(symbol) {
-      if (!Object.hasOwn(lists, symbol)) throw new Error(`There are no made-up prices of ${symbol}`);
+      if (!Object.hasOwn(lists, symbol)) {
+        throw new Error(`There are no made-up prices of ${symbol}`);
+      }
       const { interval, tickSize } = lists[symbol]!;
       return { id: symbol, name: symbol, tickSize, timezone: 'UTC', intervals: [interval] };
     },

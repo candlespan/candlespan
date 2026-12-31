@@ -49,17 +49,29 @@ export function shifted(
   places: Places,
   { interval, timezone }: Series,
 ): DrawingPoint | null {
-  if (!bars) return { ...point, price };
+  if (!bars) {
+    return { ...point, price };
+  }
   const here = places.indexOf(point.time, point.interval);
-  if (!here) return null;
+  if (!here) {
+    return null;
+  }
   const [from, to] = [places.timeOf(here.index), places.timeOf(here.index + bars)];
-  if (from === null || to === null) return null;
+  if (from === null || to === null) {
+    return null;
+  }
   const shorter = intervalMs(interval) - intervalMs(point.interval);
-  if (shorter <= 0) return { time: to, price, interval };
-  if (!isCalendarInterval(interval)) return { ...point, price, time: to + Math.min(point.time - from, shorter) };
+  if (shorter <= 0) {
+    return { time: to, price, interval };
+  }
+  if (!isCalendarInterval(interval)) {
+    return { ...point, price, time: to + Math.min(point.time - from, shorter) };
+  }
   // By the clock of the exchange, so that 14:35 stays 14:35 when the clocks change, and by days, because a month can be shorter.
   const isDated = isCalendarInterval(point.interval);
   let time = to + (isDated ? point.time : toZoned(point.time, timezone)) - from;
-  while (time >= endOf(to, interval)) time -= DAY;
+  while (time >= endOf(to, interval)) {
+    time -= DAY;
+  }
   return { ...point, price, time: isDated ? time : fromZoned(time, timezone) };
 }

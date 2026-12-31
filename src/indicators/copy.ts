@@ -91,13 +91,17 @@ export function flawOfFields(definition: Indicator | LaterIndicator): string | n
   // A typo would do nothing, and nobody would find it. An instance of a class can have fields of its own.
   const isPlain = [Object.prototype, null].includes(Object.getPrototypeOf(definition));
   const unknown = isPlain && Object.keys(definition).find((name) => !Object.hasOwn(FIELDS, name));
-  if (typeof unknown === 'string') return `has the unknown field "${unknown}"`;
+  if (typeof unknown === 'string') {
+    return `has the unknown field "${unknown}"`;
+  }
   const { validate, read }: Rules = definition;
   for (const [name, rule] of [
     ['validate', validate],
     ['read', read],
   ] as const) {
-    if (rule !== undefined && typeof rule !== 'function') return `has a "${name}" that is no function`;
+    if (rule !== undefined && typeof rule !== 'function') {
+      return `has a "${name}" that is no function`;
+    }
   }
   return null;
 }

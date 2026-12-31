@@ -45,7 +45,9 @@ function openEditor(): void {
 
 // Here it is open from the start. The list of scripts arrives a moment after the chart.
 const stopWaiting = traderScripts.watch(() => {
-  if (traderScripts.state.status === 'loading') return;
+  if (traderScripts.state.status === 'loading') {
+    return;
+  }
   stopWaiting();
   openEditor();
 });

@@ -26,16 +26,22 @@ export const RUN_TEXTS = {
  * Our own files end above it. The engines agree on the two numbers at the end of a frame, and on nothing before them.
  */
 export function lineIn(stack: unknown, first: number): number | null {
-  if (typeof stack !== 'string') return null;
+  if (typeof stack !== 'string') {
+    return null;
+  }
   const lines = stack.split('\n');
   // V8 puts name and message in front, and they can end like a frame: 'No price at 09:30:00'.
   // Its frames begin with four spaces. In a sealed Worker `ses` writes them, with two.
   const framesOfV8 = lines.slice(lines.map((line) => /^ +at /.test(line)).lastIndexOf(false) + 1);
   for (const frame of framesOfV8.length ? framesOfV8 : lines) {
     // From 'EventHandlerNonNull*…' on Firefox tells who has set our handlers, down to the line that hands us the program.
-    if (/^\w[\w. ]*\*/.test(frame)) return null;
+    if (/^\w[\w. ]*\*/.test(frame)) {
+      return null;
+    }
     const line = Number(/:(\d+):\d+\)?$/.exec(frame)?.[1]);
-    if (line >= first) return line - first + 1;
+    if (line >= first) {
+      return line - first + 1;
+    }
   }
   return null;
 }
@@ -57,7 +63,9 @@ function textOf(thrown: unknown): string {
   if (typeof thrown === 'object' && thrown !== null) {
     const { name, message = '' } = thrown as Partial<Error>;
     const said = String(message).slice(0, 200);
-    if (name !== undefined) return String(name).slice(0, 40) + (said && `: ${said}`);
+    if (name !== undefined) {
+      return String(name).slice(0, 40) + (said && `: ${said}`);
+    }
   }
   return String(thrown).slice(0, 200);
 }

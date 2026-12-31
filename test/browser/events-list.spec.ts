@@ -165,7 +165,9 @@ test('10,000 executions of one bar are 200 pages', async ({ page }) => {
   await expect(dialog(page)).toContainText('1–50 of 10,000');
   const next = dialog(page).getByRole('button', { name: 'Next' });
   await next.focus();
-  for (let i = 0; i < 199; i++) await next.press('Enter');
+  for (let i = 0; i < 199; i++) {
+    await next.press('Enter');
+  }
   await expect(dialog(page)).toContainText('9,951–10,000 of 10,000');
   await expect(rows(page).last()).toContainText('Bought 10,000 shares');
   await next.press('Enter');

@@ -7,7 +7,9 @@ type Item = { key: string; kind?: string };
 /** Fresh, because `read` counts its calls. */
 function tableOf(kinds: readonly string[] = ['known']) {
   const read = vi.fn((value: unknown) => {
-    if (!Array.isArray(value)) throw new Error('needs a list');
+    if (!Array.isArray(value)) {
+      throw new Error('needs a list');
+    }
     return value.filter((item: Item) => kinds.includes(item.kind!)) as Item[];
   });
   return {
@@ -140,8 +142,12 @@ test('one wrong value, and none is taken', () => {
 
 test('read: what it returns is seen, what was given is stored, and nothing or what JSON changes does not fit', () => {
   const read = vi.fn((value: unknown) => {
-    if (value === 'nothing') return undefined;
-    if (Array.isArray(value) && value.some((each) => typeof each !== 'number')) throw new Error('needs numbers');
+    if (value === 'nothing') {
+      return undefined;
+    }
+    if (Array.isArray(value) && value.some((each) => typeof each !== 'number')) {
+      throw new Error('needs numbers');
+    }
     return { seen: value };
   });
   const kept = new KeptSettings();
@@ -238,7 +244,9 @@ test('a listener that calls set: all end on the last value', () => {
   const heard: unknown[][] = [[], []];
   settings.store.watch(({ now }) => {
     heard[0]!.push(now.size);
-    if ((now.size as number) < 3) settings.set({ size: 3 });
+    if ((now.size as number) < 3) {
+      settings.set({ size: 3 });
+    }
   });
   settings.store.watch(({ now }) => heard[1]!.push(now.size));
   settings.set({ size: 2 });
@@ -250,7 +258,9 @@ test('a listener that calls set: all end on the last value', () => {
 test('two listeners that never agree', () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
   const { kept, settings } = setup();
-  for (const size of [3, 4]) settings.store.watch(({ now }) => now.size === size || settings.set({ size }));
+  for (const size of [3, 4]) {
+    settings.store.watch(({ now }) => now.size === size || settings.set({ size }));
+  }
   settings.set({ size: 5 });
   expect(error).toHaveBeenCalledTimes(1);
   expect(kept.saved).toEqual({ layout: { a: { size: settings.store.current.now.size } } });

@@ -41,7 +41,9 @@ export interface PointerOwners {
 
 /** Which fingers on the chart belong to the page. Up and down always scrolls it. */
 function touchAction({ drag, pinch }: PointerKinds): string {
-  if (drag) return pinch ? 'pan-y' : 'pan-y pinch-zoom';
+  if (drag) {
+    return pinch ? 'pan-y' : 'pan-y pinch-zoom';
+  }
   return pinch ? 'pan-x pan-y' : 'auto';
 }
 
@@ -82,7 +84,9 @@ export function attachPointerInput(
 
   const updateCursor = () => {
     // Something that is dragged keeps the cursor of its start.
-    if (!hover || gesture?.grabs()) return;
+    if (!hover || gesture?.grabs()) {
+      return;
+    }
     const own = pressed.size ? undefined : owners?.gesture.cursorAt(hover);
     const area = controls.areaAt(hover.x, hover.y);
     const cross = controls.showsCrosshair() && (area === 'plot' || area === 'pane');
@@ -102,23 +106,35 @@ export function attachPointerInput(
   };
 
   const release = (id: number) => {
-    if (!pressed.delete(id)) return;
+    if (!pressed.delete(id)) {
+      return;
+    }
     leavePressed();
-    if (root.hasPointerCapture(id)) root.releasePointerCapture(id);
+    if (root.hasPointerCapture(id)) {
+      root.releasePointerCapture(id);
+    }
     const [left] = pressed.values();
-    if (left) origin = panArea(controls.areaAt(left.x, left.y));
+    if (left) {
+      origin = panArea(controls.areaAt(left.x, left.y));
+    }
     // Whatever has not been released by now ends without a release.
     gesture?.cancel('pointer');
-    if (!pressed.size) gesture = undefined;
+    if (!pressed.size) {
+      gesture = undefined;
+    }
   };
 
   const releaseAll = () => {
-    for (const id of [...pressed.keys()]) release(id);
+    for (const id of [...pressed.keys()]) {
+      release(id);
+    }
   };
 
   // From the first one on: that decides whether the browser scrolls the page.
   const touchmove = (event: TouchEvent) => {
-    if (gesture?.grabs() || (on.priceAxis && origin === 'price-axis' && pressed.size)) event.preventDefault();
+    if (gesture?.grabs() || (on.priceAxis && origin === 'price-axis' && pressed.size)) {
+      event.preventDefault();
+    }
   };
 
   let isSecond = false; // the press that is on now
@@ -131,19 +147,31 @@ export function attachPointerInput(
     isSecond = event.type === 'pointerdown' ? now : now || isSecond;
     // A key that presses a button has no `detail`. On the plot itself the page may listen.
     const isPress = event.type === 'pointerdown' || event.detail > 0;
-    if (!isSecond || !isPress || event.composedPath().indexOf(root) < 2) return;
+    if (!isSecond || !isPress || event.composedPath().indexOf(root) < 2) {
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
   };
 
   const down = (event: PointerEvent) => {
     // A first finger or button down means no other can still be: its release got lost.
-    if (event.isPrimary) releaseAll();
+    if (event.isPrimary) {
+      releaseAll();
+    }
     downAt = pressed.size ? Infinity : event.timeStamp; // two fingers never rest
-    if (event.button !== 0 || pressed.size >= (on.pinch ? 2 : 1) || gesture?.takes() || onControl(event, root)) return;
-    if (isSecond) return;
-    if (event.pointerType !== 'touch') root.focus({ preventScroll: true });
-    if (detached) return; // by the page, which has heard of the focus, or by a module whose drag has ended
+    if (event.button !== 0 || pressed.size >= (on.pinch ? 2 : 1) || gesture?.takes() || onControl(event, root)) {
+      return;
+    }
+    if (isSecond) {
+      return;
+    }
+    if (event.pointerType !== 'touch') {
+      root.focus({ preventScroll: true });
+    }
+    if (detached) {
+      return; // by the page, which has heard of the focus, or by a module whose drag has ended
+    }
     const point = chartPoint(root, event);
     if (!pressed.size) {
       start = point;
@@ -167,7 +195,9 @@ export function attachPointerInput(
       const targets = [event.composedPath()[0]!, window];
       const leave = targets.map((each) => listen(each, { touchmove }, { capture: true, passive: false }));
       leavePressed = () => leave.forEach((each) => each());
-    } else if (pressed.size === 1 && !isOn(origin)) return;
+    } else if (pressed.size === 1 && !isOn(origin)) {
+      return;
+    }
     try {
       root.setPointerCapture(event.pointerId);
     } catch {
@@ -183,24 +213,36 @@ export function attachPointerInput(
     const before = pressed.get(id)!;
     const distance = (a: Point) => Math.hypot(a.x - other!.x, a.y - other!.y);
     const middle = (point.x + other!.x) / 2;
-    if (on.drag) pan((point.x - before.x) / 2, (point.y - before.y) / 2);
+    if (on.drag) {
+      pan((point.x - before.x) / 2, (point.y - before.y) / 2);
+    }
     // Fingers on top of each other have no meaningful distance.
-    if (distance(before) > 10 && distance(point) > 10) controls.zoomBy(middle, distance(point) / distance(before));
+    if (distance(before) > 10 && distance(point) > 10) {
+      controls.zoomBy(middle, distance(point) / distance(before));
+    }
   };
 
   const drag = (id: number, point: Point, event: PointerEvent) => {
     // Until it is clearly a drag nothing moves, then it moves by the whole way, so the bar stays under the pointer.
-    if (!moved && Math.hypot(event.clientX - screen.x, event.clientY - screen.y) < TAP_SLOP) return;
+    if (!moved && Math.hypot(event.clientX - screen.x, event.clientY - screen.y) < TAP_SLOP) {
+      return;
+    }
     const before = moved ? pressed.get(id)! : start;
     moved = true;
-    if (gesture?.drag()) return gesture.move(point);
-    if (origin === 'pane-axis' || !isOn(origin)) return;
+    if (gesture?.drag()) {
+      return gesture.move(point);
+    }
+    if (origin === 'pane-axis' || !isOn(origin)) {
+      return;
+    }
     // Dragging down squeezes the candles: a wider price range.
     if (origin === 'price-axis') {
       controls.scalePrice(Math.exp((point.y - before.y) / 200));
       return;
     }
-    if (controls.viewChanges() !== seen) beginPan();
+    if (controls.viewChanges() !== seen) {
+      beginPan();
+    }
     const wanted = owed + point.x - before.x;
     const dy = point.y - before.y;
     const applied = pan(wanted, dy);
@@ -211,7 +253,9 @@ export function attachPointerInput(
 
   const move = (event: PointerEvent) => {
     // On the way to a button, one that moves with the crosshair or with the values of its row must stay where it is.
-    if (!pressed.size && onControl(event, root)) return;
+    if (!pressed.size && onControl(event, root)) {
+      return;
+    }
     // Hidden under the pointer. Without a size there are no places, and a pan by infinity would lose the bars for good.
     const { width, height } = root.getBoundingClientRect();
     if (!width || !height) {
@@ -221,27 +265,42 @@ export function attachPointerInput(
     const point = chartPoint(root, event);
     const id = event.pointerId;
     // The release can get lost, for example to a menu.
-    if (event.pointerType === 'mouse' && !(event.buttons & 1)) release(id);
-    if (pressed.has(id)) {
-      if (pressed.size === 2) pinch(id, point);
-      else drag(id, point, event);
-      if (pressed.has(id)) pressed.set(id, point); // a module may have ended it
+    if (event.pointerType === 'mouse' && !(event.buttons & 1)) {
+      release(id);
     }
-    if (event.pointerType === 'touch') return;
+    if (pressed.has(id)) {
+      if (pressed.size === 2) {
+        pinch(id, point);
+      } else {
+        drag(id, point, event);
+      }
+      if (pressed.has(id)) {
+        pressed.set(id, point); // a module may have ended it
+      }
+    }
+    if (event.pointerType === 'touch') {
+      return;
+    }
     hover = point;
     controls.setCrosshair({ x: point.x, y: point.y });
-    if (pressed.size) return;
+    if (pressed.size) {
+      return;
+    }
     updateCursor();
     owners?.gesture.over?.(point);
   };
 
   const up = (event: PointerEvent) => {
-    if (!pressed.has(event.pointerId)) return;
+    if (!pressed.has(event.pointerId)) {
+      return;
+    }
     const point = chartPoint(root, event);
     const rested = event.pointerType === 'touch' && !moved && event.timeStamp - downAt >= REST;
     const taken = gesture?.release(point, rested);
     release(event.pointerId);
-    if (pressed.size) return;
+    if (pressed.size) {
+      return;
+    }
     tapped = [tapped[1]!, !moved];
     const foundNothing = !taken && !moved && ['plot', 'pane'].includes(controls.areaAt(point.x, point.y));
     if (event.pointerType === 'touch') {
@@ -251,12 +310,18 @@ export function attachPointerInput(
       }
     } else {
       const isOutside = point.x < 0 || point.y < 0 || point.x > root.clientWidth || point.y > root.clientHeight;
-      if (isOutside) controls.setCrosshair(null);
+      if (isOutside) {
+        controls.setCrosshair(null);
+      }
       // The chart has moved under it.
-      if (moved && !taken) owners?.gesture.over?.(isOutside ? null : point);
+      if (moved && !taken) {
+        owners?.gesture.over?.(isOutside ? null : point);
+      }
     }
     // Last, because it runs code of a module. Not with `input: false`, where no click is for the chart.
-    if (foundNothing && owners) controls.pressed(point, event);
+    if (foundNothing && owners) {
+      controls.pressed(point, event);
+    }
   };
 
   const lost = (event: PointerEvent) => release(event.pointerId);
@@ -286,30 +351,44 @@ export function attachPointerInput(
           !onControl(event, root) &&
           (gesture?.grabs() || isOn(controls.areaAt(point.x, point.y)));
         // Or the browser gives the chart the focus.
-        if (isDrag || isSecond) event.preventDefault();
+        if (isDrag || isSecond) {
+          event.preventDefault();
+        }
       },
       contextmenu: (event) => {
         // A long press sends it with the finger still down, or after it. The menu is asked when the finger goes up.
         const isTouch = (event as PointerEvent).pointerType === 'touch';
         const dragged = pressed.size > 0 && moved;
-        if (!isTouch) releaseAll();
-        if (!owners || onControl(event, root)) return;
+        if (!isTouch) {
+          releaseAll();
+        }
+        if (!owners || onControl(event, root)) {
+          return;
+        }
         const point = chartPoint(root, event);
         // Not the menu key, which has no place. On a Mac the left button with ctrl is the right one.
         const isRight = !dragged && (event.button === 2 || event.ctrlKey);
         const { hits, taken } = owners;
-        if (taken.gesture || (isTouch ? hits.hasMenu(point) : isRight && hits.menu(point))) event.preventDefault();
+        if (taken.gesture || (isTouch ? hits.hasMenu(point) : isRight && hits.menu(point))) {
+          event.preventDefault();
+        }
       },
       pointerleave: (event) => {
-        if (event.pointerType === 'touch') return;
+        if (event.pointerType === 'touch') {
+          return;
+        }
         controls.setCrosshair(null);
-        if (!pressed.size) owners?.gesture.over?.(null);
+        if (!pressed.size) {
+          owners?.gesture.over?.(null);
+        }
       },
       dblclick: (event) => {
         const point = chartPoint(root, event);
         // Two quick drags also make a double-click.
         const scales = on.priceAxis && controls.areaAt(point.x, point.y) === 'price-axis';
-        if (scales && tapped[0] && tapped[1] && !onControl(event, root)) controls.resetPrice();
+        if (scales && tapped[0] && tapped[1] && !onControl(event, root)) {
+          controls.resetPrice();
+        }
       },
     }),
     // On the window: that of a chart that is moved in the page does not come through the root.

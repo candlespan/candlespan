@@ -39,6 +39,8 @@ export function openGroupList(
   };
   put();
   const sizes = new ResizeObserver(put);
-  for (const each of [bar, element]) sizes.observe(each);
+  for (const each of [bar, element]) {
+    sizes.observe(each);
+  }
   return menu;
 }

@@ -162,7 +162,9 @@ const mountListening = async (page: Page) => {
           signal.addEventListener('abort', () => {
             window.log.push(`${name}: abort`);
             notice(null);
-            if (!scope().signal.aborted) follow(scope());
+            if (!scope().signal.aborted) {
+              follow(scope());
+            }
           });
         follow(scope());
         watch(({ symbol, status }) => {

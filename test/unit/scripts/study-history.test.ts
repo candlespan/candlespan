@@ -93,8 +93,9 @@ test('what was measured goes with the next request, until the inputs, the symbol
     [6000, { pressed: true }],
     [7000, {}],
   ];
-  for (const [bars, changes] of other)
+  for (const [bars, changes] of other) {
     expect((await ask(bars, changes, 300)).request, JSON.stringify(changes)).not.toHaveProperty('warmup');
+  }
 });
 
 test('with twice as many bars from the same first one it is measured again', async () => {

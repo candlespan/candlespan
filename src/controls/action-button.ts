@@ -42,16 +42,28 @@ export function actionButton(press: () => void): {
       content = next;
       const { label, icon: path, iconOnly, look, disabled, busy, pressed } = next;
       element.replaceChildren();
-      if (path) icon(element, path, { pointerEvents: 'none' }, 24);
-      if (!iconOnly) shielded(element, 'span', { pointerEvents: 'none', whiteSpace: 'nowrap' }).textContent = label;
+      if (path) {
+        icon(element, path, { pointerEvents: 'none' }, 24);
+      }
+      if (!iconOnly) {
+        shielded(element, 'span', { pointerEvents: 'none', whiteSpace: 'nowrap' }).textContent = label;
+      }
       Object.assign(element.style, {
         padding: iconOnly ? '0' : '3px 13px',
         cursor: disabled || busy ? 'default' : 'pointer',
       });
-      if (iconOnly) nameButton(element, label);
-      else for (const name of ['title', 'aria-label']) element.removeAttribute(name);
-      if (pressed === undefined) element.removeAttribute('aria-pressed');
-      else element.setAttribute('aria-pressed', String(pressed));
+      if (iconOnly) {
+        nameButton(element, label);
+      } else {
+        for (const name of ['title', 'aria-label']) {
+          element.removeAttribute(name);
+        }
+      }
+      if (pressed === undefined) {
+        element.removeAttribute('aria-pressed');
+      } else {
+        element.setAttribute('aria-pressed', String(pressed));
+      }
       Object.assign(rest, { border: undefined, color: undefined, main: false }, LOOKS[look]);
       setState(element, 'aria-disabled', disabled);
       setState(element, 'aria-busy', busy);

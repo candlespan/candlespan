@@ -23,6 +23,8 @@ test('the save of the guide sends all that a server needs to refuse an old chang
     got.push(JSON.parse(String(body ?? null)));
     return new Response();
   });
-  for (const change of changes) await save(change, new AbortController().signal);
+  for (const change of changes) {
+    await save(change, new AbortController().signal);
+  }
   expect(got).toEqual(changes);
 });

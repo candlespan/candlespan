@@ -41,7 +41,9 @@ const server = await createServer({
           request.on('data', (chunk) => (body += chunk));
           request.on('end', () => {
             response.end();
-            if (request.url!.includes(`run=${run}`)) resolve(body);
+            if (request.url!.includes(`run=${run}`)) {
+              resolve(body);
+            }
           });
         });
       },
@@ -84,8 +86,11 @@ if (browser === 'safari') {
 const body = await result;
 // A page that has not measured what it should says why.
 const { error: failure } = JSON.parse(body) as { error?: string };
-if (failure) console.error(failure);
-else console.log(body);
+if (failure) {
+  console.error(failure);
+} else {
+  console.log(body);
+}
 try {
   await close();
 } catch (error) {

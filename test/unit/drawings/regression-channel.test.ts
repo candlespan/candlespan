@@ -59,8 +59,9 @@ test('drawn from right to left each end still moves its own point', () => {
 });
 
 test('other deviations, also with a comma', () => {
-  for (const deviations of ['1.5', '1,5'])
+  for (const deviations of ['1.5', '1,5']) {
     expect(chartWith({ deviations }).lines()).toEqual(sidesAt(505, 545, [START, END], 1.5 * DEVIATION));
+  }
   expect(() => chartWith({ deviations: '1 2' })).toThrow('"deviations" has to be 1 to 1 numbers');
 });
 

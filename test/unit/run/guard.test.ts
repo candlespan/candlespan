@@ -66,8 +66,11 @@ test('a call that finds the stack full stops the script, also if it catches that
   const bars = scriptBars(40);
   const found = run(program, bars);
   // With luck there was room at the first try, and then the values are right.
-  if ('problem' in found) expect(found.problem.text).toBe(RUN_TEXTS.once);
-  else expect(found).toEqual(run(once, bars));
+  if ('problem' in found) {
+    expect(found.problem.text).toBe(RUN_TEXTS.once);
+  } else {
+    expect(found).toEqual(run(once, bars));
+  }
 });
 
 test('made in the rule', () => {

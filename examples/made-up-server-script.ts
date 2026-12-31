@@ -40,7 +40,9 @@ const MINUTE = 60;
 
 /** 500 minutes of a market that does not exist, for everybody. */
 export const madeUpBars: AroundScripts['barsOf'] = (_, symbol, interval) => {
-  if (symbol !== 'ACME' || interval !== '1m') return null;
+  if (symbol !== 'ACME' || interval !== '1m') {
+    return null;
+  }
   const bars = Array.from({ length: 500 }, (_, i) => {
     const [open, close] = [i, i + 1].map((at) => Math.round((100 + 5 * Math.sin(at / 20)) * 100) / 100) as [
       number,

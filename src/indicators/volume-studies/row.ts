@@ -57,8 +57,12 @@ export function plainRow(
   }
   const actions = around.actions(item, label, problem?.isGone);
   const row = { key, label, values: [], actions };
-  if (entry.hidden) return { row: { ...row, note: { text: text('hidden'), kind: 'quiet' } }, isDone: true };
-  if (!problem) return { row, isDone: false };
+  if (entry.hidden) {
+    return { row: { ...row, note: { text: text('hidden'), kind: 'quiet' } }, isDone: true };
+  }
+  if (!problem) {
+    return { row, isDone: false };
+  }
   const { date: from, interval, isFar } = problem;
   const own = (entry as { interval?: Interval }).interval;
   const values = { ...(from !== undefined && { date: around.dateOf(from, own) }), ...(interval && { interval }) };

@@ -73,7 +73,11 @@ export function createScripts(
   const refresh = () => {
     state = stateNow();
     // One of them can end another one.
-    for (const listener of [...listeners]) if (listeners.has(listener)) call(listener, 'a listener');
+    for (const listener of [...listeners]) {
+      if (listeners.has(listener)) {
+        call(listener, 'a listener');
+      }
+    }
   };
   const runs = new Runs(settings.sandbox, {
     clock,
@@ -88,8 +92,12 @@ export function createScripts(
   const runner: Runner = {
     async run(request, text, signal) {
       const { id, bars, isTrial } = request;
-      if (isBlocked(id)) return BLOCKED;
-      if (bars.length <= settings.bars) return runs.run(request, text, signal);
+      if (isBlocked(id)) {
+        return BLOCKED;
+      }
+      if (bars.length <= settings.bars) {
+        return runs.run(request, text, signal);
+      }
       // The chart wants a value for each bar, and nobody looks at those of a trial.
       return isTrial ? runs.run({ ...request, bars: bars.slice(-settings.bars) }, text, signal) : TOO_MUCH_HISTORY;
     },
@@ -110,11 +118,14 @@ export function createScripts(
     const before = given.get(id);
     // A server can give another text under the same `versionId`.
     const isSameText = before !== undefined && runningText(before.script) === runningText(script);
-    if (isSameText && before.script.versionId === versionId && isSame(before.options, options)) return before.study;
+    if (isSameText && before.script.versionId === versionId && isSame(before.options, options)) {
+      return before.study;
+    }
     const old = before?.script.program;
     // A version whose source does not work can have the program of the one before.
-    if (old && (!isSameText || old.version !== program.version || old.code !== program.code))
+    if (old && (!isSameText || old.version !== program.version || old.code !== program.code)) {
       runner.stop(id, old.version);
+    }
     const study = studyOf(script, options, around);
     given.set(id, { script, options, study });
     return study;
@@ -204,16 +215,22 @@ export function createScripts(
   let state = stateNow();
 
   const load = () => {
-    if (!isLoaded) editing?.takeOver();
+    if (!isLoaded) {
+      editing?.takeOver();
+    }
     isLoaded = true;
     library.load();
   };
   const needAlive = () => {
-    if (isDestroyed) throw new Error('scripts: used after destroy()');
+    if (isDestroyed) {
+      throw new Error('scripts: used after destroy()');
+    }
   };
   const needEditing = () => {
     needAlive();
-    if (!editing) throw new Error('scripts: writing needs "unsent", and "save" in "storage"');
+    if (!editing) {
+      throw new Error('scripts: writing needs "unsent", and "save" in "storage"');
+    }
     return editing;
   };
   const endLeave = page.onLeave(() => crashNote.leave());
@@ -229,7 +246,9 @@ export function createScripts(
       // One that is given twice is called twice, and each call of this ends its own.
       const own = () => listener();
       listeners.add(own);
-      if (!isLoaded) load();
+      if (!isLoaded) {
+        load();
+      }
       call(own, 'a listener');
       return () => void listeners.delete(own);
     },
@@ -249,24 +268,35 @@ export function createScripts(
     remove: (id) => needEditing().remove(id),
     update(changes) {
       needAlive();
-      for (const name of ['sandbox', 'storage', 'unsent'])
-        if (name in changes) throw new RangeError(`scripts: "${name}" cannot be updated`);
+      for (const name of ['sandbox', 'storage', 'unsent']) {
+        if (name in changes) {
+          throw new RangeError(`scripts: "${name}" cannot be updated`);
+        }
+      }
       const next = { ...optionsNow, ...changes };
       const before = settings;
       settings = checkedOptions(next);
       optionsNow = ownCopy(next, settings);
-      if ('crashNote' in changes) crashNote.setPlace(settings.crashNote);
+      if ('crashNote' in changes) {
+        crashNote.setPlace(settings.crashNote);
+      }
       const shownOf = ({ blocked, lag, bars, runs, title }: typeof settings) =>
         JSON.stringify([blocked, lag, bars, runs, title]);
-      if (shownOf(before) === shownOf(settings)) return;
+      if (shownOf(before) === shownOf(settings)) {
+        return;
+      }
       runs.stopAll(isBlocked);
       const old = state;
       library.renew();
       // There is no list, but perhaps one that is blocked now.
-      if (state === old) refresh();
+      if (state === old) {
+        refresh();
+      }
     },
     destroy() {
-      if (isDestroyed) return;
+      if (isDestroyed) {
+        return;
+      }
       isDestroyed = true;
       listeners.clear();
       editing?.destroy();

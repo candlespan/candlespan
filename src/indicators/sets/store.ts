@@ -58,10 +58,15 @@ export class SetStore {
 
   watch(listener: () => void): () => void {
     this.listeners.add(listener);
-    if (!this.life) this.begin();
-    else if (this.listeners.size === 1) void this.load();
+    if (!this.life) {
+      this.begin();
+    } else if (this.listeners.size === 1) {
+      void this.load();
+    }
     return () => {
-      if (this.listeners.delete(listener)) this.rest();
+      if (this.listeners.delete(listener)) {
+        this.rest();
+      }
     };
   }
 
@@ -80,7 +85,9 @@ export class SetStore {
         await this.store(edit);
       } catch (cause) {
         // No chart is left to say it.
-        if (cause instanceof SetProblem && !this.listeners.size) this.report(cause);
+        if (cause instanceof SetProblem && !this.listeners.size) {
+          this.report(cause);
+        }
         throw cause;
       } finally {
         this.saving--;
@@ -94,7 +101,9 @@ export class SetStore {
   }
 
   private rest(): void {
-    if (this.listeners.size || this.saving) return;
+    if (this.listeners.size || this.saving) {
+      return;
+    }
     this.life?.abort();
     this.life = undefined;
   }
@@ -110,8 +119,12 @@ export class SetStore {
       this.report(cause);
     }
     const look = () => void (document.hidden || this.load());
-    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', look, { signal });
-    if (stop) signal.addEventListener('abort', stop);
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', look, { signal });
+    }
+    if (stop) {
+      signal.addEventListener('abort', stop);
+    }
     void this.load();
   }
 
@@ -122,10 +135,14 @@ export class SetStore {
         const [signal, asked] = [this.life?.signal, this.row];
         try {
           const row = await this.ask((call) => this.storage.load(call), signal);
-          if (signal?.aborted) continue;
+          if (signal?.aborted) {
+            continue;
+          }
           this.take(row, asked);
         } catch (cause) {
-          if (signal?.aborted) continue;
+          if (signal?.aborted) {
+            continue;
+          }
           this.problem = this.shownOf(cause);
         }
         this.tell();
@@ -137,8 +154,12 @@ export class SetStore {
   }
 
   private async store(edit: Edit): Promise<void> {
-    if (!this.row || this.problem) await this.load();
-    if (this.problem || !this.row) throw new SetProblem(this.problem ?? { text: texts.silent });
+    if (!this.row || this.problem) {
+      await this.load();
+    }
+    if (this.problem || !this.row) {
+      throw new SetProblem(this.problem ?? { text: texts.silent });
+    }
     for (let i = 0; i < TRIES; i++) {
       const asked: SetRow = this.row;
       // Throws if it does not fit any more.
@@ -149,14 +170,20 @@ export class SetStore {
         row = await this.ask((call) => this.storage.save(change, call));
       } catch (cause) {
         const shown = this.shownOf(cause);
-        if (cause instanceof SetProblem) throw cause;
+        if (cause instanceof SetProblem) {
+          throw cause;
+        }
         // It can have been stored, and only the answer was lost.
         await this.load();
-        if (this.row !== asked && isIn(this.row.value)) return;
+        if (this.row !== asked && isIn(this.row.value)) {
+          return;
+        }
         throw new SetProblem(shown);
       }
       this.take(row, asked);
-      if (isIn(row.value)) return;
+      if (isIn(row.value)) {
+        return;
+      }
       // Somebody else was first: once more, on what is there now.
     }
     throw new SetProblem({ text: texts.gone });
@@ -168,8 +195,9 @@ export class SetStore {
    */
   private take(row: SetRow, asked: SetRow | undefined): void {
     this.problem = null;
-    if (!this.row || row.rev >= this.row.rev || row.at > this.row.at || (!row.rev && this.row === asked))
+    if (!this.row || row.rev >= this.row.rev || row.at > this.row.at || (!row.rev && this.row === asked)) {
       this.row = row;
+    }
   }
 
   private async ask(run: (call: SetCall) => Promise<SetAnswer>, life?: AbortSignal): Promise<SetRow> {
@@ -188,19 +216,27 @@ export class SetStore {
       new Promise<SetAnswer>((start) => start(run({ signal: abort.signal }))).then(resolve, reject).finally(cancel);
     });
     if (isObject(answer) && 'refused' in answer) {
-      if (isShownText(answer.refused)) throw new SetProblem(answer.refused);
+      if (isShownText(answer.refused)) {
+        throw new SetProblem(answer.refused);
+      }
       throw new TypeError('indicatorSets: the storage has to refuse with { refused: { text } }');
     }
     return readRow(answer);
   }
 
   private shownOf(cause: unknown): ShownText {
-    if (cause instanceof SetProblem) return cause.shown;
+    if (cause instanceof SetProblem) {
+      return cause.shown;
+    }
     this.report(cause);
     return { text: texts.silent };
   }
 
   private tell(): void {
-    for (const listener of [...this.listeners]) if (this.listeners.has(listener)) listener();
+    for (const listener of [...this.listeners]) {
+      if (this.listeners.has(listener)) {
+        listener();
+      }
+    }
   }
 }

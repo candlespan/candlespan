@@ -119,7 +119,11 @@ test('a bell of one person writes nothing for the next one', async () => {
   expect(items.length).toBeGreaterThan(1);
   chart.api.update({ source: bob.source });
   await chart.pass(0);
-  for (const item of items) if ('run' in item) item.run();
+  for (const item of items) {
+    if ('run' in item) {
+      item.run();
+    }
+  }
   bell.press!(at);
   await settle();
   expect([ann.server.saved, bob.server.saved, chart.api.isOpen]).toEqual([[], [], false]);
@@ -165,7 +169,9 @@ test('whoever watches hears it now and with each change, and one that throws kee
   const heard: number[] = [];
   let isBroken = false;
   chart.api.watch(() => {
-    if (isBroken) throw new Error('mine');
+    if (isBroken) {
+      throw new Error('mine');
+    }
   });
   const leave = chart.api.watch(() => void heard.push(chart.api.now.all.length));
   expect(heard).toEqual([1]);
@@ -194,7 +200,9 @@ test('a listener that another one has taken away is not called any more', async 
   let leave = () => {};
   let isLeaving = false;
   chart.api.watch(() => {
-    if (isLeaving) leave();
+    if (isLeaving) {
+      leave();
+    }
   });
   const second = vi.fn<() => void>();
   leave = chart.api.watch(second);
@@ -233,7 +241,9 @@ test('what is being saved is shown at its new price, on the chart of its symbol 
     chart.api.change(at('at-50'), { text: 'x' }),
     chart.api.add({ symbolId: 'AAPL', price: 103 }),
   ];
-  for (const each of writes) each.catch(() => {});
+  for (const each of writes) {
+    each.catch(() => {});
+  }
   await settle();
   expect([parts.saving(), chart.api.now.pending.length]).toEqual([[99, 103], 5]);
   await chart.show('MSFT');
@@ -345,8 +355,9 @@ test('while there is no picture nothing can be added or changed', async () => {
 test('the menu of the plot and of the prices adds one at the nearest step', async () => {
   const { server, source } = plainServer([]);
   const chart = await chartWith({ source, available: ['up', 'down'] });
-  for (const area of ['plot', 'price-axis'])
+  for (const area of ['plot', 'price-axis']) {
     expect(chart.menuAt(area, 100.004).map(({ label }) => label)).toEqual(['Add alert at 100.00…']);
+  }
   expect([chart.menuAt('time-axis', 100), chart.menuAt('plot', null)]).toEqual([[], []]);
   const [item] = chart.menuAt('plot', 100.004);
   item!.run();

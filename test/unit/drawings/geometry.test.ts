@@ -43,18 +43,25 @@ test('20,000 random lines: every point of the part is in the box, and the points
     const part = inside(line, box, from, to);
     if (!part) {
       none++;
-      for (let share = Math.max(from, -20); share <= Math.min(to, 20); share += 0.05)
-        if (isIn(share, -NEAR)) wrong.push(line);
+      for (let share = Math.max(from, -20); share <= Math.min(to, 20); share += 0.05) {
+        if (isIn(share, -NEAR)) {
+          wrong.push(line);
+        }
+      }
       continue;
     }
-    if (line[0] === line[2] && line[1] === line[3]) continue;
+    if (line[0] === line[2] && line[1] === line[3]) {
+      continue;
+    }
     parts++;
     const right =
       part[0] <= part[1] &&
       [0, 0.3, 0.7, 1].every((share) => isIn(part[0] + share * (part[1] - part[0]), NEAR)) &&
       (part[0] === from || !isIn(part[0] - 1e-3, 0)) &&
       (part[1] === to || !isIn(part[1] + 1e-3, 0));
-    if (!right) wrong.push(line);
+    if (!right) {
+      wrong.push(line);
+    }
   }
   expect(wrong).toEqual([]);
   expect(Math.min(parts, none)).toBeGreaterThan(2000);

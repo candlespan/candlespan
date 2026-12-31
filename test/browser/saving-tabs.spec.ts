@@ -102,7 +102,9 @@ test('a full disk: the page hears of it and the chart goes on. With room again e
     // Smaller and smaller pieces, until not one letter fits.
     for (let size = 2 ** 23, i = 0; size >= 1; size = Math.floor(size / 2)) {
       try {
-        while (true) localStorage.setItem(`other-${i++}`, 'x'.repeat(size));
+        while (true) {
+          localStorage.setItem(`other-${i++}`, 'x'.repeat(size));
+        }
       } catch {
         // The next size.
       }
@@ -112,7 +114,11 @@ test('a full disk: the page hears of it and the chart goes on. With room again e
   });
   expect(seen).toEqual([['save-failed'], 3]);
   await page.evaluate(() => {
-    for (const key of Object.keys(localStorage)) if (key.startsWith('other-')) localStorage.removeItem(key);
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith('other-')) {
+        localStorage.removeItem(key);
+      }
+    }
     window.tab.volume.set({ height: 0.4 });
   });
   expect(await now(await visitAnew(context))).toEqual({ height: 0.4, ids: 'sma,rsi,macd' });
@@ -123,7 +129,9 @@ test('a closed storage: the chart is ready, and each change that is not stored i
     const get = () => {
       throw new DOMException('denied', 'SecurityError');
     };
-    for (const name of ['localStorage', 'sessionStorage']) Object.defineProperty(window, name, { get });
+    for (const name of ['localStorage', 'sessionStorage']) {
+      Object.defineProperty(window, name, { get });
+    }
   });
   await visit(page);
   await expect.poll(() => page.evaluate(() => window.tab.chart.state.status)).toBe('ready');

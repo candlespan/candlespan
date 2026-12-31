@@ -120,9 +120,15 @@ export interface ScaleInput extends CountInput {
 
 /** Whose price has no place on a logarithm, or lies below every range of one: it must not be hidden. */
 function nearZero({ symbolName, tickSize, bars, visible }: ScaleInput, scale: ScaleInUse): string | null {
-  if (!visible) return null;
+  if (!visible) {
+    return null;
+  }
   const lowest = LOWEST * tickSize;
-  for (let i = visible.from; i <= visible.to; i++) if (bars[i]!.low < lowest) return symbolName;
+  for (let i = visible.from; i <= visible.to; i++) {
+    if (bars[i]!.low < lowest) {
+      return symbolName;
+    }
+  }
   return scale.rules && scale.rules.nearZero(visible, lowest, scale);
 }
 
@@ -138,7 +144,9 @@ export function scaleInUse(input: ScaleInput): ScaleInUse {
     return { ...before, logarithm: axis.logarithm, linearFor: logarithm && !axis.logarithm ? before.linearFor : null };
   }
   const scale = labels ? { ...PRICES, rules: labels, ...labels.count(input) } : PRICES;
-  if (!logarithm) return scale;
+  if (!logarithm) {
+    return scale;
+  }
   const linearFor = nearZero(input, scale);
   return { ...scale, logarithm: linearFor === null ? logarithm : null, linearFor };
 }

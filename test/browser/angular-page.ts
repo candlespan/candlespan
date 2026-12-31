@@ -14,8 +14,11 @@ const hasZone = 'Zone' in window;
 const caught: string[] = [];
 class Handler extends ng.ErrorHandler {
   override handleError(error: unknown): void {
-    if (window.catches) caught.push(String((error as Error).message ?? error));
-    else super.handleError(error);
+    if (window.catches) {
+      caught.push(String((error as Error).message ?? error));
+    } else {
+      super.handleError(error);
+    }
   }
 }
 
@@ -28,8 +31,9 @@ const app = await createApplication({
 
 /** What the decorators of an app do. `inputs` are signals. */
 function component<T extends ng.Type<unknown>>(type: T, options: ng.Component, inputs: string[] = []): T {
-  for (const name of inputs)
+  for (const name of inputs) {
     Input({ isSignal: true, alias: name, required: true } as ng.Input)(type.prototype as object, name);
+  }
   return Component(options)(type) as T;
 }
 
@@ -45,7 +49,9 @@ function start(type: ng.Type<unknown>, box = newBox()): { box: HTMLElement; end(
 /** Runs something as an event handler of the page does, and renders. */
 function act<T>(run: () => T): T {
   // Leaving the zone renders.
-  if (hasZone) return app.injector.get(ng.NgZone).run(run);
+  if (hasZone) {
+    return app.injector.get(ng.NgZone).run(run);
+  }
   // Angular asks for a frame of its own when a signal changes. The tests count those of the chart.
   const { frameRequests } = window;
   const result = run();
@@ -138,14 +144,18 @@ class News {
     window.moveNews = (symbol) => act(() => this.chart().update({ symbol }));
   }
   check() {
-    if (window.newsFails || this.isBroken()) throw new Error('no news');
+    if (window.newsFails || this.isBroken()) {
+      throw new Error('no news');
+    }
   }
   press() {
     throw new Error('a press');
   }
   ngAfterViewInit() {
     // Angular calls it also for a component whose template has failed.
-    if (window.newsFails) return;
+    if (window.newsFails) {
+      return;
+    }
     window.news.push('mounted');
     this.gone.onDestroy(() => window.news.push('unmounted'));
   }

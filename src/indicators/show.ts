@@ -64,8 +64,12 @@ export function showIndicators(
   chart.watch((next) => {
     const isOther = state && (next.symbol !== state.symbol || next.interval !== state.interval);
     state = next;
-    if (!isOther) return;
-    for (const { layer } of shown) layer?.leave();
+    if (!isOther) {
+      return;
+    }
+    for (const { layer } of shown) {
+      layer?.leave();
+    }
     watched.restart();
   });
 
@@ -86,10 +90,14 @@ export function showIndicators(
       follow,
       putOn() {
         pane = newPane();
-        for (const layer of layers) ends.push(pane.addLayer(layer));
+        for (const layer of layers) {
+          ends.push(pane.addLayer(layer));
+        }
       },
       takeOff() {
-        for (const end of ends) end();
+        for (const end of ends) {
+          end();
+        }
         ends = [];
         // Does nothing on the main pane.
         pane?.remove();
@@ -155,19 +163,27 @@ export function showIndicators(
     const { entries } = list;
     const keeps = ({ key, about }: Shown) => entries.some((item) => item.key === key && aboutOf(item) === about);
     const gone = shown.filter((each) => !keeps(each));
-    for (const each of gone) each.takeOff();
+    for (const each of gone) {
+      each.takeOff();
+    }
     const left = shown.filter(keeps);
     const next = entries.map((item) => left.find(({ key }) => key === item.key) ?? make(item));
     // What stands behind the first one that is new or has moved is put on again, or the order would be another one.
     const first = next.findIndex((each, i) => each !== left[i]);
     const behind = first < 0 ? next.length : first;
-    for (const each of left.slice(behind)) each.takeOff();
+    for (const each of left.slice(behind)) {
+      each.takeOff();
+    }
     shown = next;
     next.forEach((each, i) => each.follow(entries[i]!));
-    for (const each of next.slice(behind)) each.putOn();
+    for (const each of next.slice(behind)) {
+      each.putOn();
+    }
     chart.redraw();
     // Last: a study hears of it, which is code of the page.
-    for (const { values } of gone) values?.destroy?.();
+    for (const { values } of gone) {
+      values?.destroy?.();
+    }
   };
 
   let isShowing = false;
@@ -175,7 +191,9 @@ export function showIndicators(
   /** A study that hears of its end may change the list again: that is shown after this one, or the older list would win. */
   const follow = () => {
     isStale = true;
-    if (isShowing) return;
+    if (isShowing) {
+      return;
+    }
     isShowing = true;
     try {
       while (isStale) {
@@ -193,7 +211,9 @@ export function showIndicators(
     end() {
       isStale = false;
       watched.destroy();
-      for (const { values } of shown) values?.destroy?.();
+      for (const { values } of shown) {
+        values?.destroy?.();
+      }
     },
   };
 }

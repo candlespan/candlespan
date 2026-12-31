@@ -186,14 +186,17 @@ test('a tool that is taken out: what needs it throws, and a change of other opti
   expect(api.now.tool).toBe('trend-line');
   api.update({ available: [trendLine, measure] });
   expect(api.now.tool).toBe('trend-line');
-  for (const run of [() => api.copy(low), () => api.useAsDefault(low), () => api.edit(low)])
+  for (const run of [() => api.copy(low), () => api.useAsDefault(low), () => api.edit(low)]) {
     expect(run).toThrow('There are: trend-line, measure');
+  }
 });
 
 test('another interval may ask for five pages of its own', () => {
   const { chart, api } = withLevels();
   api.add({ tool: 'trend-line', points: [{ ...LINE[0], time: TIMES[0]! - 1e12 }, LINE[1]] });
-  for (let older = 0; older <= 500; older += 100) chart.paint({ older });
+  for (let older = 0; older <= 500; older += 100) {
+    chart.paint({ older });
+  }
   expect(chart.history).toBe(0);
   chart.paint({ interval: '15m' });
   expect(chart.history).toBeGreaterThan(0);

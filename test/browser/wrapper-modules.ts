@@ -61,7 +61,9 @@ export function testModules(open: Open): void {
       volume.set({ height: 0.5 });
       let calls = -1; // the first one is at once
       volume.watch(() => void calls++);
-      for (let i = 0; i < 20; i++) await app.set({ fixed: ['volume.height'] });
+      for (let i = 0; i < 20; i++) {
+        await app.set({ fixed: ['volume.height'] });
+      }
       return [calls, volume.now.height, volume.from.height];
     });
     expect(seen).toEqual([1, 0.2, 'page']);
@@ -74,12 +76,18 @@ export function testModules(open: Open): void {
       const quiet: ModuleEntry = { name: 'quiet', attach: (chart) => chart.setOptions({ grid: false }) };
       const look = wrapper.look();
       const app = wrapper.mount({ modules: [...look, quiet] });
-      for (let i = 0; i < 20; i++) await app.set({ grid: { vertical: true, horizontal: true } });
-      for (let i = 0; i < 5; i++) await new Promise(requestAnimationFrame);
+      for (let i = 0; i < 20; i++) {
+        await app.set({ grid: { vertical: true, horizontal: true } });
+      }
+      for (let i = 0; i < 5; i++) {
+        await new Promise(requestAnimationFrame);
+      }
       const count = () => harness.count(app.canvas(), harness.colors.grid);
       const off = count();
       await app.set({ modules: look });
-      for (let i = 0; i < 5; i++) await new Promise(requestAnimationFrame);
+      for (let i = 0; i < 5; i++) {
+        await new Promise(requestAnimationFrame);
+      }
       return { off, on: count() > 0 };
     });
     expect(drawn).toEqual({ off: 0, on: true });

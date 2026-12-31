@@ -600,10 +600,11 @@ test('texts of the page to begin with: a new script has the first, the list the 
   expect(Object.values(writing.unsaved).map(({ source }) => source)).toEqual([second]);
   session.close();
   expect(writing.unsaved).toEqual({});
-  for (const examples of [[], [' '], 'text', [1]])
+  for (const examples of [[], [' '], 'text', [1]]) {
     expect(() =>
       scriptEditor({ scripts: { inChart: () => ({}) } as unknown as Scripts, examples: examples as string[] }),
     ).toThrow('"examples" must be a list of texts');
+  }
 });
 
 test('a new script is saved while it is deleted, and the answer to the delete is lost: the text can still be changed', async () => {

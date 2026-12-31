@@ -7,7 +7,9 @@ import { news, trade } from '../../helpers/some-events.ts';
 const KINDS = ['trade', 'news', 'earnings'];
 const RANGE = { from: 1000, to: 2000 };
 const settle = async () => {
-  for (let i = 0; i < 6; i++) await Promise.resolve();
+  for (let i = 0; i < 6; i++) {
+    await Promise.resolve();
+  }
 };
 
 /** A source that a test answers, and what the page and the chart hear of it. */
@@ -105,7 +107,9 @@ test('a hundred ticks and a move inside of what is known ask nothing', async () 
   const { want, asked } = setup();
   await want(RANGE, 300);
   await asked[0]!.answer([]);
-  for (let i = 0; i < 100; i++) await want(RANGE, 300);
+  for (let i = 0; i < 100; i++) {
+    await want(RANGE, 300);
+  }
   await want(RANGE, 0);
   expect(asked).toHaveLength(1);
 });
@@ -196,7 +200,9 @@ test('a failure stays until Retry, whatever is drawn, and another range asks aga
   const { feed, want, asked, log, clock } = setup();
   await want();
   await asked[0]!.fail(new Error('503'));
-  for (let i = 0; i < 5; i++) await want();
+  for (let i = 0; i < 5; i++) {
+    await want();
+  }
   clock.advance(60_000);
   expect(asked).toHaveLength(1);
   feed.retry();

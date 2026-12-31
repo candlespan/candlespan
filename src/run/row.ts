@@ -57,9 +57,13 @@ export class Rows {
       const value = isObject(given) ? given[plot.isMark ? 'text' : 'value'] : given;
       const color = isObject(given) ? given.color : undefined;
       plot.waits = typeof value === 'number' && !plot.isMark;
-      if (plot.isMark ? typeof value !== 'string' || !value : !Number.isFinite(value)) continue;
+      if (plot.isMark ? typeof value !== 'string' || !value : !Number.isFinite(value)) {
+        continue;
+      }
       plot.list[bar] = plot.isMark ? (value as string).slice(0, MOST_LETTERS) : (value as number);
-      if (!this.names.has(color as string)) continue;
+      if (!this.names.has(color as string)) {
+        continue;
+      }
       plot.colors ??= Array<string | null>(this.count).fill(null);
       plot.colors[bar] = color as string;
     }

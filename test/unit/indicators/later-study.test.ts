@@ -222,7 +222,9 @@ test('the same study twice with other lengths: two calls, two rows, and removing
 test('two charts with one module: each asks for itself', async () => {
   const { study, calls } = fakeLater();
   const module = indicators({ available: [study], initial: [{ id: 'flow' }] satisfies ActiveIndicator[] });
-  for (const chart of [new IndicatorChart(module), new IndicatorChart(module)]) chart.frame({ bars });
+  for (const chart of [new IndicatorChart(module), new IndicatorChart(module)]) {
+    chart.frame({ bars });
+  }
   await settled();
   await settled();
   expect(calls).toHaveLength(2);

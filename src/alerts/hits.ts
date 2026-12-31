@@ -18,7 +18,9 @@ type At = Pick<PointerAt, 'x' | 'y' | 'touch' | 'reach'>;
 /** A finger has at least 44 px around the middle. A mouse has what is painted, and the chart says how far beside it still counts. */
 export function distanceTo({ label, halfWidth }: Painted, { x, y, touch }: At): number {
   const [dx, dy] = [Math.abs(x - label.x), Math.abs(y - label.y)];
-  if (touch) return dx <= Math.max(halfWidth, TARGET / 2) && dy <= TARGET / 2 ? 0 : Infinity;
+  if (touch) {
+    return dx <= Math.max(halfWidth, TARGET / 2) && dy <= TARGET / 2 ? 0 : Infinity;
+  }
   return Math.hypot(Math.max(0, dx - halfWidth), Math.max(0, dy - HEIGHT / 2));
 }
 
@@ -37,7 +39,9 @@ export function hitsAt(
     const isGrip = placed.length === 1 && toLabel <= at.reach;
     return placed.flatMap(({ alert, y }): Hit[] => {
       const distance = Math.min(toLabel, Math.abs(at.y - y));
-      if (distance > at.reach) return [];
+      if (distance > at.reach) {
+        return [];
+      }
       return [
         {
           distance,

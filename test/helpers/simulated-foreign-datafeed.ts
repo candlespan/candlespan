@@ -78,10 +78,14 @@ export class SimulatedForeignDatafeed implements ForeignDatafeed {
   /** A bar replaces the one with the same time, also an earlier one. */
   tick(bar: Bar): void {
     let index = this.past.length;
-    while (index > 0 && this.past[index - 1]!.time >= bar.time) index--;
+    while (index > 0 && this.past[index - 1]!.time >= bar.time) {
+      index--;
+    }
     this.past.splice(index, this.past[index]?.time === bar.time ? 1 : 0, bar);
     for (const listener of [...this.listeners.values()]) {
-      if (listener.losing) continue;
+      if (listener.losing) {
+        continue;
+      }
       listener.heard = true;
       listener.onTick(bar);
     }
@@ -89,8 +93,12 @@ export class SimulatedForeignDatafeed implements ForeignDatafeed {
 
   /** The connection of every listener is down for some bars, and comes back. */
   outage(bars: readonly Bar[]): void {
-    for (const listener of this.listeners.values()) listener.losing = 1;
-    for (const bar of bars) this.tick(bar);
+    for (const listener of this.listeners.values()) {
+      listener.losing = 1;
+    }
+    for (const bar of bars) {
+      this.tick(bar);
+    }
     for (const listener of [...this.listeners.values()]) {
       listener.losing = 0;
       listener.onReset();

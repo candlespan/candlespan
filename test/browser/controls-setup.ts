@@ -50,8 +50,11 @@ export async function mountControls(page: Page, setup: ControlsSetup = {}): Prom
     },
     { found: FOUND, setup },
   );
-  if (setup.failed) await expect(retry(page)).toBeVisible();
-  else await expect(page.locator('[data-part=legend]')).toContainText(/\d/);
+  if (setup.failed) {
+    await expect(retry(page)).toBeVisible();
+  } else {
+    await expect(page.locator('[data-part=legend]')).toContainText(/\d/);
+  }
   await nextFrame(page);
 }
 

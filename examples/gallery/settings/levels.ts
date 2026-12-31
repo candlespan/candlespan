@@ -26,10 +26,14 @@ export function roundLevels(): ChartModule<'round-levels', never, LevelSettings>
         order: 'below',
         draw(painter, frame) {
           const { shown, distance, color } = settings.now;
-          if (!shown) return;
+          if (!shown) {
+            return;
+          }
           const [low, high] = [frame.value(frame.height), frame.value(0)];
           // More lines than anybody can read say nothing.
-          if ((high - low) / distance > 100) return;
+          if ((high - low) / distance > 100) {
+            return;
+          }
           for (let price = Math.ceil(low / distance) * distance; price <= high; price += distance) {
             painter.line([0, frame.y(price), frame.width, frame.y(price)], 1, color, 0.7);
           }

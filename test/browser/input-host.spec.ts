@@ -70,7 +70,9 @@ test('a vertical swipe scales on the price axis and scrolls the page on the plot
   const touch = await toucher(page, browserName);
   const swipe = async (x: number) => {
     await touch('start', [0, x, 300]);
-    for (let y = 280; y >= 100; y -= 20) await touch('move', [0, x, y]);
+    for (let y = 280; y >= 100; y -= 20) {
+      await touch('move', [0, x, y]);
+    }
     await touch('end', [0, x, 100]);
     await nextFrame(page);
   };

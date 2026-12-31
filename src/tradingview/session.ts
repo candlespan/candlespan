@@ -15,10 +15,14 @@ export function parseSession(
 
 export function parseSchedule(session: string, corrections: string | undefined): Schedule | null {
   const [, first, hours, last] = /^(?:([1-7]);)?([^;]+)(?:;([1-7]))?$/.exec(session) ?? [];
-  if (!hours || (first && last)) return null;
+  if (!hours || (first && last)) {
+    return null;
+  }
   const week = parseWeek(hours);
   const corrected = parseCorrections(corrections);
-  if (!week || !corrected) return null;
+  if (!week || !corrected) {
+    return null;
+  }
   return { firstDay: Number(first ?? last ?? 2), week, corrections: corrected };
 }
 
@@ -29,17 +33,27 @@ function parseWeek(text: string): Map<number, Hours[]> | null {
   for (const part of (text === '24x7' ? '0000-0000:1234567' : text).split('|')) {
     const [, list = '', days] = /^([^:]+)(?::([1-7]+))?$/.exec(part) ?? [];
     const hours = parseHours(list);
-    if (!hours) return null;
+    if (!hours) {
+      return null;
+    }
     if (!days) {
-      if (weekdays) return null;
+      if (weekdays) {
+        return null;
+      }
       weekdays = hours;
     }
     for (const day of days ?? '') {
-      if (week.has(Number(day))) return null;
+      if (week.has(Number(day))) {
+        return null;
+      }
       week.set(Number(day), hours);
     }
   }
-  for (let day = 2; weekdays && day <= 6; day++) if (!week.has(day)) week.set(day, weekdays);
+  for (let day = 2; weekdays && day <= 6; day++) {
+    if (!week.has(day)) {
+      week.set(day, weekdays);
+    }
+  }
   return week;
 }
 
@@ -49,8 +63,12 @@ function parseCorrections(text: string | undefined): Map<string, Hours[]> | null
   for (const part of text ? text.split(';') : []) {
     const [, list = '', dates = ''] = /^([^:]+):(\d{8}(?:,\d{8})*)$/.exec(part) ?? [];
     const hours = parseHours(list);
-    if (!hours) return null;
-    for (const date of dates.split(',')) corrections.set(date, hours);
+    if (!hours) {
+      return null;
+    }
+    for (const date of dates.split(',')) {
+      corrections.set(date, hours);
+    }
   }
   return corrections;
 }
@@ -65,13 +83,19 @@ const RANGE = /^((?:[0-3]\d|4[0-7])[0-5]\d)(F[1-6]?)?-((?:[0-3]\d|4[0-7])[0-5]\d
 
 function parseRange(text: string): Hours | null {
   const [, from, startBack, to, endBack] = RANGE.exec(text) ?? [];
-  if (!from || !to) return null;
+  if (!from || !to) {
+    return null;
+  }
   let start = clockTime(from, startBack);
   let end = clockTime(to, endBack);
   if (start >= end && !startBack && !endBack) {
-    if (start === 0) end += DAY;
+    if (start === 0) {
+      end += DAY;
+    }
     // Overnight: the session starts on the day before its trading day.
-    else start -= DAY;
+    else {
+      start -= DAY;
+    }
   }
   return start < end ? { start, end } : null;
 }

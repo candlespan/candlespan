@@ -17,9 +17,13 @@ function write(sessions: readonly Hours[]): string[] | null {
   const texts: string[] = [];
   for (const { start, end } of sessions) {
     const text = end < 0 || start < -DAY ? '' : `${clock(start < 0 ? start + DAY : start)}-${clock(end)}`;
-    if (checkHours({ week: { mon: [text] } })) return null;
+    if (checkHours({ week: { mon: [text] } })) {
+      return null;
+    }
     const [read] = readDay([text]);
-    if (read!.start !== start || read!.end !== end) return null;
+    if (read!.start !== start || read!.end !== end) {
+      return null;
+    }
     texts.push(text);
   }
   return texts;
@@ -30,7 +34,9 @@ const dateOf = (text: string) => `${text.slice(0, 4)}-${text.slice(4, 6)}-${text
 
 /** `YYYYMMDD,YYYYMMDD`. Null: nobody has told them, or not so that anybody could read them. */
 function holidaysOf(text: string | undefined): string[] | null {
-  if (!text || !/^\d{8}(?:,\d{8})*$/.test(text)) return null;
+  if (!text || !/^\d{8}(?:,\d{8})*$/.test(text)) {
+    return null;
+  }
   const dates = text.split(',').map(dateOf);
   return dates.every((date) => readDate(date) !== null) ? dates : null;
 }
@@ -45,13 +51,19 @@ export function tradingHours({
   session_holidays,
 }: Pick<ForeignSymbol, 'session' | 'corrections' | 'session_holidays'>): TradingHours | undefined {
   const schedule = parseSchedule(session, corrections);
-  if (!schedule) return;
+  if (!schedule) {
+    return;
+  }
   const holidays = holidaysOf(session_holidays);
-  if (/^(?:[1-7];)?24x7(?:;[1-7])?$/.test(session) && !corrections && !holidays) return '24/7';
+  if (/^(?:[1-7];)?24x7(?:;[1-7])?$/.test(session) && !corrections && !holidays) {
+    return '24/7';
+  }
   const days = [...schedule.week].map(([day, hours]) => [WEEKDAYS[day - 1]!, write(hours)] as const);
   const changed = [...schedule.corrections].map(([date, hours]) => [dateOf(date), write(hours)] as const);
   const told = holidays ? [...days, ...changed] : days;
-  if (told.some(([, texts]) => !texts)) return;
+  if (told.some(([, texts]) => !texts)) {
+    return;
+  }
   const hours = {
     week: Object.fromEntries(days),
     ...(holidays && {

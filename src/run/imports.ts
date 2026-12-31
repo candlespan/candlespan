@@ -20,8 +20,12 @@ export function importLine(code: string): number | null {
       end = lineEnds.exec(code);
     }
     const before = code.slice(start, found.index);
-    if (!/^\s*\/\//.test(before) || NO_COMMENT.test(before)) return line;
-    if (!end) return null;
+    if (!/^\s*\/\//.test(before) || NO_COMMENT.test(before)) {
+      return line;
+    }
+    if (!end) {
+      return null;
+    }
     // On behind the whole line: with a comment full of the word, reading it again for each one would take minutes.
     imports.lastIndex = end.index;
   }

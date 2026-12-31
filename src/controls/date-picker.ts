@@ -91,8 +91,12 @@ export function openDatePicker(
   setText(now, texts.today);
   now.style.padding = '3px 10px';
   const [earlier, later] = [iconButton(head, LEFT, texts.earlier), iconButton(head, RIGHT, texts.later)];
-  for (const each of [earlier, later]) Object.assign(each.style, { width: `${size}px`, height: `${size}px` });
-  for (const each of [up, now]) each.style.minHeight = `${size}px`;
+  for (const each of [earlier, later]) {
+    Object.assign(each.style, { width: `${size}px`, height: `${size}px` });
+  }
+  for (const each of [up, now]) {
+    each.style.minHeight = `${size}px`;
+  }
 
   const grid = shielded(
     dialog,
@@ -151,9 +155,13 @@ export function openDatePicker(
       element.setAttribute('aria-current', 'date');
       Object.assign(element.style, { fontWeight: '700', textDecoration: 'underline', textUnderlineOffset: '4px' });
     }
-    if (isOutside(from, step, bounds)) setState(element, 'aria-disabled', true);
+    if (isOutside(from, step, bounds)) {
+      setState(element, 'aria-disabled', true);
+    }
     press(element, () => {
-      if (level === 'days') return pick(from);
+      if (level === 'days') {
+        return pick(from);
+      }
       // The same day of the month, as far as that one has it.
       go(
         from.with({ day: at.day, month: level === 'years' ? at.month : from.month }),
@@ -220,13 +228,19 @@ export function openDatePicker(
     const page = `${level} ${pageOf(at, level, layout)}`;
     if (page !== drawn) {
       // Or the focus would be nowhere, and a dialog of the page that keeps it would take it.
-      if (grid.contains(focusedIn(grid))) dialog.focus({ preventScroll: true });
+      if (grid.contains(focusedIn(grid))) {
+        dialog.focus({ preventScroll: true });
+      }
       draw();
       drawn = page;
     }
     const cell = current();
-    for (const { element } of cells) element.tabIndex = element === cell ? 0 : -1;
-    if (withFocus) shown().focus({ preventScroll: true });
+    for (const { element } of cells) {
+      element.tabIndex = element === cell ? 0 : -1;
+    }
+    if (withFocus) {
+      shown().focus({ preventScroll: true });
+    }
   };
 
   press(up, () => go(at, UP[level]));
@@ -236,7 +250,9 @@ export function openDatePicker(
   grid.addEventListener('keydown', (event) => {
     const { key, shiftKey, ctrlKey, metaKey, altKey } = event;
     const day = ctrlKey || metaKey || altKey ? null : moved(at, level, key, shiftKey, layout);
-    if (!day) return;
+    if (!day) {
+      return;
+    }
     // Not for the page, which would scroll.
     event.preventDefault();
     event.stopPropagation();

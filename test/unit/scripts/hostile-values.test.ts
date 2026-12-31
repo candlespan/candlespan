@@ -40,7 +40,9 @@ async function checked(values: unknown): Promise<string> {
   says.begins(1);
   says.say(structuredClone({ is: 'values', run: 1, values, warmup: 0 }));
   const answer = await Promise.race([answered, new Promise<null>((resolve) => setTimeout(resolve, 0, null))]);
-  if (!answer) return 'not heard';
+  if (!answer) {
+    return 'not heard';
+  }
   try {
     return checkAnswer(answer, { bars: 5, known: 0, complete: true }, definition).type;
   } catch (error) {

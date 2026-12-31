@@ -41,11 +41,15 @@ export function scriptsIn(
     try {
       const answer = await table.change(async (rows): Promise<StoreAnswer> => {
         const there = ((await rows.get(key)) ?? null) as StoredScript | null;
-        if ((there?.versionId ?? null) !== before) return { newer: there };
+        if ((there?.versionId ?? null) !== before) {
+          return { newer: there };
+        }
         await change(rows, key);
         return 'done';
       });
-      if (answer === 'done') table.tell(KIND);
+      if (answer === 'done') {
+        table.tell(KIND);
+      }
       return answer;
     } catch (cause) {
       return refusalOf(cause);
@@ -55,16 +59,24 @@ export function scriptsIn(
   /** In the step that saves the script, so there is no version without its text. */
   const keepText = async (rows: LocalRows, { id, version, source }: StoredScript) => {
     const texts = (await rows.all(EARLIER, id)) as EarlierText[];
-    if (source === null || texts.at(-1)?.source === source) return;
+    if (source === null || texts.at(-1)?.source === source) {
+      return;
+    }
     const text = { version, at: now(), source };
     rows.put(keyOf(id, version), text);
     const drop = textToDrop([...texts, text]);
-    if (drop) rows.remove(keyOf(id, drop.version));
+    if (drop) {
+      rows.remove(keyOf(id, drop.version));
+    }
   };
   /** Texts of scripts that were deleted before this one. Its own stay, for "Undo". */
   const forgetOthers = async (rows: LocalRows, id: string) => {
     const kept = new Set([id, ...(await rows.keys(KIND)).map((key) => key[1])]);
-    for (const key of await rows.keys(EARLIER)) if (!kept.has(key[1])) rows.remove(key);
+    for (const key of await rows.keys(EARLIER)) {
+      if (!kept.has(key[1])) {
+        rows.remove(key);
+      }
+    }
   };
   return {
     storage: {

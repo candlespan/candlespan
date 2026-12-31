@@ -48,7 +48,9 @@ export function gripAt(
   const found = points.map(({ time, interval }) => places.indexOf(time, interval));
   const by = level ? 0 : (handle?.[0] ?? found.findIndex(Boolean));
   const place = found[by];
-  if (!place && !level) return null;
+  if (!place && !level) {
+    return null;
+  }
   const grip = {
     handle,
     by,
@@ -77,7 +79,9 @@ export function dragged(
     return Number.isFinite(price) ? points.map((point) => ({ ...point, price })) : null;
   }
   const here = places.indexOf(held.time, held.interval);
-  if (!here) return null;
+  if (!here) {
+    return null;
+  }
   // Of a whole line only the pointer is kept in the pane: its first point can lie outside.
   const pointer = inPane(at, frame);
   const { x, y } =
@@ -95,7 +99,9 @@ export function dragged(
         : (heldPrice(frame.index(x), { y, magnet: at.magnet }, frame) ?? priceAt(y));
     // At its own bar it keeps its time, which can be one within that bar.
     const next = bars ? pointAt(here.index + bars, price, places, series) : { ...held, price };
-    if (!next) return null;
+    if (!next) {
+      return null;
+    }
     const { time, interval } = next;
     return points.map((point, i) => ({
       ...point,

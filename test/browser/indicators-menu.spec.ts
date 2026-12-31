@@ -100,7 +100,9 @@ test('with the keyboard alone: add, change, remove, and add the same one twice',
   // By default Safari goes to buttons only with the Option key, on every page.
   const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
   const press = async (...keys: string[]) => {
-    for (const key of keys) await page.keyboard.press(key);
+    for (const key of keys) {
+      await page.keyboard.press(key);
+    }
   };
   await mountIndicators(page);
   await press(tab);
@@ -232,10 +234,14 @@ test('Escape, Tab, the button, a press outside and picking close the list. The f
 test('a held Enter picks once', async ({ page }) => {
   await mountIndicators(page);
   await menuButton(page).focus();
-  for (let i = 0; i < 5; i++) await page.keyboard.down('Enter');
+  for (let i = 0; i < 5; i++) {
+    await page.keyboard.down('Enter');
+  }
   await page.keyboard.up('Enter');
   await expect(item(page, 'SMA')).toBeFocused();
-  for (let i = 0; i < 5; i++) await page.keyboard.down('Enter');
+  for (let i = 0; i < 5; i++) {
+    await page.keyboard.down('Enter');
+  }
   await page.keyboard.up('Enter');
   expect(await saved(page)).toEqual(['sma 20']);
   await expect(page.getByRole('menu')).toHaveCount(0);
@@ -249,7 +255,9 @@ test('keys and the wheel in the list never move the chart, and the pointer marks
   await menuButton(page).click();
   // Nor the page, which is higher than the window here.
   await page.evaluate(() => (document.body.style.height = '3000px'));
-  for (const key of ['ArrowDown', 'ArrowLeft', 'ArrowRight', '+', '-', '=', 'End']) await page.keyboard.press(key);
+  for (const key of ['ArrowDown', 'ArrowLeft', 'ArrowRight', '+', '-', '=', 'End']) {
+    await page.keyboard.press(key);
+  }
   await nextFrame(page);
   expect(await page.evaluate(() => scrollY)).toBe(0);
   const { x, y } = (await item(page, 'RSI').boundingBox())!;
@@ -485,7 +493,9 @@ test('the chart or the module goes while the list and the form are open: nothing
     Object.assign(window, {
       held,
       addEventListener(type: string, listener: EventListener, options?: boolean) {
-        if (type === 'pointerdown') held.add(listener);
+        if (type === 'pointerdown') {
+          held.add(listener);
+        }
         add(type, listener, options);
       },
       removeEventListener(type: string, listener: EventListener, options?: boolean) {
@@ -514,8 +524,11 @@ test('the chart or the module goes while the list and the form are open: nothing
     expect(await held()).toBe(before + 1);
     await page.evaluate((end) => {
       const { chart } = window.chart;
-      if (end === 'update') chart.update({ modules: [] });
-      else chart.destroy();
+      if (end === 'update') {
+        chart.update({ modules: [] });
+      } else {
+        chart.destroy();
+      }
     }, end);
     await expect(page.locator('[data-part=top-row]')).toHaveCount(0);
     await expect(page.locator('[role=menu], [role=dialog]')).toHaveCount(0);

@@ -49,12 +49,16 @@ function typecheck(documents: Document[]): string {
     writeFileSync(join(directory, 'tsconfig.json'), JSON.stringify({ compilerOptions: options, include: ['.'] }));
     symlinkSync(join(root, 'node_modules'), join(directory, 'node_modules'));
     // Their samples import what the reader has copied before.
-    for (const document of documents)
-      for (const { from, to } of copiesOf(document))
+    for (const document of documents) {
+      for (const { from, to } of copiesOf(document)) {
         cpSync(root + from, join(directory, dirname(document.path), to), { recursive: true });
+      }
+    }
     writeFileSync(join(directory, 'css.d.ts'), "declare module '*.css'\n");
     for (const { path, line, language, code } of documents.flatMap(samplesOf)) {
-      if (!/^tsx?$/.test(language)) continue; // test/package-docs.ts compiles those for Vue and Svelte, and the templates in those for Angular
+      if (!/^tsx?$/.test(language)) {
+        continue; // test/package-docs.ts compiles those for Vue and Svelte, and the templates in those for Angular
+      }
       const file = join(directory, `${path}.${line}.${language}`);
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, '\n'.repeat(line - 1) + code);
@@ -77,7 +81,9 @@ function typecheck(documents: Document[]): string {
 function oddFences({ path, text }: Document): string[] {
   let inside = false;
   return text.split('\n').flatMap((line, i) => {
-    if (!/```|~~~/.test(line)) return [];
+    if (!/```|~~~/.test(line)) {
+      return [];
+    }
     inside = !inside;
     return (inside ? /^```(ts|tsx|vue|svelte|sh|html|css|json|md|nginx)$/ : /^```$/).test(line)
       ? []
@@ -203,10 +209,18 @@ test('the first example of the README and of each framework is a whole file, and
   ];
   // The same made-up prices.
   const [prices] = /\/\/ Made-up prices.*?^};?\n(?=\ncreateChart)/ms.exec(plain[0]!)!;
-  for (const code of [react[0], vue[0], svelte[0]!.replace(/^  /gm, ''), angular[0]]) expect(code).toContain(prices);
-  for (const code of [plain[1], vue[1], svelte[1], angular[1]]) expect(code).toContain("from './datafeed'");
-  for (const code of react) expect(code).toContain('export default function App()');
-  for (const code of angular) expect(code).toContain('export class App {');
+  for (const code of [react[0], vue[0], svelte[0]!.replace(/^  /gm, ''), angular[0]]) {
+    expect(code).toContain(prices);
+  }
+  for (const code of [plain[1], vue[1], svelte[1], angular[1]]) {
+    expect(code).toContain("from './datafeed'");
+  }
+  for (const code of react) {
+    expect(code).toContain('export default function App()');
+  }
+  for (const code of angular) {
+    expect(code).toContain('export class App {');
+  }
 });
 
 test('no sample in the README of a package leaves a name to the reader', () => {

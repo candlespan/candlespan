@@ -34,7 +34,9 @@ export function drawState(control: HTMLElement, rest: Rest): void {
     // Forced colors leave out the background, and show every border in the same color.
     const wasThick = isThick;
     isThick = isPressed && matchMedia('(forced-colors: active)').matches;
-    if (isThick !== wasThick) control.style.borderWidth = isThick ? '3px' : '1px';
+    if (isThick !== wasThick) {
+      control.style.borderWidth = isThick ? '3px' : '1px';
+    }
   };
   const on = (type: string, change: () => void) =>
     control.addEventListener(type, () => {

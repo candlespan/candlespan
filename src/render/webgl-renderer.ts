@@ -114,7 +114,9 @@ function createShape(gl: WebGL2RenderingContext, vertex: string, fragment: strin
     [words - 5, gl.FLOAT, 20],
   ] as const;
   for (const [location, [size, type, offset]] of layout.entries()) {
-    if (!size) continue; // a rectangle has nothing after its color
+    if (!size) {
+      continue; // a rectangle has nothing after its color
+    }
     gl.vertexAttribPointer(location, size, type, true, words * 4, offset);
     gl.enableVertexAttribArray(location);
     gl.vertexAttribDivisor(location, 1);
@@ -136,7 +138,9 @@ export function createWebGlRenderer(): Renderer {
   const canvas = element ? document.createElement('canvas') : new OffscreenCanvas(1, 1);
   // Its alpha is the mask of a line, and 1 everywhere else.
   const gl = canvas.getContext('webgl2', { antialias: false, depth: false }) as WebGL2RenderingContext | null;
-  if (!gl) return { draw: drawOnCanvas, onRestore: () => () => {} };
+  if (!gl) {
+    return { draw: drawOnCanvas, onRestore: () => () => {} };
+  }
 
   function init(gl: WebGL2RenderingContext) {
     // One buffer for everything: every batch is uploaded right before it is drawn.
@@ -170,21 +174,32 @@ export function createWebGlRenderer(): Renderer {
     // After the end of its graphics process Chromium copies nothing from a canvas that still has its old size.
     canvas.width++;
     shapes = init(gl);
-    for (const callback of restoreCallbacks) callback();
+    for (const callback of restoreCallbacks) {
+      callback();
+    }
   });
 
   return {
     draw(target, width, height, background, list) {
       const withoutWebGl = () => drawOnCanvas(target, width, height, background, list);
-      if (gl.isContextLost()) return withoutWebGl();
-      const { line, strip } = list.buffers;
-      if (strip.count) shapes.strip ??= createShape(gl, stripVertex, stripFragment, strip.stride);
-      // Without lines a chart does not need their shader, and the same goes for areas.
-      if (!shapes.rect.linked || (line.count && !shapes.line.linked) || (strip.count && !shapes.strip!.linked))
+      if (gl.isContextLost()) {
         return withoutWebGl();
+      }
+      const { line, strip } = list.buffers;
+      if (strip.count) {
+        shapes.strip ??= createShape(gl, stripVertex, stripFragment, strip.stride);
+      }
+      // Without lines a chart does not need their shader, and the same goes for areas.
+      if (!shapes.rect.linked || (line.count && !shapes.line.linked) || (strip.count && !shapes.strip!.linked)) {
+        return withoutWebGl();
+      }
       // Resizing reallocates the drawing buffer, so the shared canvas only grows.
-      if (canvas.width < width) canvas.width = width;
-      if (canvas.height < height) canvas.height = height;
+      if (canvas.width < width) {
+        canvas.width = width;
+      }
+      if (canvas.height < height) {
+        canvas.height = height;
+      }
       // The browser gives a canvas that is too large a smaller buffer without an error, and everything would be drawn
       // in the wrong place. The widest by the tallest chart can be too large although each of them is not.
       if (!hasFullBuffer()) {
@@ -192,7 +207,9 @@ export function createWebGlRenderer(): Renderer {
         canvas.height = height;
         if (!hasFullBuffer()) {
           // A lost context has no buffer at all.
-          if (gl.isContextLost()) return withoutWebGl();
+          if (gl.isContextLost()) {
+            return withoutWebGl();
+          }
           // The size is not in the text, because that is translated.
           throw new Error('the chart is too large for this browser', { cause: `${width} x ${height} pixels` });
         }
@@ -208,7 +225,9 @@ export function createWebGlRenderer(): Renderer {
         const top = Math.max(0, clip.top);
         const low = Math.min(height, clip.bottom);
         // A negative size would be an error that keeps the scissor of the batch before.
-        if (right <= left || low <= top) continue;
+        if (right <= left || low <= top) {
+          continue;
+        }
         gl.scissor(left, canvas.height - low, right - left, low - top);
         const { program, attributes, resolution, masked } = shapes[shape]!;
         gl.useProgram(program);
@@ -235,7 +254,9 @@ export function createWebGlRenderer(): Renderer {
       }
       target.drawImage(canvas, 0, 0, width, height, 0, 0, width, height);
       // Lost on the way, it has copied nothing.
-      if (gl.isContextLost()) withoutWebGl();
+      if (gl.isContextLost()) {
+        withoutWebGl();
+      }
     },
     onRestore(callback) {
       restoreCallbacks.add(callback);

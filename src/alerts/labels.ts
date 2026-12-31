@@ -44,12 +44,17 @@ export function labelsOf(
   room: number,
 ): Label[] {
   const [top, bottom] = [legendHeight + EDGE + HEIGHT / 2, height - EDGE - HEIGHT / 2];
-  if (top > bottom) return [];
+  if (top > bottom) {
+    return [];
+  }
   const groups: Placed[][] = [];
   for (const each of placed) {
     const group = groups.at(-1);
-    if (group && each.y - group[0]!.y < room) group.push(each);
-    else groups.push([each]);
+    if (group && each.y - group[0]!.y < room) {
+      group.push(each);
+    } else {
+      groups.push([each]);
+    }
   }
   const labels = groups.map((group) => ({
     placed: group,
@@ -59,7 +64,9 @@ export function labelsOf(
   // Two that the edge has pushed together are one.
   return labels.reduce<Label[]>((all, label) => {
     const before = all.at(-1);
-    if (!before || label.y - before.y >= HEIGHT) return [...all, label];
+    if (!before || label.y - before.y >= HEIGHT) {
+      return [...all, label];
+    }
     return [...all.slice(0, -1), { ...before, placed: [...before.placed, ...label.placed] }];
   }, []);
 }

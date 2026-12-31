@@ -20,8 +20,9 @@ function random(): number {
 
 function add(bars: Bar[], time: number, volume: number): void {
   const last = bars.at(-1);
-  if (last?.time !== time) bars.push({ time, open: price, high: price, low: price, close: price, volume });
-  else
+  if (last?.time !== time) {
+    bars.push({ time, open: price, high: price, low: price, close: price, volume });
+  } else {
     bars[bars.length - 1] = {
       ...last,
       high: Math.max(last.high, price),
@@ -29,12 +30,15 @@ function add(bars: Bar[], time: number, volume: number): void {
       close: price,
       volume: last.volume! + volume,
     };
+  }
 }
 /** Somebody buys. Both bars get the same trade, so a day is what its minutes are together. */
 function trade(at: number, move: number, hasMinutes = true): void {
   price = Math.max(1, Math.round(price * (1 + (random() - 0.5) * move) * 100) / 100);
   const volume = Math.ceil(random() * 90);
-  if (hasMinutes) add(minutes, Math.floor(at / MINUTE) * MINUTE, volume);
+  if (hasMinutes) {
+    add(minutes, Math.floor(at / MINUTE) * MINUTE, volume);
+  }
   add(days, dayOf(at), volume);
 }
 
@@ -44,12 +48,18 @@ for (let day = today - 1500 * DAY; day <= today; day += DAY) {
   const hasMinutes = day > today - 250 * DAY;
   const [step, move] = hasMinutes ? [MINUTE / 3, 0.0025] : [HOUR / 2, 0.02];
   const [from, to] = [OPENS, CLOSES].map((time) => day + time - AHEAD * HOUR) as [number, number];
-  for (let at = from; at < to && at <= Date.now(); at += step) trade(at, move, hasMinutes);
+  for (let at = from; at < to && at <= Date.now(); at += step) {
+    trade(at, move, hasMinutes);
+  }
 }
 setInterval(() => {
-  if (!isOpen(Date.now())) return;
+  if (!isOpen(Date.now())) {
+    return;
+  }
   trade(Date.now(), 0.001);
-  for (const [{ onBar }, interval] of listeners) onBar(barsOf(interval).at(-1)!);
+  for (const [{ onBar }, interval] of listeners) {
+    onBar(barsOf(interval).at(-1)!);
+  }
 }, 500);
 
 /** Another volume for a minute that is over, as when a trade is reported late. The minute takes the place of the one before. */
@@ -62,7 +72,9 @@ export function correct(time: number, volume: number): void {
 
 /** The last five minutes that were complete when you came. Little was traded, so their volumes are easy to add up. */
 export const quiet = Math.floor(Date.now() / (5 * MINUTE)) * 5 * MINUTE - 5 * MINUTE;
-for (const [i, volume] of [2, 3, 5, 7, 11].entries()) correct(quiet + i * MINUTE, volume);
+for (const [i, volume] of [2, 3, 5, 7, 11].entries()) {
+  correct(quiet + i * MINUTE, volume);
+}
 
 const session = ['09:30-16:00'];
 

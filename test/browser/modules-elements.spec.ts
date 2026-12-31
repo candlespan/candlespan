@@ -186,7 +186,9 @@ test('the second tap of a double tap runs nothing if another button is under the
   await button(page, 'Remove B').focus();
   await page.keyboard.press('Space');
   expect(await pressed()).toEqual(['Settings of B', 'Remove B']);
-  for (let i = 0; i < 4; i++) await page.keyboard.down('Enter');
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.down('Enter');
+  }
   await page.keyboard.up('Enter');
   expect(await pressed()).toEqual(['Remove B']);
 });

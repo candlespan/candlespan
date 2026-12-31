@@ -41,7 +41,9 @@ export class ShowPlace implements Places {
     this.end();
     const { from, to, low, high, pages = PAGES, rightBars = 0 } = place === 'latest' ? {} : place;
     const given = [from, to, low, high].filter((each) => each !== undefined);
-    if (place !== 'latest' && (!given.length || ![...given, rightBars].every(isFinite))) return Promise.resolve(false);
+    if (place !== 'latest' && (!given.length || ![...given, rightBars].every(isFinite))) {
+      return Promise.resolve(false);
+    }
     return new Promise((answer) => {
       this.asked = {
         place,
@@ -67,15 +69,20 @@ export class ShowPlace implements Places {
 
   settle(layout: FrameLayout, data: DrawnData): boolean {
     const { asked } = this;
-    if (!asked) return false;
+    if (!asked) {
+      return false;
+    }
     const { viewState } = this.chart;
-    if (asked.module.left || viewState.changes !== asked.changes || viewState.held) this.end();
-    else if (
+    if (asked.module.left || viewState.changes !== asked.changes || viewState.held) {
+      this.end();
+    } else if (
       !asked.moved ||
       (asked.place !== 'latest' && asked.place.fills && asked.width !== layout.width && asked.fits > 0)
-    )
+    ) {
       return this.moveTimes(asked, layout, data);
-    else this.movePrices(asked, layout, data);
+    } else {
+      this.movePrices(asked, layout, data);
+    }
     return false;
   }
 
@@ -85,19 +92,28 @@ export class ShowPlace implements Places {
     const { place } = asked;
     const times = place === 'latest' ? null : ends(place.from, place.to);
     if (times && times[0] < bars[0]!.time) {
-      if (asked.first !== undefined && bars[0]!.time < asked.first) asked.pages--;
+      if (asked.first !== undefined && bars[0]!.time < asked.first) {
+        asked.pages--;
+      }
       asked.first = bars[0]!.time;
-      if (!complete && asked.pages > 0) return true;
+      if (!complete && asked.pages > 0) {
+        return true;
+      }
       this.end();
       return false;
     }
-    if (place === 'latest') viewState.toLatest();
-    else if (times) {
+    if (place === 'latest') {
+      viewState.toLatest();
+    } else if (times) {
       const last = bars.length - 1;
       const farthest = last + Math.ceil(layout.width / limits.minBarWidth);
       const indexOf = (time: number) => {
         let index = countFirst(bars.length, (i) => bars[i]!.time <= time) - 1;
-        if (index === last && future) while (index < farthest && future(index + 1) <= time) index++;
+        if (index === last && future) {
+          while (index < farthest && future(index + 1) <= time) {
+            index++;
+          }
+        }
         return index;
       };
       const begun = indexOf(times[0]);
@@ -109,13 +125,17 @@ export class ShowPlace implements Places {
       const free =
         !fills || span.to !== last ? 0 : (place.rightBars ?? (place.to === undefined ? limits.rightBars : 0));
       const filled = fills && filling(layout.width, bars.length, { ...span, free }, limits);
-      if (filled) asked.isWhole = filled.isWhole;
+      if (filled) {
+        asked.isWhole = filled.isWhole;
+      }
       const view = filled ? filled.view : showing(viewState.shown, layout.width, bars.length, span, limits);
       if (!view) {
         this.end();
         return false;
       }
-      if (view !== viewState.shown) viewState.place(view);
+      if (view !== viewState.shown) {
+        viewState.place(view);
+      }
     }
     asked.moved = true;
     asked.width = layout.width;

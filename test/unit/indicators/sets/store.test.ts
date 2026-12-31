@@ -280,7 +280,9 @@ describe('a server', () => {
         });
       const { store, end } = storeOf({ load, save: vi.fn<SetStorage['save']>() });
       end();
-      for (let i = 0; i < turns; i++) await Promise.resolve();
+      for (let i = 0; i < turns; i++) {
+        await Promise.resolve();
+      }
       store.watch(() => {});
       await vi.advanceTimersByTimeAsync(100);
       expect([turns, store.state.loading]).toEqual([turns, false]);
@@ -414,11 +416,15 @@ describe('`removeLocalData` in another tab', () => {
       load: (call) => setsIn('ann', table, time).load(call),
       save: (change, call) => setsIn('ann', table, time).save(change, call),
     });
-    for (const name of ['A', 'B', 'C']) await store.change(add(name));
+    for (const name of ['A', 'B', 'C']) {
+      await store.change(add(name));
+    }
     table = memoryTable();
     await vi.advanceTimersByTimeAsync(1000);
     const other = storeOf(setsIn('ann', table, time));
-    for (const name of since) await other.store.change(add(name));
+    for (const name of since) {
+      await other.store.change(add(name));
+    }
     await store.load();
     expect(names()).toEqual(since);
     await store.change(add('Noon'));

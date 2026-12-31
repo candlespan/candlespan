@@ -129,8 +129,9 @@ describe('the api', () => {
       [() => api.change(before[0]!, { inputs: { side: 'up' as 'left' } }), 'side'],
       [() => api.update({ available: ['nope' as 'visible'] }), 'there is no "nope"'],
       [() => api.update({ nope: 1 } as never), 'nope'],
-    ] as const)
+    ] as const) {
       expect(wrong).toThrow(why);
+    }
     expect(api.active).toEqual(before);
     expect(() => volumeStudies({ defaults: { width: 90 } })).toThrow('"width" of "defaults"');
   });

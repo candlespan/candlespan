@@ -63,7 +63,9 @@ onEachReact((version) => {
         },
       );
     });
-    for (let i = 0; i < 80; i++) await page.clock.runFor(250);
+    for (let i = 0; i < 80; i++) {
+      await page.clock.runFor(250);
+    }
     // Every load begins with this one.
     const loads = (await calls(page)).filter((call) => call === 'resolve AAPL').length;
     expect(loads).toBeLessThanOrEqual(10);
@@ -98,7 +100,9 @@ onEachReact((version) => {
               // As after a click of a trader: rendered at once. Otherwise React waits for a turn that the clock of the test does not have.
               window.clickNext = () => react.flushSync(() => setIndex((i) => i + 1));
               const own = react.useMemo(() => ({ datafeed: create(), modules: react.look() }), [i]);
-              if (kind === 'useMemo per interval') return { ...props, interval: i % 2 ? '1h' : '1D', ...own };
+              if (kind === 'useMemo per interval') {
+                return { ...props, interval: i % 2 ? '1h' : '1D', ...own };
+              }
               return {
                 ...props,
                 symbol: `S${i}`,
@@ -111,7 +115,9 @@ onEachReact((version) => {
       const states: string[] = [];
       for (let i = 1; i <= 12; i++) {
         await page.evaluate(() => window.clickNext());
-        for (let ms = 0; ms < 1700; ms += 100) await page.clock.runFor(100);
+        for (let ms = 0; ms < 1700; ms += 100) {
+          await page.clock.runFor(100);
+        }
         states.push(
           await page.evaluate(() => {
             const { symbol, interval, live } = window.app.ref.current!.state;
@@ -131,7 +137,11 @@ onEachReact((version) => {
     await page.evaluate(() => {
       const { react } = window;
       const apps = [react.mount(), react.mount()];
-      for (let i = 0; i < 4; i++) for (const app of apps) app.set({ datafeed: react.feed() });
+      for (let i = 0; i < 4; i++) {
+        for (const app of apps) {
+          app.set({ datafeed: react.feed() });
+        }
+      }
       window.live = () => apps.map(({ ref }) => ref.current!.state.live);
     });
     await expect.poll(() => page.evaluate(() => window.live())).toEqual([true, true]);

@@ -13,7 +13,9 @@ export function valuesOf(
   known: About | boolean = true,
 ): Lists {
   const checked = checkInputs(indicator, inputs, (text) => text);
-  if ('errors' in checked) throw new Error(JSON.stringify(checked));
+  if ('errors' in checked) {
+    throw new Error(JSON.stringify(checked));
+  }
   const plots = indicator.calculate(bars, checked.values, typeof known === 'boolean' ? about(known) : known);
   return Object.fromEntries(
     Object.entries(plots).map(([name, values]) => [
@@ -28,8 +30,11 @@ export function expectClose(found: Lists, expected: Readonly<Record<string, read
   for (const [plot, values] of Object.entries(expected)) {
     expect(found[plot]).toHaveLength(values.length);
     values.forEach((value, i) => {
-      if (Number.isNaN(value)) expect(found[plot]![i], `${plot} at bar ${i}`).toBeNaN();
-      else expect(found[plot]![i], `${plot} at bar ${i}`).toBeCloseTo(value, digits);
+      if (Number.isNaN(value)) {
+        expect(found[plot]![i], `${plot} at bar ${i}`).toBeNaN();
+      } else {
+        expect(found[plot]![i], `${plot} at bar ${i}`).toBeCloseTo(value, digits);
+      }
     });
   }
 }

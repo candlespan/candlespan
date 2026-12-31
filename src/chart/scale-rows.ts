@@ -9,10 +9,14 @@ export function scaleNote(
   const { logarithm, linearFor, rules } = scale;
   const { language } = about;
   const parts: string[] = [];
-  if (logarithm) parts.push(translate(language, 'Log'));
-  else if (linearFor !== null)
+  if (logarithm) {
+    parts.push(translate(language, 'Log'));
+  } else if (linearFor !== null) {
     parts.push(translate(language, 'Linear: {symbol} has a price near or below 0', { symbol: linearFor }));
+  }
   const counted = rules?.note(scale, about);
-  if (counted) parts.push(counted.label);
+  if (counted) {
+    parts.push(counted.label);
+  }
   return parts.length ? { key: JSON.stringify([!logarithm, linearFor, counted?.key]), label: parts.join(' · ') } : null;
 }

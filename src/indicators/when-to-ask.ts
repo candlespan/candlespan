@@ -6,9 +6,13 @@ import type { LaterIndicator } from './later.ts';
 
 /** The bars that a run gets. With `runs: 'close'` only closed ones, and the last one says so. */
 export function barsFor({ runs }: LaterIndicator, bars: readonly Bar[]): readonly Bar[] {
-  if (runs === 'price' || !bars.length || bars.at(-1)!.closed) return bars;
+  if (runs === 'price' || !bars.length || bars.at(-1)!.closed) {
+    return bars;
+  }
   const last = bars.at(-2);
-  if (!last || last.closed) return Object.freeze(bars.slice(0, -1));
+  if (!last || last.closed) {
+    return Object.freeze(bars.slice(0, -1));
+  }
   return Object.freeze([...bars.slice(0, -2), Object.freeze({ ...last, closed: true })]);
 }
 

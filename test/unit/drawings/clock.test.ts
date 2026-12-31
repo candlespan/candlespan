@@ -30,7 +30,9 @@ test('a time that was typed goes to its bar', () => {
   // Right of the last bar and before the first one.
   expect(set('2026-12-25', '10:00')?.time).toBe(at('2026-12-25T10:00'));
   expect(set('2020-01-02', '09:35')).toEqual({ time: at('2020-01-02T09:35'), price: 51, interval: '1h' });
-  for (const time of ['25:00', '9', 'noon', '', '10:70']) expect(set('2026-12-24', time)).toBeNull();
+  for (const time of ['25:00', '9', 'noon', '', '10:70']) {
+    expect(set('2026-12-24', time)).toBeNull();
+  }
   expect(set('', '10:00')).toBeNull();
   expect(pointAtClock({ day: '2026-12-24', time: null }, 51, sceneOf(DAYS), 'Asia/Tokyo')).toEqual({
     time: Date.UTC(2026, 11, 24),
@@ -43,8 +45,14 @@ test('a time that was typed goes to its bar', () => {
 test('bars of seconds: an hour of one digit is read with seconds and without them', () => {
   const scene = sceneOf({ interval: '1s' });
   const set = (time: string) => pointAtClock({ day: '2020-01-02', time }, 51, scene, 'UTC')?.time;
-  for (const time of ['9:30:05', '09:30:05', ' 9:30:05 ']) expect(set(time), time).toBe(at('2020-01-02T09:30:05'));
-  for (const time of ['9:30', '09:30']) expect(set(time), time).toBe(at('2020-01-02T09:30'));
+  for (const time of ['9:30:05', '09:30:05', ' 9:30:05 ']) {
+    expect(set(time), time).toBe(at('2020-01-02T09:30:05'));
+  }
+  for (const time of ['9:30', '09:30']) {
+    expect(set(time), time).toBe(at('2020-01-02T09:30'));
+  }
   expect(set(':30')).toBe(at('2020-01-02T00:30'));
-  for (const time of ['9:30:5', '9:3', '9:30:70', '19:3:05', '9']) expect(set(time), time).toBeUndefined();
+  for (const time of ['9:30:5', '9:3', '9:30:70', '19:3:05', '9']) {
+    expect(set(time), time).toBeUndefined();
+  }
 });

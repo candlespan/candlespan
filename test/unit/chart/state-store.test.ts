@@ -49,7 +49,9 @@ test('the symbol info is reported when it comes and when it goes', () => {
   const heard: unknown[] = [];
   store.watch(({ info }) => heard.push(info));
   const info = { id: 'AAPL', name: 'Apple', tickSize: 0.01, timezone: 'UTC', intervals: [] };
-  for (const next of [info, { ...info }, null]) store.set({ ...initial, info: next });
+  for (const next of [info, { ...info }, null]) {
+    store.set({ ...initial, info: next });
+  }
   expect(heard).toEqual([info, null]);
 });
 
@@ -122,7 +124,9 @@ test('a watcher that causes a change: nobody hears the older state after the new
   const heard: string[] = [];
   store.watch((state) => {
     heard.push(`first ${state.symbol}`);
-    if (state.symbol === 'MSFT') store.set({ ...state, symbol: 'TSLA' });
+    if (state.symbol === 'MSFT') {
+      store.set({ ...state, symbol: 'TSLA' });
+    }
   });
   store.watch((state) => heard.push(`second ${state.symbol}`));
   store.set({ ...initial, symbol: 'MSFT' });
@@ -133,7 +137,9 @@ test('a watcher that stores the state after causing a change ends on the newest 
   const store = new StateStore(initial);
   let ticket = '';
   store.watch((state) => {
-    if (state.symbol === 'BAD') store.set({ ...state, symbol: 'SLOW' });
+    if (state.symbol === 'BAD') {
+      store.set({ ...state, symbol: 'SLOW' });
+    }
     ticket = state.symbol;
   });
   store.set({ ...initial, symbol: 'BAD' });
@@ -181,7 +187,9 @@ test('a watcher that changes the state in its first call hears of it after that 
   const heard: string[] = [];
   store.watch(({ symbol }) => heard.push(`other ${symbol}`));
   store.watch((state) => {
-    if (state.symbol === 'AAPL') store.set({ ...state, symbol: 'MSFT' });
+    if (state.symbol === 'AAPL') {
+      store.set({ ...state, symbol: 'MSFT' });
+    }
     heard.push(`own ${state.symbol}`);
   }, true);
   expect(heard).toEqual(['own AAPL', 'other MSFT', 'own MSFT']);
@@ -191,7 +199,9 @@ test('a watcher that is added during a report with `now` is called before watch 
   const store = new StateStore(initial);
   const heard: string[] = [];
   store.watch(({ symbol }) => {
-    if (symbol !== 'MSFT') return;
+    if (symbol !== 'MSFT') {
+      return;
+    }
     store.watch((state) => heard.push(state.symbol), true);
     heard.push('added');
   });
@@ -205,7 +215,9 @@ test('one that is added during a report and changes the state: nobody hears the 
   store.watch(({ symbol }) => {
     if (symbol === 'MSFT') {
       store.watch((state) => {
-        if (state.symbol === 'MSFT') store.set({ ...state, symbol: 'TSLA' });
+        if (state.symbol === 'MSFT') {
+          store.set({ ...state, symbol: 'TSLA' });
+        }
         heard.push(`new ${state.symbol}`);
       }, true);
     }
@@ -221,7 +233,9 @@ test('watchers that never agree: it stops, logs one error, and the others end on
   let [first, calls, last] = ['', 0, ''];
   const wants = (symbol: string) => (state: ChartState) => {
     calls++;
-    if (state.symbol !== symbol && state.symbol !== 'FREE') store.set({ ...state, symbol });
+    if (state.symbol !== symbol && state.symbol !== 'FREE') {
+      store.set({ ...state, symbol });
+    }
   };
   store.watch(({ symbol }) => (first = symbol));
   store.watch(wants('ONE'));

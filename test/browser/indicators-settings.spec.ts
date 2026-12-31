@@ -251,8 +251,9 @@ test('keys in the form are those of the form: the chart stays, and Escape closes
   await openForm(page, 'SMA 20');
   const before = await shown(page);
   expect(before.crosshair).not.toBeNull();
-  for (const key of ['End', 'ArrowLeft', 'ArrowRight', '+', '-', '=', 'Home', 'ArrowUp', 'Enter'])
+  for (const key of ['End', 'ArrowLeft', 'ArrowRight', '+', '-', '=', 'Home', 'ArrowUp', 'Enter']) {
     await page.keyboard.press(key);
+  }
   // Where the cursor was is up to the browser.
   await expect(field(page, 'Length')).toHaveValue(/[+][-]=/);
   await expect(field(page, 'Length')).toBeFocused();
@@ -387,7 +388,9 @@ test('an indicator that throws can be changed and removed from its row, also wit
     const picky = defineIndicator({
       ...sma,
       calculate: (bars, inputs, about) => {
-        if (inputs.length === 20) throw new Error('boom');
+        if (inputs.length === 20) {
+          throw new Error('boom');
+        }
         return sma.calculate(bars, inputs, about);
       },
     });
@@ -417,7 +420,9 @@ test('a rule that throws: the form says so, the page hears of it once in a row, 
   await page.evaluate(() => {
     const { defineIndicator, sma } = window.harness;
     const validate = ({ length }: { length: number }) => {
-      if (length > 100) throw new Error('boom');
+      if (length > 100) {
+        throw new Error('boom');
+      }
       return null;
     };
     window.api.update({ available: [defineIndicator({ ...sma, validate })] });
@@ -425,7 +430,9 @@ test('a rule that throws: the form says so, the page hears of it once in a row, 
   });
   await nextFrame(page);
   await openForm(page, 'SMA 20');
-  for (const typed of ['101', '102', '30', '103']) await field(page, 'Length').fill(typed);
+  for (const typed of ['101', '102', '30', '103']) {
+    await field(page, 'Length').fill(typed);
+  }
   await expect(field(page, 'Length')).toHaveAccessibleDescription('SMA: error');
   expect(await names(page)).toEqual(['SMA 20']);
   expect(await errors(page)).toEqual(Array(2).fill('module-error Module "indicators": boom'));

@@ -28,29 +28,43 @@ export class RangeMarks implements Layer {
 
   draw(painter: Painter, frame: Frame): void {
     const at = this.place();
-    if (!at) return;
+    if (!at) {
+      return;
+    }
     const { left, right, y, item } = at;
     const { color } = item.inputs as { color: string };
     const isSelected = this.around.isSelected(item.key);
     painter.rect(left, y - 0.5, Math.max(1, right - left), isSelected ? 2 : 1, color, isSelected ? 1 : OPACITY);
-    if (isSelected) for (const x of [left, right]) paintHandle(painter, x, y, color, frame.theme.background);
-    else for (const x of [left, right]) painter.rect(x - 0.5, y, 1, 6, color, OPACITY);
+    if (isSelected) {
+      for (const x of [left, right]) {
+        paintHandle(painter, x, y, color, frame.theme.background);
+      }
+    } else {
+      for (const x of [left, right]) {
+        painter.rect(x - 0.5, y, 1, 6, color, OPACITY);
+      }
+    }
   }
 
   hit({ x, y, reach }: PointerAt): readonly Hit[] {
     const at = this.place();
     const grip = at && this.around.gripOf(at.item);
-    if (!at || !grip) return [];
+    if (!at || !grip) {
+      return [];
+    }
     const { left, right, item, range } = at;
     if (this.around.isSelected(item.key)) {
       const [from, to] = [left, right].map((end) => Math.hypot(x - end, y - at.y)) as [number, number];
       // Of two at one place, such as those of a single bar, the last one: it can go on to the right.
       const [distance, end] = to <= from ? [to, 'to' as const] : [from, 'from' as const];
-      if (distance <= reach)
+      if (distance <= reach) {
         return [{ ...grip, distance, cursor: 'ew-resize', drag: (at) => this.around.hold(item, range, end, at) }];
+      }
     }
     const distance = Math.hypot(Math.max(left - x, 0, x - right), y - at.y);
-    if (distance > reach) return [];
+    if (distance > reach) {
+      return [];
+    }
     return [
       {
         ...grip,
@@ -65,7 +79,9 @@ export class RangeMarks implements Layer {
 
   private place(): (MarkedRange & { readonly left: number; readonly right: number; readonly y: number }) | null {
     const now = this.now();
-    if (!now) return null;
+    if (!now) {
+      return null;
+    }
     const { frame, range, high } = now;
     const y = frame.y(high) - ABOVE;
     return {

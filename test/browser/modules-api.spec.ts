@@ -77,7 +77,9 @@ test('an API call changes the picture, and one that throws reaches the page whil
       attach({ main, redraw }: Parameters<ReturnType<typeof window.harness.study>['attach']>[0]) {
         main.addLayer({ draw: (painter) => painter.rect(0, 0, 50, 50, color) });
         const paint = (next: string) => {
-          if (!next.startsWith('#')) throw new RangeError(`No color: ${next}`);
+          if (!next.startsWith('#')) {
+            throw new RangeError(`No color: ${next}`);
+          }
           color = next;
           redraw();
         };
@@ -171,12 +173,16 @@ test('state: loading right after createChart, then what onChange gets and alread
     const { harness } = window;
     const onChange = (state: ChartState) => {
       statuses.push(state.status);
-      if (window.chart.chart.state !== state) wrong.push(state);
+      if (window.chart.chart.state !== state) {
+        wrong.push(state);
+      }
     };
     window.chart = harness.mount({ chart: { onChange } });
     const { chart } = window.chart;
     const first = chart.state;
-    while (chart.state.status !== 'ready') await new Promise(requestAnimationFrame);
+    while (chart.state.status !== 'ready') {
+      await new Promise(requestAnimationFrame);
+    }
     const before = chart.state;
     chart.update({ symbol: 'MSFT' });
     const switched = chart.state;

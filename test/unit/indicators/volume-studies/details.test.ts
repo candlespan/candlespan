@@ -107,9 +107,12 @@ test.each<[string, unknown, string]>([
 test('a source that fails or never answers is told once, takes nothing away, and is asked again after a minute', async () => {
   let turn = 0;
   const { chart, getVolume, volumes } = chartWith((_, signal) => {
-    if (++turn === 1) throw new Error('away');
-    if (turn === 2)
+    if (++turn === 1) {
+      throw new Error('away');
+    }
+    if (turn === 2) {
       return new Promise((_, reject) => signal.addEventListener('abort', () => reject(new Error('aborted'))));
+    }
     return [{ time: 1, prices: [{ price: 10, volume: 9 }] }];
   });
   const look = async (wait: number) => {
@@ -172,7 +175,9 @@ test('asks when the chart rests, 500 at once, two requests side by side, the new
     [500, 5000, 5499],
   ]);
   for (let i = 0; i < 20; i++) {
-    for (const answer of answers.splice(0)) answer();
+    for (const answer of answers.splice(0)) {
+      answer();
+    }
     await later(150);
   }
   const all = asked().flat();

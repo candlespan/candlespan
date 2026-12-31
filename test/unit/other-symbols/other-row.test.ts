@@ -69,7 +69,9 @@ function said({ symbol, ...changes }: Changes = {}): string | null {
     dateOf,
     ...changes,
   });
-  if (!row) return null;
+  if (!row) {
+    return null;
+  }
   expect(row.key).toBe('other');
   return `${row.always ? '!' : ''}${[row.label, ...row.values.map(({ text }) => text)].join(' ')}${row.note ? ` | ${row.note.kind}: ${row.note.text}` : ''}`;
 }

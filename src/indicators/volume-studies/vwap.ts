@@ -15,10 +15,14 @@ export function vwapFrom(bars: readonly Bar[], from: number): Vwap {
   for (let i = from; i < bars.length; i++) {
     const { high, low, close } = bars[i]!;
     const volume = volumeOf(bars[i]!);
-    if (volume === undefined) return { values, brokenAt: i };
+    if (volume === undefined) {
+      return { values, brokenAt: i };
+    }
     sum += ((high + low + close) / 3) * volume;
     weight += volume;
-    if (weight) values[i] = sum / weight;
+    if (weight) {
+      values[i] = sum / weight;
+    }
   }
   return { values, brokenAt: null };
 }

@@ -15,7 +15,8 @@ export const greenRed = Object.freeze({
 /** Gives a chart this look. Of several themes in the list the last one counts. */
 export function theme(theme: Theme): ChartModule {
   // Such as the function itself in the list, which would load it.
-  if (typeof theme !== 'object' || theme === null)
+  if (typeof theme !== 'object' || theme === null) {
     throw new TypeError('theme: has to be an object, as in theme(light)');
+  }
   return { name: 'theme', attach: ({ setTheme }) => setTheme(theme) };
 }

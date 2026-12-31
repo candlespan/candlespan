@@ -31,17 +31,22 @@ export function onLeave(hosts: readonly HTMLElement[], close: () => void): () =>
     if (
       !hosts[0]!.isConnected ||
       !hosts.some((host) => isInside(host) || (standsAt.has(host) && isInside(standsAt.get(host)!)))
-    )
+    ) {
       close();
+    }
   };
   /** In a frame it is all that is heard of a press on the page around it, and then the focus has to stay out there. */
   const blur = () => {
     // The browser says only after this where the focus is.
     setTimeout(() => {
-      if (self !== top) return void (windowHasFocus() && close());
+      if (self !== top) {
+        return void (windowHasFocus() && close());
+      }
       // A press into a frame of the page or of ours.
       const active = (hosts[0]!.getRootNode() as Document | ShadowRoot).activeElement;
-      if (active?.tagName === 'IFRAME' && !hosts.some((host) => host.contains(active))) close();
+      if (active?.tagName === 'IFRAME' && !hosts.some((host) => host.contains(active))) {
+        close();
+      }
     });
   };
   addEventListener('pointerdown', press, true);

@@ -20,10 +20,14 @@ export function quoteAt(
   isLast: boolean,
 ): Quote | null {
   const source = match.at(index);
-  if (!source) return null;
+  if (!source) {
+    return null;
+  }
   const bar = other[source.index]!;
   const shown = source.ended ? bar.close : price;
-  if (shown === null) return null;
+  if (shown === null) {
+    return null;
+  }
   const isBehind = isLast && !match.open && source.index < other.length - 1;
   return { price: shown, from: source.past || source.later ? bar.time : null, newest: isBehind ? other.at(-1)! : null };
 }
@@ -58,10 +62,16 @@ export function notesOf(
   missing: OtherSymbol['missing'],
   language: Language,
 ): readonly Note[] {
-  if (status === 'failed') return [error(message ?? '')];
-  if (status === 'empty') return [quiet(translate(language, 'No data'))];
+  if (status === 'failed') {
+    return [error(message ?? '')];
+  }
+  if (status === 'empty') {
+    return [quiet(translate(language, 'No data'))];
+  }
   const loading = quiet(translate(language, 'Loading'));
-  if (status === 'loading') return [loading];
+  if (status === 'loading') {
+    return [loading];
+  }
   const waits =
     missing === 'failed' ? error(translate(language, 'Older prices are missing. Trying again')) : missing && loading;
   return [...(waits ? [waits] : []), ...(live ? [] : [error(translate(language, 'Not live'))])];
@@ -83,15 +93,23 @@ export function otherRow(facts: OtherFacts): LegendRow | null {
     };
   };
   const notes = notesOf(symbol, missing, language);
-  if (status !== 'ready') return row(notes);
-  if (missing && without) return row(notes.slice(0, 1));
-  if (!quote || without === 'begun later')
+  if (status !== 'ready') {
+    return row(notes);
+  }
+  if (missing && without) {
+    return row(notes.slice(0, 1));
+  }
+  if (!quote || without === 'begun later') {
     return row([quiet(translate(language, 'First price: {bar}', { bar: dateOf(bars[0]!.time) }))]);
-  if (without === 'ended')
+  }
+  if (without === 'ended') {
     return row([quiet(translate(language, 'Last price: {bar}', { bar: dateOf(bars.at(-1)!.time) }))]);
+  }
 
   const { price, from, newest } = quote;
-  if (!own && !notes.length && !without && from === null) return null;
+  if (!own && !notes.length && !without && from === null) {
+    return null;
+  }
   const plain = (text: string) => ({ text, color: 'currentColor' });
   return row(notes, [
     ...(percent !== null

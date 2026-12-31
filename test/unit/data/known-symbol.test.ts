@@ -33,7 +33,9 @@ test('an interval change asks getBars with the very object that resolveSymbol ga
   for (const spy of [getBars, subscribeBars]) {
     expect(spy.mock.calls.map(([request]) => (request as { interval: string }).interval)).toEqual(['1h', '1D']);
     // An adapter may know its symbols by identity.
-    for (const [request] of spy.mock.calls) expect((request as { symbol: SymbolInfo }).symbol).toBe(t.old.info);
+    for (const [request] of spy.mock.calls) {
+      expect((request as { symbol: SymbolInfo }).symbol).toBe(t.old.info);
+    }
   }
   // The bars of the old interval are gone at once.
   expect(t.seen).toEqual([

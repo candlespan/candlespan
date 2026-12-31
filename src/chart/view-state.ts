@@ -44,7 +44,9 @@ export class ViewState {
     const wanted = config.barWidth === this.config.barWidth ? this.shown.barWidth : config.barWidth;
     const barWidth = limitBarWidth(wanted, config);
     this.config = config;
-    if (barWidth === this.shown.barWidth) return;
+    if (barWidth === this.shown.barWidth) {
+      return;
+    }
     this.changes++;
     this.view = { ...this.view, barWidth };
     this.shown = { ...this.shown, barWidth };
@@ -79,20 +81,25 @@ export class ViewState {
   scalePrice(factor: number, layout: FrameLayout | null, bars: readonly Bar[], tickSize: number): void {
     const { visible, auto, panes } = layout ?? {};
     const axis = panes?.[0]!.axis;
-    if (!visible || !auto || !axis || !(factor > 0) || !bars[visible.to]) return;
+    if (!visible || !auto || !axis || !(factor > 0) || !bars[visible.to]) {
+      return;
+    }
     this.manualRange = axis.with({ range: this.manualRange ?? axis.range }).scaled(factor, { auto, tickSize });
   }
 
   /** After a scale by hand, but not during a drag. Returns whether they do. */
   fitPrices(): boolean {
-    if (!this.held) this.manualRange = null;
+    if (!this.held) {
+      this.manualRange = null;
+    }
     return !this.held;
   }
 
   /** After a frame: a hand-scaled range that has no place on the scale that was drawn is gone, and the prices fit again. */
   settle({ visible, scale }: FrameLayout, tickSize: number): void {
-    if (this.manualRange && visible && !this.held)
+    if (this.manualRange && visible && !this.held) {
       this.manualRange = placed(this.manualRange, scale.logarithm, tickSize);
+    }
   }
 
   toLatest(): void {
@@ -117,7 +124,9 @@ export class ViewState {
    */
   oldestNeeded(bars: readonly Bar[], width: number, history: number): number {
     const range = visibleRange(this.shown, width, bars.length);
-    if (!range || range.to === bars.length - 1) return Infinity;
+    if (!range || range.to === bars.length - 1) {
+      return Infinity;
+    }
     return bars[Math.max(0, Math.floor(range.from - history))]!.time;
   }
 
@@ -127,11 +136,15 @@ export class ViewState {
     this.view = keepPlace(this.view, before, after, this.config.rightBars);
     this.shown = keepPlace(this.shown, before, after, this.config.rightBars);
     const { manualRange: range } = this;
-    if (!range) return;
+    if (!range) {
+      return;
+    }
     // After a split, or at another time, the plot could be empty.
     const { from, to } = visibleRange(this.shown, width, after.length) ?? { from: 0, to: -1 };
     const seen = after.slice(from, to + 1).some((bar) => bar.low <= range.max && bar.high >= range.min);
-    if (!seen) this.manualRange = null;
+    if (!seen) {
+      this.manualRange = null;
+    }
   }
 
   /** Limits the wanted view to a plot, keeping bars inside it. True if what is shown moved. */

@@ -10,7 +10,9 @@ beforeEach(() => {
   vi.stubGlobal('removeEventListener', page.removeEventListener.bind(page));
 });
 afterEach(() => {
-  for (const end of ends) end();
+  for (const end of ends) {
+    end();
+  }
   ends = [];
   vi.unstubAllGlobals();
 });

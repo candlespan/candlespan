@@ -64,20 +64,26 @@ async function tried({ id, text: { source }, stored, trial }: ToSave, { runner, 
     const [atLine, atColumn] = [line, column].map((at) => (Number.isInteger(at) ? (at as number) : null));
     return problem(String(text), atLine, values, atColumn);
   }
-  if (type !== 'values' || typeof definition !== 'string' || typeof code !== 'string') return problem(texts.unreadable);
+  if (type !== 'values' || typeof definition !== 'string' || typeof code !== 'string') {
+    return problem(texts.unreadable);
+  }
   const made = programFrom(definition, { id, version, code });
   return 'flaw' in made ? problem(made.flaw.text, null, made.flaw.values) : made;
 }
 
 async function make(toSave: ToSave, around: SavingAround): Promise<Made> {
   const { id } = toSave;
-  if (around.isBlocked(id)) return problem(texts.blocked);
+  if (around.isBlocked(id)) {
+    return problem(texts.blocked);
+  }
   try {
     return await tried(toSave, around);
   } catch (cause) {
     around.signal.throwIfAborted();
     // While it ran.
-    if (around.isBlocked(id)) return problem(texts.blocked);
+    if (around.isBlocked(id)) {
+      return problem(texts.blocked);
+    }
     around.report(because('a script could not be tried', cause));
     return problem(texts.unavailable);
   }
@@ -96,8 +102,12 @@ async function asks(
   });
   try {
     const answer: unknown = await Promise.race([ask(), tooLate]);
-    if (answer === 'done') return 'done';
-    if (isObject(answer) && ('newer' in answer || 'refused' in answer)) return answer as StoreAnswer;
+    if (answer === 'done') {
+      return 'done';
+    }
+    if (isObject(answer) && ('newer' in answer || 'refused' in answer)) {
+      return answer as StoreAnswer;
+    }
     throw new TypeError('it answered neither "done" nor why not');
   } catch (cause) {
     report(because(`"${what}" failed`, cause));
@@ -133,11 +143,14 @@ export async function saveScript(toSave: ToSave, around: SavingAround): Promise<
     stored,
   } = toSave;
   // No list would take it, so a script that worked would be gone.
-  if (source.length > MOST_SOURCE)
+  if (source.length > MOST_SOURCE) {
     return { type: 'failed', problem: { text: texts.tooLarge, values: { size: '200 kB' } } };
+  }
   // The list can have brought what an earlier press has stored.
   const basedOn = stored?.source === source ? stored.versionId : toSave.text.basedOn;
-  if (stored && stored.versionId !== basedOn) return { type: 'newer', script: stored };
+  if (stored && stored.versionId !== basedOn) {
+    return { type: 'newer', script: stored };
+  }
   const made = await make(toSave, around);
   around.signal.throwIfAborted();
   const works = 'program' in made;
@@ -157,8 +170,12 @@ export async function saveScript(toSave: ToSave, around: SavingAround): Promise<
     script: kept,
     problems: works ? [] : [made.problem],
   });
-  if (answer === 'done') return saved(script);
+  if (answer === 'done') {
+    return saved(script);
+  }
   // It arrived with an earlier press, whose answer was lost.
-  if ('newer' in answer && answer.newer?.source === source) return saved(answer.newer);
+  if ('newer' in answer && answer.newer?.source === source) {
+    return saved(answer.newer);
+  }
   return notStored(answer);
 }

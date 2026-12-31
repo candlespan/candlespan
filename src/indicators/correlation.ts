@@ -36,11 +36,15 @@ function coefficients(
   before: (Pairs & { readonly found: readonly number[] }) | undefined,
 ): number[] {
   let same = 0;
-  if (before?.length === length)
-    while (same < before.found.length && one[same] === before.one[same] && other[same] === before.other[same]) same++;
+  if (before?.length === length) {
+    while (same < before.found.length && one[same] === before.one[same] && other[same] === before.other[same]) {
+      same++;
+    }
+  }
   const found = before?.found.slice(0, same) ?? [];
-  for (let i = found.length; i < one.length; i++)
+  for (let i = found.length; i < one.length; i++) {
     found.push(i < length - 1 ? NaN : coefficient(one, other, i - length + 1, i));
+  }
   return found;
 }
 
@@ -73,7 +77,9 @@ export function correlation<const Name extends string>(symbols: readonly [Name, 
       // Two markets have other hours and holidays, so only bars that both have count. The others have no value.
       const [places, one, other]: [number[], number[], number[]] = [[], [], []];
       others.forEach((each, i) => {
-        if (!each) return;
+        if (!each) {
+          return;
+        }
         places.push(i);
         one.push(bars[i]!.close);
         other.push(each.close);

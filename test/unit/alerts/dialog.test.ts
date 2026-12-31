@@ -55,11 +55,12 @@ test('another price leaves the message of the trader as it is', async () => {
   page.createElement = (tag) => {
     const made = createElement(tag);
     let value = '';
-    if (tag === 'input')
+    if (tag === 'input') {
       Object.defineProperty(made, 'value', {
         get: () => value,
         set: (next: string) => (value = next.replace(/[\r\n]/g, '')),
       });
+    }
     return made;
   };
   const { server, source } = plainServer([alertAt(100, { text: 'Sell half\nCall Ann' })]);
@@ -174,7 +175,9 @@ test('Enter that is held on the bin of a record does not delete it for good', as
     .find(({ title }) => title.startsWith('Delete'))!
     .focus();
   for (const repeat of [false, true, true]) {
-    if (page.activeElement.fire('keydown', { key: 'Enter', repeat })) page.activeElement.fire('click', { detail: 0 });
+    if (page.activeElement.fire('keydown', { key: 'Enter', repeat })) {
+      page.activeElement.fire('click', { detail: 0 });
+    }
     await settle();
   }
   expect(server.saved).toEqual([]);

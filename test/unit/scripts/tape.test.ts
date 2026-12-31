@@ -31,7 +31,9 @@ describe('from', () => {
 describe('gone', () => {
   test('the ninth series: the one that was used first is gone, and coming back it is sent whole', () => {
     const tape = new Tape();
-    for (const series of 'ABCDEFGH') tape.next(series, bars, 0);
+    for (const series of 'ABCDEFGH') {
+      tape.next(series, bars, 0);
+    }
     tape.next('A', bars, 1);
     expect(tape.next('I', bars, 2)).toEqual({ from: 0, gone: ['B'] });
     expect(tape.next('A', bars, 3)).toEqual({ from: 10, gone: [] });

@@ -139,8 +139,9 @@ export class ChartDrawings {
       if (
         !tool ||
         (!isSelected && (this.isAllHidden || stored.hidden || (this.interval && isAwayOn(stored.upTo, this.interval))))
-      )
+      ) {
         return [];
+      }
       const drawing = this.preview?.key === stored.key ? this.preview : stored;
       return {
         drawing: { ...drawing, inputs: inputsOf(tool, drawing.inputs) },
@@ -157,14 +158,20 @@ export class ChartDrawings {
     const id = info?.id ?? (symbol === this.name ? this.symbolId : null);
     const isOther = symbol !== this.name || id !== this.symbolId;
     // Its bars and prices are those of the symbol before, until the next picture.
-    if (isOther) this.scene = null;
+    if (isOther) {
+      this.scene = null;
+    }
     this.together(() => {
       const isLeft = this.symbolId !== null && id !== this.symbolId;
       this.name = symbol;
       this.symbolId = id;
-      if (!isOther) return;
+      if (!isOther) {
+        return;
+      }
       // Its points are prices of the symbol before. The chart ends it only for another name, and a new datafeed can know another symbol by the same one.
-      if (isLeft) this.byHand?.end();
+      if (isLeft) {
+        this.byHand?.end();
+      }
       this.preview = null;
       this.select(null);
     });
@@ -173,14 +180,20 @@ export class ChartDrawings {
 
   /** Other bars, from the layer. Not in the middle of that: whoever watches hears of it afterwards. */
   barsChanged(data: Parameters<ChangedPrices['update']>[0]): void {
-    if (this.prices.update(data) && this.shownInState() !== this.current.drawings) queueMicrotask(() => this.redraw());
+    if (this.prices.update(data) && this.shownInState() !== this.current.drawings) {
+      queueMicrotask(() => this.redraw());
+    }
   }
 
   listChanged(): void {
     this.together(() => {
       // The page has fixed them in the middle of one, and its last point could not be stored.
-      if (!this.canChange) this.byHand?.end();
-      if (this.selected !== null && !this.hasTool(this.selected)) this.select(null);
+      if (!this.canChange) {
+        this.byHand?.end();
+      }
+      if (this.selected !== null && !this.hasTool(this.selected)) {
+        this.select(null);
+      }
     });
   }
 
@@ -191,13 +204,16 @@ export class ChartDrawings {
 
   /** `isChosen`: by hand, with a press or out of the list "Several things here". */
   select(key: string | null, isChosen = false): void {
-    if (key !== null && !this.hasTool(key)) return;
+    if (key !== null && !this.hasTool(key)) {
+      return;
+    }
     this.together(() => {
       const before = this.selected;
       this.isChosen = key !== null && (isChosen || (this.isChosen && key === before));
       this.selected = key;
-      if (key === null) this.giveBack();
-      else if (before === null) {
+      if (key === null) {
+        this.giveBack();
+      } else if (before === null) {
         // Whoever had it hears of it in there, and may take it again.
         this.giveBack = this.chart.takeSelection(() => this.together(() => (this.selected = null)));
       }
@@ -223,15 +239,18 @@ export class ChartDrawings {
   isStart(key: string): boolean | null {
     const drawing = this.find(key);
     const tool = drawing && this.toolOf(drawing);
-    if (!tool || !this.store.setStarts) return null;
+    if (!tool || !this.store.setStarts) {
+      return null;
+    }
     return isSameStart(startFrom(tool, drawing), startFrom(tool, this.store.starts[tool.id] ?? { inputs: {} }));
   }
 
   useAsStart(key: string): void {
     const drawing = this.find(key);
     const tool = drawing && this.toolOf(drawing);
-    if (tool)
+    if (tool) {
       this.together(() => this.store.setStarts?.({ ...this.store.starts, [tool.id]: startFrom(tool, drawing) }));
+    }
   }
 
   /** `lastBar`: that of now if it is missing. Null: nobody knows it. */
@@ -241,7 +260,9 @@ export class ChartDrawings {
     { inputs, upTo }: DrawingStart = { inputs: checkInputs(tool, {}) },
     lastBar: LastBar | null = this.prices.lastBar(this.symbolId) ?? null,
   ): StoredDrawing {
-    if (this.symbolId === null) throw new Error('drawings: the symbol is not known yet');
+    if (this.symbolId === null) {
+      throw new Error('drawings: the symbol is not known yet');
+    }
     const added: StoredDrawing = {
       key: newKey(),
       symbolId: this.symbolId,
@@ -263,7 +284,9 @@ export class ChartDrawings {
   copy(key: string): StoredDrawing | null {
     const drawing = this.find(key);
     const tool = drawing && this.toolOf(drawing);
-    if (!tool) return null;
+    if (!tool) {
+      return null;
+    }
     const { scene } = this;
     const grip =
       scene && gripAt(drawing.points, null, { x: 0, y: 0 }, scene, timeOf(tool) === 'none', tool.price === 'none');
@@ -280,7 +303,9 @@ export class ChartDrawings {
   /** `inputs`: only those that are named. Changes with the same `gesture` are one step of the undo. */
   change(key: string, changes: DrawingChanges, gesture?: object): void {
     const drawing = this.find(key);
-    if (!drawing) return;
+    if (!drawing) {
+      return;
+    }
     const { locked, hidden, upTo, ...before } = drawing;
     const {
       points = before.points,
@@ -308,31 +333,41 @@ export class ChartDrawings {
   keepPrices(key: string): void {
     const drawing = this.find(key);
     const lastBar = this.prices.lastBar(this.symbolId);
-    if (drawing && lastBar) this.commit([[key, { ...drawing, lastBar }]]);
+    if (drawing && lastBar) {
+      this.commit([[key, { ...drawing, lastBar }]]);
+    }
   }
 
   /** In front of all others of the symbol, or behind them. */
   moveTo(place: 'front' | 'back', key: string): void {
     const all = this.ofSymbol();
     const drawing = this.find(key);
-    if (!drawing || all.at(place === 'front' ? -1 : 0)!.key === key) return;
+    if (!drawing || all.at(place === 'front' ? -1 : 0)!.key === key) {
+      return;
+    }
     this.commit([[key, drawing]], undefined, place === 'front' ? this.store.now.length - 1 : 0);
   }
 
   remove(key: string): void {
-    if (this.find(key)) this.commit([[key, null]]);
+    if (this.find(key)) {
+      this.commit([[key, null]]);
+    }
   }
 
   /** But for those that are locked, and those that nobody sees because their tool is missing. */
   removeAll(): void {
     const gone = this.ofSymbol().filter((drawing) => !drawing.locked && this.toolOf(drawing));
-    if (gone.length) this.commit(gone.map(({ key }) => [key, null]));
+    if (gone.length) {
+      this.commit(gone.map(({ key }) => [key, null]));
+    }
   }
 
   hideAll(isOn: boolean): void {
     this.together(() => {
       this.isAllHidden = isOn;
-      if (isOn) this.select(null);
+      if (isOn) {
+        this.select(null);
+      }
     });
   }
 
@@ -341,7 +376,9 @@ export class ChartDrawings {
     const { scene } = this;
     const drawing = this.find(key);
     const tool = drawing && this.toolOf(drawing);
-    if (!scene || !tool || drawing.locked) return;
+    if (!scene || !tool || drawing.locked) {
+      return;
+    }
     const { frame, places, series } = scene;
     const far = timeOf(tool) === 'none' ? 0 : bars;
     const points = drawing.points.map((point) => {
@@ -351,22 +388,31 @@ export class ChartDrawings {
           : point.price;
       return shifted(point, far, price, places, series);
     });
-    if ((far || steps) && points.every((point) => point && Number.isFinite(point.price)))
+    if ((far || steps) && points.every((point) => point && Number.isFinite(point.price))) {
       this.change(key, { points: points as DrawingPoint[] }, gesture);
+    }
   }
 
   /** Another chart of the page has changed it. It is no step of the undo here. */
   take(changes: readonly Change[]): void {
-    if (this.canChange) this.store.set(put(this.store.now, changes));
+    if (this.canChange) {
+      this.store.set(put(this.store.now, changes));
+    }
   }
 
   /** In the middle of a drawing it takes back its last point. Else it selects what it has changed. */
   go(way: 'undo' | 'redo'): void {
-    if (way === 'undo' && this.byHand?.back()) return;
-    if (!this.canChange || !this.history[way === 'undo' ? 'canUndo' : 'canRedo']) return;
+    if (way === 'undo' && this.byHand?.back()) {
+      return;
+    }
+    if (!this.canChange || !this.history[way === 'undo' ? 'canUndo' : 'canRedo']) {
+      return;
+    }
     this.together(() => {
       const gone = this.history.go(way, this.store.now);
-      if (!gone) return this.say('Not undone: changed somewhere else');
+      if (!gone) {
+        return this.say('Not undone: changed somewhere else');
+      }
       this.say(null);
       this.store.set(put(this.store.now, gone));
       this.store.share(gone);
@@ -377,12 +423,18 @@ export class ChartDrawings {
 
   /** The one that is on goes on, with its points. */
   pick(tool: AnyTool | null): void {
-    if (!this.canChange) return;
+    if (!this.canChange) {
+      return;
+    }
     if (!tool || tool !== this.byHand?.tool) {
       this.byHand?.end();
-      if (tool) this.together(() => this.start(tool));
+      if (tool) {
+        this.together(() => this.start(tool));
+      }
     }
-    if (tool) this.chart.focus();
+    if (tool) {
+      this.chart.focus();
+    }
   }
 
   redraw(): void {
@@ -393,7 +445,9 @@ export class ChartDrawings {
     const own: ByHand = new ByHand(this.chart, tool, {
       scene: (frame) => {
         const { scene } = this;
-        if (!scene || !frame) return scene;
+        if (!scene || !frame) {
+          return scene;
+        }
         const { interval, timezone, complete } = scene.series;
         return { ...scene, frame, places: placesOf(frame.bars, interval, timezone, complete) };
       },
@@ -401,13 +455,23 @@ export class ChartDrawings {
       changed: () => this.redraw(),
       done: (points) => {
         this.together(() => {
-          if (this.byHand === own) this.byHand = null;
+          if (this.byHand === own) {
+            this.byHand = null;
+          }
           // Whoever hears of the new one may take it away at once. Then nothing is selected.
-          if (points) this.select(this.add(tool, points, this.startOf(tool)).key);
+          if (points) {
+            this.select(this.add(tool, points, this.startOf(tool)).key);
+          }
         });
-        if (!points) return;
-        if (tool.opensForm) return void (this.selected && this.opensForm(this.selected));
-        if (this.options().keep) this.pick(tool);
+        if (!points) {
+          return;
+        }
+        if (tool.opensForm) {
+          return void (this.selected && this.opensForm(this.selected));
+        }
+        if (this.options().keep) {
+          this.pick(tool);
+        }
       },
     });
     this.byHand = own;
@@ -415,7 +479,9 @@ export class ChartDrawings {
 
   private get history(): History {
     let history = this.histories.get(this.symbolId);
-    if (!history) this.histories.set(this.symbolId, (history = new History()));
+    if (!history) {
+      this.histories.set(this.symbolId, (history = new History()));
+    }
     return history;
   }
 
@@ -438,7 +504,9 @@ export class ChartDrawings {
       return part;
     });
     // An undo of it would seem to do nothing, and what was undone before would be lost.
-    if (to === undefined && step.every(({ before, after }) => sameJson(before, after))) return;
+    if (to === undefined && step.every(({ before, after }) => sameJson(before, after))) {
+      return;
+    }
     this.together(() => {
       this.say(null);
       this.store.set(all);
@@ -458,7 +526,9 @@ export class ChartDrawings {
 
   /** Why the last undo did nothing, until something else is done. */
   private say(text: 'Not undone: changed somewhere else' | null): void {
-    if (text || this.hasSaid) this.chart.notice(text && this.chart.text('Not undone: changed somewhere else'));
+    if (text || this.hasSaid) {
+      this.chart.notice(text && this.chart.text('Not undone: changed somewhere else'));
+    }
     this.hasSaid = text !== null;
   }
 
@@ -470,7 +540,9 @@ export class ChartDrawings {
     } finally {
       this.changing--;
     }
-    if (this.changing) return;
+    if (this.changing) {
+      return;
+    }
     this.chart.redraw();
     const { byHand, selected, current } = this;
     const drawings = this.shownInState();
@@ -485,9 +557,13 @@ export class ChartDrawings {
       canRedo: this.canChange && canRedo,
       allHidden: this.isAllHidden,
     };
-    if (Object.entries(next).every(([name, value]) => value === current[name as keyof DrawingsNow])) return;
+    if (Object.entries(next).every(([name, value]) => value === current[name as keyof DrawingsNow])) {
+      return;
+    }
     this.current = Object.freeze(next);
-    for (const listener of [...this.listeners]) listener();
+    for (const listener of [...this.listeners]) {
+      listener();
+    }
   }
 
   /** The same list if nothing in it is another one. */

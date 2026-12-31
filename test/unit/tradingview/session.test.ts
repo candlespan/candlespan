@@ -128,7 +128,9 @@ test('corrections with several entries, dates and sessions', () => {
   const at = (time: string) => sessionAt('0930-1600', time, corrections);
   expect(at('2018-11-09T20:00-05:00')).toEqual(span('2018-11-09T19:00-05:00', '2018-11-09T23:50-05:00'));
   expect(at('2018-11-13T18:00-05:00')).toEqual(span('2018-11-13T10:00-05:00', '2018-11-13T18:45-05:00'));
-  for (const day of ['14', '16']) expect(at(`2018-11-${day}T15:00-05:00`)).toBeNull();
+  for (const day of ['14', '16']) {
+    expect(at(`2018-11-${day}T15:00-05:00`)).toBeNull();
+  }
   expect(at('2018-11-15T15:00-05:00')).not.toBeNull();
 });
 

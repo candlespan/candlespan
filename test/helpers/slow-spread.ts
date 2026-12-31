@@ -66,8 +66,12 @@ export function slowZigzag(bars: readonly Bar[], percent: number): Series {
       const best = isUp ? top(seen) : bottom(seen);
       const place = start + seen.findIndex((bar) => (isUp ? bar.high : bar.low) === best);
       const gone = isUp ? best - bars[at]!.low : bars[at]!.high - best;
-      if (place < at && gone >= (best * percent) / 100) return { place, best, seenAt: at };
-      if (at === bars.length - 1) return { place, best, seenAt: undefined };
+      if (place < at && gone >= (best * percent) / 100) {
+        return { place, best, seenAt: at };
+      }
+      if (at === bars.length - 1) {
+        return { place, best, seenAt: undefined };
+      }
     }
     throw new Error('no bars');
   };
@@ -87,13 +91,17 @@ export function slowZigzag(bars: readonly Bar[], percent: number): Series {
   const values = bars.map(() => NaN);
   const points = turns.map(({ place, best }) => [place, best] as const);
   const end = bars.length - 1;
-  if (points.length && points.at(-1)![0] < end) points.push([end, bars[end]!.close]);
+  if (points.length && points.at(-1)![0] < end) {
+    points.push([end, bars[end]!.close]);
+  }
   points.forEach(([place, best], i) => {
     values[place] = best;
     const next = points[i + 1];
-    if (next)
-      for (let at = place + 1; at < next[0]; at++)
+    if (next) {
+      for (let at = place + 1; at < next[0]; at++) {
         values[at] = (best * (next[0] - at) + next[1] * (at - place)) / (next[0] - place);
+      }
+    }
   });
   return values;
 }
@@ -103,8 +111,12 @@ export function slowFractals(bars: readonly Bar[], n: number): { high: number[];
   const found: { high: number[]; low: number[] } = { high: [], low: [] };
   for (let at = n; at + n < bars.length; at++) {
     const others = [...bars.slice(at - n, at), ...bars.slice(at + 1, at + n + 1)];
-    if (others.every((bar) => bar.high < bars[at]!.high)) found.high.push(at);
-    if (others.every((bar) => bar.low > bars[at]!.low)) found.low.push(at);
+    if (others.every((bar) => bar.high < bars[at]!.high)) {
+      found.high.push(at);
+    }
+    if (others.every((bar) => bar.low > bars[at]!.low)) {
+      found.low.push(at);
+    }
   }
   return found;
 }
@@ -141,7 +153,9 @@ export function slowEnvelopes(bars: readonly Bar[], n: number, percent: number):
 
 export const slowChoppiness = (bars: readonly Bar[], n: number) =>
   bars.map((_, at) => {
-    if (at < n - 1) return NaN;
+    if (at < n - 1) {
+      return NaN;
+    }
     const last = bars.slice(at - n + 1, at + 1);
     const ranges = last.map((bar, i) => rangeOf([bar, bars[at - n + i] ?? { ...bar, close: bar.low }]));
     return top(last) === bottom(last) ? 100 : (100 * Math.log(sum(ranges) / (top(last) - bottom(last)))) / Math.log(n);
@@ -191,7 +205,9 @@ export const slowForce = (bars: readonly Bar[], n: number) =>
 export const slowEase = (bars: readonly Bar[], n: number, divisor: number) =>
   mean(
     bars.map((bar, i) => {
-      if (!i) return NaN;
+      if (!i) {
+        return NaN;
+      }
       const distance = (bar.high + bar.low) / 2 - (bars[i - 1]!.high + bars[i - 1]!.low) / 2;
       const box = bar.volume! / divisor / (bar.high - bar.low);
       return bar.volume === 0 || bar.high === bar.low ? 0 : distance / box;

@@ -75,7 +75,9 @@ onEachReact((version) => {
   test('modules that are new on every render: one warning, and it names useMemo', async ({ page, logged }) => {
     await mount(page, version);
     await page.evaluate(() => {
-      for (let i = 0; i < 10; i++) window.app.set({ modules: window.react.look() });
+      for (let i = 0; i < 10; i++) {
+        window.app.set({ modules: window.react.look() });
+      }
     });
     await expect.poll(() => logged.splice(0)).toEqual([expect.stringMatching(/^candlespan: "modules" .*useMemo/)]);
     expect((await seen(page)).charts).toBe(1);
@@ -100,7 +102,9 @@ onEachReact((version) => {
             const load = async () => {
               window.loads++;
               await new Promise((resolve) => setTimeout(resolve, 50));
-              if (window.gone) throw new Error('404');
+              if (window.gone) {
+                throw new Error('404');
+              }
               return harness.study('back');
             };
             return { ...props, modules: [...props.modules!, look, works, load], onError: setError };
@@ -117,7 +121,9 @@ onEachReact((version) => {
         return `${getComputedStyle(chart).backgroundColor}, study ${chart.textContent!.includes('works')}`;
       });
       // React and the loaders do not follow the clock of the test: on a busy machine the study comes after the first look.
-      if (shown.size || now.endsWith('true')) shown.add(now);
+      if (shown.size || now.endsWith('true')) {
+        shown.add(now);
+      }
     }
     expect([...shown]).toEqual(['rgb(255, 255, 255), study true']);
     const { loads, seconds } = await page.evaluate(
@@ -133,7 +139,9 @@ onEachReact((version) => {
       window.gone = false;
       window.app.set({ modules: [window.harness.language(window.harness.pl)] });
     });
-    for (let i = 0; i < 10; i++) await page.clock.runFor(250);
+    for (let i = 0; i < 10; i++) {
+      await page.clock.runFor(250);
+    }
     await expect(page.locator('[data-part=legend-row]')).toHaveText([/^works/, /^back/]);
     await expect(page.locator('[role=group]')).toHaveAttribute('lang', 'pl');
   });
@@ -162,7 +170,9 @@ onEachReact((version) => {
         },
       );
     });
-    for (let i = 0; i < 40; i++) await page.clock.runFor(250);
+    for (let i = 0; i < 40; i++) {
+      await page.clock.runFor(250);
+    }
     const loads = await page.evaluate(() => window.loads);
     expect(loads).toBeLessThanOrEqual(12); // the first one, four free changes, the one that waits, and one every 2 s
     await expect(page.locator('[data-part=legend-row]')).toHaveText([/^SMA 20/, /^gone/]);
@@ -232,7 +242,9 @@ onEachReact((version) => {
     await expectLive(page);
     await expect(page.locator('[data-part=legend-row]')).toHaveCount(0);
     await page.evaluate(async () => {
-      for (let i = 0; i < 10; i++) window.app.set({});
+      for (let i = 0; i < 10; i++) {
+        window.app.set({});
+      }
       window.arrive();
       await window.app.ref.current!.ready();
     });
@@ -264,7 +276,9 @@ onEachReact((version) => {
     await nextFrame(page);
     await expect(page.locator('[data-part=legend-row]')).toHaveText('Orders: loading');
     const count = await page.evaluate(async () => {
-      for (let i = 0; i < 10; i++) window.app.set({});
+      for (let i = 0; i < 10; i++) {
+        window.app.set({});
+      }
       window.arrive();
       const chart = window.app.ref.current as unknown as Chart<Counting>;
       await chart.ready();
@@ -338,7 +352,9 @@ onEachReact((version) => {
         const bars = () => harness.generateBars(120, { step: 86_400_000 });
         const datafeed = react.feed();
         datafeed.getBars = async ({ before }) => {
-          if (before !== undefined) return [];
+          if (before !== undefined) {
+            return [];
+          }
           return datafeed.calls.at(-1) === 'resolve ETH'
             ? new Promise((resolve) => (window.arrive = () => resolve(bars())))
             : bars();
@@ -348,7 +364,9 @@ onEachReact((version) => {
         let arrived = false;
         const readMore = () => {
           more ??= new Promise((resolve) => setTimeout(resolve, 200)).then(() => void (arrived = true));
-          if (!arrived) throw more;
+          if (!arrived) {
+            throw more;
+          }
         };
         window.app = react.mount(
           { datafeed },
@@ -359,9 +377,13 @@ onEachReact((version) => {
               const [, startTransition] = react.useTransition();
               window.choose = (next) =>
                 how === 'transition' ? startTransition(() => setSymbol(next)) : setSymbol(next);
-              if (how === 'transition' && symbol === 'SOL') readMore();
+              if (how === 'transition' && symbol === 'SOL') {
+                readMore();
+              }
               const onChange: typeof props.onChange = (state) => {
-                if (state.symbol !== symbol) setSymbol(state.symbol);
+                if (state.symbol !== symbol) {
+                  setSymbol(state.symbol);
+                }
               };
               return { ...props, symbol, className: symbol, onChange };
             },

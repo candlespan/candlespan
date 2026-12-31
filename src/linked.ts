@@ -60,8 +60,11 @@ interface Pointed {
  */
 export function linked(options: LinkedOptions = {}): Linked {
   const wanted = changesOf('linked', TABLE, options);
-  for (const [key, value] of wanted)
-    if (value !== undefined) checkField('linked', key, TABLE[key as keyof LinkedSettings], value);
+  for (const [key, value] of wanted) {
+    if (value !== undefined) {
+      checkField('linked', key, TABLE[key as keyof LinkedSettings], value);
+    }
+  }
 
   const listeners = new Set<() => void>();
   const crossed = new Set<(at: Pointed | null) => void>();
@@ -69,14 +72,22 @@ export function linked(options: LinkedOptions = {}): Linked {
   let pointed: Pointed | null = null;
   const draws = new Map<Member, () => void>();
   const tell = () => {
-    for (const listener of [...listeners]) if (listeners.has(listener)) listener();
+    for (const listener of [...listeners]) {
+      if (listeners.has(listener)) {
+        listener();
+      }
+    }
   };
   const group = new Group();
   const point = (by: object, at: Pointed | null) => {
     // One that was left behind elsewhere is not the one that the pointer is at now.
-    if (!at && pointed?.by !== by) return;
+    if (!at && pointed?.by !== by) {
+      return;
+    }
     pointed = at;
-    for (const show of [...crossed]) show(at);
+    for (const show of [...crossed]) {
+      show(at);
+    }
   };
 
   return {
@@ -106,9 +117,13 @@ export function linked(options: LinkedOptions = {}): Linked {
         show(next, isFramed) {
           mark(isFramed);
           placeRow(page, next);
-          if (next === isActive) return;
+          if (next === isActive) {
+            return;
+          }
           isActive = next;
-          for (const listener of [...told]) listener();
+          for (const listener of [...told]) {
+            listener();
+          }
         },
       };
       draws.set(member, () => placeRow(page, isActive));
@@ -124,22 +139,32 @@ export function linked(options: LinkedOptions = {}): Linked {
       main.addLayer({
         update(data) {
           ({ bars } = data);
-          if (data.symbol !== symbol) sessions = sessionsIn((symbol = data.symbol));
+          if (data.symbol !== symbol) {
+            sessions = sessionsIn((symbol = data.symbol));
+          }
           market = { interval: data.interval, timezone: symbol.timezone, sessions };
           // Older bars that have arrived move all others to another index.
-          if (pointed) show(pointed);
+          if (pointed) {
+            show(pointed);
+          }
         },
         draw() {},
       });
       const show = (at: Pointed | null) => {
-        if (at?.by === member) return crosshair.show(null);
+        if (at?.by === member) {
+          return crosshair.show(null);
+        }
         const index = at && market && settings.now.crosshair ? sharedBar(bars, market, at.time, at.market) : null;
         crosshair.show(index === null ? null : { index, price: at!.symbol === symbol!.id ? at!.price : null });
       };
       crossed.add(show);
       settings.watch(() => {
-        if (!settings.now.crosshair) point(member, null);
-        if (pointed) show(pointed);
+        if (!settings.now.crosshair) {
+          point(member, null);
+        }
+        if (pointed) {
+          show(pointed);
+        }
       });
       crosshair.watch((at: CrosshairAt | null) => {
         const bar = at && bars[at.index];
@@ -208,7 +233,9 @@ export function linked(options: LinkedOptions = {}): Linked {
     set: (changes) => group.set(changes as Parameters<Group['set']>[0]),
     placeRow(element) {
       page = element;
-      for (const draw of [...draws.values()]) draw();
+      for (const draw of [...draws.values()]) {
+        draw();
+      }
     },
   };
 }

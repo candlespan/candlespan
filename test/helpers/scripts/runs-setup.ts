@@ -56,7 +56,9 @@ export function runsSetup() {
     );
     /** The answer, the message of an error, or `NEVER`. */
     const answer = async () => {
-      for (let i = 0; i < 5; i++) await Promise.resolve();
+      for (let i = 0; i < 5; i++) {
+        await Promise.resolve();
+      }
       return end;
     };
     return { answer, abort };

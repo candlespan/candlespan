@@ -51,7 +51,9 @@ export function pictureControls(chart: ModuleChart, { copy, save }: PictureActio
     spoken.textContent = '';
     const finish = (failure: string | null, milliseconds: number) => {
       // The module can have gone while the picture was made.
-      if (hasLeft) return;
+      if (hasLeft) {
+        return;
+      }
       tell(!failure, failure);
       later = clock.after(milliseconds, () => tell(false, null));
     };

@@ -35,8 +35,11 @@ async function use(page: Page, isPhone: boolean): Promise<void> {
   await type(page).click();
   const list = page.getByRole('menu', { name: 'Chart type' });
   const [at, opener] = [await boxOf(list), await boxOf(type(page))];
-  if (isPhone) expect(at.y + at.height).toBeLessThan(opener.y);
-  else expect(at.y).toBeGreaterThan(opener.y + opener.height - 1);
+  if (isPhone) {
+    expect(at.y + at.height).toBeLessThan(opener.y);
+  } else {
+    expect(at.y).toBeGreaterThan(opener.y + opener.height - 1);
+  }
   await list.getByRole('menuitemradio', { name: 'Line' }).click();
   await expect(type(page)).toHaveAccessibleName('Chart type: Line');
 
@@ -60,8 +63,11 @@ async function expectFits(
   const [chart, first] = [await boxOf(plot(page)), await boxOf(interval(page))];
   expect([chart.x, chart.width]).toEqual([0, width]);
   expect(chart.height).toBeGreaterThan(height - 140);
-  if (isPhone) expect(first.y).toBeGreaterThan(chart.y + chart.height);
-  else expect(first.y + first.height).toBeLessThan(chart.y);
+  if (isPhone) {
+    expect(first.y).toBeGreaterThan(chart.y + chart.height);
+  } else {
+    expect(first.y + first.height).toBeLessThan(chart.y);
+  }
 }
 
 for (const [name, viewport] of Object.entries(SIZES)) {

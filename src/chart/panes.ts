@@ -108,8 +108,12 @@ function layerRange(layers: readonly Layer[], { from, to }: Visible, lowest = -I
   let max = -Infinity;
   for (const layer of layers) {
     const range = layer.range?.(from, to);
-    if (!range || !usable(range) || range.max < lowest) continue;
-    if (range.min >= lowest) min = Math.min(min, range.min);
+    if (!range || !usable(range) || range.max < lowest) {
+      continue;
+    }
+    if (range.min >= lowest) {
+      min = Math.min(min, range.min);
+    }
     max = Math.max(max, range.max);
   }
   return max > -Infinity ? { min, max } : null;
@@ -138,7 +142,9 @@ function layoutExtra(
   const smallest = source.format ? 0 : 10 ** -valueDecimals(tickSize);
   const automatic = () => {
     const wanted = visible && layerRange(source.layers, visible);
-    if (!wanted || !given) return wanted && withMargin(wanted, smallest);
+    if (!wanted || !given) {
+      return wanted && withMargin(wanted, smallest);
+    }
     const { min } = given;
     return { min, max: withMargin({ min, max: Math.max(min, wanted.max) }, smallest).max };
   };
@@ -166,7 +172,9 @@ function labelledTicks(axis: PriceAxis, unit: number, spacing: number, format: (
   const beyond = (end = 0, next = 0) => ((2 * end - next) * end > 0 ? format(2 * end - next) : '');
   const row = ticks.length > 1 ? [beyond(ticks[0], ticks[1]), ...labels, beyond(ticks.at(-1), ticks.at(-2))] : labels;
   // A logarithm of a module can ignore the spacing, and then this would never end.
-  if (spacing > 2 * axis.height || !row.some((label, i) => label && label === row[i - 1])) return own;
+  if (spacing > 2 * axis.height || !row.some((label, i) => label && label === row[i - 1])) {
+    return own;
+  }
   const fewer = labelledTicks(axis, unit, 2 * spacing, format);
   return fewer.length ? fewer : own.slice(0, 1);
 }
@@ -198,7 +206,9 @@ function mainScale(
     picked,
     held: held && { axis: held, before },
   });
-  if (!visible) return { scale: inUse, auto: null, axis: null, ticks: [] };
+  if (!visible) {
+    return { scale: inUse, auto: null, axis: null, ticks: [] };
+  }
   const on = (scale: ScaleInUse): MainScale | null => {
     const { logarithm, rules, base } = scale;
     const { from, to } = visible;

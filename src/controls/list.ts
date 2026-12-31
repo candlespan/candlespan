@@ -46,12 +46,17 @@ function createItem(run: (event: PointerEvent) => void, meant: Meant | undefined
   element.addEventListener('focus', () => markItem(element, 'next'));
   element.addEventListener('blur', () => markItem(element, 'none'));
   element.addEventListener('pointermove', ({ pointerType }) => {
-    if (pointerType === 'mouse' && focusedIn(element) !== element) element.focus({ preventScroll: true });
+    if (pointerType === 'mouse' && focusedIn(element) !== element) {
+      element.focus({ preventScroll: true });
+    }
   });
   const pick = (event: PointerEvent) => element.getAttribute('aria-disabled') !== 'true' && run(event);
   // Not in every list: a list can make its items anew under a finger, and then their keys say what was pressed.
-  if (meant) ownPress(element, meant, pick);
-  else element.addEventListener('click', pick);
+  if (meant) {
+    ownPress(element, meant, pick);
+  } else {
+    element.addEventListener('click', pick);
+  }
   return element;
 }
 
@@ -77,7 +82,9 @@ export function openList<Item extends ListItem, Content extends ListContent<Item
   let closed = false;
 
   const close = (hadFocus = list.contains(focusedIn(list))) => {
-    if (closed) return;
+    if (closed) {
+      return;
+    }
     closed = true;
     stay();
     host.removeEventListener('keydown', onKey);
@@ -92,7 +99,9 @@ export function openList<Item extends ListItem, Content extends ListContent<Item
   /** Scrolls the list as far as it has to, and never the page. */
   const focusOn = (element = list) => {
     const { offsetTop: top, offsetHeight: height } = element;
-    if (element !== list) list.scrollTop = Math.min(top, Math.max(list.scrollTop, top + height - list.clientHeight));
+    if (element !== list) {
+      list.scrollTop = Math.min(top, Math.max(list.scrollTop, top + height - list.clientHeight));
+    }
     // Last, because it runs code of the page, which may change the list.
     element.focus({ preventScroll: true });
   };
@@ -119,7 +128,9 @@ export function openList<Item extends ListItem, Content extends ListContent<Item
     list.setAttribute('aria-label', next.name);
     if (isNew) {
       // Or the focus would be nowhere, and a dialog of the page that keeps it would take it.
-      if (focused) focusOn(list);
+      if (focused) {
+        focusOn(list);
+      }
       elements = items.map(({ key }) =>
         create(key, () => {
           close();
@@ -138,18 +149,26 @@ export function openList<Item extends ListItem, Content extends ListContent<Item
   /** The page may call it again out of a change of the focus. The newest content wins. */
   const setContent = (next: Content) => {
     wanted = next;
-    if (drawing) return;
+    if (drawing) {
+      return;
+    }
     drawing = true;
-    while (shown !== wanted) draw(wanted);
+    while (shown !== wanted) {
+      draw(wanted);
+    }
     drawing = false;
   };
 
   const onKey = (event: KeyboardEvent) => {
     const { key } = event;
     // A held Enter would open and pick again and again.
-    if (key === 'Enter' && event.repeat) return event.preventDefault();
+    if (key === 'Enter' && event.repeat) {
+      return event.preventDefault();
+    }
     // Tab goes on from where its owner puts the focus.
-    if (key === 'Tab') return close();
+    if (key === 'Tab') {
+      return close();
+    }
     const at = focusedAt();
     // A letter goes to the next item that begins with it.
     const letter =
@@ -160,10 +179,13 @@ export function openList<Item extends ListItem, Content extends ListContent<Item
     const next =
       { ArrowDown: at + 1, ArrowUp: Math.max(at, 0) - 1, Home: 0, End: -1 }[key] ?? (found < 0 ? undefined : found);
     const across = { ArrowRight: beside, ArrowLeft: elements }[key]?.[at];
-    if (key === 'Escape') close();
-    else if (across) across.focus();
-    else if (next === undefined) return;
-    else {
+    if (key === 'Escape') {
+      close();
+    } else if (across) {
+      across.focus();
+    } else if (next === undefined) {
+      return;
+    } else {
       const to = next % elements.length;
       // Down the row of the second ones, for whoever sets several.
       const second = isBeside() && !letter ? beside.at(to) : undefined;
@@ -183,7 +205,9 @@ export function openList<Item extends ListItem, Content extends ListContent<Item
   list.addEventListener('click', () => (pressed = undefined));
   // A list that has nothing to scroll would scroll the page, which brings the chart under the pointer. WebKit gives that the same wheel.
   const wheel = (event: WheelEvent) => {
-    if (!event.ctrlKey && list.scrollHeight <= list.clientHeight) event.preventDefault();
+    if (!event.ctrlKey && list.scrollHeight <= list.clientHeight) {
+      event.preventDefault();
+    }
   };
   list.addEventListener('wheel', wheel, { passive: false });
   setContent(content);

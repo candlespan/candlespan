@@ -43,7 +43,9 @@ test('a swap changes the look and nothing else: no request, the same zoom, the b
 }) => {
   await mountLooks(page);
   await page.locator('[role=group]').focus();
-  for (const key of ['ArrowLeft', 'ArrowLeft', '+']) await page.keyboard.press(key);
+  for (const key of ['ArrowLeft', 'ArrowLeft', '+']) {
+    await page.keyboard.press(key);
+  }
   await firstHistory(page);
   const place = () =>
     page.evaluate(() => {
@@ -97,7 +99,9 @@ test('until the first theme is there the chart is an empty area, never another l
       performance.now() - start < 5000 && !seen.at(-1)?.startsWith('rgb(26, 27, 34)');
     ) {
       const look = `${root.style.color} on ${root.style.backgroundColor}`;
-      if (seen.at(-1) !== look) seen.push(look);
+      if (seen.at(-1) !== look) {
+        seen.push(look);
+      }
       await new Promise(requestAnimationFrame);
     }
     return seen;

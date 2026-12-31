@@ -30,7 +30,9 @@ export class ChartController implements ChartControls {
 
   panBy(dx: number, dy: number): number {
     const { viewState, data } = this.chart;
-    if (!data.bars.length || viewState.held) return dx;
+    if (!data.bars.length || viewState.held) {
+      return dx;
+    }
     const applied = viewState.pan(
       dx,
       this.chart.hasPriceAxis() ? dy : 0,
@@ -45,7 +47,9 @@ export class ChartController implements ChartControls {
   zoomBy(x: number, factor: number): void {
     const { viewState, data } = this.chart;
     const width = this.plotWidth();
-    if (!width || !data.bars.length || viewState.held) return;
+    if (!width || !data.bars.length || viewState.held) {
+      return;
+    }
     viewState.zoom(x, factor, width, data.bars.length);
     this.chart.invalidate();
   }
@@ -55,7 +59,9 @@ export class ChartController implements ChartControls {
     const { manualRange } = viewState;
     return () => {
       // Not if they fit again by now.
-      if (!viewState.manualRange || viewState.held) return;
+      if (!viewState.manualRange || viewState.held) {
+        return;
+      }
       viewState.manualRange = manualRange;
       this.chart.invalidate();
     };
@@ -65,14 +71,18 @@ export class ChartController implements ChartControls {
     const { viewState, data } = this.chart;
     const tickSize = data.symbol?.tickSize;
     // The page can turn the axis off while it is dragged, and then nobody could reset it.
-    if (!tickSize || !this.chart.hasPriceAxis() || viewState.held) return;
+    if (!tickSize || !this.chart.hasPriceAxis() || viewState.held) {
+      return;
+    }
     viewState.scalePrice(factor, this.chart.layout(), data.bars, tickSize);
     this.chart.invalidate();
   }
 
   resetPrice(): void {
     const { viewState } = this.chart;
-    if (viewState.held) return;
+    if (viewState.held) {
+      return;
+    }
     viewState.manualRange = null;
     this.chart.invalidate();
   }
@@ -80,14 +90,18 @@ export class ChartController implements ChartControls {
   /** Follows the pointer also while nobody sees it, so that it is in the right place once it is on again. */
   setCrosshair(point: Crosshair | null): void {
     this.crosshair = point;
-    if (this.showsCrosshair()) this.chart.repaint();
+    if (this.showsCrosshair()) {
+      this.chart.repaint();
+    }
   }
 
   moveCrosshair(bars: number): void {
     const { viewState, data } = this.chart;
     const layout = this.chart.layout();
     const { length } = data.bars;
-    if (!layout?.visible || !length || viewState.held || !this.showsCrosshair()) return;
+    if (!layout?.visible || !length || viewState.held || !this.showsCrosshair()) {
+      return;
+    }
     const { width, panes } = layout;
     const from = this.crosshair && barAt(viewState.shown, layout, length, this.crosshair);
     // Not that of the last frame: older bars that have come since then have moved every index.
@@ -99,7 +113,9 @@ export class ChartController implements ChartControls {
     const half = viewState.shown.barWidth / 2;
     const x = xOfIndex(viewState.shown, width, length, index);
     const inside = Math.max(half, Math.min(width - half, x));
-    if (inside !== x) this.panBy(inside - x, 0);
+    if (inside !== x) {
+      this.panBy(inside - x, 0);
+    }
     const { height, axis } = panes[0]!;
     const y = from === null ? Math.min(height - 1, Math.max(0, axis!.y(data.bars[index]!.close))) : this.crosshair!.y;
     this.setCrosshair({ x: inside, y, byKey: true });
@@ -111,7 +127,9 @@ export class ChartController implements ChartControls {
 
   hasCrosshair(): boolean {
     const { crosshair } = this;
-    if (!crosshair || crosshair.x < 0 || crosshair.y < 0) return false;
+    if (!crosshair || crosshair.x < 0 || crosshair.y < 0) {
+      return false;
+    }
     return ['plot', 'pane'].includes(this.areaAt(crosshair.x, crosshair.y));
   }
 
@@ -122,14 +140,18 @@ export class ChartController implements ChartControls {
   lastBarX(): number | null {
     const width = this.plotWidth();
     const { length } = this.chart.data.bars;
-    if (!width || !length) return null;
+    if (!width || !length) {
+      return null;
+    }
     const x = xOfIndex(this.chart.viewState.shown, width, length, length - 1);
     return x >= 0 && x <= width ? x : null;
   }
 
   toLatest(): void {
     const { viewState } = this.chart;
-    if (viewState.held) return;
+    if (viewState.held) {
+      return;
+    }
     viewState.toLatest();
     this.chart.invalidate();
   }
@@ -140,7 +162,9 @@ export class ChartController implements ChartControls {
 
   pressed(...press: Parameters<ChartControls['pressed']>): void {
     this.deselect();
-    for (const tell of [...this.presses]) tell(...press);
+    for (const tell of [...this.presses]) {
+      tell(...press);
+    }
   }
 
   viewChanges(): number {
@@ -150,15 +174,21 @@ export class ChartController implements ChartControls {
   areaAt(x: number, y: number): ChartArea {
     const layout = this.chart.layout();
     // A chart that could not be drawn has no axis, which would keep a swipe from the page.
-    if (!layout) return 'plot';
+    if (!layout) {
+      return 'plot';
+    }
     const {
       width,
       height,
       panes: [, extra],
     } = layout;
     const main = !extra || y < extra.top;
-    if (x >= width) return main ? 'price-axis' : 'pane-axis';
-    if (y >= height) return 'time-axis';
+    if (x >= width) {
+      return main ? 'price-axis' : 'pane-axis';
+    }
+    if (y >= height) {
+      return 'time-axis';
+    }
     return main ? 'plot' : 'pane';
   }
 }

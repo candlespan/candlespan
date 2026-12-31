@@ -290,7 +290,9 @@ test('at 320 px: inside the page behind another element, 24 px targets, also und
   expect(box.width).toBeGreaterThan(280);
   expect(box.y).toBeGreaterThanOrEqual(input.y + input.height);
   expect(box.y + box.height).toBeLessThanOrEqual(300);
-  for (const row of await matches(page).all()) expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+  for (const row of await matches(page).all()) {
+    expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+  }
   const overflow = await listbox(page).evaluate((each) => [
     each.scrollWidth - each.clientWidth,
     each.scrollHeight > each.clientHeight,
@@ -331,14 +333,17 @@ test('an input method: its text is searched like any other, and its keys pick no
   // Chromium composes for real. The others get the events, in the order in which Firefox sends them.
   let base = '';
   const compose = async (text: string) => {
-    if (session)
+    if (session) {
       return void (await session.send('Input.imeSetComposition', {
         text,
         selectionStart: text.length,
         selectionEnd: text.length,
       }));
+    }
     await field(page).evaluate((input: HTMLInputElement, text) => {
-      if (input.dataset.composing !== 'true') input.dispatchEvent(new CompositionEvent('compositionstart'));
+      if (input.dataset.composing !== 'true') {
+        input.dispatchEvent(new CompositionEvent('compositionstart'));
+      }
       input.dataset.composing = 'true';
       input.value = text;
       input.dispatchEvent(new InputEvent('input', { isComposing: true, data: text }));
@@ -346,7 +351,9 @@ test('an input method: its text is searched like any other, and its keys pick no
   };
   const commit = async (text: string) => {
     base = text;
-    if (session) return void (await session.send('Input.insertText', { text }));
+    if (session) {
+      return void (await session.send('Input.insertText', { text }));
+    }
     await field(page).evaluate((input: HTMLInputElement, text) => {
       input.value = text;
       input.dataset.composing = '';

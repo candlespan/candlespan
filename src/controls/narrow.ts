@@ -15,7 +15,9 @@ export function watchNarrow(host: HTMLElement, listener: (narrow: boolean) => vo
   const tell = () => {
     const width = ruler.offsetWidth;
     // Without a width it is hidden or gone.
-    if (width && width < limit !== last) listener((last = width < limit));
+    if (width && width < limit !== last) {
+      listener((last = width < limit));
+    }
   };
   // By then the caller has put `host` into the page.
   queueMicrotask(tell);

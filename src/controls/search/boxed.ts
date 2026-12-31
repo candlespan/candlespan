@@ -27,21 +27,28 @@ export function boxedSearch(
     { 'data-part': 'search-box' },
   );
   // The list of the field goes the same way as the box.
-  if (style.bottom && style.bottom !== 'auto') box.style.setProperty('--candlespan-popup-bottom', '0');
+  if (style.bottom && style.bottom !== 'auto') {
+    box.style.setProperty('--candlespan-popup-bottom', '0');
+  }
   const news = spokenText(box, { 'aria-live': 'polite' });
   const gone = new AbortController();
   // A press decides itself what it closes: one on the button of the page is for the page.
   let isPress = false;
   // With the click it is over: what the page opens then is no press on it.
-  for (const type of ['pointerdown', 'keydown', 'click'])
+  for (const type of ['pointerdown', 'keydown', 'click']) {
     addEventListener(type, () => (isPress = type === 'pointerdown'), { capture: true, signal: gone.signal });
+  }
   const stay = onLeave([host], () => end(false));
   const end = (hadFocus: boolean) => {
-    if (gone.signal.aborted) return;
+    if (gone.signal.aborted) {
+      return;
+    }
     gone.abort();
     stay();
     // First, or the focus would be nowhere.
-    if (hadFocus) focus();
+    if (hadFocus) {
+      focus();
+    }
     field.destroy();
     box.remove();
     closed();

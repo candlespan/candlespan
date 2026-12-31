@@ -42,7 +42,9 @@ async function mountTwice(page: Page, { source = false, averages = false } = {})
       const texts: string[] = [];
       const { requestAnimationFrame } = window; // a test can hold back those of the chart
       const frames = async (count: number) => {
-        for (let i = 0; i < count; i++) await new Promise((resolve) => requestAnimationFrame.call(window, resolve));
+        for (let i = 0; i < count; i++) {
+          await new Promise((resolve) => requestAnimationFrame.call(window, resolve));
+        }
       };
       const list = new harness.FakeSource();
       const module = harness.indicators({ available: [source ? list : study], initial: [{ id: study.id }] });
@@ -56,7 +58,9 @@ async function mountTwice(page: Page, { source = false, averages = false } = {})
       picture.draw = () => {
         draw();
         // Without a size nothing is drawn.
-        if (!box.offsetWidth) return;
+        if (!box.offsetWidth) {
+          return;
+        }
         const rows = [...box.querySelectorAll('[data-part=legend-row]')].map((row) => row.textContent!);
         texts.push(rows.find((text) => text.startsWith('Order flow')) ?? '');
       };
@@ -75,8 +79,12 @@ async function mountTwice(page: Page, { source = false, averages = false } = {})
           feed.emit({ ...last, close, high: Math.max(last.high, close), low: Math.min(last.low, close) }),
         async settle() {
           for (let answered = -1; answered < calls.length;) {
-            if (calls.length) answer();
-            if (calls.length) answered = calls.length;
+            if (calls.length) {
+              answer();
+            }
+            if (calls.length) {
+              answered = calls.length;
+            }
             await frames(4);
           }
         },
@@ -104,8 +112,11 @@ for (const [name, isHidden, skipped] of [
         let ahead = 0;
         performance.now = () => now.call(performance) + ahead;
         const held: FrameRequestCallback[] = [];
-        if (isHidden) chart.box.style.display = 'none';
-        else window.requestAnimationFrame = (run) => held.push(run);
+        if (isHidden) {
+          chart.box.style.display = 'none';
+        } else {
+          window.requestAnimationFrame = (run) => held.push(run);
+        }
         await twice.frames(3);
         const from = twice.texts.length;
         for (let i = 1; i <= 5; i++) {
@@ -116,9 +127,13 @@ for (const [name, isHidden, skipped] of [
         const during = twice.texts.length - from;
         chart.box.style.display = '';
         window.requestAnimationFrame = requestAnimationFrame;
-        for (const run of held) requestAnimationFrame(run);
+        for (const run of held) {
+          requestAnimationFrame(run);
+        }
         const calls = twice.calls.length;
-        while (twice.texts.length === from || twice.calls.length === calls) await twice.frames(1);
+        while (twice.texts.length === from || twice.calls.length === calls) {
+          await twice.frames(1);
+        }
         const first = twice.texts[from];
         twice.answer();
         await twice.frames(4);
@@ -155,14 +170,19 @@ for (const how of ['drag', 'wheel'] as const) {
     /** 40 px to older bars. */
     const go = async () => {
       const { rightOffset } = await mainPane(page);
-      if (how === 'drag') await move(page, (x += 40), 200, 4);
-      else await page.mouse.wheel(-40, 0);
+      if (how === 'drag') {
+        await move(page, (x += 40), 200, 4);
+      } else {
+        await page.mouse.wheel(-40, 0);
+      }
       await expect.poll(async () => (await mainPane(page)).rightOffset).not.toBe(rightOffset);
       await nextFrame(page);
       return (await mainPane(page)).rightOffset - rightOffset;
     };
     await page.mouse.move(...(await at(page, x, 200)));
-    if (how === 'drag') await page.mouse.down();
+    if (how === 'drag') {
+      await page.mouse.down();
+    }
     const first = await go();
     const calls = await page.evaluate(() => (window.twice.price(105), window.twice.calls.length));
     await expect.poll(() => page.evaluate(() => window.twice.calls.length)).toBe(calls + 1);
@@ -199,12 +219,15 @@ test('older bars load while a run is on its way: at every frame each value stand
       let values = 0;
       const line = (points: ArrayLike<number>) => {
         for (let i = 0; i < points.length; i += 2) {
-          if (Number.isNaN(points[i + 1])) continue;
+          if (Number.isNaN(points[i + 1])) {
+            continue;
+          }
           values++;
           const at = bars.findIndex((_, place) => x(place) === points[i]);
           // The newest one may be late.
-          if (at < bars.length - 1 && Math.abs(points[i + 1]! - y(2 * bars[at]!.close)) > 0.01)
+          if (at < bars.length - 1 && Math.abs(points[i + 1]! - y(2 * bars[at]!.close)) > 0.01) {
             wrong.push(`bar ${at} of ${bars.length}`);
+          }
         }
       };
       draw({ line, rect() {}, fill() {}, axisLabel() {}, text() {} }, frame);
@@ -219,12 +242,16 @@ test('older bars load while a run is on its way: at every frame each value stand
     };
     const { length } = twice.calls;
     await prices();
-    while (twice.calls.length === length) await twice.frames(1);
+    while (twice.calls.length === length) {
+      await twice.frames(1);
+    }
     const run = twice.calls.at(-1)!;
     arrive();
     await twice.frames(3);
     await prices();
-    if (run !== twice.calls.at(-1) || run.request.bars.length !== 120) wrong.push('the run was not on its way');
+    if (run !== twice.calls.at(-1) || run.request.bars.length !== 120) {
+      wrong.push('the run was not on its way');
+    }
     twice.answer(run);
     await twice.frames(3);
     await prices();
@@ -273,18 +300,24 @@ test('chart.update({ modules }) without and with the module, 18 times during run
     for (let i = 0; i < 18; i++) {
       const { length } = twice.calls;
       chart.chart.update({ modules: [twice.module] });
-      while (twice.calls.length === length) await twice.frames(1);
+      while (twice.calls.length === length) {
+        await twice.frames(1);
+      }
       // Some of them have values, and a price that waits for the next one.
       if (i % 3 === 0) {
         twice.answer();
         await twice.frames(1);
         twice.price(100 + i);
       }
-      if (i % 2) await twice.frames(1);
+      if (i % 2) {
+        await twice.frames(1);
+      }
       chart.chart.update({ modules: [] });
     }
     const calls = twice.calls.length;
-    for (const call of twice.calls) twice.answer(call);
+    for (const call of twice.calls) {
+      twice.answer(call);
+    }
     await new Promise((resolve) => setTimeout(resolve, 1200));
     return {
       calls: [calls - first >= 18, twice.calls.length - calls],
@@ -326,14 +359,20 @@ onEachReact((version) => {
     const seen = await page.evaluate(async () => {
       const { app, twice } = window;
       const frame = () => new Promise(requestAnimationFrame);
-      for (let i = 0; i < 5; i++) await frame();
+      for (let i = 0; i < 5; i++) {
+        await frame();
+      }
       const before = twice.calls.length;
       const { charts, parent } = app.seen;
       for (let i = 0; i < 100; i++) {
         app.set({ modules: [...app.props.modules!] });
-        if (i % 5 === 0) await frame();
+        if (i % 5 === 0) {
+          await frame();
+        }
       }
-      for (let i = 0; i < 5; i++) await frame();
+      for (let i = 0; i < 5; i++) {
+        await frame();
+      }
       return {
         calls: twice.calls.length - before,
         isOpen: !twice.calls.at(-1)!.signal.aborted,

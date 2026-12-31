@@ -156,17 +156,22 @@ export class AttachedModule implements LayerCalls, LayerOwner {
       this.title = String(module.title || name);
       this.settings = list.kept.open(name, module.settings, (error) => list.report(name, error));
       // A `read` in its table can have changed the list.
-      if (this.left) return;
+      if (this.left) {
+        return;
+      }
       const result = module.attach(createModuleChart(this, this.chart, this.list));
-      if (typeof result === 'function') this.cleanup = result;
-      else if (result) {
+      if (typeof result === 'function') {
+        this.cleanup = result;
+      } else if (result) {
         this.refusePromise(result);
         this.cleanup = () => result.cleanup?.();
         this.api = guardApi(result.api, () => this.left);
       }
     });
     this.attaching = false;
-    if (!this.left) return failure;
+    if (!this.left) {
+      return failure;
+    }
     // It has failed or left the list before attach returned its cleanup.
     const second = failure ?? this.clean();
     this.endSettings();
@@ -175,7 +180,9 @@ export class AttachedModule implements LayerCalls, LayerOwner {
 
   /** Untyped code can have an async `attach`. Its API and cleanup would come too late, and nobody would hear it fail. */
   private refusePromise(result: object): void {
-    if (!isPromise(result)) return;
+    if (!isPromise(result)) {
+      return;
+    }
     const log = (cause: unknown) => console.error(`candlespan: attach of module "${this.name}" failed later`, cause);
     Promise.resolve(result).catch(log);
     throw new TypeError('attach cannot be async. To load something first, list a function that loads the module');
@@ -186,7 +193,9 @@ export class AttachedModule implements LayerCalls, LayerOwner {
     this.left = true;
     this.panes = [];
     this.type = null;
-    for (const unwatch of this.unwatch.splice(0)) unwatch();
+    for (const unwatch of this.unwatch.splice(0)) {
+      unwatch();
+    }
     const failure = this.clean();
     this.endSettings();
     return failure;
@@ -194,7 +203,9 @@ export class AttachedModule implements LayerCalls, LayerOwner {
 
   /** After the cleanup, which may still store what is being typed. */
   private endSettings(): void {
-    if (this.settings && !this.attaching) this.list.kept.close(this.settings);
+    if (this.settings && !this.attaching) {
+      this.list.kept.close(this.settings);
+    }
   }
 
   private clean(): ModuleFailure | undefined {
@@ -202,7 +213,9 @@ export class AttachedModule implements LayerCalls, LayerOwner {
     const ends = [...this.open].map((cancel) => () => cancel('module'));
     const [first, ...more] = [...ends, () => this.cleanup?.()].flatMap((end) => this.attempt(end) ?? []);
     this.cleaning = false;
-    for (const failure of more) this.list.fail(failure); // only logged: the module is gone
+    for (const failure of more) {
+      this.list.fail(failure); // only logged: the module is gone
+    }
     return first;
   }
 
@@ -217,7 +230,9 @@ export class AttachedModule implements LayerCalls, LayerOwner {
   /** The same one for a layer that was taken off and is put on again: its row keeps its elements, and the focus. */
   guardedOf(layer: Layer): Layer {
     const known = this.guarded.get(layer);
-    if (known && !this.has(known)) return known;
+    if (known && !this.has(known)) {
+      return known;
+    }
     const { other } = layer;
     const guarded = guardLayer(other ? this.chart.otherLayer(layer, other, this) : layer, this);
     this.guarded.set(layer, guarded);
@@ -236,7 +251,9 @@ export class AttachedModule implements LayerCalls, LayerOwner {
   /** For what the host or the page calls. Returns whether it went well. */
   run(run: () => void): boolean {
     const failure = this.attempt(run);
-    if (failure) this.list.fail(failure);
+    if (failure) {
+      this.list.fail(failure);
+    }
     return !failure;
   }
 
@@ -254,7 +271,9 @@ export class AttachedModule implements LayerCalls, LayerOwner {
     this.inFrame = inFrame;
     try {
       const result = run();
-      if (isPromise(result)) this.follow(result);
+      if (isPromise(result)) {
+        this.follow(result);
+      }
       return result;
     } finally {
       this.inFrame = before;
@@ -265,8 +284,11 @@ export class AttachedModule implements LayerCalls, LayerOwner {
   private follow(result: PromiseLike<unknown>): void {
     Promise.resolve(result).catch((cause: unknown) => {
       // From its part before the first `await`, which still runs in the frame.
-      if (isThrown(cause, FormatFailure)) this.chart.formatFailed(cause);
-      else this.list.fail(new ModuleFailure(this, cause));
+      if (isThrown(cause, FormatFailure)) {
+        this.chart.formatFailed(cause);
+      } else {
+        this.list.fail(new ModuleFailure(this, cause));
+      }
     });
   }
 }

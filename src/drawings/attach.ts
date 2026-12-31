@@ -74,7 +74,11 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
           return settings.fixed.includes('starts') ? null : (starts: DrawingStarts) => settings.set({ starts });
         },
         share(changes: readonly Change[]) {
-          for (const other of [...charts]) if (other !== own) other.take(changes);
+          for (const other of [...charts]) {
+            if (other !== own) {
+              other.take(changes);
+            }
+          }
         },
       };
       const own: ChartDrawings = new ChartDrawings(chart, store, () => ({
@@ -112,7 +116,9 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
       chart.addMenu({
         items({ area }) {
           const { drawings: all, allHidden: on } = own.state;
-          if (area !== 'plot' || !all.length) return null;
+          if (area !== 'plot' || !all.length) {
+            return null;
+          }
           return {
             about: 'view',
             items: [
@@ -146,7 +152,9 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
       });
       let { opened } = settings;
       settings.watch(() => {
-        if (opened !== settings.opened) own.forget();
+        if (opened !== settings.opened) {
+          own.forget();
+        }
         ({ opened } = settings);
         own.listChanged();
         show();
@@ -158,7 +166,9 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
 
       const toolOf = (id: string, points?: StoredDrawing['points']): AnyTool => {
         const tool = own.toolOf({ tool: id, ...(points && { points }) });
-        if (tool) return tool;
+        if (tool) {
+          return tool;
+        }
         const wanted = own.toolOf({ tool: id }) ? ` for ${points!.length} points` : '';
         throw new RangeError(
           `drawings: there is no tool "${id}"${wanted}. There are: ${current.available.map((each) => each.id).join(', ')}`,
@@ -168,7 +178,9 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
       const wanted = (ref: DrawingRef): StoredDrawing => {
         const key = keyOf(ref);
         const drawing = own.find(key);
-        if (drawing) return drawing;
+        if (drawing) {
+          return drawing;
+        }
         throw new RangeError(`drawings: there is no drawing "${key}"`);
       };
       const pointsFor = (tool: AnyTool, points: readonly Partial<DrawingPoint>[]): readonly DrawingPoint[] => {
@@ -177,7 +189,9 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
           price: price!,
           interval: at,
         }));
-        if (all.length === tool.points && all.every(isPoint)) return all;
+        if (all.length === tool.points && all.every(isPoint)) {
+          return all;
+        }
         throw new RangeError(
           `drawings: "${tool.id}" needs ${tool.points} points, each with a time, a price and an interval`,
         );
@@ -211,8 +225,12 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
         change(drawing, { points, inputs, locked, hidden, upTo }) {
           const { key, tool: id, points: stored } = wanted(drawing);
           const tool = toolOf(id, stored);
-          if (inputs) checkInputs(tool, inputs);
-          if (upTo) parseInterval(upTo);
+          if (inputs) {
+            checkInputs(tool, inputs);
+          }
+          if (upTo) {
+            parseInterval(upTo);
+          }
           own.change(key, { points: points && pointsFor(tool, points), inputs, locked, hidden, upTo });
         },
         keepPrices: (drawing) => own.keepPrices(wanted(drawing).key),
@@ -232,7 +250,9 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
         removeAll: () => own.removeAll(),
         hideAll: (isOn) => own.hideAll(isOn),
         edit(drawing) {
-          if (drawing === null) return panels.edit(null);
+          if (drawing === null) {
+            return panels.edit(null);
+          }
           const { key, tool, points } = wanted(drawing);
           toolOf(tool, points);
           panels.edit(key);
@@ -243,7 +263,9 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
           current = withOptions(current, changes);
           const tool = own.byHand?.tool;
           // Also for another one with its id: the points that are set would not fit it.
-          if (tool && own.toolOf({ tool: tool.id })?.points !== tool.points) own.pick(null);
+          if (tool && own.toolOf({ tool: tool.id })?.points !== tool.points) {
+            own.pick(null);
+          }
           own.listChanged();
           show();
         },

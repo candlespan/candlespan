@@ -40,12 +40,16 @@ export class CrashNote {
    */
   begins(versionId: string, bars: number): (ran: boolean) => void {
     const ended = this.ended.get(versionId) ?? 0;
-    if (bars < 2 * ended) return () => {};
+    if (bars < 2 * ended) {
+      return () => {};
+    }
     const run = { versionId };
     this.running.add(run);
     this.write();
     return (ran) => {
-      if (ran) this.ended.set(versionId, Math.max(bars, this.ended.get(versionId) ?? 0));
+      if (ran) {
+        this.ended.set(versionId, Math.max(bars, this.ended.get(versionId) ?? 0));
+      }
       this.running.delete(run);
       this.write();
     };
@@ -65,14 +69,21 @@ export class CrashNote {
   }
 
   private read(): void {
-    if (this.isRead) return;
+    if (this.isRead) {
+      return;
+    }
     this.use((place) => {
       const note = place.read();
       const left: unknown = JSON.parse(note ?? '[]');
-      if (!Array.isArray(left) || !left.every((each) => typeof each === 'string'))
+      if (!Array.isArray(left) || !left.every((each) => typeof each === 'string')) {
         throw new TypeError('it is no list of versions');
+      }
       // What this page has written there itself has ended no page.
-      if (note !== this.written) for (const versionId of left) this.before.add(versionId);
+      if (note !== this.written) {
+        for (const versionId of left) {
+          this.before.add(versionId);
+        }
+      }
       this.written = note;
       this.isRead = true;
     });
@@ -82,7 +93,9 @@ export class CrashNote {
     this.read();
     const versions = new Set([...this.before, ...[...this.running].map(({ versionId }) => versionId)]);
     const note = versions.size ? JSON.stringify([...versions]) : null;
-    if (note === this.written) return;
+    if (note === this.written) {
+      return;
+    }
     this.use((place) => {
       place.write(note);
       this.written = note;
@@ -91,7 +104,9 @@ export class CrashNote {
 
   /** The place is code of the page. One that throws is not used again. */
   private use(work: (place: NonNullable<Place>) => void): void {
-    if (!this.place) return;
+    if (!this.place) {
+      return;
+    }
     try {
       work(this.place);
     } catch (cause) {

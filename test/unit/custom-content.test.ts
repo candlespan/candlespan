@@ -48,7 +48,9 @@ function opened(kind: string, inner: { tag: string; popover?: string }) {
   const made = make(kind, {
     content(element: unknown) {
       const other = page.createElement(inner.tag);
-      if (inner.popover) other.setAttribute('popover', inner.popover);
+      if (inner.popover) {
+        other.setAttribute('popover', inner.popover);
+      }
       other.append(innerField);
       (element as DomElement).append(field, other);
     },
@@ -63,7 +65,9 @@ function opened(kind: string, inner: { tag: string; popover?: string }) {
   } as unknown as ModuleChart) as unknown as { api: { isOpen: boolean; open(): void } };
   api.open();
   const escape = (from: DomElement, values: object = {}, path: object[] = []) => {
-    for (let each: DomElement | null = from; each; each = each.parentNode) path.push(each);
+    for (let each: DomElement | null = from; each; each = each.parentNode) {
+      path.push(each);
+    }
     from.fire('keydown', { key: 'Escape', composedPath: () => path, ...values });
     return api.isOpen;
   };

@@ -44,7 +44,9 @@ export function picture(options: PictureOptions = {}): ChartModule<'picture', Pi
         const logo = wanted?.logo ? loadLogo(wanted.logo).catch((error: unknown) => (flawed(error), null)) : null;
         // What the page has just changed is in the next frame.
         const [image] = await Promise.all([logo, inside && nextFrame(inside.picture)]);
-        if (!inside) throw new Error('picture: there is no chart to be seen');
+        if (!inside) {
+          throw new Error('picture: there is no chart to be seen');
+        }
         const caption = wanted && { text: captionOf(state, Date.now()), by: wanted.text ?? '', logo: image };
         const canvas = compose(inside.dom, caption);
         return new Promise((done, fail) =>

@@ -224,7 +224,9 @@ test('while the record cannot be stored the chart says that the price was reache
   const { chart, onFire, setBroken } = await watching();
   setBroken(true);
   await chart.send(bar(0, 101));
-  for (const milliseconds of [1000, 2000]) await chart.pass(milliseconds);
+  for (const milliseconds of [1000, 2000]) {
+    await chart.pass(milliseconds);
+  }
   expect(chart.notice).toBe('AAPL reached 100.00, but this cannot be saved. Trying again');
   await chart.show('MSFT');
   await chart.pass(4000);
@@ -496,7 +498,9 @@ test('a record that cannot be stored is tried again after 1, 2, 4 and 8 seconds,
     const before = store.mock.calls.length;
     clock.advance(1000);
     await settle();
-    if (store.mock.calls.length === before) continue;
+    if (store.mock.calls.length === before) {
+      continue;
+    }
     tries.push(second);
     stored.push(!here.notStored);
   }

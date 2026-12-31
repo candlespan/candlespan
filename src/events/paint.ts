@@ -72,7 +72,9 @@ export function paintSign(painter: Painter, sign: Sign, looks: Looks, colors: Si
   if (isAtPrice) {
     const side = buys ? 'buy' : 'sell';
     triangle(painter, barX, side === 'buy' ? y - 7 : y + 7, side, colors, own ? colors.clear(own) : sideColor);
-    if (count) write(barX + WIDE + 4, count, { background: colors.background });
+    if (count) {
+      write(barX + WIDE + 4, count, { background: colors.background });
+    }
     return { sign, halfWidth: WIDE + (count ? 2 + count.length * DIGIT : 0), halfHeight: HIGH / 2 + 1 };
   }
   const isGap = total === 1 && typeof first.place === 'object' && first.place?.by === 'gap';
@@ -85,14 +87,18 @@ export function paintSign(painter: Painter, sign: Sign, looks: Looks, colors: Si
   const inner = symbol + (count ? 3 + count.length * (isTight ? 6 : DIGIT) : 0) + (isGap ? 9 : 0);
   const half = Math.max(0, inner - BADGE + 8) / 2;
   // Where the bar is, if the sign had to stay inside of the plot.
-  if (Math.abs(barX - x) > 1) painter.line([x + Math.sign(barX - x) * (half + BADGE / 2), y, barX, y], 1.5, color);
+  if (Math.abs(barX - x) > 1) {
+    painter.line([x + Math.sign(barX - x) * (half + BADGE / 2), y, barX, y], 1.5, color);
+  }
   // Its ends are round: a line without a length is a dot.
   const body = [x - half, y, x + half, y];
   painter.line(body, BADGE + 3, colors.background);
   painter.line(body, BADGE, color);
   painter.line(body, BADGE - 3, colors.background);
   // Hollow: it is from before this bar.
-  if (!isGap) painter.line(body, BADGE - 3, color, 0.16);
+  if (!isGap) {
+    painter.line(body, BADGE - 3, color, 0.16);
+  }
   const left = x - inner / 2;
   const middle = left + symbol / 2;
   if (isMixed) {
@@ -106,10 +112,18 @@ export function paintSign(painter: Painter, sign: Sign, looks: Looks, colors: Si
     }
   } else if (isTrade) {
     const [aside, size] = buys && sells ? (isTight ? [3.5, 0.5] : [5, 0.7]) : [0, 0.7];
-    if (buys) triangle(painter, middle - aside, y - size * 5.7, 'buy', colors, own ? color : colors.up, size);
-    if (sells) triangle(painter, middle + aside, y + size * 5.7, 'sell', colors, own ? color : colors.down, size);
-  } else write(middle, looks.mark(kinds[0]!), { align: 'center' });
-  if (count) write(left + symbol + 3, count, { size: isTight ? 10 : 11 });
+    if (buys) {
+      triangle(painter, middle - aside, y - size * 5.7, 'buy', colors, own ? color : colors.up, size);
+    }
+    if (sells) {
+      triangle(painter, middle + aside, y + size * 5.7, 'sell', colors, own ? color : colors.down, size);
+    }
+  } else {
+    write(middle, looks.mark(kinds[0]!), { align: 'center' });
+  }
+  if (count) {
+    write(left + symbol + 3, count, { size: isTight ? 10 : 11 });
+  }
   if (isGap) {
     const to = x + inner / 2;
     painter.line([to - 7, y, to, y, NaN, NaN, to - 3, y - 3, to, y, to - 3, y + 3], 1.2, colors.text);

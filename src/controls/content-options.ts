@@ -34,18 +34,30 @@ export function contentSettings<Options extends ContentOptions>(
   current: Partial<Options>,
   changes: Partial<Options>,
 ): { options: Partial<Options>; settings: ContentSettings } {
-  if (typeof changes !== 'object' || changes === null) throw wrong('options must be an object');
+  if (typeof changes !== 'object' || changes === null) {
+    throw wrong('options must be an object');
+  }
   const unknown = Object.keys(changes).find((key) => !KNOWN.includes(key) && !more.includes(key));
-  if (unknown !== undefined) throw wrong(`unknown option "${unknown}"`);
+  if (unknown !== undefined) {
+    throw wrong(`unknown option "${unknown}"`);
+  }
   const options = { ...current, ...changes };
   const { title, content, button = {}, width = usualWidth, keep = false, onOpenChange } = options;
-  if (typeof title !== 'string' || !title.trim()) throw wrong('"title" must be a text');
-  if (typeof content !== 'function') throw wrong('"content" must be a function');
-  if (typeof width !== 'number' || !(width > 0 && width < Infinity))
+  if (typeof title !== 'string' || !title.trim()) {
+    throw wrong('"title" must be a text');
+  }
+  if (typeof content !== 'function') {
+    throw wrong('"content" must be a function');
+  }
+  if (typeof width !== 'number' || !(width > 0 && width < Infinity)) {
     throw wrong(`"width" must be a number above 0, got ${String(width)}`);
-  if (typeof keep !== 'boolean') throw wrong('"keep" must be true or false');
-  if (onOpenChange !== undefined && typeof onOpenChange !== 'function')
+  }
+  if (typeof keep !== 'boolean') {
+    throw wrong('"keep" must be true or false');
+  }
+  if (onOpenChange !== undefined && typeof onOpenChange !== 'function') {
     throw wrong('"onOpenChange" must be a function');
+  }
   const inButton = (reason: string) => wrong(`button: ${reason}`);
   const ofButton = button === false ? null : buttonSettings(inButton, { label: title }, button);
   return { options, settings: { title, content, button: ofButton, width, keep, onOpenChange } };

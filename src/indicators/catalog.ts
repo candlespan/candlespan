@@ -70,28 +70,45 @@ export class Catalog {
     );
     this.single = single;
     this.lists = lists;
-    for (const each of before) if (!lists.includes(each)) this.guard(each, 'left', () => each.stop?.());
-    for (const each of lists) if (!before.includes(each) && this.lists.includes(each)) this.watch(each);
+    for (const each of before) {
+      if (!lists.includes(each)) {
+        this.guard(each, 'left', () => each.stop?.());
+      }
+    }
+    for (const each of lists) {
+      if (!before.includes(each) && this.lists.includes(each)) {
+        this.watch(each);
+      }
+    }
   }
 
   find(id: string): Found {
     const watched = this.listOf(id);
-    if (!watched) return { is: 'unknown' };
+    if (!watched) {
+      return { is: 'unknown' };
+    }
     const { list, source } = watched;
     const definition = list.definitions.get(id);
-    if (definition) return { is: 'there', definition, source };
+    if (definition) {
+      return { is: 'there', definition, source };
+    }
     const unfinished = list.unfinished.get(id);
-    if (unfinished) return { is: 'unfinished', name: unfinished.name, note: unfinished.note };
+    if (unfinished) {
+      return { is: 'unfinished', name: unfinished.name, note: unfinished.note };
+    }
     const { status, problem, missing } = list;
-    if (list.refused.has(id) || status === 'failed' || (status === 'ready' && problem))
+    if (list.refused.has(id) || status === 'failed' || (status === 'ready' && problem)) {
       return { is: 'not loaded', reason: problem ?? null, source };
+    }
     return status === 'loading' ? { is: 'loading', source } : { is: 'missing', says: missing, source };
   }
 
   /** Of the menu, the single ones first. */
   get groups(): readonly Group[] {
     const later = this.lists.flatMap(({ source, list: { groups, status } }): Group[] => {
-      if (groups.length) return groups.map((group) => ({ ...group, source, status: 'ready' }));
+      if (groups.length) {
+        return groups.map((group) => ({ ...group, source, status: 'ready' }));
+      }
       return status === 'ready'
         ? []
         : [{ title: null, indicators: [], source, status: status === 'failed' ? 'not loaded' : status }];
@@ -111,7 +128,9 @@ export class Catalog {
   /** Loads the list again that this id belongs to. */
   reload(id: string): void {
     const watched = this.listOf(id);
-    if (watched) this.guard(watched, 'loaded again', () => watched.source.reload());
+    if (watched) {
+      this.guard(watched, 'loaded again', () => watched.source.reload());
+    }
   }
 
   destroy(): void {
@@ -128,12 +147,18 @@ export class Catalog {
       // It may call before `watch` has returned, and after it has left.
       const heard = () => watched.stop && this.lists.includes(watched) && this.read(watched) && this.changed();
       const stop = watched.source.watch(heard);
-      if (typeof stop !== 'function') throw new TypeError('"watch" has to return a function');
+      if (typeof stop !== 'function') {
+        throw new TypeError('"watch" has to return a function');
+      }
       watched.stop = stop;
     });
-    if (!watched.stop) watched.list = UNREADABLE;
-    else if (this.lists.includes(watched)) this.read(watched);
-    else this.guard(watched, 'left', watched.stop);
+    if (!watched.stop) {
+      watched.list = UNREADABLE;
+    } else if (this.lists.includes(watched)) {
+      this.read(watched);
+    } else {
+      this.guard(watched, 'left', watched.stop);
+    }
   }
 
   /** Whether it has another state now that `changed` has to hear of. */
@@ -151,10 +176,16 @@ export class Catalog {
       faults.push(because(`The list "${watched.prefix}" cannot be read`, cause));
     }
     // While it was asked it told of a newer state, and that one is read.
-    if (turn !== watched.reads) return false;
+    if (turn !== watched.reads) {
+      return false;
+    }
     const isNew = state !== watched.state;
-    if (isNew) Object.assign(watched, { state, list });
-    for (const fault of faults) this.tell(watched, fault);
+    if (isNew) {
+      Object.assign(watched, { state, list });
+    }
+    for (const fault of faults) {
+      this.tell(watched, fault);
+    }
     return isNew && state === watched.state && this.lists.includes(watched);
   }
 
@@ -168,7 +199,9 @@ export class Catalog {
 
   /** Once, and not again with every state. */
   private tell({ reported }: Watched, error: Error): void {
-    if (reported.has(error.message)) return;
+    if (reported.has(error.message)) {
+      return;
+    }
     reported.add(error.message);
     this.report(error);
   }

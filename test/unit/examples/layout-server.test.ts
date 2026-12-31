@@ -23,7 +23,9 @@ afterEach(() => void running.close());
 function storageOf(user: string): Required<Omit<LayoutStorage, 'watch'>> {
   async function ask<T>(path = '', init?: RequestInit): Promise<T> {
     const response = await fetch(`${address}/users/${user}/layouts${path}`, init);
-    if (!response.ok) throw new Error(`${response.status}`);
+    if (!response.ok) {
+      throw new Error(`${response.status}`);
+    }
     return (await response.json()) as T;
   }
   return {

@@ -37,7 +37,9 @@ test('Enter in a field never submits a form of the page around the chart', async
   for (const name of ['Color', 'Line width']) {
     await field(page, name).focus();
     await page.keyboard.press('Enter');
-    if (name === 'Color') await page.keyboard.press('Escape');
+    if (name === 'Color') {
+      await page.keyboard.press('Escape');
+    }
   }
   const submits = () => page.evaluate(() => (window as unknown as { submits: string[] }).submits);
   expect(await submits()).toEqual([]);
@@ -87,7 +89,9 @@ test('a chart that is higher than the window: the form comes into view, and so d
     await opener.click();
     await expect(form(page)).toBeInViewport();
     await expect(field(page, name === 'RSI 14' ? 'Length' : 'Fast length')).toBeInViewport({ ratio: 1 });
-    if (name === 'RSI 14') await expect(form(page)).toBeInViewport({ ratio: 0.99 });
+    if (name === 'RSI 14') {
+      await expect(form(page)).toBeInViewport({ ratio: 0.99 });
+    }
     await page.keyboard.press('Escape');
     await expect(opener).toBeFocused();
     await expect(opener).toBeInViewport({ ratio: 0.99 });
@@ -142,8 +146,9 @@ const trapFocus = (page: Page) =>
     document.body.append(trap);
     trap.append(window.chart.box);
     new MutationObserver((changes) => {
-      if (document.activeElement === document.body && changes.some(({ removedNodes }) => removedNodes.length))
+      if (document.activeElement === document.body && changes.some(({ removedNodes }) => removedNodes.length)) {
         trap.focus();
+      }
     }).observe(trap, { childList: true, subtree: true });
   });
 

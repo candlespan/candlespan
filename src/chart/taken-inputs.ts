@@ -59,23 +59,33 @@ export class TakenInputs {
         (_, name: keyof InputGesture) =>
         (...args: never[]) => {
           let answer: unknown = name === 'crossOn' ? undefined : true;
-          if (name === 'release') this.up = args[0]!;
-          if (!module.left) module.run(() => void (answer = (given[name] as (...args: never[]) => unknown)(...args)));
+          if (name === 'release') {
+            this.up = args[0]!;
+          }
+          if (!module.left) {
+            module.run(() => void (answer = (given[name] as (...args: never[]) => unknown)(...args)));
+          }
           // Not after a call that it has made in there.
-          if (name === 'release') this.up = null;
+          if (name === 'release') {
+            this.up = null;
+          }
           return answer;
         },
     });
     /** The input hears of it last: it may take the input again. */
     const end = (reason: string, told = true) => {
-      if (isOver) return;
+      if (isOver) {
+        return;
+      }
       isOver = true;
       module.open.delete(end);
       const { up } = this;
       if (this.own === own) {
         this.own = null;
         chart.input.hold(false);
-        if (up) this.rest(up);
+        if (up) {
+          this.rest(up);
+        }
         chart.changed();
       }
       module.run(() => given.end(reason, told));
@@ -89,8 +99,9 @@ export class TakenInputs {
       }
       // Somebody who has heard of it may have taken it again, or closed it. The input hears of that after this call.
       const lost = chart.isClosed() ? 'input' : call !== this.calls && 'taken';
-      if (lost) queueMicrotask(() => end(lost));
-      else if (!isOver) {
+      if (lost) {
+        queueMicrotask(() => end(lost));
+      } else if (!isOver) {
         this.own = own;
         chart.changed();
       }
@@ -98,7 +109,9 @@ export class TakenInputs {
     return {
       end: () => end('taken', false),
       cross: (at) => {
-        if (!isOver) gesture.cross(at);
+        if (!isOver) {
+          gesture.cross(at);
+        }
       },
     };
   }
@@ -110,13 +123,17 @@ export class TakenInputs {
 
   /** Ends what is pressed or held, and the input goes on. An Escape without any of that ends the input. */
   cancel(reason: HitEnd): void {
-    if (!this.gesture?.cancel(reason) && reason === 'escape') this.drop(reason);
+    if (!this.gesture?.cancel(reason) && reason === 'escape') {
+      this.drop(reason);
+    }
   }
 
   /** Ends what is held, then the input. */
   drop(reason: HitEnd): void {
     this.own?.end(reason);
-    if (reason === 'destroyed') this.rested();
+    if (reason === 'destroyed') {
+      this.rested();
+    }
   }
 
   private rest(point: Point): void {

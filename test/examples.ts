@@ -33,16 +33,21 @@ async function build(name: 'vite' | 'react' | 'vue' | 'svelte' | 'angular'): Pro
   // `npm install` would keep the copy of an older build.
   await command(cwd, 'npm ci --no-audit --no-fund');
   await command(cwd, 'npm run build');
-  if (name === 'react' || name === 'vue')
+  if (name === 'react' || name === 'vue') {
     await command(cwd, 'npx vite build --mode development --outDir dist/dev', { NODE_ENV: 'development' });
-  if (name === 'angular') await command(cwd, 'npx ng build --configuration development --output-path dist/dev');
+  }
+  if (name === 'angular') {
+    await command(cwd, 'npx ng build --configuration development --output-path dist/dev');
+  }
 }
 
 function checkSources(): Promise<void> {
   const [first, ...others] = ['vite', 'react', 'vue', 'svelte', 'angular'].map((name) =>
     readFileSync(join(example(name), 'src/datafeed.ts'), 'utf8'),
   );
-  for (const other of others) assert.equal(other, first, 'the copies of datafeed.ts differ');
+  for (const other of others) {
+    assert.equal(other, first, 'the copies of datafeed.ts differ');
+  }
   // The plain JavaScript one has no build that would check its JSDoc types.
   return command(root, 'npx tsc -p test/plain-js.tsconfig.json');
 }
@@ -85,7 +90,9 @@ async function serve(directory: string): Promise<{ url: string; close(): void }>
     const path = new URL(request.url!, 'http://localhost').pathname;
     const file = join(directory, path.endsWith('/') ? `${path}index.html` : path);
     try {
-      if (!(file + sep).startsWith(join(directory, sep))) throw new Error('outside');
+      if (!(file + sep).startsWith(join(directory, sep))) {
+        throw new Error('outside');
+      }
       const body = await readFile(file);
       response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(body);
     } catch {
@@ -144,7 +151,9 @@ async function check(
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(String(error)));
     page.on('console', (message) => {
-      if (message.type() === 'error') errors.push(message.text());
+      if (message.type() === 'error') {
+        errors.push(message.text());
+      }
     });
     const binance = await fakeBinance(page);
     if (work === 'react') {
@@ -192,7 +201,9 @@ async function check(
         for (let i = 0; i < data.length; i += 4) {
           for (const [what, color] of Object.entries(wanted)) {
             // Blending rounds.
-            if (color.every((value, channel) => Math.abs(value - data[i + channel]!) <= 2)) found.add(what);
+            if (color.every((value, channel) => Math.abs(value - data[i + channel]!) <= 2)) {
+              found.add(what);
+            }
           }
         }
         return [...found].sort();
@@ -221,10 +232,14 @@ async function check(
     const done = () => page.evaluate(() => (window as unknown as { work: number }).work);
     const before = work ? await done() : 0;
     const old = await picture();
-    for (let step = 1; step <= 5; step++) binance.tick(PRICES.BTCUSDT! + step);
+    for (let step = 1; step <= 5; step++) {
+      binance.tick(PRICES.BTCUSDT! + step);
+    }
     await named('BTCUSDT', '1m', PRICES.BTCUSDT! + 5);
     await expect.poll(picture, { message: 'the last candle moves' }).not.toBe(old);
-    if (work) assert.equal(await done(), before, 'a live price made the framework work');
+    if (work) {
+      assert.equal(await done(), before, 'a live price made the framework work');
+    }
 
     binance.disconnect();
     await expect(state).toHaveText('Not live');
@@ -235,7 +250,9 @@ async function check(
       'one subscription after a reconnect',
     );
     // Shows that the counter counts.
-    if (work) assert.ok((await done()) > before, 'the counter of the framework never moved');
+    if (work) {
+      assert.ok((await done()) > before, 'the counter of the framework never moved');
+    }
 
     await chart
       .locator('canvas')
@@ -261,9 +278,13 @@ async function check(
 
     // Again: the subscription that update() started has to be as quiet as the first one.
     const switched = work ? await done() : 0;
-    for (let step = 1; step <= 5; step++) binance.tick(PRICES.ETHUSDT! + step);
+    for (let step = 1; step <= 5; step++) {
+      binance.tick(PRICES.ETHUSDT! + step);
+    }
     await named('ETHUSDT', '1m', PRICES.ETHUSDT! + 5);
-    if (work) assert.equal(await done(), switched, 'a live price made the framework work after a symbol change');
+    if (work) {
+      assert.equal(await done(), switched, 'a live price made the framework work after a symbol change');
+    }
 
     await page.getByLabel('Interval').selectOption('1D');
     await named('ETHUSDT', '1D', PRICES.ETHUSDT!);
@@ -396,7 +417,9 @@ try {
       ...targets.map((each) => check(withoutWebGl, { ...each, name: `${each.name} without WebGL2` })),
     ]);
     const failed = results.flatMap((result) => (result.status === 'rejected' ? [result.reason as Error] : []));
-    if (failed.length) throw new AggregateError(failed, failed.map((error) => error.message).join('\n\n'));
+    if (failed.length) {
+      throw new AggregateError(failed, failed.map((error) => error.message).join('\n\n'));
+    }
   }
 } finally {
   await Promise.all([browser.close(), withoutWebGl.close()]);

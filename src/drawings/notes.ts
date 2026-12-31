@@ -25,7 +25,9 @@ export function addMissingNote(
       // Not now: the chart is in the middle of a frame.
       queueMicrotask(changed);
     }
-    if (!missing) return null;
+    if (!missing) {
+      return null;
+    }
     setText(opener, text('Drawings that start earlier: {count}', { count: missing }));
     opener.disabled = press() === null;
     return { x: EDGE, y: (height - element.offsetHeight) / 2 };

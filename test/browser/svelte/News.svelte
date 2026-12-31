@@ -9,7 +9,9 @@
     window.news.push('mounted');
     return () => window.news.push('unmounted');
   });
-  if (window.newsFails) throw new Error('no news');
+  if (window.newsFails) {
+    throw new Error('no news');
+  }
 </script>
 
 <form>

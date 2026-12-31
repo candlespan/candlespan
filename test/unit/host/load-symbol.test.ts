@@ -6,7 +6,9 @@ import { FakeChart, fakeModule, labels, row } from '../../helpers/fake-module.ts
 
 const loads = (name: string, ...symbols: string[]) =>
   fakeModule(name, (chart) => {
-    for (const symbol of symbols) chart.loadSymbol(otherSymbols, symbol);
+    for (const symbol of symbols) {
+      chart.loadSymbol(otherSymbols, symbol);
+    }
   });
 
 test('the module leaves: its symbols are removed before its cleanup, those of others stay', () => {
@@ -23,7 +25,9 @@ test('one that is removed is forgotten: whoever loads one after the other holds 
   const chart = new FakeChart();
   const module = loads('a');
   chart.host.set([module]);
-  for (const symbol of ['SPX', 'NDX', 'DAX']) module.charts[0]!.loadSymbol(otherSymbols, symbol).remove();
+  for (const symbol of ['SPX', 'NDX', 'DAX']) {
+    module.charts[0]!.loadSymbol(otherSymbols, symbol).remove();
+  }
   const { open, unwatch } = chart.loaded[0]!.owner as AttachedModule;
   expect([open.size, unwatch.length]).toEqual([0, 0]);
   chart.host.set([]);

@@ -55,7 +55,9 @@ export const localLayouts = (user: string): LayoutsHere => layoutsIn(user);
  * only while the page is open and shows the symbol, so some can be missed. No other device has them. One object is enough for all charts of a page.
  */
 export function localAlerts({ user, feed }: { readonly user: string; readonly feed: string }): AlertsHere {
-  if (typeof feed !== 'string' || !feed) throw new TypeError('localAlerts: "feed" must be a text');
+  if (typeof feed !== 'string' || !feed) {
+    throw new TypeError('localAlerts: "feed" must be a text');
+  }
   return alertsIn(user, feed);
 }
 

@@ -158,7 +158,9 @@ test('legend: false and priceAxis: false: the text stays, and it is about a pict
   const format = (fails: boolean) =>
     page.evaluate((fails) => {
       const format = (price: number) => {
-        if (fails) throw new Error('no format');
+        if (fails) {
+          throw new Error('no format');
+        }
         return String(price);
       };
       window.chart.chart.update({ priceAxis: { format }, legend: {} });
@@ -205,7 +207,9 @@ for (const width of [1280, 390]) {
       const boxes = await Promise.all(parts.map(async (part) => (await part.boundingBox())!));
       for (const [i, box] of boxes.entries()) {
         await expect(parts[i]!).toBeVisible();
-        if (i) expect(box.y).toBeGreaterThanOrEqual(boxes[i - 1]!.y + boxes[i - 1]!.height);
+        if (i) {
+          expect(box.y).toBeGreaterThanOrEqual(boxes[i - 1]!.y + boxes[i - 1]!.height);
+        }
       }
       // What the type wants has a margin that is a share of the height, and room for the legend.
       const { min, max } = (await shown(page)).range;
@@ -230,8 +234,11 @@ test('a range by hand stays through both switches, one below 0 fits again', asyn
   /** Linear or not, and the range by hand and the one that is drawn. */
   const after = async (logarithmic: boolean) => {
     await page.evaluate((logarithmic) => {
-      if (logarithmic) window.chart.chart.update({ modules: [(window.scales = window.harness.logScale())] });
-      else window.scales.set({});
+      if (logarithmic) {
+        window.chart.chart.update({ modules: [(window.scales = window.harness.logScale())] });
+      } else {
+        window.scales.set({});
+      }
     }, logarithmic);
     const { manual, range } = await shown(page);
     expect(await scale(page)).toBe(logarithmic ? 'logarithmic' : 'linear');
@@ -266,8 +273,9 @@ test('a lower band below 0 has a gap, and Log stays', async ({ page }) => {
       draw(painter, { from, to, x, y }) {
         const values = Array.from({ length: to - from + 1 }, (_, i) => (i % 2 ? -5 : 5));
         // Level pieces, or there would be none between two points that have a place.
-        for (const [i, value] of values.entries())
+        for (const [i, value] of values.entries()) {
           painter.line([x(from + i), y(value), x(from + i) + 4, y(value)], 2, '#ffff00');
+        }
         painter.axisLabel(-5, 'below', '#ffff00');
         painter.axisLabel(5, 'above', '#ffff00');
       },

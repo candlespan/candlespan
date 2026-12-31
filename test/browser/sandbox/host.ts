@@ -26,9 +26,13 @@ const send = (message: ToFrame, port?: MessagePort) =>
 function heard<T>(read: (message: FromFrame) => T | undefined): Promise<T> {
   return new Promise((resolve) => {
     const listener = ({ source, data }: MessageEvent<FromFrame>) => {
-      if (source !== frame.contentWindow) return;
+      if (source !== frame.contentWindow) {
+        return;
+      }
       const result = read(data);
-      if (result === undefined) return;
+      if (result === undefined) {
+        return;
+      }
       removeEventListener('message', listener);
       resolve(result);
     };
@@ -42,7 +46,9 @@ const later = <T>(milliseconds: number, value: T) =>
 const sandboxHost = {
   open(url: string, { sandbox = true } = {}): Promise<Opened> {
     frame = document.createElement('iframe');
-    if (sandbox) frame.setAttribute('sandbox', 'allow-scripts');
+    if (sandbox) {
+      frame.setAttribute('sandbox', 'allow-scripts');
+    }
     frame.hidden = true;
     const refused = new Promise<Opened>((resolve) =>
       document.addEventListener('securitypolicyviolation', () => resolve('refused'), { once: true }),
@@ -64,8 +70,12 @@ const sandboxHost = {
     );
     const started = new Promise<Started>((resolve) => {
       port1.onmessage = ({ data }: MessageEvent<FromWorker>) => {
-        if (data.is === 'ready') resolve({ worker, ready: true });
-        if (data.is === 'unsafe') resolve({ unsafe: data.why });
+        if (data.is === 'ready') {
+          resolve({ worker, ready: true });
+        }
+        if (data.is === 'unsafe') {
+          resolve({ unsafe: data.why });
+        }
       };
     });
     send({ candlespan: 1, is: 'start', worker, code }, port2);
@@ -88,12 +98,20 @@ const sandboxHost = {
     return new Promise((resolve) => {
       let timer: ReturnType<typeof setTimeout>;
       port.onmessage = ({ data }: MessageEvent<FromWorker>) => {
-        if (!('run' in data) || data.run !== run) return;
-        if (data.is === 'begins')
+        if (!('run' in data) || data.run !== run) {
+          return;
+        }
+        if (data.is === 'begins') {
           timer = setTimeout(() => void sandboxHost.end(worker).then((ended) => resolve({ ended })), limit);
-        else clearTimeout(timer);
-        if (data.is === 'problem') resolve({ problem: data.problem });
-        if (data.is !== 'values') return;
+        } else {
+          clearTimeout(timer);
+        }
+        if (data.is === 'problem') {
+          resolve({ problem: data.problem });
+        }
+        if (data.is !== 'values') {
+          return;
+        }
         const lists = Object.entries(data.values).map(([name, list]) => [
           name,
           Array.from(list as Float64Array, (value) => (Number.isNaN(value) ? null : value)),

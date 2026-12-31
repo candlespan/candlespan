@@ -33,12 +33,16 @@ export class LayerData {
 
   /** These layers hear of the same data again with the next `update`. */
   tellAgain(layers: readonly Layer[]): void {
-    for (const layer of layers) this.again.add(layer);
+    for (const layer of layers) {
+      this.again.add(layer);
+    }
   }
 
   /** Null without a bar. */
   update(panes: readonly PaneSource[], data: Data | null): void {
-    if (!data) return this.cleared();
+    if (!data) {
+      return this.cleared();
+    }
     const { bars, symbol, complete, interval } = this.data ?? {};
     if (bars !== data.bars || symbol !== data.symbol || complete !== data.complete || interval !== data.interval) {
       this.data = data;
@@ -48,18 +52,26 @@ export class LayerData {
     const { told, again, batch } = this;
     const { since } = this;
     // Now, and not when it is asked for: a layer can ask in its own `update`.
-    for (const layer of again) told.delete(layer);
+    for (const layer of again) {
+      told.delete(layer);
+    }
     again.clear();
     const layers = new Set(panes.flatMap(layersOf));
     // Nobody has told one that was off the chart what came for its layers alone, such as a price of another symbol.
-    for (const layer of this.shown) if (!layers.has(layer)) told.delete(layer);
+    for (const layer of this.shown) {
+      if (!layers.has(layer)) {
+        told.delete(layer);
+      }
+    }
     this.shown = layers;
     // Before the layers: one of them can bring another price, which waits for the next frame.
     this.since = null;
     try {
       for (const layer of layers) {
         const last = told.get(layer);
-        if (last === batch) continue;
+        if (last === batch) {
+          continue;
+        }
         const { retries } = this;
         // It is about the bars of the batch before. A layer that fails can stop halfway, and then nothing is certain.
         const changedFrom = last === batch - 1 ? data.changedFrom : 0;
@@ -90,7 +102,9 @@ export class LayerData {
   }
 
   private forgetRejected(): void {
-    for (const layer of this.rejected) this.told.delete(layer);
+    for (const layer of this.rejected) {
+      this.told.delete(layer);
+    }
     this.rejected.clear();
   }
 }

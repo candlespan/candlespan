@@ -8,11 +8,18 @@ type Text = ModuleChart['text'];
 /** Quiet: it says the same at every start, or comes by itself. */
 export function noteOf({ why, says }: Pick<WaitingItem, 'why' | 'says'>, text: Text): NonNullable<LegendRow['note']> {
   const reason = says && shownText(text, says);
-  if (why === 'not loaded')
+  if (why === 'not loaded') {
     return { text: reason ? text('not loaded: {reason}', { reason }) : text('not loaded'), kind: 'error' };
-  if (why === 'unfinished') return { text: reason!, kind: 'error' };
-  if (why === 'missing' || why === 'denied') return { text: reason!, kind: 'quiet' };
-  if (why === 'loading') return { text: text('loading'), kind: 'quiet' };
+  }
+  if (why === 'unfinished') {
+    return { text: reason!, kind: 'error' };
+  }
+  if (why === 'missing' || why === 'denied') {
+    return { text: reason!, kind: 'quiet' };
+  }
+  if (why === 'loading') {
+    return { text: text('loading'), kind: 'quiet' };
+  }
   return {
     text: why === 'unknown' ? text('not available here') : text('its settings do not fit any more'),
     kind: 'quiet',
@@ -37,12 +44,16 @@ export function waitingLayer(
     legend: legendRows(() => {
       const label = name === null ? entry.id : text(name);
       const actions: NonNullable<LegendRow['actions']>[number][] = [];
-      if (why === 'not loaded')
+      if (why === 'not loaded') {
         actions.push({ icon: 'again', label: text('Try again: {indicator}', { indicator: label }), run: reload });
+      }
       const show = why === 'unfinished' ? editor() : undefined;
-      if (show) actions.push({ icon: 'edit', label: text('Edit {indicator}', { indicator: label }), run: show });
-      if (why !== 'loading' && canRemove())
+      if (show) {
+        actions.push({ icon: 'edit', label: text('Edit {indicator}', { indicator: label }), run: show });
+      }
+      if (why !== 'loading' && canRemove()) {
         actions.push({ icon: 'remove', label: text('Remove {indicator}', { indicator: label }), run: remove });
+      }
       return {
         key: entry.id,
         note: noteOf(item, text),

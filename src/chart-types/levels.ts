@@ -31,10 +31,14 @@ export class Levels {
 
   /** The price of what was chosen. The same object as long as it is the same price. */
   read(type: ChartTypeDefinition, { id, level }: TypeChoice): TypeLevel | undefined {
-    if (!type.level || id !== type.id || level === undefined) return (this.now = undefined);
+    if (!type.level || id !== type.id || level === undefined) {
+      return (this.now = undefined);
+    }
     try {
       const next = readLevel(level);
-      if (JSON.stringify(next) !== JSON.stringify(this.now)) this.now = next;
+      if (JSON.stringify(next) !== JSON.stringify(this.now)) {
+        this.now = next;
+      }
     } catch {
       this.now = undefined; // broken, or of a newer version: its row asks for another one
     }
@@ -46,20 +50,25 @@ export class Levels {
     const { state, shown: data } = this;
     const bar = data?.bars.at(-1);
     const level = { symbol: state!.symbol, price };
-    if (bar && data) return { ...level, lastBar: { time: bar.time, interval: data.interval, open: bar.open } };
+    if (bar && data) {
+      return { ...level, lastBar: { time: bar.time, interval: data.interval, open: bar.open } };
+    }
     return (this.given = level);
   }
 
   layer(type: ChartTypeDefinition, isMenu: boolean): ChartTypeDefinition {
-    if (!type.level) return type;
+    if (!type.level) {
+      return type;
+    }
     this.watch();
     const { chart, changed } = this;
     const open = (button: HTMLElement) => {
-      if (this.opener)
+      if (this.opener) {
         this.ask(type, {
           ...this.opener,
           focus: () => (button.isConnected ? button.focus({ preventScroll: true }) : chart.focus()),
         });
+      }
     };
     const around = {
       level: () => this.now,
@@ -82,7 +91,9 @@ export class Levels {
       chart: { text },
     } = this;
     const last = data?.bars.at(-1)?.close;
-    if (!data || last === undefined || !state) return false;
+    if (!data || last === undefined || !state) {
+      return false;
+    }
     const { symbol } = data;
     const { locale } = state.language;
     const price = now?.symbol === state.symbol ? now.price : last;
@@ -100,13 +111,17 @@ export class Levels {
       {
         take: (typed) => {
           const read = readPrice(typed, locale);
-          if ('reason' in read) return text(read.reason.text, read.reason.values);
+          if ('reason' in read) {
+            return text(read.reason.text, read.reason.values);
+          }
           this.use(type.id, read.price);
           return null;
         },
         close: (hadFocus) => {
           this.form = undefined;
-          if (hadFocus) at.focus();
+          if (hadFocus) {
+            at.focus();
+          }
         },
       },
     );
@@ -118,9 +133,13 @@ export class Levels {
   follow(state: ChartState, available: readonly ChartTypeDefinition[], opener: MenuOpener | undefined): void {
     Object.assign(this, { state, opener });
     const types = available.filter(({ level }) => level);
-    if (types.length) this.watch();
+    if (types.length) {
+      this.watch();
+    }
     const { form } = this;
-    if (form && !(opener && types.some((type) => this.about(type) === form.about))) form.dialog.close();
+    if (form && !(opener && types.some((type) => this.about(type) === form.about))) {
+      form.dialog.close();
+    }
   }
 
   /** Nothing while the next symbol loads: the bars are still those of the one before. */
@@ -133,7 +152,9 @@ export class Levels {
   }
 
   private watch(): void {
-    if (this.isWatching) return;
+    if (this.isWatching) {
+      return;
+    }
     this.isWatching = true;
     this.chart.main.addLayer({ update: (data) => void (this.data = data), draw() {} });
   }

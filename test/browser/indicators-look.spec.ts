@@ -119,8 +119,9 @@ for (const light of [false, true]) {
     expect(new Set(ids).size).toBe(ids.length);
 
     const row = page.locator('[data-part=top-row]');
-    for (const control of await row.locator('button, input, [role=menu], [role=dialog]').all())
+    for (const control of await row.locator('button, input, [role=menu], [role=dialog]').all()) {
       await expect(control).toHaveAccessibleName(/\S/);
+    }
     await expect(item(page, 'EMA')).toHaveCSS('outline-style', 'solid');
     await expect(item(page, 'SMA')).toHaveCSS('outline-style', 'none');
 

@@ -13,9 +13,13 @@ export function simpleAverage(values: readonly number[], length: number): number
   for (let i = 0; i < values.length; i++) {
     const place = i % length;
     start = (place ? start : 0) + values[i]!;
-    if (i >= length - 1) result[i] = (ends[place + 1]! + start) / length;
+    if (i >= length - 1) {
+      result[i] = (ends[place + 1]! + start) / length;
+    }
     if (place === length - 1) {
-      for (let back = 0; back < length; back++) ends[place - back] = ends[length - back]! + values[i - back]!;
+      for (let back = 0; back < length; back++) {
+        ends[place - back] = ends[length - back]! + values[i - back]!;
+      }
     }
   }
   return result;

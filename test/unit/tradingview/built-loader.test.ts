@@ -136,7 +136,9 @@ test('a hanging request of another chart with the same symbol object does not st
   const second = await chart();
   trade(at(101, 120));
   expect(first.last()).toEqual(truth());
-  for (const minute of [102, 103, 104]) trade(at(minute));
+  for (const minute of [102, 103, 104]) {
+    trade(at(minute));
+  }
   trade(at(105, 80)); // the next bar
   expect(first.last()).toEqual(truth());
   expect(first.state()).toEqual(live);
@@ -243,7 +245,9 @@ test('a subscription that works only at the second try closes the gap, also when
   await tick(1); // subscribes and asks for the newest page
   trade(at(101, 90));
   feed.reply = ({ answer }) => answer();
-  for (const { answer } of replies) answer(true);
+  for (const { answer } of replies) {
+    answer(true);
+  }
   await flush();
   trade(at(101, 95));
   expect(last()).toEqual(truth());

@@ -40,7 +40,9 @@ test('the stop moves only if it is selected or alone, and the line too', () => {
       Stop: stop && selected !== 'Line' ? selected === 'Stop' || isAlone(line) : stop && isAlone(line),
       Line: lineDrags && line && (selected === 'Line' || isAlone(stop)),
     };
-    if (reached.drag) moved++;
+    if (reached.drag) {
+      moved++;
+    }
     const title = reached.drag?.hit.title as 'Stop' | 'Line' | undefined;
     return title ? !may[title] : may.Stop || may.Line;
   });
@@ -52,8 +54,12 @@ test('both count exactly if there is a list, and then nobody is pressed', () => 
   let lists = 0;
   const wrong = cases().filter(({ apart, y, touch, lineDrags, reached: { press, list, menu } }) => {
     const [stop, line] = [isNear(Math.abs(y), touch), isNear(Math.abs(y - apart), touch)];
-    if (list.length) lists++;
-    if (stop && line) return list.length !== 2 || press || menu.length;
+    if (list.length) {
+      lists++;
+    }
+    if (stop && line) {
+      return list.length !== 2 || press || menu.length;
+    }
     // Without the stop a finger has to be nearer to a line that it can only press.
     const pressed = stop ? 'Stop' : isNear(Math.abs(y - apart), touch, lineDrags ? 22 : 12) ? 'Line' : undefined;
     return list.length > 0 || press?.hit.title !== pressed;

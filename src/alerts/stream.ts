@@ -76,12 +76,16 @@ export function streamOf(parts: StreamParts): Stream {
   const set = (next: Seen | null) => {
     const isOther = !last !== !next;
     last = next;
-    if (isOther && !signal.aborted) changed();
+    if (isOther && !signal.aborted) {
+      changed();
+    }
   };
   /** The page runs just now. */
   const look = () => {
     const [now, isHidden] = [wall(), page.hidden];
-    if (now - lookedAt > (wasHidden || isHidden ? ASLEEP_HIDDEN : ASLEEP)) set(null);
+    if (now - lookedAt > (wasHidden || isHidden ? ASLEEP_HIDDEN : ASLEEP)) {
+      set(null);
+    }
     lookedAt = now;
     wasHidden = isHidden;
   };
@@ -107,7 +111,9 @@ export function streamOf(parts: StreamParts): Stream {
     }
     const isSame = (price: number) => isSamePrice(price, before.close, tickSize);
     const isFlat = ({ open, high, low, close }: Bar) => [open, high, low, close].every(isSame);
-    if (bars.length >= PAGE && bars[0]!.time > before.time) return false;
+    if (bars.length >= PAGE && bars[0]!.time > before.time) {
+      return false;
+    }
     return bars.every((bar) =>
       bar.time === before.time ? isSame(bar.close) : bar.time < before.time || bar.time >= next || isFlat(bar),
     );
@@ -115,18 +121,30 @@ export function streamOf(parts: StreamParts): Stream {
 
   const onBar = (bar: Bar, at = wall()) => {
     look();
-    if (!isBar(bar)) return set(null);
+    if (!isBar(bar)) {
+      return set(null);
+    }
     const before = last;
-    if (before && bar.time < before.time) return;
+    if (before && bar.time < before.time) {
+      return;
+    }
     const { time, close } = bar;
     set({ time, close });
-    if (!before) return;
+    if (!before) {
+      return;
+    }
     const hit = crossed(before.close, close);
-    if (!hit.length) return;
+    if (!hit.length) {
+      return;
+    }
     const fired = Object.freeze({ time: Math.round(at), price: close });
-    if (time - before.time <= intervalMs(sent)) return fire(hit, fired);
+    if (time - before.time <= intervalMs(sent)) {
+      return fire(hit, fired);
+    }
     void isWhole(before, time).then((isRight) => {
-      if (isRight && !signal.aborted) fire(hit, fired);
+      if (isRight && !signal.aborted) {
+        fire(hit, fired);
+      }
     });
   };
 
@@ -134,10 +152,14 @@ export function streamOf(parts: StreamParts): Stream {
   const start = async () => {
     let isOver = false;
     const fail = (cause: unknown) => {
-      if (isOver || signal.aborted) return;
+      if (isOver || signal.aborted) {
+        return;
+      }
       isOver = true;
       set(null);
-      if (!isTold) report(because('The alerts get no prices', cause));
+      if (!isTold) {
+        report(because('The alerts get no prices', cause));
+      }
       isTold = true;
       changed();
       cancelRetry = clock.after(POLL, () => void start());
@@ -146,8 +168,12 @@ export function streamOf(parts: StreamParts): Stream {
       // The object of the datafeed itself: some know their symbols by it, and that of the chart is a copy.
       info = inTime(LIMIT, (own) => datafeed.resolveSymbol(symbol, own), signal, clock);
       const found = await info;
-      if (isOver || signal.aborted) return;
-      if (found.id !== id) throw new Error(`"${symbol}" is another symbol now`);
+      if (isOver || signal.aborted) {
+        return;
+      }
+      if (found.id !== id) {
+        throw new Error(`"${symbol}" is another symbol now`);
+      }
       sent = (datafeed as BuildingDatafeed)[BUILT_FROM]?.({ symbol: found, interval }) ?? interval;
       // The chart has shown its price in a bar that is built from those that come. It belongs to the newest one of them.
       const newest = last && sent !== interval ? newestBars().catch(() => []) : null;
@@ -158,15 +184,18 @@ export function streamOf(parts: StreamParts): Stream {
           onBar: (bar) =>
             void (signal.aborted || isOver || (early ? early.push({ bar: { ...bar }, at: wall() }) : onBar(bar))),
           onDisconnect() {
-            if (signal.aborted || isOver) return;
+            if (signal.aborted || isOver) {
+              return;
+            }
             early &&= [];
             set(null);
           },
           onReconnect() {},
         },
       );
-      if (typeof end !== 'function')
+      if (typeof end !== 'function') {
         throw new TypeError('subscribeBars has to return a function that ends the subscription');
+      }
       stop = () => {
         try {
           end();
@@ -178,14 +207,22 @@ export function streamOf(parts: StreamParts): Stream {
         isTold = false;
         changed();
       }
-      if (signal.aborted) return stop();
-      if (!newest) return;
+      if (signal.aborted) {
+        return stop();
+      }
+      if (!newest) {
+        return;
+      }
       const time = (await newest).at(-1)?.time;
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        return;
+      }
       set(last && time !== undefined ? { ...last, time } : null);
       const waiting = early!;
       early = null;
-      for (const { bar, at } of waiting) onBar(bar, at);
+      for (const { bar, at } of waiting) {
+        onBar(bar, at);
+      }
     } catch (cause) {
       fail(cause);
     }
@@ -203,7 +240,9 @@ export function streamOf(parts: StreamParts): Stream {
       return isTold;
     },
     end() {
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        return;
+      }
       controller.abort();
       cancel();
       cancelRetry();

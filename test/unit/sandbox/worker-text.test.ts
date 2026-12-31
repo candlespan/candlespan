@@ -16,7 +16,9 @@ const part = `${sealing}
 function start(code: string, ours = part) {
   const { text, first } = workerText(ours, code, LABEL);
   const started = startText(text, { textAsCode: true });
-  if ('unreadable' in started) throw new Error(started.unreadable);
+  if ('unreadable' in started) {
+    throw new Error(started.unreadable);
+  }
   return { ...started, first };
 }
 

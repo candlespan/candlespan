@@ -12,8 +12,12 @@ const DAY = 86_400_000;
 export function startOf(time: number, interval: Interval): number {
   const { unit } = parseInterval(interval);
   // Day 0 was a Thursday. Its Monday is day -3, and the Saturday that counts for that week already is day -5.
-  if (unit === 'W') return (Math.floor((time / DAY + 5) / 7) * 7 - 3) * DAY;
-  if (unit === 'M') return monthOf(time, 0);
+  if (unit === 'W') {
+    return (Math.floor((time / DAY + 5) / 7) * 7 - 3) * DAY;
+  }
+  if (unit === 'M') {
+    return monthOf(time, 0);
+  }
   return time;
 }
 
@@ -44,7 +48,9 @@ export function hasEnded(bars: readonly Pick<Bar, 'time'>[], at: number, time: n
   const { count, unit } = parseInterval(interval);
   const end = () => endOf(bars[at]!.time, interval);
   // Only the exchange knows over which weekend or holiday it has counted two days, so such a bar ends when the next one begins.
-  if (unit === 'D' && count > 1) return (bars[at + 1]?.time ?? end()) <= time;
+  if (unit === 'D' && count > 1) {
+    return (bars[at + 1]?.time ?? end()) <= time;
+  }
   // The last bar of a session can be shorter than its interval, as the one at 20:00 of 5h that ends at midnight.
   return end() <= time || (!isCalendarInterval(interval) && (bars[at + 1]?.time ?? Infinity) <= time);
 }

@@ -23,8 +23,12 @@ export function testOptions(open: Open): void {
         window.app.feed.emit({ ...last, close: last.close + cents / 100, high: last.high + cents / 100 });
       for (let i = 1; i <= 1000; i++) {
         tick(i);
-        if (i % 100 === 0) await new Promise(requestAnimationFrame);
-        if (i === 999) texts.length = 0;
+        if (i % 100 === 0) {
+          await new Promise(requestAnimationFrame);
+        }
+        if (i === 999) {
+          texts.length = 0;
+        }
       }
       return (last.close + 10).toFixed(2);
     });
@@ -89,7 +93,9 @@ export function testOptions(open: Open): void {
       const last = window.harness.generateBars(120, { step: 86_400_000 }).at(-1)!;
       const report = () => {
         // A good one first, because several bad ones in a row are reported once more.
-        for (const close of [last.close, NaN]) window.app.feed.emit({ ...last, close });
+        for (const close of [last.close, NaN]) {
+          window.app.feed.emit({ ...last, close });
+        }
       };
       report();
       await window.app.set({ onError: ({ code }) => log.push(`page ${code}`) });
@@ -134,7 +140,9 @@ export function testOptions(open: Open): void {
           symbol,
           onChange(state) {
             window.log.push(`${state.symbol} ${state.live}`);
-            if (state.symbol !== symbol) choose(state.symbol);
+            if (state.symbol !== symbol) {
+              choose(state.symbol);
+            }
           },
         });
       window.log = [];
@@ -155,7 +163,9 @@ export function testOptions(open: Open): void {
       const { wrapper } = window;
       const app = wrapper.mount({});
       let datafeed = app.feed;
-      for (let i = 0; i < 5; i++) await app.set({ datafeed: (datafeed = wrapper.feed()) });
+      for (let i = 0; i < 5; i++) {
+        await app.set({ datafeed: (datafeed = wrapper.feed()) });
+      }
       await app.set({ symbol: 'MSFT' });
       // One that waits does so for a second and longer.
       await new Promise((resolve) => setTimeout(resolve));
@@ -163,7 +173,9 @@ export function testOptions(open: Open): void {
     });
     expect(asked).toContain('resolve MSFT');
     // Only of the wrappers that slow down a page that makes a datafeed in every render.
-    for (const text of logged.splice(0)) expect(text).toMatch(/^candlespan: "datafeed" /);
+    for (const text of logged.splice(0)) {
+      expect(text).toMatch(/^candlespan: "datafeed" /);
+    }
   });
 
   test('timezone, another theme module, another language module: frames, no request, the other modules are not attached again', async ({
@@ -235,7 +247,9 @@ export function testOptions(open: Open): void {
     const render = (times: number) =>
       page.evaluate(async (times) => {
         const before = window.frameRequests;
-        for (let i = 0; i < times; i++) await window.app.set({ grid: { vertical: true } });
+        for (let i = 0; i < times; i++) {
+          await window.app.set({ grid: { vertical: true } });
+        }
         await new Promise((resolve) => setTimeout(resolve, 100));
         return window.frameRequests - before;
       }, times);

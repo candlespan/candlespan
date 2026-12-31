@@ -14,11 +14,12 @@ test('every function that the sandbox gives is in the list, as its example calls
     text: 'ema(20)',
     about: 'An average in which newer values count more. It starts with the simple average of its first length values.',
   });
-  for (const { name, text, about } of FUNCTIONS)
+  for (const { name, text, about } of FUNCTIONS) {
     expect([text, about]).toEqual([
       expect.stringMatching(new RegExp(`^${name}\\(.*\\)$`)),
       expect.stringMatching(/\w.*\.$/),
     ]);
+  }
 });
 
 test('what a bar has', () => {
@@ -48,7 +49,9 @@ test('the import that a function needs', () => {
     '// Mine\nimport type { ScriptBar } from \'@candlespan/scripts/sdk\'\nimport { sma,\n  script,\n} from "@candlespan/scripts/sdk"\n',
   );
   const begin = performance.now();
-  for (const part of ['\n', ' ', 'import {', '\nimport {', 'import {} from ']) put(part.repeat(20_000), 'sma');
+  for (const part of ['\n', ' ', 'import {', '\nimport {', 'import {} from ']) {
+    put(part.repeat(20_000), 'sma');
+  }
   expect(performance.now() - begin).toBeLessThan(1000);
   expect(put('', 'sma')).toBe("import { sma } from '@candlespan/scripts/sdk'\n");
 });
@@ -68,8 +71,9 @@ test('the text for an AI: rules, types, names and scripts that work, and nothing
     EXAMPLE.trim(),
     "type: 'mark'",
     "pane: 'own'",
-  ])
+  ]) {
     expect(text).toContain(part);
+  }
   // An AI and its price go by the length: about four characters are a word.
   expect(text.length).toBeLessThan(45_000);
 });

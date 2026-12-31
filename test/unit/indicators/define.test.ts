@@ -226,8 +226,9 @@ describe('defineIndicator', () => {
     (inputs.length as { default: number }).default = 0;
     expect(mine.inputs.length!.default).toBe(20);
     const { inputs: own, plots, range, levels } = mine;
-    for (const part of [mine, own, own.length, plots, plots.value, range, levels])
+    for (const part of [mine, own, own.length, plots, plots.value, range, levels]) {
       expect(Object.isFrozen(part)).toBe(true);
+    }
   });
 
   test('a choice keeps the words that a trader reads for its options', () => {

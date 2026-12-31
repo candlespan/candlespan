@@ -37,10 +37,17 @@ export async function toucher(page: Page, browserName: string) {
     const lifted: [number, [number, number]][] = [];
     for (const [id, x, y] of fingers) {
       const point = await at(page, x, y);
-      if (phase === 'start' && !down.size) primary = id;
-      if (phase === 'end') lifted.push([id, point]);
-      if (phase === 'end' || phase === 'cancel') down.delete(id);
-      else down.set(id, point);
+      if (phase === 'start' && !down.size) {
+        primary = id;
+      }
+      if (phase === 'end') {
+        lifted.push([id, point]);
+      }
+      if (phase === 'end' || phase === 'cancel') {
+        down.delete(id);
+      } else {
+        down.set(id, point);
+      }
       if (!session) {
         if (phase === 'start') {
           const under = ([x, y]: [number, number]) => document.elementFromPoint(x, y) ?? window.chart.canvas('overlay');

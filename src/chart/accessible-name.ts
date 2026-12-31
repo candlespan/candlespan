@@ -43,7 +43,9 @@ export class AccessibleName {
     this.latest = named;
     const { name, interval, price, timezone, language, stale } = named;
     const rest = JSON.stringify([name, interval, stale, timezone, language?.locale]);
-    if (this.holds && price && this.priced === rest) return;
+    if (this.holds && price && this.priced === rest) {
+      return;
+    }
     this.priced = price ? rest : '';
     this.write();
   }
@@ -62,7 +64,9 @@ export class AccessibleName {
   }
 
   private write(): void {
-    if (!this.latest) return;
+    if (!this.latest) {
+      return;
+    }
     const { name, interval, price, timezone, language, stale } = this.latest;
     let text = price?.text;
     // Not with a price that is not live: the time would make it look like a new one.
@@ -71,6 +75,8 @@ export class AccessibleName {
       text = translate(language, '{price} at {time}', { price: price.text, time });
     }
     const label = [name, translate(language, interval), text, stale].filter(Boolean).join(', ');
-    if (this.root.getAttribute('aria-label') !== label) this.root.setAttribute('aria-label', label);
+    if (this.root.getAttribute('aria-label') !== label) {
+      this.root.setAttribute('aria-label', label);
+    }
   }
 }

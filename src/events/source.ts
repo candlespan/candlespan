@@ -69,7 +69,9 @@ export function askSource({ source, symbolId, timezone, available, clock, report
   };
   const merge = () => {
     const all = new Map(given);
-    for (const [id, { event }] of told) event ? all.set(id, event) : all.delete(id);
+    for (const [id, { event }] of told) {
+      event ? all.set(id, event) : all.delete(id);
+    }
     events = [...all.values()];
   };
 
@@ -88,14 +90,18 @@ export function askSource({ source, symbolId, timezone, available, clock, report
 
   const ask = (next: Range) => {
     drop();
-    if (isEnded) return;
+    if (isEnded) {
+      return;
+    }
     range = next;
     askedAt = clock.now();
     const own = question;
     const { signal } = (controller = new AbortController());
     const isOver = () => isEnded || own !== question || state !== 'waiting';
     const fail = (cause: unknown) => {
-      if (isOver()) return;
+      if (isOver()) {
+        return;
+      }
       cancelTimers();
       state = 'failed';
       isSlow = false;
@@ -121,7 +127,9 @@ export function askSource({ source, symbolId, timezone, available, clock, report
     void Promise.resolve()
       .then(() => (signal.aborted ? NONE : source.getEvents(request, signal)))
       .then((raw) => {
-        if (isOver()) return;
+        if (isOver()) {
+          return;
+        }
         // Who counts the last day too gives a little more, and none of that is in sight.
         const answer = readEvents(raw, limits, 'its answer').filter((event) => isIn(event, next));
         cancelTimers();
@@ -138,15 +146,18 @@ export function askSource({ source, symbolId, timezone, available, clock, report
 
   const hear = (change: unknown) => {
     // It is in the answer to the question that comes.
-    if (!range) return;
+    if (!range) {
+      return;
+    }
     const { changed: next = [], removed = [] } = (isObject(change) ? change : {}) as {
       changed?: unknown;
       removed?: unknown;
     };
     const flaw = (cause: unknown) =>
       report(because(`"tell" of the source got something that cannot be shown for "${symbolId}"`, cause));
-    if (!isObject(change) || !Array.isArray(next) || !Array.isArray(removed))
+    if (!isObject(change) || !Array.isArray(next) || !Array.isArray(removed)) {
       return flaw(new TypeError('expected { changed, removed } with lists'));
+    }
     for (const raw of next) {
       try {
         const event = readEvent(raw, limits);
@@ -157,10 +168,15 @@ export function askSource({ source, symbolId, timezone, available, clock, report
       }
     }
     for (const id of removed) {
-      if (typeof id === 'string') told.set(id, { event: null, question });
-      else flaw(new TypeError(`an id is a text, got ${reasonOf(id)}`));
+      if (typeof id === 'string') {
+        told.set(id, { event: null, question });
+      } else {
+        flaw(new TypeError(`an id is a text, got ${reasonOf(id)}`));
+      }
     }
-    if (state !== 'here') return;
+    if (state !== 'here') {
+      return;
+    }
     merge();
     changed();
   };
@@ -171,18 +187,24 @@ export function askSource({ source, symbolId, timezone, available, clock, report
     const end = endWatch;
     endWatch = () => {};
     end();
-    if (!source.watch || isOver()) return;
+    if (!source.watch || isOver()) {
+      return;
+    }
     let stop: unknown;
     const stopIt = () => {
       try {
-        if (typeof stop === 'function') stop();
+        if (typeof stop === 'function') {
+          stop();
+        }
       } catch (cause) {
         report(because(`the end of "watch" of the source threw for "${symbolId}"`, cause));
       }
       stop = undefined;
     };
     const lose = () => {
-      if (isOver() || isLost) return;
+      if (isOver() || isLost) {
+        return;
+      }
       isLost = true;
       changed();
     };
@@ -190,12 +212,16 @@ export function askSource({ source, symbolId, timezone, available, clock, report
     try {
       stop = source.watch(symbolId, (change) => void (isOver() || hear(change)), lose);
     } catch (cause) {
-      if (isOver()) return;
+      if (isOver()) {
+        return;
+      }
       report(because(`"watch" of the source threw for "${symbolId}"`, cause));
       lose();
     }
     // It has ended in the middle of that call, when nobody knew yet how.
-    if (isOver()) stopIt();
+    if (isOver()) {
+      stopIt();
+    }
   };
 
   const cancelStart = clock.after(0, listen);
@@ -214,36 +240,54 @@ export function askSource({ source, symbolId, timezone, available, clock, report
       return isSlow;
     },
     want(needed, asked) {
-      if (isEnded) return;
+      if (isEnded) {
+        return;
+      }
       wanted = range && covers(range, needed) ? null : asked;
-      if (!wanted || cancelQueue) return;
+      if (!wanted || cancelQueue) {
+        return;
+      }
       const begin = () => {
         cancelQueue = null;
-        if (wanted) ask(wanted);
+        if (wanted) {
+          ask(wanted);
+        }
       };
       cancelQueue = clock.after(0, () => {
         cancelQueue = null;
-        if (!wanted) return;
+        if (!wanted) {
+          return;
+        }
         // A part of what is in sight would look like all of it.
         if (range) {
           drop();
           changed();
         }
         const wait = askedAt + PAUSE - clock.now();
-        if (wait <= 0) begin();
+        if (wait <= 0) {
+          begin();
+        }
         // `changed` can have ended it.
-        else if (!isEnded) cancelQueue = clock.after(wait, begin);
+        else if (!isEnded) {
+          cancelQueue = clock.after(wait, begin);
+        }
       });
     },
     retry() {
-      if (isEnded) return;
+      if (isEnded) {
+        return;
+      }
       const again = wanted ?? range;
       isLost = false;
       listen();
-      if (again && !isEnded) ask(again);
+      if (again && !isEnded) {
+        ask(again);
+      }
     },
     end() {
-      if (isEnded) return;
+      if (isEnded) {
+        return;
+      }
       // First: a source can call back while it is stopped.
       isEnded = true;
       events = NONE;

@@ -26,11 +26,15 @@ const above = (price: number) => `${(price - 100).toFixed(2)}%`;
 async function relate(page: Page, range?: PriceRange, wide = ''): Promise<Text[]> {
   await page.evaluate((range) => {
     const { picture, viewState } = window.chart.chart as unknown as Internals;
-    if (range) viewState.manualRange = range;
+    if (range) {
+      viewState.manualRange = range;
+    }
     picture.invalidate();
   }, range);
   // What the legend covers is known one frame later.
-  for (let i = 0; i < 2; i++) await nextFrame(page);
+  for (let i = 0; i < 2; i++) {
+    await nextFrame(page);
+  }
   await page.evaluate((wide) => {
     const { picture } = window.chart.chart as unknown as Internals;
     const percent = (price: number) => `${(price - 100).toFixed(2)}%`;
@@ -94,13 +98,18 @@ test('ticks have the text of the axis, and none is closer than 22 px to the tag'
   for (const distance of [14, 18, 21.5, 22.5, 25]) {
     // The range that puts them so far apart, with the last price in its middle.
     const half = (Math.abs(tick - LAST) * 236) / distance;
-    if (half > 4 * (range!.max - range!.min)) continue;
+    if (half > 4 * (range!.max - range!.min)) {
+      continue;
+    }
     const texts = await relate(page, { min: LAST - half, max: LAST + half });
     const [upper] = texts.slice(-2);
     const heights = texts.filter(isTick).map(({ y }) => Math.abs(y - upper!.y - 7));
     expect(Math.min(...heights)).toBeGreaterThanOrEqual(22);
-    if (heights.some((height) => Math.abs(height - distance) < 0.01)) seen.with++;
-    else seen.without++;
+    if (heights.some((height) => Math.abs(height - distance) < 0.01)) {
+      seen.with++;
+    } else {
+      seen.without++;
+    }
   }
   expect(seen).toEqual({ with: 2, without: 3 });
 });

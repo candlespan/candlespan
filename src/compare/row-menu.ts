@@ -56,7 +56,9 @@ export function rowMenu(chart: ModuleChart, on: RowMenuRules): RowMenu {
         if (hadFocus) {
           opener.focus({ preventScroll: true });
           // Its row can be gone, or hidden in a low chart.
-          if (focusedIn(opener) !== opener) chart.focus();
+          if (focusedIn(opener) !== opener) {
+            chart.focus();
+          }
         }
         takeOff();
       },
@@ -78,7 +80,9 @@ export function rowMenu(chart: ModuleChart, on: RowMenuRules): RowMenu {
     const color = colorField(place);
     color.element.addEventListener('input', () => {
       const item = on.find(key);
-      if (item) on.change(item, { color: color.element.value });
+      if (item) {
+        on.change(item, { color: color.element.value });
+      }
     });
     const group = shielded(
       dialog,
@@ -91,7 +95,9 @@ export function rowMenu(chart: ModuleChart, on: RowMenuRules): RowMenu {
       Object.assign(element.style, itemStyle(), { justifyContent: 'flex-start', fontWeight: '400', outlineOffset: '' });
       element.addEventListener('click', () => {
         const item = on.find(key);
-        if (!item || element.getAttribute('aria-disabled') === 'true') return;
+        if (!item || element.getAttribute('aria-disabled') === 'true') {
+          return;
+        }
         // First: the focus goes back to a button of the row, which then goes with it to the other pane.
         close();
         on.change(item, { pane });
@@ -125,7 +131,9 @@ export function rowMenu(chart: ModuleChart, on: RowMenuRules): RowMenu {
       }
     };
     const item = on.find(key);
-    if (item) show(item);
+    if (item) {
+      show(item);
+    }
     setState(opener, 'aria-expanded', true);
     open = { key, show, dialog: finish(() => (hasTouch() ? dialog : color.element)) };
   };
@@ -134,12 +142,17 @@ export function rowMenu(chart: ModuleChart, on: RowMenuRules): RowMenu {
     toggle(item, opener) {
       const isSame = open?.key === item.key;
       open?.dialog.close();
-      if (!isSame) create(item, opener);
+      if (!isSame) {
+        create(item, opener);
+      }
     },
     show() {
       const item = open && on.find(open.key);
-      if (item?.canLoad) open!.show(item);
-      else open?.dialog.close();
+      if (item?.canLoad) {
+        open!.show(item);
+      } else {
+        open?.dialog.close();
+      }
     },
     close: () => open?.dialog.close(),
   };

@@ -75,7 +75,9 @@ describe('a drag', () => {
 
   test('that began on a logarithm keeps it', () => {
     const held = { axis: new PriceAxis(range, 200, logarithm), before: chosen };
-    for (const now of [input, { ...input, chosen: LINEAR }]) expect(scaleInUse({ ...now, held })).toEqual(chosen);
+    for (const now of [input, { ...input, chosen: LINEAR }]) {
+      expect(scaleInUse({ ...now, held })).toEqual(chosen);
+    }
     // It would say "Linear" next to a logarithm.
     expect(scaleInUse({ ...input, held: { ...held, before: forOil } })).toEqual(chosen);
   });

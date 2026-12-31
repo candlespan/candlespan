@@ -51,9 +51,13 @@ export function titleOf(event: ChartEvent, words: Words): string {
 /** The time that the page gave, also when it stands at another bar. */
 export function timeOf(event: ChartEvent, { text, locale, timezone }: Words): string {
   const when = whenOf(event);
-  if (!when) return text('Date pending');
+  if (!when) {
+    return text('Date pending');
+  }
   const { time, isDay } = when;
-  if (isDay) return formatTime(time, '1D', 'UTC', locale);
+  if (isDay) {
+    return formatTime(time, '1D', 'UTC', locale);
+  }
   const interval = time % 60_000 ? '1s' : '1m';
   return `${formatTime(time, interval, timezone, locale)} ${zoneName(time, interval, timezone, locale)}`;
 }
@@ -65,11 +69,21 @@ export const isUpcoming = ({ event, place, time }: Placed, now: number) =>
 /** Why it does not stand at its own time and price. Null: it does. */
 export function noteOf(placed: Placed, { text }: Pick<Words, 'text'>, now: number, hasNoRoom = false): string | null {
   const { event, place } = placed;
-  if (typeof place === 'object' && place?.by === 'gap') return text('Before this bar');
-  if (typeof place === 'object' && place?.by === 'first') return text('First loaded bar');
-  if (place === 'later') return isUpcoming(placed, now) ? text('Upcoming') : text('No bar yet');
-  if (event.kind !== 'trade') return null;
-  if (priceOnChart(event) === null) return text('Its price on this chart is not known');
+  if (typeof place === 'object' && place?.by === 'gap') {
+    return text('Before this bar');
+  }
+  if (typeof place === 'object' && place?.by === 'first') {
+    return text('First loaded bar');
+  }
+  if (place === 'later') {
+    return isUpcoming(placed, now) ? text('Upcoming') : text('No bar yet');
+  }
+  if (event.kind !== 'trade') {
+    return null;
+  }
+  if (priceOnChart(event) === null) {
+    return text('Its price on this chart is not known');
+  }
   return hasNoRoom ? text('No room at its price') : null;
 }
 
@@ -85,7 +99,9 @@ export function countTitle(
 
 /** What there is of them. Null: the title has said it. */
 export function countDetail({ kinds, buys, sells }: Counts, words: Words, looks: Pick<Looks, 'label'>): string | null {
-  if (kinds.length > 1) return kinds.map((kind) => looks.label(kind)).join(', ');
+  if (kinds.length > 1) {
+    return kinds.map((kind) => looks.label(kind)).join(', ');
+  }
   return buys && sells
     ? words.text('{buys} bought, {sells} sold', { buys: numberText(buys, words), sells: numberText(sells, words) })
     : null;
@@ -94,12 +110,15 @@ export function countDetail({ kinds, buys, sells }: Counts, words: Words, looks:
 /** What its title does not say. */
 export function factsOf(event: ChartEvent, words: Words): readonly (readonly [label: string, value: string])[] {
   const { text } = words;
-  if (event.kind === 'split')
+  if (event.kind === 'split') {
     return [
       [text('Shares before'), numberText(event.before, words)],
       [text('Shares after'), numberText(event.after, words)],
     ];
-  if (event.kind !== 'trade') return [];
+  }
+  if (event.kind !== 'trade') {
+    return [];
+  }
   const onChart = priceOnChart(event);
   const paid = [text('Price paid'), priceText(event.price, words)] as const;
   return onChart === null || onChart === event.price

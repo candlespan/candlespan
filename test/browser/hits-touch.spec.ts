@@ -23,7 +23,9 @@ async function setup(page: Page, browserName: string, line?: GrabLineOptions) {
 async function swipe(touch: Awaited<ReturnType<typeof toucher>>, y: number, rest = 0): Promise<void> {
   await touch('start', [0, 300, y]);
   await wait(rest);
-  for (let way = 15; way <= 120; way += 15) await touch('move', [0, 300, y - way]);
+  for (let way = 15; way <= 120; way += 15) {
+    await touch('move', [0, 300, y - way]);
+  }
   await touch('end', [0, 300, y - 120]);
 }
 
@@ -54,7 +56,9 @@ test.describe('what scrolls the page', () => {
           const { box } = window.chart;
           const host = document.createElement('div');
           document.body.append(host);
-          if (place === 'shadow root') host.attachShadow({ mode: 'open' }).append(box);
+          if (place === 'shadow root') {
+            host.attachShadow({ mode: 'open' }).append(box);
+          }
           const label = document.createElement('div');
           Object.assign(label.style, {
             position: 'absolute',
@@ -73,7 +77,9 @@ test.describe('what scrolls the page', () => {
       expect(await labels()).toBe(1);
       await touch('start', [0, 300, y]);
       await expect.poll(labels).toBe(0);
-      for (let way = 15; way <= 120; way += 15) await touch('move', [0, 300, y - way]);
+      for (let way = 15; way <= 120; way += 15) {
+        await touch('move', [0, 300, y - way]);
+      }
       await touch('end', [0, 300, y - 120]);
       await nextFrame(page);
       expect(await scrolled(page)).toBe(0);
@@ -118,7 +124,9 @@ test.describe('what scrolls the page', () => {
   test('after "input changes" the next swipe scrolls the page', async ({ page, browserName }) => {
     const { touch, y } = await setup(page, browserName);
     await touch('start', [0, 300, y]);
-    for (const way of [10, 20, 30]) await touch('move', [0, 300, y - way]);
+    for (const way of [10, 20, 30]) {
+      await touch('move', [0, 300, y - way]);
+    }
     await page.evaluate(() => window.chart.chart.update({ input: { wheel: false } }));
     await touch('end', [0, 300, y - 30]);
     expect(await scrolled(page)).toBe(0);
@@ -293,7 +301,9 @@ test('the menu event that a browser sends for a finger asks nobody, and is preve
   const { touch, y } = await setup(page, browserName, { menu: true });
   const menus = await watchMenus(page);
   const send = async () => {
-    for (const off of [20, 24]) await sendMenu(page, 300, y + off, { pointerType: 'touch' });
+    for (const off of [20, 24]) {
+      await sendMenu(page, 300, y + off, { pointerType: 'touch' });
+    }
   };
   await pressAt(page, 0); // the finger is up at once, however long the steps between take
   await touch('start', [0, 300, y]);
@@ -315,8 +325,11 @@ for (const change of ['another symbol', 'destroy()']) {
       const { chart, line } = window;
       const { calls } = line.seen;
       calls.push = (...told) => {
-        if (change === 'destroy()') chart.chart.destroy();
-        else chart.chart.update({ symbol: 'MSFT' });
+        if (change === 'destroy()') {
+          chart.chart.destroy();
+        } else {
+          chart.chart.update({ symbol: 'MSFT' });
+        }
         return Array.prototype.push.apply(calls, told);
       };
     }, change);

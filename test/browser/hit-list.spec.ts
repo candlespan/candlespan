@@ -76,7 +76,9 @@ test.describe('with a finger', () => {
         await touch('start', [0, 100, y]);
         await page.waitForTimeout(rest);
         await touch('end', [0, 100, y]);
-      } else await tap(touch, 100, y);
+      } else {
+        await tap(touch, 100, y);
+      }
       await expect(items(page)).toHaveCount(2);
       expect((await items(page).first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await waitForPicks(page);

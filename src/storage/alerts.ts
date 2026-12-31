@@ -12,10 +12,13 @@ const EMPTY: Row = { rev: 0, alerts: [] };
 
 /** Nothing is written over a row that nobody can read. */
 function rowOf(raw: unknown): Row {
-  if (raw === undefined) return EMPTY;
+  if (raw === undefined) {
+    return EMPTY;
+  }
   const { rev, alerts } = (isObject(raw) ? raw : {}) as Row;
-  if (!Number.isSafeInteger(rev) || !Array.isArray(alerts))
+  if (!Number.isSafeInteger(rev) || !Array.isArray(alerts)) {
     throw new TypeError('the alerts in this browser cannot be read');
+  }
   return { rev, alerts };
 }
 
@@ -44,7 +47,9 @@ export function alertsIn(user: string, feed: string, table: LocalTable = tableOf
         row.alerts.find((each) => each.id === id),
         row.rev + 1,
       );
-      if (next === undefined) return null;
+      if (next === undefined) {
+        return null;
+      }
       const others = row.alerts.filter((each) => each.id !== id);
       const written: Row = { rev: row.rev + 1, alerts: next ? [...others, next] : others };
       rows.put(key, written);
@@ -52,7 +57,9 @@ export function alertsIn(user: string, feed: string, table: LocalTable = tableOf
     });
     if (answer) {
       table.tell(KIND);
-      for (const changed of [...own]) changed();
+      for (const changed of [...own]) {
+        changed();
+      }
     }
     return answer;
   };
@@ -60,9 +67,15 @@ export function alertsIn(user: string, feed: string, table: LocalTable = tableOf
   const nextOf =
     (change: AlertChange) =>
     (now: Alert | undefined, rev: number): Alert | null | undefined => {
-      if (change.kind === 'create') return now ? undefined : { ...change.value, id: change.id, rev, fired: null };
-      if (!now || now.rev !== change.basedOn) return undefined;
-      if (change.kind === 'remove') return null;
+      if (change.kind === 'create') {
+        return now ? undefined : { ...change.value, id: change.id, rev, fired: null };
+      }
+      if (!now || now.rev !== change.basedOn) {
+        return undefined;
+      }
+      if (change.kind === 'remove') {
+        return null;
+      }
       return now.fired ? undefined : { ...now, ...change.value, rev };
     };
 

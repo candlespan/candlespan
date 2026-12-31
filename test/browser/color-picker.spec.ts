@@ -40,7 +40,9 @@ test('with the keyboard: arrows in the palette and on the sliders, and Escape cl
   await page.keyboard.press('Shift+ArrowRight');
   await expect(slider(page, 'Hue')).toHaveAttribute('aria-valuenow', '227');
   await slider(page, 'Saturation and brightness').focus();
-  for (let i = 0; i < 10; i++) await page.keyboard.press('Shift+ArrowLeft');
+  for (let i = 0; i < 10; i++) {
+    await page.keyboard.press('Shift+ArrowLeft');
+  }
   // A gray has no hue. The slider keeps the one that it had.
   await expect(slider(page, 'Hue')).toHaveAttribute('aria-valuenow', '227');
   expect(await now(page)).toBe('#f5f5f5');

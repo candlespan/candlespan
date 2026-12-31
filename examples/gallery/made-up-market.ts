@@ -59,7 +59,9 @@ export function createMarket({
   };
   const catchUp = () => {
     while (last.time < now()) {
-      for (let i = 0; i < 8; i++) last = withPrice(last, next(last.close));
+      for (let i = 0; i < 8; i++) {
+        last = withPrice(last, next(last.close));
+      }
       goOn(last.time + step);
     }
   };
@@ -71,21 +73,33 @@ export function createMarket({
       goOn(last.time + step);
       // A browser runs the timers of a hidden page as rarely as once a minute, so more bars can have closed.
       catchUp();
-      for (const bar of bars.slice(from)) for (const { onBar } of listeners) onBar(bar);
+      for (const bar of bars.slice(from)) {
+        for (const { onBar } of listeners) {
+          onBar(bar);
+        }
+      }
     }
     // A longer bar has more of these moves, so they are smaller.
     last = withPrice(last, next(last.close, Math.sqrt(STEPS['5s'] / step)));
-    for (const { onBar } of listeners) onBar(last);
-    for (const tell of quoteListeners) tell();
+    for (const { onBar } of listeners) {
+      onBar(last);
+    }
+    for (const tell of quoteListeners) {
+      tell();
+    }
   };
   let timer: ReturnType<typeof setInterval> | undefined;
   const market = {
     go() {
-      if (timer) return;
+      if (timer) {
+        return;
+      }
       catchUp();
       timer = setInterval(tick, 300);
       // The chart asks for the bars that it has missed.
-      for (const { onReconnect } of listeners) onReconnect();
+      for (const { onReconnect } of listeners) {
+        onReconnect();
+      }
     },
     stop() {
       clearInterval(timer);
@@ -104,7 +118,9 @@ export function createMarket({
     },
     datafeed: {
       async resolveSymbol(symbol) {
-        if (symbol !== 'ACME' && symbol !== 'ZETA') throw new Error(`There are no made-up prices of ${symbol}`);
+        if (symbol !== 'ACME' && symbol !== 'ZETA') {
+          throw new Error(`There are no made-up prices of ${symbol}`);
+        }
         return {
           id: symbol,
           name: symbol,

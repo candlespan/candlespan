@@ -66,7 +66,9 @@ export function earlierView(text: ModuleChart['text'], events: EarlierEvents): E
     element: view,
     show(earlier, locale) {
       view.style.display = earlier ? 'flex' : 'none';
-      if (!earlier) return;
+      if (!earlier) {
+        return;
+      }
       const { list: found, picked, problem } = earlier;
       hasFailed = problem !== null;
       list.setAttribute('aria-label', text('Earlier versions'));
@@ -90,10 +92,14 @@ export function earlierView(text: ModuleChart['text'], events: EarlierEvents): E
           return { version, part };
         });
       }
-      for (const { version, part } of buttons) markPicked(part, version === picked?.version);
+      for (const { version, part } of buttons) {
+        markPicked(part, version === picked?.version);
+      }
       code.style.display = picked ? 'block' : 'none';
       setText(code, picked?.source ?? '');
-      if (picked) code.setAttribute('aria-label', text('Version {version}', { version: picked.version }));
+      if (picked) {
+        code.setAttribute('aria-label', text('Version {version}', { version: picked.version }));
+      }
       main.style.display = picked || hasFailed ? 'flex' : 'none';
       setText(main, hasFailed ? text('Try again') : text('Restore'));
       setText(back, text('Back to the script'));

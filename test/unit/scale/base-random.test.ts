@@ -53,8 +53,11 @@ test('at the base every symbol that counts is at 0 %', () => {
 test('no earlier visible bar has a price of all that count', () => {
   const first = (market: Market, scale: ReturnType<typeof scaleOf>) => {
     const own = counting(market, scale);
-    for (let i = market.visible.from; i < scale.base!.time; i++)
-      if (own.every((each) => each.price(i) !== null)) return false;
+    for (let i = market.visible.from; i < scale.base!.time; i++) {
+      if (own.every((each) => each.price(i) !== null)) {
+        return false;
+      }
+    }
     return true;
   };
   expect(broken(first)).toEqual([]);
@@ -75,7 +78,9 @@ test('one that does not count changes nothing', () => {
 test('a new last price moves no base', () => {
   const still = (market: Market, { base }: ReturnType<typeof scaleOf>) => {
     const last = market.bars.length - 1;
-    if (base!.time === last) return true;
+    if (base!.time === last) {
+      return true;
+    }
     const bars = [...market.bars.slice(0, last), bar(last, 77.7)];
     const next = scaleOf({ ...market, bars }).base!;
     return next.time === base!.time && next.close === base!.close;

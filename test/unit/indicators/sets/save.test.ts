@@ -161,8 +161,9 @@ describe('nothing is stored', () => {
     await expect(sets.save(' ')).rejects.toThrow('A set needs a name');
     await expect(sets.save('a')).rejects.toThrow('There is a set with this name');
     const trend = sets.now.available[1]!;
-    for (const refused of [sets.rename(trend, 'B'), sets.replace(trend), sets.remove(trend)])
+    for (const refused of [sets.rename(trend, 'B'), sets.replace(trend), sets.remove(trend)]) {
       await expect(refused).rejects.toThrow('A set of the page cannot be changed');
+    }
     expect(storage.save).toHaveBeenCalledTimes(1);
   });
 

@@ -19,7 +19,7 @@ export function startLesson(chart: Chart, drawings: DrawingsApi, save: SavedHere
     const rows = all.flatMap(({ name, drawing: { points } }) =>
       points.map(({ time, price }, i) => {
         const row = document.createElement('tr');
-        if (i === 0)
+        if (i === 0) {
           row.append(
             Object.assign(document.createElement('th'), {
               scope: 'rowgroup',
@@ -27,9 +27,11 @@ export function startLesson(chart: Chart, drawings: DrawingsApi, save: SavedHere
               textContent: name,
             }),
           );
+        }
         // A day has no hours: its time is midnight in UTC.
-        for (const text of [new Date(time).toISOString().slice(0, 10), price.toFixed(2)])
+        for (const text of [new Date(time).toISOString().slice(0, 10), price.toFixed(2)]) {
           row.insertCell().textContent = text;
+        }
         return row;
       }),
     );
@@ -39,8 +41,9 @@ export function startLesson(chart: Chart, drawings: DrawingsApi, save: SavedHere
   });
 
   function showSymbol(): void {
-    for (const button of symbols.querySelectorAll('button'))
+    for (const button of symbols.querySelectorAll('button')) {
       button.setAttribute('aria-pressed', String(button.textContent === chart.state.symbol));
+    }
   }
   for (const button of symbols.querySelectorAll('button')) {
     button.onclick = () => {

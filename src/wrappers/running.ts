@@ -39,10 +39,15 @@ export class Running {
     const changes = changesBetween(this.options, options);
     // Another symbol or interval is a load anyway, so what changes with it is no mistake. With the datafeed itself: the chart
     // can have one that waits.
-    if ('symbol' in changes || 'interval' in changes) changes.datafeed = options.datafeed;
-    else {
-      if (changes.datafeed) changes.datafeed = this.gate.pass(changes.datafeed);
-      if (changes.modules && this.isPaused()) delete changes.modules;
+    if ('symbol' in changes || 'interval' in changes) {
+      changes.datafeed = options.datafeed;
+    } else {
+      if (changes.datafeed) {
+        changes.datafeed = this.gate.pass(changes.datafeed);
+      }
+      if (changes.modules && this.isPaused()) {
+        delete changes.modules;
+      }
     }
     this.chart.update(changes);
     this.options = options; // only now: a change that the chart refuses counts again with the next one

@@ -32,7 +32,9 @@ export function valueDecimals(tickSize: number): number {
 
 export function priceTicks(range: PriceRange, height: number, tickSize: number, minSpacing = 40): number[] {
   const span = range.max - range.min;
-  if (!(height > 0 && span > 0 && span < Infinity)) return [];
+  if (!(height > 0 && span > 0 && span < Infinity)) {
+    return [];
+  }
   const raw = (span * minSpacing) / height;
   const power = 10 ** Math.floor(Math.log10(raw));
   const nice = power * [1, 2, 5, 10].find((m) => m * power >= raw * (1 - 1e-9))!;
@@ -42,8 +44,12 @@ export function priceTicks(range: PriceRange, height: number, tickSize: number, 
   const last = Math.floor(range.max / step + 1e-9);
   const ticks: number[] = [];
   // Beyond this i++ changes nothing, and the loop would never end.
-  if (!(Math.max(-first, last) < Number.MAX_SAFE_INTEGER)) return ticks;
-  for (let i = first; i <= last; i++) ticks.push(Number((i * step).toFixed(decimals)));
+  if (!(Math.max(-first, last) < Number.MAX_SAFE_INTEGER)) {
+    return ticks;
+  }
+  for (let i = first; i <= last; i++) {
+    ticks.push(Number((i * step).toFixed(decimals)));
+  }
   return ticks;
 }
 
@@ -60,7 +66,9 @@ export function formatNumber(value: number, decimals: number, locale: string | u
   }));
   let text = texts.get(value);
   if (text === undefined) {
-    if (texts.size > 999) texts.clear();
+    if (texts.size > 999) {
+      texts.clear();
+    }
     // -0.001 would be written as "-0.00".
     texts.set(value, (text = format.format(Math.abs(value) < 0.5 / 10 ** decimals ? 0 : value)));
   }
@@ -73,12 +81,16 @@ const formatExact = (value: number, locale: string | undefined) =>
 
 /** `tickSize` is undefined while no symbol is loaded. */
 export function formatPrice(price: number, tickSize: number | undefined, locale: string | undefined): string {
-  if (tickSize === undefined) return formatExact(price, locale);
+  if (tickSize === undefined) {
+    return formatExact(price, locale);
+  }
   return formatNumber(price, decimalsOf(tickSize), locale);
 }
 
 /** A number that is no price, as on an axis without a format of its own. */
 export function formatValue(value: number, tickSize: number | undefined, locale: string | undefined): string {
-  if (tickSize === undefined) return formatExact(value, locale);
+  if (tickSize === undefined) {
+    return formatExact(value, locale);
+  }
   return formatNumber(value, valueDecimals(tickSize), locale);
 }

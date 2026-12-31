@@ -14,8 +14,12 @@ function market(random: () => number, step: number): Bar[] {
   const bars: Bar[] = [];
   let closedUntil = 0;
   for (let i = 0, count = 5 + random() * 60; i < count; i++) {
-    if (random() < 0.05) closedUntil = i + random() * 12;
-    if (i >= closedUntil && random() > 0.15) bars.push(bar(START + (i * step + offset) * MINUTE));
+    if (random() < 0.05) {
+      closedUntil = i + random() * 12;
+    }
+    if (i >= closedUntil && random() > 0.15) {
+      bars.push(bar(START + (i * step + offset) * MINUTE));
+    }
   }
   return bars;
 }
@@ -30,13 +34,21 @@ function walk(bars: readonly Bar[], other: readonly Bar[], step: number, now: nu
   const isOver = (each: Bar, moment: number) =>
     isDay ? day(each.time) < day(moment) : each.time + step * MINUTE <= moment;
   const last = other.at(-1);
-  if (!last) return null;
-  if (isOver(last, time)) return { index: other.length - 1, past: true, later: false, ended: true };
-  if (i === bars.length - 1 && !isOver(bars[i]!, now))
+  if (!last) {
+    return null;
+  }
+  if (isOver(last, time)) {
+    return { index: other.length - 1, past: true, later: false, ended: true };
+  }
+  if (i === bars.length - 1 && !isOver(bars[i]!, now)) {
     return { index: other.length - 1, past: false, later: isOver(bars[i]!, last.time), ended: false };
+  }
   let found = null;
-  for (const [index, each] of other.entries())
-    if (opensNoLater(each)) found = { index, past: isOver(each, time), later: false, ended: false };
+  for (const [index, each] of other.entries()) {
+    if (opensNoLater(each)) {
+      found = { index, past: isOver(each, time), later: false, ended: false };
+    }
+  }
   return found;
 }
 
@@ -51,14 +63,17 @@ test('the same as a walk over all other bars, and no price is from a bar that op
     const random = randomSource(seed);
     const [interval, step] = steps[seed % 3]!;
     const [bars, other] = [market(random, step), market(random, step)];
-    if (!bars.length) continue;
+    if (!bars.length) {
+      continue;
+    }
     const now = bars.at(-1)!.time + random() * 3 * step * MINUTE;
     const match = matchBars(bars, other, { interval, timezone: 'UTC' }, now);
     for (const i of bars.keys()) {
       const source = match.at(i);
       expect(source, `seed ${seed}, bar ${i}`).toEqual(walk(bars, other, step, now, i));
-      if (source && !(match.open && i === bars.length - 1))
+      if (source && !(match.open && i === bars.length - 1)) {
         expect(other[source.index]!.time).toBeLessThanOrEqual(bars[i]!.time);
+      }
       compared++;
     }
   }

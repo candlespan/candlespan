@@ -49,7 +49,9 @@ function pageOf(place?: { read(): string | null; write(note: string | null): voi
     const before = runner.runs.length;
     const answered = asked.run(requestOf(count, changes), signal);
     const runs = runner.runs.slice(before);
-    for (const run of runs) run.answer(answer);
+    for (const run of runs) {
+      run.answer(answer);
+    }
     return { answer: (await answered) as unknown, runs: runs.length };
   };
   return { runner, told, blocked, study, ask, signal };
@@ -124,8 +126,9 @@ test('one call goes to the runner with id, version, the bars and inputs of the r
 test('what runs is made of the text that the trader can read. The stored code counts only for a script that shows none', () => {
   const { runner, study, signal } = pageOf();
   const program = { ...stored().program!, code: 'something else' };
-  for (const changes of [{ program }, { program, runningSource: 'the text that worked' }, { program, source: null }])
+  for (const changes of [{ program }, { program, runningSource: 'the text that worked' }, { program, source: null }]) {
     void study(changes).run(requestOf(1000), signal);
+  }
   expect(runner.runs.map(({ text }) => text)).toEqual([
     { source: stored().source },
     { source: 'the text that worked' },
@@ -152,8 +155,9 @@ test('the stored defaults, labels and lines are those of the text: else no value
     { ...definition, plots: { ...definition.plots, quick: { type: 'line', color: 'fastColor', back: 20 } } },
     { ...definition, description: 'Checked by your broker' },
   ] as Program['definition'][];
-  for (const each of lies)
+  for (const each of lies) {
     expect((await ask(study({ program: { ...rest, definition: each } }), 1000)).answer).toEqual(isOther);
+  }
   expect(told).toHaveLength(1);
   // A database can give the names in another order.
   const turned = Object.fromEntries(Object.entries(definition).reverse()) as unknown as Program['definition'];
@@ -326,7 +330,9 @@ test('two rows are too slow, one of them only waited: the run after a press stan
   const place = placeOf();
   const { runner, study, signal } = pageOf(place);
   const rows = [100, 4000].map((count) => study().run(requestOf(count), signal));
-  for (const run of runner.runs) run.answer(tooSlow);
+  for (const run of runner.runs) {
+    run.answer(tooSlow);
+  }
   await Promise.all(rows);
   expect(place.note).toBe(null);
   void study().run(requestOf(4000, { pressed: true }), signal);
@@ -366,7 +372,9 @@ for (const [title, end] of notStarted) {
 
 test('tell: once for the same mistake at 20 bars, again for another line, and for the same one in another version', async () => {
   const { told, study, ask } = pageOf();
-  for (let count = 1; count <= 20; count++) await ask(study(), count, {}, mistake);
+  for (let count = 1; count <= 20; count++) {
+    await ask(study(), count, {}, mistake);
+  }
   expect(told).toHaveLength(1);
   await ask(study(), 21, {}, { ...mistake, line: 25 });
   await ask(study(), 21, {}, { ...mistake, problem: { ...mistake.problem, values: { name: 'sma' } } });

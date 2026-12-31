@@ -190,8 +190,9 @@ export class FakeChart implements HostedChart {
   }
 
   checkTheme = (theme: Theme): void => {
-    if (!theme.background || [theme.background, theme.up, theme.down].includes('nope'))
+    if (!theme.background || [theme.background, theme.up, theme.down].includes('nope')) {
       throw new TypeError('Invalid theme color');
+    }
   };
 
   /** Calls every function of every layer, as a frame does. A module that fails is taken out and the frame starts again. */
@@ -200,7 +201,9 @@ export class FakeChart implements HostedChart {
       try {
         return drawAll(this.host);
       } catch (error) {
-        if (!(error instanceof ModuleFailure)) throw error;
+        if (!(error instanceof ModuleFailure)) {
+          throw error;
+        }
         this.host.fail(error);
       }
     }
@@ -210,12 +213,24 @@ export class FakeChart implements HostedChart {
 function drawAll({ panes }: ModuleHost): void {
   const data = { bars: [], symbol: initial.info!, complete: true, interval: '1D', waited: 0 } as const;
   const layers = panes.flatMap(layersOf);
-  for (const layer of layers) layer.update?.(data);
-  for (const layer of layers) layer.range?.(0, 1);
-  for (const layer of layers) layer.draw({} as Painter, {} as Frame);
-  for (const layer of layers) layer.legend?.(0);
-  for (const layer of layers) void layer.history;
-  for (const { format } of panes) format?.(1);
+  for (const layer of layers) {
+    layer.update?.(data);
+  }
+  for (const layer of layers) {
+    layer.range?.(0, 1);
+  }
+  for (const layer of layers) {
+    layer.draw({} as Painter, {} as Frame);
+  }
+  for (const layer of layers) {
+    layer.legend?.(0);
+  }
+  for (const layer of layers) {
+    void layer.history;
+  }
+  for (const { format } of panes) {
+    format?.(1);
+  }
 }
 
 /** `charts` has what it got from every attach, `cleanup` hears of every cleanup. */

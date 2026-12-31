@@ -45,7 +45,9 @@ async function mount(
     { acme, spx, line, chart, later },
   );
   await expectCandles(page);
-  if (!later) await drawn(page);
+  if (!later) {
+    await drawn(page);
+  }
 }
 
 const drawn = async (page: Page) => {
@@ -93,10 +95,14 @@ test('a price of SPX: its line moves, and no other module is told', async ({ pag
     const { chart, feed, harness, spx } = window;
     const study = harness.study();
     chart.chart.update({ modules: [spx, study] });
-    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+    for (let i = 0; i < 3; i++) {
+      await new Promise(requestAnimationFrame);
+    }
     const before = study.seen.updates.length;
     feed.price('SPX', '1D', 54);
-    for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+    for (let i = 0; i < 2; i++) {
+      await new Promise(requestAnimationFrame);
+    }
     return { study: study.seen.updates.length - before, last: spx.seen.last };
   });
   expect(told).toEqual({ study: 0, last: 54 });
@@ -115,7 +121,9 @@ test('its older pages move nothing until they reach the view', async ({ page }) 
     while (!spx.seen.draws || !picture.drawn) {
       const frame = picture.drawn?.frames[0];
       const y = frame && Math.round(frame.y(frame.bars.at(-1)!.close));
-      if (y !== undefined && heights.at(-1) !== y) heights.push(y);
+      if (y !== undefined && heights.at(-1) !== y) {
+        heights.push(y);
+      }
       await new Promise(requestAnimationFrame);
     }
     const { from, bars } = spx.seen.frame!;
@@ -151,7 +159,9 @@ test('priceLabels before the first frame: percent with SPX in the main pane, pri
         },
       });
       told.push(chart.state.priceLabels);
-      while (!spx.seen.draws || !spx.seen.loaded!.live) await new Promise(requestAnimationFrame);
+      while (!spx.seen.draws || !spx.seen.loaded!.live) {
+        await new Promise(requestAnimationFrame);
+      }
       all.push([...new Set([...told, chart.state.priceLabels])]);
     }
     return all;
@@ -197,7 +207,9 @@ test('a line is dragged while SPX moves: the price under the pointer stays, and 
   const before = await read();
   // It would widen the range, and move the base.
   await page.evaluate(() => {
-    for (const price of [90, 45, 100]) window.feed.price('SPX', '1D', price);
+    for (const price of [90, 45, 100]) {
+      window.feed.price('SPX', '1D', price);
+    }
   });
   await nextFrame(page);
   expect(await read()).toEqual(before);
@@ -255,17 +267,22 @@ test('a picked day before the view: SPX is asked for as far as that, also when p
     });
     scales.set({ labels: 'price', since });
     const day = Date.parse(since) - 86_400_000;
-    while (!window.spx.seen.draws || !(window.spx.seen.loaded!.bars[0]!.time <= day))
+    while (!window.spx.seen.draws || !(window.spx.seen.loaded!.bars[0]!.time <= day)) {
       await new Promise(requestAnimationFrame);
+    }
     const closeOf = (symbol: string) => feed.barsOf(symbol, '1D').find(({ time }) => time === day)!.close;
     const main = (window.chart.chart as unknown as { picture: { drawn: Drawn } }).picture.drawn.frames[0]!;
-    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+    for (let i = 0; i < 3; i++) {
+      await new Promise(requestAnimationFrame);
+    }
     const heights = [window.spx.seen.frame!.y(closeOf('SPX')), main.y(closeOf('ACME'))];
     const { priceLabels } = window.chart.chart.state;
     // Without SPX.
     window.chart.chart.update({ modules: [scales] });
     feed.log.length = 0;
-    for (let i = 0; i < 5; i++) await new Promise(requestAnimationFrame);
+    for (let i = 0; i < 5; i++) {
+      await new Promise(requestAnimationFrame);
+    }
     return { heights, priceLabels, after: window.chart.chart.state.priceLabels, log: feed.log };
   });
   expect(before.heights[0]).toBeCloseTo(before.heights[1]!, 6);

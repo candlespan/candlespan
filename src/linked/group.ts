@@ -45,7 +45,9 @@ export class Group {
 
   leave(member: Member): void {
     this.members.splice(this.members.indexOf(member), 1);
-    if (this.active === member) this.active = this.members[0] ?? null;
+    if (this.active === member) {
+      this.active = this.members[0] ?? null;
+    }
     this.draw();
     member.tell();
   }
@@ -54,7 +56,9 @@ export class Group {
   beginUse(member: Member): () => void {
     const at = ++this.begun;
     return () => {
-      if (at < this.newest) return;
+      if (at < this.newest) {
+        return;
+      }
       this.newest = at;
       this.activate(member);
     };
@@ -65,7 +69,9 @@ export class Group {
   }
 
   private activate(member: Member): void {
-    if (this.active === member || !this.members.includes(member)) return;
+    if (this.active === member || !this.members.includes(member)) {
+      return;
+    }
     this.active = member;
     this.draw();
     member.tell();
@@ -81,9 +87,13 @@ export class Group {
         ...(before.symbol !== symbol && member.links().symbol && { symbol }),
         ...(before.interval !== interval && member.links().interval && { interval }),
       };
-      if (Object.keys(changes).length) this.tell(member, changes);
+      if (Object.keys(changes).length) {
+        this.tell(member, changes);
+      }
     }
-    if (member === this.active) member.tell();
+    if (member === this.active) {
+      member.tell();
+    }
   }
 
   /** What a chart shares can be more now: then it takes what the others have. */
@@ -92,18 +102,28 @@ export class Group {
     const own = member.state();
     const changes: { symbol?: string; interval?: Interval } = {};
     for (const key of SHARED) {
-      if (!links[key]) continue;
+      if (!links[key]) {
+        continue;
+      }
       // The first one says what the others get.
-      if (this.shared[key] === undefined) Object.assign(this.shared, { [key]: own[key] });
-      else if (this.shared[key] !== own[key]) Object.assign(changes, { [key]: this.shared[key] });
+      if (this.shared[key] === undefined) {
+        Object.assign(this.shared, { [key]: own[key] });
+      } else if (this.shared[key] !== own[key]) {
+        Object.assign(changes, { [key]: this.shared[key] });
+      }
     }
-    if (Object.keys(changes).length) this.quietly(() => member.update(changes));
+    if (Object.keys(changes).length) {
+      this.quietly(() => member.update(changes));
+    }
   }
 
   /** As if somebody had chosen it in the active chart. */
   set(changes: { symbol?: string; interval?: Interval }): void {
-    if (this.active) this.active.update(changes);
-    else Object.assign(this.shared, changes);
+    if (this.active) {
+      this.active.update(changes);
+    } else {
+      Object.assign(this.shared, changes);
+    }
   }
 
   private tell(from: Member, changes: { symbol?: string; interval?: Interval }): void {
@@ -112,10 +132,14 @@ export class Group {
     from.hold(() =>
       this.quietly(() => {
         for (const each of [...this.members]) {
-          if (each === from || !this.members.includes(each)) continue;
+          if (each === from || !this.members.includes(each)) {
+            continue;
+          }
           const links = each.links();
           const own = Object.fromEntries(Object.entries(changes).filter(([key]) => links[key as Shared]));
-          if (Object.keys(own).length) each.update(own);
+          if (Object.keys(own).length) {
+            each.update(own);
+          }
         }
       }),
     );
@@ -133,6 +157,8 @@ export class Group {
 
   private draw(): void {
     const isFramed = this.members.length > 1;
-    for (const each of [...this.members]) each.show(each === this.active, isFramed && each === this.active);
+    for (const each of [...this.members]) {
+      each.show(each === this.active, isFramed && each === this.active);
+    }
   }
 }

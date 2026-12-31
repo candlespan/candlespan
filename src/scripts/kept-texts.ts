@@ -32,27 +32,42 @@ export class KeptTexts {
   /** With every change, because the page can end right after it. False: it is not kept, or not as it is now. */
   keep(id: ScriptId, text: UnsavedText | null): boolean {
     const { unsent, tabs } = this.around;
-    if (!unsent) return false;
+    if (!unsent) {
+      return false;
+    }
     this.failed.delete(id);
-    if (!text && !this.there.has(id)) return this.clear(id);
+    if (!text && !this.there.has(id)) {
+      return this.clear(id);
+    }
     // First, or the next page could take it for one of a tab that is gone.
-    if (text && !this.isEnded) tabs.hold();
+    if (text && !this.isEnded) {
+      tabs.hold();
+    }
     try {
       unsent.write(`${tabs.tab}/${id}`, text);
-      if (text) this.there.add(id);
-      else this.there.delete(id);
+      if (text) {
+        this.there.add(id);
+      } else {
+        this.there.delete(id);
+      }
     } catch (cause) {
-      if (text) this.failed.add(id);
+      if (text) {
+        this.failed.add(id);
+      }
       this.tell('a text that is not saved could not be kept in "unsent"', cause);
     }
-    if (!this.there.size) tabs.letGo();
+    if (!this.there.size) {
+      tabs.letGo();
+    }
     return !this.failed.has(id) && this.clear(id);
   }
 
   /** This tab has it, or nobody needs it any more. */
   private clear(id: ScriptId): true {
     for (const [key, own] of this.left) {
-      if (own !== id) continue;
+      if (own !== id) {
+        continue;
+      }
       this.left.delete(key);
       try {
         this.around.unsent!.write(key, null);
@@ -66,17 +81,23 @@ export class KeptTexts {
   /** What tabs that are gone have left. `take` keeps it as a text of this tab, and gives the script that it is now. */
   async takeOver(take: (id: ScriptId, text: UnsavedText, isHere: boolean) => ScriptId): Promise<void> {
     const { unsent, tabs } = this.around;
-    if (!unsent) return;
+    if (!unsent) {
+      return;
+    }
     try {
       const keys = () => new Set(Object.keys(unsent.read()));
       await tabs.oneAtATime(keys, (isGone, before) => {
-        if (this.isEnded) return;
+        if (this.isEnded) {
+          return;
+        }
         for (const [key, entry] of Object.entries<unknown>(unsent.read())) {
           // The name of a tab has no slash, and an id can have some.
           const [tab = '', ...rest] = key.split('/');
           const id = rest.join('/');
           // One that has come meanwhile is of a tab that began too late to be asked for.
-          if (tab === tabs.tab || !before.has(key) || !isGone(tab)) continue;
+          if (tab === tabs.tab || !before.has(key) || !isGone(tab)) {
+            continue;
+          }
           if (!isText(entry) || !id.startsWith('script:')) {
             this.tell(`a text in "unsent" cannot be read: ${key}`);
             continue;
@@ -84,8 +105,11 @@ export class KeptTexts {
           const here = this.left.get(key);
           const text = { source: entry.source, basedOn: entry.basedOn };
           const own = take(here ?? (id as ScriptId), text, here !== undefined);
-          if (this.failed.has(own)) this.left.set(key, own);
-          else unsent.write(key, null);
+          if (this.failed.has(own)) {
+            this.left.set(key, own);
+          } else {
+            unsent.write(key, null);
+          }
         }
       });
     } catch (cause) {
@@ -100,7 +124,9 @@ export class KeptTexts {
   }
 
   private tell(what: string, cause?: unknown): void {
-    if (this.told.has(what)) return;
+    if (this.told.has(what)) {
+      return;
+    }
     this.told.add(what);
     this.around.report(because(what, cause));
   }

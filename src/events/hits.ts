@@ -8,7 +8,9 @@ function distanceTo(
   { x, y, touch }: Pick<PointerAt, 'x' | 'y' | 'touch'>,
 ): number {
   const [dx, dy] = [Math.abs(x - (touch || !sign.isAtPrice ? sign.x : sign.barX)), Math.abs(y - sign.y)];
-  if (touch) return Math.max(dx, dy) <= TARGET / 2 ? 0 : Infinity;
+  if (touch) {
+    return Math.max(dx, dy) <= TARGET / 2 ? 0 : Infinity;
+  }
   return Math.hypot(Math.max(0, dx - halfWidth), Math.max(0, dy - halfHeight));
 }
 

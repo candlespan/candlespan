@@ -49,10 +49,14 @@ export class SimulatedDatafeed implements Datafeed {
   /** A bar replaces the one with the same time, also an earlier one. */
   tick(bar: Bar): void {
     let index = this.past.length;
-    while (index > 0 && this.past[index - 1]!.time >= bar.time) index--;
+    while (index > 0 && this.past[index - 1]!.time >= bar.time) {
+      index--;
+    }
     this.past.splice(index, this.past[index]?.time === bar.time ? 1 : 0, bar);
     for (const listener of [...this.listeners]) {
-      if (listener.losing) continue;
+      if (listener.losing) {
+        continue;
+      }
       listener.heardFrom = Math.min(listener.heardFrom, bar.time);
       listener.handlers.onBar(bar);
     }
@@ -66,6 +70,8 @@ export class SimulatedDatafeed implements Datafeed {
   /** One tick less until it is back. */
   recover(listener: Listener): void {
     listener.losing--;
-    if (!listener.losing) listener.handlers.onReconnect();
+    if (!listener.losing) {
+      listener.handlers.onReconnect();
+    }
   }
 }

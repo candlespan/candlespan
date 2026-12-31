@@ -44,7 +44,9 @@ async function show(
     const { fillText, clearRect } = CanvasRenderingContext2D.prototype;
     Object.assign(CanvasRenderingContext2D.prototype, {
       clearRect(this: CanvasRenderingContext2D, ...area: Parameters<typeof clearRect>) {
-        if (this.canvas.dataset.layer === 'overlay') labels.length = 0;
+        if (this.canvas.dataset.layer === 'overlay') {
+          labels.length = 0;
+        }
         clearRect.apply(this, area);
       },
       fillText(this: CanvasRenderingContext2D, text: string, x: number, y: number) {
@@ -80,7 +82,9 @@ async function show(
     const { time, open, high, low, close } = window.harness.generateBars(120, { step: 86_400_000 }).at(-1)!;
     window.chart.feed.emit({ time, open: open + shift, high: high + shift, low: low + shift, close: close + shift });
   }, priceOffset);
-  if (stale) await page.evaluate(() => window.chart.feed.disconnect());
+  if (stale) {
+    await page.evaluate(() => window.chart.feed.disconnect());
+  }
   await nextFrame(page);
 }
 
@@ -90,7 +94,9 @@ async function look(page: Page, width: number, height: number): Promise<Seen> {
       const { box, chart } = window.chart;
       Object.assign(box.style, { width: `${width}px`, height: `${height}px` });
       // The size arrives in one frame, and what the marks cover is known in the one after it.
-      for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
+      for (let i = 0; i < 4; i++) {
+        await new Promise(requestAnimationFrame);
+      }
       const root = box.querySelector('[role=group]')!;
       const origin = root.getBoundingClientRect();
       const part = (name: string) => [...box.querySelectorAll<HTMLElement>(`[data-part=${name}]`)];
@@ -100,11 +106,15 @@ async function look(page: Page, width: number, height: number): Promise<Seen> {
       const seen = (element: HTMLElement, rect: DOMRect, text: string, inset: number): Box[] => {
         let [top, bottom] = [rect.top + inset, rect.bottom - inset];
         for (let each: HTMLElement | null = element; each && each !== box; each = each.parentElement) {
-          if (getComputedStyle(each).overflowY === 'visible') continue;
+          if (getComputedStyle(each).overflowY === 'visible') {
+            continue;
+          }
           const cut = each.getBoundingClientRect();
           [top, bottom] = [Math.max(top, cut.top), Math.min(bottom, cut.bottom)];
         }
-        if (bottom - top < 2) return [];
+        if (bottom - top < 2) {
+          return [];
+        }
         return [
           {
             text,
@@ -123,7 +133,9 @@ async function look(page: Page, width: number, height: number): Promise<Seen> {
           let left = index;
           while (walker.nextNode()) {
             const { length } = walker.currentNode as Text;
-            if (left <= length) return [walker.currentNode, left] as const;
+            if (left <= length) {
+              return [walker.currentNode, left] as const;
+            }
             left -= length;
           }
           throw new Error(`No text at ${index}`);
@@ -136,7 +148,9 @@ async function look(page: Page, width: number, height: number): Promise<Seen> {
         });
       };
       const words = (element: HTMLElement) => {
-        if (!isSeen(element)) return [];
+        if (!isSeen(element)) {
+          return [];
+        }
         return pieces(element).flatMap(({ word, range }) => {
           const { left, right, top, bottom } = range.getBoundingClientRect();
           // Its letters can have several boxes, all of them on one line.
@@ -212,12 +226,21 @@ for (const [title, setup] of Object.entries<Setup>({
     const wrong: string[] = [];
     for (const width of range(100, 520, 12)) {
       const { size, plot, prices, names, behind, labels } = await look(page, width, 300);
-      for (const box of [...prices, ...behind])
-        if (box.right > plot + 0.5) wrong.push(`${size}: ${box.text} to ${box.right}, plot ${plot}`);
-      for (const box of [...prices, ...names]) {
-        for (const label of labels) if (touches(box, label)) wrong.push(`${size}: ${box.text} over ${label.text}`);
+      for (const box of [...prices, ...behind]) {
+        if (box.right > plot + 0.5) {
+          wrong.push(`${size}: ${box.text} to ${box.right}, plot ${plot}`);
+        }
       }
-      if (width > 200 && !prices.length) wrong.push(`${size}: no prices`);
+      for (const box of [...prices, ...names]) {
+        for (const label of labels) {
+          if (touches(box, label)) {
+            wrong.push(`${size}: ${box.text} over ${label.text}`);
+          }
+        }
+      }
+      if (width > 200 && !prices.length) {
+        wrong.push(`${size}: no prices`);
+      }
     }
     expect(wrong).toEqual([]);
   });
@@ -236,17 +259,22 @@ for (const [title, setup] of Object.entries<Setup>({
 })) {
   test(`${title}: on a narrow chart a price is whole or not there`, async ({ page }) => {
     await show(page, setup);
-    if (title.endsWith('without an axis')) await page.evaluate(() => window.chart.chart.update({ priceAxis: false }));
+    if (title.endsWith('without an axis')) {
+      await page.evaluate(() => window.chart.chart.update({ priceAxis: false }));
+    }
     const wrong: string[] = [];
     let whole = 0;
     for (const width of range(40, 220, 5)) {
       const { size, prices, names, labels } = await look(page, width, 300);
       for (const box of [...prices, ...labels]) {
-        if (box.left < -0.5 || box.right > width + 0.5)
+        if (box.left < -0.5 || box.right > width + 0.5) {
           wrong.push(`${size}: ${box.text} from ${box.left} to ${box.right}`);
+        }
       }
       whole += prices.length;
-      if (setup.chart?.legend === undefined && !names.length) wrong.push(`${size}: no symbol`);
+      if (setup.chart?.legend === undefined && !names.length) {
+        wrong.push(`${size}: no symbol`);
+      }
     }
     expect(wrong).toEqual([]);
     expect(whole).toBeGreaterThan(10);
@@ -271,18 +299,33 @@ for (const name of ['BINANCE:BTCUSDT.PERP', 'AAPL261218C00200000']) {
         const { size, plot, prices, names, behind, labels, widest } = await look(page, width, 300);
         const room = plot - 12;
         // Too close to tell.
-        if (Math.abs(widest - room) < 1) continue;
-        const wanted = widest < room ? 4 : 0;
-        if (prices.length !== wanted) wrong.push(`${title}, ${size}: ${prices.length} prices, not ${wanted}`);
-        if (!names.length) wrong.push(`${title}, ${size}: no symbol`);
-        for (const { text, right } of prices)
-          if (right > room + 12.5) wrong.push(`${title}, ${size}: ${text} to ${right}, plot ${plot}`);
-        for (const box of behind) {
-          for (const label of labels)
-            if (hidesPart(box, label)) wrong.push(`${title}, ${size}: ${box.text} hides a part of ${label.text}`);
+        if (Math.abs(widest - room) < 1) {
+          continue;
         }
-        if (wanted) whole++;
-        else none++;
+        const wanted = widest < room ? 4 : 0;
+        if (prices.length !== wanted) {
+          wrong.push(`${title}, ${size}: ${prices.length} prices, not ${wanted}`);
+        }
+        if (!names.length) {
+          wrong.push(`${title}, ${size}: no symbol`);
+        }
+        for (const { text, right } of prices) {
+          if (right > room + 12.5) {
+            wrong.push(`${title}, ${size}: ${text} to ${right}, plot ${plot}`);
+          }
+        }
+        for (const box of behind) {
+          for (const label of labels) {
+            if (hidesPart(box, label)) {
+              wrong.push(`${title}, ${size}: ${box.text} hides a part of ${label.text}`);
+            }
+          }
+        }
+        if (wanted) {
+          whole++;
+        } else {
+          none++;
+        }
       }
     }
     expect(wrong).toEqual([]);
@@ -300,7 +343,9 @@ test('a chart in a page that is scaled shows the same lines', async ({ page }) =
       const heights: number[] = [];
       for (let width = 100; width <= 220; width += 10) {
         Object.assign(box.style, { transform, width: `${width}px`, height: '300px' });
-        for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+        for (let i = 0; i < 2; i++) {
+          await new Promise(requestAnimationFrame);
+        }
         heights.push(legend.offsetHeight);
       }
       return heights;
@@ -352,13 +397,18 @@ test('"Not live" behind the prices hides no part of a label, whatever bar the cr
       await pointAt(to, plot);
       const { size, labels, behind } = await look(page, width, height);
       for (const box of behind) {
-        for (const label of labels)
-          if (hidesPart(box, label)) wrong.push(`${size}, ${to}: ${box.text} hides a part of ${label.text}`);
+        for (const label of labels) {
+          if (hidesPart(box, label)) {
+            wrong.push(`${size}, ${to}: ${box.text} hides a part of ${label.text}`);
+          }
+        }
       }
       // Measured anew, because the size is another one.
       await look(page, width, height + 200);
       const anew = (await look(page, width, height)).labels;
-      if (anew.length !== labels.length) wrong.push(`${size}, ${to}: ${labels.length} labels, not ${anew.length}`);
+      if (anew.length !== labels.length) {
+        wrong.push(`${size}, ${to}: ${labels.length} labels, not ${anew.length}`);
+      }
     }
   }
   expect(wrong).toEqual([]);
@@ -375,16 +425,26 @@ for (const polish of [false, true]) {
     for (const height of [44, 60, 90, 200, 300]) {
       for (const width of range(60, 200, 7)) {
         const { size, marks, behind, labels, names, prices } = await look(page, width, height);
-        if (marks.length !== 2) wrong.push(`${size}: ${marks.length} marks`);
-        for (const { text, lines, needs } of marks)
-          if (lines > 1 && needs <= width - 16) wrong.push(`${size}: ${text} in ${lines} lines`);
+        if (marks.length !== 2) {
+          wrong.push(`${size}: ${marks.length} marks`);
+        }
+        for (const { text, lines, needs } of marks) {
+          if (lines > 1 && needs <= width - 16) {
+            wrong.push(`${size}: ${text} in ${lines} lines`);
+          }
+        }
         for (const box of behind) {
-          for (const label of labels)
-            if (hidesPart(box, label)) wrong.push(`${size}: ${box.text} hides a part of ${label.text}`);
+          for (const label of labels) {
+            if (hidesPart(box, label)) {
+              wrong.push(`${size}: ${box.text} hides a part of ${label.text}`);
+            }
+          }
         }
         // The rest still wraps in front of the axis. At the left there may be a word that is wider than that.
         for (const { text, left, right } of [...names, ...prices]) {
-          if (left > 13 && right > width - 56) wrong.push(`${size}: ${text} from ${left} to ${right}`);
+          if (left > 13 && right > width - 56) {
+            wrong.push(`${size}: ${text} from ${left} to ${right}`);
+          }
         }
         labelled += labels.length;
       }
@@ -402,14 +462,24 @@ test('on a low chart the prices are not printed over the labels of the time axis
     const { size, prices, names, labels, plot } = await look(page, width, height);
     const times = labels.filter(({ left }) => left < plot);
     for (const box of [...prices, ...names]) {
-      for (const label of times) if (touches(box, label)) wrong.push(`${size}: ${box.text} over ${label.text}`);
+      for (const label of times) {
+        if (touches(box, label)) {
+          wrong.push(`${size}: ${box.text} over ${label.text}`);
+        }
+      }
     }
     return prices.length + names.length;
   };
   for (const stale of [false, true]) {
-    if (stale) await page.evaluate(() => window.chart.feed.disconnect());
-    for (const height of range(42, 130, 4)) await check(320, height);
-    for (const width of range(130, 280, 10)) await check(width, 90);
+    if (stale) {
+      await page.evaluate(() => window.chart.feed.disconnect());
+    }
+    for (const height of range(42, 130, 4)) {
+      await check(320, height);
+    }
+    for (const width of range(130, 280, 10)) {
+      await check(width, 90);
+    }
     // One line has room above the time axis.
     expect(await check(320, stale ? 90 : 50)).toBeGreaterThan(0);
   }
@@ -450,8 +520,14 @@ for (const [title, { tickSize, scale, low }] of Object.entries({
       // So high that the pane has room for every line of the row.
       const { size, plot } = await look(page, width, 720);
       const ends = await values();
-      for (const [text, right] of ends) if (right > plot) wrong.push(`${size}: ${text} to ${right}, plot ${plot}`);
-      if (ends.length !== 3) wrong.push(`${size}: ${ends.length} values`);
+      for (const [text, right] of ends) {
+        if (right > plot) {
+          wrong.push(`${size}: ${text} to ${right}, plot ${plot}`);
+        }
+      }
+      if (ends.length !== 3) {
+        wrong.push(`${size}: ${ends.length} values`);
+      }
     }
     expect(wrong).toEqual([]);
     // Here the pane has no room for one line more. A number over the axis is better than a row that is hidden. At which width
@@ -460,7 +536,9 @@ for (const [title, { tickSize, scale, low }] of Object.entries({
     for (const width of range(low, low + 120, 4)) {
       const { plot } = await look(page, width, 340);
       const ends = await values();
-      if (ends.length === 3 && ends.some(([, right]) => right > plot)) over.push(width);
+      if (ends.length === 3 && ends.some(([, right]) => right > plot)) {
+        over.push(width);
+      }
     }
     expect(over).not.toEqual([]);
   });

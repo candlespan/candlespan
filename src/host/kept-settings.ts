@@ -81,7 +81,9 @@ export class KeptSettings {
     return () => {
       // First all of them have the new values, then the first one runs code of the page.
       const tells = [...this.attached.values()].map((settings) => settings.refreshed());
-      for (const tell of tells) tell();
+      for (const tell of tells) {
+        tell();
+      }
     };
   }
 
@@ -94,7 +96,9 @@ export class KeptSettings {
   put(home: Home, module: string, changes: Values, now: Values = NONE): void {
     const before = this.of(home, module);
     const values = changed(before, changes);
-    if (sameJson(before, values)) return;
+    if (sameJson(before, values)) {
+      return;
+    }
     const added = Object.keys(changes).filter((key) => changes[key] !== undefined);
     this.events?.changing(home, module, Object.fromEntries(added.map((key) => [key, now[key]])));
     const modules = changed(partOf(this.all, home), { [module]: orNone(values) });
@@ -107,10 +111,14 @@ export class KeptSettings {
    */
   setFixed(names: readonly string[]): void {
     // Compared by content: a page of React writes it inline, and each render would report the same typo.
-    if (same(names, this.fixed)) return;
+    if (same(names, this.fixed)) {
+      return;
+    }
     this.fixed = [...names];
     this.reported.clear();
-    for (const settings of [...this.attached.values()]) settings.refresh();
+    for (const settings of [...this.attached.values()]) {
+      settings.refresh();
+    }
   }
 
   isFixed(module: string, key: string): boolean {
@@ -121,7 +129,9 @@ export class KeptSettings {
   unknownFixed(module: string, parts: object): string[] {
     const own = this.fixed.filter((name) => name.startsWith(`${module}.`) && !this.reported.has(name));
     const wrong = own.filter((name) => !Object.hasOwn(parts, name.slice(module.length + 1)));
-    for (const name of wrong) this.reported.add(name);
+    for (const name of wrong) {
+      this.reported.add(name);
+    }
     return wrong;
   }
 
@@ -136,7 +146,9 @@ export class KeptSettings {
       settings.refresh();
       return settings;
     }
-    if (this.attached.has(module)) throw new Error('another module with this name has settings too');
+    if (this.attached.has(module)) {
+      throw new Error('another module with this name has settings too');
+    }
     this.attached.set(module, settings);
     settings.refresh();
     return settings;
@@ -145,6 +157,10 @@ export class KeptSettings {
   /** Frees the name, if it is the one of `settings`. From then on `set` and `setDefaults` of it do nothing. */
   close(settings: AttachedSettings): void {
     settings.close();
-    for (const [name, each] of this.attached) if (each === settings) this.attached.delete(name);
+    for (const [name, each] of this.attached) {
+      if (each === settings) {
+        this.attached.delete(name);
+      }
+    }
   }
 }

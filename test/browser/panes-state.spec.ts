@@ -13,11 +13,15 @@ const recordPictures = (page: Page) =>
     const { clearRect, fillText } = CanvasRenderingContext2D.prototype;
     // Every picture starts with an empty canvas.
     CanvasRenderingContext2D.prototype.clearRect = function (...args) {
-      if (this.canvas.dataset.layer === 'overlay') pictures.push([]);
+      if (this.canvas.dataset.layer === 'overlay') {
+        pictures.push([]);
+      }
       clearRect.apply(this, args);
     };
     CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
-      if (/^-?[\d,]+\.\d+$/.test(text)) pictures.at(-1)?.push(Number(text.replaceAll(',', '')));
+      if (/^-?[\d,]+\.\d+$/.test(text)) {
+        pictures.at(-1)?.push(Number(text.replaceAll(',', '')));
+      }
       fillText.call(this, text, ...args);
     };
   });
@@ -42,7 +46,9 @@ for (const name of ['reload()', 'a new datafeed']) {
       if (name === 'reload()') {
         chart.feed.pages = pages;
         chart.chart.reload();
-      } else chart.chart.update({ datafeed: Object.assign(new harness.FakeDatafeed(), { pages }) });
+      } else {
+        chart.chart.update({ datafeed: Object.assign(new harness.FakeDatafeed(), { pages }) });
+      }
     }, name);
     await expect(page.locator('[data-part=legend]')).toContainText('Close\u00a01');
     await nextFrame(page);
@@ -50,7 +56,9 @@ for (const name of ['reload()', 'a new datafeed']) {
       (window as unknown as Recorded).pictures.filter((numbers) => numbers.length),
     );
     const isNew = pictures.map((numbers) => numbers.map((value) => value > 1000));
-    for (const flags of isNew) expect(new Set(flags).size).toBe(1);
+    for (const flags of isNew) {
+      expect(new Set(flags).size).toBe(1);
+    }
     expect([isNew[0]![0], isNew.at(-1)![0]]).toEqual([false, true]);
     // The labels of three axes, the last price and the crosshair.
     expect(pictures.at(-1)!.length).toBeGreaterThan(8);
@@ -76,20 +84,26 @@ test('a layer that throws while the chart is resized: the first paint has the ne
   const { same, left } = await page.evaluate(async () => {
     const { harness, chart } = window;
     const frames = async () => {
-      for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+      for (let i = 0; i < 3; i++) {
+        await new Promise(requestAnimationFrame);
+      }
     };
     const picture = ({ canvas } = chart) => canvas('base').toDataURL() + canvas('overlay').toDataURL();
     let broken = false;
     const layer = {
       draw(painter: { rect(...args: unknown[]): void }) {
         painter.rect(0, 0, 50, 50, '#ff00ff');
-        if (broken) throw new Error('broken');
+        if (broken) {
+          throw new Error('broken');
+        }
       },
     };
     harness.setPanes(chart.chart, [{ layers: [layer] }, { layers: [layer] }]);
     await frames();
     const other = harness.mount({ width: 400 });
-    while (!other.box.textContent!.includes('Close\u00a0')) await frames();
+    while (!other.box.textContent!.includes('Close\u00a0')) {
+      await frames();
+    }
     broken = true;
     // Created after the observer of the chart, so it runs after it, and still before the paint.
     const painted = new Promise<string>((resolve) => {
@@ -117,7 +131,9 @@ test('a layer that changes the chart while it is drawn gets a frame for that cha
     harness.setPanes(chart.chart, [{ layers: [{ draw: () => chart.chart.update({ timezone }) }] }]);
     const changed = await picture();
     const other = harness.mount({ step: 3_600_000, chart: { interval: '1h', timezone, grid: { vertical: true } } });
-    while (!other.box.textContent!.includes('Close\u00a0')) await new Promise(requestAnimationFrame);
+    while (!other.box.textContent!.includes('Close\u00a0')) {
+      await new Promise(requestAnimationFrame);
+    }
     return { old: changed === before, right: changed === (await picture(other)) };
   });
   expect(pictures).toEqual({ old: false, right: true });

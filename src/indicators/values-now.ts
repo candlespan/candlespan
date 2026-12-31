@@ -16,7 +16,9 @@ const MOST_WARMUPS = 10;
 function warmupOf(indicator: Indicator, inputs: InputValues, about: About): number {
   const warmup = indicator.warmup(inputs, about);
   // Compared with NaN nothing would be hidden.
-  if (!(warmup >= 0)) throw new RangeError(`warmup has to give a number from 0 on, not ${warmup}`);
+  if (!(warmup >= 0)) {
+    throw new RangeError(`warmup has to give a number from 0 on, not ${warmup}`);
+  }
   return Math.ceil(warmup);
 }
 
@@ -34,7 +36,9 @@ const isAbout = (before: Data | null, now: Data) =>
 /** So many bars at the front, and all else that their values depend on, are what they were. 0 if nobody says it, or if that cannot be right. */
 function sameIn(before: Data | null, now: Data): number {
   const { changedFrom = 0 } = now;
-  if (!before || !isAbout(before, now)) return 0;
+  if (!before || !isAbout(before, now)) {
+    return 0;
+  }
   const [old, { bars }] = [before.bars, now];
   const isRight =
     bars.length >= old.length && old.length >= changedFrom && [0, changedFrom - 1].every((at) => bars[at] === old[at]);
@@ -107,7 +111,9 @@ export class ValuesNow {
   /** Whether it can be a sum from the first bar on. Nobody reads the values of a hidden one, so its warmup is asked for here. */
   needsAll(): boolean {
     const { indicator, inputs, data } = this;
-    if (this.warmup !== undefined) return !this.warmup;
+    if (this.warmup !== undefined) {
+      return !this.warmup;
+    }
     // The other symbols are only asked for once somebody wants to see the values.
     const barsOf = () => {
       throw new Error();
@@ -157,7 +163,9 @@ export class ValuesNow {
     const isSameAbout = isAbout(before, data);
     const isSame = isSameAbout && before?.bars === data.bars;
     // Another symbol has a new price, and this one does not ask for that.
-    if (isSame && !this.others?.hasNews) return;
+    if (isSame && !this.others?.hasNews) {
+      return;
+    }
     this.values = undefined;
     // Nobody reads the values of a hidden one, so with each new price it would lose what it knows.
     if (!isSameAbout) {
@@ -170,7 +178,9 @@ export class ValuesNow {
   /** Calculated once for the same bars and inputs. Null after a failure: an old value never stays. */
   read(): Values | null {
     const { indicator, data, inputs, others } = this;
-    if (this.values !== undefined || !data) return this.values ?? null;
+    if (this.values !== undefined || !data) {
+      return this.values ?? null;
+    }
     // First, because the report of a failure runs code of the page, which may set other inputs.
     this.values = null;
     this.history = 0;
@@ -184,10 +194,14 @@ export class ValuesNow {
         ...(others && ({ barsOf: (rules, symbol) => others.at(rules, symbol, data) } satisfies Partial<About>)),
       };
       const history = warmupOf(indicator, inputs, about);
-      if (!isCurrent()) return null;
+      if (!isCurrent()) {
+        return null;
+      }
       this.history = this.warmup = history;
       const { values, texts } = this.kept.read(data.bars, inputs, about, history);
-      if (!isCurrent()) return null;
+      if (!isCurrent()) {
+        return null;
+      }
       this.values = values;
       this.texts = texts;
       // Counting bars is not enough for an RSI while the price stands still. The chart asks for one page after the other.
@@ -198,19 +212,27 @@ export class ValuesNow {
         Object.entries(indicator.plots).some(
           ([plot, { type }]) => type !== 'mark' && Number.isNaN(values[plot]![length - 1]),
         );
-      if (isMissing && length > history) this.history = Math.min(length, MOST_WARMUPS * history);
+      if (isMissing && length > history) {
+        this.history = Math.min(length, MOST_WARMUPS * history);
+      }
       this.failed = false;
       // Not while older bars are on their way that may have one.
       const isAll = about.complete || length >= MOST_WARMUPS * history;
       const flaw = isMissing && isAll ? flawOfNothing(indicator.plots, values, history) : null;
       const isNews = flaw && !this.saidNothing;
       this.saidNothing = flaw !== null;
-      if (isNews) this.report(flaw);
+      if (isNews) {
+        this.report(flaw);
+      }
     } catch (cause) {
       // Only the first one in a row: with live prices there would be one for every tick.
       const isNew = !this.failed;
-      if (isCurrent()) this.failed = true;
-      if (isNew) this.report(cause);
+      if (isCurrent()) {
+        this.failed = true;
+      }
+      if (isNew) {
+        this.report(cause);
+      }
     }
     others?.settle(this.failed);
     return this.values;

@@ -12,7 +12,9 @@ const own = bars.map(({ time, open, high, low, close, volume = NaN }) =>
 test('the functions give the stored answers of format 1, bit by bit', () => {
   for (const { code, values } of programs) {
     const walked = run(compile(code), own);
-    if ('problem' in walked) throw new Error(JSON.stringify(walked.problem));
+    if ('problem' in walked) {
+      throw new Error(JSON.stringify(walked.problem));
+    }
     expect(firstOther(values, walked.values)).toBeNull();
   }
 });

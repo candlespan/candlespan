@@ -171,7 +171,9 @@ test('what the setting takes: a list, without what has no symbol', () => {
       { symbol: 'A', key: 'own' },
     ],
   );
-  for (const wrong of [null, {}, 5]) expect(() => readSymbols(wrong)).toThrow('have to be a list');
+  for (const wrong of [null, {}, 5]) {
+    expect(() => readSymbols(wrong)).toThrow('have to be a list');
+  }
 });
 
 test('`initial`: copied once, and what is left out is told with its place', () => {
@@ -184,6 +186,7 @@ test('`initial`: copied once, and what is left out is told with its place', () =
     expect.stringMatching(/^Entry 2 of "initial" is left out: ./),
   ]);
   expect(startingSymbols(undefined)).toEqual({ symbols: [], flaws: [] });
-  for (const wrong of [null, 5, {}])
+  for (const wrong of [null, 5, {}]) {
     expect(startingSymbols(wrong).flaws).toEqual([new TypeError('"initial" has to be a list')]);
+  }
 });

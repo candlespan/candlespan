@@ -88,7 +88,11 @@ export function formView({ guard, save, done }: FormParts): FormView {
   const foot = shielded(element, 'div', { display: 'flex', justifyContent: 'flex-end', gap: '8px' });
   const cancel = button(foot);
   const submit = button(foot, {}, { main: true, fill: 'primary', color: 'primary-foreground' });
-  if (hasTouch()) for (const each of [cancel, submit]) each.style.minHeight = '44px';
+  if (hasTouch()) {
+    for (const each of [cancel, submit]) {
+      each.style.minHeight = '44px';
+    }
+  }
 
   let draft: Draft | null = null;
   let board!: Board;
@@ -109,11 +113,17 @@ export function formView({ guard, save, done }: FormParts): FormView {
   const read = (): { price: number } | { reason: string } => {
     const { text, locale } = board.words;
     const found = readPrice(typed, locale);
-    if ('reason' in found) return { reason: text(found.reason.text, found.reason.values) };
+    if ('reason' in found) {
+      return { reason: text(found.reason.text, found.reason.values) };
+    }
     const own = draft?.item?.rule.price;
     // A price with more digits than the field shows is still the same one.
-    if (own !== undefined && typed === written(own)) return { price: own };
-    if (isOnStep(found.price, tickSize())) return found;
+    if (own !== undefined && typed === written(own)) {
+      return { price: own };
+    }
+    if (isOnStep(found.price, tickSize())) {
+      return found;
+    }
     return {
       reason: text('The nearest price is {price}', {
         price: priceText(nearest(found.price, tickSize()), tickSize(), board.words),
@@ -128,7 +138,9 @@ export function formView({ guard, save, done }: FormParts): FormView {
   };
 
   const draw = () => {
-    if (!draft) return;
+    if (!draft) {
+      return;
+    }
     const { words: spoken, channels, isHere, last, symbol } = board;
     const { text } = spoken;
     setText(condition.label, text('Condition'));
@@ -159,8 +171,9 @@ export function formView({ guard, save, done }: FormParts): FormView {
     words.placeholder = text('Optional');
     channelRow.style.display = toggles.size ? 'flex' : 'none';
     channelRow.setAttribute('aria-label', text('Send to'));
-    for (const [name, { control }] of toggles)
+    for (const [name, { control }] of toggles) {
       setText(control.parentElement!.firstElementChild as HTMLElement, String(ownValue(channels, name) ?? name));
+    }
     setText(coverage, isHere ? coverageText(spoken) : '');
     coverage.style.display = isHere ? 'block' : 'none';
     setText(problem, failure ?? '');
@@ -174,7 +187,9 @@ export function formView({ guard, save, done }: FormParts): FormView {
 
   const confirm = () => {
     const found = read();
-    if (!draft || isSaving || 'reason' in found || !board.canWrite) return;
+    if (!draft || isSaving || 'reason' in found || !board.canWrite) {
+      return;
+    }
     const own = draft;
     isSaving = true;
     failure = null;
@@ -188,7 +203,9 @@ export function formView({ guard, save, done }: FormParts): FormView {
     }).then(
       () => own === draft && done(),
       (error: Error) => {
-        if (own !== draft) return;
+        if (own !== draft) {
+          return;
+        }
         isSaving = false;
         failure = board.words.text(error.message);
         draw();
@@ -198,7 +215,9 @@ export function formView({ guard, save, done }: FormParts): FormView {
   cancel.addEventListener('click', (event) => guard.meant(event) && done());
   submit.addEventListener('click', (event) => guard.meant(event) && confirm());
   words.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' || isOfInputMethod(event) || event.repeat) return;
+    if (event.key !== 'Enter' || isOfInputMethod(event) || event.repeat) {
+      return;
+    }
     // It would submit a form of the page around the chart.
     event.preventDefault();
     confirm();
@@ -257,8 +276,12 @@ export function formView({ guard, save, done }: FormParts): FormView {
       failure = null;
       typed = shownText = words.value = '';
       toggles = new Map();
-      for (const place of [price.place, channelRow]) place.replaceChildren();
-      for (const each of [price.label, reason, problem]) setText(each, '');
+      for (const place of [price.place, channelRow]) {
+        place.replaceChildren();
+      }
+      for (const each of [price.label, reason, problem]) {
+        setText(each, '');
+      }
     },
     focus: () => input?.focus(),
   };

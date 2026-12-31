@@ -151,7 +151,9 @@ function rowOf(id: ScriptId, name: string, source: string | null): HTMLElement {
   buttons.append(press('Edit', () => page.chart.modules.scriptEditor?.open(id)));
   buttons.append(
     press(labelOf(), (button) => {
-      if (!blocked.delete(id)) blocked.add(id);
+      if (!blocked.delete(id)) {
+        blocked.add(id);
+      }
       button.textContent = labelOf();
       button.ariaLabel = `${labelOf()} ${name}`;
       page.mine.update({ blocked: [...blocked] });
@@ -179,7 +181,9 @@ function showList(): void {
   const others = (Object.keys(unsaved) as ScriptId[]).filter((id) => !scripts.some((each) => each.id === id));
   const now = JSON.stringify([scripts.map(({ versionId }) => versionId), others]);
   // A new list would close what is open in it.
-  if (now === listed) return;
+  if (now === listed) {
+    return;
+  }
   listed = now;
   element('scripts').replaceChildren(
     ...scripts.map(({ id, name, source }) => rowOf(id, name, source)),

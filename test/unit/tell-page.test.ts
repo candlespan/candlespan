@@ -6,7 +6,9 @@ test('one value after the other: a change inside of onChange waits until it has 
   const tell = tellInOrder<number>(
     (value) => {
       seen.push(`begin ${value}`);
-      if (value === 1) tell(2);
+      if (value === 1) {
+        tell(2);
+      }
       seen.push(`end ${value}`);
     },
     (error) => seen.push(String(error)),
@@ -20,7 +22,9 @@ test('what it throws is reported, and the next value still comes', () => {
   const full = new Error('boom');
   const report = vi.fn();
   const onChange = vi.fn((value: number) => {
-    if (value === 1) throw full;
+    if (value === 1) {
+      throw full;
+    }
   });
   const tell = tellInOrder(onChange, report, 'the scale');
   tell(1);
@@ -34,7 +38,9 @@ test('one that never stops is stopped, and the next change is told again', () =>
   const report = vi.fn();
   let restless = true;
   const onChange = vi.fn((value: number) => {
-    if (restless) tell(value + 1);
+    if (restless) {
+      tell(value + 1);
+    }
   });
   const tell = tellInOrder(onChange, report, 'the scale');
   tell(1);

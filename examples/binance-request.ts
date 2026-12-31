@@ -7,7 +7,9 @@ export function binanceRequest(fetch: typeof globalThis.fetch) {
     try {
       response = await fetch(`${REST}/${path}?${new URLSearchParams(params)}`, { signal });
     } catch (cause) {
-      if (signal.aborted) throw cause;
+      if (signal.aborted) {
+        throw cause;
+      }
       throw new Error('Cannot read Binance: no network, or a refusal (such as a rate limit) that the browser hides', {
         cause,
       });
@@ -16,8 +18,12 @@ export function binanceRequest(fetch: typeof globalThis.fetch) {
     if (status === 429 || status === 418) {
       throw new Error(`Binance rate limit (HTTP ${status}): too many requests from this address`);
     }
-    if (status === 400 && badRequest) throw new Error(badRequest);
-    if (!response.ok) throw new Error(`Binance request failed (HTTP ${status})`);
+    if (status === 400 && badRequest) {
+      throw new Error(badRequest);
+    }
+    if (!response.ok) {
+      throw new Error(`Binance request failed (HTTP ${status})`);
+    }
     return response.json() as Promise<unknown>;
   };
 }

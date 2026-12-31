@@ -8,15 +8,20 @@ export function wishes<Wish extends readonly unknown[]>(apply: (...wish: Wish) =
   const all = new Map<LinkOwner, Wish>(); // the last one at the end
   const last = () => [...all].at(-1);
   return (module: LinkOwner, ...wish: Wish): void => {
-    if (module.left) return;
+    if (module.left) {
+      return;
+    }
     const isFirst = !all.delete(module);
     all.set(module, wish);
-    if (isFirst)
+    if (isFirst) {
       module.unwatch.push(() => {
         const counted = last()?.[0] === module;
         all.delete(module);
-        if (counted) apply(...(last()?.[1] ?? none));
+        if (counted) {
+          apply(...(last()?.[1] ?? none));
+        }
       });
+    }
     apply(...wish);
   };
 }

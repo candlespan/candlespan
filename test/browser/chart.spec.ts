@@ -18,7 +18,9 @@ test('draws candles', async ({ page }) => {
     const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
     let right = 0;
     for (let i = 0; i < data.length; i += 4) {
-      if (data[i] || data[i + 1] || data[i + 2]) right = Math.max(right, ((i / 4) % canvas.width) + 1);
+      if (data[i] || data[i + 1] || data[i + 2]) {
+        right = Math.max(right, ((i / 4) % canvas.width) + 1);
+      }
     }
     const width = right / dpr;
     const height = 500 - 28;
@@ -28,7 +30,11 @@ test('draws candles', async ({ page }) => {
       let best = from;
       const size = (i: number) =>
         bars[i]!.close >= bars[i]!.open === rising ? Math.abs(bars[i]!.close - bars[i]!.open) : -1;
-      for (let i = from; i < to; i++) if (size(i) > size(best)) best = i;
+      for (let i = from; i < to; i++) {
+        if (size(i) > size(best)) {
+          best = i;
+        }
+      }
       const center = h.xOfIndex(h.DEFAULT_VIEW, width, bars.length, best) * dpr;
       const y = Math.round(h.yOfPrice(range, height, (bars[best]!.open + bars[best]!.close) / 2) * dpr);
       const top = Math.round(h.yOfPrice(range, height, Math.max(bars[best]!.open, bars[best]!.close)) * dpr);
@@ -44,7 +50,9 @@ test('draws candles', async ({ page }) => {
   expect([found.up.edge, found.down.edge, found.down.body]).toEqual([up, down, down]);
   // A close above the open has a hole.
   expect([black, gridGray]).toContainEqual(found.up.body);
-  for (const { gap } of [found.up, found.down]) expect([black, gridGray]).toContainEqual(gap);
+  for (const { gap } of [found.up, found.down]) {
+    expect([black, gridGray]).toContainEqual(gap);
+  }
 });
 
 test.describe('screenshots', () => {
@@ -112,7 +120,9 @@ test('legend', async ({ page }) => {
   });
   const legend = page.locator('[data-part=legend]');
   await expect(legend).toContainText('AAPL · 1D');
-  for (const [word, price] of Object.entries(expected)) await expect(legend).toContainText(`${word} ${price}`);
+  for (const [word, price] of Object.entries(expected)) {
+    await expect(legend).toContainText(`${word} ${price}`);
+  }
 });
 
 test('loads older history', async ({ page }) => {
@@ -200,5 +210,7 @@ test('the crosshair price is a multiple of the tick', async ({ page }) => {
     return found;
   });
   expect(prices.filter((price) => price > 5000)).toHaveLength(20);
-  for (const price of prices) expect(price % 0.25).toBe(0);
+  for (const price of prices) {
+    expect(price % 0.25).toBe(0);
+  }
 });

@@ -12,28 +12,42 @@ const MAX_TIME = 8.64e15; // the last instant a Date can hold
 
 /** Returns null for a valid bar, otherwise the reason. */
 export function checkBar(bar: Bar): string | null {
-  if (typeof bar !== 'object' || bar === null) return 'bar must be an object';
+  if (typeof bar !== 'object' || bar === null) {
+    return 'bar must be an object';
+  }
   for (const field of ['time', 'open', 'high', 'low', 'close'] as const) {
     const value: unknown = bar[field];
-    if (!Number.isFinite(value)) return `${field} must be a finite number, got ${typeof value} ${String(value)}`;
+    if (!Number.isFinite(value)) {
+      return `${field} must be a finite number, got ${typeof value} ${String(value)}`;
+    }
   }
   // Intl throws on such a time when a frame is drawn, so it must not get that far.
   if (Math.abs(bar.time) > MAX_TIME) {
     return `time ${bar.time} is outside the Date range, check the unit: it must be Unix milliseconds`;
   }
   // Read into the wrong fields, for example. It would be drawn upside down.
-  if (bar.high < bar.low) return `high ${bar.high} is below low ${bar.low}`;
+  if (bar.high < bar.low) {
+    return `high ${bar.high} is below low ${bar.low}`;
+  }
   const closed: unknown = bar.closed;
-  if (closed === undefined || typeof closed === 'boolean') return null;
+  if (closed === undefined || typeof closed === 'boolean') {
+    return null;
+  }
   return `closed must be true or false, got ${typeof closed} ${String(closed)}`;
 }
 
 export function checkBars(bars: readonly Bar[]): string | null {
-  if (!Array.isArray(bars)) return 'bars must be an array';
+  if (!Array.isArray(bars)) {
+    return 'bars must be an array';
+  }
   for (let i = 0; i < bars.length; i++) {
     const reason = checkBar(bars[i]!);
-    if (reason) return `bar ${i}: ${reason}`;
-    if (i > 0 && bars[i]!.time <= bars[i - 1]!.time) return `bar ${i}: times must be strictly ascending`;
+    if (reason) {
+      return `bar ${i}: ${reason}`;
+    }
+    if (i > 0 && bars[i]!.time <= bars[i - 1]!.time) {
+      return `bar ${i}: times must be strictly ascending`;
+    }
   }
   return null;
 }
@@ -41,15 +55,23 @@ export function checkBars(bars: readonly Bar[]): string | null {
 /** Seconds since 2001 are milliseconds of the first days of 1970. There the bars are 1000 times too close together. */
 export function checkUnit(bars: readonly Bar[], interval: Interval): string | null {
   const [first, last] = [bars[0], bars.at(-1)];
-  if (!first || !last || last.time < 1e9 || last.time > 1e11) return null;
-  if (last.time - first.time >= ((bars.length - 1) * intervalMs(interval)) / 100) return null;
+  if (!first || !last || last.time < 1e9 || last.time > 1e11) {
+    return null;
+  }
+  if (last.time - first.time >= ((bars.length - 1) * intervalMs(interval)) / 100) {
+    return null;
+  }
   return `time ${last.time} looks like Unix seconds, and it must be Unix milliseconds`;
 }
 
 export function copyBar({ time, open, high, low, close, volume, closed }: Bar): Bar {
   const bar: Bar = { time, open, high, low, close };
-  if (Number.isFinite(volume)) bar.volume = volume; // optional, so a bad one costs no bar
-  if (closed) bar.closed = true;
+  if (Number.isFinite(volume)) {
+    bar.volume = volume; // optional, so a bad one costs no bar
+  }
+  if (closed) {
+    bar.closed = true;
+  }
   return bar;
 }
 
@@ -79,14 +101,18 @@ export function isLaterState(bar: Bar, other: Bar): boolean {
 /** The page wins on equal time. */
 export function mergeBars(base: readonly Bar[], page: readonly Bar[]): Bar[] {
   const byTime = new Map(base.map((bar) => [bar.time, bar]));
-  for (const bar of page) byTime.set(bar.time, inPlaceOf(byTime.get(bar.time), bar));
+  for (const bar of page) {
+    byTime.set(bar.time, inPlaceOf(byTime.get(bar.time), bar));
+  }
   return [...byTime.values()].sort((a, b) => a.time - b.time);
 }
 
 /** The last bar that opens at or before `time`. */
 export function barUpTo(bars: readonly Bar[], time: number): Bar | undefined {
   let i = bars.length - 1;
-  while (i >= 0 && bars[i]!.time > time) i--;
+  while (i >= 0 && bars[i]!.time > time) {
+    i--;
+  }
   return bars[i];
 }
 
@@ -109,7 +135,9 @@ export function repeatCheck(same = sameBar): (bar: Bar) => boolean {
     const before = seen.get(bar.time);
     seen.delete(bar.time); // so that it counts as new
     seen.set(bar.time, bar);
-    if (seen.size > 100) seen.delete(seen.keys().next().value!);
+    if (seen.size > 100) {
+      seen.delete(seen.keys().next().value!);
+    }
     return before !== undefined && same(before, bar);
   };
 }
@@ -127,7 +155,9 @@ export function jumpCheck(interval: number): (bar: Bar, last: Bar | undefined) =
     const now = Date.now();
     pause = Math.max(pause, now - heardAt);
     heardAt = now;
-    if (last && bar.time <= last.time) return false;
+    if (last && bar.time <= last.time) {
+      return false;
+    }
     const jumped = last !== undefined && pause > (bar.time - last.time > interval ? 30_000 : 300_000);
     pause = 0;
     return jumped;
@@ -137,7 +167,9 @@ export function jumpCheck(interval: number): (bar: Bar, last: Bar | undefined) =
 /** Puts a bar at its place, over one with the same time. Mutates bars. Returns how many there are more now. */
 export function placeBar(bars: Bar[], bar: Bar): 0 | 1 {
   let i = bars.length;
-  while (i > 0 && bars[i - 1]!.time >= bar.time) i--;
+  while (i > 0 && bars[i - 1]!.time >= bar.time) {
+    i--;
+  }
   const isNew = bars[i]?.time !== bar.time;
   bars.splice(i, isNew ? 0 : 1, inPlaceOf(bars[i], bar));
   return isNew ? 1 : 0;
@@ -146,7 +178,9 @@ export function placeBar(bars: Bar[], bar: Bar): 0 | 1 {
 /** Mutates bars. */
 export function applyLiveBar(bars: Bar[], bar: Bar): 'replaced' | 'appended' | 'dropped' {
   const last = bars.at(-1);
-  if (last && bar.time < last.time) return 'dropped';
+  if (last && bar.time < last.time) {
+    return 'dropped';
+  }
   if (last && bar.time === last.time) {
     bars[bars.length - 1] = inPlaceOf(last, bar);
     return 'replaced';

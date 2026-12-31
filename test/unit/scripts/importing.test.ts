@@ -28,11 +28,17 @@ function setup(
   const state = { scripts: list, unsaved: {} as Record<string, unknown> };
   const save = vi.fn<Scripts['save']>(async (id) => {
     const source = unsaved.get(id)!;
-    if (answers.includes(source)) return { type: 'failed', problem: { text: `no to ${source}` } };
+    if (answers.includes(source)) {
+      return { type: 'failed', problem: { text: `no to ${source}` } };
+    }
     unsaved.delete(id);
     const script = stored({ id, source, versionId: `${source}1`, ...(source === 'wrong' && { program: null }) });
-    if (hasWatch || !lost.includes(source)) state.scripts = [...state.scripts, script];
-    if (lost.includes(source)) return { type: 'failed', problem: { text: 'no answer' } };
+    if (hasWatch || !lost.includes(source)) {
+      state.scripts = [...state.scripts, script];
+    }
+    if (lost.includes(source)) {
+      return { type: 'failed', problem: { text: 'no answer' } };
+    }
     return {
       type: 'saved',
       script,
@@ -41,7 +47,9 @@ function setup(
   });
   const remove = vi.fn<Scripts['remove']>(async (id): Promise<RemoveResult> => {
     const { source } = state.scripts.find((each) => each.id === id)!;
-    if (answers.includes(source!)) return { type: 'failed', problem: { text: `no to ${source}` } };
+    if (answers.includes(source!)) {
+      return { type: 'failed', problem: { text: `no to ${source}` } };
+    }
     state.scripts = state.scripts.filter((each) => each.id !== id);
     return { type: 'removed', undo: async () => ({ type: 'back' }) };
   });

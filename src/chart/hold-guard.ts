@@ -11,7 +11,9 @@ export function endRepeats(): void {
     window,
     {
       keydown(event) {
-        if (event.key !== 'Escape' || !event.repeat) return stop();
+        if (event.key !== 'Escape' || !event.repeat) {
+          return stop();
+        }
         event.preventDefault();
         event.stopImmediatePropagation();
       },
@@ -36,12 +38,18 @@ export function watchHold(
       window,
       {
         keydown: (event) => {
-          if (event.key !== 'Escape') return;
+          if (event.key !== 'Escape') {
+            return;
+          }
           // What is held goes first: it can be an order in another chart.
-          if (!isHeld() && (input!.leaves(event) || [...watched].some((each) => each()))) return;
+          if (!isHeld() && (input!.leaves(event) || [...watched].some((each) => each()))) {
+            return;
+          }
           event.preventDefault();
           event.stopImmediatePropagation();
-          if (event.repeat) return;
+          if (event.repeat) {
+            return;
+          }
           endRepeats();
           cancel('escape');
         },
@@ -50,7 +58,9 @@ export function watchHold(
     ),
     listen(document, {
       visibilitychange: () => {
-        if (document.visibilityState === 'hidden') cancel('hidden');
+        if (document.visibilityState === 'hidden') {
+          cancel('hidden');
+        }
       },
     }),
   ];

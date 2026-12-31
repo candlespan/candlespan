@@ -77,8 +77,12 @@ export function listView(meant: (event: MouseEvent) => boolean, pick: (id: strin
       );
     }
     row.addEventListener('focus', () => {
-      for (const each of rows.values()) each.tabIndex = each === row ? 0 : -1;
-      if (row.matches(':focus-visible')) markItem(row, 'next');
+      for (const each of rows.values()) {
+        each.tabIndex = each === row ? 0 : -1;
+      }
+      if (row.matches(':focus-visible')) {
+        markItem(row, 'next');
+      }
     });
     row.addEventListener('blur', () => markItem(row, 'none'));
     row.addEventListener('keydown', (event) => event.key === 'Enter' && event.repeat && event.preventDefault());
@@ -114,8 +118,9 @@ export function listView(meant: (event: MouseEvent) => boolean, pick: (id: strin
     // Not `disabled`: that would take the focus.
     previous.setAttribute('aria-disabled', String(!shown.first));
     next.setAttribute('aria-disabled', String(!shown.hasMore));
-    for (const each of [previous, next])
+    for (const each of [previous, next]) {
       each.style.opacity = each.getAttribute('aria-disabled') === 'true' ? '0.4' : '1';
+    }
 
     const lines = shown.items.map(({ placed, section }) => {
       const { event } = placed;
@@ -142,7 +147,9 @@ export function listView(meant: (event: MouseEvent) => boolean, pick: (id: strin
       scene.symbol,
       scene.colors,
     ]);
-    if (key === written) return;
+    if (key === written) {
+      return;
+    }
     written = key;
     const ids = [...rows.keys()];
     const was = ids.findIndex((id) => rows.get(id) === focusedIn(scroller));
@@ -153,7 +160,7 @@ export function listView(meant: (event: MouseEvent) => boolean, pick: (id: strin
     for (const line of lines) {
       if (line.section !== section) {
         section = line.section;
-        if (!isGroup)
+        if (!isGroup) {
           shielded(
             scroller,
             'div',
@@ -167,24 +174,35 @@ export function listView(meant: (event: MouseEvent) => boolean, pick: (id: strin
             },
             { role: 'heading', 'aria-level': '3' },
           ).textContent = names[section];
-        if (!isGroup || list === scroller)
+        }
+        if (!isGroup || list === scroller) {
           list = shielded(
             scroller,
             'div',
             { display: 'block' },
             { role: 'list', ...(!isGroup && { 'aria-label': names[section] }) },
           );
+        }
       }
       rowOf(list, line.placed, line.title, line.details, scene);
     }
-    if (empty) shielded(scroller, 'div', { display: 'block', padding: '6px 10px', color: MUTED }).textContent = empty;
+    if (empty) {
+      shielded(scroller, 'div', { display: 'block', padding: '6px 10px', color: MUTED }).textContent = empty;
+    }
     const [first] = rows.values();
-    if (first) first.tabIndex = 0;
-    if (was < 0) return;
+    if (first) {
+      first.tabIndex = 0;
+    }
+    if (was < 0) {
+      return;
+    }
     // One that is gone has another one in its place, or before it. The browser may scroll the list to that.
     const same = rows.get(ids[was]!);
-    if (same) same.focus({ preventScroll: true });
-    else ([...rows.values()][was] ?? [...rows.values()].at(-1))?.focus();
+    if (same) {
+      same.focus({ preventScroll: true });
+    } else {
+      ([...rows.values()][was] ?? [...rows.values()].at(-1))?.focus();
+    }
   };
 
   for (const [button, step] of [
@@ -192,7 +210,9 @@ export function listView(meant: (event: MouseEvent) => boolean, pick: (id: strin
     [next, 1],
   ] as const) {
     button.addEventListener('click', (press) => {
-      if (button.getAttribute('aria-disabled') === 'true' || !meant(press) || !last) return;
+      if (button.getAttribute('aria-disabled') === 'true' || !meant(press) || !last) {
+        return;
+      }
       page += step;
       show(...last);
       scroller.scrollTop = 0;
@@ -204,7 +224,9 @@ export function listView(meant: (event: MouseEvent) => boolean, pick: (id: strin
     const to = ({ ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: all.length - 1 } as Record<string, number>)[
       event.key
     ];
-    if (to === undefined || at < 0) return;
+    if (to === undefined || at < 0) {
+      return;
+    }
     event.preventDefault();
     all[to]?.focus();
   });
@@ -218,7 +240,9 @@ export function listView(meant: (event: MouseEvent) => boolean, pick: (id: strin
     },
     focus(id) {
       const at = last?.[0].findIndex(({ placed }) => placed.event.id === id) ?? -1;
-      if (at < 0) return false;
+      if (at < 0) {
+        return false;
+      }
       page = Math.floor(at / PAGE);
       show(...last!);
       rows.get(id)!.focus();

@@ -10,7 +10,9 @@ export function drawCandle(painter: Painter, frame: Frame, index: number, prices
   const { open, high, low, close } = prices;
   const shape = (width: number, upper: number, lower: number) => {
     const start = drawnY(frame, upper);
-    if (start > height) return;
+    if (start > height) {
+      return;
+    }
     // A flat one at the lower edge of the pane begins above it, and has a height, or the painter would not draw it.
     const top = Math.min(start, height - 2e-9);
     // The painter keeps the last pixel of a shape in the pane only if it ends there. Further up the difference below can
@@ -19,7 +21,11 @@ export function drawCandle(painter: Painter, frame: Frame, index: number, prices
     const bottom = top > height / 2 ? Math.min(end, height) : end;
     painter.rect(frame.x(index) - width / 2, top, width, bottom - top || 1e-9, color);
   };
-  if (wickWidth) shape(wickWidth, high, low);
+  if (wickWidth) {
+    shape(wickWidth, high, low);
+  }
   // The body of a thin candle is as wide as its wick, and the chart leaves it out.
-  if (bodyWidth > wickWidth) shape(bodyWidth, Math.max(open, close), Math.min(open, close));
+  if (bodyWidth > wickWidth) {
+    shape(bodyWidth, Math.max(open, close), Math.min(open, close));
+  }
 }

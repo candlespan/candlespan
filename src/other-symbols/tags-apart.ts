@@ -49,7 +49,9 @@ export function tagsApart(
     ? [inside(last.y, half) - half - 1 - HALF, inside(last.y, half) + half + 1 + HALF]
     : [bottom, Infinity];
   const [roomAbove, roomBelow] = [room(top, above), room(below, bottom)];
-  if (roomAbove + roomBelow < ys.length) return [...wanted];
+  if (roomAbove + roomBelow < ys.length) {
+    return [...wanted];
+  }
   const wantAbove = last ? ys.filter((y) => y < last.y).length : ys.length;
   const split = Math.max(ys.length - roomBelow, Math.min(roomAbove, wantAbove));
   const placed = [...spread(ys.slice(0, split), top, above), ...spread(ys.slice(split), below, bottom)];

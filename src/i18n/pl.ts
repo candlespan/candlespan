@@ -363,10 +363,16 @@ export function checkTexts(texts: Readonly<Record<string, string>>, own: readonl
   const known = new Set(Object.keys(polish.texts));
   const seen = new Set<unknown>();
   const read = (value: unknown): void => {
-    if (typeof value === 'string') known.add(value);
-    if (typeof value !== 'object' || value === null || seen.has(value)) return;
+    if (typeof value === 'string') {
+      known.add(value);
+    }
+    if (typeof value !== 'object' || value === null || seen.has(value)) {
+      return;
+    }
     seen.add(value);
-    if ('texts' in value) Object.keys(value.texts ?? {}).forEach(read);
+    if ('texts' in value) {
+      Object.keys(value.texts ?? {}).forEach(read);
+    }
     Object.values(value).forEach(read);
   };
   read(own);

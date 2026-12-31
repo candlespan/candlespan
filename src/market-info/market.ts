@@ -64,7 +64,9 @@ export function createMarket(
   let asked = ''; // the other options that it was asked with
   const reported = new Set<string>();
   const complain = (error: Error) => {
-    if (reported.has(error.message)) return;
+    if (reported.has(error.message)) {
+      return;
+    }
     reported.add(error.message);
     report(error);
   };
@@ -74,13 +76,16 @@ export function createMarket(
       let cause: unknown;
       try {
         const own = source.time();
-        if (typeof own === 'number' && Math.abs(own) < LATEST) return own;
+        if (typeof own === 'number' && Math.abs(own) < LATEST) {
+          return own;
+        }
         cause = new Error('it is no time in milliseconds');
       } catch (thrown) {
         cause = thrown;
       }
-      if (!hasBadClock)
+      if (!hasBadClock) {
         report(because('"time" of the source cannot be used, so the clock of the device counts', cause));
+      }
       hasBadClock = true;
     }
     return clock.now();
@@ -89,7 +94,9 @@ export function createMarket(
   /** Those of the datafeed, or null without any that can be read. */
   const readFeed = ({ id, hours }: SymbolInfo) => {
     const flaw = checkHours(hours);
-    if (flaw) complain(new Error(`the trading hours of "${id}" in the datafeed: ${flaw}`));
+    if (flaw) {
+      complain(new Error(`the trading hours of "${id}" in the datafeed: ${flaw}`));
+    }
     return hours && !flaw ? hours : null;
   };
   const makeTimes = ({ timezone, ...info }: SymbolInfo, own: MarketHours | null | undefined): MarketTimes | null => {
@@ -99,7 +106,9 @@ export function createMarket(
   };
 
   const lookAt = (): MarketNow => {
-    if (!symbol || !asking) return NOTHING;
+    if (!symbol || !asking) {
+      return NOTHING;
+    }
     const { answer, answered, info, isFresh, isStatusFresh } = asking;
     const { hours } = info ?? {};
     if (!timesOf || !sameJson(timesOf, [hours])) {
@@ -114,7 +123,9 @@ export function createMarket(
     const first = times?.dayOf(at) ?? 0;
     const days = times ? Array.from({ length: 7 }, (_, i) => times!.on(first + i * DAY)) : [];
     for (const { day, certain, sessions } of days) {
-      if (certain || !isSure || !sessions.some(({ phase }) => phase === 'main')) continue;
+      if (certain || !isSure || !sessions.some(({ phase }) => phase === 'main')) {
+        continue;
+      }
       const other = makeTimes(symbol, undefined)?.on(day).sessions;
       if (other && !other.length) {
         const date = new Date(day).toISOString().slice(0, 10);
@@ -138,8 +149,12 @@ export function createMarket(
 
   /** The same object for the same answer. Hours that cannot be read are none for the page. */
   const shown = (info: ReadInfo | null): MarketNow['info'] => {
-    if (!info) return null;
-    if (info === infoOf) return now.info;
+    if (!info) {
+      return null;
+    }
+    if (info === infoOf) {
+      return now.info;
+    }
     infoOf = info;
     return Object.freeze({ ...info, hours: info.hours ?? undefined });
   };
@@ -149,7 +164,9 @@ export function createMarket(
     const { info, ...next } = lookAt();
     // Not by content for the info: a `Date` has none.
     const isNew = info !== now.info || !sameJson(next, { ...now, info: undefined });
-    if (isNew) now = Object.freeze({ info, ...next });
+    if (isNew) {
+      now = Object.freeze({ info, ...next });
+    }
     if (symbol) {
       const at = time();
       const { status } = now.info ?? {};
@@ -186,7 +203,9 @@ export function createMarket(
         nextSource !== source || how !== asked || (symbol && (info ? info.id !== symbol.id : state.symbol !== name));
       if (isOther) {
         leave();
-        if (nextSource !== source) hasBadClock = false;
+        if (nextSource !== source) {
+          hasBadClock = false;
+        }
         source = nextSource;
         asked = how;
       }

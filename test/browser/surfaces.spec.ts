@@ -75,8 +75,11 @@ async function mountAll(page: Page, { controls = true, width = 800, panels = fal
       Object.assign(button.style, { position: 'fixed', right: '40px', bottom: '40px' });
       button.onclick = () => {
         const surface = window.surfaces[button.value]!;
-        if (surface.isOpen) surface.close();
-        else surface.open(button);
+        if (surface.isOpen) {
+          surface.close();
+        } else {
+          surface.open(button);
+        }
       };
       document.body.append(field, button);
     },
@@ -150,7 +153,9 @@ test('without a button of ours and without an element it stands in the corner of
       await expect(opened(page)).toHaveCount(0);
       await expect(page.locator('#page-field')).toBeFocused();
       // A press somewhere else closes a list. The form stays: a trader looks at the chart meanwhile.
-      if (name === 'settings') return;
+      if (name === 'settings') {
+        return;
+      }
       await call(page, name, 'open');
       await page.locator('#page-field').click();
       await expect(opened(page)).toHaveCount(0);

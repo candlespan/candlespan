@@ -31,9 +31,13 @@ export function readPrice(
 ): { readonly price: number } | { readonly reason: PriceReason } {
   const typed = text.trim().replace('−', '-');
   const price = Number(typed.replace(',', '.'));
-  if (!/^-?(\d+[.,]?\d*|[.,]\d+)$/.test(typed) || !Number.isFinite(price)) return { reason: { text: texts.notNumber } };
+  if (!/^-?(\d+[.,]?\d*|[.,]\d+)$/.test(typed) || !Number.isFinite(price)) {
+    return { reason: { text: texts.notNumber } };
+  }
   const { decimal, group } = signsOf(locale);
   const [, sign] = /^-?[1-9]\d{0,2}([.,])\d{3}$/.exec(typed) ?? [];
-  if (sign === undefined || sign !== group) return { price: price + 0 }; // no -0
+  if (sign === undefined || sign !== group) {
+    return { price: price + 0 }; // no -0
+  }
   return { reason: { text: texts.twoReadings, values: { one: typed.replace(sign, decimal), other: typed } } };
 }

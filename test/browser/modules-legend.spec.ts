@@ -122,7 +122,9 @@ test('rows of a low pane are cut and never lie over the next pane', async ({ pag
     panes.map((pane) => pane.top),
   );
   expect(visible).toHaveLength(3);
-  for (const over of visible) expect(over).toBeLessThanOrEqual(0);
+  for (const over of visible) {
+    expect(over).toBeLessThanOrEqual(0);
+  }
 });
 
 test('buttons: on hover and on focus, at least 24 x 24 px, named', async ({ page, browserName }) => {
@@ -189,7 +191,9 @@ test('a button works with the mouse, Enter and Space, never pans and never moves
   await page.keyboard.press('Enter');
   await page.keyboard.press('Space');
   // The keys of the chart belong to the chart.
-  for (const key of ['ArrowLeft', '+', '-', 'End']) await page.keyboard.press(key);
+  for (const key of ['ArrowLeft', '+', '-', 'End']) {
+    await page.keyboard.press(key);
+  }
   expect(await page.evaluate(() => window.pressed)).toEqual(['remove SMA', 'settings SMA', 'settings SMA']);
   await expect(button(page, 'settings SMA')).toBeFocused();
   expect(await shown(page)).toEqual(entered);
@@ -234,7 +238,9 @@ test('a focused button keeps the focus over 50 ticks', async ({ page }) => {
       window.chart.feed.emit({ time: Date.UTC(2026, 3, 30), open: close, high: close, low: close, close });
       await new Promise(requestAnimationFrame);
       texts.add(window.chart.box.querySelector('[data-part=legend-row]')!.textContent!);
-      if (document.activeElement?.getAttribute('aria-label') !== 'remove EMA') return 'lost';
+      if (document.activeElement?.getAttribute('aria-label') !== 'remove EMA') {
+        return 'lost';
+      }
     }
     return texts.size;
   });
@@ -405,7 +411,9 @@ test('rows that do not fit are hidden, also from the Tab key, and a failed modul
   let reached = 0;
   for (; reached < 12; reached++) {
     await page.keyboard.press(tab);
-    if (!(await page.evaluate(() => document.activeElement?.closest('[data-part=legend-row]')))) break;
+    if (!(await page.evaluate(() => document.activeElement?.closest('[data-part=legend-row]')))) {
+      break;
+    }
   }
   expect(reached).toBe(low.rows.length - 1);
 
@@ -436,11 +444,14 @@ test('a crosshair that moves on the same bar writes nothing into the page', asyn
     const written: string[] = [];
     Object.assign(window, { written });
     new MutationObserver((records) => {
-      for (const { type, attributeName, target } of records)
+      for (const { type, attributeName, target } of records) {
         written.push(`${type} ${attributeName} ${target.nodeName}`);
+      }
     }).observe(window.chart.box, { subtree: true, attributes: true, childList: true, characterData: true });
   });
-  for (const y of [101, 120, 140]) await control(page, 'setCrosshair', { x: 300, y });
+  for (const y of [101, 120, 140]) {
+    await control(page, 'setCrosshair', { x: 300, y });
+  }
   expect(await page.evaluate(() => (window as unknown as { written: string[] }).written)).toEqual([]);
 });
 
@@ -452,7 +463,9 @@ test('a button runs the action of the last frame, and its text and the colors in
   const seen = await page.evaluate(async () => {
     const { chart, harness } = window;
     const frames = async () => {
-      for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+      for (let i = 0; i < 2; i++) {
+        await new Promise(requestAnimationFrame);
+      }
     };
     let turn = 0;
     const ran: number[] = [];
@@ -480,7 +493,9 @@ test('a button runs the action of the last frame, and its text and the colors in
       const element = chart.box.querySelector('[data-part=legend-row]')!;
       const button = element.querySelector('button');
       button?.click();
-      if (button) buttons.add(button);
+      if (button) {
+        buttons.add(button);
+      }
       const values = [element.children[0]!, ...element.children[1]!.children].map((value) => [
         value.textContent,
         /rgb.*?\)/.exec(getComputedStyle(value).backgroundImage)?.[0],

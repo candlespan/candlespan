@@ -20,7 +20,9 @@ const USUAL = /^(then$|toJSON$|_)/;
 export const readyApis = (apis: Record<string, unknown>) =>
   new Proxy(apis, {
     get(_, name) {
-      if (name in apis || typeof name === 'symbol' || USUAL.test(name)) return Reflect.get(apis, name) as unknown;
+      if (name in apis || typeof name === 'symbol' || USUAL.test(name)) {
+        return Reflect.get(apis, name) as unknown;
+      }
       const what = 'the chart has no module of this name with an API. For one that can be missing read';
       throw new TypeError(`ready() has no "${name}": ${what} \`chart.modules.${name}\``);
     },
@@ -33,9 +35,13 @@ export const readyApis = (apis: Record<string, unknown>) =>
  * shortcut: other objects that an API holds or returns are not guarded, do it when a module gives out one with functions.
  */
 export function guardApi(api: unknown, hasLeft: () => boolean): unknown {
-  if ((typeof api !== 'object' && typeof api !== 'function') || api === null) return api;
+  if ((typeof api !== 'object' && typeof api !== 'function') || api === null) {
+    return api;
+  }
   const apply = (run: Run, _this: unknown, args: unknown[]) => {
-    if (hasLeft()) return;
+    if (hasLeft()) {
+      return;
+    }
     const result = Reflect.apply(run, api, args);
     return result === api ? shown : result;
   };
@@ -43,10 +49,16 @@ export function guardApi(api: unknown, hasLeft: () => boolean): unknown {
   const guarded = new WeakMap<Run, Run>();
   const read = (key: PropertyKey): unknown => {
     const value: unknown = Reflect.get(api, key);
-    if (value === api) return shown;
-    if (typeof value !== 'function') return value;
+    if (value === api) {
+      return shown;
+    }
+    if (typeof value !== 'function') {
+      return value;
+    }
     const run = value as Run;
-    if (!guarded.has(run)) guarded.set(run, new Proxy(run, { apply }));
+    if (!guarded.has(run)) {
+      guarded.set(run, new Proxy(run, { apply }));
+    }
     return guarded.get(run);
   };
   // Not a proxy of the API itself: that one could not give other functions than a frozen API has.
@@ -61,7 +73,9 @@ export function guardApi(api: unknown, hasLeft: () => boolean): unknown {
     getPrototypeOf: () => Reflect.getPrototypeOf(api),
     getOwnPropertyDescriptor(_, key) {
       const own = Reflect.getOwnPropertyDescriptor(api, key);
-      if (!own) return undefined;
+      if (!own) {
+        return undefined;
+      }
       const content = own.get ? { get: () => read(key) } : { value: read(key) };
       return { ...content, enumerable: own.enumerable, configurable: true };
     },

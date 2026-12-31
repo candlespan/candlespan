@@ -54,7 +54,9 @@ test('without a bar the last ones are let go: the same list is news after it', (
   const layerData = new LayerData();
   const layer: Layer = { update: ({ bars }) => void told.push(bars.length), draw() {} };
   const panes = [{ layers: [layer] }];
-  for (const next of [data, data, null, data]) layerData.update(panes, next);
+  for (const next of [data, data, null, data]) {
+    layerData.update(panes, next);
+  }
   expect(told).toEqual([3, 3]);
 });
 
@@ -117,8 +119,9 @@ test('a type hears of the bars like a layer, first', () => {
     { layers: [a], type: dots },
     { layers: [a], type: dots },
     { layers: [a], type: blocks },
-  ])
+  ]) {
     layerData.update([pane], data);
+  }
   expect(told.splice(0)).toEqual(['dots3', 'a3', 'blocks3']);
   layerData.update([{ layers: [a], type: blocks }], { ...data, complete: true });
   expect(told).toEqual(['blocks3', 'a3']);
@@ -144,7 +147,9 @@ for (const isAsync of [false, true]) {
     const chart = new FakeChart();
     let broken = false;
     chart.formatPrice = (price) => {
-      if (broken) throw new FormatFailure(new Error('no such currency'), `${price}`);
+      if (broken) {
+        throw new FormatFailure(new Error('no such currency'), `${price}`);
+      }
       return `€${price}`;
     };
     const told: string[] = [];
@@ -164,8 +169,11 @@ for (const isAsync of [false, true]) {
     const layerData = new LayerData();
     const frame = async (current: typeof data) => {
       const update = () => layerData.update(chart.host.panes, current);
-      if (broken && !isAsync) expect(update).toThrow(FormatFailure);
-      else update();
+      if (broken && !isAsync) {
+        expect(update).toThrow(FormatFailure);
+      } else {
+        update();
+      }
       await new Promise((resolve) => setTimeout(resolve)); // a promise that rejects is heard of later
       return told.splice(0);
     };
@@ -196,7 +204,9 @@ for (const draws of [false, true]) {
     chart.formatFailed = () => {
       chart.formatPrice = (price) => `€${price}`;
       layerData.retry();
-      if (draws) frame();
+      if (draws) {
+        frame();
+      }
     };
     const told: string[] = [];
     chart.host.set([
@@ -221,7 +231,9 @@ describe('how long a change has waited', () => {
     return waits.splice(0);
   };
   const changedAt = (layerData: LayerData, ...times: number[]) => {
-    for (now of times) layerData.changed();
+    for (now of times) {
+      layerData.changed();
+    }
   };
 
   test('since the first change', () => {
@@ -323,7 +335,9 @@ describe('which bars are the ones of before', () => {
   test('not one that hears of the same bars once more, also when a price has come too', () => {
     const [a, b] = [layer('a'), layer('b')];
     const layerData = new LayerData();
-    for (const count of [3, 4]) frame(layerData, [a, b], count, 2);
+    for (const count of [3, 4]) {
+      frame(layerData, [a, b], count, 2);
+    }
     layerData.tellAgain([a]);
     expect(frame(layerData, [a, b], 4, 2)).toEqual(['a4 0']);
     layerData.tellAgain([a]);
@@ -333,7 +347,9 @@ describe('which bars are the ones of before', () => {
   test('not one that has failed, with the same bars and with the next ones', async () => {
     let fails = true;
     const broken = layer('a', () => {
-      if (fails) throw new Error('halfway');
+      if (fails) {
+        throw new Error('halfway');
+      }
     });
     const layerData = new LayerData();
     fails = false;
@@ -349,7 +365,9 @@ describe('which bars are the ones of before', () => {
     const later: Layer = {
       update: async ({ changedFrom }) => {
         told.push(`later ${changedFrom}`);
-        if (fails) throw new Error('later');
+        if (fails) {
+          throw new Error('later');
+        }
       },
       draw() {},
     };
@@ -377,16 +395,20 @@ test('a layer that was taken off when its turn came, and is put on again, does n
       let takeOff = main.addLayer(second);
       putOn = () => void (takeOff = main.addLayer(second));
       act = () => {
-        if (told.length === 2) takeOff();
+        if (told.length === 2) {
+          takeOff();
+        }
       };
     }),
   ]);
   const layerData = new LayerData();
-  for (const count of [3, 4, 5])
+  for (const count of [3, 4, 5]) {
     layerData.update(chart.host.panes, { ...data, bars: generateBars(count), changedFrom: count - 2 });
+  }
   act = () => {};
   putOn();
-  for (const count of [6, 7])
+  for (const count of [6, 7]) {
     layerData.update(chart.host.panes, { ...data, bars: generateBars(count), changedFrom: count - 2 });
+  }
   expect(told).toEqual(['3 0', '4 2', '6 0', '7 5']);
 });

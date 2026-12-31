@@ -22,7 +22,9 @@ async function open(page: Page): Promise<void> {
 }
 async function press(page: Page, ...keys: string[]): Promise<void> {
   await plot(page).focus();
-  for (const key of keys) await page.keyboard.press(key);
+  for (const key of keys) {
+    await page.keyboard.press(key);
+  }
 }
 /** The days of the bars that are 40 and 20 before the last one, and the last close, where the crosshair of the keys stands. */
 const ends = (page: Page) =>

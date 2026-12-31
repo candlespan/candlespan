@@ -31,7 +31,9 @@ export function study(name = 'test', { own, color = '#ffff00', layer, actions, e
       seen.chart = chart;
       attach?.(chart);
       chart.watch((state) => seen.states.push(state));
-      if (element) chart.addElement('top', element);
+      if (element) {
+        chart.addElement('top', element);
+      }
       pane = own ? chart.addPane() : chart.main;
       const plain: PlainLayer = {
         update(data) {
@@ -49,7 +51,9 @@ export function study(name = 'test', { own, color = '#ffff00', layer, actions, e
         },
         draw(painter, { bars: drawn, from, to, x, y }) {
           seen.draws++;
-          if (drawn !== bars) seen.mixed++;
+          if (drawn !== bars) {
+            seen.mixed++;
+          }
           painter.line(
             bars.slice(from, to + 1).flatMap((bar, i) => [x(from + i), y(bar.close)]),
             2,

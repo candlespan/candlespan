@@ -53,8 +53,9 @@ test('set on days, looked at on hours, weeks and months', () => {
     ['1W', days('2026-02-02', 12, 7 * DAY)],
     ['1M', [...days('2026-02-01', 1), ...days('2026-03-01', 1), ...days('2026-04-01', 1)]],
   ];
-  for (const [interval, bars] of views)
+  for (const [interval, bars] of views) {
     expect([since({}, bars, interval), since({}, times(bars, 0.5), interval)]).toEqual(['same', 'changed']);
+  }
 });
 
 test('set on an hour, looked at on days: the day at the exchange', () => {
@@ -96,13 +97,16 @@ test('an hour that the clock of the exchange shows twice in autumn is two bars',
     const price = 100 + 10 * i;
     return { time: first + (i * HOUR) / 4, open: price, high: price, low: price, close: price };
   });
-  for (const { time, open } of quarters) expect(since({ time, interval: '15m', open }, quarters, '15m')).toBe('same');
+  for (const { time, open } of quarters) {
+    expect(since({ time, interval: '15m', open }, quarters, '15m')).toBe('same');
+  }
 });
 
 test('a week is the same one, whatever day it is stamped with', () => {
   const bars = days('2026-02-02', 12, 7 * DAY);
-  for (const day of ['2026-03-08', '2026-03-10'])
+  for (const day of ['2026-03-08', '2026-03-10']) {
     expect(since({ time: at(day), interval: '1W' }, bars, '1W')).toBe('same');
+  }
 });
 
 test('prices below 0', () => {

@@ -6,7 +6,9 @@ import type { Language } from '../../src/types.ts';
 import { FakeChart, fakeModule } from '../helpers/fake-module.ts';
 
 test('language: a malformed locale throws RangeError, no locale means that of the browser', () => {
-  for (const locale of ['not a locale', 'pl_PL', '']) expect(() => language({ locale })).toThrow(RangeError);
+  for (const locale of ['not a locale', 'pl_PL', '']) {
+    expect(() => language({ locale })).toThrow(RangeError);
+  }
   const chart = new FakeChart();
   chart.host.set([language({ locale: 'de-CH' })]);
   expect(chart.host.language).toEqual({ locale: 'de-CH' });
@@ -20,8 +22,9 @@ test('language: what is no object throws TypeError, a field of the app does not'
     expect(() => language(wrong)).toThrow(new TypeError('language: has to be an object'));
   }
   expect(() => language({ locale: 'pl', label: 'Polski' } as Language)).not.toThrow();
-  for (const typo of ['text', 'local', 'textsPl'])
+  for (const typo of ['text', 'local', 'textsPl']) {
     expect(() => language({ [typo]: {} })).toThrow(new TypeError(`language: unknown field "${typo}"`));
+  }
 });
 
 test('language makes a module that sets it, for several charts at once', () => {

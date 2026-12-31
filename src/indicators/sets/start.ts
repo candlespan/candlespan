@@ -33,23 +33,37 @@ export function startOf({ chart, store, canChange }: SetsHost, clock: Clock, { b
 
   const isNew = (): boolean | undefined => {
     const { now, isNew: ask } = chart.whole.saving;
-    if (!canChange() || store.from !== 'page' || Object.keys(now.layout ?? {}).length) return false;
+    if (!canChange() || store.from !== 'page' || Object.keys(now.layout ?? {}).length) {
+      return false;
+    }
     return ask ? ask(look) : !isKept && store.opened === opened;
   };
   const look = () => {
-    if (isOver || first === undefined) return;
+    if (isOver || first === undefined) {
+      return;
+    }
     // One that comes later has put its own in the place of everything, also of a set.
-    if (!isKept && chart.whole.saving.isNew) isDone = !(isKept = true);
-    if (isDone) return;
+    if (!isKept && chart.whole.saving.isNew) {
+      isDone = !(isKept = true);
+    }
+    if (isDone) {
+      return;
+    }
     const answer = isNew();
-    if (answer === false) return end();
+    if (answer === false) {
+      return end();
+    }
     isDone = isLate ? late(answer) : answer === true && begin();
-    if (isDone && isLate) end();
+    if (isDone && isLate) {
+      end();
+    }
   };
   const giveUp = () => {
     isLate = true;
     look();
-    if (isDone) end();
+    if (isDone) {
+      end();
+    }
   };
   const cancel = clock.after(LONGEST, giveUp);
   const end = () => {
@@ -58,7 +72,9 @@ export function startOf({ chart, store, canChange }: SetsHost, clock: Clock, { b
   };
   chart.watch(({ symbol, interval }) => {
     place = `${symbol} ${interval}`;
-    if (first !== undefined && first !== place) giveUp();
+    if (first !== undefined && first !== place) {
+      giveUp();
+    }
   });
   // The other modules of the start have opened what they keep by then.
   queueMicrotask(() => {

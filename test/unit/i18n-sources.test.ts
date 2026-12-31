@@ -338,15 +338,22 @@ test('text(), translate(), names and labels: every text has a Polish translation
     ...marketTexts.map(String),
   ]);
   // What two packages say has one translation, in the core. These could come from any of them, so they stand there too.
-  for (const text of ['on', 'off', 'Not loaded. Try again', 'needs more history than this page allows'])
+  for (const text of ['on', 'off', 'Not loaded. Try again', 'needs more history than this page allows']) {
     texts.add(text);
-  for (const { texts: some } of sets)
-    for (const text of some) if (sets.some((other) => other.texts !== some && other.texts.has(text))) texts.add(text);
+  }
+  for (const { texts: some } of sets) {
+    for (const text of some) {
+      if (sets.some((other) => other.texts !== some && other.texts.has(text))) {
+        texts.add(text);
+      }
+    }
+  }
   expect([...texts]).toEqual(expect.arrayContaining(['Loading', 'Logarithmic']));
   // Each in the table of its package, and none is left over from a text that is gone.
   expect(Object.keys(pl.texts!).sort()).toEqual([...texts].sort());
-  for (const each of sets)
+  for (const each of sets) {
     expect(Object.keys(each.table.texts!).sort()).toEqual([...each.texts].filter((text) => !texts.has(text)).sort());
+  }
 });
 
 test('the search for texts finds them in every form, and says which it cannot read', () => {

@@ -199,7 +199,9 @@ test('__proto__ and constructor are names', () => {
 });
 
 function deepFrozen<T>(value: T): T {
-  if (typeof value === 'object' && value) Object.values(Object.freeze(value)).forEach(deepFrozen);
+  if (typeof value === 'object' && value) {
+    Object.values(Object.freeze(value)).forEach(deepFrozen);
+  }
   return value;
 }
 
@@ -251,5 +253,7 @@ test('once more changes nothing', () => {
 
 test('whatever is stored, it does not throw, and gives an object', () => {
   const object = () => ({ layout: randomJunk(next) as object, person: { indicators: { active: randomJunk(next) } } });
-  for (let i = 0; i < 20_000; i++) expect(typeof together(object(), object(), object())).toBe('object');
+  for (let i = 0; i < 20_000; i++) {
+    expect(typeof together(object(), object(), object())).toBe('object');
+  }
 });

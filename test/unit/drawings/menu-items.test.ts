@@ -57,7 +57,9 @@ test('what was kept from an open menu does nothing once the drawing has gone, an
   const [old, kept] = [hit(), items()];
   chart.api.remove(key);
   const left = keys();
-  for (const { key } of kept) press(kept, key);
+  for (const { key } of kept) {
+    press(kept, key);
+  }
   expect([old.title, keys()]).toEqual([undefined, left]);
 });
 

@@ -16,10 +16,18 @@ const ORDER: readonly Section[] = ['view', 'waiting', 'upcoming', 'pending'];
 
 function sectionOf(placed: Placed, { from, to }: Bars, now: number): Section | null {
   const { place, time } = placed;
-  if (place === null) return 'pending';
-  if (typeof place === 'object') return place.index >= from && place.index <= to ? 'view' : null;
-  if (place === 'older') return null;
-  if (!isUpcoming(placed, now)) return 'waiting';
+  if (place === null) {
+    return 'pending';
+  }
+  if (typeof place === 'object') {
+    return place.index >= from && place.index <= to ? 'view' : null;
+  }
+  if (place === 'older') {
+    return null;
+  }
+  if (!isUpcoming(placed, now)) {
+    return 'waiting';
+  }
   return time <= now + AHEAD ? 'upcoming' : null;
 }
 

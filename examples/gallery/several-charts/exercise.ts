@@ -60,7 +60,9 @@ export function startExercise(link: Linked, charts: () => readonly Chart[]): voi
   function setOther(isOther: boolean): void {
     const last = charts().at(-1)!;
     (last.modules as { linked?: LinkedApi }).linked?.update({ symbol: !isOther });
-    if (isOther) last.update({ symbol: 'QUIET' });
+    if (isOther) {
+      last.update({ symbol: 'QUIET' });
+    }
     other.checked = isOther;
   }
   button.onclick = () => {

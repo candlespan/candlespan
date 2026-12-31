@@ -39,7 +39,9 @@ export async function mountSearch(page: Page, { search = {}, polish, ...options 
       const feed = new harness.FakeDatafeed();
       feed.resolveSymbol = async (symbol) => {
         feed.calls.push(`resolve ${symbol}`);
-        if (symbol === 'GONE') throw new Error('Unknown symbol');
+        if (symbol === 'GONE') {
+          throw new Error('Unknown symbol');
+        }
         return { ...feed.info, id: symbol, name: symbol.split(':').at(-1)! };
       };
       feed.getBars = async ({ before }) =>

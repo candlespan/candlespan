@@ -21,7 +21,9 @@ test.each<[string, keyof typeof all, (chart: ModuleChart, given: never) => unkno
   const module = fakeModule('a');
   chart.host.set([module]);
   for (const [name, given] of Object.entries(all)) {
-    if (name !== own) await expect((async () => call(module.charts[0]!, given as never))()).rejects.toThrow(message);
+    if (name !== own) {
+      await expect((async () => call(module.charts[0]!, given as never))()).rejects.toThrow(message);
+    }
   }
   expect(asked.flatMap(({ mock }) => mock.calls)).toEqual([]);
   await call(module.charts[0]!, all[own] as never);

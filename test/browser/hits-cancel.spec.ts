@@ -40,7 +40,9 @@ interface End {
 const withFormat = (page: Page, works: boolean) =>
   page.evaluate((works) => {
     const format = (price: number) => {
-      if (!works) throw new Error('no format');
+      if (!works) {
+        throw new Error('no format');
+      }
       return price.toFixed(2);
     };
     window.chart.chart.update({ priceAxis: { format } });
@@ -158,7 +160,9 @@ async function pointerOf(page: Page, kind: string) {
 
 for (const kind of ['mouse', 'touch']) {
   for (const [name, { reason, end, after, mouseOnly }] of Object.entries(ends)) {
-    if (mouseOnly && kind === 'touch') continue;
+    if (mouseOnly && kind === 'touch') {
+      continue;
+    }
     test(`${kind}: ${name}`, async ({ page, browserName }) => {
       test.skip(kind === 'touch' && browserName !== 'chromium', 'only there a test can touch for real');
       const thrown: string[] = [];
@@ -182,7 +186,9 @@ for (const kind of ['mouse', 'touch']) {
       await held.up();
       expect(await heard(page)).toEqual(told);
       expect(thrown).toEqual([]);
-      if (reason === 'destroyed') return;
+      if (reason === 'destroyed') {
+        return;
+      }
 
       await after?.(page);
       await nextFrame(page);
@@ -209,7 +215,9 @@ for (const [kind, title, scaled] of [
   }) => {
     test.skip(kind === 'touch' && browserName !== 'chromium', 'only there a test can touch for real');
     await ready(page);
-    if (scaled) await control(page, 'scalePrice', 2);
+    if (scaled) {
+      await control(page, 'scalePrice', 2);
+    }
     const held = await pointerOf(page, kind);
     await held.down(300, 200);
     await held.move(380, 200);
@@ -279,7 +287,9 @@ test('a reload of the same symbol, and a pane of another module that goes: the d
     const { chart, feed } = window.chart;
     feed.pages = [window.harness.generateBars(120, { step: 86_400_000 })];
     chart.reload();
-    while (!chart.state.live) await new Promise(requestAnimationFrame);
+    while (!chart.state.live) {
+      await new Promise(requestAnimationFrame);
+    }
   });
   await nextFrame(page);
   await move(page, 300, y + 20, 2);
@@ -355,7 +365,9 @@ for (const [name, react] of Object.entries(reactions)) {
       await page.evaluate(() => {
         const { calls } = window.line.seen;
         calls.push = (...told) => {
-          if (told[0]!.startsWith('cancel')) window.onCancel();
+          if (told[0]!.startsWith('cancel')) {
+            window.onCancel();
+          }
           return Array.prototype.push.apply(calls, told);
         };
       });
@@ -363,8 +375,11 @@ for (const [name, react] of Object.entries(reactions)) {
       await page.mouse.up();
       expect((await heard(page)).filter((call) => call.startsWith('cancel'))).toHaveLength(1);
       // Nobody listens for the end of a drag that is over, or to the page around a chart that is gone.
-      if (name === 'destroys the chart') expect(await active()).toBeLessThan(idle);
-      else expect(await active()).toBe(idle);
+      if (name === 'destroys the chart') {
+        expect(await active()).toBeLessThan(idle);
+      } else {
+        expect(await active()).toBe(idle);
+      }
       expect(thrown).toEqual([]);
     });
   }

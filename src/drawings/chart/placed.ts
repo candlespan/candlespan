@@ -42,7 +42,9 @@ export function placed(
   const { width, height, y } = frame;
   const time = timeOf(tool);
   const found = points.map((point) => places.indexOf(point.time, point.interval));
-  if (time === 'slope' && found.includes(null)) return null;
+  if (time === 'slope' && found.includes(null)) {
+    return null;
+  }
   const pixels = points.map(({ price }, i): Px => {
     const place = found[i];
     // Left of the picture, also while its first bar is in view.
@@ -51,7 +53,9 @@ export function placed(
     const top = tool.price === 'none' && !(y(price) >= 0 && y(price) < height) ? height / 2 : y(price);
     return [time === 'none' && (x < 0 || x >= width) ? width / 2 : x, top];
   });
-  if (!pixels.flat().every(Number.isFinite)) return null;
+  if (!pixels.flat().every(Number.isFinite)) {
+    return null;
+  }
   const isWhole = points.length === tool.points;
   const each = Array.from({ length: tool.points }, (_, i) => Math.min(i, points.length - 1));
   const drawing = {
@@ -92,7 +96,9 @@ export function needsOlder(
   tool: AnyTool,
   { places }: Scene,
 ): boolean {
-  if (timeOf(tool) !== 'slope') return false;
+  if (timeOf(tool) !== 'slope') {
+    return false;
+  }
   const isMissing = withTimes(points, tool).map(({ time, interval }) => places.indexOf(time, interval) === null);
   return isMissing.includes(true) && (isMissing.includes(false) || goesOn(inputs, tool));
 }
@@ -103,7 +109,9 @@ export function startsBefore(
   { points: given, inputs }: Pick<StoredDrawing, 'points' | 'inputs'>,
   tool: AnyTool,
 ): boolean {
-  if (timeOf(tool) !== 'slope') return false;
+  if (timeOf(tool) !== 'slope') {
+    return false;
+  }
   const points = withTimes(given, tool);
   const mayLose = points.some((point) => point.time - intervalMs(point.interval) < time);
   return mayLose && (goesOn(inputs, tool) || points.some((point) => point.time + intervalMs(point.interval) > time));

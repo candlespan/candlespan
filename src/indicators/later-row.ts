@@ -39,9 +39,15 @@ export function laterRow(
   const row = { values, at, late: look === 'late' && at >= 0 && at === newest, press };
 
   const error = (text: string): RowSays => ({ ...row, note: { text, kind: 'error' }, always: true });
-  if (says.is === 'too much') return error(text('needs more history than this page allows'));
-  if (says.is === 'problem') return error(shownText(text, says.text));
-  if (says.is === 'failed') return error(text('gave no usable answer'));
+  if (says.is === 'too much') {
+    return error(text('needs more history than this page allows'));
+  }
+  if (says.is === 'problem') {
+    return error(shownText(text, says.text));
+  }
+  if (says.is === 'failed') {
+    return error(text('gave no usable answer'));
+  }
   const isClose = isBefore && hasClose && look === 'full';
   const quiet = [
     look === 'too slow' && text('too slow for every price'),

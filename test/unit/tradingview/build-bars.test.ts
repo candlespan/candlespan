@@ -19,7 +19,9 @@ function starts(
   timezone?: string,
 ): string[] {
   const source = [];
-  for (let time = Date.parse(from); time < Date.parse(to); time += step) source.push(bar(time));
+  for (let time = Date.parse(from); time < Date.parse(to); time += step) {
+    source.push(bar(time));
+  }
   return buildBars(source, target, calendar(session, timezone)).map((b) => iso(b.time));
 }
 

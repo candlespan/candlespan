@@ -167,7 +167,9 @@ test('another symbol has its own, and 100 steps are kept', () => {
   expect(can(chart)).toEqual([false, false]);
   chart.state.set({ ...chart.state.current, symbol: 'ACME', info });
   expect(can(chart)).toEqual([true, false]);
-  for (let i = 0; i < 105; i++) chart.api.change(key, { inputs: { width: 1 + (i % 9) } });
+  for (let i = 0; i < 105; i++) {
+    chart.api.change(key, { inputs: { width: 1 + (i % 9) } });
+  }
   let steps = 0;
   while (chart.api.now.canUndo) {
     chart.api.undo();

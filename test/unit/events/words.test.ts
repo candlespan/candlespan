@@ -29,6 +29,13 @@ test('a price has all of its digits, and at least those of the symbol', () => {
   expect(priceText(51.25, { ...words, tickSize: 0.5 })).toBe('51.25');
 });
 
+test('a high price keeps its last digits too', () => {
+  expect([65432.123456, 1234567.891, -65432.123456, 0.1 + 0.7, 1.5e-7].map((price) => priceText(price, words))).toEqual(
+    ['65,432.123456', '1,234,567.891', '-65,432.123456', '0.80', '0.00000015'],
+  );
+  expect(titleOf(trade(0, { price: 65432.123456 }), words)).toBe('Bought 3 shares at 65,432.123456');
+});
+
 test('each kind says what has happened', () => {
   expect(titleOf(trade(0), words)).toBe('Bought 3 shares at 102.50');
   expect(titleOf(trade(0, { side: 'sell', quantity: { units: 1200.5, unit: 'EUR' } }), words)).toBe(

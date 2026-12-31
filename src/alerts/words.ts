@@ -1,5 +1,5 @@
 import type { ModuleChart } from '../module-types.ts';
-import { decimalsOf, formatNumber, MAX_DECIMALS } from '../scale/price-labels.ts';
+import { decimalsOf, formatNumber, MAX_DECIMALS, writtenDecimals } from '../scale/price-labels.ts';
 import { formatTime, zoneName } from '../scale/time-labels.ts';
 import type { Reason } from './here.ts';
 import type { Alert, Crossing, Fired } from './types.ts';
@@ -13,13 +13,8 @@ export interface Words {
 
 /** All of its digits, and at least those of a price of this symbol. A price is never rounded for the eye. */
 export function priceText(price: number, tickSize: number | undefined, { locale }: Pick<Words, 'locale'>): string {
-  // Without the float error, which has no meaning.
-  const own = decimalsOf(Math.abs(Number(price.toPrecision(15))));
-  return formatNumber(
-    price,
-    Math.min(MAX_DECIMALS, Math.max(own, tickSize === undefined ? 0 : decimalsOf(tickSize))),
-    locale,
-  );
+  const least = tickSize === undefined ? 0 : decimalsOf(tickSize);
+  return formatNumber(price, Math.min(MAX_DECIMALS, Math.max(writtenDecimals(price), least)), locale);
 }
 
 export function crossingText(when: Crossing, { text }: Pick<Words, 'text'>): string {

@@ -3,7 +3,7 @@ import { readPrice, typedPrice } from '../controls/price-text.ts';
 import type { SmallDialog } from '../controls/small-dialog.ts';
 import { openValueForm } from '../controls/value-form.ts';
 import type { Layer, ModuleChart } from '../module-types.ts';
-import { decimalsOf } from '../scale/price-labels.ts';
+import { decimalsOf, writtenDecimals } from '../scale/price-labels.ts';
 import type { ChartState } from '../types.ts';
 import type { ChartTypeDefinition } from './define.ts';
 import { levelLayer, readLevel, type ChangedPrices, type TypeLevel } from './level.ts';
@@ -93,7 +93,7 @@ export class Levels {
         title: text('{type} at', { type: text(type.name) }),
         take: text('Set'),
         hint: text('A price of {symbol}, for example your entry', { symbol: symbol.name }),
-        start: typedPrice(price, Math.max(...[symbol.tickSize, Math.abs(price)].map(decimalsOf)), locale),
+        start: typedPrice(price, Math.max(decimalsOf(symbol.tickSize), writtenDecimals(price)), locale),
         // The keys for numbers have no minus on an iPhone.
         attributes: { type: 'text', inputmode: last > 0 ? 'decimal' : 'text', autocomplete: 'off' },
       },

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { decimalsOf, formatPrice, formatValue, priceTicks, valueStep } from '../../../src/scale/price-labels.ts';
+import {
+  decimalsOf,
+  formatPrice,
+  formatValue,
+  priceTicks,
+  valueStep,
+  writtenDecimals,
+} from '../../../src/scale/price-labels.ts';
 
 describe('price labels', () => {
   it('writes a price like Intl, also the second time and after many others', () => {
@@ -103,4 +110,11 @@ describe('price labels', () => {
     ]);
     expect(formatPrice(NaN, 0.01, 'en-US')).toBe('NaN');
   });
+});
+
+it('all decimals of a price, also of a high one, and none of the float error', () => {
+  const prices = [0, 5, 1200, 102.505, 65432.123456, -1234567.891, 0.1 + 0.2, 1.5e-7, 1e21, 1000.1 + 2000.2];
+  expect(prices.map(writtenDecimals)).toEqual([0, 0, 0, 3, 6, 3, 1, 8, 0, 1]);
+  // Those of a very low one too, and only some of an average.
+  expect([0.00000012345, 100 / 3, 65432 / 3].map(writtenDecimals)).toEqual([11, 7, 5]);
 });

@@ -115,7 +115,7 @@ export class LiveBuilder implements Handlers {
     this.closed = [];
     this.known = newestThree(this.known, this.waiting);
     this.waiting = [];
-    this.rejected = 0;
+    this.rejected = this.late = 0;
     this.patient = true;
     this.reloads.clear(); // a page requested before now may miss the bars of the gap
     this.handlers.onReconnect();
@@ -327,7 +327,7 @@ export class LiveBuilder implements Handlers {
     this.state = 'broken';
     this.closed = [];
     this.known = newestThree(this.known, this.waiting);
-    this.rejected = 0;
+    this.rejected = this.late = 0;
     this.waiting = [bar];
     this.handlers.onDisconnect();
     // The chart may have unsubscribed.

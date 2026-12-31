@@ -63,7 +63,9 @@ export function createPanels(
       const isOther = written !== undefined && written !== language;
       written = language;
       if (!drawings.canChange || isOther) list?.close();
-      if (form && (!drawings.canChange || isOther || drawings.state.selected !== form.key)) form.close();
+      // The state still has one that goes in this moment.
+      const isGone = form && (drawings.state.selected !== form.key || !drawings.find(form.key));
+      if (!drawings.canChange || isOther || isGone) form?.close();
       form?.show();
       list?.show();
     },

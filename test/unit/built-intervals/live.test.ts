@@ -35,6 +35,21 @@ test('a small bar of a closed bar that says nothing new is no mistake of the dat
   expect(t.take()).toContainEqual(built(0, 10, 99, 10, 10));
 });
 
+test.each(['a reconnect', 'a silent pause'])('corrections from before %s do not count after it', async (gap) => {
+  const t = await setup().chart(upTo(6));
+  t.source.onBar(at(6));
+  for (const minute of [1, 2]) t.source.onBar(at(minute, 11));
+  if (gap === 'a reconnect') {
+    t.source.onDisconnect();
+    t.source.onReconnect();
+  } else await vi.advanceTimersByTimeAsync(31_000);
+  t.source.onBar(at(8));
+  await t.load(upTo(8));
+  t.take();
+  t.source.onBar(at(7, 30));
+  expect(t.take()).toEqual([built(0, 10, 30, 10, 10)]);
+});
+
 test('a closed bar that is corrected while a page loads waits for the page', async () => {
   const t = await setup().chart(upTo(14));
   t.source.onBar(at(14));

@@ -170,6 +170,8 @@ export function compareField(chart: ModuleChart, on: FieldEvents): CompareField 
       end() {
         // First: the chart takes the focus from what goes.
         takeOff();
+        // Not when the module itself leaves: then the chart takes the row away later than the field goes.
+        if (root.contains(focusedIn(root))) chart.focus();
         unwatch();
         close();
       },

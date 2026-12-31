@@ -143,8 +143,9 @@ export interface LayoutsState {
 /** One for each trader, for all charts of the page. */
 export interface LayoutStore {
   /**
-   * For `createChart`: where this tab was with the open layout, or else the last one, with the symbol of "Always open with". Null: this
-   * chart was never there. Your page decides whether it follows.
+   * For `createChart`: where this tab was with the open layout, or else the last one, with the symbol of "Always open with". A linked chart
+   * whose trader has switched off that it shares its symbol keeps its own. Null: this chart was never there. Your page decides whether it
+   * follows.
    */
   last(chart: string): LastView | null;
   /** For `createChart` on a new device: at once if this browser has a layout, or when the server has answered, after 2 s at the latest. */

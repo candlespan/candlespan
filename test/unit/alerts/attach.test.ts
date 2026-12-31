@@ -511,6 +511,16 @@ test('the plus at the crosshair is there only with its option, and only where on
   expect(plus()).toBeUndefined();
 });
 
+test('the plus has its name in the language that the chart has now', async () => {
+  const chart = await chartWith({ source: plainServer([]).source, plus: true });
+  chart.speak({ texts: { 'New alert at this price': 'Nowy alert po tej cenie' } });
+  const [plus] = chart.root
+    .all('div')
+    .filter((each) => each.getAttribute('data-part') === 'alert-plus')
+    .map((each) => each.all('button')[0]!);
+  expect(plus!.title).toBe('Nowy alert po tej cenie');
+});
+
 test('a wrong option changes nothing', async () => {
   const canPaint = (css: string) => css === 'red';
   const { source } = plainServer([alertAt(100)]);

@@ -280,6 +280,11 @@ export function attachAlerts(
 
   chart.watch((next) => {
     if (state && state.info?.id !== next.info?.id) plus?.close();
+    if (state && state.language !== next.language) {
+      plus?.remove();
+      plus = null;
+      setPlus();
+    }
     state = next;
     seat.setState(next);
     show();

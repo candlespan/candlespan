@@ -5,7 +5,7 @@ import { readOptions } from '../../src/alerts/options.ts';
 import type { AlertChange, AlertOptions, AlertRow, AlertSource } from '../../src/alerts/types.ts';
 import { translate } from '../../src/text.ts';
 import { dark } from '../../src/theme.ts';
-import type { Bar, ChartState, LiveHandlers } from '../../src/types.ts';
+import type { Bar, ChartState, Language, LiveHandlers } from '../../src/types.ts';
 import type { MenuPart, ModuleChart } from '../../src/module-types.ts';
 import { domGlobals, type DomElement } from './fake-dom.ts';
 import { settle } from './some-alerts.ts';
@@ -67,6 +67,7 @@ export async function chartWith(
   let notice: string | null = null;
   let layer!: AlertLayer;
   let owner = new AbortController();
+  let language: Language = { locale: 'en' };
   const infoOf = (id: string) => ({ id, name: id, tickSize, timezone: 'UTC', intervals: ['1m', '1D'] });
   const stateOf = (id: string) =>
     ({
@@ -74,7 +75,7 @@ export async function chartWith(
       info: infoOf(id),
       interval: '1m',
       theme: dark,
-      language: { locale: 'en' },
+      language,
       status: 'ready',
       live: true,
       timezone,
@@ -98,7 +99,7 @@ export async function chartWith(
       ),
     },
     addElement: (_: string, element: DomElement) => add(element),
-    text: (words: string, values: Record<string, never> = {}) => translate(undefined, words, values),
+    text: (words: string, values: Record<string, never> = {}) => translate(language, words, values),
     scope: () => owner,
     datafeed: () => datafeed,
     focus() {},
@@ -168,6 +169,10 @@ export async function chartWith(
       load(id, close);
       api.update({});
       await settle();
+    },
+    speak(next: Language) {
+      language = next;
+      heard.forEach((listener) => listener(stateOf('AAPL')));
     },
     async send(...bars: Bar[]) {
       for (const each of bars) handlers.at(-1)!.onBar(each);

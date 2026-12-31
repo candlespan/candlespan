@@ -78,6 +78,8 @@ it('barAt gives the bar under a point of the plot, the nearest one beside the ba
   expect([0, 99].map((x) => at(x))).toEqual([0, 4]);
   expect([at(0, 0), at(99, 49)]).toEqual([0, 4]);
   expect([at(-1), at(100), at(50, -1), at(50, 50), at(50, 25, 0)]).toEqual([null, null, null, null, null]);
+  // Of a module: at a bar that is none there is nothing, and without a price there is still the time.
+  expect([at(NaN), at(41, NaN)]).toEqual([null, 1]);
 });
 
 describe('keepPlace', () => {

@@ -26,7 +26,7 @@ export interface ValueSource {
   readonly newest: number;
   /** The place of the first bar whose values can still change, because a bar has not closed. -1 for none. */
   readonly unconfirmed: number;
-  /** Whether another symbol can still change the values of this bar, although it has closed. */
+  /** Whether another symbol or an answer can still change the values of this bar, although it has closed. */
   isOpen?(at: number): boolean;
   update(data: Data): void;
   setInputs(inputs: InputValues): void;

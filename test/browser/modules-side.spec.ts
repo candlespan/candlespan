@@ -178,6 +178,8 @@ test('two elements at the side: the later one on top, and both can be reached', 
   await add(page, 'editor', { by: 1, height: 700 });
   await field(page, 'editor').click();
   await page.keyboard.type('A');
+  // Until then the browser has not brought the letter into sight, and it would do so after the other one has come.
+  await nextFrame(page);
   expect(await side(page).evaluate((each) => each.scrollTop)).toBe(200);
   // Its module is the first one in the list, but what counts is when the element came.
   await add(page, 'ticket', { by: 0, height: 300 });

@@ -327,6 +327,8 @@ test('without a connection a full browser opens the layout of the last change, a
   browser.on.room = Infinity;
   book.put(id, { version: 1, name: 'Mine', charts: {} });
   expect([book.earlier(id), book.unsent]).toMatchObject([[], [{ id, rev: 0 }]]);
+  // A tab of an older version knows only this form, and would take the change for nothing.
+  expect(rowsIn(browser)[`row/${id}`]).toMatchObject({ at: NOW, rev: 0, base: expect.anything() });
   // Another page reads it as it was written.
   expect(new LayoutBook(all, () => NOW).row(id)).toEqual(book.row(id));
 });

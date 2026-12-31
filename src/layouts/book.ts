@@ -13,11 +13,13 @@ const NOTHING = { version: 1, settings: {} };
 
 type ToStore = Omit<Row, 'id' | 'rev'> & { readonly id?: string; readonly rev?: number | undefined };
 /**
- * The id is in the name already. With 0 as the number the time is called `on` and the number is left out: so a row without one can get it in a
- * full browser, where it finds no room if it gets longer.
+ * The id is in the name already. What `settled` makes with 0 as the number has its time as `on`, and no number: so a row without one can get it in
+ * a full browser, where it finds no room if it gets longer. A change stays as a tab of an older version can read it, which would lose it otherwise.
  */
-const textOf = ({ id: _, at, rev, ...row }: ToStore) =>
-  JSON.stringify(rev === 0 ? { ...row, on: at } : { ...row, at, rev });
+const textOf = ({ id: _, ...row }: ToStore) => {
+  const { at, rev, ...rest } = row;
+  return JSON.stringify(rev === 0 && !isUnsent(row) ? { ...rest, on: at } : { ...rest, at, rev });
+};
 
 function rowIn(id: string, text: string | null): Row | null {
   const stored = parsed(text) as Partial<Row> | null;

@@ -12,15 +12,22 @@ export interface Ahead {
   until(time: number): number;
 }
 
-const WEEK = 7 * 86_400_000;
+const HOUR = 3_600_000;
+const WEEK = 7 * 24 * HOUR;
 /** So many weeks are looked at, so that a holiday in one of them closes no day. */
 const WEEKS = 4;
 
-/** When bars begin in a week at the exchange, in milliseconds from its start. Empty: less than a week is loaded, or the bars are longer than a day. */
-function learn(bars: readonly Timed[], interval: Interval, zone: string): readonly number[] {
-  if (intervalMs(interval) > WEEK / 7) {
-    return [];
-  }
+interface Usual {
+  readonly zone: string;
+  /** So many whole weeks were looked at. */
+  readonly weeks: number;
+  /** In milliseconds from the start of a week on the clock of `zone`, with the number of weeks that have a bar there. */
+  readonly found: ReadonlyMap<number, number>;
+  /** At so many times of a day. */
+  readonly times: number;
+}
+
+function lookAt(bars: readonly Timed[], zone: string): Usual {
   const end = toZoned(bars.at(-1)!.time, zone);
   const weeks = Math.min(WEEKS, Math.floor((end - toZoned(bars[0]!.time, zone)) / WEEK));
   const found = new Map<number, number>();
@@ -32,7 +39,33 @@ function learn(bars: readonly Timed[], interval: Interval, zone: string): readon
     const start = time % WEEK;
     found.set(start, (found.get(start) ?? 0) + 1);
   }
-  return [...found].flatMap(([start, count]) => (count * 2 >= weeks ? start : [])).sort((a, b) => a - b);
+  return { zone, weeks, found, times: new Set([...found.keys()].map((start) => start % (WEEK / 7))).size };
+}
+
+/** So many times more. In a market with few trades some are missing by chance, so one or two more prove nothing. */
+const CLEARLY = 1.05;
+
+/**
+ * When bars begin in a week. No starts: less than a week is loaded, or the bars are longer than a day. The bars of some markets follow UTC and
+ * not the clock of the exchange. That shows when the clocks change: from then on they begin at more times of a day at the exchange than in UTC.
+ * shortcut: bars of an hour or less begin at the same times on both, so those with a weekend of UTC are an hour off for some weeks. Take the
+ * trading hours of the symbol once it has some.
+ */
+function learn(bars: readonly Timed[], interval: Interval, zone: string) {
+  if (intervalMs(interval) > WEEK / 7) {
+    return { zone, starts: [] };
+  }
+  const own = lookAt(bars, zone);
+  // Without a change of the clocks both looks find the same number of times. This runs with every new bar, so the second one is left out then.
+  const last = bars.at(-1)!.time;
+  const offsetAt = (time: number) => toZoned(time, zone) - time;
+  // Bars of an hour or less say nothing about it either, and where many are missing they would say it by chance.
+  const isAlike = intervalMs(interval) <= HOUR || offsetAt(last) === offsetAt(last - WEEKS * WEEK);
+  const utc = isAlike ? own : lookAt(bars, 'UTC');
+  const isUtc = utc.weeks > 0 && own.times > utc.times * CLEARLY;
+  const { weeks, found, zone: followed } = isUtc ? utc : own;
+  const starts = [...found].flatMap(([start, count]) => (count * 2 >= weeks ? start : [])).sort((a, b) => a - b);
+  return { zone: followed, starts };
 }
 
 /** shortcut: after ten years a change of the clocks skips no bar any more, look farther once somebody plans that far ahead. */
@@ -98,8 +131,8 @@ export function aheadOf(bars: readonly Timed[], interval: Interval, zone: string
   if (known?.length === bars.length && known.last === last) {
     return known.ahead;
   }
-  const starts = learn(bars, interval, zone);
-  const ahead = starts.length ? countOn(starts, last, zone) : null;
+  const { starts, zone: followed } = learn(bars, interval, zone);
+  const ahead = starts.length ? countOn(starts, last, followed) : null;
   learned.set(key, { length: bars.length, last, ahead });
   return ahead;
 }

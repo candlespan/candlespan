@@ -294,6 +294,22 @@ test('a price that was reached while nobody watched fires nothing, and the trade
   expect(chart.notice).toBeNull();
 });
 
+test('after a split an alert is watched again when its price is confirmed, also while the last bar is the one of then', async () => {
+  const source = alertsIn('ann', 'demo', memoryTable());
+  const before = await chartWith({ source });
+  await before.api.add({ symbolId: 'AAPL', price: 100 });
+  before.cleanup();
+  const chart = await chartWith({ source: null });
+  chart.draw(bar(-1, 49.5), bar(0, 49.5));
+  chart.api.update({ source });
+  await chart.pass(0);
+  expect([active(chart).length, chart.notice]).toEqual([0, expect.stringContaining('not watched')]);
+  chart.api.edit(chart.api.now.all[0]!);
+  await chart.press('Save');
+  await settle();
+  expect([chart.api.now.all[0]!.bar!.open, active(chart).length, chart.notice]).toEqual([49.5, 1, null]);
+});
+
 test('at the end no timer is left', async () => {
   const { chart, setBroken } = await watching();
   setBroken(true);

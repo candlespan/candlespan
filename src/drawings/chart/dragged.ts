@@ -87,7 +87,7 @@ export function dragged(
   const bars = handle !== null || points.every(({ time, interval }) => places.indexOf(time, interval)) ? wanted : 0;
   if (handle !== null) {
     const [timeOf, priceOf] = handle;
-    const level = at.shift && timeOf === priceOf ? (points[priceOf + 1] ?? points[priceOf - 1]) : undefined;
+    const level = at.shift && timeOf === priceOf ? (points[priceOf - 1] ?? points[priceOf + 1]) : undefined;
     const price = free
       ? points[priceOf]!.price
       : level

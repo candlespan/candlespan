@@ -61,8 +61,8 @@ export function settingsSection(
     let isTyping = false;
     let reason: string | null = null;
 
-    const take = (value: Field['default'] | undefined) => {
-      reason = value === undefined ? null : reasonInForm(field, value, text);
+    const take = (value: Field['default'] | undefined, doubt: string | null = null) => {
+      reason = doubt ?? (value === undefined ? null : reasonInForm(field, value, text));
       isTyping = reason !== null;
       try {
         if (reason === null) {
@@ -82,7 +82,7 @@ export function settingsSection(
       show();
     });
     if (isTyped) {
-      const done = () => isTyping && take(line.read());
+      const done = () => isTyping && take(line.read(), line.doubt(text, locale()));
       line.control.addEventListener('change', done);
       line.control.addEventListener('keydown', (event) => {
         const pressed = event as KeyboardEvent;

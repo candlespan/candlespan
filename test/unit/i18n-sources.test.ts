@@ -196,6 +196,7 @@ const DYNAMIC = [
   'controls/settings-field.ts: text(label)',
   'controls/settings-field.ts: text(name)',
   'controls/settings-field.ts: text(name)',
+  'controls/settings-field.ts: text(reason.text, reason.values)',
   'indicators/settings-form.ts: text(reason, Object.fromEntries',
   'indicators/undo-row.ts: text(item.name)',
   'indicators/volume-studies/attach.ts: text(item.indicator.name)',

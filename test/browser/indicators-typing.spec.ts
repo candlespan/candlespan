@@ -194,11 +194,15 @@ test('a color that is chosen without the focus, as in Safari: the field shows wh
   await expect(field(page, 'Length')).toBeFocused();
 });
 
-test('1,500 in a field that takes parts of a whole is 1.5, and says so when somebody leaves it', async ({ page }) => {
+test('1,75 is 1.75, and says so when somebody leaves it, while 1,750 could also be a thousand', async ({ page }) => {
   await mountIndicators(page, [{ id: 'sma' }]);
   await openForm(page, 'SMA 20');
   await type(page, 'Line width', '1,750');
+  await field(page, 'Length').focus();
   await expect(field(page, 'Line width')).toHaveValue('1,750');
+  await expect(field(page, 'Line width')).toHaveAccessibleDescription('Can be read as 1.750 or 1,750');
+  expect((await inputs(page)).width).toBe(1.5);
+  await type(page, 'Line width', '1,75');
   expect((await inputs(page)).width).toBe(1.75);
   await field(page, 'Length').focus();
   await expect(field(page, 'Line width')).toHaveValue('1.75');

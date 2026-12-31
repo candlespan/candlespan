@@ -143,6 +143,7 @@ function boundary() {
 
 const react = {
   ...React,
+  flushSync,
   CandlespanChart,
   Ledger,
   mountTree,

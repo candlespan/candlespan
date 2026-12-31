@@ -95,7 +95,8 @@ onEachReact((version) => {
           {
             useProps(props) {
               const [i, setIndex] = react.useState(0);
-              window.clickNext = () => setIndex((i) => i + 1);
+              // As after a click of a trader: rendered at once. Otherwise React waits for a turn that the clock of the test does not have.
+              window.clickNext = () => react.flushSync(() => setIndex((i) => i + 1));
               const own = react.useMemo(() => ({ datafeed: create(), modules: react.look() }), [i]);
               if (kind === 'useMemo per interval') return { ...props, interval: i % 2 ? '1h' : '1D', ...own };
               return {

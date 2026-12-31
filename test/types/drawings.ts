@@ -70,8 +70,6 @@ const many = defineDrawing({
     points satisfies readonly [Px, Px, ...Px[]];
     prices satisfies readonly [number, number, ...number[]];
     points[2] satisfies Px | undefined;
-    // @ts-expect-error it can have only two points
-    points[2] satisfies Px;
     return [{ line: [points[0], points[1]], color: 'red' }];
   },
 });

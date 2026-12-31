@@ -155,7 +155,7 @@ indicators({ available: [sma, macd, mine], initial: api.active });
 indicators({ available: [sma], initial: api.active });
 indicators({
   available: [sma, macd],
-  initial: [{ id: 'sma' }, { id: 'macd', key: 'own', inputs: { fast: 5 } }, { id: 'sma', inputs: {} }],
+  initial: [{ id: 'sma' }, { id: 'macd', key: 'own', inputs: { fast: 5 } }, { id: 'sma', inputs: {}, hidden: true }],
 });
 // @ts-expect-error no such id
 indicators({ available: [sma, macd], initial: [{ id: 'smaa' }] });

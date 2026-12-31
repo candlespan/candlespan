@@ -72,7 +72,9 @@ export const fromRow = (width: number, left: string): Partial<CSSStyleDeclaratio
 
 /** The same for one that begins at the left end of a button. */
 export function fromButton(width: number, opener: HTMLElement): Partial<CSSStyleDeclaration> {
-  const row = opener.offsetParent as HTMLElement;
+  const row = opener.offsetParent as HTMLElement | null;
+  // The button can have gone into the list of `more` meanwhile. What opens has its place from the dock then.
+  if (!row) return fromRow(width, '0px');
   // Not `offsetLeft`: the dock can be pushed sideways.
   const [of, own] = [row.getBoundingClientRect(), opener.getBoundingClientRect()];
   // The page may show the chart larger or smaller than it is.

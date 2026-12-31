@@ -7,13 +7,15 @@ import { errors } from './modules-setup.ts';
 interface Setup {
   width?: number;
   polish?: boolean;
+  /** Also the menu of the layouts, as the last one but `more`. */
+  layouts?: boolean;
 }
 
 /** A closed market, and more buttons than a phone has room for. The page keeps what its own button was told in `window.pressed`. */
-async function mount(page: Page, { width = 320, polish = false }: Setup = {}): Promise<void> {
+async function mount(page: Page, { width = 320, polish = false, layouts = false }: Setup = {}): Promise<void> {
   await open(page);
   await page.evaluate(
-    ({ width, polish }) => {
+    ({ width, polish, layouts }) => {
       const { harness } = window;
       const { sma, ema, rsi, chartTypes, scales } = harness;
       const pressed: string[] = [];
@@ -29,6 +31,9 @@ async function mount(page: Page, { width = 320, polish = false }: Setup = {}): P
         harness.marketInfo({ source }),
         harness.navigation(),
         harness.customButton({ name: 'help', label: 'Help', onPress: () => void pressed.push('Help') }),
+        ...(layouts
+          ? [harness.layouts({ store: harness.layoutStore({ here: harness.localLayouts('ann') }), chart: 'main' })]
+          : []),
         harness.more(),
       ] as AnyModule[];
       window.chart = harness.mount({
@@ -39,7 +44,7 @@ async function mount(page: Page, { width = 320, polish = false }: Setup = {}): P
         chart: { timezone: 'Etc/UTC', modules },
       });
     },
-    { width, polish },
+    { width, polish, layouts },
   );
   await expect(page.locator('[data-part=legend]')).toContainText(/\d/);
   await nextFrame(page);
@@ -167,5 +172,17 @@ test('a wide chart has none, and with another width the buttons go and come back
     chart.chart.update({ modules: [harness.customButton({ name: 'help', label: 'Help', onPress() {} }) as AnyModule] });
   });
   await expect(page.getByRole('button', { name: 'Help' })).toBeVisible();
+  expect(await errors(page)).toEqual([]);
+});
+
+test('a list that is open while its button goes into "More" can still open what an item has', async ({ page }) => {
+  await mount(page, { width: 800, layouts: true });
+  await page.getByRole('button', { name: 'Layouts' }).click();
+  await resize(page, 374);
+  await expect(page.getByRole('button', { name: 'Layouts' })).toHaveCount(0);
+  await item(page, 'New layout from this one').click();
+  const form = (await page.getByRole('dialog').boundingBox())!;
+  const { x, width } = (await page.locator('[aria-roledescription=chart]').boundingBox())!;
+  expect([form.x >= x, form.x + form.width <= x + width]).toEqual([true, true]);
   expect(await errors(page)).toEqual([]);
 });

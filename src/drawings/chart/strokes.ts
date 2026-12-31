@@ -99,14 +99,16 @@ export function paintFill(painter: Painter, { fill, opacity = 0.15 }: FillShape,
   painter.fill(upper, lower, color, opacity);
 }
 
-/** `finger`: 24 px wide in place of 9. */
+/** How wide a handle is for a finger, in CSS pixels. */
+export const FINGER = 24;
+
 export function paintHandles(
   painter: Painter,
   points: readonly Px[],
   colors: { readonly line: string; readonly background: string },
   finger: boolean,
 ): void {
-  const width = finger ? 24 : 9;
+  const width = finger ? FINGER : 9;
   for (const [x, y] of points) {
     // The border is 1.5 px wide.
     painter.line([x, y, x, y], width + 1.5, colors.line);

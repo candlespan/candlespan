@@ -17,7 +17,7 @@ import { withOptions } from './options.ts';
 import { createPanels } from './panels.ts';
 import { readStarts, type DrawingStarts } from './starts.ts';
 import { isPoint, readDrawings } from './stored-list.ts';
-import { checkInputs, type AnyTool } from './tools/define.ts';
+import { checkInputs, takes, type AnyTool } from './tools/define.ts';
 import type { DrawingPoint, DrawingRef, DrawingsApi, DrawingsOptions, NewDrawing, StoredDrawing } from './types.ts';
 import { takeUndo } from './undo-key.ts';
 
@@ -189,12 +189,11 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
           price: price!,
           interval: at,
         }));
-        if (all.length === tool.points && all.every(isPoint)) {
+        if (takes(tool, all.length) && all.every(isPoint)) {
           return all;
         }
-        throw new RangeError(
-          `drawings: "${tool.id}" needs ${tool.points} points, each with a time, a price and an interval`,
-        );
+        const count = tool.maxPoints === undefined ? tool.points : `${tool.points} to ${tool.maxPoints}`;
+        throw new RangeError(`drawings: "${tool.id}" needs ${count} points, each with a time, a price and an interval`);
       };
       const api: DrawingsApi = {
         get now() {
@@ -209,6 +208,7 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
         }),
         watch: (listener) => own.watch(listener),
         use: (tool) => own.pick(tool === null ? null : toolOf(tool)),
+        finish: () => own.byHand?.finish(),
         select: (drawing) => own.select(drawing === null ? null : wanted(drawing).key),
         goTo: (drawing) => goToDrawing(chart, own, wanted(drawing).key),
         add(drawing: NewDrawing) {
@@ -263,7 +263,8 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
           current = withOptions(current, changes);
           const tool = own.byHand?.tool;
           // Also for another one with its id: the points that are set would not fit it.
-          if (tool && own.toolOf({ tool: tool.id })?.points !== tool.points) {
+          const next = tool && own.toolOf({ tool: tool.id });
+          if (tool?.points !== next?.points || tool?.maxPoints !== next?.maxPoints) {
             own.pick(null);
           }
           own.listChanged();

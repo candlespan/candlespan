@@ -5,6 +5,7 @@ export {
   type AnyTool,
   type DrawingTool,
   type FillShape,
+  type ForPoints,
   type Handle,
   type DrawingInput,
   type DrawingInputs,

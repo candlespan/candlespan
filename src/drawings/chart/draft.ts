@@ -47,10 +47,15 @@ export function pointsOf(
   return { points, handles: held ? points.length : set.length };
 }
 
-export function isSamePlace(one: DrawingPoint, other: DrawingPoint, { frame, places }: Scene): boolean {
+export function isSamePlace(
+  one: DrawingPoint,
+  other: DrawingPoint,
+  { frame, places }: Scene,
+  within = SAME_PLACE,
+): boolean {
   const [a, b] = [one, other].map(({ time, interval, price }) => {
     const place = places.indexOf(time, interval);
     return place && { x: frame.x(place.index), y: frame.y(price) };
   });
-  return Boolean(a && b && Math.hypot(a.x - b.x, a.y - b.y) < SAME_PLACE);
+  return Boolean(a && b && Math.hypot(a.x - b.x, a.y - b.y) < within);
 }

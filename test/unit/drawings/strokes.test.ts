@@ -250,9 +250,12 @@ test('dashes run on around a corner, and begin anew where a line does', () => {
   const skipped = (...shapes: LineShape[]) => strokesOf(shapes, size).map((stroke) => stroke.skipped);
   expect(skipped(...joined)).toEqual([0, 50, 80]);
   // Also when the first ones are out of the picture.
-  const moved = joined.map(({ line, ...rest }): LineShape => ({
-    ...rest,
-    line: line.map(([x, y]) => [x - 80, y]) as [Px, Px],
+  const moved = joined.map(({ line: [[x0, y0], [x1, y1]] }): LineShape => ({
+    line: [
+      [x0 - 80, y0],
+      [x1 - 80, y1],
+    ],
+    ...look,
   }));
   expect(skipped(...moved)).toEqual([98]);
   const [first, second, third] = joined as [LineShape, LineShape, LineShape];

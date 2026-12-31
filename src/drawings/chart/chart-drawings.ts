@@ -6,7 +6,7 @@ import { placesOf } from '../../time/places.ts';
 import type { ChartState, Interval } from '../../types.ts';
 import { isAwayOn, isSameStart, startFrom, type DrawingStart, type DrawingStarts } from '../starts.ts';
 import { inputsOf } from '../stored-list.ts';
-import { checkInputs, timeOf, type AnyTool } from '../tools/define.ts';
+import { checkInputs, takes, timeOf, type AnyTool } from '../tools/define.ts';
 import type { DrawingChanges, DrawingPoint, DrawingsLiveOptions, DrawingsNow, StoredDrawing } from '../types.ts';
 import { ByHand } from './by-hand.ts';
 import { ChangedPrices, type PricesNow } from './changed-prices.ts';
@@ -122,7 +122,7 @@ export class ChartDrawings {
   /** Not for a stored one with another number of points: the page has had another tool with this `id`. */
   toolOf({ tool, points }: Pick<StoredDrawing, 'tool'> & Partial<StoredDrawing>): AnyTool | undefined {
     const found = this.options().available.find(({ id }) => id === tool);
-    return points && points.length !== found?.points ? undefined : found;
+    return found && points && !takes(found, points.length) ? undefined : found;
   }
 
   /** Without one it is nowhere to be seen. */

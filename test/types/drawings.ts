@@ -60,9 +60,26 @@ defineDrawing({ ...named, pointNames: ['Entry', 'Exit'], timeFrom: { 1: 0 }, gro
 // @ts-expect-error it has two points
 defineDrawing({ ...named, pointNames: ['Entry'] });
 
+const many = defineDrawing({
+  id: 'many',
+  name: 'Many',
+  points: 2,
+  maxPoints: 9,
+  inputs: {},
+  shapes({ points, prices }) {
+    points satisfies readonly [Px, Px, ...Px[]];
+    prices satisfies readonly [number, number, ...number[]];
+    points[2] satisfies Px | undefined;
+    // @ts-expect-error it can have only two points
+    points[2] satisfies Px;
+    return [{ line: [points[0], points[1]], color: 'red' }];
+  },
+});
+many satisfies AnyTool;
+
 declare const box: HTMLElement;
 declare const options: { symbol: string; interval: '1D'; datafeed: Datafeed };
-const chart = createChart(box, { ...options, modules: [drawings({ available: [trendLine, own] })] });
+const chart = createChart(box, { ...options, modules: [drawings({ available: [trendLine, own, many] })] });
 const api = chart.modules.drawings!;
 const [from, to] = [
   { time: 0, price: 1 },
@@ -75,9 +92,14 @@ api.change('key', { inputs: { color: '#ff0000' }, points: [from] });
 api.undo();
 api.use('own');
 api.use(null);
-api.now.tool satisfies 'trend-line' | 'own' | null;
+api.now.tool satisfies 'trend-line' | 'own' | 'many' | null;
 api.now.drawings[0]?.drawing.points[0]?.interval satisfies string | undefined;
 api.update({ controls: false, place: box });
+api.add({ tool: 'many', points: [from, to] });
+api.add({ tool: 'many', points: [from, to, from, to] });
+// @ts-expect-error it needs two points
+api.add({ tool: 'many', points: [from] });
+api.finish();
 // @ts-expect-error there is no such tool
 api.use('ray');
 // @ts-expect-error it has two points

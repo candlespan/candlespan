@@ -33,6 +33,10 @@ export function withOptions(
   if (twice) {
     throw new TypeError(`drawings: "${twice.id}" is in "available" twice`);
   }
+  const odd = available.find(({ points, maxPoints = points }) => !(Number.isInteger(maxPoints) && maxPoints >= points));
+  if (odd) {
+    throw new TypeError(`drawings: "maxPoints" of "${odd.id}" has to be a whole number that is not below "points"`);
+  }
   const lost = available.find(({ points, timeFrom = {} }) =>
     Object.entries(timeFrom).some(
       ([to, from]) => Number(to) >= points || from! >= points || timeFrom[from!] !== undefined,

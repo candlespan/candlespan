@@ -5,7 +5,7 @@ import type { Bar, Language, PriceLabels } from '../types.ts';
 
 export interface Quote {
   readonly price: number;
-  /** Time of the other bar that the price is from. Null when it is of this bar. */
+  /** Time of the other bar that the price is from. Null when it is of the period of this bar. */
   readonly from: number | null;
   /** What has a newer price than the closed last bar of the chart. */
   readonly newest: Bar | null;
@@ -25,7 +25,7 @@ export function quoteAt(
   const shown = source.ended ? bar.close : price;
   if (shown === null) return null;
   const isBehind = isLast && !match.open && source.index < other.length - 1;
-  return { price: shown, from: source.past ? bar.time : null, newest: isBehind ? other.at(-1)! : null };
+  return { price: shown, from: source.past || source.later ? bar.time : null, newest: isBehind ? other.at(-1)! : null };
 }
 
 export interface OtherFacts {

@@ -31,11 +31,12 @@ function walk(bars: readonly Bar[], other: readonly Bar[], step: number, now: nu
     isDay ? day(each.time) < day(moment) : each.time + step * MINUTE <= moment;
   const last = other.at(-1);
   if (!last) return null;
-  if (isOver(last, time)) return { index: other.length - 1, past: true, ended: true };
-  if (i === bars.length - 1 && !isOver(bars[i]!, now)) return { index: other.length - 1, past: false, ended: false };
+  if (isOver(last, time)) return { index: other.length - 1, past: true, later: false, ended: true };
+  if (i === bars.length - 1 && !isOver(bars[i]!, now))
+    return { index: other.length - 1, past: false, later: isOver(bars[i]!, last.time), ended: false };
   let found = null;
   for (const [index, each] of other.entries())
-    if (opensNoLater(each)) found = { index, past: isOver(each, time), ended: false };
+    if (opensNoLater(each)) found = { index, past: isOver(each, time), later: false, ended: false };
   return found;
 }
 

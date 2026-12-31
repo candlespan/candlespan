@@ -51,7 +51,7 @@ export interface ChartDom {
 function zoomOf(element: Element): number {
   const { currentCSSZoom } = element as { currentCSSZoom?: number };
   if (currentCSSZoom !== undefined) return currentCSSZoom;
-  const around = element.parentElement ?? (element.getRootNode() as Partial<ShadowRoot>).host;
+  const around = element.assignedSlot ?? element.parentElement ?? (element.getRootNode() as Partial<ShadowRoot>).host;
   return (Number(getComputedStyle(element).zoom) || 1) * (around ? zoomOf(around) : 1);
 }
 

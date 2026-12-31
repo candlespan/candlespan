@@ -58,6 +58,23 @@ for (const ratio of [1, 2]) {
         const scale = ratio * zoom;
         await expect.poll(() => buffers(page)).toEqual(Array(2).fill([800 * scale, 500 * scale]));
       });
+
+    test('a browser that does not tell the zoom: that of a shadow tree around a slot counts too', async ({ page }) => {
+      await open(page);
+      await page.evaluate(() => {
+        delete (Element.prototype as { currentCSSZoom?: number }).currentCSSZoom;
+        document.body.style.zoom = '2';
+        const host = document.body.appendChild(document.createElement('div'));
+        const root = host.attachShadow({ mode: 'open' });
+        root.append(document.createElement('div'));
+        root.querySelector('div')!.style.zoom = '1.5';
+        root.querySelector('div')!.append(document.createElement('slot'));
+        window.chart = window.harness.mount();
+        host.append(window.chart.box);
+        window.chart.box.style.width = '600px';
+      });
+      await expect.poll(() => buffers(page)).toEqual(Array(2).fill([600 * ratio * 3, 500 * ratio * 3]));
+    });
   });
 }
 

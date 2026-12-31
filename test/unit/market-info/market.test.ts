@@ -156,7 +156,8 @@ test('a halt that was told counts until a later answer names it', async () => {
   market.refresh();
   await settled();
   await asked[2]!.answer({ hours: HOURS.shares, status: 'broken' });
-  expect(is()).toBe('halted');
+  // It still counts, but it is a word of the connection before.
+  expect(is()).toBe('≈ halted');
   market.refresh();
   await settled();
   await asked[3]!.answer(shares);
@@ -172,6 +173,39 @@ test('a connection that is lost puts "open" in doubt until the status is told ag
   told[0]!.tell({ base: 'EUR' });
   expect(is()).toBe('≈ open');
   told[0]!.tell({ status: null });
+  expect(is()).toBe('open');
+});
+
+test('a reload with the connection gone leaves "open" in doubt until the status is told again, by either of the two', async () => {
+  const { asked, is, market, show, told } = setup({ watches: true });
+  await show('ACME');
+  told[0]!.tell({ status: null });
+  await asked[0]!.answer({ hours: HOURS.shares });
+  expect(is()).toBe('open');
+  told[0]!.lost();
+  const reload = async (info: MarketInfo) => {
+    market.refresh();
+    await settled();
+    await asked.at(-1)!.answer(info);
+    return is();
+  };
+  expect(await reload({ hours: HOURS.shares })).toBe('≈ open');
+  told[1]!.tell({ status: null });
+  expect(is()).toBe('open');
+  expect(await reload({ hours: HOURS.shares })).toBe('≈ open');
+  expect(await reload(shares)).toBe('open');
+  told[3]!.tell({ status: { state: 'halted' } });
+  expect(is()).toBe('halted');
+  expect(await reload({ hours: HOURS.shares })).toBe('≈ halted');
+});
+
+test('a `watch` that tells the status as soon as it begins leaves nothing in doubt after a reload', async () => {
+  const { asked, is, market, show } = setup({ watch: (_, tell) => (tell({ status: null }), () => {}) });
+  await show('ACME');
+  await asked[0]!.answer({ hours: HOURS.shares });
+  market.refresh();
+  await settled();
+  await asked[1]!.answer({ hours: HOURS.shares });
   expect(is()).toBe('open');
 });
 

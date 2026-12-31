@@ -2,7 +2,7 @@ import { isCalendarInterval } from './interval.ts';
 import type { Layer, ModuleChart, PlaceRules } from './module-types.ts';
 import { formatTime } from './scale/time-labels.ts';
 import { fromZoned, toZoned } from './scale/time-zone.ts';
-import { isDay } from './time/periods.ts';
+import { isDay, startOf } from './time/periods.ts';
 import type { ChartState } from './types.ts';
 
 /** Pages of older bars that one call may cost. */
@@ -150,6 +150,11 @@ export function timeTravel({ main, text, notice, watch, show }: ModuleChart, pla
       isWaiting = false;
       if (isOld()) return false;
       const tooEarly = !isShown && !!series && series.first > time;
+      // A day begins before its first bar.
+      if (tooEarly && series!.complete && startOf(series!.first, interval) <= barTimeOf(from, state, true)) {
+        notice(null);
+        return show(places, { ...more, from: series!.first });
+      }
       const hasNone = tooEarly && series!.complete;
       const isFar = tooEarly && pages >= PAGES;
       notice(

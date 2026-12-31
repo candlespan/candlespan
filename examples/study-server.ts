@@ -99,7 +99,9 @@ export function studyServer({ userOf, scriptsOf, barsOf, runApart }: AroundScrip
       return problem('stopped, too slow', 'press');
     }
     if (answer.type === 'problem') {
-      return { type: 'problem', problem: answer.problem, again: 'bars' } satisfies LaterAnswer;
+      // With 'change' the settings show it, and nothing is asked until the trader has set something else.
+      const again = answer.ofInputs ? 'change' : 'bars';
+      return { type: 'problem', problem: answer.problem, again } satisfies LaterAnswer;
     }
     // Only what the page has asked for, with the times, so that no value gets to another bar.
     const first = bars.findIndex(({ time }) => time >= asked.from);

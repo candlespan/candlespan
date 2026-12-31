@@ -32,8 +32,16 @@ export type ScriptRunAnswer =
       /** What the script says about itself, as plain data. */
       readonly definition: Program['definition'] & { readonly name: string };
     }
-  /** In English. `line`: in the source, null if the engine does not tell it. */
-  | { readonly type: 'problem'; readonly problem: ShownText; readonly line: number | null };
+  /**
+   * In English. `line`: in the source, null if the engine does not tell it. `ofInputs`: `validate` of the script has refused
+   * the inputs, so only other ones help.
+   */
+  | {
+      readonly type: 'problem';
+      readonly problem: ShownText;
+      readonly line: number | null;
+      readonly ofInputs?: boolean | undefined;
+    };
 
 /** Line 1 of a program, in a stack. No file of a library is so long. */
 const FIRST = 1_000_000;
@@ -119,7 +127,8 @@ export function runWithoutSandbox(
 
   const walked = walk(program, own, { inputs: Object.fromEntries(withoutColors), market }, FIRST);
   if ('problem' in walked) {
-    return problem(walked.problem, walked.problem.line);
+    const { line, ofInputs } = walked.problem;
+    return { ...problem(walked.problem, line), ...(ofInputs && { ofInputs }) };
   }
   const values: Record<string, (number | null)[] | (string | null)[]> = {};
   const colors: Record<string, (string | null)[]> = {};

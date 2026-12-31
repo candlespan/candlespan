@@ -37,12 +37,12 @@ test('the menu has the groups as headings', async ({ page }) => {
       all.map((group) => [group.firstElementChild!.textContent, group.querySelectorAll('button').length]),
     );
   expect(groups).toEqual([
-    ['Lines', 8],
-    ['Fibonacci', 3],
-    ['Shapes', 5],
+    ['Lines', 9],
+    ['Fibonacci', 4],
+    ['Shapes', 6],
     ['Patterns', 4],
     ['Positions and measure', 3],
-    ['Notes', 2],
+    ['Notes', 5],
   ]);
   // Tools without a group get a line and no name.
   await page.keyboard.press('Escape');

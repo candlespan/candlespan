@@ -31,9 +31,10 @@ export const sandboxPart = (path: string) => /^src\/(script|run|sandbox)\//.exec
  */
 export function forbiddenImports(sources: SourceFile[], names = modules): string[] {
   const allowedInModules =
-    /^src\/(bar-snapshot|bars-rules|clock|data\/time-limit|definition|inside-rules|interval|default-theme|hit-list|json|keyed|known-options|nearly|legend-rows|legend-rows\/undo-row|link-rules|links|menu-rules|new-key|other-rules|other-symbols|ours|page-errors|page-life|place-rules|places|point-input|reason-of|same-bar|settings-api|settings-check|tell-page|text|time-travel|undo|scale\/.+|time\/.+)\.ts$/;
+    /^src\/(bar-snapshot|bars-rules|clock|data\/(built-from|time-limit)|definition|inside-rules|interval|default-theme|hit-list|json|keyed|known-options|nearly|legend-rows|legend-rows\/undo-row|link-rules|links|menu-rules|new-key|other-rules|other-symbols|ours|page-errors|page-life|place-rules|places|point-input|reason-of|same-bar|settings-api|settings-check|tell-page|text|time-travel|undo|scale\/.+|time\/.+)\.ts$/;
   const allowedInControls = /^src\/(render\/(css-color|rgba)|scale\/price-labels)\.ts$/;
-  const allowedInAdapter = /^src\/(data\/(bars|history-source|subscription|symbol|time-limit)|building\/.+)\.ts$/;
+  const allowedInAdapter =
+    /^src\/(data\/(bars|built-from|history-source|subscription|symbol|time-limit)|building\/.+)\.ts$/;
   const publicTypes = /^src\/(module-apis|module-types|types)\.ts$/;
   sources = sources.filter(({ path }) => !sandboxPart(path));
   // `forbiddenInStorage` judges the others.

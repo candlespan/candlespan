@@ -48,6 +48,8 @@ export function buildFeed(
   };
 
   return {
+    source,
+
     async getBars(request, signal) {
       const { symbol, interval: target } = request;
       const startOf = startsOf(symbol, target);

@@ -72,6 +72,7 @@ import { navigation } from '../../src/navigation.ts';
 import { layouts, layoutStore } from '../../src/layouts.ts';
 import { linked } from '../../src/linked.ts';
 import { alerts } from '../../src/alerts.ts';
+import { builtIntervals } from '../../src/built-intervals.ts';
 import { events } from '../../src/events.ts';
 import { marketInfo } from '../../src/market-info.ts';
 import { FakeClock } from '../helpers/fake-clock.ts';
@@ -356,6 +357,7 @@ const harness = {
   linked,
   marketInfo,
   alerts,
+  builtIntervals,
   events,
   navigation,
   more,

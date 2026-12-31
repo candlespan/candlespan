@@ -1,6 +1,7 @@
 // A button of the page at the chart: pressed once at a time, changed while it is there, and gone with its module.
 import { expect, test, type Page } from '@playwright/test';
 import type { CustomButtonApi, CustomButtonOptions } from '../../src/custom-button.ts';
+import type { AnyModule } from '../../src/module-types.ts';
 import { expectCandles, nextFrame, open } from './chart-setup.ts';
 import { errors } from './modules-setup.ts';
 
@@ -126,4 +127,34 @@ test('primary: the colors of the theme, and it keeps them under the mouse. In th
   expect(await css(page, 'background-color')).toBe(fill);
   expect((await deposit(page).boundingBox())!.height).toBe(48);
   await expect(page.locator('[data-part=dock]').getByRole('button')).toHaveCount(2);
+});
+
+test('more buttons than the row is wide stand in two lines inside of the chart, and in the dock in one', async ({
+  page,
+}) => {
+  await mount(page, {}, 660);
+  await page.evaluate(() => {
+    const { customButton } = window.harness;
+    const labels = ['Indicators', 'Drawings', 'Layouts', 'Alerts', 'Events', 'Market info', 'Compare', 'Script editor'];
+    const modules = labels.map((label, i) => customButton({ name: `own${i}`, label, onPress() {} }));
+    window.chart.chart.update({ modules: modules as unknown as AnyModule[] });
+  });
+  const lines = async (width: number) => {
+    await page.evaluate((width) => (window.chart.box.style.width = `${width}px`), width);
+    for (let i = 0; i < 4; i++) await nextFrame(page);
+    return page.evaluate(() => {
+      const chart = window.chart.box.getBoundingClientRect();
+      const places = [...window.chart.box.querySelectorAll('[data-part=capsule] button')].map((each) =>
+        each.getBoundingClientRect(),
+      );
+      return {
+        lines: new Set(places.map(({ top }) => Math.round(top))).size,
+        isInside: places.every(({ left, right }) => left >= chart.left && right <= chart.right),
+      };
+    });
+  };
+  expect(await lines(660)).toEqual({ lines: 2, isInside: true });
+  expect(await lines(390)).toMatchObject({ lines: 1 });
+  expect(await lines(1000)).toEqual({ lines: 1, isInside: true });
+  expect(await errors(page)).toEqual([]);
 });

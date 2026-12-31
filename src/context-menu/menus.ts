@@ -142,8 +142,12 @@ export class ContextMenus implements OwnMenus, MenuPart {
     });
   }
 
+  /** In the order of the modules in the list, which can be another one than that in which they came. */
   private others(): [MenuPart, PartOwner][] {
-    return [...this.input.parts].filter(([, module]) => !module.left) as [MenuPart, PartOwner][];
+    const { parts, chart } = this.input;
+    return ([...parts] as [MenuPart, PartOwner][])
+      .filter(([, module]) => !module.left)
+      .sort(([, one], [, other]) => chart.orderOf(one) - chart.orderOf(other));
   }
 
   /** True also when a module shows its own: then the browser must not open one over it. */

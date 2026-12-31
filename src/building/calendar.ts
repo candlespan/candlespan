@@ -26,6 +26,7 @@ export interface SessionCalendar {
   timezone: string;
   starts: readonly number[]; // of all sessions, in milliseconds from 00:00 of the trading day on the exchange clock
   find(time: number): Session | null; // the session that contains the time
+  startsBetween(after: number, before: number): boolean; // whether any session does, both exclusive and at most a day apart
   opens(day: number): number; // when the first session of a trading day starts, the day itself if it has none
 }
 
@@ -60,6 +61,13 @@ export function sessionCalendar({ firstDay, week, corrections }: Schedule, timez
         if (session) return session;
       }
       return null;
+    },
+    startsBetween(after, before) {
+      const today = Math.floor(toZoned(after, timezone) / DAY) * DAY;
+      for (let day = today - DAY; day <= today + 7 * DAY; day += DAY) {
+        if (sessionsOf(day).some(({ start }) => start > after && start < before)) return true;
+      }
+      return false;
     },
     opens: (day) => sessionsOf(day)[0]?.start ?? day,
   };

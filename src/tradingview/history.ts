@@ -5,6 +5,7 @@ import { foreignBar } from '../building/foreign-bar.ts';
 import { foreignCall } from './foreign-call.ts';
 import type { ForeignDatafeed, ForeignHistoryMeta, ForeignPeriod, ForeignSymbol } from './foreign-types.ts';
 import { toResolution } from './resolution.ts';
+import { parseSession } from './session.ts';
 
 const DAY = 86_400_000;
 const RETRIES = 8;
@@ -40,11 +41,18 @@ export async function fetchHistory(
   let end = to; // nothing has traded between it and the end of the first window
   let lag = 0; // how far bars have proven the clock of the device to be behind
 
+  const calendar = isCalendarInterval(interval)
+    ? null
+    : parseSession(symbol.session ?? '', symbol.corrections, symbol.timezone);
+  // A bar outside of every session, as one from 9:00 on for a session from 9:30, is not of the session before the break.
+  const hasNewSession = (last: number, until: number) => !!calendar?.find(last) && calendar.startsBetween(last, until);
+
   /**
    * A server may cut a long answer at its end, and nothing in the answer says so. So when it ends early, the rest is
    * asked for until there is none. A bar that has started since `asked` is not missing: the first live bar tells of it.
    * A newest page also ends early when the clock is further behind than the window reached. A bar from the future proves
    * a slow clock, so the window moves on from that bar, until the bars get ahead no faster than time does.
+   * The last bar of a session can be shorter than `step`, so after a break another one may have begun sooner.
    * When the next day, week or month begins cannot be told from `step`: they differ in length, and a trading day can
    * begin on the day before. So a newest page of these ends only where an answer has no newer bar, or right after the last date.
    */
@@ -57,7 +65,10 @@ export async function fetchHistory(
       if (before === undefined && lead >= lag + Math.min(step, DAY)) {
         lag = lead;
         end = last + step + Math.min(2000 * step, LONGEST_CLOSE);
-      } else isNear = last + step >= Math.min(end, before ?? asked + 1); // one may have started right then
+      } else {
+        const until = Math.min(end, before ?? asked + 1); // one may have started right then
+        isNear = last + step >= until && !hasNewSession(last, until);
+      }
       if (isNear && (before !== undefined || !isCalendarInterval(interval) || asked < last + EARLIEST)) return bars;
       if (!isNear && requests >= MAX_RESTS)
         throw new Error(`The answer is still cut at its end after ${MAX_RESTS} more requests`);

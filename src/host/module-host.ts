@@ -207,6 +207,11 @@ export class ModuleHost implements ModuleMessages {
     return this.attached().flatMap((module) => module.notice || []);
   }
 
+  /** Of an attached module in the list. */
+  orderOf(module: object): number {
+    return this.attached().findIndex((each) => each === module);
+  }
+
   private attached(): AttachedModule[] {
     return this.entries.flatMap((entry) => this.slots.get(entry)?.module ?? []);
   }

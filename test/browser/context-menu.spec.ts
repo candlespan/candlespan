@@ -358,3 +358,19 @@ test('a module that adds the same items again with each change has them once', a
   await expect(item(page, 'Ours')).toHaveCount(1);
   expect(await errors(page)).toEqual([]);
 });
+
+test('items stand in the order of the modules in the list, also after another list', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    const { contextMenu, customMenuItem, mount } = window.harness;
+    const [menus, one, two, three] = [
+      contextMenu(),
+      ...['One', 'Two', 'Three'].map((label) => customMenuItem({ name: label.toLowerCase(), label, onPress() {} })),
+    ];
+    window.chart = mount({ chart: { modules: [menus!, one!, two!] } });
+    window.chart.chart.update({ modules: [two!, three!, menus!, one!] });
+  });
+  await expectCandles(page);
+  await rightClick(page, 200, 380);
+  await expect(item(page, /^(One|Two|Three)$/)).toHaveText(['Two', 'Three', 'One']);
+});

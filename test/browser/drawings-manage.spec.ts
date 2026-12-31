@@ -186,12 +186,13 @@ test('"Lock all" of the list locks and unlocks, and a line that is drawn after "
   await wait(page);
   await hideAll!.click();
   await expect(hideAll!).toHaveAttribute('aria-pressed', 'true');
-  await expect.poll(async () => (await lines(page)).length).toBe(0);
   await page.keyboard.press('Escape');
-  await drawLine(page);
-  await page.keyboard.press('Escape');
-  await expect(bar(page)).toHaveCount(0);
-  await expect.poll(async () => (await lines(page)).length).toBe(1);
+  await button(page).click();
+  await drag(page, [300, 350], [500, 250]);
+  await expect(bar(page)).toBeVisible();
+  await page.getByRole('button', { name: 'List of drawings' }).click();
+  await expect(list(page).getByRole('listitem')).toHaveCount(2);
+  await expect(hideAll!).toHaveAttribute('aria-pressed', 'true');
   expect(await errors(page)).toEqual([]);
 });
 

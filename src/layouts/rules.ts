@@ -18,7 +18,10 @@ export const isLayout = (value: unknown): value is StoredLayout => {
 export const isSymbol = (value: unknown): value is string => typeof value === 'string' && value !== '';
 
 /** Of a layout or of what belongs to the person: a later version of this page has stored it. Nothing is written over it. */
-export const isNewer = (value: unknown) => Number((value as { version?: unknown } | null)?.version) > 1;
+export const isNewer = (value: unknown) => {
+  const version = (value as { version?: unknown } | null)?.version;
+  return typeof version === 'number' && version > 1;
+};
 /** What the trader reads then. */
 export const NEWER = { text: 'Needs a newer version of this page' };
 

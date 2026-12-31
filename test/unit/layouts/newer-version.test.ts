@@ -2,7 +2,16 @@
 import { expect, test } from 'vitest';
 import type { LayoutStorage } from '../../../src/layouts/types.ts';
 import type { SavedChart } from '../../../src/module-apis.ts';
-import { browserHere, device, heightOf, layoutServer, pageOf, settled, volume } from '../../helpers/layouts-here.ts';
+import {
+  browserHere,
+  device,
+  heightOf,
+  layoutServer,
+  pageOf,
+  settled,
+  stored,
+  volume,
+} from '../../helpers/layouts-here.ts';
 
 const NEWER = { version: 2, name: 'Next', charts: [{ is: 'main', volume: 0.5 }] };
 const PERSON = { version: 2, settings: [{ of: 'drawings', all: ['mine'] }] };
@@ -248,4 +257,43 @@ test('without a server `flush` counts what is only on this page too', async () =
   write(`row/${id}`, row(NEWER));
   main.set(volume(0.6));
   expect(await store.flush()).toBe(1);
+});
+
+test('a change that could not be stored still counts when the layout is removed since, and the next one stores both', async () => {
+  const server = layoutServer();
+  const { store, chart, after } = device(server);
+  const main = chart('main');
+  main.set(volume(0.4));
+  await after(2000);
+  const id = store.state.open!;
+  server.rows.set(id, { id, rev: 2, value: NEWER, at: 2 });
+  server.tell();
+  await settled();
+  main.set(volume(0.6));
+  server.rows.set(id, { id, rev: 3, value: null, at: 3 });
+  server.tell();
+  await settled();
+  expect([await store.flush(), heightOf(main)]).toEqual([1, 0.6]);
+  expect(store.state).toMatchObject(NOT_SAVED);
+  main.set({ layout: { levels: { width: 5 } } });
+  expect(await store.flush()).toBe(0);
+  expect(store.state).toMatchObject(SAVED);
+  expect(stored(server)).toEqual([{ volume: { height: 0.6 }, levels: { width: 5 } }]);
+  // From here on there is nothing left of it.
+  server.rows.set(id, { id, rev: 5, value: null, at: 5 });
+  server.tell();
+  await settled();
+  expect(await store.flush()).toBe(0);
+});
+
+test('a version that is no number is none of a newer page, whatever it is', () => {
+  const browser = browserHere();
+  for (const [name, version] of [
+    ['person', { toString: null }],
+    ['a', { valueOf: null, toString: null }],
+    ['b', [2]],
+  ] as const) {
+    browser.all.set(`row/${name}`, row({ version, settings: {} }));
+  }
+  expect(pageOf(browser.tab()).store.state).toMatchObject({ layouts: [], ...SAVED });
 });

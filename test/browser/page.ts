@@ -48,6 +48,7 @@ import * as indicators from '../../src/indicators.ts';
 import { indicatorSets } from '../../src/indicators/sets.ts';
 import { volumeStudies } from '../../src/indicators/volume-studies.ts';
 import { legendRows } from '../../src/legend-rows.ts';
+import { links } from '../../src/links.ts';
 import { otherSymbols, pricesAt } from '../../src/other-symbols.ts';
 import type { ChartModule, Layer, ModuleEntry } from '../../src/module-types.ts';
 import { cssColors } from '../../src/render/css-color.ts';
@@ -313,6 +314,7 @@ const harness = {
   resolveConfig,
   LegendRows,
   legendRows,
+  links,
   otherSymbols,
   loads,
   ManyFeed,

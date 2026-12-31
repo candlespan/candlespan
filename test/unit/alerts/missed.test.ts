@@ -63,3 +63,45 @@ test('a price that the bars only stood on, or touched from the other side, was n
     expect([before, bar, missed('up', bars), missed('down', bars)]).toEqual([before, bar, up, down]);
   }
 });
+
+test('a bar that opens on the other side of the price than the one before has closed, and comes back to it', () => {
+  for (const [before, bar, up, down] of [
+    [101, [99, 102, 99, 99], true, true],
+    [101, [99, 100, 98, 99], true, true],
+    [101, [99, 99.9, 98, 99], false, true],
+    [100, [99, 102, 99, 99], true, true],
+    [99, [101, 101, 98, 101], true, true],
+    [99, [101, 102, 100, 101], true, true],
+    [99, [101, 102, 100.1, 101], true, false],
+    [100, [101, 101, 98, 101], true, true],
+    // Nobody knows whether it was above or below first.
+    [100, [100, 101, 99, 99.5], false, true],
+    [100, [100, 101, 99, 100.5], true, false],
+  ] as const) {
+    const bars = [flat(before), flat(before), bar, flat(bar[3])];
+    expect([before, bar, missed('up', bars), missed('down', bars)]).toEqual([before, bar, up, down]);
+  }
+});
+
+test('the first loaded bar counts by what it says itself, if the alert is older than it', () => {
+  const symbol = { id: 'A', name: '', tickSize: 1, timezone: 'UTC', intervals: ['1m'] } as const;
+  const missedIn = (
+    when: Crossing,
+    then: number,
+    [open, high, low, close]: readonly [number, number, number, number],
+  ) => {
+    const first = { time: MINUTE, open, high, low, close };
+    const bars = [first, { ...first, time: 2 * MINUTE }];
+    const data = { symbol, interval: '1m', complete: false, waited: 0, bars } as const;
+    return wasMissed({ kind: 'price', price: 100, when }, { time: then, interval: '1m', open: 99 }, data);
+  };
+  const [up, down] = [
+    [99, 101, 99, 99],
+    [101, 101, 99, 101],
+  ] as const;
+  expect([missedIn('up', 0, up), missedIn('down', 0, down)]).toEqual([true, true]);
+  // What was there before it is not known.
+  expect([missedIn('up', 0, flat(101)), missedIn('down', 0, flat(99))]).toEqual([false, false]);
+  // It is the bar of then.
+  expect(missedIn('up', MINUTE, up)).toBe(false);
+});

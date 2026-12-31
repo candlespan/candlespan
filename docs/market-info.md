@@ -142,7 +142,7 @@ and only `https:` and `http:` are links.
 | `notice`   | `false`: no line on the chart. Then nobody sees a halt while the panel is shut.                                                                              |
 | `without`  | What the panel leaves out: `'state'`, `'hours'`, `'base'`, `'currency'`, `'step'`.                                                                           |
 | `pinned`   | A text or an element that is always seen at the lower end of the panel, for a risk warning.                                                                  |
-| `again`    | Milliseconds until it asks again. Default 300000. 0: never by the clock.                                                                                     |
+| `again`    | Milliseconds until it asks again. Default 300000. 0: never by the clock, only a request that has failed is asked again after 30 seconds.                     |
 | `onLink`   | Gets the press on a link in place of ours: in an app, or for a document behind a sign-in.                                                                    |
 
 `chart.modules.marketInfo.update({ notice: false })` changes them later.

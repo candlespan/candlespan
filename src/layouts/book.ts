@@ -57,6 +57,19 @@ const parsed = (text: string | null): unknown => {
   }
 };
 
+/**
+ * An old row of a full browser, when the storage has something later that finds no room. It must not count over that after a reload. Null: a layout
+ * without a number would look like a change of here, and the storage gives it again. Of the person the storage counts in any case.
+ */
+function settled(id: string, text: string): string | null {
+  const row = rowIn(id, text);
+  if (!row || !isUnsent(row) || (id === PERSON && row.rev === undefined)) {
+    return text;
+  }
+  const { value, at, rev, isGiven } = row;
+  return rev === undefined ? null : textOf({ value, at, rev, isGiven });
+}
+
 /** Keeps in the page what the browser does not take, and tries it again with each write. */
 class Texts implements TextsHere {
   /** `base`: what was stored when `text` was made. */
@@ -109,6 +122,19 @@ class Texts implements TextsHere {
       if (this.store(each, this.read(each))) {
         this.missing.delete(each);
       }
+    }
+  }
+
+  /** Puts something smaller below a text that waits for room. */
+  putBelow(name: string, smaller: (stored: string) => string | null): void {
+    const waiting = this.missing.get(name);
+    const stored = this.stored(name);
+    if (!waiting || stored === null) {
+      return;
+    }
+    const text = smaller(stored);
+    if (text !== stored && this.takes(name, text)) {
+      this.missing.set(name, { text: waiting.text, base: text });
     }
   }
 
@@ -429,6 +455,9 @@ export class LayoutBook {
 
   private write(id: string, row: ToStore): void {
     this.texts.write(ROW + id, textOf(row));
+    if (!isUnsent(row)) {
+      this.texts.putBelow(ROW + id, (stored) => settled(id, stored));
+    }
     this.storeFirst();
   }
 

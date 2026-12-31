@@ -173,3 +173,82 @@ test('what a full browser has forgotten of a request does not matter to its answ
   const { value } = server.rows.get(id)! as { value: any };
   expect([value.charts.main.settings.volume.height, page.store.state.saving, page.errors]).toEqual([3, 'saved', []]);
 });
+
+test('what the server has got is not overwritten after a reload by an older change, when the later one found no room', async () => {
+  // `isNew`: the server has never answered before the browser is full.
+  for (const isNew of [false, true]) {
+    const server = layoutServer();
+    const browser = browserHere();
+    const page = device(server, browser);
+    await page.store.ready();
+    const main = page.chart('main');
+    const change = (height: number, length: number) =>
+      main.set({ layout: { volume: { height }, notes: { text: 'n'.repeat(length) } } } as never);
+    change(1, 10);
+    if (!isNew) {
+      await page.store.flush();
+    }
+    change(2, 10);
+    browser.on.room = 0;
+    change(3, 5 * LONG);
+    expect(page.store.state.onlyOnThisPage).toBe(true);
+    expect(await page.store.flush()).toBe(0);
+    const id = page.store.state.open!;
+    // The old one stays for a page without a connection, but not as a change.
+    const old = browser.all.get(`row/${id}`);
+    expect(old && JSON.parse(old)).toEqual(isNew ? undefined : { value: expect.anything(), at: 1, rev: 1 });
+    expect([heightOf(main), page.store.state.onlyOnThisPage]).toEqual([3, false]);
+    // The later one is still what the page goes on from.
+    page.store.rename(id, 'Mine');
+    expect(await page.store.flush()).toBe(0);
+    expect(server.rows.get(id)!.value).toMatchObject({
+      name: 'Mine',
+      charts: { main: { settings: { volume: { height: 3 } } } },
+    });
+    page.store.destroy();
+
+    browser.on.room = Infinity;
+    const next = device(server, browser);
+    await next.store.ready();
+    const again = next.chart('main');
+    expect(await next.store.flush()).toBe(0);
+    expect([isNew, heightOf(again), next.store.state.layouts.length]).toEqual([isNew, 3, 1]);
+    expect(server.rows.get(id)!.value).toMatchObject({ charts: { main: { settings: { volume: { height: 3 } } } } });
+  }
+});
+
+test('an older change that no later one has reached the server with stays in a full browser', () => {
+  const browser = browserHere();
+  const book = new LayoutBook(browser.tab().all, () => 1);
+  sentIn(book, 'a', 'b');
+  const old = browser.all.get('row/a');
+  const person = { version: 1, settings: { notes: { text: 'n' } } };
+  book.put('person', person);
+  browser.on.room = 0;
+  book.put('a', { ...large('a', 'c'), page: 'c'.repeat(5 * LONG) });
+  expect(rowsIn(browser)['row/a'].value).toEqual(JSON.parse(old!).value);
+  expect(partsOf(browser, 'a').slice(0, 2)).toEqual(['b', '-']);
+  // Of the person the server counts over a row without a number, so that one can stay.
+  book.take(
+    { id: 'person', rev: 1, value: { version: 1, settings: { notes: { text: 'n'.repeat(LONG) } } }, at: 1 },
+    book.row('person'),
+  );
+  expect(rowsIn(browser)['row/person'].value).toEqual(person);
+});
+
+test('the same for what belongs to the person, once the server has had it', () => {
+  const browser = browserHere();
+  const book = new LayoutBook(browser.tab().all, () => 1);
+  const person = (mark: string, length = 1) => ({ version: 1, settings: { notes: { text: mark.repeat(length) } } });
+  book.take({ id: 'person', rev: 1, value: person('a'), at: 1 }, null);
+  book.put('person', person('b'));
+  browser.on.room = 0;
+  book.put('person', person('c', LONG));
+  const asked = book.sending(book.row('person')!);
+  book.take({ id: 'person', rev: 2, value: person('c', LONG), at: 1 }, asked);
+  expect(rowsIn(browser)['row/person']).toEqual({ value: person('b'), at: 1, rev: 1 });
+  expect(book.row('person')).toMatchObject({ value: person('c', LONG), rev: 2 });
+  const next = new LayoutBook(browser.tab().all, () => 1);
+  next.takeAll([{ id: 'person', rev: 2, value: person('c', LONG), at: 1 }], next.rows);
+  expect([next.row('person')!.value, next.unsent]).toEqual([person('c', LONG), []]);
+});

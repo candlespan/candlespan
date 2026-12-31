@@ -8,6 +8,7 @@ export class LayerData {
   private data: Data | null = null;
   private batch = 0; // of `data`, and another one for none
   private readonly told = new WeakMap<Layer, number>(); // the last batch of each, unless its `update` has failed
+  private shown: ReadonlySet<Layer> = new Set(); // in the last frame
   private readonly again = new Set<Layer>(); // that hear of the same data once more
   private readonly rejected = new Set<Layer>(); // async ones that failed: the frame went on without them
   private retries = 0;
@@ -49,10 +50,14 @@ export class LayerData {
     // Now, and not when it is asked for: a layer can ask in its own `update`.
     for (const layer of again) told.delete(layer);
     again.clear();
+    const layers = new Set(panes.flatMap(layersOf));
+    // Nobody has told one that was off the chart what came for its layers alone, such as a price of another symbol.
+    for (const layer of this.shown) if (!layers.has(layer)) told.delete(layer);
+    this.shown = layers;
     // Before the layers: one of them can bring another price, which waits for the next frame.
     this.since = null;
     try {
-      for (const layer of panes.flatMap(layersOf)) {
+      for (const layer of layers) {
         const last = told.get(layer);
         if (last === batch) continue;
         const { retries } = this;

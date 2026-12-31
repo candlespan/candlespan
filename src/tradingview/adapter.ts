@@ -1,3 +1,4 @@
+import { BUILT_FROM, type BuildingDatafeed } from '../data/built-from.ts';
 import { ANSWER_LIMIT, type LimitedDatafeed } from '../data/time-limit.ts';
 import type { Datafeed, Interval, SymbolInfo } from '../types.ts';
 import type { BarFeed } from '../building/bar-feed.ts';
@@ -37,8 +38,9 @@ export function fromTradingViewDatafeed(
   const feedFor = ({ symbol, interval }: { symbol: SymbolInfo; interval: Interval }) =>
     symbols.of(symbol).feeds.get(interval) ?? served;
 
-  const datafeed: LimitedDatafeed = {
+  const datafeed: LimitedDatafeed & BuildingDatafeed = {
     [ANSWER_LIMIT]: 600_000,
+    [BUILT_FROM]: (request) => feedFor(request).source,
 
     async resolveSymbol(name, signal) {
       const config = await whenReady(feed, signal);

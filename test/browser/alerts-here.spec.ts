@@ -171,3 +171,26 @@ test('it asks for one more stream while an alert waits, and ends it with the las
   await trade(page, 101);
   await expect.poll(() => streams(page)).toBe(1);
 });
+
+test('a chart of weeks that are built from days gets the prices of the days', async ({ page }) => {
+  await ready(page);
+  await page.evaluate(() => {
+    const { chart, feed } = window.chart;
+    feed.info.hours = '24/7';
+    feed.pages = [window.harness.generateBars(120, { step: 86_400_000 })];
+    chart.update({ datafeed: window.harness.builtIntervals(feed, { '1W': '1D' }), interval: '1W' });
+  });
+  await begin(page);
+  await expect.poll(() => page.evaluate(() => window.chart.chart.state.status)).toBe('ready');
+  // The week on the chart has shown this price, so the next one is there from the other side.
+  await trade(page, 99);
+  await nextFrame(page);
+  // The alerts ask for the symbol again, and with that this datafeed forgets its page.
+  await page.evaluate(() => {
+    window.chart.feed.pages = [window.harness.generateBars(120, { step: 86_400_000 })];
+  });
+  await add(page, 100);
+  await trade(page, 101);
+  await expect.poll(() => now(page)).toEqual({ status: 'ready', active: 0, fired: [101], told: [101] });
+  expect(await page.evaluate(() => window.chart.errors.map(({ message }) => message))).toEqual([]);
+});

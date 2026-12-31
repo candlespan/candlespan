@@ -1,4 +1,5 @@
 import type { Clock } from '../clock.ts';
+import { BUILT_FROM, type BuildingDatafeed } from '../data/built-from.ts';
 import { inTime } from '../data/time-limit.ts';
 import { intervalMs } from '../interval.ts';
 import type { PageLife } from '../page-life.ts';
@@ -60,6 +61,9 @@ export function streamOf(parts: StreamParts): Stream {
   const controller = new AbortController();
   const { signal } = controller;
   let last = parts.first;
+  let sent = interval; // of the bars that come
+  /** What has come, and when, before it is known to which bar `last` belongs. */
+  let early: { readonly bar: Bar; readonly at: number }[] | null = null;
   let cancel = () => {};
   let cancelRetry = () => {};
   let stop = () => {};
@@ -84,16 +88,18 @@ export function streamOf(parts: StreamParts): Stream {
     look();
   };
 
+  const newestBars = () =>
+    inTime(
+      LIMIT,
+      async (own) => datafeed.getBars({ symbol: await info, interval: sent, limit: PAGE }, own),
+      signal,
+      clock,
+    );
   /** Whether nothing has traded between these two bars but what was seen. A page that cannot be had proves nothing against it. */
   const isWhole = async (before: Seen, next: number): Promise<boolean> => {
     let bars: readonly Bar[];
     try {
-      bars = await inTime(
-        LIMIT,
-        async (own) => datafeed.getBars({ symbol: await info, interval, limit: PAGE }, own),
-        signal,
-        clock,
-      );
+      bars = await newestBars();
     } catch {
       return true;
     }
@@ -105,7 +111,7 @@ export function streamOf(parts: StreamParts): Stream {
     );
   };
 
-  const onBar = (bar: Bar) => {
+  const onBar = (bar: Bar, at = wall()) => {
     look();
     if (!isBar(bar)) return set(null);
     const before = last;
@@ -115,8 +121,8 @@ export function streamOf(parts: StreamParts): Stream {
     if (!before) return;
     const hit = crossed(before.close, close);
     if (!hit.length) return;
-    const fired = Object.freeze({ time: Math.round(wall()), price: close });
-    if (time - before.time <= intervalMs(interval)) return fire(hit, fired);
+    const fired = Object.freeze({ time: Math.round(at), price: close });
+    if (time - before.time <= intervalMs(sent)) return fire(hit, fired);
     void isWhole(before, time).then((isRight) => {
       if (isRight && !signal.aborted) fire(hit, fired);
     });
@@ -140,11 +146,20 @@ export function streamOf(parts: StreamParts): Stream {
       const found = await info;
       if (isOver || signal.aborted) return;
       if (found.id !== id) throw new Error(`"${symbol}" is another symbol now`);
+      sent = (datafeed as BuildingDatafeed)[BUILT_FROM]?.({ symbol: found, interval }) ?? interval;
+      // The chart has shown its price in a bar that is built from those that come. It belongs to the newest one of them.
+      const newest = last && sent !== interval ? newestBars().catch(() => []) : null;
+      early = newest && [];
       const end = datafeed.subscribeBars(
-        { symbol: found, interval },
+        { symbol: found, interval: sent },
         {
-          onBar: (bar) => void (signal.aborted || isOver || onBar(bar)),
-          onDisconnect: () => void (signal.aborted || isOver || set(null)),
+          onBar: (bar) =>
+            void (signal.aborted || isOver || (early ? early.push({ bar: { ...bar }, at: wall() }) : onBar(bar))),
+          onDisconnect() {
+            if (signal.aborted || isOver) return;
+            early &&= [];
+            set(null);
+          },
           onReconnect() {},
         },
       );
@@ -161,7 +176,14 @@ export function streamOf(parts: StreamParts): Stream {
         isTold = false;
         changed();
       }
-      if (signal.aborted) stop();
+      if (signal.aborted) return stop();
+      if (!newest) return;
+      const time = (await newest).at(-1)?.time;
+      if (signal.aborted) return;
+      set(last && time !== undefined ? { ...last, time } : null);
+      const waiting = early!;
+      early = null;
+      for (const { bar, at } of waiting) onBar(bar, at);
     } catch (cause) {
       fail(cause);
     }

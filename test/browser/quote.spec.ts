@@ -68,11 +68,11 @@ test('another symbol: nothing of the one before, and its answer comes too late',
     window.chart.feed.pages = [new Promise(() => {})];
     window.chart.chart.update({ symbol: 'MSFT' });
   });
-  await expect(box(page)).toHaveText('');
+  await expect(box(page)).toBeHidden();
   expect((await asked(page))[0]).toEqual(['AAPL', true]);
   await answer(page, 0, { price: 100, day: '2026-12-23' });
   await nextFrame(page);
-  await expect(box(page)).toHaveText('');
+  await expect(box(page)).toBeHidden();
 });
 
 test('a base that is over is asked for again, and there is no change until then', async ({ page }) => {
@@ -193,4 +193,59 @@ test('a failure and a wrong answer reach onError, and the price stays', async ({
     await expect.poll(() => errors(page)).toEqual([expect.stringContaining(reason)]);
     await expect(box(page)).toHaveText('Last102.86');
   }
+});
+
+// At these widths the row has room for the buttons alone, and wraps with the price.
+test('the row keeps its height while another interval or symbol loads', async ({ page }) => {
+  await open(page);
+  const seen = await page.evaluate(async () => {
+    const { customButton, generateBars, intervalMenu, mount, quote } = window.harness;
+    const thrown: string[] = [];
+    window.addEventListener('error', ({ message }) => thrown.push(message));
+    const frame = () => new Promise(requestAnimationFrame);
+    const bars = generateBars(120, { step: 86_400_000 });
+    const heights: number[][] = [];
+    for (const width of [760, 780, 800, 820]) {
+      const { box, chart } = mount({
+        bare: true,
+        width,
+        chart: {
+          datafeed: {
+            resolveSymbol: async (name) => ({
+              id: name,
+              name,
+              tickSize: 0.01,
+              timezone: 'Etc/UTC',
+              intervals: ['1h', '1D'],
+            }),
+            getBars: async ({ before }) => (before === undefined ? bars : []),
+            subscribeBars: () => () => {},
+          },
+          modules: [
+            quote(),
+            customButton({ name: 'order', label: 'Open a new order ticket', onPress() {} }),
+            customButton({ name: 'positions', label: 'Show my positions and orders', onPress() {} }),
+            intervalMenu(),
+          ],
+        },
+      });
+      const row = box.querySelector('[data-part=quote]')!;
+      while (!row.textContent) await frame();
+      await frame();
+      const canvas = box.querySelector('canvas')!;
+      const own = new Set([canvas.clientHeight]);
+      for (const change of [{ interval: '1h' }, { interval: '1D' }, { symbol: 'MSFT' }] as const) {
+        chart.update(change);
+        for (let i = 0; i < 6; i++) {
+          own.add(canvas.clientHeight);
+          await frame();
+        }
+      }
+      heights.push([...own]);
+      chart.destroy();
+      box.remove();
+    }
+    return { thrown, heights: heights.map(({ length }) => length) };
+  });
+  expect(seen).toEqual({ thrown: [], heights: [1, 1, 1, 1] });
 });

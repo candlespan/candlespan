@@ -100,6 +100,11 @@ export function quote(options: QuoteOptions = {}): ChartModule<'quote', QuoteApi
         if (base && base.until <= Date.now()) base = null;
         const { locale } = state.language;
         const last = readout?.last;
+        // Unseen, the old price keeps its place while bars load, or the row could wrap anew with each of them.
+        // It goes when the chart says that there are none.
+        const waits = !last && state.status !== 'empty' && state.status !== 'failed' && price.textContent !== '';
+        box.style.visibility = waits ? 'hidden' : '';
+        if (waits) return;
         setText(name, last ? text('Last') : '');
         setText(price, last?.text ?? '');
         setText(stale, readout && !readout.live ? text('Not live') : '');

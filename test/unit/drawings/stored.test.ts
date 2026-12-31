@@ -1,6 +1,7 @@
 // What comes out of the storage of a trader, and the options of a page.
 import { expect, test } from 'vitest';
 import { drawings, trendLine } from '../../../src/drawings.ts';
+import { timeOfPoint } from '../../../src/drawings/chart/words.ts';
 import { readStarts } from '../../../src/drawings/starts.ts';
 import { readDrawings } from '../../../src/drawings/stored-list.ts';
 import { LINE } from '../../helpers/drawings/frames.ts';
@@ -23,10 +24,17 @@ test.each([
   expect(readDrawings([{ ...GOOD, key: 'b', ...broken }, GOOD])).toEqual([GOOD]);
 });
 
-test('the last days that a date can hold are fine', () => {
-  const last = { ...GOOD, points: [LINE[0], { ...LINE[1], time: 8.64e15 - 2 * 864e5 }] };
-  expect(readDrawings([last])).toEqual([last]);
-});
+test.each([1, -1])(
+  'one near the end of what a date can hold (%s) can be written on every clock, or is left out',
+  (way) => {
+    const points = Array.from({ length: 80 }, (_, i) => ({ ...LINE[1]!, time: way * (8.64e15 - i * 3 * 36e5) }));
+    const drawn = readDrawings(points.map((point, i) => ({ ...GOOD, key: `${i}`, points: [LINE[0], point] })));
+    expect(drawn.length).toBeGreaterThan(0);
+    for (const { points } of drawn)
+      for (const zone of ['Asia/Tokyo', 'America/New_York', 'Pacific/Kiritimati'])
+        expect(() => timeOfPoint({ ...points[1]!, interval: '1h' }, false, zone, 'en-US')).not.toThrow();
+  },
+);
 
 test('what is no list, or no object of looks, is refused as a whole', () => {
   expect(() => readDrawings({ 0: GOOD })).toThrow('have to be a list');

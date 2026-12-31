@@ -138,6 +138,27 @@ test('a tool with a star has a button of its own at the top, once the list is cl
   expect(await errors(page)).toEqual([]);
 });
 
+test('after a star the next press in the bar meets its button, also when the list closes with it', async ({ page }) => {
+  await mount(page);
+  const keep = tool(page, 'Keep the tool on');
+  await tool(page, 'Lines').click();
+  await star(page, 'Ray').click();
+  const { left, top } = await boxOf(keep);
+  await page.mouse.move(left + 10, top + 10);
+  await page.mouse.down();
+  await page.evaluate(() => new Promise(requestAnimationFrame));
+  await page.mouse.up();
+  await expect(keep).toHaveAttribute('aria-pressed', 'true');
+  await expect(list(page)).toHaveCount(0);
+  await expect.poll(async () => (await names(page))[0]).toBe('Ray');
+  // A click without a press, as of a screen reader: never two lists at once.
+  await tool(page, 'Lines').dispatchEvent('click');
+  await tool(page, 'Shapes').dispatchEvent('click');
+  await expect(list(page)).toHaveCount(1);
+  await expect(tool(page, 'Lines')).toHaveAttribute('aria-expanded', 'false');
+  expect(await errors(page)).toEqual([]);
+});
+
 test('in the menu of a narrow chart those with a star stand at the top, from the next time on', async ({ page }) => {
   await mount(page);
   await page.evaluate(() => (window.chart.box.style.width = '500px'));

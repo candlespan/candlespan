@@ -88,6 +88,7 @@ export function createToolBar(toggled: (isOpen: boolean) => void): ToolBar {
   };
 
   const openList = (key: string) => {
+    open?.menu.close();
     const { element: opener, item, withList } = made.get(key)!;
     const { arrow } = withList!;
     const menu = openGroupList(element, arrow, item.more!, {
@@ -106,8 +107,8 @@ export function createToolBar(toggled: (isOpen: boolean) => void): ToolBar {
     setState(arrow, 'aria-expanded', true);
     toggled(true);
   };
-  // The list itself only hears of a press outside of the bar.
-  element.addEventListener('pointerdown', ({ target }) => {
+  // The list itself only hears of a press outside of the bar. Not before the press is over: with the list closed the buttons can move.
+  element.addEventListener('click', ({ target }) => {
     if (!open) {
       return;
     }

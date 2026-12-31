@@ -46,6 +46,8 @@ export function toggle(parent: HTMLElement, attributes: Record<string, string>, 
   };
   drawState(control, look);
   draw();
+  // A held Enter would turn it again and again.
+  control.addEventListener('keydown', (event) => event.key === 'Enter' && event.repeat && event.preventDefault());
   control.addEventListener('click', () => {
     isOn = !isOn;
     draw();

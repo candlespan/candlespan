@@ -29,6 +29,36 @@ test('a page that ends before the waiting live bar does not close the gap', asyn
   expect(t.errors).toEqual([]);
 });
 
+test('the last bar once more after a reconnect does not hide that the page lacks the first new one', async () => {
+  const page = deferred();
+  const t = await loaded(range(1, 10), page.promise, range(5, 14));
+  t.feed.emit(at(10));
+  t.feed.reconnect();
+  t.feed.emit(at(10));
+  t.feed.emit(at(14));
+  page.resolve(range(5, 12));
+  await tick(1);
+  expect([t.times(), t.states.at(-1)]).toEqual([times(1, 14), live]);
+});
+
+test.each([
+  ['the first new one after a page that lacks some asks again', range(5, 12), [at(14)], 14, 3],
+  ['a page that ends with it has nothing to prove', range(5, 10), [at(11)], 11, 2],
+  ['one more of the last bar on the page is enough', range(5, 12), [at(12), at(13)], 13, 2],
+])('the last bar once more before the page of a reconnect: %s', async (_name, page, bars, newest, requests) => {
+  const t = await loaded(range(1, 10), page, range(5, 14));
+  t.feed.emit(at(10));
+  t.feed.reconnect();
+  t.feed.emit(at(10));
+  await tick(1);
+  for (const bar of bars) {
+    t.feed.emit(bar);
+  }
+  await tick(1);
+  expect([t.times(), t.states.at(-1)]).toEqual([times(1, newest), live]);
+  expect(t.feed.calls.filter((call) => call === 'bars latest')).toHaveLength(requests);
+});
+
 test('a page with the half-finished state of a bar that the live bar has closed is too old', async () => {
   const t = await loaded(range(1, 10), [at(9), at(10, 12)], [at(9), at(10, 15), at(11)]);
   t.feed.emit(at(11));

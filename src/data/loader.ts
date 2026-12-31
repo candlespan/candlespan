@@ -371,8 +371,8 @@ export class Loader implements BarLoader {
         repair.outdated = true;
         all.broken();
       }
-      // The bars from before a break prove nothing about it.
-      if (recovers || jumped || isFirst) {
+      // The bars from before a break prove nothing about it. Nor does the last one from before it, which many servers send once more.
+      if (recovers || jumped || isFirst || repair.reach === repair.known) {
         repair.reach = bar.time;
       }
       this.put(bar);
@@ -614,8 +614,9 @@ export class Loader implements BarLoader {
     }
     this.hole = Infinity;
     this.shortEnd = short ? end : Infinity;
-    // Without a live bar since the gap nothing has told yet whether the page is too old. The next one does.
-    this.checkGap = !this.heard;
+    // Without a live bar since the gap nothing has told yet whether the page is too old. The next one does. Nor has the last one from
+    // before the gap once more, if the page goes on after it.
+    this.checkGap = !this.heard || (repair.reach === known && end > repair.reach!);
     all.take(gap, known);
     const hole = this.lagging ? all.lacks(Math.max(end, known ?? end), repair.reach!) : null;
     // "No older history" was about the old oldest bar. The bars that waited for an empty page are not history.

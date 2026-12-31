@@ -405,6 +405,52 @@ test('a text from a file is a new script that is not saved, or the one that has 
   expect(save).not.toHaveBeenCalled();
 });
 
+const fileWith = (...names: string[]) => ({
+  scripts: names.map((name) => ({ name, source: EXAMPLE.replace('Trend', name) })),
+  left: [],
+});
+
+test('several scripts are imported while the untouched example is open: the editor stays at it', async () => {
+  const { session, begun } = setup();
+  session.open();
+  const importing = session.import(fileWith('Slope', 'Pace'));
+  await importing.start();
+  expect([importing.done, session.name, begun.length]).toEqual([2, 'Trend', 1]);
+});
+
+test('the storage refuses what is imported: the example stays open, and what is typed into it is kept', async () => {
+  const { session, writing } = setup({ answer: { refused: { text: 'You have too many scripts' } } });
+  session.open();
+  await session.import(fileWith('Slope', 'Pace')).start();
+  session.write(session.textId, `${EXAMPLE}// mine`);
+  expect(writing.unsaved).toEqual({ [session.id!]: { source: `${EXAMPLE}// mine`, basedOn: null } });
+});
+
+test('"New" while a script of a file is on its way: the example, and not that script', async () => {
+  const one = storedScript({ id: 'script:one', source: 'one' });
+  const { session } = setup({ list: [one] });
+  session.open(one.id);
+  const importing = session.import(fileWith('Slope'));
+  const all = importing.start();
+  importing.stop();
+  session.open();
+  expect(session.name).toBe('Trend');
+  await all;
+  expect([importing.done, session.name]).toEqual([1, 'Trend']);
+});
+
+test('after an import "New" still goes on with a new script that is not saved, also with one of the file', async () => {
+  const one = storedScript({ id: 'script:one', source: 'one' });
+  const { session } = setup({ list: [one] });
+  const file = fileWith('Slope');
+  session.openText(file.scripts[0]!.source);
+  const { id } = session;
+  session.open(one.id);
+  await session.import(file).start();
+  session.open();
+  expect(session.id).toBe(id);
+});
+
 test('an older text is restored as the newest version, and what was not saved is a version before it', async () => {
   const one = storedScript({ id: 'script:one', source: EXAMPLE });
   const { session, save, writing } = setup({ list: [one] });

@@ -40,5 +40,5 @@ function turned<T extends object>(
 export function hitIn(hit: Hit, turn: Turn): Hit {
   const hold = <R>(given: R) =>
     given && typeof given === 'object' ? (turned(given, ['move', 'release'], turn) as R & Hold) : given;
-  return turned(hit, ['press', 'drag', 'menu'], turn, hold);
+  return turned(hit, ['press', 'drag', 'menu', 'items'], turn, hold);
 }

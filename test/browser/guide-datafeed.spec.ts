@@ -202,6 +202,37 @@ test('appDatafeed: a chart lives on the messages of an app, and hears when the a
   await expect.poll(state).toEqual(['failed', false, 'Unknown symbol']);
 });
 
+test('appDatafeed: what an app still sends to the page from before a reload does not get to the new one', async ({
+  page,
+}) => {
+  await open(page);
+  const heard = await page.evaluate(
+    async (url) => {
+      const { appDatafeed } = await import(url);
+      const { info } = new window.harness.FakeDatafeed();
+      const load = () => {
+        let id = 0;
+        const heard: number[] = [];
+        const { datafeed, receive } = appDatafeed((message: { id: number }) => (id = message.id));
+        datafeed.subscribeBars(
+          { symbol: info, interval: '1m' },
+          { onBar: ({ close }: { close: number }) => heard.push(close), onDisconnect() {}, onReconnect() {} },
+        );
+        return { id, heard, receive };
+      };
+      const before = load();
+      await new Promise((resolve) => setTimeout(resolve, 20)); // a reload takes longer
+      const now = load();
+      const bar = { time: 0, open: 1, high: 9, low: 1 };
+      now.receive({ type: 'bar', id: before.id, bar: { ...bar, close: 2 } });
+      now.receive({ type: 'bar', id: now.id, bar: { ...bar, close: 3 } });
+      return now.heard;
+    },
+    await serve(page, other('appDatafeed')),
+  );
+  expect(heard).toEqual([3]);
+});
+
 test('withClosedBars: a bar that has ended gets its last state from the history, and a failure asks the chart to look again', async ({
   page,
 }) => {

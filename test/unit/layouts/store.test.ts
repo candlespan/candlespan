@@ -443,6 +443,22 @@ test('two tabs without a layout: the change of the second one goes into the firs
   expect(b.store.state.open).not.toBe(a.store.state.open);
 });
 
+test('two tabs without a layout: a layout that the trader has made meanwhile for something else stays as it is', () => {
+  const browser = browserHere();
+  const [a, b, c] = [pageOf(browser.tab()), pageOf(browser.tab()), pageOf(browser.tab())];
+  const [one, two, three] = [a.chart('main'), b.chart('main'), c.chart('main')];
+  one.set(volume(0.3));
+  const first = a.store.state.open;
+  a.store.create('Portfolio');
+  one.set(volume(0.8));
+  two.set(volume(0.2));
+  expect([b.store.state.open, heightOf(one), heightOf(two)]).toEqual([first, 0.8, 0.2]);
+  // With a name the first one is for something too.
+  a.store.rename(first!, 'Mine');
+  three.set(volume(0.1));
+  expect([c.names(), heightOf(two)]).toEqual([[null, 'Mine', 'Portfolio'], 0.2]);
+});
+
 test('two tabs without a layout: what the page stores of its own goes into one layout too', () => {
   const browser = browserHere();
   const [a, b] = [pageOf(browser.tab()), pageOf(browser.tab())];

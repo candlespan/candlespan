@@ -385,8 +385,8 @@ export class Layouts implements LayoutStore {
 
   /**
    * On a new device the layout that was stored last, with what a trader has changed while it was on its way. Symbol and interval stay. Else a
-   * first one. Without a server it can be of another tab, and this one keeps its screen until something is changed here too. `isChanged`: it
-   * is, beside what the charts have.
+   * first one. Without a server it can be of another tab, and this one keeps its screen until something is changed here too. Then only the one
+   * without a name counts: with a name the trader has made it for something else. `isChanged`: something is, beside what the charts have.
    */
   private useEarly(isChanged = false): void {
     if (this.openId) {
@@ -395,7 +395,7 @@ export class Layouts implements LayoutStore {
     const early = [...this.early].filter(([chart]) => this.charts.has(chart));
     this.early.clear();
     const isOwn = isChanged || early.length > 0;
-    const id = (this.sync || isOwn) && !this.visited.length ? this.newest() : null;
+    const id = (this.sync || isOwn) && !this.visited.length ? this.newest(!this.sync) : null;
     if (!id) {
       return isOwn ? this.begin() : undefined;
     }
@@ -547,8 +547,11 @@ export class Layouts implements LayoutStore {
 
   private found = (id: string | null) => (this.layout(id) ? id : null);
 
-  private newest(): string | null {
-    const all = this.book.rows.filter(({ id }) => this.layout(id));
+  private newest(isUnnamed = false): string | null {
+    const all = this.book.rows.filter(({ id }) => {
+      const layout = this.layout(id);
+      return layout && (!isUnnamed || layout.name === null);
+    });
     return all.sort((a, b) => b.at - a.at)[0]?.id ?? null;
   }
 

@@ -58,7 +58,7 @@ that did something there. A pointer or the Tab key that only passes changes noth
 | `set({ symbol, interval })` | For your watchlist. As if the trader had chosen it in the active chart.                                                                   |
 | `placeRow(element)`         | The buttons of the active chart stand in this element, at any time. Null: every chart has its own row again. It fits as a `ref` of React. |
 
-An order belongs to one symbol, so let the ticket read `link.active.symbol` in `watch`.
+An order belongs to one symbol, so let the ticket read `link.activeChart?.symbol` in `watch`.
 Each chart also has `isActive` and `activate()` in `chart.modules.linked`. `activate` makes it the active one.
 
 The row takes the colors of its chart along. The element should be as wide as the charts:

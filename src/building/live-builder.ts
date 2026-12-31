@@ -228,7 +228,7 @@ export class LiveBuilder implements Handlers {
       // This page can begin after bars of the last one that are still to come.
       const older = this.ahead.filter((bar) => bar.time < bars[0]!.time);
       this.ahead = [...older, ...bars.map(copyBar)].filter((bar) => bar.time > last.time);
-      isNews = !sameBarAndVolume(before, this.build(this.open)) && reload.live.some((bar) => !reload.before.has(bar));
+      isNews = !sameBarAndVolume(before, this.build(this.open));
     } else {
       this.open = newestPeriod(bars, this.startOf);
       this.ahead = [];
@@ -238,9 +238,10 @@ export class LiveBuilder implements Handlers {
       ([one]) => this.startOf(one!.time)! < openStart,
     );
     if (whole) {
-      // The loader puts what it has got since the request over the page, and that lacked what only the page has.
+      // The loader puts what it has got since the gap over the page, and that lacked what only the page has.
+      const rest = this.ahead.filter((bar) => this.startOf(bar.time) === openStart);
       if (isNews && this.rejected < MAX_REJECTED) {
-        this.emit();
+        this.emit([...this.open, ...rest]);
       }
       return bars;
     }
@@ -374,8 +375,8 @@ export class LiveBuilder implements Handlers {
     this.emit();
   }
 
-  private emit(): void {
-    const built = this.build(this.open);
+  private emit(small = this.open): void {
+    const built = this.build(small);
     this.first = Math.min(this.first, built.time);
     this.handlers.onBar(built);
   }

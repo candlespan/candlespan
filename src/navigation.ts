@@ -9,7 +9,7 @@ import { dateButton, type Days } from './navigation/date-button.ts';
 import { places } from './places.ts';
 import { toZoned } from './scale/time-zone.ts';
 import { countFirst } from './time/count.ts';
-import { endOf } from './time/periods.ts';
+import { hasEnded } from './time/periods.ts';
 import { barTimeOf, checkTime, dateOf, dayOf, timeTravel } from './time-travel.ts';
 import type { ChartState } from './types.ts';
 
@@ -75,7 +75,7 @@ export function navigation(options: NavigationOptions = {}): ChartModule<'naviga
         draw(painter, { bars, to, x, height, theme }) {
           lastSeen = bars[to]?.time;
           if (!mark) return;
-          const index = countFirst(bars.length, (i) => endOf(bars[i]!.time, state.interval) <= mark!.time);
+          const index = countFirst(bars.length, (i) => hasEnded(bars, i, mark!.time, state.interval));
           if (index === bars.length) return;
           const at = x(index);
           painter.line([at, 0, at, height], 1, theme.crosshair);

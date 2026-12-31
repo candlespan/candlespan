@@ -44,7 +44,8 @@ export function quotesOf(
   const live = isLive(state);
   const stale = state.kind === 'ready' && !live ? translate(language, 'Not live') : '';
   const bar = bars.at(index ?? -1);
-  const time = barTime(bar?.time ?? 0, options, options.timezone ?? symbol?.timezone ?? 'UTC', locale);
+  const timezone = options.timezone ?? symbol?.timezone ?? 'UTC';
+  const time = barTime(bar?.time ?? 0, options, timezone, locale);
   // Between the paddings of the legend. Every digit counts as 0, so that a price that ticks does not turn the words into letters and back.
   const { font } = overlay;
   const fits = (text: string) => {
@@ -57,7 +58,7 @@ export function quotesOf(
   const quote = { ...about, format, bar, selected: bar !== last, language, time, fits };
   return {
     legend: quoteText(quote, options.legend),
-    name: { ...about, language, stale, price },
+    name: { ...about, timezone, language, stale, price },
     quote,
     read: bar && last && isRead ? barReadout(quote, { symbol: options.symbol, bar, last, live }) : null,
   };

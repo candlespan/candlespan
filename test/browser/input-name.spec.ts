@@ -116,3 +116,20 @@ test('a held price does not make the chart observe the host page', async ({ page
   await behind(page);
   expect(await page.evaluate(() => (window as unknown as { observers: string[] }).observers)).toEqual([]);
 });
+
+test('the time of a held price follows the clock of the chart at once', async ({ page }) => {
+  await behind(page);
+  const setZone = (timezone: string) => page.evaluate((timezone) => window.chart.chart.update({ timezone }), timezone);
+  const hour = async () => {
+    const label = (await root(page).getAttribute('aria-label'))!;
+    const [, hour, half] = /^AAPL, 1D, 102\.00 at (\d+):\d\d:\d\d\s([AP]M)$/.exec(label) ?? [];
+    return (Number(hour) % 12) + (half === 'PM' ? 12 : 0);
+  };
+  await setZone('UTC');
+  await nextFrame(page);
+  const inUtc = await hour();
+  await setZone('Asia/Tokyo');
+  await nextFrame(page);
+  // Nine hours later, or ten when the hour ends between the two.
+  expect([9, 10]).toContain(((await hour()) - inUtc + 24) % 24);
+});

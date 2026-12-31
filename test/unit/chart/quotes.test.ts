@@ -45,6 +45,14 @@ test('without bars there is no price, and before the symbol is known the name th
   expect(none).toMatchObject({ name: { name: 'A', price: undefined }, read: null });
 });
 
+test('the name knows the clock of the chart: that of the page, or else that of the exchange', () => {
+  const tokyo = { ...symbol, timezone: 'Asia/Tokyo' };
+  const zone = (given: Quoted) => quotesOf(given, null).name.timezone;
+  expect(zone(chart({ symbol: tokyo }))).toBe('Asia/Tokyo');
+  expect(zone(chart({ symbol: tokyo }, { timezone: 'America/New_York' }))).toBe('America/New_York');
+  expect(zone(chart({ bars: [], symbol: null }))).toBe('UTC');
+});
+
 test('nothing is read out for nobody, and an old price says that it is one', () => {
   expect(quotesOf(chart({ isRead: false }), null).read).toBeNull();
   const old = quotesOf(chart({ state: { kind: 'ready', live: false } }), null);

@@ -27,7 +27,8 @@ export interface PlacesChart {
 
 /** What brings a chart to a place. */
 export interface Places {
-  ask(place: ShownPlace): Promise<boolean>;
+  /** It ends when the module that asks has left. */
+  ask(place: ShownPlace, module: { readonly left: boolean }): Promise<boolean>;
   /** At the end of a frame with bars. True: it needs older ones. */
   settle(layout: FrameLayout, data: DrawnData): boolean;
   /** Whoever waits gets this answer, false without one. */

@@ -10,6 +10,7 @@ const FITS = 3;
 
 interface Asked {
   readonly place: ShownPlace;
+  readonly module: { readonly left: boolean };
   readonly answer: (isShown: boolean) => void;
   changes: number; // of the view, when nobody else had moved it
   moved: boolean; // the times are in the plot
@@ -35,7 +36,7 @@ export class ShowPlace implements Places {
     this.chart = chart;
   }
 
-  ask(place: ShownPlace): Promise<boolean> {
+  ask(place: ShownPlace, module: { readonly left: boolean }): Promise<boolean> {
     this.end();
     const { from, to, low, high, pages = PAGES, rightBars = 0 } = place === 'latest' ? {} : place;
     const given = [from, to, low, high].filter((each) => each !== undefined);
@@ -43,6 +44,7 @@ export class ShowPlace implements Places {
     return new Promise((answer) => {
       this.asked = {
         place,
+        module,
         answer,
         changes: this.chart.viewState.changes,
         moved: false,
@@ -66,7 +68,7 @@ export class ShowPlace implements Places {
     const { asked } = this;
     if (!asked) return false;
     const { viewState } = this.chart;
-    if (viewState.changes !== asked.changes || viewState.held) this.end();
+    if (asked.module.left || viewState.changes !== asked.changes || viewState.held) this.end();
     else if (
       !asked.moved ||
       (asked.place !== 'latest' && asked.place.fills && asked.width !== layout.width && asked.fits > 0)

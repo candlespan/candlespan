@@ -47,7 +47,7 @@ export interface HostedChart {
   watchReadout(listener: (readout: Readout | null) => void): () => void;
   redraw(): void;
   /** See `ModuleChart`. */
-  show(rules: OwnPlaceRules, place: ShownPlace): Promise<boolean>;
+  show(rules: OwnPlaceRules, place: ShownPlace, module: { readonly left: boolean }): Promise<boolean>;
   readonly whole: HostedWhole;
   link(rules: OwnLinkRules, module: LinkOwner): ChartLink;
   /** See `lookInside`. */

@@ -1,9 +1,8 @@
 import { intervalMs, isCalendarInterval, parseInterval } from '../interval.ts';
 import type { Interval, SymbolInfo } from '../types.ts';
 import { countFirst } from '../time/count.ts';
-import { checkHours, readHours } from '../time/hours.ts';
 import { endOf, startOf } from '../time/periods.ts';
-import { dayAt, sessionsOf, type Sessions } from '../time/sessions.ts';
+import { dayAt, type Sessions } from '../time/sessions.ts';
 
 const DAY = 86_400_000;
 
@@ -20,10 +19,6 @@ export interface When {
 export type Place = { readonly index: number; readonly by: 'period' | 'gap' | 'first' } | 'older' | 'later';
 
 export type Market = Pick<SymbolInfo, 'timezone' | 'hours'>;
-
-/** The sessions of a symbol. Null: nobody has told them, or they cannot be read. */
-export const sessionsIn = ({ timezone, hours }: Market): Sessions | null =>
-  hours === undefined || checkHours(hours) ? null : sessionsOf(readHours(hours), timezone);
 
 const around = (sessions: Sessions, time: number) => {
   const day = dayAt(time, sessions.timezone);

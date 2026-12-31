@@ -1,26 +1,37 @@
 import { intervalMs, isCalendarInterval } from '../interval.ts';
-import { toZoned } from '../scale/time-zone.ts';
 import { countFirst } from '../time/count.ts';
 import { endOf, startOf } from '../time/periods.ts';
+import { dayAt, type Sessions } from '../time/sessions.ts';
 import type { Interval } from '../types.ts';
 
 /** Bars of one market. `timezone` is that of its exchange. */
 export interface Market {
   readonly interval: Interval;
   readonly timezone: string;
+  /** Null: nobody has told its hours. */
+  readonly sessions: Sessions | null;
 }
 
-/** From when to when a bar goes. `byDate`: in dates of its exchange, written as if they were UTC. */
-function spanOf(time: number, { interval, timezone }: Market, byDate: boolean): readonly [start: number, end: number] {
+const DAY = 86_400_000;
+
+/** From when to when a bar goes. `byDate`: its trading day, written as if it were UTC. */
+function spanOf(
+  time: number,
+  { interval, timezone, sessions }: Market,
+  byDate: boolean,
+): readonly [start: number, end: number] {
   if (isCalendarInterval(interval)) return [startOf(time, interval), endOf(time, interval)];
-  const start = byDate ? toZoned(time, timezone) : time;
-  return [start, start + intervalMs(interval)];
+  const length = intervalMs(interval);
+  if (!byDate) return [time, time + length];
+  // Also one that opens in the middle of the bar.
+  const session = sessions?.next(time);
+  const day = session && session.start < time + length ? session.day : dayAt(time, timezone);
+  return [day, day + Math.max(DAY, length)];
 }
 
 /**
  * The first of these bars that shares time with a bar of another chart, or null: then there is nothing to point at. As soon as one of the
- * two is a day or longer, a shared date counts.
- * shortcut: an evening that belongs to the next trading day counts as the day on the clock, use the trading hours once symbols of futures have them.
+ * two is a day or longer, a shared trading day counts: without the hours of the symbol that is the date on the clock.
  */
 export function sharedBar(
   bars: readonly { readonly time: number }[],

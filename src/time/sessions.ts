@@ -1,5 +1,6 @@
 import { fromZoned, toZoned } from '../scale/time-zone.ts';
-import type { Schedule } from './hours.ts';
+import type { SymbolInfo } from '../types.ts';
+import { checkHours, readHours, type Schedule } from './hours.ts';
 
 const DAY = 86_400_000;
 /** A market that is closed for longer than this has no next session. */
@@ -58,3 +59,7 @@ export function sessionsOf({ week, exceptions }: Pick<Schedule, 'week' | 'except
     },
   };
 }
+
+/** The sessions of a symbol. Null: nobody has told them, or they cannot be read. */
+export const sessionsIn = ({ timezone, hours }: Pick<SymbolInfo, 'timezone' | 'hours'>): Sessions | null =>
+  hours === undefined || checkHours(hours) ? null : sessionsOf(readHours(hours), timezone);

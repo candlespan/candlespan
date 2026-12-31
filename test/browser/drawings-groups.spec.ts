@@ -124,11 +124,11 @@ test('a tool with a star has a button of its own at the top, once the list is cl
   // The button of the group is another one now, so no tool is there twice.
   await expect
     .poll(async () => (await names(page)).slice(0, 4))
-    .toEqual(['Trend line', 'Vertical line', 'Ray', 'Lines']);
+    .toEqual(['Trend line', 'Vertical line', 'Horizontal line', 'Lines']);
   await tool(page, 'Vertical line').click();
   expect((await state(page)).tool).toBe('vertical-line');
   await expect(tool(page, 'Vertical line')).toHaveAttribute('aria-pressed', 'true');
-  await expect(tool(page, 'Ray')).toHaveAttribute('aria-pressed', 'false');
+  await expect(tool(page, 'Horizontal line')).toHaveAttribute('aria-pressed', 'false');
   // It goes as it came.
   await tool(page, 'Lines').click();
   await star(page, 'Trend line').click();

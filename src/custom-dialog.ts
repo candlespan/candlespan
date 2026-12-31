@@ -5,6 +5,7 @@ import { setText, shielded } from './controls/element.ts';
 import { CROSS } from './controls/icons.ts';
 import { createModal } from './controls/modal.ts';
 import { markOpen } from './controls/open-mark.ts';
+import { isOwnEscape } from './controls/own-escape.ts';
 import { pageButton } from './controls/page-button.ts';
 import type { ChartModule } from './module-types.ts';
 import { COVERED } from './page-life.ts';
@@ -195,10 +196,7 @@ export function customDialog<const Name extends string>({
       shade.addEventListener('click', () => void tryClose());
       cross.addEventListener('click', () => void tryClose());
       dialog.addEventListener('keydown', (event) => {
-        // Not that of an input method, nor what the content has taken.
-        if (event.key !== 'Escape' || event.isComposing || event.keyCode === 229 || event.defaultPrevented) return;
-        const inner = (event.composedPath()[0] as Element).closest('dialog, [popover]');
-        if (inner && inner !== dialog) return;
+        if (!isOwnEscape(dialog, event)) return;
         // The browser would close it without asking at the second one. And it is no key for a page around it.
         event.preventDefault();
         event.stopPropagation();

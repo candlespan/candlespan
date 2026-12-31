@@ -447,6 +447,22 @@ describe('deleting', () => {
     expect(save).not.toHaveBeenCalled();
   });
 
+  test('a sign out right after the press keeps a text that was never saved, and "Undo" brings none back', async () => {
+    const early = setup().writing;
+    const id = early.create('mine');
+    const removing = early.remove(id);
+    early.destroy();
+    await expect(removing).rejects.toThrow('used after destroy()');
+    expect(early.unsaved[id]?.source).toBe('mine');
+
+    const late = setup().writing;
+    const removed = await late.remove(late.create('mine'));
+    const back = removed.type === 'removed' && removed.undo();
+    late.destroy();
+    await expect(back).rejects.toThrow('used after destroy()');
+    expect(late.unsaved).toEqual({});
+  });
+
   test('gone already: deleted. Another version there: nothing is, and the list is asked for again', async () => {
     const gone = setup({ list: [before], storage: withRemove(async () => ({ newer: null })) });
     expect((await gone.writing.remove(before.id)).type).toBe('removed');

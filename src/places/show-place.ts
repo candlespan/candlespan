@@ -1,6 +1,7 @@
 import type { DrawnData, FrameLayout, Places, PlacesChart, ShownPlace } from '../place-rules.ts';
 import { autoRange, placed } from '../scale/price-axis.ts';
 import { countFirst } from '../time/count.ts';
+import { hasEnded } from '../time/periods.ts';
 import { filling, showing } from './showing.ts';
 
 /** Pages of older bars that a call may load if it does not say how many. */
@@ -76,7 +77,7 @@ export class ShowPlace implements Places {
     return false;
   }
 
-  private moveTimes(asked: Asked, layout: FrameLayout, { bars, complete, future }: DrawnData): boolean {
+  private moveTimes(asked: Asked, layout: FrameLayout, { bars, interval, complete, future }: DrawnData): boolean {
     const { viewState, redraw } = this.chart;
     const limits = this.chart.limits();
     const { place } = asked;
@@ -97,12 +98,12 @@ export class ShowPlace implements Places {
         if (index === last && future) while (index < farthest && future(index + 1) <= time) index++;
         return index;
       };
+      const begun = indexOf(times[0]);
+      const isOver = begun < last && hasEnded(bars, begun, times[0], interval);
       // The view can never leave the last bar.
+      const from = Math.min(last, isOver ? begun + 1 : begun);
       const { fills } = place;
-      const span = {
-        from: Math.min(last, indexOf(times[0])),
-        to: fills && place.to === undefined ? last : indexOf(times[1]),
-      };
+      const span = { from, to: fills && place.to === undefined ? last : Math.max(from, indexOf(times[1])) };
       const free =
         !fills || span.to !== last ? 0 : (place.rightBars ?? (place.to === undefined ? limits.rightBars : 0));
       const filled = fills && filling(layout.width, bars.length, { ...span, free }, limits);

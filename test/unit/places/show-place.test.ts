@@ -9,7 +9,7 @@ import { PriceAxis, type PriceRange } from '../../../src/scale/price-axis.ts';
 import { PRICES } from '../../../src/scale/scale-in-use.ts';
 import { visibleRange } from '../../../src/scale/view.ts';
 import { logarithm } from '../../../src/scales/logarithm.ts';
-import type { ChartOptions } from '../../../src/types.ts';
+import type { ChartOptions, Interval } from '../../../src/types.ts';
 import { bar } from '../../helpers/bars.ts';
 
 const WIDTH = 744;
@@ -52,10 +52,19 @@ function charted({
   options = {},
   range = { min: 40, max: 60 },
   log = false,
-}: { missing?: number; options?: Partial<ChartOptions>; range?: PriceRange; log?: boolean } = {}) {
+  interval = '1m',
+  times = Array.from({ length: 120 }, (_, i) => i * 10),
+}: {
+  missing?: number;
+  options?: Partial<ChartOptions>;
+  range?: PriceRange;
+  log?: boolean;
+  interval?: Interval;
+  times?: readonly number[];
+} = {}) {
   const config = { ...resolveConfig(options as ChartOptions) };
   const viewState = new ViewState({ ...config.view, barWidth: 8, rightBars: 5 });
-  const all = Array.from({ length: 120 }, (_, i) => ({ ...bar(i * 10), low: 45, high: 55 }));
+  const all = times.map((time) => ({ ...bar(time), low: 45, high: 55 }));
   const chart = {
     viewState,
     redraws: 0,
@@ -75,7 +84,7 @@ function charted({
       const scale = log ? { ...PRICES, logarithm } : PRICES;
       const axis = new PriceAxis(viewState.manualRange ?? range, 100, scale.logarithm);
       const layout = { width, view: viewState.shown, panes: [{ axis }], scale } as unknown as FrameLayout;
-      return chart.place.settle(layout, { bars, complete, tickSize: 0.01, future });
+      return chart.place.settle(layout, { bars, interval, complete, tickSize: 0.01, future });
     },
     load(count: number) {
       chart.bars = all.slice(all.length - chart.bars.length - count);
@@ -291,4 +300,76 @@ test('nothing to show', async () => {
   const asked = [{}, { from: NaN }, { from: 10, high: Infinity }].map((place) => chart.ask(place));
   await settled();
   expect([asked.map(({ answer }) => answer), chart.redraws]).toEqual([[false, false, false], 0]);
+});
+
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+const utc = (text: string) => Date.parse(`${text}Z`);
+const iso = (time: number | undefined) => new Date(time!).toISOString().slice(0, 16);
+const daysFrom = (start: string, count: number, step = 1) =>
+  Array.from({ length: count }, (_, i) => utc(`${start}T00:00`) + i * step * DAY);
+/** March 2026 in New York, 09:30 to 16:00 from Monday to Friday, in bars of 30 minutes. */
+const stock = [9, 10, 11, 12, 13, 16, 17, 18, 19, 20].flatMap((day) =>
+  Array.from({ length: 13 }, (_, i) => Date.UTC(2026, 2, day, 13, 30) + (i * HOUR) / 2),
+);
+const weekdays = daysFrom('2026-01-01', 90).filter((time) => new Date(time).getUTCDay() % 6);
+
+test.each<[name: string, Interval, times: readonly number[], from: string, first: string]>([
+  ['a day begins after the night before it', '30m', stock, '2026-03-17T04:00', '2026-03-17T13:30'],
+  ['the moment at which a bar ends', '30m', stock, '2026-03-16T20:00', '2026-03-17T13:30'],
+  ['in the middle of a bar', '30m', stock, '2026-03-16T19:45', '2026-03-16T19:30'],
+  ['a Sunday on daily bars', '1D', weekdays, '2026-02-01T00:00', '2026-02-02T00:00'],
+  ['the afternoon of a daily bar', '1D', weekdays, '2026-02-02T15:00', '2026-02-02T00:00'],
+  [
+    'a daily bar from the evening before',
+    '1D',
+    weekdays.map((time) => time - 2 * HOUR),
+    '2026-02-03T00:00',
+    '2026-02-02T22:00',
+  ],
+  ['two days over a weekend', '2D', weekdays.filter((_, i) => i % 2), '2026-02-01T00:00', '2026-01-30T00:00'],
+  [
+    'a Monday on weeks that are stamped with their Friday',
+    '1W',
+    daysFrom('2026-01-02', 30, 7),
+    '2026-03-02T00:00',
+    '2026-03-06T00:00',
+  ],
+  [
+    'the last day of a long month',
+    '1M',
+    Array.from({ length: 24 }, (_, i) => Date.UTC(2025, i, 1)),
+    '2025-03-31T00:00',
+    '2025-03-01T00:00',
+  ],
+])(
+  'a range begins with the bar that has the time, or with the next one: %s',
+  async (_, interval, times, from, first) => {
+    const chart = charted({ interval, times });
+    const asked = chart.ask({ from: utc(from), fills: true });
+    chart.frame();
+    chart.frame();
+    await settled();
+    expect([iso(chart.seen()[0]), asked.answer]).toEqual([first, true]);
+  },
+);
+
+test('a range ends with the last bar that had begun', async () => {
+  const chart = charted({ interval: '1D', times: weekdays });
+  // From a Sunday to a Saturday.
+  chart.ask({ from: utc('2026-02-01T00:00'), to: utc('2026-02-28T00:00'), fills: true });
+  chart.frame();
+  expect(chart.seen().map(iso)).toEqual(['2026-02-02T00:00', '2026-02-27T00:00']);
+});
+
+test('a day is not in the plot while only the last bar of the day before is', async () => {
+  const chart = charted({ interval: '30m', times: stock });
+  const last = stock.indexOf(utc('2026-03-16T19:30'));
+  chart.viewState.place({ barWidth: 8, rightOffset: last - (stock.length - 1) });
+  expect(iso(chart.seen()[1])).toBe('2026-03-16T19:30');
+  const asked = chart.ask({ from: utc('2026-03-17T04:00') });
+  chart.frame();
+  chart.frame();
+  await settled();
+  expect([asked.answer, chart.seen()[1]! >= utc('2026-03-17T13:30')]).toEqual([true, true]);
 });

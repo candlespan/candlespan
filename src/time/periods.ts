@@ -39,6 +39,14 @@ export function isDay(text: unknown): text is string {
   return typeof text === 'string' && text >= '1900' && new Date(text).toJSON()?.slice(0, 10) === text;
 }
 
+/** Whether the bar at this place is over at that time. */
+export function hasEnded(bars: readonly Pick<Bar, 'time'>[], at: number, time: number, interval: Interval): boolean {
+  const { count, unit } = parseInterval(interval);
+  // Only the exchange knows over which weekend or holiday it has counted two days, so such a bar ends when the next one begins.
+  const untilNext = unit === 'D' && count > 1;
+  return ((untilNext ? bars[at + 1]?.time : undefined) ?? endOf(bars[at]!.time, interval)) <= time;
+}
+
 /** The last bar that had ended when this day began at the exchange, -1 if none had. */
 export function lastBefore(
   bars: readonly Pick<Bar, 'time'>[],
@@ -46,14 +54,9 @@ export function lastBefore(
   interval: Interval,
   timezone: string,
 ): number {
-  const { count, unit } = parseInterval(interval);
   const midnight = Date.parse(day);
   const start = isCalendarInterval(interval) ? midnight : fromZoned(midnight, timezone);
-  // Only the exchange knows over which weekend or holiday it has counted two days, so such a bar ends when the next one begins.
-  const untilNext = unit === 'D' && count > 1;
-  const hasEnded = (at: number) =>
-    ((untilNext ? bars[at + 1]?.time : undefined) ?? endOf(bars[at]!.time, interval)) <= start;
-  return countFirst(bars.length, hasEnded) - 1;
+  return countFirst(bars.length, (at) => hasEnded(bars, at, start, interval)) - 1;
 }
 
 /** The first day of the month that comes `later` months after the one of `time`. */

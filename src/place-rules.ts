@@ -2,7 +2,7 @@ import type { ChartConfig } from './chart/config.ts';
 import type { FrameLayout } from './chart/frame-layout.ts';
 import type { ViewState } from './chart/view-state.ts';
 import type { ModuleChart, PlaceRules } from './module-types.ts';
-import type { Bar } from './types.ts';
+import type { Bar, Interval } from './types.ts';
 
 export type { FrameLayout } from './chart/frame-layout.ts';
 export type ShownPlace = Parameters<ModuleChart['show']>[1];
@@ -10,6 +10,7 @@ export type ShownPlace = Parameters<ModuleChart['show']>[1];
 /** What a frame has drawn. */
 export interface DrawnData {
   readonly bars: readonly Bar[];
+  readonly interval: Interval;
   readonly complete: boolean;
   readonly tickSize: number;
   /** When the places after the last bar begin, if a layer knows. */

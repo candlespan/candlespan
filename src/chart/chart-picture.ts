@@ -380,7 +380,7 @@ export class ChartPicture implements Drawable {
     const isNew = !same(this.shown, before);
     const wanted = this.chart.places();
     const wantsOlder =
-      !!bars.length && !!wanted?.settle(layout, { bars, complete, tickSize: look.tickSize, future: ahead });
+      !!bars.length && !!wanted?.settle(layout, { bars, interval, complete, tickSize: look.tickSize, future: ahead });
     if (!bars.length && state.kind !== 'loading') wanted?.end();
     // Last: they run code of the datafeed and of the page, which may change the chart.
     if (needsOlder || wantsOlder) loader.needOlder();

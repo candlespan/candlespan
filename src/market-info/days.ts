@@ -121,9 +121,9 @@ export function marketTimes(hours: MarketHours, timezone: string, isSure: boolea
     },
     dayOf(time) {
       const today = dayAt(time, zone);
-      // One that has begun on the evening before counts as that of tomorrow, and one that goes on after midnight as that of yesterday.
+      // One that has begun on the evening before is of tomorrow, and one that goes on after midnight of yesterday.
       const session = next(time);
-      return session && session.start <= time && session.day < today ? session.day : today;
+      return session && session.start <= time ? session.day : today;
     },
   };
 }

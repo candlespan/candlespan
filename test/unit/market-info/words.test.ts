@@ -115,6 +115,13 @@ test('sessions that touch are one, also with those before today', () => {
   expect(rows('2026-12-23T12:00Z', { week: { mon: ['00:00-24:00'] } })).toEqual(['≈ Mon, Dec 28 00:00 – 24:00']);
 });
 
+test('in the evening the row of the session that is on comes first, and the one that has ended is gone', () => {
+  expect(rows('2026-12-22T01:15Z', HOURS.futures)!.slice(0, 2)).toEqual([
+    '> Today 18:00 – Tue 17:00',
+    'Tue, Dec 22 18:00 – Wed 17:00',
+  ]);
+});
+
 test('a break, a night, and a day with other hours and no name', () => {
   expect(rows('2026-12-21T03:00Z', HOURS.tokyo, 'Asia/Tokyo')!.slice(0, 4)).toEqual([
     'Today',

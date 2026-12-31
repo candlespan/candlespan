@@ -372,6 +372,16 @@ test('a holiday that only one of them knows is told only for a day with a main s
   expect(errors).toEqual([]);
 });
 
+test('the seven days begin with the trading day that is on: on Sunday evening that is Monday', async () => {
+  const { asked, clock, market, show } = setup({ begin: '2026-12-20T22:59Z' });
+  await show('ACME');
+  await asked[0]!.answer({ hours: HOURS.futures, status: null });
+  const days = () => market.now.days.map(({ day }) => new Date(day).toISOString().slice(5, 10));
+  expect(days()).toEqual(['12-20', '12-21', '12-22', '12-23', '12-24', '12-25', '12-26']);
+  clock.advance(60_000);
+  expect(days()).toEqual(['12-21', '12-22', '12-23', '12-24', '12-25', '12-26', '12-27']);
+});
+
 test('other options for the same source ask anew, and a clock that cannot be used is told again for another source', async () => {
   const { asked, errors, market, options, show, source } = setup({ time: () => NaN });
   await show('ACME');

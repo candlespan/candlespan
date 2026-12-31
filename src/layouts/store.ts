@@ -289,7 +289,9 @@ export class Layouts implements LayoutStore {
   }
 
   private moved(chart: string, { symbol, interval, barWidth }: ChartState): void {
-    if (this.openId) this.writeTab(`place/${this.openId}/${chart}`, JSON.stringify({ symbol, interval, barWidth }));
+    // Without a layout too: for a trader who has set nothing yet, and for one whose layout is removed in another tab.
+    for (const id of [this.openId, null])
+      this.writeTab(`place/${id}/${chart}`, JSON.stringify({ symbol, interval, barWidth }));
   }
 
   // What comes from another tab or device.
@@ -357,7 +359,7 @@ export class Layouts implements LayoutStore {
     this.known = this.layout(id);
     this.visited = [...this.visited.filter((each) => each !== id), ...(id ? [id] : [])];
     this.writeTab(OPEN, id);
-    if (id) for (const [chart, to] of this.charts) this.moved(chart, to.state());
+    for (const [chart, to] of this.charts) this.moved(chart, to.state());
   }
 
   /** All charts get what this layout has. */

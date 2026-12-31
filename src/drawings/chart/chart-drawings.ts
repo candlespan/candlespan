@@ -267,7 +267,9 @@ export class ChartDrawings {
     const { scene } = this;
     const grip =
       scene && gripAt(drawing.points, null, { x: 0, y: 0 }, scene, timeOf(tool) === 'none', tool.price === 'none');
-    const points = grip && dragged(drawing.points, grip, { x: BESIDE, y: BESIDE, shift: false, magnet: 0 }, scene);
+    // One without a price is only moved to the side, and would stay where it is if a bar is wider than that.
+    const x = grip?.free ? Math.max(BESIDE, scene!.frame.barWidth) : BESIDE;
+    const points = grip && dragged(drawing.points, grip, { x, y: BESIDE, shift: false, magnet: 0 }, scene);
     let added!: StoredDrawing;
     this.together(() =>
       this.select((added = this.add(tool, points ?? drawing.points, drawing, drawing.lastBar ?? null)).key),

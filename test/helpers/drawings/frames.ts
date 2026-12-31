@@ -21,6 +21,7 @@ export interface FrameOptions {
   older?: number; // so many bars in front
   logarithmic?: boolean;
   close?: number; // of all bars, 50 if it is missing
+  barWidth?: number; // in CSS pixels, 10 if it is missing
   bars?: readonly Bar[]; // in place of all of these
   complete?: boolean; // no older bars are left
 }
@@ -37,6 +38,7 @@ export function drawnOf({
   older = 0,
   logarithmic = false,
   close = 50,
+  barWidth = 10,
   bars: given,
 }: FrameOptions = {}): Drawn {
   const step = intervalMs(interval);
@@ -46,9 +48,9 @@ export function drawnOf({
       bar(time, close),
     );
   const axis = new PriceAxis({ min: 40, max: 60 }, 300, logarithmic ? logarithm : null);
-  const visible = { from: Math.max(0, bars.length - 55), to: bars.length - 1 };
+  const visible = { from: Math.max(0, bars.length + 5 - 600 / barWidth), to: bars.length - 1 };
   const layout: FrameLayout = {
-    view: { barWidth: 10, rightOffset: 5 },
+    view: { barWidth, rightOffset: 5 },
     width: 600,
     height: 300,
     visible,

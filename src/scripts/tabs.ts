@@ -7,8 +7,8 @@ export interface Tabs {
   /** From here on this tab counts as there, until `letGo` or the end of the page, whatever ends it. */
   hold(): void;
   letGo(): void;
-  /** No other tab does it at the same time. */
-  oneAtATime(work: (isGone: (tab: string) => boolean) => void): Promise<void>;
+  /** No other tab does it at the same time. `before` is called first, and then it is asked which tabs are there. */
+  oneAtATime<T>(before: () => T, work: (isGone: (tab: string) => boolean, before: T) => void): Promise<void>;
 }
 
 /** Over Web Locks. A page without https has none, and there every other tab counts as gone: at worst a text is there twice. */
@@ -33,12 +33,13 @@ export function tabsOf(locks: LockManager | undefined): Tabs {
       held?.abort();
       held = undefined;
     },
-    async oneAtATime(work) {
-      if (!locks) return work(() => true);
+    async oneAtATime(before, work) {
+      if (!locks) return work(() => true, before());
       await locks.request('candlespan/unsent', async () => {
+        const known = before();
         const { held = [], pending = [] } = await locks.query();
         const names = new Set([...held, ...pending].map(({ name }) => name));
-        work((each) => !names.has(nameOf(each)));
+        work((each) => !names.has(nameOf(each)), known);
       });
     },
   };

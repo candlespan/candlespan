@@ -5,7 +5,10 @@ import { tabsOf } from '../../../src/scripts/tabs.ts';
 const { locks } = navigator;
 const goneFor = async (asks: ReturnType<typeof tabsOf>, tab: string) => {
   const gone = vi.fn<(is: boolean) => void>();
-  await asks.oneAtATime((isGone) => gone(isGone(tab)));
+  await asks.oneAtATime(
+    () => {},
+    (isGone) => gone(isGone(tab)),
+  );
   return gone.mock.calls;
 };
 
@@ -28,6 +31,22 @@ test('one that lets go before the browser has granted it leaves no lock', async 
   one.letGo();
   await vi.waitFor(async () => expect((await locks.query()).held).toEqual([]));
   expect(await goneFor(two, one.tab)).toEqual([[true]]);
+});
+
+test('what is read first is read before it is asked who is there', async () => {
+  const [one, two] = [tabsOf(locks), tabsOf(locks)];
+  const found: unknown[] = [];
+  // A tab that begins in the very moment.
+  await two.oneAtATime(
+    () => (one.hold(), 'read'),
+    (isGone, before) => found.push(before, isGone(one.tab)),
+  );
+  one.letGo();
+  await tabsOf(undefined).oneAtATime(
+    () => 'read',
+    (isGone, before) => found.push(before, isGone(one.tab)),
+  );
+  expect(found).toEqual(['read', false, 'read', true]);
 });
 
 test('without locks, as on a page without https, every tab counts as gone', async () => {

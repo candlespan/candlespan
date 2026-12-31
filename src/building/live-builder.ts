@@ -231,20 +231,26 @@ export class LiveBuilder implements Handlers {
     this.reloads.delete(reload);
   }
 
-  /** The live bars are at `time` now, and what a page had before that comes with them. */
-  private reach(time: number): void {
+  /**
+   * The live bars are at `time` now, and what a page had before that comes with them. Returns the open period if they leave
+   * it and the page had more of it: the loader has it only as the live bars were.
+   */
+  private reach(time: number): Bar[] | null {
     const reached = this.ahead.filter((bar) => bar.time < time);
     this.ahead = this.ahead.filter((bar) => bar.time > time);
-    if (!reached.length) return;
+    if (!reached.length) return null;
+    const { open } = this;
     const periods = newestPeriods([...this.open, ...reached], this.startOf, CORRECTABLE + 1);
     this.closed = [...this.closed, ...periods.slice(0, -1)].slice(-CORRECTABLE);
     this.open = periods.at(-1)!;
+    const left = periods[0]!;
+    return left.length > open.length && this.startOf(left[0]!.time) !== this.startOf(time) ? left : null;
   }
 
   private take(incoming: Bar): void {
     const repeated = this.repeats(incoming);
     const broken = this.state === 'broken';
-    if (!broken) this.reach(incoming.time);
+    const left = broken ? null : this.reach(incoming.time);
     const last = this.open.at(-1);
     // A page can have corrected it since it was first said.
     const isOld = repeated && last?.time === incoming.time && isLaterState(last, incoming);
@@ -272,6 +278,7 @@ export class LiveBuilder implements Handlers {
     const [start, openStart] = [this.startOf(bar.time)!, last ? this.startOf(last.time)! : -Infinity];
     this.late = last && bar.time < last.time ? this.late + 1 : 0;
     if (start < openStart) return this.takeLate(bar, start, openStart);
+    if (left && this.rejected < MAX_REJECTED) this.handlers.onBar(this.build(left));
     if (!this.late && this.rejected >= MAX_REJECTED) {
       // Some of the rejected bars may belong into the open one, and a page from before them has a hole too.
       this.reloads.clear();

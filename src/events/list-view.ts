@@ -144,7 +144,8 @@ export function listView(meant: (event: MouseEvent) => boolean, pick: (id: strin
     ]);
     if (key === written) return;
     written = key;
-    const focused = [...rows].find(([, row]) => row === focusedIn(row))?.[0];
+    const ids = [...rows.keys()];
+    const was = ids.findIndex((id) => rows.get(id) === focusedIn(scroller));
     rows.clear();
     scroller.replaceChildren();
     let list = scroller;
@@ -179,7 +180,11 @@ export function listView(meant: (event: MouseEvent) => boolean, pick: (id: strin
     if (empty) shielded(scroller, 'div', { display: 'block', padding: '6px 10px', color: MUTED }).textContent = empty;
     const [first] = rows.values();
     if (first) first.tabIndex = 0;
-    if (focused !== undefined) (rows.get(focused) ?? first)?.focus({ preventScroll: true });
+    if (was < 0) return;
+    // One that is gone has another one in its place, or before it. The browser may scroll the list to that.
+    const same = rows.get(ids[was]!);
+    if (same) same.focus({ preventScroll: true });
+    else ([...rows.values()][was] ?? [...rows.values()].at(-1))?.focus();
   };
 
   for (const [button, step] of [

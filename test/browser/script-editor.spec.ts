@@ -307,6 +307,8 @@ test('the page hears what is opened and closed, also by the trader', async ({ pa
     .locator('[data-part=legend-row]')
     .filter({ has: page.getByRole('button', { name: /^Edit / }) })
     .first();
+  // With its first values the row gets narrower, and the button would leave the mouse in the middle of the click.
+  await expect(stored).toHaveText(/\d\.\d\d(, late)?$/, SLOW);
   await stored.hover({ force: true }); // the chart hears the mouse, not the row
   await stored.getByRole('button', { name: /^Edit / }).click();
   await expect(said).toHaveAttribute('data-editor', 'closed: none, open: none, open: new, open: stored');

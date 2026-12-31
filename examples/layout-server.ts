@@ -6,7 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import type { EarlierLayout, LayoutAnswer, LayoutChange, LayoutRow } from '../src/layouts.ts';
 import { applyLayouts } from '../src/layouts/rules.ts';
 
-/** Bytes. All drawings of a trader are in one of the rows. */
+/** Bytes of one layout. All drawings of a trader are in one of the rows. */
 const LARGEST = 5_000_000;
 /** Rows of one trader, the removed ones too. */
 const MOST_ROWS = 500;
@@ -33,6 +33,9 @@ export function layoutTable(file = ':memory:') {
     const answers = changes.map((change): LayoutAnswer => {
       if (user.rows.size >= MOST_ROWS && !user.rows.has(change.id))
         return { id: change.id, refused: { text: 'You have too many layouts. Delete one first' } };
+      // This one alone: the others are stored, and the trader reads why.
+      if (Buffer.byteLength(JSON.stringify(change.value)) > LARGEST)
+        return { id: change.id, refused: { text: 'This layout is too large. Delete some of its drawings' } };
       return applyLayouts(user, [change], now)[0]!;
     });
     for (const [id, row] of user.rows) {
@@ -77,13 +80,16 @@ export function layoutTable(file = ':memory:') {
   };
 }
 
+/** Bytes of a request. A browser keeps up to 5 million letters for a site, of up to 3 bytes each, so all that waits in one fits. */
+const LARGEST_BODY = 20_000_000;
+
 /** null: it is larger than all layouts of a trader can be. */
 async function bodyOf(request: IncomingMessage): Promise<string | null> {
   const parts: Buffer[] = [];
   let size = 0;
   for await (const part of request as AsyncIterable<Buffer>) {
     size += part.length;
-    if (size > LARGEST) return null;
+    if (size > LARGEST_BODY) return null;
     parts.push(part);
   }
   return Buffer.concat(parts).toString();

@@ -4,6 +4,7 @@ import type { ChartLink, CrosshairAt, Frame } from '../module-types.ts';
 import { watchUse } from './in-use.ts';
 import { LinkedCrosshair } from './linked-crosshair.ts';
 import { RowPlace } from './row-place.ts';
+import { wishes } from './wishes.ts';
 
 const FRAME = {
   position: 'absolute',
@@ -21,13 +22,20 @@ const FRAME = {
 export class ChartLinks implements Links {
   private readonly chart: LinksChart;
   private readonly crosshair: LinkedCrosshair;
-  private readonly row: RowPlace;
+  private readonly cross = wishes((at: CrosshairAt | null) => this.crosshair.show(at), null);
+  private readonly marked = wishes((isOn: boolean) => this.mark(isOn), false);
+  private readonly row = wishes(
+    (page: HTMLElement | null, isShown: boolean) => this.rowPlace.put(page, isShown),
+    null,
+    true,
+  );
+  private readonly rowPlace: RowPlace;
   private frame: HTMLElement | undefined;
 
   constructor(chart: LinksChart) {
     this.chart = chart;
     this.crosshair = new LinkedCrosshair(chart);
-    this.row = new RowPlace(chart.dom.around);
+    this.rowPlace = new RowPlace(chart.dom.around);
   }
 
   crossOn(frame: Frame): Crosshair | undefined {
@@ -39,25 +47,14 @@ export class ChartLinks implements Links {
   }
 
   of(module: LinkOwner): ChartLink {
-    const { chart, crosshair, row } = this;
+    const { chart, crosshair, cross, marked, row } = this;
     const { root, around } = chart.dom;
-    const undone = new Set<() => void>();
-    /** From the first call on `undo` runs when the module leaves. */
-    const change = (undo: () => void, run: () => void) => {
-      if (module.left) return;
-      if (!undone.has(undo)) module.unwatch.push(undo);
-      undone.add(undo);
-      run();
-    };
-    const hide = () => crosshair.show(null);
-    const unmark = () => this.mark(false);
-    const putBack = () => row.put(null, true);
     return {
       crosshair: {
         watch(listener) {
           if (!module.left) module.unwatch.push(crosshair.watch((at) => void module.run(() => listener(at))));
         },
-        show: (at) => change(hide, () => crosshair.show(at)),
+        show: (at) => cross(module, at),
       },
       watchUse(listener) {
         // shortcut: not in `inPage`, whose elements come and go. Listen there too once somebody puts a search of one of several charts there.
@@ -70,11 +67,11 @@ export class ChartLinks implements Links {
         };
         if (!module.left) module.unwatch.push(watchUse(parts, begin));
       },
-      mark: (isOn) => change(unmark, () => this.mark(isOn)),
+      mark: (isOn) => marked(module, isOn),
       placeRow(page, isShown = true) {
         if (page !== null && page?.nodeType !== 1) throw new TypeError('placeRow needs an element, or null');
         if (page) chart.checkElement(page);
-        change(putBack, () => row.put(page, isShown));
+        row(module, page, isShown);
       },
     };
   }

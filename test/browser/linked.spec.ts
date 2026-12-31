@@ -144,3 +144,31 @@ test('one chart alone has no frame, and the row goes back to the charts', async 
   expect(await active(page)).toBe('1D');
   await expect(page.locator('[data-part=frame]:visible')).toHaveCount(0);
 });
+
+test('two modules of your own: when one leaves, the frame and the row of the other one stay', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    const { harness } = window;
+    const modules = ['a', 'b'].map((name): AnyModule => {
+      const header = document.createElement('header');
+      header.id = name;
+      document.body.append(header);
+      const attach: AnyModule['attach'] = ({ link }) => {
+        const { mark, placeRow } = link(harness.links);
+        mark(true);
+        placeRow(header);
+      };
+      return { name, attach };
+    });
+    const settings = harness.chartSettings() as AnyModule;
+    window.chart = harness.mount({ chart: { modules: [...modules, settings] } });
+    Object.assign(window, { leave: () => window.chart.chart.update({ modules: [modules[0]!, settings] }) });
+  });
+  const settings = { name: 'Settings', exact: true };
+  await expect(page.locator('#b').getByRole('button', settings)).toBeVisible();
+  await page.evaluate(() => (window as unknown as { leave(): void }).leave());
+  await expect(page.locator('#a').getByRole('button', settings)).toBeVisible();
+  await expect(page.locator('[data-part=frame]')).toBeVisible();
+  await page.evaluate(() => window.chart.chart.destroy());
+  await expect(page.locator('[data-part=row-place]')).toHaveCount(0);
+});

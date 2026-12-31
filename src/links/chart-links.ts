@@ -52,7 +52,9 @@ export class ChartLinks implements Links {
     return {
       crosshair: {
         watch(listener) {
-          if (!module.left) module.unwatch.push(crosshair.watch((at) => void module.run(() => listener(at))));
+          if (!module.left) {
+            module.unwatch.push(crosshair.watch((at) => void module.run(() => listener(at))));
+          }
         },
         show: (at) => cross(module, at),
       },
@@ -65,12 +67,18 @@ export class ChartLinks implements Links {
           safely(() => (use = listener()))();
           return safely(use);
         };
-        if (!module.left) module.unwatch.push(watchUse(parts, begin));
+        if (!module.left) {
+          module.unwatch.push(watchUse(parts, begin));
+        }
       },
       mark: (isOn) => marked(module, isOn),
       placeRow(page, isShown = true) {
-        if (page !== null && page?.nodeType !== 1) throw new TypeError('placeRow needs an element, or null');
-        if (page) chart.checkElement(page);
+        if (page !== null && page?.nodeType !== 1) {
+          throw new TypeError('placeRow needs an element, or null');
+        }
+        if (page) {
+          chart.checkElement(page);
+        }
         row(module, page, isShown);
       },
     };

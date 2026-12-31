@@ -10,9 +10,15 @@ export interface Notice {
 
 /** Gives a parent these children, and touches only what is another one: a button may have the focus or be pressed. */
 export function fill(parent: HTMLElement, children: readonly HTMLElement[]): void {
-  for (const child of [...parent.children]) if (!children.includes(child as HTMLElement)) child.remove();
+  for (const child of [...parent.children]) {
+    if (!children.includes(child as HTMLElement)) {
+      child.remove();
+    }
+  }
   children.forEach((child, i) => {
-    if (parent.children[i] !== child) parent.insertBefore(child, parent.children[i] ?? null);
+    if (parent.children[i] !== child) {
+      parent.insertBefore(child, parent.children[i] ?? null);
+    }
   });
   parent.style.display = children.length ? 'flex' : 'none';
 }
@@ -23,11 +29,15 @@ export function iconPlace(parent: HTMLElement): (path: string | null, color: str
   let drawn = '';
   return (path, color) => {
     const next = `${path} ${color}`;
-    if (next === drawn) return;
+    if (next === drawn) {
+      return;
+    }
     drawn = next;
     place.replaceChildren();
     place.style.display = path === null ? 'none' : 'block';
-    if (path !== null) icon(place, path, { color }, 24);
+    if (path !== null) {
+      icon(place, path, { color }, 24);
+    }
   };
 }
 
@@ -40,7 +50,9 @@ export function noticePlace(
   let written: string | undefined;
   return (notices, warning) => {
     const next = [warning, ...notices.map(({ level, text }) => `${level} ${text}`)].join('\n');
-    if (next === written) return;
+    if (next === written) {
+      return;
+    }
     written = next;
     fill(
       place,
@@ -52,7 +64,9 @@ export function noticePlace(
               ? 'var(--candlespan-muted-foreground)'
               : 'inherit';
         const row = shielded(null, 'div', { display: 'flex', gap: '4px', color });
-        if (level !== 'info') icon(row, ALERT, level === 'warn' ? { color: warning } : {}, 24);
+        if (level !== 'info') {
+          icon(row, ALERT, level === 'warn' ? { color: warning } : {}, 24);
+        }
         shielded(row, 'span', { display: 'block', minWidth: '0', overflowWrap: 'anywhere' }).textContent = text;
         return row;
       }),

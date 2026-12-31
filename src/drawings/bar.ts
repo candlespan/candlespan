@@ -175,7 +175,9 @@ export function createBar(
   const keep = button(old, {}, { border: 'input', fill: 'field' });
   Object.assign(keep.style, { flex: 'none', fontSize: '12px' });
   keep.addEventListener('click', (event) => {
-    if (!meant(event)) return;
+    if (!meant(event)) {
+      return;
+    }
     // It goes away with the focus in it.
     more.element.querySelector('button')?.focus({ preventScroll: true });
     drawings.keepPrices(key);
@@ -193,7 +195,9 @@ export function createBar(
     const inputs: Readonly<Record<string, DrawingInput>> = tool.inputs;
     controls = Object.entries(inputs).flatMap(([name, input]) => {
       // Only in the form.
-      if (input.type === 'text' || input.type === 'numbers') return [];
+      if (input.type === 'text' || input.type === 'numbers') {
+        return [];
+      }
       const change: Change = (value, gesture) => drawings.change(key, { inputs: { [name]: value } }, gesture);
       return [
         [
@@ -211,8 +215,12 @@ export function createBar(
   return {
     show({ drawing, prices }, tool, inputs, warning) {
       ({ key } = drawing);
-      if (tool !== of) createControls(tool);
-      for (const [name, { show }] of controls) show(inputs[name]!);
+      if (tool !== of) {
+        createControls(tool);
+      }
+      for (const [name, { show }] of controls) {
+        show(inputs[name]!);
+      }
       setText(name, text(tool.name));
       more.show(contentOfMore());
       nameButton(lock, text('Lock'));

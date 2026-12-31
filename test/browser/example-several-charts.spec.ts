@@ -39,7 +39,9 @@ test('every button of the row opens inside of the window, for each chart, and cl
       expect(place.y, name!).toBeGreaterThanOrEqual(0);
       // A panel below a chart is part of the page around it, and scrolls there.
       const isPopup = await opened.evaluate((element) => getComputedStyle(element).position === 'absolute');
-      if (isPopup) expect(place.y + place.height, name!).toBeLessThanOrEqual(720);
+      if (isPopup) {
+        expect(place.y + place.height, name!).toBeLessThanOrEqual(720);
+      }
       // Sooner it would be the second press of a double click.
       await page.waitForTimeout(600);
       await page.keyboard.press('Escape');
@@ -83,7 +85,9 @@ test('the exercise: one time in bars of four widths, with another symbol, and wh
   });
   const plot = (i: number) => charts(page).nth(i).locator('[aria-roledescription=chart]');
   const left = async (count: number) => {
-    for (let i = 0; i < count; i++) await page.keyboard.press('Shift+ArrowLeft');
+    for (let i = 0; i < count; i++) {
+      await page.keyboard.press('Shift+ArrowLeft');
+    }
   };
   /** Null: this chart has no crosshair, and says its latest bar. */
   const bars = (...times: (string | null)[]) =>

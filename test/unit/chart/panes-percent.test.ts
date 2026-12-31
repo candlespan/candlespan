@@ -37,8 +37,9 @@ const closes = [93.39, 101.24];
 test('round percentages, each at its price', () => {
   const { main, texts } = laidOut(closes);
   expect(texts).toEqual(['0%', '+2%', '+4%', '+6%', '+8%']);
-  for (const [i, price] of [93.39, 95.2578, 97.1256, 98.9934, 100.8612].entries())
+  for (const [i, price] of [93.39, 95.2578, 97.1256, 98.9934, 100.8612].entries()) {
     expect(main.ticks[i]).toBeCloseTo(price, 9);
+  }
   expect([main.relative!.tag(101.24), main.format(101.24)]).toEqual(['+8.41%', '101.24']);
 });
 

@@ -112,7 +112,9 @@ for (const held of [false, true]) {
     );
     await move(page, 300, 200);
     await page.mouse.down();
-    if (held) await move(page, 300, 240);
+    if (held) {
+      await move(page, 300, 240);
+    }
     expect(await heard(page)).toEqual(held ? ['drag 300 200', 'to 300 240'] : []);
   };
 

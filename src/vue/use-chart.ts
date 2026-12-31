@@ -81,7 +81,9 @@ export function useChart(
     save = options.onSave ?? save;
     // Only while there is one: the chart takes what it has told for stored.
     const given = { ...options, ...callbacks, onSave: options.onSave && tellSave };
-    if (!running) return start(host, given);
+    if (!running) {
+      return start(host, given);
+    }
     running.chart.update(changesBetween(running.given, given));
     running.given = given; // only now: a change that the chart refuses counts again with the next one
   };
@@ -92,7 +94,9 @@ export function useChart(
   onMounted(() => {
     // After the watchers of the component have stopped, so what they have done with the chart ends before it.
     onScopeDispose(() => scope.stop());
-    if (!scope.active) return;
+    if (!scope.active) {
+      return;
+    }
     scope.run(() => {
       onScopeDispose(end);
       watch(
@@ -101,9 +105,15 @@ export function useChart(
           return element ? ([element, readOptions(getOptions())] as const) : null;
         },
         (next) => {
-          if (next === undefined) return; // `getOptions` has thrown, and Vue has told the app
-          if (running && running.host !== next?.[0]) end();
-          if (next) follow(...next);
+          if (next === undefined) {
+            return; // `getOptions` has thrown, and Vue has told the app
+          }
+          if (running && running.host !== next?.[0]) {
+            end();
+          }
+          if (next) {
+            follow(...next);
+          }
         },
         { immediate: true, flush: 'post' }, // after the rendering, so with the element that is there then
       );

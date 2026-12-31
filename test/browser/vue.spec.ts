@@ -101,8 +101,9 @@ test('getOptions runs only for what it has read: not for other state, a price, a
   expect(await calls(page)).toEqual(requests);
   await page.evaluate(() => {
     const last = window.harness.generateBars(120, { step: 86_400_000 }).at(-1)!;
-    for (let i = 1; i <= 1000; i++)
+    for (let i = 1; i <= 1000; i++) {
       window.app.feed.emit({ ...last, close: last.close + i / 100, high: last.high + i / 100 });
+    }
   });
   const { frames: _, ...counts } = before;
   expect(await page.evaluate(() => window.counts)).toEqual(counts);
@@ -244,7 +245,9 @@ test('getOptions throws once: the app hears of it, and the chart stays and takes
       vue.defineComponent(() => {
         const host = shallowRef<HTMLElement | null>(null);
         used = vue.useChart(host, () => {
-          if (symbol.value === 'none') throw new Error('no such symbol');
+          if (symbol.value === 'none') {
+            throw new Error('no such symbol');
+          }
           return { symbol: symbol.value, interval: '1D', datafeed };
         });
         return () => h('div', { ref: host, style: vue.style });
@@ -280,7 +283,9 @@ test('in a scope of the page: the chart ends with the scope, and never begins in
         vue.defineComponent(() => {
           const host = shallowRef<HTMLElement | null>(null);
           used = scope.run(() => vue.useChart(host, () => ({ symbol: symbol.value, interval: '1D', datafeed })))!;
-          if (scope === scopes[1]) scope.stop();
+          if (scope === scopes[1]) {
+            scope.stop();
+          }
           return () => h('div', { ref: host, style: vue.style });
         }),
       );

@@ -49,9 +49,12 @@ export async function mountTypes(page: Page, setup: TypesSetup = {}): Promise<vo
         name: 'Dots',
         layer: ({ color }) => ({
           draw(painter, { bars, from, to, x, y, theme }) {
-            if (window.dotsFail) throw new Error('boom');
-            for (let i = from; i <= to; i++)
+            if (window.dotsFail) {
+              throw new Error('boom');
+            }
+            for (let i = from; i <= to; i++) {
               painter.rect(x(i) - 1.5, y(bars[i]!.close) - 1.5, 3, 3, color ?? theme.text);
+            }
             return window.dotsEnd;
           },
         }),

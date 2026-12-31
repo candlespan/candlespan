@@ -137,9 +137,13 @@ export class RowsView implements LegendView {
       }),
     );
     const gone = shown.filter((view) => !wanted.has(view));
-    for (const view of gone) view.forgetMouse();
+    for (const view of gone) {
+      view.forgetMouse();
+    }
     // A row has told its module, which may have changed what the chart shows: then these rows are old.
-    if (call !== this.calls) return false;
+    if (call !== this.calls) {
+      return false;
+    }
     this.focused = focusedIn(root);
     const goes =
       (this.rowsLine.has(this.focused) && !placed[0]?.rows.some((row) => !isAlone(row))) ||
@@ -149,7 +153,9 @@ export class RowsView implements LegendView {
       // The place of a keyboard user would be lost with the button. This runs code of the page, which may change what
       // the chart shows: then these rows are old.
       root.focus({ preventScroll: true });
-      if (call !== this.calls) return false;
+      if (call !== this.calls) {
+        return false;
+      }
     }
     this.inLine =
       placed[0]?.rows.filter((row) => !isAlone(row)).map((row) => ({ ...row, actions: buttonsOf(row) })) ?? [];
@@ -183,7 +189,9 @@ export class RowsView implements LegendView {
       text: theme.text,
       late: translate(language, ', late'),
     };
-    for (const each of this.boxes.splice(Math.max(0, panes.length - 1))) each.remove();
+    for (const each of this.boxes.splice(Math.max(0, panes.length - 1))) {
+      each.remove();
+    }
     panes.forEach(({ rows }, pane) => rows.forEach((row, i) => this.showRow(row, views[pane]![i]!, !pane, paint)));
     const main = panes[0]?.rows ?? [];
     const some = (wanted: (row: PaneRow) => unknown) => elementsOf(main, views[0] ?? [], wanted);
@@ -208,8 +216,12 @@ export class RowsView implements LegendView {
         views[i + 1]!.map(({ element }) => element),
       );
       Object.assign(own.style, { ...side, top: `${top + 1}px`, maxHeight: `${Math.max(0, height - 1)}px` });
-      if (!rows.length) return own.remove();
-      if (last.nextElementSibling !== own) last.after(own);
+      if (!rows.length) {
+        return own.remove();
+      }
+      if (last.nextElementSibling !== own) {
+        last.after(own);
+      }
       last = own;
     });
     const isLow = panes.length > 0 && panes[0]!.height < LOW_PANE;
@@ -225,14 +237,18 @@ export class RowsView implements LegendView {
     const backgroundColor = isAlone(row) ? surface : isMain ? background : paneBackground;
     Object.assign(view.element.style, { ...place, backgroundColor, padding: `0 ${PADDING}px` });
     view.setSwaps(isInLine);
-    if (!isInLine) view.setShort(false);
+    if (!isInLine) {
+      view.setShort(false);
+    }
   }
 
   finish(): void {
     // Where a pane has no room for that one line more, its rows go over the axis and are not hidden. Over all of it: what
     // a background leaves of a label could be misread.
     const low = this.boxes.filter((box) => box.scrollHeight > box.clientHeight);
-    for (const { style } of low) style.right = style.left;
+    for (const { style } of low) {
+      style.right = style.left;
+    }
     this.hideCut();
   }
 
@@ -245,7 +261,9 @@ export class RowsView implements LegendView {
     } = this;
     // Everything is measured before the first change, or the browser would have to lay out the page for every row.
     const measured = this.views.flatMap((views, i) => {
-      if (!views.length) return [];
+      if (!views.length) {
+        return [];
+      }
       const end = header.getBoundingClientRect().bottom;
       const around = i ? this.boxes[i - 1]!.getBoundingClientRect().bottom : end;
       const top = i ? end : -Infinity;
@@ -257,11 +275,17 @@ export class RowsView implements LegendView {
         return { element, cut: row.bottom > around + 0.5 || row.top < top - 0.5 };
       });
     });
-    for (const { element, cut } of measured) element.style.visibility = cut ? 'hidden' : '';
-    if (line.style.visibility) this.rowsLine.close();
+    for (const { element, cut } of measured) {
+      element.style.visibility = cut ? 'hidden' : '';
+    }
+    if (line.style.visibility) {
+      this.rowsLine.close();
+    }
     const row = measured.find(({ element }) => element.contains(focused));
     // On the way to another pane it has lost the focus. Last, because this runs code of the page.
-    if (row) (row.cut ? root : (focused as HTMLElement)).focus({ preventScroll: true });
+    if (row) {
+      (row.cut ? root : (focused as HTMLElement)).focus({ preventScroll: true });
+    }
   }
 
   heights(): number[] {
@@ -275,7 +299,9 @@ export class RowsView implements LegendView {
   private rowOf(is: (view: LegendRowView) => boolean): LegendRow | null {
     const at = this.views.flat().findIndex(is);
     const [view, row] = [this.views.flat()[at], this.rows[at]];
-    if (!view || !row) return null;
+    if (!view || !row) {
+      return null;
+    }
     return {
       ...row,
       actions: row.actions?.map((action) => ({
@@ -287,7 +313,9 @@ export class RowsView implements LegendView {
 
   hover(point: { readonly clientX: number; readonly clientY: number } | null): void {
     for (const row of this.views.flat()) {
-      if (!row.asksForMouse) continue;
+      if (!row.asksForMouse) {
+        continue;
+      }
       row.hover(point !== null && !row.element.closest('[inert]') && isOver(row.element, point));
     }
   }

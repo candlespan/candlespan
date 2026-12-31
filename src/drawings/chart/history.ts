@@ -24,7 +24,9 @@ export const put = (all: readonly StoredDrawing[], changes: readonly Change[]): 
       const others = list.filter((each) => each.key !== key);
       return [...others.slice(0, to), after, ...others.slice(to)];
     }
-    if (isThere) return list.flatMap((each) => (each.key !== key ? each : after ? after : []));
+    if (isThere) {
+      return list.flatMap((each) => (each.key !== key ? each : after ? after : []));
+    }
     return after ? [...list.slice(0, at), after, ...list.slice(at)] : list;
   }, all);
 
@@ -58,7 +60,9 @@ export class History {
     this.done = isSame
       ? [...this.done.slice(0, -1), ...(isBack ? [] : [[{ ...before, after: step[0]!.after }]])]
       : [...this.done, step].slice(-MOST);
-    if (!isSame) this.before = this.undone;
+    if (!isSame) {
+      this.before = this.undone;
+    }
     this.undone = isBack ? this.before : [];
     // Or its next change would be added to the step before it.
     this.last = isBack ? undefined : gesture;
@@ -74,7 +78,9 @@ export class History {
     const [left, right] = [from.slice(0, -1), step.length ? [...to, step] : to];
     [this.done, this.undone] = isUndo ? [left, right] : [right, left];
     this.last = undefined;
-    if (!step.length) return null;
+    if (!step.length) {
+      return null;
+    }
     // The last one first, so that each finds its place again.
     return isUndo
       ? step

@@ -54,7 +54,9 @@ const MARKETS: Market[] = [
 
 function marketOf(symbol: string): Market {
   const market = MARKETS.find((each) => each.symbol === symbol);
-  if (!market) throw new Error(`There are no made-up prices of ${symbol}`);
+  if (!market) {
+    throw new Error(`There are no made-up prices of ${symbol}`);
+  }
   return market;
 }
 
@@ -62,13 +64,17 @@ const startOfDay = (time: number) => Math.floor(time / DAY) * DAY;
 
 /** The bars that begin on this day, as they are at the moment `now`. None if the market is closed. */
 function barsOf({ hours, priceAt }: Market, interval: Interval, day: number, now: number): Bar[] {
-  if (hours && [0, 6].includes(new Date(day).getUTCDay())) return [];
+  if (hours && [0, 6].includes(new Date(day).getUTCDay())) {
+    return [];
+  }
   const [open, close] = (hours ?? [0, 24]).map((hour) => day + hour * 60 * MINUTE) as [number, number];
   const bars: Bar[] = [];
   for (let from = open; from < close && from <= now; from += LENGTHS[interval]!) {
     const to = Math.min(from + LENGTHS[interval]!, close, now);
     const prices: number[] = [];
-    for (let time = from; time < to; time += MINUTE) prices.push(priceAt(time));
+    for (let time = from; time < to; time += MINUTE) {
+      prices.push(priceAt(time));
+    }
     prices.push(priceAt(to));
     // A day has midnight as its time, whenever the market opens.
     const time = interval === '1D' ? day : from;
@@ -83,7 +89,11 @@ setInterval(() => {
   const now = Date.now();
   for (const { symbol, interval, handlers } of listeners) {
     const ended = ({ time }: Bar) => interval !== '1D' && time + LENGTHS[interval]! < before;
-    for (const bar of barsOf(marketOf(symbol.id), interval, startOfDay(now), now)) if (!ended(bar)) handlers.onBar(bar);
+    for (const bar of barsOf(marketOf(symbol.id), interval, startOfDay(now), now)) {
+      if (!ended(bar)) {
+        handlers.onBar(bar);
+      }
+    }
   }
   before = now;
 }, 500);

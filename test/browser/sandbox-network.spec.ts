@@ -53,8 +53,11 @@ test('with the policy the servers hear nothing', async ({ page, browserName }) =
   expect(heard).toEqual({ worker: [], frame: [] });
   expect(packets.worker).toBe(0);
   // One hole of the browsers, of the iframe and not of a Worker: no script runs there.
-  if (browserName === 'firefox') expect(packets.frame).toBe(0);
-  else expect(packets.frame).toBeGreaterThan(0);
+  if (browserName === 'firefox') {
+    expect(packets.frame).toBe(0);
+  } else {
+    expect(packets.frame).toBeGreaterThan(0);
+  }
   // They can be called, and nothing comes of it.
   expect(works).toEqual(['BroadcastChannel', 'Notification']);
 });
@@ -89,9 +92,12 @@ test('without the policy they hear them, and text becomes code', async ({ page, 
     ]),
   );
   // Chromium has no WebTransport in such a Worker, and WebKit has it on macOS but not on Linux.
-  if (browserName === 'firefox') expect(worker.WebTransport).toBe('no answer');
-  if (worker.WebTransport !== 'threw ReferenceError')
+  if (browserName === 'firefox') {
+    expect(worker.WebTransport).toBe('no answer');
+  }
+  if (worker.WebTransport !== 'threw ReferenceError') {
     await expect.poll(workerPackets, { timeout: 15_000 }).toBeGreaterThan(0);
+  }
   expect(works).toEqual(expect.arrayContaining(TEXT_AS_CODE));
 });
 

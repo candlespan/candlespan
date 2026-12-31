@@ -82,7 +82,9 @@ test('React reads mine.saved between two saves', () => {
   const [a, b] = [chartOf(mine), chartOf(tab())];
   a.list.add('rsi');
   b.set({ height: 0.4 });
-  for (let i = 0; i < 3; i++) void mine.saved;
+  for (let i = 0; i < 3; i++) {
+    void mine.saved;
+  }
   a.list.add('sma');
   expect(stored()).toMatchObject({ ids: ['rsi', 'sma'], volume: { height: 0.4 } });
 });
@@ -110,7 +112,9 @@ describe('a tab removes an indicator that the page gave', () => {
     for (const isFirst of [true, false]) {
       const { tab, stored, a, b } = twoTabs();
       const steps = [() => a.remove('rsi'), () => void b.list.add('macd')];
-      for (const step of isFirst ? steps : steps.reverse()) step();
+      for (const step of isFirst ? steps : steps.reverse()) {
+        step();
+      }
       expect(stored().ids).toEqual(['sma', 'macd']);
       expect(chartOf(tab(), PAGE).ids()).toEqual(['sma', 'macd']);
     }
@@ -120,7 +124,9 @@ describe('a tab removes an indicator that the page gave', () => {
     for (const isFirst of [true, false]) {
       const { stored, a, b } = twoTabs();
       const steps = [() => a.remove('rsi'), () => b.change('rsi', 7)];
-      for (const step of isFirst ? steps : steps.reverse()) step();
+      for (const step of isFirst ? steps : steps.reverse()) {
+        step();
+      }
       expect([...stored().ids!].sort()).toEqual(['rsi', 'sma']);
       expect(stored().active!.find(({ id }) => id === 'rsi')!.inputs!.length).toBe(7);
     }
@@ -135,7 +141,9 @@ describe('a tab removes an indicator that the page gave', () => {
 
   test('all of them removed', () => {
     const { stored, a, b } = twoTabs();
-    for (const { id } of PAGE) a.remove(id);
+    for (const { id } of PAGE) {
+      a.remove(id);
+    }
     b.list.add('macd');
     expect(stored().ids).toEqual(['macd']);
   });
@@ -180,8 +188,11 @@ test('a save that failed, and then one that works: both changes are stored', () 
     list.add('rsi');
     expect([chart.errors.map(({ code }) => code), stored().ids]).toEqual([['save-failed'], undefined]);
     local.room = Infinity;
-    if (next === 'destroy') chart.destroy();
-    else set({ height: 0.4 });
+    if (next === 'destroy') {
+      chart.destroy();
+    } else {
+      set({ height: 0.4 });
+    }
     expect(stored()).toMatchObject({ ids: ['rsi'], volume: next === 'destroy' ? undefined : { height: 0.4 } });
   }
 });
@@ -249,19 +260,30 @@ test('2,000 random days of two tabs with three charts each, which are closed and
       ];
       const chosen = pick(0, steps.length - 1);
       steps[chosen]!();
-      if (chosen === steps.length - 1) continue;
+      if (chosen === steps.length - 1) {
+        continue;
+      }
       const after = seen(chart);
-      for (const name of ['height', 'opacity'] as const)
-        if (after[name] !== before[name]) own.volume[name] = after[name];
-      if (after.grid !== before.grid) grid = after.grid;
+      for (const name of ['height', 'opacity'] as const) {
+        if (after[name] !== before[name]) {
+          own.volume[name] = after[name];
+        }
+      }
+      if (after.grid !== before.grid) {
+        grid = after.grid;
+      }
       const text = (value: unknown) => JSON.stringify(value);
       for (const entry of after.entries) {
-        if (!before.entries.some((each) => text(each) === text(entry))) own.entries.set(entry.key, entry);
+        if (!before.entries.some((each) => text(each) === text(entry))) {
+          own.entries.set(entry.key, entry);
+        }
       }
       for (const entry of before.entries) {
         const isGone = !after.entries.some(({ key }) => key === entry.key);
         // One that the other tab has changed since then stays.
-        if (isGone && text(own.entries.get(entry.key)) === text(entry)) own.entries.delete(entry.key);
+        if (isGone && text(own.entries.get(entry.key)) === text(entry)) {
+          own.entries.delete(entry.key);
+        }
       }
     }
     names.forEach((name, at) => {

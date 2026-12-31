@@ -13,7 +13,9 @@ function averagePrice(memory: Memory, bars: readonly Bar[], about: About): numbe
   const start = about.complete ? 0 : NaN;
   const own = memory.keep({ money: start, amount: start });
   return bars.map(({ high, low, close }, i) => {
-    if (begins[i]) own.money = own.amount = 0;
+    if (begins[i]) {
+      own.money = own.amount = 0;
+    }
     // Without the volume of a bar nobody knows the rest of the day.
     own.money += ((high + low + close) / 3) * volumes[i]!;
     own.amount += volumes[i]!;

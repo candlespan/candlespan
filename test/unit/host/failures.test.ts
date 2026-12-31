@@ -422,7 +422,9 @@ for (const [what, value] of unspeakable) {
         watch(heard);
         main.addLayer(row('bad', { draw: () => place === 'draw' && act() }));
         watch(({ symbol }) => place === 'watch' && symbol === 'MSFT' && act());
-        if (place === 'attach') act();
+        if (place === 'attach') {
+          act();
+        }
       });
       chart.host.set([bad, fullModule('b')]);
       chart.update({ symbol: 'MSFT' });

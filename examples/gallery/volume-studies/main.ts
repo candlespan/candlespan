@@ -25,6 +25,8 @@ const [profile] = studies?.active ?? [];
 if (studies && profile) {
   studies.watchValues(profile, (values) => {
     const point = values && 'profiles' in values && values.profiles[0]?.point;
-    if (point) console.log(`Most was traded from ${point.low} to ${point.high}`);
+    if (point) {
+      console.log(`Most was traded from ${point.low} to ${point.high}`);
+    }
   });
 }

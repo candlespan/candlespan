@@ -17,7 +17,9 @@ export function titleOf(
   tool: AnyTool,
   { text, format }: Omit<Words, 'percent'>,
 ): string {
-  if (tool.price === 'none') return text(tool.name);
+  if (tool.price === 'none') {
+    return text(tool.name);
+  }
   const points = ofOwnTimes(all, tool);
   const [name, from, to] = [text(tool.name), format(points[0]!.price), format(points.at(-1)!.price)];
   return points.length > 1 ? text('{tool}, {from} to {to}', { tool: name, from, to }) : `${name}, ${from}`;

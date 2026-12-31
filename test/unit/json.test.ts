@@ -6,7 +6,9 @@ test('a copy that nobody can change', () => {
   const copy = plain(given) as typeof given;
   given[0]!.list.push(3);
   expect(copy).toEqual([{ list: [1, 2] }]);
-  for (const part of [copy, copy[0], copy[0]!.list]) expect(Object.isFrozen(part)).toBe(true);
+  for (const part of [copy, copy[0], copy[0]!.list]) {
+    expect(Object.isFrozen(part)).toBe(true);
+  }
   const named = plain(JSON.parse('{"__proto__":{"a":1}}')) as object;
   expect(Object.keys(named)).toEqual(['__proto__']);
   expect(Object.getPrototypeOf(named)).toBe(Object.prototype);
@@ -15,7 +17,9 @@ test('a copy that nobody can change', () => {
 test('what JSON does not have', () => {
   const loop: unknown[] = [];
   loop.push(loop);
-  for (const wrong of [undefined, () => 1, Symbol('a'), 5n, loop]) expect(() => plain(wrong)).toThrow(TypeError);
+  for (const wrong of [undefined, () => 1, Symbol('a'), 5n, loop]) {
+    expect(() => plain(wrong)).toThrow(TypeError);
+  }
   expect(plain([Number.NaN, new Date(0)])).toEqual([null, '1970-01-01T00:00:00.000Z']);
 });
 

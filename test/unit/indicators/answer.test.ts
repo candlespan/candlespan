@@ -11,7 +11,9 @@ const check = (answer: unknown, changes: Partial<typeof sent> = {}) =>
   checkAnswer(answer, { ...sent, ...changes }, { inputs: {}, plots: { value: { type: 'columns' } } });
 
 function listOf(checked: Checked): number[] {
-  if (checked.type !== 'values') throw new Error(`Got ${checked.type}`);
+  if (checked.type !== 'values') {
+    throw new Error(`Got ${checked.type}`);
+  }
   return [...checked.lists.value!];
 }
 
@@ -173,10 +175,11 @@ describe('taken', () => {
       ['up', 'has colors that are no list'],
       [['up'], 'has 1 colors for 3 values'],
       [[null, 'length', null], 'has the color "length" for bar 1, and no color input has this name'],
-    ])
+    ]) {
       expect(thrownBy(() => checkAnswer(answer(colors), sent, study))).toEqual(
         new RangeError(`the plot "value" ${message as string}`),
       );
+    }
   });
 
   test('a warmup is rounded up', () => {
@@ -185,8 +188,9 @@ describe('taken', () => {
 
   test('more, and problems', () => {
     expect(check({ type: 'more', bars: 4 })).toEqual({ type: 'more', bars: 4 });
-    for (const again of ['bars', 'change', 'press'])
+    for (const again of ['bars', 'change', 'press']) {
       expect(check({ ...problem, again })).toEqual({ ...problem, again });
+    }
   });
 
   test('what the study does with its answer later changes nothing', () => {

@@ -12,8 +12,9 @@ function visibleBars({ picture }: Pick<OpenedChart, 'picture'>): number {
 
 export function checkVisibleBars(chart: Pick<OpenedChart, 'picture'>, expected: number): number {
   const count = visibleBars(chart);
-  if (Math.abs(count - expected) > expected * TOLERANCE)
+  if (Math.abs(count - expected) > expected * TOLERANCE) {
     throw new Error(`${count} bars are visible and not ${expected}`);
+  }
   return count;
 }
 
@@ -25,8 +26,12 @@ export function checkLive(
   // A bar that came after the last frame is not on screen yet.
   picture.drawNow();
   const { length } = loader.bars;
-  if (!state.live) throw new Error('the chart is not live');
-  if (picture.layout?.visible?.to !== length - 1) throw new Error('the newest bar is not visible');
+  if (!state.live) {
+    throw new Error('the chart is not live');
+  }
+  if (picture.layout?.visible?.to !== length - 1) {
+    throw new Error('the newest bar is not visible');
+  }
   return length - loaded;
 }
 
@@ -42,10 +47,14 @@ export function checkLayers(chart: Pick<OpenedChart, 'picture' | 'host'>, layers
     layer.draw = (_, frame) => {
       let values = 0;
       const count = (x: number, y: number) => {
-        if (x >= 0 && x <= frame.width && y >= 0 && y <= frame.height) values++;
+        if (x >= 0 && x <= frame.width && y >= 0 && y <= frame.height) {
+          values++;
+        }
       };
       const line = (points: ArrayLike<number>) => {
-        for (let i = 0; i < points.length; i += 2) count(points[i]!, points[i + 1]!);
+        for (let i = 0; i < points.length; i += 2) {
+          count(points[i]!, points[i + 1]!);
+        }
       };
       draw({ rect: count, line, fill() {}, axisLabel() {}, text() {} }, frame);
       painted.set(layer.legend?.(frame.to)?.label, values);

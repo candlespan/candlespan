@@ -30,5 +30,7 @@ test('a list that did not arrive says so before everything else, with the reason
   expect(first({ status: 'failed', problem })).toEqual({ ...failed, note: `${note}. The server did not answer` });
   // A part of it is there.
   expect(first({ problem })).toEqual({ ...failed, note: `${note}. The server did not answer` });
-  for (const status of ['ready', 'loading'] as const) expect(first({ status })).toMatchObject({ label: 'New script' });
+  for (const status of ['ready', 'loading'] as const) {
+    expect(first({ status })).toMatchObject({ label: 'New script' });
+  }
 });

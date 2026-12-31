@@ -39,10 +39,14 @@ const BESIDE = 18;
 function besideIt(points: readonly Px[], { width, height }: Frame): Px | null {
   const [[x0, y0], [x1, y1]] = [points[0]!, points.at(-1)!];
   const [from, to] = [Math.max(0, Math.min(x0, x1)), Math.min(width, Math.max(x0, x1))];
-  if (from > to) return null;
+  if (from > to) {
+    return null;
+  }
   const x = (from + to) / 2;
   const y = x0 === x1 ? (y0 + y1) / 2 : y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
-  if (y < 0 || y > height) return null;
+  if (y < 0 || y > height) {
+    return null;
+  }
   return [x, y + (y + 2 * BESIDE > height ? -BESIDE : BESIDE)];
 }
 
@@ -75,16 +79,23 @@ export class DrawingLayer implements Layer {
     order: 'below',
     draw: (painter, frame) => {
       this.look(frame);
-      for (const { at } of this.painted)
-        for (const fill of at.fills) paintFill(painter, fill, this.clear(fill.color, frame.theme));
+      for (const { at } of this.painted) {
+        for (const fill of at.fills) {
+          paintFill(painter, fill, this.clear(fill.color, frame.theme));
+        }
+      }
     },
   };
 
   /** After `draw` of the same frame. */
   get history(): number {
     const first = this.drawings.scene?.frame.bars[0]?.time;
-    if (first === undefined || !this.waiting.length) return 0;
-    if (first !== this.pages.first) this.pages = { ...this.pages, first, count: this.pages.count + 1 };
+    if (first === undefined || !this.waiting.length) {
+      return 0;
+    }
+    if (first !== this.pages.first) {
+      this.pages = { ...this.pages, first, count: this.pages.count + 1 };
+    }
     return this.pages.count > PAGES ? 0 : this.from + 1;
   }
 
@@ -115,13 +126,17 @@ export class DrawingLayer implements Layer {
     this.series = { interval, timezone, tickSize, complete };
     this.places = placesOf(bars, interval, timezone, complete);
     const of = `${id} ${interval}`;
-    if (of !== this.pages.of) this.pages = { of, first: NaN, count: 0 };
+    if (of !== this.pages.of) {
+      this.pages = { of, first: NaN, count: 0 };
+    }
   }
 
   draw(painter: Painter, { theme }: Frame): void {
     const changed = this.words.text('Prices have changed');
     for (const { inputs, at, handles, old } of this.painted) {
-      for (const stroke of at.strokes) paintStroke(painter, stroke, this.clear(stroke.color, theme), at.approximate);
+      for (const stroke of at.strokes) {
+        paintStroke(painter, stroke, this.clear(stroke.color, theme), at.approximate);
+      }
       const says: readonly TextShape[] = old ? [{ text: changed, at: old, color: WARNING, align: 'center' }] : [];
       for (const {
         text,
@@ -139,15 +154,22 @@ export class DrawingLayer implements Layer {
 
   hit(at: PointerAt): readonly Hit[] {
     const { scene } = this.drawings;
-    if (!scene) return []; // the picture is still that of the symbol before
+    if (!scene) {
+      return []; // the picture is still that of the symbol before
+    }
     return [...this.picture].reverse().flatMap((each) => {
       const found = grabbed(each.at.strokes, each.isSelected ? each.at.handles : [], at);
-      if (found && found.handle !== null) return this.hitOf(each, found);
+      if (found && found.handle !== null) {
+        return this.hitOf(each, found);
+      }
       // It covers what lies below it, such as an order, which must not be taken for the drawing.
       const { fontFamily } = scene.frame.theme;
-      if (each.at.texts.some((text) => this.isOnText(text, fontFamily, at.x, at.y)))
+      if (each.at.texts.some((text) => this.isOnText(text, fontFamily, at.x, at.y))) {
         return this.hitOf(each, { distance: 0, handle: null });
-      if (found) return this.hitOf(each, found);
+      }
+      if (found) {
+        return this.hitOf(each, found);
+      }
       const isIn = each.at.fills.some(({ fill }) => isInside(fill, at.x, at.y));
       // It only selects, so that a drag in it moves the chart.
       return isIn
@@ -175,12 +197,16 @@ export class DrawingLayer implements Layer {
       old: prices === 'changed' ? besideIt(at.points, frame) : null,
     }));
     const { byHand } = drawings;
-    if (!byHand) return;
+    if (!byHand) {
+      return;
+    }
     const { tool, draft } = byHand;
     const { inputs } = drawings.startOf(tool);
     const { points, handles } = pointsOf(draft, scene);
     const at = this.place({ points, inputs }, tool, scene);
-    if (at) this.painted = [...this.painted, { inputs, at, handles: at.points.slice(0, handles) }];
+    if (at) {
+      this.painted = [...this.painted, { inputs, at, handles: at.points.slice(0, handles) }];
+    }
   }
 
   private hitOf(
@@ -212,7 +238,9 @@ export class DrawingLayer implements Layer {
   }
 
   private place(drawing: Pick<StoredDrawing, 'points' | 'inputs'>, tool: AnyTool, scene: Scene): Placed | null {
-    if (this.failed.has(tool)) return null;
+    if (this.failed.has(tool)) {
+      return null;
+    }
     try {
       return placed(drawing, tool, scene, this.words);
     } catch (cause) {

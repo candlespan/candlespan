@@ -104,7 +104,9 @@ describe('a throw in', () => {
       hit.press!(at);
       const hold = hit.drag!(at);
       hold.move(at);
-      if (name === 'cancel') hold.cancel('escape');
+      if (name === 'cancel') {
+        hold.cancel('escape');
+      }
       hold.release({ ...at, edge: false });
       expect(module.calls).toEqual(heard[name]);
       expectOnlyBad(chart);
@@ -427,7 +429,9 @@ test('a throw in menu: the module is gone, not taken', async () => {
 });
 
 test('a menu that returns nothing, 1 or a promise is not taken; one that takes its module out and returns true is', () => {
-  for (const given of [undefined, 1, Promise.resolve(true), false]) expect(menuOf(() => given).menu(at)).toBe(false);
+  for (const given of [undefined, 1, Promise.resolve(true), false]) {
+    expect(menuOf(() => given).menu(at)).toBe(false);
+  }
   const heard: unknown[] = [];
   const { chart, menu } = menuOf(function (this: Hit, ...given: unknown[]) {
     heard.push(this.distance, ...given);
@@ -481,7 +485,9 @@ test('items of a hit: asked with its own `this`, none when it throws or has left
     { key: 'a', label: 'A' },
     { key: 'b', label: 'B' },
   ]);
-  for (const { run } of items) run();
+  for (const { run } of items) {
+    run();
+  }
   expect([ran, failures.splice(0)]).toEqual([['a'], [boom]]);
   expect(itemsOf({ distance: 0, items: () => null } as unknown as Hit)).toEqual([]);
   expect(itemsOf({ distance: 0, items: 'row' })).toBe('row');
@@ -489,6 +495,8 @@ test('items of a hit: asked with its own `this`, none when it throws or has left
   has = false;
   expect(itemsOf(hit as Hit)).toEqual([]);
   // The menu can still be open.
-  for (const { run } of items) run();
+  for (const { run } of items) {
+    run();
+  }
   expect([ran, failures]).toEqual([['a'], [boom]]);
 });

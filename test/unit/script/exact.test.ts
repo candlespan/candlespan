@@ -41,7 +41,9 @@ const books: Record<string, { make: (length: number) => (value: number) => numbe
     make: regression,
     of(last) {
       const n = last.length;
-      if (n === 1) return last[0]!;
+      if (n === 1) {
+        return last[0]!;
+      }
       const middle = (n - 1) / 2;
       const slope = add(last.map((value, i) => (i - middle) * value)) / add(last.map((_, i) => (i - middle) ** 2));
       return add(last) / n + slope * middle;
@@ -59,12 +61,15 @@ describe.each(MARKETS)('a price of $start', (market) => {
     for (const length of LENGTHS) {
       const found = prices.map(make(length));
       ticks.forEach((_, i) => {
-        if (i < length - 1) return expect(found[i]).toBeNaN();
+        if (i < length - 1) {
+          return expect(found[i]).toBeNaN();
+        }
         const last = ticks.slice(i + 1 - length, i + 1);
         const right = of(last) / size;
         const scale = name === 'sum' ? prices[i]! * length : prices[i]!;
-        if (!(Math.abs(found[i]! - right) <= 1e-9 * scale))
+        if (!(Math.abs(found[i]! - right) <= 1e-9 * scale)) {
           expect(`${name}(${length}) at ${i}: ${found[i]}`).toBe(right);
+        }
       });
     }
   });
@@ -72,8 +77,11 @@ describe.each(MARKETS)('a price of $start', (market) => {
   test('ema, wilder, rsi and atr', () => {
     const near = (found: number[], right: number[], scale: number) =>
       found.forEach((value, i) => {
-        if (Number.isNaN(right[i])) expect(value).toBeNaN();
-        else if (!(Math.abs(value - right[i]!) <= 1e-9 * scale)) expect(`${i}: ${value}`).toBe(right[i]);
+        if (Number.isNaN(right[i])) {
+          expect(value).toBeNaN();
+        } else if (!(Math.abs(value - right[i]!) <= 1e-9 * scale)) {
+          expect(`${i}: ${value}`).toBe(right[i]);
+        }
       });
     for (const length of LENGTHS) {
       near(prices.map(ema(length)), slowEma(prices, length), prices[0]!);
@@ -82,7 +90,9 @@ describe.each(MARKETS)('a price of $start', (market) => {
       const ranges = prices.map((price, i) => Math.abs(price - (prices[i - 1] ?? price)));
       let before = NaN;
       const smoothed = ranges.map((range, i) => {
-        if (i < length - 1) return NaN;
+        if (i < length - 1) {
+          return NaN;
+        }
         return (before =
           i === length - 1 ? add(ranges.slice(0, length)) / length : (before * (length - 1) + range) / length);
       });
@@ -106,8 +116,12 @@ test('a price that stands still is its own average, has no spread and never cros
   for (let i = 0; i < 1000; i++) {
     const price = Math.round(random() * 10_000) / 100 + 0.01;
     const values = [...Array.from({ length: 7 }, () => random() * 100), ...Array<number>(40).fill(price)];
-    for (const make of [sma, wma, regression]) expect(values.map(make(20)).at(-1)).toBe(price);
-    for (const make of [ema, wilder]) expect(values.slice(7).map(make(20)).at(-1)).toBe(price);
+    for (const make of [sma, wma, regression]) {
+      expect(values.map(make(20)).at(-1)).toBe(price);
+    }
+    for (const make of [ema, wilder]) {
+      expect(values.slice(7).map(make(20)).at(-1)).toBe(price);
+    }
     expect(values.map(deviation(20)).at(-1)).toBe(0);
     const average = sma(20);
     const crossed = crosses();

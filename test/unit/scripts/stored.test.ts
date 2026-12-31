@@ -29,7 +29,9 @@ const flawOf = (value: unknown) => {
 };
 const usable = (value: unknown) => {
   const checked = checkedScript(value);
-  if ('flaw' in checked) throw new Error(checked.flaw);
+  if ('flaw' in checked) {
+    throw new Error(checked.flaw);
+  }
   return checked;
 };
 
@@ -163,11 +165,14 @@ test('an input or a plot without a kind is broken and not newer: the list of the
 });
 
 test('a getter that throws, a proxy: a flaw and no throw', () => {
-  for (const member of Object.keys(stored())) expect(flawOf(throwing(member, stored()))).toContain(`no ${member}`);
+  for (const member of Object.keys(stored())) {
+    expect(flawOf(throwing(member, stored()))).toContain(`no ${member}`);
+  }
   // Of a script that is there twice this one takes the other one with it.
   expect(checkedScript(throwing('name', stored()))).toMatchObject({ id: 'script:4f1c' });
-  for (const member of Object.keys(program!))
+  for (const member of Object.keys(program!)) {
     expect(flawOf({ ...stored(), program: throwing(member, program!) })).toContain(`no ${member}`);
+  }
   expect(flawOf(withDefinition({ inputs: throwing('fast') }))).toContain('no fast');
   for (const value of [
     revoked(),
@@ -181,8 +186,9 @@ test('a getter that throws, a proxy: a flaw and no throw', () => {
   const circle: Record<string, unknown> = {};
   circle.self = circle;
   expect(flawOf(withDefinition({ range: circle }))).toEqual(expect.any(String));
-  for (const value of [null, undefined, 5, 'script:4f1c', () => {}])
+  for (const value of [null, undefined, 5, 'script:4f1c', () => {}]) {
     expect(flawOf(value)).toBe('a script has to be an object');
+  }
 });
 
 test('one object in many places: refused at once, and not written out first', () => {
@@ -190,7 +196,9 @@ test('one object in many places: refused at once, and not written out first', ()
   let reads = 0;
   const counted = (value: unknown[]) => new Proxy(value, { get: (target, key) => (reads++, Reflect.get(target, key)) });
   let bomb: unknown = 'x';
-  for (let i = 0; i < 24; i++) bomb = counted([bomb, bomb]);
+  for (let i = 0; i < 24; i++) {
+    bomb = counted([bomb, bomb]);
+  }
   for (const value of [
     withDefinition({ range: bomb }),
     withDefinition({ inputs: { length: bomb } }),
@@ -212,7 +220,9 @@ test('each member is read once, so nothing is another one after the check', () =
     new Proxy(object, {
       get(target, key) {
         const value: unknown = Reflect.get(target, key);
-        if (Object.hasOwn(target, key)) reads.push(`${path}${String(key)}`);
+        if (Object.hasOwn(target, key)) {
+          reads.push(`${path}${String(key)}`);
+        }
         return typeof value === 'object' && value !== null ? counting(value, `${path}${String(key)}.`) : value;
       },
     });
@@ -273,8 +283,9 @@ test('a server that writes empty objects as lists, as PHP does', () => {
 
 test('a text is no longer than one that can be saved', () => {
   const large = 'x'.repeat(200_001);
-  for (const changes of [{ source: large }, { runningSource: large }])
+  for (const changes of [{ source: large }, { runningSource: large }]) {
     expect(flawOf(stored(changes))).toContain('at most 200000 characters');
+  }
 });
 
 test('a name is not cut in the middle of an emoji', () => {

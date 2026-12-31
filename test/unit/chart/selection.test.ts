@@ -10,7 +10,9 @@ function setup() {
 
 test('the one before hears of it, once', () => {
   const { take, lost } = setup();
-  for (const name of ['a', 'b', 'c']) take(name);
+  for (const name of ['a', 'b', 'c']) {
+    take(name);
+  }
   expect(lost).toEqual(['a', 'b']);
 });
 

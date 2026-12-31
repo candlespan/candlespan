@@ -29,7 +29,9 @@ export function watcher(...rows: AlertRow[]) {
       resolveSymbol: async (symbol: string) => ({ id: symbol.toUpperCase() }),
       getBars: async ({ before }: { before?: number }) => (before === undefined ? [] : made.past()),
       subscribeBars(_: unknown, each: LiveHandlers) {
-        if (made.isDown) throw new Error('one stream only');
+        if (made.isDown) {
+          throw new Error('one stream only');
+        }
         made.handlers.push(each);
         return () => void made.ended++;
       },
@@ -89,7 +91,9 @@ export function watcher(...rows: AlertRow[]) {
     return standing.map((each) => each.id);
   };
   const send = async (...bars: Bar[]) => {
-    for (const each of bars) now.feed.handlers.at(-1)!.onBar(each);
+    for (const each of bars) {
+      now.feed.handlers.at(-1)!.onBar(each);
+    }
     await settle();
   };
   const reasons = () => list.alerts.map((each) => here.reasonOf(each));

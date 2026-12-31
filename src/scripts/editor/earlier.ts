@@ -28,11 +28,15 @@ export class EarlierTexts {
     changed();
     try {
       const list = await scripts.earlier(this.id, signal);
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        return;
+      }
       this.list = list;
       this.picked = list[0] ?? null;
     } catch (cause) {
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        return;
+      }
       report(new Error(`scripts: "earlier" failed: ${reasonOf(cause)}`, { cause }));
       this.problem = { text: texts.noAnswer };
     }

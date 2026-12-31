@@ -49,18 +49,25 @@ export function matchBars(
     open,
     at(index) {
       const bar = bars[index];
-      if (!bar || newest < 0) return null;
+      if (!bar || newest < 0) {
+        return null;
+      }
       const start = begins(bar);
-      if (start >= end) return { index: newest, past: true, later: false, ended: true };
-      if (open && bar === last)
+      if (start >= end) {
+        return { index: newest, past: true, later: false, ended: true };
+      }
+      if (open && bar === last) {
         return { index: newest, past: false, later: begins(other[newest]!) >= ends(bar), ended: false };
+      }
       // A frame asks for one bar after the other, so most often it is the one of before or the next one.
       const isNear = near >= 0 && begins(other[near]!) <= start;
       const first = isNear ? near + 1 : 0;
       const later = isNear && near + 2 < other.length && begins(other[near + 2]!) > start ? near + 2 : other.length;
       const found = first + countFirst(later - first, (at) => begins(other[first + at]!) <= start) - 1;
       near = found;
-      if (found < 0) return null;
+      if (found < 0) {
+        return null;
+      }
       return {
         index: found,
         past: !(untilNext && found < newest) && ends(other[found]!) <= start,

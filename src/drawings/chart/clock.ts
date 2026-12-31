@@ -22,7 +22,9 @@ export function clockOf(
   const time = place ? places.timeOf(place.index)! : point.time;
   const isDated = isCalendarInterval(place ? interval : point.interval);
   const [day, clock] = new Date(isDated ? time : toZoned(time, timezone)).toISOString().split('T') as [string, string];
-  if (isCalendarInterval(interval)) return { day, time: null };
+  if (isCalendarInterval(interval)) {
+    return { day, time: null };
+  }
   return { day, time: clock.slice(0, parseInterval(interval).unit === 's' ? 8 : 5) };
 }
 
@@ -37,7 +39,9 @@ export function pointAtClock(
   // An hour of one digit, or of none.
   const clock = (time ?? '0:00').trim().replace(/^\d?(?=:)/, (hour) => hour.padStart(2, '0'));
   const typed = Date.parse(`${day}T${clock}Z`);
-  if (Number.isNaN(typed)) return null;
+  if (Number.isNaN(typed)) {
+    return null;
+  }
   const at = isCalendarInterval(interval) ? typed : fromZoned(typed, timezone);
   const place = places.indexOf(at, interval);
   return place ? pointAt(place.index, price, places, series) : { time: at, price, interval };

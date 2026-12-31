@@ -83,7 +83,9 @@ export const CandlespanChart = forwardRef<Chart, CandlespanChartProps>(function 
   const stop = () => {
     const last = running.current;
     running.current = null;
-    if (!last) return;
+    if (!last) {
+      return;
+    }
     const { chart } = last;
     last.destroy();
     // After it, and the object itself: by it the next chart knows what `onSave` has not taken yet.
@@ -92,7 +94,9 @@ export const CandlespanChart = forwardRef<Chart, CandlespanChartProps>(function 
 
   // First of the two, because cleanups run in the same order: whoever has the chart lets go of it while it still works.
   useEffect(() => {
-    if (!ref) return;
+    if (!ref) {
+      return;
+    }
     try {
       return give(start().chart, ref);
     } catch (error) {

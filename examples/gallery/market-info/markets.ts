@@ -46,7 +46,9 @@ export class Markets implements MarketSource {
   /** What your server would do. */
   halt(isHalted: boolean) {
     this.isHalted = isHalted;
-    for (const tell of this.watching) tell(this.status);
+    for (const tell of this.watching) {
+      tell(this.status);
+    }
   }
 
   /** Null says that nothing is special now. */

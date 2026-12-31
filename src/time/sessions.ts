@@ -53,7 +53,9 @@ export function sessionsOf({ week, exceptions }: Pick<Schedule, 'week' | 'except
       // Hours above 24:00 end a day late.
       for (let day = today - DAY; day <= today + DAYS_AHEAD * DAY; day += DAY) {
         const session = on(day).find(({ end }) => end > time);
-        if (session) return session;
+        if (session) {
+          return session;
+        }
       }
       return null;
     },

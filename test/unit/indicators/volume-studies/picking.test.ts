@@ -103,14 +103,19 @@ test('the keys: ten bars with Shift, never out of the picture, one point for a k
   expect(chart.key('Enter')).toBe(true);
   chart.key('Enter', { repeat: true });
   expect(api.now.picking).not.toBeNull();
-  for (const changes of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }])
+  for (const changes of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }]) {
     expect(chart.key('Enter', changes)).toBe(false);
+  }
   expect([chart.key('a'), api.active]).toEqual([false, []]);
-  for (let i = 0; i < 9; i++) chart.key('ArrowLeft', { shiftKey: true });
+  for (let i = 0; i < 9; i++) {
+    chart.key('ArrowLeft', { shiftKey: true });
+  }
   chart.key('Enter');
   expect(picked()).toEqual([[45, 90]]);
   use('anchoredVwap');
-  for (const key of ['ArrowRight', 'ArrowRight', 'Enter']) chart.key(key);
+  for (const key of ['ArrowRight', 'ArrowRight', 'Enter']) {
+    chart.key(key);
+  }
   expect(picked()[1]).toEqual([99]);
 });
 
@@ -152,10 +157,15 @@ test('Escape, another study and another symbol end the picking, and nothing is s
     const { chart, api, use, picked } = chartWith();
     use();
     chart.click(xOf(70), 200);
-    if (end === 'escape') chart.cancel('escape');
-    if (end === 'other') api.use(null);
-    if (end === 'symbol')
+    if (end === 'escape') {
+      chart.cancel('escape');
+    }
+    if (end === 'other') {
+      api.use(null);
+    }
+    if (end === 'symbol') {
       chart.state.set({ ...chart.state.current, symbol: 'MSFT', info: { ...chart.state.current.info!, id: 'MSFT' } });
+    }
     chart.paint();
     expect([end, api.now.picking, picked(), chart.isTaken]).toEqual([end, null, [], false]);
     expect(chart.key('Enter')).toBe(false);
@@ -184,8 +194,9 @@ test('only Delete and Backspace alone delete the selected study, and only while 
   expect(chart.key('Delete')).toBe(false);
   chart.click(xOf(75), TOP);
   expect(chart.key('d')).toBe(false);
-  for (const changes of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }])
+  for (const changes of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }]) {
     expect(chart.key('Backspace', changes)).toBe(false);
+  }
   expect(picked()).toHaveLength(1);
   // What was selected and is gone: a new one is not meant.
   api.remove(api.active[0]!);

@@ -24,7 +24,9 @@ const controls: Record<string, (options: object) => unknown> = {
 };
 
 test.each(Object.entries(controls))('%s: "place" is a side of the row or an element of the page', (name, make) => {
-  for (const place of ['top', 'end', element, undefined]) expect(make({ place })).toBeTruthy();
+  for (const place of ['top', 'end', element, undefined]) {
+    expect(make({ place })).toBeTruthy();
+  }
   const message = `${name}: "place" must be "top", "end" or an element of the page, got`;
   expect(() => make({ place: 'side' })).toThrow(new TypeError(`${message} "side"`));
   // Such as the element of a ref that is not in the page yet.
@@ -47,8 +49,9 @@ test('no button of navigation is said with `controls`, as everywhere', () => {
 });
 
 test('no options at all, and layouts without its store', () => {
-  for (const make of [quote, navigation, intervalMenu])
+  for (const make of [quote, navigation, intervalMenu]) {
     expect(() => make(null as never)).toThrow(/: options must be an object$/);
+  }
   expect(() => layouts({ chart: 'main' } as never)).toThrow('layouts: "store" has to be a layoutStore(…)');
   expect(() => layouts(undefined as never)).toThrow('layouts: options must be an object');
 });

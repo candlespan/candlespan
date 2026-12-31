@@ -62,7 +62,9 @@ export async function fakeBinance(page: Page) {
     connections.set(socket, streams);
     socket.onMessage((data) => {
       const { method, params } = JSON.parse(String(data)) as { method: string; params?: string[] };
-      if (params) requests.push(`${method} ${params}`);
+      if (params) {
+        requests.push(`${method} ${params}`);
+      }
       socket.send(binanceAnswer(streams, String(data)));
     });
     socket.onClose(() => {
@@ -95,7 +97,9 @@ export async function fakeBinance(page: Page) {
       }
     },
     disconnect() {
-      for (const socket of connections.keys()) void socket.close();
+      for (const socket of connections.keys()) {
+        void socket.close();
+      }
       connections.clear();
     },
   };

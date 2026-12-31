@@ -27,9 +27,13 @@ function textIsCode(): boolean {
 
 /** Why no program may start here, or null. After it the global object is sealed. */
 function flawOf({ origin }: WorkerGlobal, seal: () => void): string | null {
-  if (origin !== 'null') return `its origin is "${origin}"`;
+  if (origin !== 'null') {
+    return `its origin is "${origin}"`;
+  }
   // Only before the sealing, after it this throws everywhere.
-  if (textIsCode()) return 'a text becomes code, so the policy of the file does not count';
+  if (textIsCode()) {
+    return 'a text becomes code, so the policy of the file does not count';
+  }
   try {
     seal();
     return null;
@@ -63,15 +67,22 @@ function workFor(port: MessagePort, program: RunnableProgram, first: number, lat
       { complete: complete || inputs === null, last, warmup },
     );
     return () => {
-      if ('problem' in reached) return fail(reached.problem);
+      if ('problem' in reached) {
+        return fail(reached.problem);
+      }
       // In a promise, after the walk.
       const broken = guards.map((rules) => rules.broken()).find((each) => each);
-      if (broken) return fail(broken);
-      if ('more' in reached) return port.postMessage({ is: 'more', run, bars: reached.more } satisfies FromWorker);
+      if (broken) {
+        return fail(broken);
+      }
+      if ('more' in reached) {
+        return port.postMessage({ is: 'more', run, bars: reached.more } satisfies FromWorker);
+      }
       const { values, definition, cut } = reached;
       // With another beginning it is no other answer to the same question.
-      if (!series.same(JSON.stringify([inputs, market, cut]), values))
+      if (!series.same(JSON.stringify([inputs, market, cut]), values)) {
         return fail({ text: RUN_TEXTS.again, line: null }, true);
+      }
       // Copies, because the series keeps the whole ones.
       const lists = answerFrom(values, known);
       // The page refuses one that is cut, and never gets hundreds of MB of it.
@@ -88,10 +99,14 @@ function workFor(port: MessagePort, program: RunnableProgram, first: number, lat
 
   port.onmessage = ({ data }) => {
     const order = data as RunOrder;
-    for (const name of order.gone) all.delete(name);
+    for (const name of order.gone) {
+      all.delete(name);
+    }
     const series = all.get(order.series) ?? new Series();
     // We do not have what the page thinks. Without "begins" it ends this Worker, and sends all of it to another one.
-    if (series.length < order.from) return;
+    if (series.length < order.from) {
+      return;
+    }
     all.set(order.series, series);
     // In a task of its own, after everything that the script has left behind: a loop that a promise starts holds it back.
     later(startOn(order, series));
@@ -112,9 +127,13 @@ export function startPart(global: WorkerGlobal, seal: (global: object) => void):
     let hasPort = false;
     // It comes after this task, and then nobody can set it any more.
     global.onmessage = ({ ports: [port] }) => {
-      if (hasPort || !port) return;
+      if (hasPort || !port) {
+        return;
+      }
       hasPort = true;
-      if (flaw === null) workFor(port, program, first, (run) => void wait(run, 0));
+      if (flaw === null) {
+        workFor(port, program, first, (run) => void wait(run, 0));
+      }
       port.postMessage((flaw === null ? { is: 'ready' } : { is: 'unsafe', why: flaw }) satisfies FromWorker);
     };
     flaw = flawOf(global, () => seal(global));

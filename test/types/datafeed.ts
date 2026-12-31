@@ -51,8 +51,10 @@ export function write({ state }: Chart): void {
   state.interval = '1h';
   // @ts-expect-error a list of the chart
   state.info?.intervals.sort();
-  // @ts-expect-error
-  if (state.info) state.info.tickSize = 1;
+  if (state.info) {
+    // @ts-expect-error
+    state.info.tickSize = 1;
+  }
 }
 
 // --- what a datafeed threw, also in an app with the library of ES2020, as which test/package.ts compiles this

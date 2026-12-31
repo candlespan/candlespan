@@ -55,19 +55,29 @@ export function layoutsMenu(
   /** Where the layouts of the trader are, if there is something to say. */
   const status = (): string | null => {
     const { savedAt, onlyOnThisPage, saving, loading, problem, onlyHere } = store.state;
-    if (onlyOnThisPage) return text('Only on this page');
-    if (saving === 'waiting')
+    if (onlyOnThisPage) {
+      return text('Only on this page');
+    }
+    if (saving === 'waiting') {
       return problem
         ? text('Not saved. {problem}', { problem: text(problem.text, problem.values) })
         : text('Not saved. Trying again');
-    if (loading === 'not-loaded')
+    }
+    if (loading === 'not-loaded') {
       return savedAt === null
         ? text('Layouts are not loaded. Nothing was deleted. Trying again')
         : text('Layouts may be old. Trying again');
-    if (saving === 'saving') return text('Saving');
+    }
+    if (saving === 'saving') {
+      return text('Saving');
+    }
     // It is still on the screen, and the next change stores it again.
-    if (store.state.open !== null && !openOne()) return text('Deleted on another device');
-    if (savedAt === null) return null;
+    if (store.state.open !== null && !openOne()) {
+      return text('Deleted on another device');
+    }
+    if (savedAt === null) {
+      return null;
+    }
     const time = { time: written(savedAt) };
     return onlyHere ? text('Saved {time}, only in this browser', time) : text('Saved {time}', time);
   };
@@ -131,15 +141,20 @@ export function layoutsMenu(
       {
         take(typed) {
           const name = typed.trim();
-          if (!name) return text('A layout needs a name');
-          if (name !== start && store.state.layouts.some((each) => nameOf(each) === name))
+          if (!name) {
+            return text('A layout needs a name');
+          }
+          if (name !== start && store.state.layouts.some((each) => nameOf(each) === name)) {
             return text('There is a layout with this name');
+          }
           take(name);
           return null;
         },
         close(hadFocus) {
           next = undefined;
-          if (hadFocus) focus();
+          if (hadFocus) {
+            focus();
+          }
         },
       },
     );
@@ -159,30 +174,38 @@ export function layoutsMenu(
     };
     next = openMenu(at.host, { ...at.place(WIDTH), zIndex: '2' }, list, {
       pick(key) {
-        if (key === 'back') return button.open(at);
+        if (key === 'back') {
+          return button.open(at);
+        }
         store.goBack(id, Number(key));
         removed();
       },
       close(hadFocus) {
         next = undefined;
-        if (hadFocus) at.focus();
+        if (hadFocus) {
+          at.focus();
+        }
       },
     });
   };
 
   const run = (action: Action, at: MenuOpener) => {
     const open = openOne();
-    if (action === 'undo') store.undo();
-    else if (action === 'copy')
+    if (action === 'undo') {
+      store.undo();
+    } else if (action === 'copy') {
       askName(at, text('New layout from this one'), text('Create'), '', (name) => store.create(name));
-    else if (action === 'empty')
+    } else if (action === 'empty') {
       askName(at, text('New empty layout'), text('Create'), '', (name) => store.create(name, 'page'));
-    else if (!open) return;
-    else if (action === 'rename')
+    } else if (!open) {
+      return;
+    } else if (action === 'rename') {
       askName(at, text('Rename'), text('Save'), nameOf(open), (name) => store.rename(open.id, name));
-    else if (action === 'always') store.setAlways(open.id, open.always === null ? state.symbol : null);
-    else if (action === 'earlier') store.earlier(open.id).then((all) => showEarlier(open.id, all, at), reportError);
-    else {
+    } else if (action === 'always') {
+      store.setAlways(open.id, open.always === null ? state.symbol : null);
+    } else if (action === 'earlier') {
+      store.earlier(open.id).then((all) => showEarlier(open.id, all, at), reportError);
+    } else {
       store.remove(open.id);
       removed();
     }
@@ -194,8 +217,11 @@ export function layoutsMenu(
       phone: true,
       kind: 'word',
       pick(key, at) {
-        if (key.startsWith(LAYOUT)) store.open(key.slice(LAYOUT.length));
-        else run(key as Action, at);
+        if (key.startsWith(LAYOUT)) {
+          store.open(key.slice(LAYOUT.length));
+        } else {
+          run(key as Action, at);
+        }
       },
     },
     { name: '', caption: '', items: [] },

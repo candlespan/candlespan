@@ -18,7 +18,9 @@ export function priceText(price: number, tickSize: number | undefined, { locale 
 }
 
 export function crossingText(when: Crossing, { text }: Pick<Words, 'text'>): string {
-  if (when === 'up') return text('Crosses up');
+  if (when === 'up') {
+    return text('Crosses up');
+  }
   return when === 'down' ? text('Crosses down') : text('Reaches');
 }
 
@@ -27,12 +29,24 @@ export const coverageText = ({ text }: Pick<Words, 'text'>) =>
   text('Only while this page is open and shows this symbol. Prices can be missed.');
 
 export function reasonText(reason: Reason, { text }: Pick<Words, 'text'>): string | null {
-  if (reason === 'check') return text('Prices have changed since. Check the price');
-  if (reason === 'unsure') return text('Cannot be compared with the prices of then. Check the price');
-  if (reason === 'failing') return text('Not watched: no prices come. Trying again');
-  if (reason === 'unsaved') return text('Has reached its price, but this cannot be saved. Trying again');
-  if (reason === 'waiting') return text('Waiting for prices');
-  if (reason === 'missed') return text('The price was there while nobody watched. Waits for the next time');
+  if (reason === 'check') {
+    return text('Prices have changed since. Check the price');
+  }
+  if (reason === 'unsure') {
+    return text('Cannot be compared with the prices of then. Check the price');
+  }
+  if (reason === 'failing') {
+    return text('Not watched: no prices come. Trying again');
+  }
+  if (reason === 'unsaved') {
+    return text('Has reached its price, but this cannot be saved. Trying again');
+  }
+  if (reason === 'waiting') {
+    return text('Waiting for prices');
+  }
+  if (reason === 'missed') {
+    return text('The price was there while nobody watched. Waits for the next time');
+  }
   return reason === 'elsewhere' ? text('Open this chart to watch here') : null;
 }
 

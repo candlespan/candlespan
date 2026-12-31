@@ -41,7 +41,9 @@ async function add(page: Page, id: string, options: Added = {}) {
       box.append(document.createElement('input'));
       box.querySelector('input')!.style.marginBottom = `${below}px`;
       window.removals = { ...window.removals, [id]: window.studies[by]!.seen.chart!.addElement(place, box) };
-      if (focus) box.querySelector('input')!.focus();
+      if (focus) {
+        box.querySelector('input')!.focus();
+      }
     },
     { id, ...options },
   );
@@ -213,7 +215,11 @@ test('the last element goes: the page is as before', async ({ page }) => {
   await page.evaluate(() => {
     const chart = window.chart.box.querySelector('[role=group]')!;
     const moves = new MutationObserver((records) => {
-      for (const { addedNodes } of records) if ([...addedNodes].includes(chart)) window.active.add(records);
+      for (const { addedNodes } of records) {
+        if ([...addedNodes].includes(chart)) {
+          window.active.add(records);
+        }
+      }
     });
     window.active = new Set();
     moves.observe(window.chart.box, { childList: true, subtree: true });
@@ -344,8 +350,9 @@ test('a page with a CSS reset, a flex container and direction: rtl', async ({ pa
       justifyContent: 'center',
     });
     // Only these two are not of the chart.
-    for (const each of document.querySelectorAll<HTMLElement>('#ticket, #menu'))
+    for (const each of document.querySelectorAll<HTMLElement>('#ticket, #menu')) {
       Object.assign(each.style, { padding: '0' });
+    }
   });
   expect(await look()).toEqual(before);
 });
@@ -406,7 +413,9 @@ test('destroy leaves nothing, and the observer is off', async ({ page }) => {
         };
         const { box, chart, errors } = harness.mount();
         const change = (modules: ReturnType<typeof harness.study>[]) => chart.update({ modules });
-        if (event === 'leave') change([harness.study('test', { attach })]);
+        if (event === 'leave') {
+          change([harness.study('test', { attach })]);
+        }
         act[event] = () => chart.destroy();
         change(event === 'enter' ? [harness.study('test', { attach })] : []);
         return [window.observed(), box.children.length, errors.length];

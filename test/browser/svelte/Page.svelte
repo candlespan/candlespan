@@ -32,7 +32,9 @@
   let asked: PageProps | undefined;
   export const { attach, chart } = chartAttachment<ModuleEntry>(() => {
     // Svelte asks twice for a new element. svelte.spec.ts has the number.
-    if (asked !== given) seen.component++;
+    if (asked !== given) {
+      seen.component++;
+    }
     asked = given;
     const { className: _, style: __, ...options } = given;
     return hasNews ? { ...options, modules: [...options.modules!, ...news] } : options;

@@ -66,7 +66,9 @@ export const chartRoot = (page: Page) => page.locator('[role=group]');
 
 /** Opens the settings of an indicator with this name, as with the keyboard. That of the main pane is in the list. */
 export async function openForm(page: Page, name: string, which: 'first' | 'last' = 'first'): Promise<void> {
-  if (!(await button(page, `Settings of ${name}`).count())) await openList(page);
+  if (!(await button(page, `Settings of ${name}`).count())) {
+    await openList(page);
+  }
   await button(page, `Settings of ${name}`)[which]().focus();
   await page.keyboard.press('Enter');
   await expect(form(page)).toBeVisible();

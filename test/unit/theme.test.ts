@@ -42,7 +42,9 @@ test('dark is the look of the core, and light has the same fields', () => {
   expect(Object.keys(light)).toEqual(Object.keys(dark));
   for (const { fontFamily, controls, ...colors } of [dark, light]) {
     expect(fontFamily).toContain('sans-serif');
-    for (const color of Object.values(colors)) expect(color).toMatch(/^#[0-9a-f]{6}$/);
+    for (const color of Object.values(colors)) {
+      expect(color).toMatch(/^#[0-9a-f]{6}$/);
+    }
     expect(Object.isFrozen(controls)).toBe(true);
   }
 });
@@ -50,11 +52,15 @@ test('dark is the look of the core, and light has the same fields', () => {
 test('up and down can be read on the background, in both pairs', () => {
   for (const [name, base] of Object.entries({ dark, light }) as ['dark' | 'light', Theme][]) {
     for (const { up, down, background } of [base, { ...base, ...greenRed[name] }]) {
-      for (const color of [up, down]) expect(contrast(readColor(color), readColor(background))).toBeGreaterThan(4.5);
+      for (const color of [up, down]) {
+        expect(contrast(readColor(color), readColor(background))).toBeGreaterThan(4.5);
+      }
     }
   }
 });
 
 test('nobody can change dark or light for the other charts of the page', () => {
-  for (const each of [dark, light] as Theme[]) expect(() => (each.up = '#ffffff')).toThrow(TypeError);
+  for (const each of [dark, light] as Theme[]) {
+    expect(() => (each.up = '#ffffff')).toThrow(TypeError);
+  }
 });

@@ -58,7 +58,9 @@ export function setSteps(host: StepsHost): Steps {
     problem = reason;
     isMissed = step !== from;
     host.refresh(isMissed ? undefined : 'name');
-    if (isMissed) host.missed(reason);
+    if (isMissed) {
+      host.missed(reason);
+    }
   };
   const find = (id: string) => host.now().available.find((item) => item.id === id);
   const titled = ({ title, hidden }: PlannedRow) => (hidden ? `${title} (${text('hidden')})` : title);
@@ -68,13 +70,17 @@ export function setSteps(host: StepsHost): Steps {
   /** Goes on once it is stored. A step that somebody has left meanwhile does not come back, but why it was not stored is said there too. */
   const write = (run: () => Promise<SetItem | void>, done: (item: SetItem | void) => void) => {
     const from = step;
-    if (writing.has(from)) return;
+    if (writing.has(from)) {
+      return;
+    }
     writing.add(from);
     problem = '';
     run().then(
       (item) => {
         writing.delete(from);
-        if (step === from) done(item);
+        if (step === from) {
+          done(item);
+        }
       },
       (cause: unknown) => {
         writing.delete(from);
@@ -94,8 +100,11 @@ export function setSteps(host: StepsHost): Steps {
 
   const use = (item: SetItem) =>
     attempt(() => {
-      if (host.use(item)) go({ is: 'check', id: item.id });
-      else host.close();
+      if (host.use(item)) {
+        go({ is: 'check', id: item.id });
+      } else {
+        host.close();
+      }
     });
 
   const list = (): Scene => {
@@ -211,7 +220,9 @@ export function setSteps(host: StepsHost): Steps {
   };
   const stored = (item: SetItem | void) => {
     go(LIST, item?.id);
-    if (item) host.say(text('{name} is saved', { name: item.name }));
+    if (item) {
+      host.say(text('{name} is saved', { name: item.name }));
+    }
   };
   const save = () =>
     named(
@@ -398,12 +409,20 @@ export function setSteps(host: StepsHost): Steps {
 
   return {
     scene() {
-      if (step.is === 'list') return list();
-      if (step.is === 'save') return save();
+      if (step.is === 'list') {
+        return list();
+      }
+      if (step.is === 'save') {
+        return save();
+      }
       const item = find(step.id);
-      if (item) return scenes[step.is](item);
+      if (item) {
+        return scenes[step.is](item);
+      }
       // Taken away meanwhile. If it was here, the end of the write says so.
-      if (!writing.has(step)) step = LIST;
+      if (!writing.has(step)) {
+        step = LIST;
+      }
       return list();
     },
     reset() {

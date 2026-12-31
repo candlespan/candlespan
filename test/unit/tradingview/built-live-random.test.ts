@@ -67,11 +67,16 @@ async function run(market: Market, seed: number) {
     ({ answer, fail }) => {
       const early = chance(0.5);
       const done = () => (chance(0.15) ? fail() : answer(early));
-      if (chance(0.3)) done();
-      else setTimeout(done, random() * (chance(0.05) ? 1_500_000 : 90_000));
+      if (chance(0.3)) {
+        done();
+      } else {
+        setTimeout(done, random() * (chance(0.05) ? 1_500_000 : 90_000));
+      }
     },
   );
-  if (chance(0.7)) feed.cap = 60; // a long outage then takes several pages
+  if (chance(0.7)) {
+    feed.cap = 60; // a long outage then takes several pages
+  }
   const adapter = fromTradingViewDatafeed(feed, { builtIntervals: true });
   // Half of the time both charts get one symbol object.
   let shared: ReturnType<Datafeed['resolveSymbol']> | undefined;
@@ -93,7 +98,7 @@ async function run(market: Market, seed: number) {
     const [open] = buildBars([last], '5m', calendar);
     const minute = Math.floor((random() * (last.time - open!.time)) / 60_000);
     const price = 50 + random() * 100;
-    if (open!.time < last.time)
+    if (open!.time < last.time) {
       feed.tick({
         time: open!.time + minute * 60_000,
         open: price,
@@ -102,34 +107,56 @@ async function run(market: Market, seed: number) {
         close: price,
         volume: 7,
       });
+    }
   };
   let checks = 0;
 
   for (const bar of live) {
     // Mostly ahead of the clock by less than a minute, so requests are answered between ticks.
-    if (bar.time > Date.now()) await vi.advanceTimersByTimeAsync(bar.time - Date.now());
+    if (bar.time > Date.now()) {
+      await vi.advanceTimersByTimeAsync(bar.time - Date.now());
+    }
     for (const state of states(bar)) {
       feed.tick(state);
       // A chart cannot know of a correction between its first page and its subscription.
-      if (chance(0.05) && feed.listeners.size === charts.length) correct(state);
+      if (chance(0.05) && feed.listeners.size === charts.length) {
+        correct(state);
+      }
       for (const listener of [...feed.listeners.values()]) {
         if (listener.losing) {
           listener.losing--;
-          if (!listener.losing) listener.onReset();
-        } else if (chance(0.01)) listener.losing = Math.ceil(random() * (chance(0.2) ? 400 : 20));
-        else if (chance(0.005)) listener.onReset();
+          if (!listener.losing) {
+            listener.onReset();
+          }
+        } else if (chance(0.01)) {
+          listener.losing = Math.ceil(random() * (chance(0.2) ? 400 : 20));
+        } else if (chance(0.005)) {
+          listener.onReset();
+        }
       }
       for (const chart of charts) {
-        if (chance(0.002)) chart.loader.load('X', chart.interval);
-        if (chance(0.01)) chart.loader.needOlder();
-        if (chance(0.01)) chart.loader.retry();
+        if (chance(0.002)) {
+          chart.loader.load('X', chart.interval);
+        }
+        if (chance(0.01)) {
+          chart.loader.needOlder();
+        }
+        if (chance(0.01)) {
+          chart.loader.retry();
+        }
       }
       await tick(random() * 25);
-      if (!chance(CHECKED)) continue; // comparing after every tick is slow
+      if (!chance(CHECKED)) {
+        continue; // comparing after every tick is slow
+      }
       // Bars between the first page and the subscription are only noticed with the first tick.
-      if ([...feed.listeners.values()].some((listener) => listener.losing || !listener.heard)) continue;
+      if ([...feed.listeners.values()].some((listener) => listener.losing || !listener.heard)) {
+        continue;
+      }
       for (const chart of charts) {
-        if (!chart.live()) continue;
+        if (!chart.live()) {
+          continue;
+        }
         checks++;
         expect(difference(chart, 600), `seed ${seed}, ${chart.interval}`).toBeNull();
       }
@@ -138,7 +165,9 @@ async function run(market: Market, seed: number) {
 
   feed.reply = ({ answer }) => answer();
   for (const listener of [...feed.listeners.values()]) {
-    if (listener.losing) listener.onReset();
+    if (listener.losing) {
+      listener.onReset();
+    }
     listener.losing = 0;
   }
   await tick(3600);
@@ -156,7 +185,9 @@ test.each(MARKETS)(
   '$name: live bars equal the bars built from history, whatever is lost, late or reloaded',
   async (market) => {
     let checks = 0;
-    for (let seed = 1; seed <= 2; seed++) checks += await run(market, seed);
+    for (let seed = 1; seed <= 2; seed++) {
+      checks += await run(market, seed);
+    }
     expect(checks).toBeGreaterThan(50);
   },
 );

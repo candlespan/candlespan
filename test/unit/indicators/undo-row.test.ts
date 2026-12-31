@@ -160,7 +160,9 @@ test('`validate` changes what can be added while another one is added: the remov
   const checked: typeof ema = defineIndicator({
     ...ema,
     validate() {
-      if (++calls === 3) list.setAvailable([sma, rsi, checked]);
+      if (++calls === 3) {
+        list.setAvailable([sma, rsi, checked]);
+      }
       return null;
     },
   });

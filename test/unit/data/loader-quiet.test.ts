@@ -92,7 +92,9 @@ test('a datafeed that is connected at once and says so is asked once', async () 
 test('a chart that its page removes as soon as it is live asks for nothing', async () => {
   const t = setup(range(1, 2));
   t.react.onState = (state) => {
-    if (state.kind === 'ready') t.loader.destroy();
+    if (state.kind === 'ready') {
+      t.loader.destroy();
+    }
   };
   t.loader.load('AAPL', '1m');
   await flush();

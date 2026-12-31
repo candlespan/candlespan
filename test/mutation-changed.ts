@@ -16,7 +16,9 @@ const LEAST = 75;
 export function changedLines(diff: string): string[] {
   let file = '';
   return diff.split('\n').flatMap((line) => {
-    if (line.startsWith('+++ b/')) file = line.slice('+++ b/'.length);
+    if (line.startsWith('+++ b/')) {
+      file = line.slice('+++ b/'.length);
+    }
     const [, start, count = '1'] = /^@@ -\S+ \+(\d+)(?:,(\d+))? @@/.exec(line) ?? [];
     return start && count !== '0' ? [`${file}:${start}-${Number(start) + Number(count) - 1}`] : [];
   });
@@ -25,9 +27,9 @@ export function changedLines(diff: string): string[] {
 const at = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 
 /**
- * The lines of src/ that the last commit of a branch has and `base` had not, where the branch began. The old code gets the format of today
- * first, so a line whose format alone is new does not count, and one that says something else does. Nor does one count that only stands
- * further in or out. shortcut: git cannot leave out the indentation alone, so more or fewer spaces inside of a text do not count either.
+ * The lines of src/ that the last commit of a branch has and `base` had not, where the branch began. The old code gets the braces and the
+ * format of today first, so a line whose format alone is new does not count, and one that says something else does. Nor does one count that
+ * only stands further in or out. shortcut: git cannot leave out the indentation alone, so more or fewer spaces inside of a text do not count either.
  */
 export function changedSince(base: string, repository = at('')): string[] {
   const git = (...args: string[]) => execFileSync('git', args, { cwd: repository, maxBuffer: 2 ** 28 });
@@ -39,6 +41,11 @@ export function changedSince(base: string, repository = at('')): string[] {
     ] as const) {
       mkdirSync(join(folder, name));
       execFileSync('tar', ['-x', '-C', join(folder, name)], { input: git('archive', commit, 'src') });
+    }
+    const braces = [at('node_modules/oxlint/bin/oxlint'), '-A', 'all', '-D', 'curly', '--fix', 'old/src'];
+    // Each pass writes those of an `if` that stands in one of the pass before.
+    for (let pass = 0; pass < 4; pass++) {
+      spawnSync(process.execPath, braces, { cwd: folder });
     }
     execFileSync(process.execPath, [at('node_modules/oxfmt/bin/oxfmt'), '-c', at('.oxfmtrc.jsonc'), 'old/src'], {
       cwd: folder,
@@ -57,7 +64,9 @@ export function changedSince(base: string, repository = at('')): string[] {
       encoding: 'utf8',
       maxBuffer: 2 ** 28,
     });
-    if (status !== 0 && status !== 1) throw new Error(`git diff failed: ${stderr}`);
+    if (status !== 0 && status !== 1) {
+      throw new Error(`git diff failed: ${stderr}`);
+    }
     return changedLines(stdout).filter((lines) => lines.includes('.ts:'));
   } finally {
     rmSync(folder, { recursive: true });
@@ -86,10 +95,11 @@ async function check(base: string): Promise<boolean> {
 
   if (process.env.GITHUB_ACTIONS) {
     const tell = (kind: string, title: string, those: Mutant[]) => {
-      for (const { fileName, location, mutatorName } of those)
+      for (const { fileName, location, mutatorName } of those) {
         console.log(
           `::${kind} file=${relative('', fileName)},line=${location.start.line},title=${title}::${mutatorName}`,
         );
+      }
     };
     tell(isEnough ? 'warning' : 'error', 'No unit test notices when this breaks', survived);
     tell('notice', 'No unit test runs this', unseen);
@@ -97,11 +107,14 @@ async function check(base: string): Promise<boolean> {
   console.log(
     `Of the changed lines ${noticed.length} mutants were noticed, ${survived.length} were not, and no unit test runs ${unseen.length}.`,
   );
-  if (!isEnough)
+  if (!isEnough) {
     console.error(
       `Less than ${LEAST}% were noticed. The list above shows each one that was not: CONTRIBUTING.md says what to do.`,
     );
+  }
   return isEnough;
 }
 
-if (import.meta.main && !(await check(process.argv[2] ?? 'origin/main'))) process.exitCode = 1;
+if (import.meta.main && !(await check(process.argv[2] ?? 'origin/main'))) {
+  process.exitCode = 1;
+}

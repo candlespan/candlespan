@@ -59,7 +59,9 @@ export function more(): ChartModule<'more'> {
             close(hadFocus) {
               open = undefined;
               setState(opener, 'aria-expanded', false);
-              if (hadFocus) at.focus();
+              if (hadFocus) {
+                at.focus();
+              }
             },
           },
         );
@@ -67,9 +69,13 @@ export function more(): ChartModule<'more'> {
       };
       opener.addEventListener('click', () => {
         // Beside the opener stands the list, or what one of its items has opened in its place.
-        if (root.childElementCount === 1) return show();
+        if (root.childElementCount === 1) {
+          return show();
+        }
         open?.close();
-        for (const each of folded) each.close?.();
+        for (const each of folded) {
+          each.close?.();
+        }
         at.focus();
       });
 
@@ -83,7 +89,9 @@ export function more(): ChartModule<'more'> {
         for (const { element, folded, display } of taken) {
           element.style.display = display;
           folded.hide(false);
-          if (isCapsule(element.parentElement)) element.parentElement.style.display = 'flex';
+          if (isCapsule(element.parentElement)) {
+            element.parentElement.style.display = 'flex';
+          }
         }
         taken = [];
       };
@@ -91,7 +99,9 @@ export function more(): ChartModule<'more'> {
       const fold = () => {
         const row = root.parentElement;
         // In a hidden chart nothing has a size.
-        if (!row?.clientWidth) return;
+        if (!row?.clientWidth) {
+          return;
+        }
         const before = folded;
         const active = focusedIn(root);
         putBack();
@@ -107,21 +117,28 @@ export function more(): ChartModule<'more'> {
             const next = all.pop()!;
             next.folded.hide(true);
             // Or an empty one would still take a gap. What opens in it has its place from the dock.
-            if (next.element.style.display !== 'none') next.element.style.display = 'contents';
+            if (next.element.style.display !== 'none') {
+              next.element.style.display = 'contents';
+            }
             taken = [next, ...taken];
             const capsule = next.element.parentElement;
             if (
               isCapsule(capsule) &&
               [...capsule.children].every((child) => taken.some(({ element }) => element === child))
-            )
+            ) {
               capsule.style.display = 'contents';
+            }
           }
         }
         folded = taken.map((each) => each.folded);
         const isSame = before.length === folded.length && before.every((each, i) => each === folded[i]);
-        if (!isSame) open?.close();
+        if (!isSame) {
+          open?.close();
+        }
         // The one with the focus is in the list now.
-        if (active && row.contains(active) && !active.getClientRects().length) (folded.length ? at : { focus }).focus();
+        if (active && row.contains(active) && !active.getClientRects().length) {
+          (folded.length ? at : { focus }).focus();
+        }
       };
 
       // A frame later: the browser reports a size that changes again inside of the observer as an error of the page.
@@ -132,10 +149,19 @@ export function more(): ChartModule<'more'> {
         row = root.parentElement;
         sizes.disconnect();
         buttons.disconnect();
-        if (!row) return;
-        for (const each of [row, ...row.children])
-          if (each === row || isCapsule(each)) buttons.observe(each, { childList: true });
-        for (const each of [row, ...row.children, ...partsOf(row)]) if (each !== root) sizes.observe(each);
+        if (!row) {
+          return;
+        }
+        for (const each of [row, ...row.children]) {
+          if (each === row || isCapsule(each)) {
+            buttons.observe(each, { childList: true });
+          }
+        }
+        for (const each of [row, ...row.children, ...partsOf(row)]) {
+          if (each !== root) {
+            sizes.observe(each);
+          }
+        }
         fold();
       };
       addElement('end', root);

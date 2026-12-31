@@ -83,7 +83,9 @@ test('a market that stands still: scrolling and an older page change no color', 
       drawType(layerOf(), { ...view, bars, from, to: bars.length - 1, complete }).map(({ color }) => color);
     const all = colors(100, bars, true);
     expect(all).toHaveLength(2 * 200);
-    for (let from = 101; from < 300; from++) expect(colors(from, bars, true)).toEqual(all.slice(2 * (from - 100)));
+    for (let from = 101; from < 300; from++) {
+      expect(colors(from, bars, true)).toEqual(all.slice(2 * (from - 100)));
+    }
     expect(colors(64, still, false)).toEqual(all.slice(2 * 64));
   }
 });

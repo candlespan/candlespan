@@ -46,7 +46,9 @@ test('page down and page up go through the list and leave the page where it is',
   expect(await press('PageUp')).toBe(next);
   expect(await press('PageUp')).toBe(0);
   expect(await press('PageUp')).toBe(0);
-  for (let i = 0; i < 30; i++) await page.keyboard.press('PageDown');
+  for (let i = 0; i < 30; i++) {
+    await page.keyboard.press('PageDown');
+  }
   expect(await highlighted(page)).toBe(49);
   await nextFrame(page);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);

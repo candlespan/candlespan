@@ -91,7 +91,9 @@ export function openList(
       drawings.select(key, true);
       void goToDrawing({ show: showPlace }, drawings, key);
       // On a phone nobody would see it behind the list.
-      if (2 * panel.root.offsetWidth > (drawings.scene?.frame.width ?? 0)) panel.close();
+      if (2 * panel.root.offsetWidth > (drawings.scene?.frame.width ?? 0)) {
+        panel.close();
+      }
     });
     const icons = (
       [
@@ -104,7 +106,9 @@ export function openList(
       let wasOn = false;
       const set = (isOn: boolean) => {
         setState(toggle, 'aria-pressed', isOn);
-        if (isOn === wasOn) return;
+        if (isOn === wasOn) {
+          return;
+        }
         wasOn = isOn;
         toggle.replaceChildren();
         icon(toggle, paths[Number(isOn)]!, { pointerEvents: 'none' });
@@ -136,7 +140,9 @@ export function openList(
           picker.append(words);
           drawnIcon = tool.icon;
         }
-        if (drawn) drawn.style.color = typeof drawing.inputs.color === 'string' ? drawing.inputs.color : '';
+        if (drawn) {
+          drawn.style.color = typeof drawing.inputs.color === 'string' ? drawing.inputs.color : '';
+        }
         const prices =
           tool.price === 'none'
             ? ''
@@ -198,10 +204,14 @@ export function openList(
     const { drawings: items, allHidden } = drawings.state;
     const isOther = asked !== null && asked !== drawings.symbolId;
     let hasLostFocus = isOther && foot.contains(focusedIn(foot));
-    if (isOther) asked = null;
+    if (isOther) {
+      asked = null;
+    }
     const isAsking = asked !== null;
     for (const key of [...rows.keys()]) {
-      if (items.some(({ drawing }) => drawing.key === key)) continue;
+      if (items.some(({ drawing }) => drawing.key === key)) {
+        continue;
+      }
       const { element } = rows.get(key)!;
       hasLostFocus ||= element.contains(focusedIn(element));
       rows.delete(key);
@@ -220,17 +230,24 @@ export function openList(
     const see = (element: HTMLElement, isSeen: boolean) => (element.style.display = isSeen ? 'flex' : 'none');
     see(hideAll, !isAsking);
     see(deleteAll, !isAsking && !isEmpty);
-    for (const element of [question, yes, no]) see(element, isAsking);
+    for (const element of [question, yes, no]) {
+      see(element, isAsking);
+    }
     setText(hideAll, text('Hide all'));
     setState(hideAll, 'aria-pressed', allHidden);
     setText(deleteAll, text('Delete all'));
     setText(question, isAsking ? text('Delete all drawings of this symbol? Locked ones stay.') : '');
     setText(yes, text('Delete all'));
     setText(no, text('Cancel'));
-    if (!hasLostFocus) return;
+    if (!hasLostFocus) {
+      return;
+    }
     // Or the focus would be nowhere, and then Escape does not reach the panel.
-    if (isEmpty) panel.focus();
-    else hideAll.focus({ preventScroll: true });
+    if (isEmpty) {
+      panel.focus();
+    } else {
+      hideAll.focus({ preventScroll: true });
+    }
   };
   show();
   panel.focus();

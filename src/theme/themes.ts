@@ -39,10 +39,14 @@ const loaded = new WeakMap<LoadTheme, Theme>();
 
 function load(start: LoadTheme): Promise<Theme> {
   const known = loads.get(start);
-  if (known) return known;
+  if (known) {
+    return known;
+  }
   const loading = (async () => {
     const theme = await start();
-    if (typeof theme !== 'object' || theme === null) throw new TypeError('what was loaded is no theme');
+    if (typeof theme !== 'object' || theme === null) {
+      throw new TypeError('what was loaded is no theme');
+    }
     loaded.set(start, theme);
     return theme;
   })();
@@ -68,17 +72,22 @@ function check(options: ThemesOptions<string>): void {
     {},
     options,
   );
-  if (typeof available !== 'object' || available === null)
+  if (typeof available !== 'object' || available === null) {
     throw new TypeError('themes: "available" has to be an object');
+  }
   for (const [name, theme] of Object.entries(available)) {
-    if (typeof theme === 'function' || (typeof theme === 'object' && theme !== null)) continue;
+    if (typeof theme === 'function' || (typeof theme === 'object' && theme !== null)) {
+      continue;
+    }
     throw new TypeError(`themes: "${name}" has to be a theme or a function that loads one`);
   }
   checkName(available, use);
 }
 
 function checkName(available: object, name: string): void {
-  if (Object.hasOwn(available, name)) return;
+  if (Object.hasOwn(available, name)) {
+    return;
+  }
   throw new RangeError(`themes: there is no "${name}", only ${Object.keys(available).join(', ') || 'an empty list'}`);
 }
 
@@ -96,7 +105,9 @@ export function themes<const Name extends string>(
       let empty = false;
 
       const show = () => {
-        if (!empty) return;
+        if (!empty) {
+          return;
+        }
         empty = false;
         chart.setTheme({ ...(schemeOfColor(background!) === 'dark' ? dark : light), background: background! });
       };
@@ -115,7 +126,9 @@ export function themes<const Name extends string>(
             giveUp = undefined;
           };
           const fail = (cause: unknown) => {
-            if (!waits) return;
+            if (!waits) {
+              return;
+            }
             end();
             const error = new Error(`The theme "${name}" cannot be used: ${reasonOf(cause)}`, { cause });
             show();
@@ -123,7 +136,9 @@ export function themes<const Name extends string>(
             reject(error);
           };
           const take = (theme: Theme) => {
-            if (!waits) return;
+            if (!waits) {
+              return;
+            }
             try {
               chart.checkTheme(theme);
             } catch (cause) {
@@ -138,8 +153,11 @@ export function themes<const Name extends string>(
           };
           const wanted = available[name] as Theme | LoadTheme;
           const here = typeof wanted === 'function' ? loaded.get(wanted) : wanted;
-          if (here) take(here);
-          else load(wanted as LoadTheme).then(take, fail);
+          if (here) {
+            take(here);
+          } else {
+            load(wanted as LoadTheme).then(take, fail);
+          }
         });
 
       use(first).catch(() => {}); // `onError` has heard of it

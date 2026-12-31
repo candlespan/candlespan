@@ -15,7 +15,9 @@ export const test = base.extend<{ logged: string[] }>({
         const reading = /GL Driver|willReadFrequently/.test(message.text());
         // Firefox tells when our part of a Worker tries whether a text can become code.
         const trying = message.text().includes('blocked a JavaScript eval (script-src)');
-        if (['error', 'warning'].includes(message.type()) && !reading && !trying) logged.push(message.text());
+        if (['error', 'warning'].includes(message.type()) && !reading && !trying) {
+          logged.push(message.text());
+        }
       });
       await use(logged);
       expect(logged).toEqual([]);

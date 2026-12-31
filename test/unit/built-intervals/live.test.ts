@@ -16,10 +16,14 @@ test('a datafeed that sends its last bars again with every update loses nothing 
   const t = await setup().chart(upTo(6));
   t.source.onBar(at(6));
   const again = [at(3), at(4), at(5)];
-  for (const each of again) t.source.onBar(each);
+  for (const each of again) {
+    t.source.onBar(each);
+  }
   t.source.onBar(at(6, 11));
   t.take();
-  for (const each of [...again, at(6, 12), ...again, at(6, 13)]) t.source.onBar(each);
+  for (const each of [...again, at(6, 12), ...again, at(6, 13)]) {
+    t.source.onBar(each);
+  }
   expect(t.take()).toEqual([built(0, 10, 12, 10, 12), built(0, 10, 13, 10, 13)]);
 });
 
@@ -38,11 +42,15 @@ test('a small bar of a closed bar that says nothing new is no mistake of the dat
 test.each(['a reconnect', 'a silent pause'])('corrections from before %s do not count after it', async (gap) => {
   const t = await setup().chart(upTo(6));
   t.source.onBar(at(6));
-  for (const minute of [1, 2]) t.source.onBar(at(minute, 11));
+  for (const minute of [1, 2]) {
+    t.source.onBar(at(minute, 11));
+  }
   if (gap === 'a reconnect') {
     t.source.onDisconnect();
     t.source.onReconnect();
-  } else await vi.advanceTimersByTimeAsync(31_000);
+  } else {
+    await vi.advanceTimersByTimeAsync(31_000);
+  }
   t.source.onBar(at(8));
   await t.load(upTo(8));
   t.take();
@@ -78,7 +86,9 @@ test('a page that ends before what a young market has already shown is refused',
   t.source.onReconnect();
   t.source.onBar(at(5));
   const page = t.load([at(-1)]).catch((error: Error) => error.message);
-  for (let i = 0; i < 3; i++) t.feed.pages.push([at(-1)]);
+  for (let i = 0; i < 3; i++) {
+    t.feed.pages.push([at(-1)]);
+  }
   await vi.advanceTimersByTimeAsync(7000);
   expect(await page).toContain('stale');
 });
@@ -90,7 +100,9 @@ test('what a short page has corrected counts more than the last seen state, whic
   t.source.onReconnect();
   const short = [...upTo(2), at(3, 50)];
   const page = t.load(short);
-  for (let i = 0; i < 3; i++) t.feed.pages.push(short);
+  for (let i = 0; i < 3; i++) {
+    t.feed.pages.push(short);
+  }
   await vi.advanceTimersByTimeAsync(7000);
   expect(await page).toEqual([built(0, 10, 50, 10, 12)]);
   expect(warned()).toEqual([expect.stringContaining('so the open 15m bar has its last seen state until a later load')]);
@@ -117,14 +129,18 @@ test('the page is told whether a late small bar is of a closed bar or makes the 
   vi.mocked(console.warn).mockClear();
   const open = await setup().chart(upTo(6));
   open.source.onBar(at(6));
-  for (const minute of [1, 2, 3]) open.source.onBar(at(minute, 20 + minute));
+  for (const minute of [1, 2, 3]) {
+    open.source.onBar(at(minute, 20 + minute));
+  }
   expect(warned()).toEqual([expect.stringContaining('so the price of the 15m bar stands still')]);
 });
 
 test('a third correction in a row, which waits for a new price, is in the closed bar when the next one begins', async () => {
   const t = await setup().chart(upTo(14));
   t.source.onBar(at(14));
-  for (const minute of [1, 2, 3]) t.source.onBar(at(minute, 20 + minute));
+  for (const minute of [1, 2, 3]) {
+    t.source.onBar(at(minute, 20 + minute));
+  }
   t.take();
   t.source.onBar(at(15));
   expect(t.take()).toEqual([built(0, 10, 23, 10, 10), built(15, 10, 10, 10, 10)]);
@@ -135,7 +151,9 @@ test('a third correction in a row, which waits for a new price, is in the closed
 test('after five corrections in a row the price stands still, and the next bar asks for a repair alone', async () => {
   const t = await setup().chart(upTo(14));
   t.source.onBar(at(14));
-  for (const minute of [1, 2, 3, 4, 5]) t.source.onBar(at(minute, 20 + minute));
+  for (const minute of [1, 2, 3, 4, 5]) {
+    t.source.onBar(at(minute, 20 + minute));
+  }
   t.take();
   t.source.onBar(at(15));
   expect(t.take()).toEqual(ASKED);

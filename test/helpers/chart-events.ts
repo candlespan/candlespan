@@ -68,13 +68,19 @@ export function* chartEvents(seed: number, count: number): Generator<ChartEvent>
   const append = (): number => {
     const last = bars.at(-1);
     const isOver = !last || last.closed === true;
-    if (!isOver) bars[bars.length - 1] = Object.freeze({ ...(pick(0, 2) ? last : other(last)), closed: true });
-    if (next >= whole.length) return bars.length;
+    if (!isOver) {
+      bars[bars.length - 1] = Object.freeze({ ...(pick(0, 2) ? last : other(last)), closed: true });
+    }
+    if (next >= whole.length) {
+      return bars.length;
+    }
     bars.push(whole[next++]!);
     return bars.length - (isOver ? 1 : 2);
   };
   const replace = (at: number, by: (bar: Bar) => Bar = other): number => {
-    if (at < 0 || !bars.length) return 0;
+    if (at < 0 || !bars.length) {
+      return 0;
+    }
     bars[at] = Object.freeze(by(bars[at]!));
     return at;
   };
@@ -88,7 +94,9 @@ export function* chartEvents(seed: number, count: number): Generator<ChartEvent>
     insertion: () => {
       const at = pick(1, Math.max(1, bars.length - 1));
       const [before, after] = [bars[at - 1], bars[at]];
-      if (!before || !after || after.time - before.time < 2) return bars.length;
+      if (!before || !after || after.time - before.time < 2) {
+        return bars.length;
+      }
       bars.splice(at, 0, Object.freeze({ ...other(before), time: Math.floor((before.time + after.time) / 2) }));
       return at;
     },
@@ -107,7 +115,9 @@ export function* chartEvents(seed: number, count: number): Generator<ChartEvent>
     'few bars': () => {
       bars = bars.slice(0, pick(0, 3));
       first = next = 400;
-      if (bars.length) next += pick(0, 5);
+      if (bars.length) {
+        next += pick(0, 5);
+      }
       bars = whole.slice(first, next);
     },
     'without volumes': () => void (bars = bars.map(({ volume: _, ...bar }) => Object.freeze(bar))),
@@ -135,7 +145,9 @@ export function* chartEvents(seed: number, count: number): Generator<ChartEvent>
     const name = roll < 4 ? 'tick' : roll < 7 ? 'append' : names[pick(0, names.length - 1)]!;
     const changedFrom = name === 'tick' ? tick() : name === 'append' ? append() : kinds[name]!();
     const isSame = shown.length === bars.length && shown.every((bar, at) => bar === bars[at]);
-    if (!isSame) shown = Object.freeze(bars.slice());
+    if (!isSame) {
+      shown = Object.freeze(bars.slice());
+    }
     yield {
       name,
       data: {

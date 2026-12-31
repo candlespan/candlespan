@@ -23,7 +23,9 @@ export function inside(
   ] as const;
   for (const [start, way, low, high] of sides) {
     if (way === 0) {
-      if (start < low || start > high) return null;
+      if (start < low || start > high) {
+        return null;
+      }
       continue;
     }
     const one = (low - start) / way;
@@ -40,7 +42,9 @@ type Corners = readonly (readonly [x: number, y: number])[];
 function heightsAt(corners: Corners, x: number): readonly number[] {
   return corners.flatMap(([x0, y0], i) => {
     const [x1, y1] = corners[(i + 1) % corners.length]!;
-    if (x < Math.min(x0, x1) || x > Math.max(x0, x1)) return [];
+    if (x < Math.min(x0, x1) || x > Math.max(x0, x1)) {
+      return [];
+    }
     return x0 === x1 ? [y0, y1] : [y0 + ((x - x0) / (x1 - x0)) * (y1 - y0)];
   });
 }

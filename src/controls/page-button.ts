@@ -42,21 +42,39 @@ export function buttonSettings(
   current: Partial<ButtonSettings> | undefined,
   changes: Partial<ButtonSettings>,
 ): ButtonSettings {
-  if (typeof changes !== 'object' || changes === null) throw wrong('options must be an object');
+  if (typeof changes !== 'object' || changes === null) {
+    throw wrong('options must be an object');
+  }
   const unknown = Object.keys(changes).find((key) => !(KNOWN as readonly string[]).includes(key));
-  if (unknown !== undefined) throw wrong(`unknown option "${unknown}"`);
+  if (unknown !== undefined) {
+    throw wrong(`unknown option "${unknown}"`);
+  }
   const next: Partial<ButtonSettings> = { ...DEFAULTS, ...current };
-  for (const key of KNOWN) if (key in changes) Object.assign(next, { [key]: changes[key] ?? DEFAULTS[key] });
+  for (const key of KNOWN) {
+    if (key in changes) {
+      Object.assign(next, { [key]: changes[key] ?? DEFAULTS[key] });
+    }
+  }
   const { label, icon, iconOnly, place, look, disabled, pressed } = next;
-  if (typeof label !== 'string' || !label.trim())
+  if (typeof label !== 'string' || !label.trim()) {
     throw wrong('"label" must be a text, also for a button with only an icon');
-  if (icon !== undefined && (typeof icon !== 'string' || !/^\s*m/i.test(icon)))
+  }
+  if (icon !== undefined && (typeof icon !== 'string' || !/^\s*m/i.test(icon))) {
     throw wrong('"icon" must be the "d" of an SVG path');
-  if (iconOnly && !icon) throw wrong('"iconOnly" needs an "icon"');
-  if (!isPlace(place)) throw wrong(noPlace(place));
-  if (look !== 'quiet' && look !== 'primary') throw wrong(`"look" must be "quiet" or "primary", got "${String(look)}"`);
+  }
+  if (iconOnly && !icon) {
+    throw wrong('"iconOnly" needs an "icon"');
+  }
+  if (!isPlace(place)) {
+    throw wrong(noPlace(place));
+  }
+  if (look !== 'quiet' && look !== 'primary') {
+    throw wrong(`"look" must be "quiet" or "primary", got "${String(look)}"`);
+  }
   for (const [key, value] of Object.entries({ iconOnly, disabled, pressed: pressed ?? false })) {
-    if (typeof value !== 'boolean') throw wrong(`"${key}" must be true or false`);
+    if (typeof value !== 'boolean') {
+      throw wrong(`"${key}" must be true or false`);
+    }
   }
   return next as ButtonSettings;
 }
@@ -97,18 +115,28 @@ export function pageButton(
       foldable(element, isPrimary ? null : folded);
       const { kind } = element.dataset;
       setKind(element, isPrimary ? undefined : now?.iconOnly ? 'icon' : 'word');
-      if (settings) show({ ...settings, label: text(settings.label), busy });
-      if (open !== undefined) setState(element, 'aria-expanded', open);
+      if (settings) {
+        show({ ...settings, label: text(settings.label), busy });
+      }
+      if (open !== undefined) {
+        setState(element, 'aria-expanded', open);
+      }
       // One of another kind goes out of its capsule, or into the one beside it.
-      if (settings?.place === place && element.dataset.kind === kind) return;
+      if (settings?.place === place && element.dataset.kind === kind) {
+        return;
+      }
       const hadFocus = focusedIn(element) === element;
       const before = remove;
       place = settings?.place;
       remove = () => {};
       before();
-      if (!settings) return;
+      if (!settings) {
+        return;
+      }
       remove = addElement(settings.place, element);
-      if (hadFocus) element.focus({ preventScroll: true });
+      if (hadFocus) {
+        element.focus({ preventScroll: true });
+      }
     },
   };
 }

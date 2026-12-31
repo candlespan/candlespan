@@ -81,7 +81,9 @@ test('a module that leaves while the older bars load moves nothing any more', as
     const { view } = chart.modules as unknown as { view: ViewApi };
     const { now } = view.times;
     const frames = async () => {
-      for (let i = 0; i < 5; i++) await new Promise(requestAnimationFrame);
+      for (let i = 0; i < 5; i++) {
+        await new Promise(requestAnimationFrame);
+      }
     };
     // Two pages back.
     const isShown = view.times.set({ from: now!.from - 400 * 86_400_000 });

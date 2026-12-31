@@ -6,7 +6,9 @@ const IN_USE =
 /** Whether a field or a list has the focus. shortcut: in a closed shadow root nobody sees it, let the chart tell it if a page has one. */
 function isInUse(): boolean {
   let active = document.activeElement;
-  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+  while (active?.shadowRoot?.activeElement) {
+    active = active.shadowRoot.activeElement;
+  }
   return !!active?.closest(IN_USE);
 }
 
@@ -15,7 +17,9 @@ export function pageHere(): PageHere {
   const pressed = new Set<number>();
   let waiting: (() => void) | undefined;
   const look = () => {
-    if (!waiting || pressed.size || isInUse()) return;
+    if (!waiting || pressed.size || isInUse()) {
+      return;
+    }
     const run = waiting;
     waiting = undefined;
     run();
@@ -26,7 +30,9 @@ export function pageHere(): PageHere {
     watch(seen) {
       const down = ({ pointerId, isPrimary }: PointerEvent) => {
         // A release that was lost would keep it waiting for ever.
-        if (isPrimary) pressed.clear();
+        if (isPrimary) {
+          pressed.clear();
+        }
         pressed.add(pointerId);
       };
       const up = ({ pointerId }: PointerEvent) => {

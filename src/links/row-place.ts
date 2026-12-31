@@ -21,14 +21,17 @@ export class RowPlace {
       }
       around.setPlace(place);
     }
-    if (around.place) around.place.holder.style.display = isShown ? 'block' : 'none';
+    if (around.place) {
+      around.place.holder.style.display = isShown ? 'block' : 'none';
+    }
   }
 
   /** What opens from them ends inside of the window. */
   private readonly measure = () => {
     for (const part of [this.around.row, this.around.dock]) {
-      if (part.isConnected)
+      if (part.isConnected) {
         part.style.setProperty('--candlespan-height', `${innerHeight - part.getBoundingClientRect().bottom}px`);
+      }
     }
   };
 }

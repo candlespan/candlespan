@@ -220,7 +220,9 @@ test('closed of a foreign bar goes nowhere, whatever it means there: served, bui
   const [served, built] = [handlers(), handlers()];
   t.datafeed.subscribeBars({ symbol: t.symbol, interval: '1m' }, served);
   t.datafeed.subscribeBars({ symbol: t.symbol, interval: '3m' }, built);
-  for (const { onTick } of t.feed.subscriptions) onTick({ ...minute(2, 11), closed: true });
+  for (const { onTick } of t.feed.subscriptions) {
+    onTick({ ...minute(2, 11), closed: true });
+  }
   expect(served.onBar.mock.calls).toStrictEqual([[minute(2, 11)]]);
   expect(built.onBar.mock.calls).toStrictEqual([[{ time: NOW, open: 10, high: 11, low: 10, close: 11 }]]);
 });
@@ -501,7 +503,9 @@ test.each([false, true])('a throwing subscribeBars is unsubscribed, also when th
   const unsubscribed: string[] = [];
   t.feed.unsubscribeBars = (listenerId) => {
     unsubscribed.push(listenerId);
-    if (throws) throw new Error('unknown listener');
+    if (throws) {
+      throw new Error('unknown listener');
+    }
   };
   expect(() => t.datafeed.subscribeBars({ symbol: t.symbol, interval: '1m' }, handlers())).toThrow('no socket');
   expect(unsubscribed).toEqual([id]);

@@ -24,7 +24,9 @@ for (const way of ['loaded by the page', 'loaded before it is added'] as const) 
         fillText.call(this, text, x, y);
       };
       CanvasRenderingContext2D.prototype.clearRect = function (...area) {
-        if (this.canvas.dataset.layer === 'overlay') texts.length = 0;
+        if (this.canvas.dataset.layer === 'overlay') {
+          texts.length = 0;
+        }
         clearRect.apply(this, area);
       };
     });
@@ -41,7 +43,9 @@ for (const way of ['loaded by the page', 'loaded before it is added'] as const) 
     await page.evaluate(async (way) => {
       const source = 'local("Verdana Bold"), local("Verdana-Bold"), local("Arial"), local("Liberation Sans")';
       const face = new FontFace('Broker', source, { sizeAdjust: '150%' } as FontFaceDescriptors);
-      if (way === 'loaded by the page') document.fonts.add(face);
+      if (way === 'loaded by the page') {
+        document.fonts.add(face);
+      }
       await face.load();
       document.fonts.add(face);
     }, way);

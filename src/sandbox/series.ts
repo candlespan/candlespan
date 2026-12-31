@@ -34,7 +34,9 @@ export class Series {
       Float64Array,
     ];
     const last = time.length - 1;
-    if (from === 0) this.calendar = undefined;
+    if (from === 0) {
+      this.calendar = undefined;
+    }
     const calendar = (this.calendar ??= calendarOf(market.timezone, market.interval));
     const added = Array.from(time, (at, i) => {
       const before = i ? time[i - 1]! : (this.bars[from - 1]?.time ?? NaN);
@@ -50,8 +52,12 @@ export class Series {
       );
     });
     this.bars = [...this.bars.slice(0, from), ...added];
-    if (from === 0) this.answers.clear();
-    for (const answer of this.answers.values()) answer.below = Math.min(answer.below, from);
+    if (from === 0) {
+      this.answers.clear();
+    }
+    for (const answer of this.answers.values()) {
+      answer.below = Math.min(answer.below, from);
+    }
     return this.bars;
   }
 
@@ -60,7 +66,9 @@ export class Series {
     const before = this.answers.get(key);
     this.answers.delete(key);
     this.answers.set(key, { values, below: this.bars.filter(({ closed }) => closed).length });
-    if (this.answers.size > MOST_ANSWERS) this.answers.delete(this.answers.keys().next().value!);
+    if (this.answers.size > MOST_ANSWERS) {
+      this.answers.delete(this.answers.keys().next().value!);
+    }
     return !before || firstChange(before.values, values, before.below) < 0;
   }
 }

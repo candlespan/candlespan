@@ -35,12 +35,16 @@ type Settings = ButtonSettings & Pick<Options, 'onPress'>;
 
 function withOptions(name: string, current: Settings | undefined, changes: Partial<Options>): Settings {
   const wrong = (reason: string) => new TypeError(`customButton "${name}": ${reason}`);
-  if (typeof changes !== 'object' || changes === null) throw wrong('options must be an object');
+  if (typeof changes !== 'object' || changes === null) {
+    throw wrong('options must be an object');
+  }
   const { onPress: _, ...own } = changes;
   const { onPress, ...before } = current ?? ({} as Partial<Settings>);
   const next = 'onPress' in changes ? changes.onPress : onPress;
   const settings = buttonSettings(wrong, before, own as Partial<ButtonSettings>);
-  if (typeof next !== 'function') throw wrong('"onPress" must be a function');
+  if (typeof next !== 'function') {
+    throw wrong('"onPress" must be a function');
+  }
   return { ...settings, onPress: next };
 }
 
@@ -52,7 +56,9 @@ export function customButton<const Name extends string>({
   name,
   ...options
 }: CustomButtonOptions<Name>): ChartModule<Name, CustomButtonApi> {
-  if (typeof name !== 'string' || !name) throw new TypeError('customButton: "name" must be a text');
+  if (typeof name !== 'string' || !name) {
+    throw new TypeError('customButton: "name" must be a text');
+  }
   const initial = withOptions(name, undefined, options);
   return {
     name,
@@ -72,16 +78,22 @@ export function customButton<const Name extends string>({
       const press = async () => {
         try {
           const result = settings.onPress(chart, life.signal);
-          if (!isPromise(result)) return;
+          if (!isPromise(result)) {
+            return;
+          }
           busy = true;
           show();
           await result;
         } catch (error) {
           // What the signal has stopped is no failure.
-          if (!life.signal.aborted) reportError(error);
+          if (!life.signal.aborted) {
+            reportError(error);
+          }
         } finally {
           busy = false;
-          if (!life.signal.aborted) show();
+          if (!life.signal.aborted) {
+            show();
+          }
         }
       };
       const button = pageButton(module, () => void press());
@@ -90,7 +102,9 @@ export function customButton<const Name extends string>({
       watch((next) => {
         const isSpoken = next.language === state?.language;
         state = next;
-        if (!isSpoken) show();
+        if (!isSpoken) {
+          show();
+        }
       });
       return {
         api: {

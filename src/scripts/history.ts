@@ -22,7 +22,9 @@ export function inPlace(values: unknown, first: number, count: number): unknown 
       : list;
   };
   const both = (list: unknown): unknown => {
-    if (!isObject(list) || !('colors' in list)) return placed(list);
+    if (!isObject(list) || !('colors' in list)) {
+      return placed(list);
+    }
     const { values, colors } = list as { readonly values?: unknown; readonly colors: unknown };
     return { values: placed(values), colors: placed(colors) };
   };
@@ -48,6 +50,8 @@ export class Measured {
     const isKnown = before !== undefined && before.warmup === warmup && bars < 2 * before.bars;
     this.all.delete(key);
     this.all.set(key, isKnown ? before : { bars, warmup });
-    if (this.all.size > MOST) this.all.delete(this.all.keys().next().value!);
+    if (this.all.size > MOST) {
+      this.all.delete(this.all.keys().next().value!);
+    }
   }
 }

@@ -19,8 +19,12 @@ async function open(page: Page): Promise<void> {
   errors.length = warnings.length = 0;
   page.on('pageerror', (error) => void errors.push(String(error)));
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-    if (message.text().includes('candlespan:')) warnings.push(message.text());
+    if (message.type() === 'error') {
+      errors.push(message.text());
+    }
+    if (message.text().includes('candlespan:')) {
+      warnings.push(message.text());
+    }
   });
   await page.clock.install({ time: NOW - 4 * 60_000 });
   await page.goto('/examples/gallery/built-intervals/');
@@ -69,7 +73,9 @@ test('five minutes make the candle, and a corrected minute is not added twice', 
 
   // Of the open candle each trade sends the newest minute again, and the volume is still that of its minutes.
   await page.getByRole('button', { name: 'The next candle' }).click();
-  for (let i = 0; i < 6; i++) await page.clock.fastForward(500);
+  for (let i = 0; i < 6; i++) {
+    await page.clock.fastForward(500);
+  }
   await expect(async () => {
     await frame(page);
     expect(Number((await candle(page)).at(-1))).toBe(

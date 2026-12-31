@@ -245,7 +245,9 @@ test('other words in the middle of a press: it still picks', async ({ page }) =>
   await openWith(page, typeButton(page));
   // On the icon and on the text, which are written anew.
   for (const part of [item(page, 'Candles').locator('svg'), menu(page).getByText('Candles', { exact: true })]) {
-    if (!(await menu(page).count())) await openWith(page, typeButton(page));
+    if (!(await menu(page).count())) {
+      await openWith(page, typeButton(page));
+    }
     await page.mouse.move(...(await middle(part)));
     await page.mouse.down();
     await showMenu(page, 'types', WITH_BARS);
@@ -377,7 +379,9 @@ test('forced colors: mark, line and the item under the focus can be seen', async
 test('a CSS reset on the page changes nothing', async ({ page }) => {
   await mountMenus(page);
   // With the keyboard, so both are open.
-  for (const button of [typeButton(page), scaleButton(page)]) await openWith(page, button);
+  for (const button of [typeButton(page), scaleButton(page)]) {
+    await openWith(page, button);
+  }
   await expect(menu(page)).toHaveCount(2);
   await page.evaluate(() => Promise.all(document.getAnimations().map(({ finished }) => finished)));
   const styles = () =>

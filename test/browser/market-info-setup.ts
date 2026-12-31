@@ -60,7 +60,9 @@ export async function mountMarket(
       const market: Window['market'] = (window.market = { clock, answer, tell() {}, pressed: [] });
       const source = {
         async info() {
-          if (!market.answer) throw new Error('503');
+          if (!market.answer) {
+            throw new Error('503');
+          }
           return market.answer;
         },
         watch(_symbol: string, tell: (changed: MarketInfo) => void) {

@@ -235,8 +235,9 @@ function wantedBy(input: DrawingInput, value: unknown): string | null {
       ? null
       : `a whole number from ${min} to ${max}`;
   }
-  if (input.type === 'color')
+  if (input.type === 'color') {
     return typeof value === 'string' && /^#[\da-f]{6}$/i.test(value) ? null : `a color like ${input.default}`;
+  }
   return input.options.includes(value as string) ? null : `one of ${input.options.join(', ')}`;
 }
 
@@ -244,7 +245,9 @@ function wantedBy(input: DrawingInput, value: unknown): string | null {
 export function checkInputs(tool: AnyTool, given: Readonly<Record<string, unknown>>): DrawingInputValues {
   const inputs: DrawingInputs = tool.inputs;
   const unknown = Object.keys(given).find((name) => !Object.hasOwn(inputs, name));
-  if (unknown !== undefined) throw new RangeError(`${tool.id}: there is no input "${unknown}"`);
+  if (unknown !== undefined) {
+    throw new RangeError(`${tool.id}: there is no input "${unknown}"`);
+  }
   return Object.freeze(
     Object.fromEntries(
       Object.entries(inputs).map(([name, input]) => {
@@ -252,7 +255,9 @@ export function checkInputs(tool: AnyTool, given: Readonly<Record<string, unknow
         const wanted = wantedBy(input, value);
         // A text has its quotes, or `got 2` would not say that it is no number.
         const got = typeof value === 'string' ? JSON.stringify(value) : String(value);
-        if (wanted) throw new RangeError(`${tool.id}: "${name}" has to be ${wanted}, got ${got}`);
+        if (wanted) {
+          throw new RangeError(`${tool.id}: "${name}" has to be ${wanted}, got ${got}`);
+        }
         return [name, value as number | string];
       }),
     ),

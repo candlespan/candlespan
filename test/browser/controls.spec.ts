@@ -153,8 +153,9 @@ test('a button of the page with its own rules for button and input does not chan
   const line = page.locator('.chart-box [data-part=legend-action] path');
   expect(await css(line, 'fill', 'stroke')).toEqual(['none', MUTED]);
   // What takes back the rules of the page takes the shape as well, where that is a property of CSS.
-  for (const each of await line.all())
+  for (const each of await line.all()) {
     expect(await each.evaluate((path: SVGPathElement) => path.getBBox().width)).toBeGreaterThan(5);
+  }
   await mountControls(page, { failed: true });
   await mark();
   await check('.chart-box button:text("Retry")', 1);
@@ -189,7 +190,9 @@ for (const [name, value] of [
     const isHit = () => page.evaluate(([x, y]) => window.chart.box.contains(document.elementFromPoint(x, y)), middle);
     expect(await isHit()).toBe(true);
     await page.evaluate(([name, value]) => window.chart.box.style.setProperty(name, value), [name, value] as const);
-    for (const part of parts) expect(await css(part, name)).toEqual([value]);
+    for (const part of parts) {
+      expect(await css(part, name)).toEqual([value]);
+    }
     expect(await isHit()).toBe(false);
     await page.mouse.click(...middle);
     await page.evaluate((name) => window.chart.box.style.removeProperty(name), name);
@@ -434,7 +437,9 @@ test('what Enter would take can be told from what the mouse is on', async ({ pag
   ]);
   await page.keyboard.press('Escape');
 
-  if (browserName !== 'chromium') return; // Playwright emulates forced colors only there.
+  if (browserName !== 'chromium') {
+    return; // Playwright emulates forced colors only there.
+  }
   await page.emulateMedia({ forcedColors: 'active' });
   await openSearch(page);
   await page.keyboard.press('ArrowDown');
@@ -522,7 +527,9 @@ test('an answer with more matches than limit says so, for the eye and for screen
   );
   await expect(page.getByRole('option')).toHaveCount(3);
   await expect(page.getByRole('listbox').getByText('First 3')).toHaveCount(0);
-  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowDown');
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press('ArrowDown');
+  }
   await expect(page.getByRole('option').first()).toHaveAttribute('aria-selected', 'true');
   await last.click();
   await expect(search(page)).toHaveValue('aa');
@@ -565,8 +572,9 @@ test('without modules the picture is the one of before', async ({ page }) => {
       harness.mount({ bare: true, chart: { modules: [harness.theme(theme)] } }),
     );
     charts.push(harness.mount({ bare: true }));
-    while (!charts.every(({ canvas }) => harness.count(canvas('base'), harness.dark.up)))
+    while (!charts.every(({ canvas }) => harness.count(canvas('base'), harness.dark.up))) {
       await new Promise(requestAnimationFrame);
+    }
     await new Promise(requestAnimationFrame);
     return charts.map(({ box, canvas }) => [
       canvas('base').toDataURL() + canvas('overlay').toDataURL(),

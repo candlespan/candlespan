@@ -108,7 +108,9 @@ export const priceAt = (page: Page, y: number) =>
 /** How many pixels of the line at this price are pink, on its left third where no label is. */
 export async function lineAt(page: Page, price: number): Promise<number> {
   const { y, width } = await heightOf(page, price);
-  if (!Number.isFinite(y)) return 0;
+  if (!Number.isFinite(y)) {
+    return 0;
+  }
   return page.evaluate(
     ({ y, width }) => {
       const [x, length, dpr] = [150, Math.round(width / 3) - 150, devicePixelRatio];
@@ -117,7 +119,11 @@ export async function lineAt(page: Page, price: number): Promise<number> {
         .getContext('2d')!
         .getImageData(x * dpr, (Math.round(y) - 2) * dpr, length * dpr, 4 * dpr);
       let found = 0;
-      for (let i = 0; i < data.length; i += 4) if (data[i]! > 200 && data[i + 1]! < 60 && data[i + 2]! > 200) found++;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i]! > 200 && data[i + 1]! < 60 && data[i + 2]! > 200) {
+          found++;
+        }
+      }
       return found;
     },
     { y, width },

@@ -240,8 +240,9 @@ test('a note and late are read inside of the guard, and an empty note is none', 
     note: { text: '5', kind: 'quiet' },
     values: [{ text: '1', color: 'red', late: true }],
   });
-  for (const note of [undefined, null, {}, { text: '', kind: 'error' }])
+  for (const note of [undefined, null, {}, { text: '', kind: 'error' }]) {
     expect(rowOf({ ...plain, note })!.note).toBeUndefined();
+  }
   const broken = {
     ...plain,
     get note(): never {
@@ -437,7 +438,9 @@ test('a time right of the last bar has to be one, and a layer that is gone is no
   ]);
   const [first, second] = host.panes[0]!.layers;
   expect([first!.future!(7), second!.future]).toEqual([5, undefined]);
-  for (time of [undefined, NaN, Infinity, 9e15]) expect(() => first!.future!(7)).toThrow();
+  for (time of [undefined, NaN, Infinity, 9e15]) {
+    expect(() => first!.future!(7)).toThrow();
+  }
   host.set([]);
   expect(first!.future).toBeUndefined();
 });

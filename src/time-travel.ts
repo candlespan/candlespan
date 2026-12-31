@@ -20,7 +20,9 @@ export const dayOf = (time: number) => new Date(time).toISOString().slice(0, 10)
 
 /** Throws for what is neither. */
 export function checkTime(who: string, day: DayOrTime): void {
-  if (typeof day === 'number' ? Number.isFinite(day) : isDay(day)) return;
+  if (typeof day === 'number' ? Number.isFinite(day) : isDay(day)) {
+    return;
+  }
   throw new TypeError(`${who} needs a day like "2026-03-12" or a time in milliseconds, got "${String(day)}"`);
 }
 
@@ -36,7 +38,9 @@ export function barTimeOf(
 ): number {
   const isDated = isCalendarInterval(interval);
   const { timezone } = info!;
-  if (typeof day === 'number') return isDated ? Date.parse(dayOf(zonedDay(day, timezone, true))) : day;
+  if (typeof day === 'number') {
+    return isDated ? Date.parse(dayOf(zonedDay(day, timezone, true))) : day;
+  }
   return isDated
     ? Date.parse(day)
     : isEnd
@@ -98,7 +102,9 @@ export function timeTravel({ main, text, notice, watch, show }: ModuleChart, pla
   main.addLayer({
     update({ bars, complete }) {
       const first = bars[0]!.time;
-      if (series && first < series.first) pages++;
+      if (series && first < series.first) {
+        pages++;
+      }
       series = { first, complete };
     },
     draw() {},
@@ -112,7 +118,9 @@ export function timeTravel({ main, text, notice, watch, show }: ModuleChart, pla
       series = undefined;
     }
     of = now;
-    if (next.info) ready();
+    if (next.info) {
+      ready();
+    }
   });
 
   return {
@@ -134,7 +142,9 @@ export function timeTravel({ main, text, notice, watch, show }: ModuleChart, pla
           };
         });
       }
-      if (isOld()) return false;
+      if (isOld()) {
+        return false;
+      }
       const { interval } = state;
       const time = barTimeOf(from, state);
       const date = dateOf(from, state);
@@ -143,7 +153,9 @@ export function timeTravel({ main, text, notice, watch, show }: ModuleChart, pla
       const more = rest(state);
       const isShown = await show(places, { ...more, from: time, pages: PAGES });
       isWaiting = false;
-      if (isOld()) return false;
+      if (isOld()) {
+        return false;
+      }
       const tooEarly = !isShown && !!series && series.first > time;
       const showFirst = () => {
         const { first } = series!;
@@ -164,12 +176,16 @@ export function timeTravel({ main, text, notice, watch, show }: ModuleChart, pla
             : null,
       );
       after(READ, () => isOld() || notice(null));
-      if (hasNone) await showFirst();
+      if (hasNone) {
+        await showFirst();
+      }
       return isShown;
     },
     end() {
       current = undefined;
-      for (const timer of timers) clearTimeout(timer);
+      for (const timer of timers) {
+        clearTimeout(timer);
+      }
       ready();
     },
   };

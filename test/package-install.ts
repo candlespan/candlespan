@@ -40,15 +40,18 @@ function entryPoints(name: string): string[] {
       return [];
     }
     // For the other packages, and no name for a page.
-    if (path.startsWith('./internal/')) return [];
+    if (path.startsWith('./internal/')) {
+      return [];
+    }
     const [start, end] = join(code).split('*') as [string, string?];
     const names =
       end === undefined
         ? ['']
         : globSync(code, { cwd: installed }).map((file) => file.slice(start.length, -end.length));
     assert.ok(names.length, `no file fits ${code}`);
-    for (const each of names)
+    for (const each of names) {
       assert.ok(existsSync(join(installed, types.replaceAll('*', each))), `${path} has no ${types}`);
+    }
     return names.map((each) => join(name, path.replaceAll('*', each)));
   });
 }
@@ -113,22 +116,27 @@ try {
     // Sites such as npm.io read only this one to say that a package has types.
     const root = exports['.'];
     assert.equal(types, typeof root === 'object' ? root.types : undefined, `"types" of ${name}`);
-    if (name !== core.name) assert.deepEqual(readdirSync(placeOf(name)).sort(), parts, `what is in ${name}`);
+    if (name !== core.name) {
+      assert.deepEqual(readdirSync(placeOf(name)).sort(), parts, `what is in ${name}`);
+    }
     assert.deepEqual(deadLinks(placeOf(name)), [], `documents of ${name} point to files that are not in it`);
     assert.deepEqual(deadEnds(placeOf(name)), [], `declaration files of ${name} point to files that are not in it`);
   }
-  for (const file of ['sandbox.html', 'monaco/index.html', 'monaco/LICENSE', 'monaco/ThirdPartyNotices.txt'])
+  for (const file of ['sandbox.html', 'monaco/index.html', 'monaco/LICENSE', 'monaco/ThirdPartyNotices.txt']) {
     assert.ok(existsSync(join(placeOf('@candlespan/scripts'), 'dist', file)), `${file} is not in the scripts`);
+  }
   const entries = packages.flatMap((each) => entryPoints(each.name).map((name) => ({ name, peers: peersOf(each) })));
   for (const { name, peers } of entries) {
     const error = errorOf(name);
-    if (peers.length)
+    if (peers.length) {
       assert.match(
         error,
         new RegExp(`Cannot find package '(${peers.join('|')})'`),
         `${name} loads without its framework`,
       );
-    else assert.ok(!error, `${name} does not load without a framework\n${error}`);
+    } else {
+      assert.ok(!error, `${name} does not load without a framework\n${error}`);
+    }
   }
   // The build of an app, or its compiler, turns what is for Angular into code.
   linkPackages(app, [...packages.flatMap(peersOf), '@angular/compiler']);

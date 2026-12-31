@@ -68,7 +68,9 @@ test('a broken rule brings back what the chart had before it too, and each field
   await expect(field(page, 'Fast length')).toHaveAccessibleDescription(RULE);
   expect(await names(page)).toEqual(['MACD 12 26 9']);
   await type(page, 'Slow length', '4');
-  for (const name of ['Fast length', 'Slow length']) await expect(field(page, name)).toHaveAccessibleDescription(RULE);
+  for (const name of ['Fast length', 'Slow length']) {
+    await expect(field(page, name)).toHaveAccessibleDescription(RULE);
+  }
   expect(await names(page)).toEqual(['MACD 12 26 9']);
   // Now both fit, then not any more, and then again.
   for (const [key, title] of [
@@ -79,7 +81,9 @@ test('a broken rule brings back what the chart had before it too, and each field
     await page.keyboard.press(key);
     expect(await names(page)).toEqual([title]);
   }
-  for (const name of ['Fast length', 'Slow length']) await expect(field(page, name)).toHaveAccessibleDescription('');
+  for (const name of ['Fast length', 'Slow length']) {
+    await expect(field(page, name)).toHaveAccessibleDescription('');
+  }
   await expect(field(page, 'Fast length')).toHaveValue('30');
   // Somebody else's change of another indicator is none of this one.
   await type(page, 'Signal length', '5x');
@@ -104,7 +108,9 @@ test('onChange that limits a value: the field shows the limit as soon as nobody 
         window.saved.push(JSON.stringify(active));
         const length = Number(active[0]!.inputs!.length);
         const limited = Math.min(limits.max, Math.max(limits.min, length));
-        if (limited !== length) api.change(api.active[0]!, { inputs: { length: limited } });
+        if (limited !== length) {
+          api.change(api.active[0]!, { inputs: { length: limited } });
+        }
       },
     });
   });
@@ -167,7 +173,9 @@ test('a color that is chosen without the focus, as in Safari: the field shows wh
     const { api } = window;
     api.update({
       onChange: ([first]: readonly ActiveIndicator[]) => {
-        if (first!.inputs!.color === '#ff0000') api.change(api.active[0]!, { inputs: { color: '#00ff00' } });
+        if (first!.inputs!.color === '#ff0000') {
+          api.change(api.active[0]!, { inputs: { color: '#00ff00' } });
+        }
       },
     });
   });

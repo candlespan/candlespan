@@ -9,7 +9,9 @@ function failing(chart: Chart): number[] {
   const { push } = chart.calls;
   chart.calls.push = (...calls) => {
     times.push(chart.clock.now());
-    for (const call of calls) call.fail(new Error('down'));
+    for (const call of calls) {
+      call.fail(new Error('down'));
+    }
     return push.apply(chart.calls, calls);
   };
   return times;
@@ -166,7 +168,9 @@ describe('a failure', () => {
       chart.clock.advance(0);
       await chart.fail();
       expect([chart.calls.length, chart.later.read().says]).toEqual([answer === 'change' ? 2 : 1, { is: 'nothing' }]);
-      if (answer === 'destroy') expect(chart.clock.waiting).toBe(0);
+      if (answer === 'destroy') {
+        expect(chart.clock.waiting).toBe(0);
+      }
     }
   });
 });
@@ -195,7 +199,9 @@ describe('a problem', () => {
         again === 'press' ? 'start' : null,
       ]);
       // Only what the row offers can be pressed.
-      if (press || tell !== news.press) tell(chart);
+      if (press || tell !== news.press) {
+        tell(chart);
+      }
       chart.clock.advance(0);
       return chart.calls.length - 1;
     });

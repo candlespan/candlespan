@@ -48,27 +48,37 @@ export function buildScene(
   list.clear();
   const { dpr, bars, visible, view, width, colors } = input;
   const { candles, grid, lastPrice } = input.config;
-  if (!visible) return;
+  if (!visible) {
+    return;
+  }
   const right = Math.round(width * dpr);
 
   const { wick, body } = candleWidths(view.barWidth, dpr, candles.width);
   const xOf = (index: number) => toPixel(xOfIndex(view, width, bars.length, index) * dpr - wick / 2);
 
   const drawLastPrice = (startOf: (price: number, size: number) => number) => {
-    if (!lastPrice || !lastPrice.line) return;
+    if (!lastPrice || !lastPrice.line) {
+      return;
+    }
     const last = bars.at(-1)!;
     const direction = last.close >= last.open ? colors.up : colors.down;
     const color = input.stale ? STALE_RGBA : lastPrice.color === 'text' ? colors.text : direction;
     const isShort = lastPrice.line === 'short';
     const x = isShort ? xOf(bars.length - 1) + (body + wick) / 2 : 0;
     // Without its bar a short line would belong to another one.
-    if (isShort && visible.to < bars.length - 1) return;
-    if (x < right) list.rect(x, startOf(last.close, wick), right - x, wick, color);
+    if (isShort && visible.to < bars.length - 1) {
+      return;
+    }
+    if (x < right) {
+      list.rect(x, startOf(last.close, wick), right - x, wick, color);
+    }
   };
 
   for (const [i, { top, height, axis, ticks }] of input.panes.entries()) {
     // Nothing of it could be seen, and a module should not have to divide by such a height.
-    if (!height) continue;
+    if (!height) {
+      continue;
+    }
     const area = { top, width, height, dpr };
     const yOf = (value: number) => Math.round((top + drawnY(axis!, value)) * dpr);
     const bottom = Math.round((top + height) * dpr);
@@ -77,17 +87,27 @@ export function buildScene(
       value < axis!.range.min ? yOf(value) : Math.min(yOf(value), bottom - size);
 
     clipToPane(list, area);
-    if (grid && grid.horizontal) for (const tick of ticks) list.rect(0, yOf(tick), right, wick, colors.grid);
+    if (grid && grid.horizontal) {
+      for (const tick of ticks) {
+        list.rect(0, yOf(tick), right, wick, colors.grid);
+      }
+    }
     // The clip keeps the panes above out of it.
-    if (grid && grid.vertical)
-      for (const { index } of input.timeTicks) list.rect(xOf(index), 0, wick, bottom, colors.grid);
+    if (grid && grid.vertical) {
+      for (const { index } of input.timeTicks) {
+        list.rect(xOf(index), 0, wick, bottom, colors.grid);
+      }
+    }
 
     drawLayers(i, 'below');
     if (i === 0) {
       // Again, because a painter sets a clip of its own.
       clipToPane(list, area);
-      if (drawType) drawType();
-      else drawCandles(list, input, { x: xOf, y: yOf, start: startOf });
+      if (drawType) {
+        drawType();
+      } else {
+        drawCandles(list, input, { x: xOf, y: yOf, start: startOf });
+      }
       clipToPane(list, area);
       drawLastPrice(startOf);
     }

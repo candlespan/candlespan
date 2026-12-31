@@ -8,9 +8,13 @@ import { translate } from './text.ts';
  * and for a name that `table` does not have: a typo that does nothing is hard to find.
  */
 export function changesOf(owner: string, table: object, changes: object): [key: string, value: unknown][] {
-  if (!isObject(changes)) throw new TypeError(`${owner}: the settings have to be an object`);
+  if (!isObject(changes)) {
+    throw new TypeError(`${owner}: the settings have to be an object`);
+  }
   const unknown = Object.keys(changes).find((key) => !Object.hasOwn(table, key));
-  if (unknown !== undefined) throw new TypeError(`${owner}: unknown setting "${unknown}"`);
+  if (unknown !== undefined) {
+    throw new TypeError(`${owner}: unknown setting "${unknown}"`);
+  }
   return Object.keys(table)
     .filter((key) => key in changes)
     .map((key) => [key, (changes as Record<string, unknown>)[key]]);
@@ -23,7 +27,9 @@ export const flawOfValue = (field: Field, value: unknown) =>
 /** Throws for the developer: a RangeError for a value of the right type, else a TypeError. */
 export function checkField(owner: string, key: string, field: Field, value: unknown): void {
   const reason = flawOfValue(field, value);
-  if (reason === null) return;
+  if (reason === null) {
+    return;
+  }
   const Kind = typeof value === typeof field.default ? RangeError : TypeError;
   throw new Kind(`${owner}: "${key}" cannot be ${reasonOf(value)}: ${reason}`);
 }

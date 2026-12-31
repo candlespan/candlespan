@@ -61,7 +61,9 @@ test('not live until the server is ready, and what was missed while the connecti
   await server.sockets[0]!.close();
   await expect(page.getByRole('status')).toHaveText('Not live');
   // Three bars that no message tells of.
-  for (const close of [50, 51, 52]) server.bars.push(next(server.bars.at(-1)!, close));
+  for (const close of [50, 51, 52]) {
+    server.bars.push(next(server.bars.at(-1)!, close));
+  }
   await expect.poll(() => server.sockets.length).toBe(2);
   expect(await isLive(page)).toBe(false);
   send(server.sockets[1]!, { type: 'ready' });

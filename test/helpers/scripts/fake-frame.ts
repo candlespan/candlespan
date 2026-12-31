@@ -19,12 +19,17 @@ export class FakeFrame implements OpenedFrame {
   }
 
   send(message: ToFrame, port?: MessagePort): void {
-    if (message.is === 'end') return void this.ended.push(message.worker);
+    if (message.is === 'end') {
+      return void this.ended.push(message.worker);
+    }
     const { worker } = message;
     const made = 'code' in message ? message : compiled(message.source);
     this.started.push({ worker, code: 'code' in made ? made.code : '', says: new FakeWorker(port!) });
-    if ('problem' in made) this.unreadable(worker, made.problem);
-    else if ('source' in message) this.say({ is: 'compiled', worker, code: made.code } satisfies FromFrame);
+    if ('problem' in made) {
+      this.unreadable(worker, made.problem);
+    } else if ('source' in message) {
+      this.say({ is: 'compiled', worker, code: made.code } satisfies FromFrame);
+    }
   }
 
   remove(): void {
@@ -33,7 +38,9 @@ export class FakeFrame implements OpenedFrame {
 
   /** Like the real one it is not heard any more after `remove`. */
   say(message: unknown): void {
-    if (this.there) this.hear(message);
+    if (this.there) {
+      this.hear(message);
+    }
   }
 
   hello(changes: object = {}): void {
@@ -54,7 +61,9 @@ export class FakeFrame implements OpenedFrame {
   }
 
   refuse(): void {
-    if (this.there) this.refused();
+    if (this.there) {
+      this.refused();
+    }
   }
 }
 

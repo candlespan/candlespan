@@ -54,7 +54,9 @@ describe.each([
     /** A subscription that is live. */
     function connected(id?: string, interval?: Interval) {
       const chart = subscribe(id, interval);
-      if (!socket().readyState) socket().open();
+      if (!socket().readyState) {
+        socket().open();
+      }
       answer();
       expect(chart.events).toEqual(live);
       return chart;
@@ -239,7 +241,9 @@ describe.each([
       vi.advanceTimersByTime(50);
       chart.unsubscribe();
       chart = subscribe('BTCUSDT', i % 2 ? '1m' : '1D');
-      if (i % 3 === 0) answer();
+      if (i % 3 === 0) {
+        answer();
+      }
     }
     vi.advanceTimersByTime(1000);
     expect(answer()).toContain('btcusdt@kline_1m');
@@ -371,7 +375,9 @@ describe.each([
     const { subscribe } = setup();
     let again: ReturnType<typeof subscribe> | undefined;
     const first = subscribe('BTCUSDT', '1m', (event) => {
-      if (event !== 'reconnect') return;
+      if (event !== 'reconnect') {
+        return;
+      }
       first.unsubscribe();
       again = subscribe();
     });
@@ -387,7 +393,9 @@ describe.each([
     let again: ReturnType<typeof subscribe> | undefined;
     let first: typeof again;
     first = subscribe('BTCUSDT', '1m', () => {
-      if (first?.events.length === 3) again = subscribe();
+      if (first?.events.length === 3) {
+        again = subscribe();
+      }
     });
     socket().open();
     answer();
@@ -408,7 +416,9 @@ describe.each([
       vi.advanceTimersByTime(1);
       expect(FakeSocket.all).toHaveLength(sockets + 1);
     };
-    for (const seconds of [1, 2, 4, 8, 16, 30, 30]) lose(seconds);
+    for (const seconds of [1, 2, 4, 8, 16, 30, 30]) {
+      lose(seconds);
+    }
     expect(events).toEqual([...live, 'disconnect']);
     socket().open();
     answer();
@@ -422,7 +432,9 @@ describe.each([
     const later: { unsubscribe(): void }[] = [];
     let told = 0;
     const first = subscribe('BTCUSDT', '1m', (event) => {
-      if (event !== 'disconnect' || ++told < 2) return;
+      if (event !== 'disconnect' || ++told < 2) {
+        return;
+      }
       later[0]!.unsubscribe();
       later.push(subscribe('ETHUSDT'));
     });

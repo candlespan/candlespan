@@ -61,12 +61,15 @@ export class BaseLayer {
     const around = [size.width, size.height, config, data.chosen, barWidth, rightOffset, range?.min, range?.max];
     const axisWidth = this.axisHold.atLeast(...around, bars.length, bars[0]?.time);
     const { font } = overlay;
-    if (digits !== this.widths.digits || font !== this.widths.font || this.widths.of.size > 999)
+    if (digits !== this.widths.digits || font !== this.widths.font || this.widths.of.size > 999) {
       this.widths = { digits, font, of: new Map() };
+    }
     const { of } = this.widths;
     const widthOf = (text: string) => {
       let width = of.get(text);
-      if (width === undefined) of.set(text, (width = overlay.measureText(text).width));
+      if (width === undefined) {
+        of.set(text, (width = overlay.measureText(text).width));
+      }
       return width;
     };
     const measure = () => {
@@ -79,7 +82,9 @@ export class BaseLayer {
     // Only a narrower plot goes round once more, so this ends.
     for (let width = Infinity; layout.width < width;) {
       width = layout.width;
-      if (!viewState.fit(width, bars.length)) break;
+      if (!viewState.fit(width, bars.length)) {
+        break;
+      }
       layout = measure();
     }
     this.before = layout.scale;
@@ -115,7 +120,9 @@ export class BaseLayer {
       const painter = painterOf(pane);
       for (const place of order === 'below' ? ['below'] : ['above', 'front']) {
         for (const layer of panes[pane]!.layers) {
-          if (placeOf(layer) !== place) continue;
+          if (placeOf(layer) !== place) {
+            continue;
+          }
           layer.draw(painter, frames[pane]!);
           drawn[pane]!.push(layer);
         }

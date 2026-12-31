@@ -16,7 +16,9 @@ export function clearColors(read?: ReadColor): (css: string, theme: Theme) => st
       known.clear();
     }
     let color = known.get(css);
-    if (color === undefined) known.set(css, (color = clear(css, 3)));
+    if (color === undefined) {
+      known.set(css, (color = clear(css, 3)));
+    }
     return color;
   };
 }

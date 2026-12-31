@@ -53,9 +53,11 @@ test('each function of the library is here', () => {
 test.each(rows)('%s(%j)', (name, lengths, given, expected) => {
   const found = calculate(name, lengths, given);
   // Fractions and roots only come near, all others are exact.
-  if (name === 'rsi' || name === 'deviation')
+  if (name === 'rsi' || name === 'deviation') {
     expect(found.map((value) => Number(value).toFixed(11))).toEqual(expected.map((value) => Number(value).toFixed(11)));
-  else expect(found).toEqual(expected);
+  } else {
+    expect(found).toEqual(expected);
+  }
 });
 
 test.each(['sma', 'ema', 'wma', 'wilder', 'sum', 'highest', 'lowest', 'regression'])(

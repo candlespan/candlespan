@@ -245,7 +245,9 @@ test('"Cancel" and "Back" delete, replace and save nothing', async () => {
     expect([title(), on.focus]).toEqual(['Morning', to]);
     back();
     expect([title(), on.focus]).toEqual(['Indicator sets', 'more Morning']);
-    for (const write of [host.remove, host.replace, host.rename]) expect(write).not.toHaveBeenCalled();
+    for (const write of [host.remove, host.replace, host.rename]) {
+      expect(write).not.toHaveBeenCalled();
+    }
   }
   const { press, title, host, on } = dialog();
   await press('Save current indicators', 'Cancel');

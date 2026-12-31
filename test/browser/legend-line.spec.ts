@@ -103,7 +103,9 @@ test('under a mouse, rows that fit have their buttons in them, in place of the v
   const seen = (part: Locator) =>
     part.evaluate((each) => {
       let opacity = 1;
-      for (let at: Element | null = each; at; at = at.parentElement) opacity *= +getComputedStyle(at).opacity;
+      for (let at: Element | null = each; at; at = at.parentElement) {
+        opacity *= +getComputedStyle(at).opacity;
+      }
       return opacity;
     });
   await page.mouse.move(400, 300);
@@ -261,7 +263,9 @@ test('an indicator that fails says so on a line of its own, and is spoken once',
   await page.evaluate(() => {
     const { mount, indicators, defineIndicator, sma, ema } = window.harness;
     const calculate: typeof sma.calculate = (...args) => {
-      if (args[0].at(-1)!.close > 110) throw new Error('boom');
+      if (args[0].at(-1)!.close > 110) {
+        throw new Error('boom');
+      }
       return sma.calculate(...args);
     };
     const shaky = defineIndicator({ ...sma, id: 'shaky', name: 'Shaky', calculate });

@@ -129,7 +129,9 @@ test('no other bars, no bars, an index that is not there', () => {
   expect(match(days('03-13'), [], '1D').seen).toEqual([null]);
   const about = { interval: '1D', timezone: NY } as const;
   expect(matchBars([], days('03-13'), about)).toMatchObject({ open: false });
-  for (const index of [-1, 1, 0.5]) expect(matchBars(days('03-13'), days('03-13'), about).at(index)).toBe(null);
+  for (const index of [-1, 1, 0.5]) {
+    expect(matchBars(days('03-13'), days('03-13'), about).at(index)).toBe(null);
+  }
 });
 
 test('in whatever order the bars are asked for, the answers are the same', () => {
@@ -142,5 +144,7 @@ test('in whatever order the bars are asked for, the answers are the same', () =>
   const fresh = bars.map((_, i) => matchBars(bars, other, about, now).at(i));
   const one = matchBars(bars, other, about, now);
   const orders = [bars.map((_, i) => i), bars.map((_, i) => 199 - i), bars.map((_, i) => (i * 73) % 200)];
-  for (const order of orders) expect(order.map((i) => one.at(i))).toEqual(order.map((i) => fresh[i]));
+  for (const order of orders) {
+    expect(order.map((i) => one.at(i))).toEqual(order.map((i) => fresh[i]));
+  }
 });

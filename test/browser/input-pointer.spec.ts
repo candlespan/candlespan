@@ -379,12 +379,16 @@ test('destroy detaches, also in the middle of a drag', async ({ page }) => {
     const find = (target: EventTarget, type: string, listener: unknown) =>
       live.findIndex((entry) => entry[0] === target && entry[1] === type && entry[2] === listener);
     EventTarget.prototype.addEventListener = function (type, listener, options) {
-      if (find(this, type, listener) < 0) live.push([this, type, listener]);
+      if (find(this, type, listener) < 0) {
+        live.push([this, type, listener]);
+      }
       add.call(this, type, listener, options);
     };
     EventTarget.prototype.removeEventListener = function (type, listener, options) {
       const found = find(this, type, listener);
-      if (found >= 0) live.splice(found, 1);
+      if (found >= 0) {
+        live.splice(found, 1);
+      }
       remove.call(this, type, listener, options);
     };
   });

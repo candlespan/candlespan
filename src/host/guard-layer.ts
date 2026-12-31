@@ -54,7 +54,9 @@ export function guardLayer(layer: Layer, calls: LayerCalls): Layer {
         hits = guardHits(given, () => calls.has(guarded), calls);
         return given; // an async one can still fail
       };
-      if (calls.has(guarded)) calls.run(read);
+      if (calls.has(guarded)) {
+        calls.run(read);
+      }
       return hits;
     },
   };
@@ -62,7 +64,9 @@ export function guardLayer(layer: Layer, calls: LayerCalls): Layer {
 }
 
 function timeOf(time: number): number {
-  if (Number.isNaN(new Date(time).getTime())) throw new TypeError('`future` of a layer has to give a time');
+  if (Number.isNaN(new Date(time).getTime())) {
+    throw new TypeError('`future` of a layer has to give a time');
+  }
   return time;
 }
 
@@ -72,13 +76,18 @@ function guardLegend(
   call: <T>(run: () => T) => T | undefined,
   press: (run: () => void) => void,
 ): LegendRows | undefined {
-  if (!legend) return undefined;
+  if (!legend) {
+    return undefined;
+  }
   // A chart cannot draw a row without it. Untyped code gets here too.
-  if (legend.view?.[OURS] !== 'legend-rows')
+  if (legend.view?.[OURS] !== 'legend-rows') {
     throw new TypeError('The legend of a layer needs `legendRows` of @candlespan/core/legend-rows');
+  }
   const guarded = (index: number) => {
     const row = call(() => legend(index));
-    if (!row) return null;
+    if (!row) {
+      return null;
+    }
     const { actions, onHeld } = row;
     return {
       ...row,

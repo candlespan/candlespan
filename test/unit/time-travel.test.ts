@@ -49,7 +49,9 @@ function charted(times: readonly number[], interval: Interval, timezone = 'Ameri
       async show(_: unknown, asked: Parameters<ShowPlace['ask']>[0]) {
         const answer = place.ask(asked, { left: false });
         await chart.loading;
-        for (let i = 0; i < 6; i++) frame();
+        for (let i = 0; i < 6; i++) {
+          frame();
+        }
         return answer;
       },
     } as unknown as ModuleChart,

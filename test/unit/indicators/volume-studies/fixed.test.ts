@@ -82,7 +82,9 @@ describe('a trader picks a range', () => {
   test('by the keys and by a finger', () => {
     const { chart, use, ranges } = chartWith();
     use();
-    for (const key of ['ArrowLeft', 'Enter', 'ArrowLeft', 'ArrowLeft', 'Enter']) chart.key(key);
+    for (const key of ['ArrowLeft', 'Enter', 'ArrowLeft', 'ArrowLeft', 'Enter']) {
+      chart.key(key);
+    }
     expect(ranges()).toEqual([[96, 98]]);
     use();
     chart.click(xOf(70), 20, true);

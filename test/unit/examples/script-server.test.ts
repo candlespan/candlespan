@@ -25,7 +25,9 @@ function storageOf(user: string): Required<Omit<ScriptStorage, 'watch' | 'onlyHe
       method,
       ...(script && { body: JSON.stringify(script) }),
     });
-    if (!response.ok) throw new Error(`${response.status}`);
+    if (!response.ok) {
+      throw new Error(`${response.status}`);
+    }
     return (await response.json()) as T;
   }
   return {

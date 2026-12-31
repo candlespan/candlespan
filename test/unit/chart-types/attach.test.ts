@@ -119,7 +119,9 @@ test('use takes what now and onChange give', () => {
 test('use of what is not available throws, and nothing changes', () => {
   const { chart, api, told } = mount({ initial: 'line' });
   const message = 'chartType: "renko" is not available. Available: candles, bars, line';
-  for (const type of ['renko', { id: 'renko' }]) expect(() => api.use(type)).toThrow(new RangeError(message));
+  for (const type of ['renko', { id: 'renko' }]) {
+    expect(() => api.use(type)).toThrow(new RangeError(message));
+  }
   expect([chart.shown, api.now, told()]).toEqual(['line', { id: 'line' }, []]);
 });
 
@@ -184,7 +186,9 @@ test('changes out of onChange come in order, and two charts that follow each oth
   first.api.update({
     onChange({ id }) {
       seen.push(`begin ${id}`);
-      if (id === 'line') first.api.use('bars');
+      if (id === 'line') {
+        first.api.use('bars');
+      }
       seen.push(`end ${id}`);
     },
   });
@@ -270,7 +274,9 @@ test('a saved type that throws in draw: candles in the next frame, one error, a 
     initial: 'acme/dots',
   });
   expect([chart.shown, host.notices]).toEqual(['acme/dots', []]);
-  for (let i = 0; i < 11; i++) chart.frame(list);
+  for (let i = 0; i < 11; i++) {
+    chart.frame(list);
+  }
   expect([chart.shown, chart.errors, host.notices]).toEqual(['candles', [ERROR], ['Dots: error']]);
   expect([api.now, told(), host.failed]).toEqual([{ id: 'acme/dots' }, [], []]);
   // Then another one is shown and told, and the notice goes.

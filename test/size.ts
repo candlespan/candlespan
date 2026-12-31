@@ -42,8 +42,12 @@ function report(title: string, code: Buffer, note = ''): number {
 }
 
 const core = await bundle(CORE);
-if (!core.code.includes('createChart')) throw new Error('the bundle does not export createChart');
-if (report('@candlespan/core:', core.code, `, limit ${kilobytes(LIMIT)}`) > LIMIT) process.exitCode = 1;
+if (!core.code.includes('createChart')) {
+  throw new Error('the bundle does not export createChart');
+}
+if (report('@candlespan/core:', core.code, `, limit ${kilobytes(LIMIT)}`) > LIMIT) {
+  process.exitCode = 1;
+}
 
 for (const input of globSync((packaging as { entry: string[] }).entry).filter((path) => path !== CORE)) {
   const { code } = await bundle(input, core.files);
@@ -51,4 +55,6 @@ for (const input of globSync((packaging as { entry: string[] }).entry).filter((p
 }
 
 const sandbox = Buffer.from(await sandboxFile());
-if (report('sandbox.html:', sandbox, `, limit ${kilobytes(SANDBOX_LIMIT)}`) > SANDBOX_LIMIT) process.exitCode = 1;
+if (report('sandbox.html:', sandbox, `, limit ${kilobytes(SANDBOX_LIMIT)}`) > SANDBOX_LIMIT) {
+  process.exitCode = 1;
+}

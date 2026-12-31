@@ -84,9 +84,12 @@ for (const deviceScaleFactor of [1, 2]) {
       const straight = (line: string[]) => line.slice(CORNER * dpr, -CORNER * dpr);
       const columns = box[0]!.map((_, x) => straight(box.map((row) => row[x]!)));
       for (const sides of [box.map(straight), columns]) {
-        for (const line of [...sides.slice(0, dpr), ...sides.slice(-dpr)])
+        for (const line of [...sides.slice(0, dpr), ...sides.slice(-dpr)]) {
           expect(new Set(line)).toEqual(new Set([MAGENTA]));
-        for (const line of sides.slice(dpr, -dpr)) expect(line).not.toContain(MAGENTA);
+        }
+        for (const line of sides.slice(dpr, -dpr)) {
+          expect(line).not.toContain(MAGENTA);
+        }
       }
       // The corners are round.
       expect([box[0]!.at(-1), box.at(-1)!.at(-1), box[0]![0], box.at(-1)![0]]).toEqual(['', '', '', '']);
@@ -195,8 +198,11 @@ test('no digit of the axis is cut by a label', async ({ page }) => {
     // Without a text of its own.
     await mark(page, { y: tick + distance, text: '' });
     const now = await digits();
-    if (JSON.stringify(now) === JSON.stringify(whole)) seen.whole++;
-    else if (now.flat().every((color) => ['', POPOVER, MAGENTA].includes(color))) seen.none++;
+    if (JSON.stringify(now) === JSON.stringify(whole)) {
+      seen.whole++;
+    } else if (now.flat().every((color) => ['', POPOVER, MAGENTA].includes(color))) {
+      seen.none++;
+    }
   }
   expect(seen).toEqual({ whole: 10, none: 30 });
 });

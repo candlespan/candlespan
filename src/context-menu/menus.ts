@@ -58,15 +58,20 @@ export class ContextMenus implements OwnMenus, MenuPart {
   follow(): void {
     const thing = this.shown?.thing;
     // Not in the frame itself: closing gives the focus back, which runs code of the page.
-    if (thing?.now && thing.now() !== thing.title) queueMicrotask(() => this.shown?.thing === thing && this.close());
+    if (thing?.now && thing.now() !== thing.title) {
+      queueMicrotask(() => this.shown?.thing === thing && this.close());
+    }
   }
 
   open(at: Found | Point, isAbove = false): boolean {
-    if ('hit' in at) return this.openThing(this.pointOf(at), this.thingOf(at));
-    if (isAbove)
+    if ('hit' in at) {
+      return this.openThing(this.pointOf(at), this.thingOf(at));
+    }
+    if (isAbove) {
       return this.triggers!.isKey
         ? this.openByKey(at)
         : this.openThing(at, this.rowThing(rowFinders.get(this.root)?.at(inWindow(this.root, at))));
+    }
     return this.openPlace(at);
   }
 
@@ -99,7 +104,9 @@ export class ContextMenus implements OwnMenus, MenuPart {
   }
 
   private openThing(point: Point, thing: Thing | null): boolean {
-    if (!thing?.items.length) return false;
+    if (!thing?.items.length) {
+      return false;
+    }
     return this.show(
       point,
       placeAt(this.input, this.controls, point),
@@ -110,7 +117,9 @@ export class ContextMenus implements OwnMenus, MenuPart {
 
   private thingOf({ hit, layer, at }: Found): Thing | null {
     const { items, title } = hit;
-    if (items === 'row') return this.rowThing(rowFinders.get(this.root)?.of(layer));
+    if (items === 'row') {
+      return this.rowThing(rowFinders.get(this.root)?.of(layer));
+    }
     return items ? { title, items: items(at), now: () => hit.title, isAboutOrder: Boolean(hit.guarded) } : null;
   }
 
@@ -152,7 +161,9 @@ export class ContextMenus implements OwnMenus, MenuPart {
 
   /** True also when a module shows its own: then the browser must not open one over it. */
   private show(point: Point, place: MenuPlace, groups: readonly MenuGroup[], thing?: Thing): boolean {
-    if (!groups.length) return false;
+    if (!groups.length) {
+      return false;
+    }
     this.close();
     const title = thing?.title;
     let left = groups;
@@ -161,7 +172,9 @@ export class ContextMenus implements OwnMenus, MenuPart {
       module.run(() => void (left = part.change ? [...part.change(menu)] : left));
     }
     left = left.filter(({ items }) => items.length);
-    if (!left.length) return true;
+    if (!left.length) {
+      return true;
+    }
     const { chart, root } = this;
     const before = focusedPart(root);
     const popup = openAt(
@@ -178,9 +191,13 @@ export class ContextMenus implements OwnMenus, MenuPart {
         },
         closed: (hadFocus) => {
           this.shown = null;
-          if (!hadFocus) return;
+          if (!hadFocus) {
+            return;
+          }
           before?.focus({ preventScroll: true });
-          if (!before || focusedPart(root) !== before) chart.focus();
+          if (!before || focusedPart(root) !== before) {
+            chart.focus();
+          }
         },
       },
     );

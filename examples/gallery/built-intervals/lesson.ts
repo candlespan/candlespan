@@ -35,12 +35,13 @@ function rowOf(
 ): HTMLTableRowElement {
   const row = document.createElement('tr');
   row.append(Object.assign(document.createElement('th'), { scope: 'row', textContent: name }));
-  for (const key of ['open', 'high', 'low', 'close'] as const)
+  for (const key of ['open', 'high', 'low', 'close'] as const) {
     row
       .insertCell()
       .append(
         Object.assign(document.createElement(isStrong(key) ? 'b' : 'span'), { textContent: bar[key].toFixed(2) }),
       );
+  }
   row.insertCell().textContent = String(bar.volume);
   return row;
 }
@@ -57,7 +58,9 @@ export function startLesson(chart: Chart, view: ViewApi, built: BuiltFrom): void
   async function show(): Promise<void> {
     const call = ++calls;
     const [now, info] = [view.bars.now, chart.state.info];
-    if (!now || !info) return;
+    if (!now || !info) {
+      return;
+    }
     const source = built[now.interval];
     update.disabled = now.interval !== '5m';
     table.hidden = earlier.disabled = later.disabled = !source;
@@ -69,10 +72,14 @@ export function startLesson(chart: Chart, view: ViewApi, built: BuiltFrom): void
       return;
     }
     // At first, and after another interval: the candle with the quiet minutes.
-    if (!now.bars.some(({ time }) => time === chosen)) chosen = now.bars[placeOf(quiet)]?.time;
+    if (!now.bars.some(({ time }) => time === chosen)) {
+      chosen = now.bars[placeOf(quiet)]?.time;
+    }
     const place = now.bars.findIndex(({ time }) => time === chosen);
     const candle = now.bars[place];
-    if (!candle) return;
+    if (!candle) {
+      return;
+    }
     later.disabled = place === now.bars.length - 1;
 
     // All that the exchange has from the begin of this candle to the begin of the next one.
@@ -80,7 +87,9 @@ export function startLesson(chart: Chart, view: ViewApi, built: BuiltFrom): void
       { symbol: info, interval: source, limit: 1000, before: now.bars[place + 1]?.time ?? Infinity },
       never,
     );
-    if (call !== calls) return;
+    if (call !== calls) {
+      return;
+    }
     const rows = sources.filter(({ time }) => time >= candle.time);
     const isDay = source === '1D';
     const clock = new Intl.DateTimeFormat(
@@ -90,14 +99,18 @@ export function startLesson(chart: Chart, view: ViewApi, built: BuiltFrom): void
         : { timeZone: info.timezone, hour: '2-digit', minute: '2-digit' },
     );
     const [first, last] = [rows[0], rows.at(-1)];
-    if (!first || !last) return;
+    if (!first || !last) {
+      return;
+    }
     caption.textContent = `${now.interval}, ${clock.format(first.time)} to ${clock.format(isDay ? last.time : last.time + 60_000)}: ${rows.length} × ${source}`;
     const isTaken = (bar: Bar) => (key: 'open' | 'high' | 'low' | 'close') =>
       key === 'open' ? bar === first : key === 'close' ? bar === last : bar[key] === candle[key];
     table.tBodies[0]!.replaceChildren(...rows.map((bar) => rowOf(clock.format(bar.time), bar, isTaken(bar))));
     table.tFoot!.rows[1]?.remove();
     table.tFoot!.append(rowOf('Chart', candle, () => true));
-    if (volumeBefore === undefined || volumeBefore === candle.volume) return;
+    if (volumeBefore === undefined || volumeBefore === candle.volume) {
+      return;
+    }
     told.textContent = `The last minute has a volume of ${volume} now. The candle had ${volumeBefore}, and has ${candle.volume}.`;
     volumeBefore = undefined;
   }
@@ -127,7 +140,9 @@ export function startLesson(chart: Chart, view: ViewApi, built: BuiltFrom): void
   let before = chart.state.interval;
   hide.onchange = () => {
     told.textContent = '';
-    if (hide.checked) before = chart.state.interval;
+    if (hide.checked) {
+      before = chart.state.interval;
+    }
     // Without its hours the exchange has only its own intervals, so the chart goes to one of them.
     chart.update({
       datafeed: builtIntervals(hide.checked ? withoutHours : exchange, built),

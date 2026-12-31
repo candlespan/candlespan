@@ -54,7 +54,9 @@ for (const [version, suffix] of [
     });
     expect(renderToString(chart)).toBe('<div class="chart" style="height:480px"></div>');
     expect(ref).not.toHaveBeenCalled();
-    for (const each of logged) expect(each).not.toHaveBeenCalled();
+    for (const each of logged) {
+      expect(each).not.toHaveBeenCalled();
+    }
   });
 
   test(`with localSaved: one empty div, and nothing is touched, React ${version}`, async () => {
@@ -77,7 +79,9 @@ for (const [version, suffix] of [
       });
     }
     expect(renderToString(createElement(TraderChart))).toBe('<div></div>');
-    for (const each of logged) expect(each).not.toHaveBeenCalled();
+    for (const each of logged) {
+      expect(each).not.toHaveBeenCalled();
+    }
   });
 }
 
@@ -86,6 +90,8 @@ test('the datafeed of the examples can be made on a server, as the document for 
   vi.stubGlobal('fetch', fetch);
   vi.stubGlobal('WebSocket', WebSocket);
   createDatafeed(globalThis);
-  for (const each of [fetch, WebSocket]) expect(each).not.toHaveBeenCalled();
+  for (const each of [fetch, WebSocket]) {
+    expect(each).not.toHaveBeenCalled();
+  }
   vi.unstubAllGlobals();
 });

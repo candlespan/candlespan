@@ -62,7 +62,9 @@ export function controlValues(theme: Theme, read: ReadColor = cssColors()): Cont
   const check = (name: Given, css: string) => readThemeColor(read, `controls.${name}`, css);
   const color = (name: keyof typeof given, usual: string) => {
     const css = given[name];
-    if (css === undefined) return usual;
+    if (css === undefined) {
+      return usual;
+    }
     check(name, css);
     return css;
   };
@@ -125,11 +127,14 @@ export function glassValues(
   read: ReadColor = cssColors(),
 ): Pick<ControlValues, Surface> | null {
   const glass = theme.controls?.glass;
-  if (!glass) return null;
+  if (!glass) {
+    return null;
+  }
   const { opacity, blur } = glass;
   const check = (name: string, value: number, most: number) => {
-    if (!(value >= 0 && value <= most))
+    if (!(value >= 0 && value <= most)) {
       throw new TypeError(`Invalid theme value "controls.glass.${name}": ${String(value)}`);
+    }
   };
   check('opacity', opacity, 1);
   check('blur', blur, 100);

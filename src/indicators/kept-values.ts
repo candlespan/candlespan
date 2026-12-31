@@ -20,7 +20,9 @@ export class KeptValues {
 
   /** Only the first `same` bars, and all else that their values depend on, are what they were. */
   changed(same: number): void {
-    if (!(same >= this.known)) this.known = 0;
+    if (!(same >= this.known)) {
+      this.known = 0;
+    }
   }
 
   /** Throws what foreign code throws, and for a result that cannot be used. */
@@ -35,7 +37,9 @@ export class KeptValues {
       cells.write(result, 0, length, length);
       return cells.shown(length);
     };
-    if (!formula) return whole();
+    if (!formula) {
+      return whole();
+    }
 
     const from = hidden === this.cells.hidden ? this.known : 0;
     this.known = 0; // until it has worked
@@ -50,12 +54,18 @@ export class KeptValues {
     };
     // The newest bar can change with the next price, so nothing is built on it.
     const last = Math.max(from, length - 1);
-    if (last > from) goOn(from, last, memory);
-    if (memory.isOpen) return whole();
+    if (last > from) {
+      goOn(from, last, memory);
+    }
+    if (memory.isOpen) {
+      return whole();
+    }
     const trial = memory.copy();
     goOn(last, length, trial);
     this.known = last;
-    if (trial.flaw) throw new Error(trial.flaw);
+    if (trial.flaw) {
+      throw new Error(trial.flaw);
+    }
     return cells.shown(length);
   }
 }

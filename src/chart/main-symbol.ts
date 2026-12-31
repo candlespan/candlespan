@@ -49,7 +49,9 @@ export class MainSymbol {
   load(changed?: 'symbol' | 'interval'): void {
     const { chart } = this;
     const { others, picture, scope } = chart;
-    if (chart.isDestroyed()) return;
+    if (chart.isDestroyed()) {
+      return;
+    }
     // The first load is still to come, or one is about to begin: it takes the newest options.
     if (!this.started || this.clearing) {
       others.now?.wait();
@@ -63,7 +65,9 @@ export class MainSymbol {
     // All of them and then the load, also after one that throws: a chart that stays in here would never load again.
     runAll([
       () => {
-        if (changed) chart.end(changed);
+        if (changed) {
+          chart.end(changed);
+        }
       },
       () => scope.follow(chart.options().symbol),
       // `load` tells that it loads, and whoever hears of that must not read bars of the old interval.
@@ -72,13 +76,17 @@ export class MainSymbol {
     ]);
     this.clearing = false;
     // By a listener that has heard that there is nothing to read any more.
-    if (chart.isDestroyed()) return;
+    if (chart.isDestroyed()) {
+      return;
+    }
     const { reloads } = this;
     this.reloads = false;
     const { symbol, interval, datafeed } = chart.options();
     chart.loader.load(symbol, interval, datafeed, reloads);
     // The load reported its state, and onChange may have destroyed the chart.
-    if (chart.isDestroyed()) return;
+    if (chart.isDestroyed()) {
+      return;
+    }
     // Also takes back a draw failure's message: loading to loading reports no state change.
     picture.showTexts();
     picture.invalidate();
@@ -86,8 +94,11 @@ export class MainSymbol {
 
   reload(): void {
     // Not while the loader still has the old symbol, whose info would be told together with the new one.
-    if (this.clearing) this.reloads = true;
-    else this.chart.loader.reload(this.chart.options().datafeed);
+    if (this.clearing) {
+      this.reloads = true;
+    } else {
+      this.chart.loader.reload(this.chart.options().datafeed);
+    }
   }
 
   /** The loader has replaced all bars. The state follows at once. */
@@ -97,7 +108,9 @@ export class MainSymbol {
 
   /** The loader has another state. */
   told(state: LoaderState): void {
-    if (this.clearing) return; // of the old symbol
+    if (this.clearing) {
+      return; // of the old symbol
+    }
     const { chart, isReplaced, state: before } = this;
     const { others, picture } = chart;
     this.state = state;
@@ -106,11 +119,17 @@ export class MainSymbol {
       this.isReplaced = false;
       // Not in the next frame: until then the old price would stand there with the new state.
       picture.barsReplaced();
-    } else picture.invalidate();
+    } else {
+      picture.invalidate();
+    }
     chart.publish();
     // The modules have only now heard of this state, and what they draw may depend on it.
-    if (isReplaced) picture.invalidate();
+    if (isReplaced) {
+      picture.invalidate();
+    }
     // Last: it runs code of a datafeed. And whoever has heard of the state may have begun another load.
-    if (!chart.isDestroyed() && this.state === state) others.stateChanged(before, state, isReplaced);
+    if (!chart.isDestroyed() && this.state === state) {
+      others.stateChanged(before, state, isReplaced);
+    }
   }
 }

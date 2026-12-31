@@ -57,7 +57,9 @@ test('a close of -5 becomes the first visible one during a drag: percent until t
         .map((bar, i) => (i === from + 2 ? { ...bar, low: -5, close: -5 } : bar)),
     ];
     chart.reload();
-    while (!chart.state.live) await new Promise(requestAnimationFrame);
+    while (!chart.state.live) {
+      await new Promise(requestAnimationFrame);
+    }
   });
   await confirmLive(page);
   await nextFrame(page);

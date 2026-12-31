@@ -81,7 +81,9 @@ export class ModuleHost implements ModuleMessages {
       language: () => this.language,
       changed: () => this.changed(),
       report: (module, cause) => {
-        if (this.errors.length >= MAX_WAITING) return;
+        if (this.errors.length >= MAX_WAITING) {
+          return;
+        }
         this.report(moduleError(`Module "${module}"`, cause, module, 'module-error'));
       },
       fail: (failure) => this.fail(failure),
@@ -95,9 +97,13 @@ export class ModuleHost implements ModuleMessages {
 
   /** Entries that stay are left alone. Throws before anything changes. */
   set(entries: readonly ModuleEntry[]): void {
-    if (this.destroyed) return;
+    if (this.destroyed) {
+      return;
+    }
     checkModules(entries);
-    if (!sameItems(entries, this.entries)) this.replace([...entries]);
+    if (!sameItems(entries, this.entries)) {
+      this.replace([...entries]);
+    }
   }
 
   destroy(): void {
@@ -109,7 +115,9 @@ export class ModuleHost implements ModuleMessages {
   ready(): Promise<Apis> {
     return new Promise((resolve, reject) => {
       this.waiting.push({ resolve, reject });
-      if (!this.depth) this.answer();
+      if (!this.depth) {
+        this.answer();
+      }
     });
   }
 
@@ -117,13 +125,17 @@ export class ModuleHost implements ModuleMessages {
   fail({ module, message, cause }: ModuleFailure): void {
     const [entry] = [...this.slots].find(([, slot]) => slot.module === module) ?? [];
     // What follows from an earlier failure must not look like a new one.
-    if (!entry) return console.error(`candlespan: ${message} after it was removed`, cause);
+    if (!entry) {
+      return console.error(`candlespan: ${message} after it was removed`, cause);
+    }
     this.batch(() => {
       const error = moduleError(message, cause, module.name);
       this.giveUp(entry, module.title, error);
       const second = this.detach(module);
       this.report(error);
-      if (second) console.error(`candlespan: the cleanup of module "${module.name}" threw too`, second.cause);
+      if (second) {
+        console.error(`candlespan: the cleanup of module "${module.name}" threw too`, second.cause);
+      }
     });
   }
 
@@ -223,9 +235,13 @@ export class ModuleHost implements ModuleMessages {
       for (;;) {
         const gone = [...this.slots.keys()].reverse().find((entry) => !this.entries.includes(entry));
         const missing = this.entries.find((entry) => !this.slots.has(entry));
-        if (gone) this.drop(gone);
-        else if (missing) this.start(missing);
-        else return;
+        if (gone) {
+          this.drop(gone);
+        } else if (missing) {
+          this.start(missing);
+        } else {
+          return;
+        }
       }
     });
   }
@@ -235,11 +251,15 @@ export class ModuleHost implements ModuleMessages {
     this.slots.delete(entry);
     this.failures.delete(entry);
     const failure = module && this.detach(module);
-    if (failure) this.report(moduleError(failure.message, failure.cause, failure.module.name));
+    if (failure) {
+      this.report(moduleError(failure.message, failure.cause, failure.module.name));
+    }
   }
 
   private detach(module: AttachedModule): ModuleFailure | undefined {
-    if (module.api !== undefined) delete this.offered[module.name];
+    if (module.api !== undefined) {
+      delete this.offered[module.name];
+    }
     return module.detach();
   }
 
@@ -247,8 +267,11 @@ export class ModuleHost implements ModuleMessages {
     const slot: Slot = {};
     this.slots.set(entry, slot);
     const load = loaderOf(entry);
-    if (load) void this.load(entry, load, slot);
-    else this.attach(entry as AnyModule, slot);
+    if (load) {
+      void this.load(entry, load, slot);
+    } else {
+      this.attach(entry as AnyModule, slot);
+    }
   }
 
   private async load(entry: ModuleEntry, load: () => Promise<AnyModule>, slot: Slot): Promise<void> {
@@ -256,9 +279,13 @@ export class ModuleHost implements ModuleMessages {
     let module: AnyModule;
     try {
       module = await load();
-      if (!isModule(module)) throw new TypeError(NO_MODULE);
+      if (!isModule(module)) {
+        throw new TypeError(NO_MODULE);
+      }
     } catch (cause) {
-      if (!isWanted()) return;
+      if (!isWanted()) {
+        return;
+      }
       return this.batch(() => {
         const title = titleOf(entry);
         const error = moduleError(`${title ? `The module "${title}"` : 'A module'} could not be loaded`, cause);
@@ -266,7 +293,9 @@ export class ModuleHost implements ModuleMessages {
         this.report(error);
       });
     }
-    if (isWanted()) this.attach(module, slot);
+    if (isWanted()) {
+      this.attach(module, slot);
+    }
   }
 
   private attach(module: AnyModule, slot: Slot): void {
@@ -274,7 +303,9 @@ export class ModuleHost implements ModuleMessages {
     slot.module = attached;
     this.batch(() => {
       const failure = attached.attach() ?? this.offer(attached);
-      if (failure) this.fail(failure);
+      if (failure) {
+        this.fail(failure);
+      }
     });
   }
 
@@ -282,8 +313,12 @@ export class ModuleHost implements ModuleMessages {
   private offer(module: AttachedModule): ModuleFailure | undefined {
     const { name, api } = module;
     // It may have left again while it was attached.
-    if (api === undefined || !this.attached().includes(module)) return;
-    if (name !== 'then' && !(name in this.offered)) return void (this.offered[name] = api);
+    if (api === undefined || !this.attached().includes(module)) {
+      return;
+    }
+    if (name !== 'then' && !(name in this.offered)) {
+      return void (this.offered[name] = api);
+    }
     // It was not offered. Another one of this name stays when this module leaves.
     module.api = undefined;
     const reason =
@@ -301,20 +336,31 @@ export class ModuleHost implements ModuleMessages {
 
   private tellTables(): void {
     const next = this.attached().filter(({ settings }) => settings && Object.keys(settings.fields).length);
-    if (sameItems(next, this.withFields)) return;
+    if (sameItems(next, this.withFields)) {
+      return;
+    }
     this.withFields = next;
     // One of them can change the list again. The others hear only of the newest then.
-    for (const tell of [...this.tableWatchers]) if (this.tableWatchers.has(tell)) tell(this.withFields);
+    for (const tell of [...this.tableWatchers]) {
+      if (this.tableWatchers.has(tell)) {
+        tell(this.withFields);
+      }
+    }
   }
 
   /** Tells everybody who waits for the list how it ended, if it has. */
   private answer(): void {
     const [failure] = this.failures.values();
     const error = this.destroyed ? new DOMException('The chart was destroyed', 'AbortError') : failure?.error;
-    if (!error && this.attached().length < this.entries.length) return;
+    if (!error && this.attached().length < this.entries.length) {
+      return;
+    }
     for (const { resolve, reject } of this.waiting.splice(0)) {
-      if (error) reject(error);
-      else resolve(readyApis({ ...this.offered }));
+      if (error) {
+        reject(error);
+      } else {
+        resolve(readyApis({ ...this.offered }));
+      }
     }
   }
 
@@ -334,10 +380,14 @@ export class ModuleHost implements ModuleMessages {
     } finally {
       this.depth--;
     }
-    if (this.depth) return;
+    if (this.depth) {
+      return;
+    }
     if (this.dirty) {
       this.dirty = false;
-      if (!this.destroyed) this.chart.modulesChanged();
+      if (!this.destroyed) {
+        this.chart.modulesChanged();
+      }
     }
     this.tellTables();
     // After the chart has heard of them: a module that fails in there is not ready.
@@ -350,14 +400,21 @@ export class ModuleHost implements ModuleMessages {
    * again, and so on. That must neither fill the stack, where the good modules would fail too, nor block the page.
    */
   private tellErrors(): void {
-    if (this.telling) return;
+    if (this.telling) {
+      return;
+    }
     this.telling = true;
     try {
       while (this.errors.length && this.told < MAX_ERRORS) {
-        if (!this.told++) setTimeout(() => this.nextTask());
+        if (!this.told++) {
+          setTimeout(() => this.nextTask());
+        }
         const error = this.errors.shift()!;
-        if (this.destroyed) console.error(error);
-        else this.chart.report(error);
+        if (this.destroyed) {
+          console.error(error);
+        } else {
+          this.chart.report(error);
+        }
       }
     } finally {
       this.telling = false;

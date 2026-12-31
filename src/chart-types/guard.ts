@@ -17,12 +17,16 @@ export function guardType(
 ): Layer | null {
   let broken = false;
   const fail = (cause: unknown) => {
-    if (broken) return;
+    if (broken) {
+      return;
+    }
     broken = true;
     failed(because(`Chart type "${type.id}" failed`, cause));
   };
   const call = <T>(run: () => T): T | undefined => {
-    if (broken) return undefined;
+    if (broken) {
+      return undefined;
+    }
     try {
       return run();
     } catch (cause) {
@@ -47,11 +51,15 @@ export function guardType(
 
   const layer = call(() => {
     const made = type.layer!(Object.freeze({ ...settings }));
-    if (isObject(made) && typeof made.draw === 'function') return made;
+    if (isObject(made) && typeof made.draw === 'function') {
+      return made;
+    }
     follow(made);
     throw new TypeError('layer() has to return an object with a function draw');
   });
-  if (!layer) return null;
+  if (!layer) {
+    return null;
+  }
   // Without its `order`: a type stands where the candles stand.
   return {
     get history() {

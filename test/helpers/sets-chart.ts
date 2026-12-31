@@ -24,7 +24,9 @@ export function chartWithSets(
 ) {
   const chart = new IndicatorChart();
   const { host } = chart.fake;
-  if (saved) host.kept.replace(JSON.parse(JSON.stringify(saved)))();
+  if (saved) {
+    host.kept.replace(JSON.parse(JSON.stringify(saved)))();
+  }
   keepIn(chart.fake);
   const module = indicators<Available>({
     available: [sma, ema, rsi],

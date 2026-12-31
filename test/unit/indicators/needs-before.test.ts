@@ -25,7 +25,9 @@ test('the same while they are hidden: from the start, with other inputs and on a
     }),
   );
   const api = chart.fake.host.apis.indicators as IndicatorsApi;
-  for (const item of api.active) api.change(item, { hidden: true });
+  for (const item of api.active) {
+    api.change(item, { hidden: true });
+  }
   const needs = () => chart.fake.host.panes.flatMap(({ layers }) => layers.map((layer) => layer.needsBefore!(0)));
   chart.frame({ bars: generateBars(50) });
   expect(needs()).toEqual([false, true, true]);
@@ -50,7 +52,9 @@ test('a warmup that asks for another symbol: all bars stay until its values were
   const needs = () => chart.fake.host.panes.flatMap(({ layers }) => layers.map((layer) => layer.needsBefore!(0)));
   chart.frame({ bars: generateBars(50) });
   expect(needs()).toEqual([true, false]);
-  for (const item of api.active) api.change(item, { hidden: true });
+  for (const item of api.active) {
+    api.change(item, { hidden: true });
+  }
   chart.frame({ bars: generateBars(50), interval: '1h' });
   expect(needs()).toEqual([true, true]);
   expect(chart.errors).toEqual([]);

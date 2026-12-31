@@ -82,7 +82,9 @@ const lines = (page: Page) =>
       harness.xOfIndex(view, width, counts.length, counts.length - count) - view.barWidth / 2;
     return Array.from({ length: Math.floor(height) }, (_, y) => {
       let left = width;
-      while (left && isLine(4 * (y * width + left - 1))) left--;
+      while (left && isLine(4 * (y * width + left - 1))) {
+        left--;
+      }
       const price = prices.find((price) => Math.round(harness.yOfPrice(range, height, price)) === y) ?? `row ${y}`;
       const bars = left
         ? (counts.find((count) => Math.round(leftOf(count)) === left) ?? `column ${left}`)
@@ -248,7 +250,9 @@ test('one module in two charts: each has its own length', async ({ page }) => {
     const { highLow } = (await other.chart.ready()) as { highLow: { update(options: object): void } };
     highLow.update({ length: 35 });
     chart.chart.update({ grid: false }); // or the first one would not even be asked again
-    for (let i = 0; i < 5; i++) await new Promise(requestAnimationFrame);
+    for (let i = 0; i < 5; i++) {
+      await new Promise(requestAnimationFrame);
+    }
     return [chart, other].map(({ box }) => box.querySelector('[data-part=legend-row]')!.textContent);
   }, BARS);
   expect(texts).toEqual(['High/Low 20110.0080.00', 'High/Low 35120.0080.00']);

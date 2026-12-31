@@ -76,9 +76,15 @@ function drawn(layer: Layer, { bars, from = 0, to = bars.length - 1, at = to }: 
     line(points, width, color) {
       // A line from a point to itself is a dot.
       const [x, y, nextX, nextY] = Array.from(points);
-      if (points.length === 4 && x === nextX && y === nextY) return void dots.push({ x: x!, y: y!, width, color });
+      if (points.length === 4 && x === nextX && y === nextY) {
+        return void dots.push({ x: x!, y: y!, width, color });
+      }
       const values = Array<number>(bars.length).fill(NaN);
-      for (let i = 0; i < points.length; i += 2) if (!Number.isNaN(points[i])) values[points[i]!] = points[i + 1]!;
+      for (let i = 0; i < points.length; i += 2) {
+        if (!Number.isNaN(points[i])) {
+          values[points[i]!] = points[i + 1]!;
+        }
+      }
       lines.push({ values, width, color });
     },
     fill: (one, other, color, opacity) =>

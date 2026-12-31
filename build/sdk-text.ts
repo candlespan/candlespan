@@ -98,13 +98,20 @@ export function globalsText(): string {
   const kept = new Set(all.filter(({ value }) => value !== undefined && NAMES.has(value)));
   const wanted = new Set(TYPES);
   // A set also visits what is added on the way.
-  for (const { text } of kept)
-    for (const [name] of text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/\b[A-Z]\w*/g)) wanted.add(name);
+  for (const { text } of kept) {
+    for (const [name] of text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/\b[A-Z]\w*/g)) {
+      wanted.add(name);
+    }
+  }
   for (const name of wanted) {
     for (const each of all) {
-      if (each.type !== name || kept.has(each)) continue;
+      if (each.type !== name || kept.has(each)) {
+        continue;
+      }
       kept.add(each);
-      for (const [used] of each.text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/\b[A-Z]\w*/g)) wanted.add(used);
+      for (const [used] of each.text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/\b[A-Z]\w*/g)) {
+        wanted.add(used);
+      }
     }
   }
   return all
@@ -150,4 +157,6 @@ export const RULES = ${JSON.stringify(rulesText())}
 export const GLOBALS = ${JSON.stringify(globalsText())}
 `;
 
-if (import.meta.main) writeFileSync(PLACE, fileText());
+if (import.meta.main) {
+  writeFileSync(PLACE, fileText());
+}

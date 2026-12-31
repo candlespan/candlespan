@@ -57,7 +57,9 @@ export function createChart<const E extends ModuleEntry = AnyModule | (() => any
 ): NoInfer<Chart<E>>;
 // Inside, all modules are alike. Only the caller knows which ones they are.
 export function createChart(container: HTMLElement, options: ChartOptions): Chart<ModuleEntry> {
-  if (!container?.nodeType) throw new TypeError('createChart needs an element to put the chart in');
+  if (!container?.nodeType) {
+    throw new TypeError('createChart needs an element to put the chart in');
+  }
   checkOptions(options);
   checkRequired(options);
   renderer ??= createWebGlRenderer();

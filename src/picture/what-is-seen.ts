@@ -72,12 +72,16 @@ function linesOf(node: Text): Line[] {
     range.setEnd(node, (at += char.length));
     const [rect] = range.getClientRects();
     // A space at the end of a line, or one of several.
-    if (!rect?.width) continue;
+    if (!rect?.width) {
+      continue;
+    }
     const line = lines.at(-1);
     if (line && Math.abs(line.rects[0]!.top - rect.top) < rect.height / 2) {
       line.chars.push(char);
       line.rects.push(rect);
-    } else lines.push({ chars: [char], rects: [rect] });
+    } else {
+      lines.push({ chars: [char], rects: [rect] });
+    }
   }
   return lines;
 }
@@ -102,7 +106,9 @@ export function drawSeen(context: CanvasRenderingContext2D, root: HTMLElement, d
         const y = box.top + (box.bottom - box.top - ascent - descent) / 2 + ascent;
         const isPlain = Math.abs(width - (box.right - box.left)) < 0.5;
         const write = () => {
-          if (isPlain) return context.fillText(whole, box.left, y);
+          if (isPlain) {
+            return context.fillText(whole, box.left, y);
+          }
           chars.forEach((char, i) =>
             context.fillText(char, rects[i]!.left + (rects[i]!.width - context.measureText(char).width) / 2, y),
           );
@@ -114,10 +120,14 @@ export function drawSeen(context: CanvasRenderingContext2D, root: HTMLElement, d
           context.restore();
         }
         write();
-        if (!style.textDecorationLine.includes('underline')) return;
+        if (!style.textDecorationLine.includes('underline')) {
+          return;
+        }
         context.save();
         Object.assign(context, { strokeStyle: style.textDecorationColor, lineWidth: 1 });
-        if (style.textDecorationStyle === 'dotted') context.setLineDash([1, 2]);
+        if (style.textDecorationStyle === 'dotted') {
+          context.setLineDash([1, 2]);
+        }
         context.beginPath();
         context.moveTo(box.left, y + 3.5);
         context.lineTo(box.right, y + 3.5);
@@ -130,7 +140,9 @@ export function drawSeen(context: CanvasRenderingContext2D, root: HTMLElement, d
   const sign = (svg: SVGSVGElement): Seen | null => {
     const box = svg.getBoundingClientRect();
     const { width } = svg.viewBox.baseVal;
-    if (!box.width || !width) return null;
+    if (!box.width || !width) {
+      return null;
+    }
     const draw = () => {
       context.save();
       context.transform(box.width / width, 0, 0, box.width / width, box.left, box.top);
@@ -144,8 +156,12 @@ export function drawSeen(context: CanvasRenderingContext2D, root: HTMLElement, d
           lineCap: 'round',
           lineJoin: 'round',
         });
-        if (fill !== 'none') context.fill(shape);
-        if (stroke !== 'none') context.stroke(shape);
+        if (fill !== 'none') {
+          context.fill(shape);
+        }
+        if (stroke !== 'none') {
+          context.stroke(shape);
+        }
       }
       context.restore();
     };
@@ -176,7 +192,9 @@ export function drawSeen(context: CanvasRenderingContext2D, root: HTMLElement, d
       context.stroke();
     }
     const dash = dashOf(style.backgroundImage, style.backgroundSize);
-    if (!dash) return;
+    if (!dash) {
+      return;
+    }
     context.fillStyle = dash.color;
     context.fillRect(left, top + (height - dash.height) / 2, dash.width, dash.height);
   };
@@ -185,40 +203,54 @@ export function drawSeen(context: CanvasRenderingContext2D, root: HTMLElement, d
   const seen = (element: Element, gone: Box[]): Seen | null => {
     if (element.matches(CONTROLS)) {
       const box = element.getBoundingClientRect();
-      if (box.width) gone.push(box);
+      if (box.width) {
+        gone.push(box);
+      }
       return null;
     }
-    if (element instanceof window.SVGSVGElement)
+    if (element instanceof window.SVGSVGElement) {
       return window.getComputedStyle(element).visibility === 'hidden' ? null : sign(element);
+    }
     const style = window.getComputedStyle(element);
     // For a screen reader, and what is hidden: a child can be visible again.
-    if (style.display === 'none' || style.opacity === '0' || style.clipPath !== 'none') return null;
+    if (style.display === 'none' || style.opacity === '0' || style.clipPath !== 'none') {
+      return null;
+    }
     const here: Box[] = [];
     const inside = [...element.childNodes].flatMap((child) => {
-      if (child.nodeType === 3) return style.visibility === 'hidden' ? [] : written(child as Text, style);
+      if (child.nodeType === 3) {
+        return style.visibility === 'hidden' ? [] : written(child as Text, style);
+      }
       return child.nodeType === 1 ? (seen(child as Element, here) ?? []) : [];
     });
     gone.push(...here);
     // A surface without anything on it is that of buttons alone.
-    if (!inside.length) return null;
+    if (!inside.length) {
+      return null;
+    }
     const box = around(inside.map((each) => each.box));
     const own = element.getBoundingClientRect();
     const draw = () => {
       context.save();
       context.globalAlpha *= Number(style.opacity);
-      if (style.visibility !== 'hidden' && style.display !== 'contents')
+      if (style.visibility !== 'hidden' && style.display !== 'contents') {
         surface(style, here.length ? withoutControls(own, box, here) : own);
+      }
       if (style.overflowX !== 'visible') {
         context.beginPath();
         context.rect(own.left, own.top, own.width, own.height);
         context.clip();
       }
-      for (const each of inside) each.draw();
+      for (const each of inside) {
+        each.draw();
+      }
       context.restore();
     };
     return { box, draw };
   };
 
   // The canvases have no texts for it, and the background of the chart is painted already.
-  for (const child of root.children) seen(child, [])?.draw();
+  for (const child of root.children) {
+    seen(child, [])?.draw();
+  }
 }

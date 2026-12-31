@@ -24,15 +24,21 @@ export class FakeDatafeed implements Datafeed {
     this.calls.push(before === undefined ? 'bars latest' : `bars before ${before}`);
     this.signals.push(signal);
     const page = this.pages.shift() ?? (before === undefined ? this.newest : []);
-    if (page instanceof Error) return Promise.reject(page);
-    if (before === undefined) this.newest = page;
+    if (page instanceof Error) {
+      return Promise.reject(page);
+    }
+    if (before === undefined) {
+      this.newest = page;
+    }
     return Promise.resolve(page);
   }
 
   subscribeBars(_request: unknown, handlers: Handlers): () => void {
     this.calls.push('subscribe');
     this.handlers.push(handlers);
-    if (this.trades) void Promise.resolve(this.newest).then((bars) => bars.length && handlers.onBar(bars.at(-1)!));
+    if (this.trades) {
+      void Promise.resolve(this.newest).then((bars) => bars.length && handlers.onBar(bars.at(-1)!));
+    }
     return () => void this.calls.push('unsubscribe');
   }
 

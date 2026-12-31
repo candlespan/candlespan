@@ -15,7 +15,9 @@ const sizeOf = (browser: ReturnType<typeof browserHere>) =>
 
 /** A row that the server has, and changes of it whose answers were lost, named by one letter each. */
 function sentIn(book: LayoutBook, id: string, letters: string, rev: number | null = 1) {
-  if (rev !== null) book.take({ id, rev, value: large(id, '-'), at: 1 }, null);
+  if (rev !== null) {
+    book.take({ id, rev, value: large(id, '-'), at: 1 }, null);
+  }
   for (const letter of letters) {
     book.put(id, large(id, letter));
     book.sending(book.row(id)!);

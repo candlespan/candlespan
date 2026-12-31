@@ -27,7 +27,9 @@ document.addEventListener('securitypolicyviolation', (event) => {
 
 const box = document.createElement('div');
 Object.assign(box.style, { width: '800px', height: '500px' });
-if (location.search === '?editor') box.style.width = '1200px'; // Monaco takes at least 420 px, and the editor has half of the width.
+if (location.search === '?editor') {
+  box.style.width = '1200px'; // Monaco takes at least 420 px, and the editor has half of the width.
+}
 document.body.append(box);
 const feed = new FakeDatafeed();
 feed.pages = [generateBars(120)];
@@ -89,7 +91,10 @@ function check(): void {
   const canvas = box.querySelector('canvas')!;
   const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width || 1, canvas.height || 1);
   // More than one color means something besides the background was drawn.
-  if (data.some((value, i) => value !== data[i % 4])) document.body.dataset.drawn = 'true';
-  else setTimeout(check, 50);
+  if (data.some((value, i) => value !== data[i % 4])) {
+    document.body.dataset.drawn = 'true';
+  } else {
+    setTimeout(check, 50);
+  }
 }
 check();

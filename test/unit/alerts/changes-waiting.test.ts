@@ -11,14 +11,20 @@ test('a list that is behind is asked for less and less often, for 30 seconds, an
   await pass(50_000);
   const [made, moved] = [follow(changes.add(NEW)), follow(changes.change(at('at-1'), to(2)))];
   await settle();
-  for (const each of requests) await each.answer();
+  for (const each of requests) {
+    await each.answer();
+  }
   const from = server.reads;
   const reads: number[] = [];
   for (let second = 1; second <= 30; second++) {
     const before = server.reads;
-    if (second === 30) expect([made.is, moved.is]).toEqual(['open', 'open']);
+    if (second === 30) {
+      expect([made.is, moved.is]).toEqual(['open', 'open']);
+    }
     await pass(1000);
-    if (server.reads > before) reads.push(second);
+    if (server.reads > before) {
+      reads.push(second);
+    }
   }
   expect([reads, server.reads - from]).toEqual([[1, 3, 7, 15, 30], 5]);
   expect([made.is, moved.is, clock.waiting]).toEqual([texts.unshown, texts.unshown, 0]);
@@ -60,7 +66,9 @@ test('an answer after 30 seconds is not even asked about', async () => {
   expect(errors).toEqual([
     '"save" of the source failed, and its list shows whether it was saved: no answer within 30 seconds',
   ]);
-  for (const act of [() => requests[0]!.answer(), () => requests[0]!.fail()]) await act();
+  for (const act of [() => requests[0]!.answer(), () => requests[0]!.fail()]) {
+    await act();
+  }
   expect([server.reads, errors.length]).toEqual([2, 1]);
 });
 
@@ -172,7 +180,9 @@ test('a removal that was undone, saved and never shown is not undone a second ti
   const undone = follow(changes.undo());
   await settle();
   await requests[1]!.answer();
-  for (const milliseconds of [1000, 2000, 4000, 8000, 15_000]) await pass(milliseconds);
+  for (const milliseconds of [1000, 2000, 4000, 8000, 15_000]) {
+    await pass(milliseconds);
+  }
   expect([undone.is, changes.canUndo]).toEqual([texts.unshown, false]);
 });
 

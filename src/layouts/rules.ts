@@ -24,7 +24,9 @@ export function withEarlier(
   now: number,
   keep?: boolean,
 ): readonly EarlierLayout[] | null {
-  if (!there || !isLayout(there.value) || (!keep && now - there.at < PAUSE)) return null;
+  if (!there || !isLayout(there.value) || (!keep && now - there.at < PAUSE)) {
+    return null;
+  }
   return [{ at: there.at, value: there.value }, ...all.filter(({ at }) => at !== there.at)].slice(0, KEPT);
 }
 
@@ -51,18 +53,26 @@ export function applyLayouts(
   now = Date.now(),
 ): LayoutAnswer[] {
   for (const [id, row] of rows) {
-    if (!isForgotten(row, now)) continue;
+    if (!isForgotten(row, now)) {
+      continue;
+    }
     rows.delete(id);
     earlier?.delete(id);
   }
   return changes.map(({ id, basedOn, value, keep }) => {
     const there = rows.get(id);
     // The same once more: the answer to it was lost.
-    if (there && sameJson(there.value, value)) return there;
+    if (there && sameJson(there.value, value)) {
+      return there;
+    }
     // Nothing is stored. The page puts the two together and sends it again.
-    if (basedOn !== (there?.rev ?? 0)) return there ?? { id, rev: 0, value: null, at: now };
+    if (basedOn !== (there?.rev ?? 0)) {
+      return there ?? { id, rev: 0, value: null, at: now };
+    }
     const kept = withEarlier(earlier?.get(id) ?? [], there, now, keep);
-    if (kept) earlier?.set(id, kept);
+    if (kept) {
+      earlier?.set(id, kept);
+    }
     const row = { id, rev: (there?.rev ?? 0) + 1, value, at: now };
     rows.set(id, row);
     return row;

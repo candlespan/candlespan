@@ -24,8 +24,9 @@ test('it stands at its value and follows a zoom, a drag of the axis and a resize
   const tops: number[] = [];
   for (const [when, step] of Object.entries(steps)) {
     await step();
-    for (const [i, each] of pins.entries())
+    for (const [i, each] of pins.entries()) {
       expect(Math.abs(await offBy(page, each, i)), `${when}, ${each.value}`).toBeLessThan(1);
+    }
     tops.push((await pin(page)).top);
   }
   // Every step but the zoom, which can leave the prices as they are, has moved it.
@@ -90,7 +91,11 @@ test('one that is added while the chart draws stands in the same frame, also in 
         const own = addPane({ range: { min: 0, max: 1 } });
         own.addLayer({
           draw() {
-            if (++draws === 1) for (const pane of [main, own]) add(pane);
+            if (++draws === 1) {
+              for (const pane of [main, own]) {
+                add(pane);
+              }
+            }
           },
         });
       },
@@ -146,7 +151,9 @@ test('a place without two numbers hides it', async ({ page }) => {
       seen.place = () => place as { x: number; y: number };
       seen.chart!.redraw();
       await new Promise(requestAnimationFrame);
-      if (getComputedStyle(seen.element!).visibility === 'visible') seenAt.push(place);
+      if (getComputedStyle(seen.element!).visibility === 'visible') {
+        seenAt.push(place);
+      }
     }
     return seenAt;
   });
@@ -335,8 +342,9 @@ test('the legend, its buttons and Retry lie above it', async ({ page }) => {
     retry.style.display = 'flex';
     part('message').style.clipPath = ''; // empty, it shows nothing
     // The legend lets the pointer through, and so elementFromPoint would not see it.
-    for (const each of box.querySelectorAll<HTMLElement>('[data-part=legend], [data-part=legend-row] *'))
+    for (const each of box.querySelectorAll<HTMLElement>('[data-part=legend], [data-part=legend-row] *')) {
       each.style.pointerEvents = 'auto';
+    }
     const above = [part('legend'), part('legend-action'), retry].map((each) => {
       const { left, top, width, height } = each.getBoundingClientRect();
       return each.contains(document.elementFromPoint(left + width / 2, top + height / 2));
@@ -390,7 +398,9 @@ test('legendHeight of a pane with a row of its own, from the top of that pane', 
     let height = NaN;
     const layer = { draw: (_: unknown, frame: { legendHeight: number }) => void (height = frame.legendHeight) };
     chart.update({ modules: [window.harness.study('own', { own: true, layer })] });
-    for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+    for (let i = 0; i < 2; i++) {
+      await new Promise(requestAnimationFrame);
+    }
     const { panes } = (chart as unknown as { picture: { layout: { panes: { top: number }[] } } }).picture.layout;
     const row = box.querySelector('[data-part=legend-row]')!.getBoundingClientRect();
     return { height, bottom: row.bottom - canvas('base').getBoundingClientRect().top - panes[1]!.top };
@@ -415,7 +425,9 @@ test('a frame of a pane that is gone does not make the chart draw again and agai
     await new Promise(requestAnimationFrame);
     remove();
     draws = 0;
-    for (let i = 0; i < 5; i++) await new Promise(requestAnimationFrame);
+    for (let i = 0; i < 5; i++) {
+      await new Promise(requestAnimationFrame);
+    }
     return { draws, height: old!.legendHeight };
   });
   // A second time if the higher pane needs less room for the legend.

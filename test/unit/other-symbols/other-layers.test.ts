@@ -184,7 +184,9 @@ test('each bar is asked for once in a frame, and again in the next one', async (
     language: { locale: 'en-US' },
     config: resolveConfig({}),
   };
-  for (let round = 0; round < 3; round++) layoutPanes(input, 400, VISIBLE);
+  for (let round = 0; round < 3; round++) {
+    layoutPanes(input, 400, VISIBLE);
+  }
   expect(price).toHaveBeenCalledTimes(6);
   layout();
   expect(price).toHaveBeenCalledTimes(12);
@@ -276,8 +278,11 @@ test.each(['taken off', 'wait', 'destroy'] as const)('%s: no timer is left', asy
   const before = vi.getTimerCount();
   guarded.update!({ bars, interval: '1h', symbol: { timezone: 'UTC' }, complete: false, waited: 0 } as never);
   expect(vi.getTimerCount()).toBe(before + 1);
-  if (end === 'taken off') all.scale(LINEAR, [{ layers: [] }]);
-  else all[end]();
+  if (end === 'taken off') {
+    all.scale(LINEAR, [{ layers: [] }]);
+  } else {
+    all[end]();
+  }
   expect(vi.getTimerCount()).toBeLessThanOrEqual(before);
 });
 
@@ -333,11 +338,15 @@ test('in the main pane the name stands beside the tag, a long one is cut', async
 test('two tags at one price stand below each other, and the next frame counts anew', async () => {
   const { add, layout } = await setup();
   const both = [add(), add()];
-  for (const each of both) each!.update!(data);
+  for (const each of both) {
+    each!.update!(data);
+  }
   const placed = () => {
     const [frame] = layout().frames;
     const axisLabel = vi.fn();
-    for (const each of both) each!.draw({ axisLabel, text() {} } as unknown as Painter, frame!);
+    for (const each of both) {
+      each!.draw({ axisLabel, text() {} } as unknown as Painter, frame!);
+    }
     // The chart keeps a tag inside of the pane.
     return axisLabel.mock.calls.map(([value]) => Math.max(9, frame!.y(value)));
   };

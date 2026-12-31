@@ -23,7 +23,9 @@ test('the buttons of a row as words, and the removal last', () => {
     ['undo', 'undo of EMA'],
     ['remove', 'Remove!'],
   ]);
-  for (const { run } of items) run();
+  for (const { run } of items) {
+    run();
+  }
   expect(pressed).toEqual(['settings', 'hide', 'undo', 'remove']);
 });
 

@@ -44,7 +44,9 @@ test('a watcher that changes the state in its first call hears of it after that 
   chart.host.set([
     fakeModule('a', ({ update, watch }) => {
       watch(({ symbol }) => {
-        if (symbol === 'AAPL') update({ symbol: 'NEW' });
+        if (symbol === 'AAPL') {
+          update({ symbol: 'NEW' });
+        }
         seen.push(symbol);
       });
       seen.push('attached');
@@ -138,7 +140,9 @@ const moments: [string, (chart: FakeChart, act: () => void) => void][] = [
 function once(act: () => void): () => void {
   let done = false;
   return () => {
-    if (done) return;
+    if (done) {
+      return;
+    }
     done = true;
     act();
   };
@@ -327,7 +331,9 @@ for (const bad of [['bad'], ['bad', 'worse', 'worst']]) {
       const before = lists;
       expectOthers();
       // What else happens meanwhile does not start a second row of tasks.
-      if (task < 5) chart.host.set(create());
+      if (task < 5) {
+        chart.host.set(create());
+      }
       vi.advanceTimersToNextTimer();
       expect(lists).toBeGreaterThan(before);
       expect(vi.getTimerCount()).toBe(1);
@@ -346,7 +352,9 @@ test('an error that comes while the page hears of another one is told after that
   const told: string[] = [];
   chart.on.report = ({ module }) => {
     told.push(`${module} starts`);
-    if (module === 'a') chart.host.set([fakeModule('c', fail)]);
+    if (module === 'a') {
+      chart.host.set([fakeModule('c', fail)]);
+    }
     told.push(`${module} ends`);
   };
   chart.host.set([fakeModule('a', fail), fakeModule('b', fail)]);
@@ -359,7 +367,9 @@ test('a module that reports without end while the timers sleep, as in a hidden t
   const noisy = fakeModule('noisy');
   chart.host.set([noisy]);
   const report = (from: number, count: number) => {
-    for (let i = from; i < from + count; i++) noisy.charts[0]!.reportError(i);
+    for (let i = from; i < from + count; i++) {
+      noisy.charts[0]!.reportError(i);
+    }
   };
   report(0, 500);
   vi.runAllTimers();

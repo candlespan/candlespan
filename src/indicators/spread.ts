@@ -93,7 +93,9 @@ export const standardDeviation = /* @__PURE__ */ oneLine(
 );
 
 function barsOfYear(about: About, days: number): number {
-  if (!isCalendarInterval(about.interval)) return days * tradedBarsOfDay(about);
+  if (!isCalendarInterval(about.interval)) {
+    return days * tradedBarsOfDay(about);
+  }
   const { count, unit } = parseInterval(about.interval);
   return { D: days, W: 52, M: 12 }[unit as 'D' | 'W' | 'M'] / count;
 }

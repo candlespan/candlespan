@@ -60,8 +60,9 @@ export function notifyOn({ chart, open, changed }: NotifyParts): Notify {
   const hasBrowser = typeof Notification === 'function' && isSecureContext;
 
   // The chart would take the press for one on the plot.
-  for (const type of ['pointerdown', 'mousedown', 'touchstart', 'click'] as const)
+  for (const type of ['pointerdown', 'mousedown', 'touchstart', 'click'] as const) {
     host.addEventListener(type, (event) => event.stopPropagation());
+  }
 
   const draw = () => {
     host.style.display = news.length ? 'block' : 'none';
@@ -103,7 +104,9 @@ export function notifyOn({ chart, open, changed }: NotifyParts): Notify {
           open();
         });
         const cross = iconButton(row, CROSS);
-        if (hasTouch()) Object.assign(cross.style, { width: '44px', height: '44px' });
+        if (hasTouch()) {
+          Object.assign(cross.style, { width: '44px', height: '44px' });
+        }
         nameButton(cross, `${text('Close')}: ${title}`);
         cross.addEventListener('click', () => {
           close(id);
@@ -119,7 +122,9 @@ export function notifyOn({ chart, open, changed }: NotifyParts): Notify {
   };
 
   const tone = () => {
-    if (!audio) return;
+    if (!audio) {
+      return;
+    }
     try {
       const [oscillator, volume] = [audio.createOscillator(), audio.createGain()];
       const start = audio.currentTime;
@@ -146,7 +151,9 @@ export function notifyOn({ chart, open, changed }: NotifyParts): Notify {
     own.resume().then(
       () => own === audio && tone(),
       () => {
-        if (own !== audio) return;
+        if (own !== audio) {
+          return;
+        }
         setSound(false);
         changed();
       },
@@ -155,9 +162,13 @@ export function notifyOn({ chart, open, changed }: NotifyParts): Notify {
   const setBrowser = (isOn: boolean) => {
     const own = ++presses;
     browser = false;
-    if (!isOn || !hasBrowser) return;
+    if (!isOn || !hasBrowser) {
+      return;
+    }
     void Promise.resolve(Notification.requestPermission()).then((answer) => {
-      if (own !== presses) return;
+      if (own !== presses) {
+        return;
+      }
       browser = answer === 'granted';
       changed();
     });
@@ -173,7 +184,9 @@ export function notifyOn({ chart, open, changed }: NotifyParts): Notify {
   const clear = () => {
     news = [];
     spoken.textContent = '';
-    for (const each of shown) each.close();
+    for (const each of shown) {
+      each.close();
+    }
     shown.clear();
     // The next person has not asked for them.
     setSound(false);
@@ -197,7 +210,9 @@ export function notifyOn({ chart, open, changed }: NotifyParts): Notify {
       draw();
       spoken.textContent = `${next.title}. ${next.detail}`;
       tone();
-      if (!browser) return;
+      if (!browser) {
+        return;
+      }
       try {
         // Two tabs with the same alert show it once.
         shown.add(new Notification(next.title, { body: next.detail, tag: next.id }));
@@ -210,7 +225,9 @@ export function notifyOn({ chart, open, changed }: NotifyParts): Notify {
     },
     leave() {
       clear();
-      for (const each of remove) each();
+      for (const each of remove) {
+        each();
+      }
     },
   };
 }

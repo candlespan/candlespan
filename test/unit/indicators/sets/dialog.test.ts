@@ -79,7 +79,9 @@ describe('a color that another chart has changed is not to be seen in the list, 
   ])('%s', async (action, more) => {
     const { on, change, list } = await begin();
     await list.press('More for Morning');
-    if (more.length) await list.press(action);
+    if (more.length) {
+      await list.press(action);
+    }
     await change();
     await list.press(more[0] ?? action);
     const { sets, defaultId } = on.row.value;
@@ -123,12 +125,17 @@ describe('a save that is refused after a while', () => {
   ])('%s: it is said there, until somebody goes on', async (_, way) => {
     const { list, refuse, own } = await begin();
     await list.press('Back');
-    for (const step of way) await list.press(step);
+    for (const step of way) {
+      await list.press(step);
+    }
     await refuse();
     expect(list.text().split('At most 20 sets')).toHaveLength(2);
     expect(own.host.notices).toEqual([]);
-    if (!way.length) await list.press('More for Other');
-    else await list.press('Back');
+    if (!way.length) {
+      await list.press('More for Other');
+    } else {
+      await list.press('Back');
+    }
     expect(list.text()).not.toContain('At most 20 sets');
   });
 

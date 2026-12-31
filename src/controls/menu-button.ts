@@ -92,19 +92,31 @@ export function menuButton(
     const hasWord = narrow ? content.word : kind !== 'icon' && content.caption !== '';
     const { caption, captions = [], label = phone || !hasWord ? caption : undefined, icon: path, alert } = content;
     opener.replaceChildren();
-    if (path !== '' && (!hasWord || (!narrow && (kind !== 'word' || alert)))) sign(opener, path, caption);
+    if (path !== '' && (!hasWord || (!narrow && (kind !== 'word' || alert)))) {
+      sign(opener, path, caption);
+    }
     if (hasWord) {
       const words = shielded(opener, 'span', { pointerEvents: 'none' });
       words.textContent = caption;
       // Not without them: WebKit draws a text that is centered a little beside its place.
-      if (captions.length) words.style.textAlign = 'center';
-      for (const each of captions)
+      if (captions.length) {
+        words.style.textAlign = 'center';
+      }
+      for (const each of captions) {
         shielded(words, 'span', { display: 'block', height: '0', visibility: 'hidden' }).textContent = each;
+      }
     }
-    if (!narrow && !kind) icon(opener, DOWN, { color: 'var(--candlespan-muted-foreground)', pointerEvents: 'none' });
+    if (!narrow && !kind) {
+      icon(opener, DOWN, { color: 'var(--candlespan-muted-foreground)', pointerEvents: 'none' });
+    }
     opener.style.padding = narrow || !hasWord ? '3px 9px' : '3px 13px';
-    if (label) nameButton(opener, label);
-    else for (const name of ['title', 'aria-label']) opener.removeAttribute(name);
+    if (label) {
+      nameButton(opener, label);
+    } else {
+      for (const name of ['title', 'aria-label']) {
+        opener.removeAttribute(name);
+      }
+    }
     // Once the buttons in front of this one have changed too. In a hidden chart nothing has a place.
     // shortcut: a row that only breaks at another place leaves the list where it is, observe the button if somebody sees it.
     requestAnimationFrame(
@@ -145,7 +157,9 @@ export function menuButton(
       close(hadFocus) {
         open = undefined;
         setState(opener, 'aria-expanded', false);
-        if (hadFocus) at.focus();
+        if (hadFocus) {
+          at.focus();
+        }
         toggled?.(false);
       },
     });
@@ -179,7 +193,9 @@ export function menuButton(
     },
     show(next) {
       // What is the same stays as it is.
-      if (JSON.stringify(next) === JSON.stringify(content)) return;
+      if (JSON.stringify(next) === JSON.stringify(content)) {
+        return;
+      }
       content = next;
       draw();
       open?.setContent(list());
@@ -225,18 +241,28 @@ export function menuInRow(
   return {
     show(content, place) {
       const call = (calls += 1);
-      if (!content || place !== at) hide();
-      if (call !== calls) return shown?.opener;
+      if (!content || place !== at) {
+        hide();
+      }
+      if (call !== calls) {
+        return shown?.opener;
+      }
       at = place;
       latest = content;
       // Without a button it is made when the page opens the list.
-      if (!content || (!place && !shown)) return;
-      if (shown) shown.show(content);
-      else {
+      if (!content || (!place && !shown)) {
+        return;
+      }
+      if (shown) {
+        shown.show(content);
+      } else {
         const made = (shown = menuButton(options, content));
         const off = place && chart.addElement(place, made.element);
-        if (shown !== made) off && off();
-        else if (off) takeOff = off;
+        if (shown !== made) {
+          off && off();
+        } else if (off) {
+          takeOff = off;
+        }
       }
       return place ? shown?.opener : undefined;
     },
@@ -244,7 +270,9 @@ export function menuInRow(
       return !!shown?.isOpen;
     },
     open(at) {
-      if (latest) shown ??= menuButton(options, latest);
+      if (latest) {
+        shown ??= menuButton(options, latest);
+      }
       shown?.open(openerOf(at, shown.opener));
     },
     close: () => shown?.close(),

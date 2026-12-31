@@ -74,7 +74,9 @@ test('another symbol: null before update returns, also in a chart that is hidden
     // Hidden, and shown again with its bars.
     box.style.display = 'none';
     // The chart hears of its size at the end of a frame.
-    for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+    for (let i = 0; i < 2; i++) {
+      await new Promise(requestAnimationFrame);
+    }
     feed.pages = [window.harness.generateBars(120, { step: 86_400_000 })];
     chart.update({ symbol: 'NEXT' });
     await new Promise((resolve) => setTimeout(resolve, 100));
@@ -96,7 +98,9 @@ test('a new chart says that there is nothing yet, so a strip loses the price of 
     const inside: unknown[] = [];
     const onReadout = (readout: Readout | null) => {
       window.readouts.push(readout);
-      if (!isMade) inside.push(readout);
+      if (!isMade) {
+        inside.push(readout);
+      }
     };
     window.chart = window.harness.mount({ chart: { symbol: 'MSFT', onReadout } });
     isMade = true;
@@ -142,12 +146,16 @@ test('a listener that destroys the chart, at once or when another symbol comes',
       chart.update({
         onReadout(readout) {
           calls++;
-          if (wanted === 'value' || !readout) chart.destroy();
+          if (wanted === 'value' || !readout) {
+            chart.destroy();
+          }
         },
       });
       // Frames and not a time: a busy browser may paint none for longer.
       const frames = async () => {
-        for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+        for (let i = 0; i < 3; i++) {
+          await new Promise(requestAnimationFrame);
+        }
       };
       await frames();
       chart.update({ symbol: 'MSFT' });

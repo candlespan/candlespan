@@ -37,16 +37,21 @@ export function checkRequired(
 ): void {
   for (const key of keys) {
     const value: unknown = options[key];
-    if (value === undefined) throw new TypeError(`"${key}" cannot be undefined`);
+    if (value === undefined) {
+      throw new TypeError(`"${key}" cannot be undefined`);
+    }
     if (key === 'datafeed') {
-      if (!isDatafeed(value))
+      if (!isDatafeed(value)) {
         throw new TypeError('"datafeed" has to be an object with resolveSymbol, getBars and subscribeBars');
+      }
       const { onReady, unsubscribeBars } = value as Record<string, unknown>;
       if (typeof onReady === 'function' && typeof unsubscribeBars === 'function') {
         const wrapped = 'fromTradingViewDatafeed(datafeed) from @candlespan/tradingview';
         throw new TypeError(`"datafeed" is one for the TradingView library: pass ${wrapped}`);
       }
-    } else if (typeof value !== 'string' || !value) throw new TypeError(`"${key}" has to be a text that is not empty`);
+    } else if (typeof value !== 'string' || !value) {
+      throw new TypeError(`"${key}" has to be a text that is not empty`);
+    }
   }
 }
 
@@ -56,7 +61,9 @@ export function checkRequired(
  * bad configuration.
  */
 export function checkOptions(options: Partial<ChartOptions>): void {
-  if (typeof options !== 'object' || options === null) throw new TypeError('The options have to be an object');
+  if (typeof options !== 'object' || options === null) {
+    throw new TypeError('The options have to be an object');
+  }
   // A typo that does nothing is hard to find.
   const unknown = Object.keys(options).find((name) => !known.includes(name));
   if (unknown !== undefined) {
@@ -69,16 +76,23 @@ export function checkOptions(options: Partial<ChartOptions>): void {
     options,
     required.filter((key) => key in options),
   );
-  if (options.interval !== undefined) parseInterval(options.interval);
-  if (options.timezone !== undefined) new Intl.DateTimeFormat('en-US', { timeZone: options.timezone });
-  if (options.modules !== undefined) checkModules(options.modules);
+  if (options.interval !== undefined) {
+    parseInterval(options.interval);
+  }
+  if (options.timezone !== undefined) {
+    new Intl.DateTimeFormat('en-US', { timeZone: options.timezone });
+  }
+  if (options.modules !== undefined) {
+    checkModules(options.modules);
+  }
   const { fixed } = options;
   if (fixed !== undefined && !(Array.isArray(fixed) && fixed.every((name) => typeof name === 'string'))) {
     throw new TypeError('"fixed" has to be a list of names such as "volume.height"');
   }
   for (const name of ['onError', 'onChange', 'onSave', 'onReadout'] as const) {
-    if (options[name] !== undefined && typeof options[name] !== 'function')
+    if (options[name] !== undefined && typeof options[name] !== 'function') {
       throw new TypeError(`"${name}" has to be a function`);
+    }
   }
   resolveConfig(options);
 }
@@ -99,7 +113,9 @@ export function applyChanges(
     ['saved', 'Call chart.open()'],
     ['barWidth', 'Set "view.barWidth"'],
   ] as const) {
-    if (isObject(changes) && name in changes) throw new TypeError(`"${name}" counts only at the start. ${instead}`);
+    if (isObject(changes) && name in changes) {
+      throw new TypeError(`"${name}" counts only at the start. ${instead}`);
+    }
   }
   checkOptions(changes);
   const config: Partial<Record<string, unknown>> = resolveConfig(changes);
@@ -108,8 +124,11 @@ export function applyChanges(
     .filter(([key, value]) => !(key in config || key === 'fixed' ? same(value, current[key]) : value === current[key]));
   const options: Record<string, unknown> = { ...current };
   for (const [key, value] of entries) {
-    if (value === undefined) delete options[key];
-    else options[key] = value;
+    if (value === undefined) {
+      delete options[key];
+    } else {
+      options[key] = value;
+    }
   }
   return { options: options as unknown as Settings, changed: new Set(entries.map(([key]) => key)) };
 }

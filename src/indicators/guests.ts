@@ -51,7 +51,13 @@ export function meetIn<Role extends keyof Seats>(
   const take = (own: Seats[Role]) => {
     const isNews = seats[role] !== own;
     mine = seats[role] = own;
-    if (isNews) for (const listener of [...meeting.listeners]) if (listener !== changed) listener();
+    if (isNews) {
+      for (const listener of [...meeting.listeners]) {
+        if (listener !== changed) {
+          listener();
+        }
+      }
+    }
   };
   return {
     get guest() {
@@ -63,7 +69,9 @@ export function meetIn<Role extends keyof Seats>(
     take,
     leave() {
       meeting.listeners.delete(changed);
-      if (seats[role] === mine) take(null as Seats[Role]);
+      if (seats[role] === mine) {
+        take(null as Seats[Role]);
+      }
     },
   };
 }

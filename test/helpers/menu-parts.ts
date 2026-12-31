@@ -18,6 +18,8 @@ export const written = (items: readonly ContextItem[]) =>
 
 export function press(items: readonly ContextItem[], key: string): void {
   const item = items.find((each) => each.key === key);
-  if (!item) throw new Error(`There is no item "${key}"`);
+  if (!item) {
+    throw new Error(`There is no item "${key}"`);
+  }
   item.run();
 }

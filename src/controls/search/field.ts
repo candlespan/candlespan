@@ -168,8 +168,12 @@ export class SearchField {
           const { limit } = this.settings;
           this.exact = typedOut(text, matches);
           this.list.show(matches.slice(0, limit), matches.length > limit);
-          if (this.entered) this.pickExact();
-          if (problem) on.error(new TypeError(problem));
+          if (this.entered) {
+            this.pickExact();
+          }
+          if (problem) {
+            on.error(new TypeError(problem));
+          }
         },
         error: (_text, error) => {
           this.list.show('failed');
@@ -193,7 +197,9 @@ export class SearchField {
   /** What is in the chart now, also while the list shows it. */
   setEntries(entries: readonly Entry[]): void {
     this.entries = entries;
-    if (typeof this.list.content === 'object' && 'inChart' in this.list.content) this.showEntries();
+    if (typeof this.list.content === 'object' && 'inChart' in this.list.content) {
+      this.showEntries();
+    }
   }
 
   /**
@@ -204,7 +210,9 @@ export class SearchField {
     if (reason !== null && this.typing) {
       const isOpen = this.list.content !== 'closed';
       this.settle();
-      if (isOpen) this.showEntries();
+      if (isOpen) {
+        this.showEntries();
+      }
     }
     this.reason = reason;
     // Not `disabled`: focus and keys stay, and no keyboard of a phone opens.
@@ -221,7 +229,9 @@ export class SearchField {
     const { search } = this.settings;
     this.settings = settings;
     this.showTexts();
-    if (this.settings.search !== search && this.list.content !== 'closed') this.search();
+    if (this.settings.search !== search && this.list.content !== 'closed') {
+      this.search();
+    }
   }
 
   destroy(): void {
@@ -253,17 +263,23 @@ export class SearchField {
       focus: () => {
         this.showLook();
         this.selectName();
-        if (!still) this.reveal();
+        if (!still) {
+          this.reveal();
+        }
         still = false;
         this.openEntries();
       },
       blur: () => {
         // Still the active one: another window has the focus, and the trader may come back.
         still = this.isActive();
-        if (still) return;
+        if (still) {
+          return;
+        }
         this.settle();
         this.showLook();
-        if (!this.ending && !this.gone.signal.aborted) this.on.leave?.('away');
+        if (!this.ending && !this.gone.signal.aborted) {
+          this.on.leave?.('away');
+        }
       },
       mousedown: () => {
         const active = this.isActive();
@@ -274,14 +290,18 @@ export class SearchField {
         this.openEntries();
         // The press has put the caret somewhere into the name, but the first key has to replace all of it. Safari puts it
         // there only after the click.
-        if (pressedIn) return;
+        if (pressedIn) {
+          return;
+        }
         setTimeout(() => {
           this.selectName();
           this.fresh = false;
         });
       },
     };
-    for (const [type, listener] of Object.entries(listeners)) input.addEventListener(type, listener as EventListener);
+    for (const [type, listener] of Object.entries(listeners)) {
+      input.addEventListener(type, listener as EventListener);
+    }
     // Around both, because `Chart.closeTop` presses Escape in the list.
     this.element.addEventListener('keydown', (event) => this.onKey(event));
     // A finger on the chart does not take the focus. After the event, because in a closed shadow root only the element
@@ -289,11 +309,15 @@ export class SearchField {
     // scrollbar of the page or a button that calls focus().
     const press = ({ pointerType }: PointerEvent) => {
       this.pressing = this.isActive();
-      if (this.isActive() ? pointerType !== 'mouse' : this.typing) leaving = setTimeout(() => this.goAway());
+      if (this.isActive() ? pointerType !== 'mouse' : this.typing) {
+        leaving = setTimeout(() => this.goAway());
+      }
     };
     // After the click that a press ends with.
     const release = () => {
-      if (!this.pressing) return;
+      if (!this.pressing) {
+        return;
+      }
       setTimeout(() => {
         this.pressing = false;
         this.showLook();
@@ -301,14 +325,18 @@ export class SearchField {
     };
     const outside = { capture: true, signal: this.gone.signal };
     document.addEventListener('pointerdown', press, outside);
-    for (const type of ['pointerup', 'pointercancel']) document.addEventListener(type, release, outside);
+    for (const type of ['pointerup', 'pointercancel']) {
+      document.addEventListener(type, release, outside);
+    }
     this.element.addEventListener('pointerdown', () => clearTimeout(leaving));
   }
 
   private goAway(): void {
     this.input.blur();
     // A field that was moved in the page may have lost the focus before, without an event.
-    if (this.typing) this.settle();
+    if (this.typing) {
+      this.settle();
+    }
   }
 
   /** Safari does not scroll to a field whose text is selected while it gets the focus. The others have done it by now. */
@@ -318,43 +346,64 @@ export class SearchField {
     const before = top();
     input.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     // In the middle there is room for the list.
-    if (top() !== before) input.scrollIntoView({ block: 'center', behavior: 'instant' });
+    if (top() !== before) {
+      input.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
   }
 
   private onKey(event: KeyboardEvent): void {
-    if (isOfInputMethod(event)) return;
+    if (isOfInputMethod(event)) {
+      return;
+    }
     const { list } = this;
     this.entered = false;
     if (event.key === 'Enter') {
       // Also without a match: the form around the chart must not be sent.
       event.preventDefault();
-      if (list.pick()) return;
+      if (list.pick()) {
+        return;
+      }
       this.entered = list.content === 'loading';
       this.pickExact();
     } else if (event.key === 'Escape') {
       // One that does nothing here may close the dialog around the chart.
-      if (!this.on.leave && list.content === 'closed' && !this.typing) return;
+      if (!this.on.leave && list.content === 'closed' && !this.typing) {
+        return;
+      }
       event.preventDefault();
-      if (this.on.leave) return this.end();
-      if (list.content === 'closed') this.settle();
-      else this.close();
+      if (this.on.leave) {
+        return this.end();
+      }
+      if (list.content === 'closed') {
+        this.settle();
+      } else {
+        this.close();
+      }
     } else if (/^(Arrow|Page)(Down|Up)$/.test(event.key)) {
-      if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
       const step = event.key.endsWith('Down') ? 1 : -1;
       if (event.key.startsWith('Page')) {
         // Without matches it scrolls the page, as everywhere.
-        if (!list.movePage(step)) return;
+        if (!list.movePage(step)) {
+          return;
+        }
       } else if (list.content === 'closed' || list.content === 'failed') {
         // Also for the name of the symbol, which may be on other exchanges too.
         this.search();
-      } else list.move(step);
+      } else {
+        list.move(step);
+      }
       event.preventDefault();
     }
   }
 
   private pickExact(): void {
     const { exact } = this;
-    if (!exact) return;
+    if (!exact) {
+      return;
+    }
     this.settle();
     this.on.pick(exact);
     this.showChart();
@@ -362,7 +411,9 @@ export class SearchField {
 
   /** After a pick. The keyboard on the screen covers the chart. */
   private showChart(): void {
-    if (this.finger.matches) this.input.blur();
+    if (this.finger.matches) {
+      this.input.blur();
+    }
   }
 
   private end(): void {
@@ -370,7 +421,9 @@ export class SearchField {
     this.ending = true;
     try {
       this.settle();
-      if (!this.gone.signal.aborted) this.on.leave!('escape');
+      if (!this.gone.signal.aborted) {
+        this.on.leave!('escape');
+      }
     } finally {
       this.ending = false;
     }
@@ -378,7 +431,9 @@ export class SearchField {
 
   /** `entered`: also a text that was there already counts, such as the name of the symbol pasted over itself. */
   private onText(entered: boolean): void {
-    if (this.input.value === this.known && !(entered && this.list.content === 'closed')) return;
+    if (this.input.value === this.known && !(entered && this.list.content === 'closed')) {
+      return;
+    }
     this.known = this.input.value;
     this.search();
   }
@@ -389,14 +444,18 @@ export class SearchField {
     this.forget();
     const text = this.input.value.trim();
     this.showPlaceholder();
-    if (!text) return this.showEntries();
+    if (!text) {
+      return this.showEntries();
+    }
     this.latest.delay = this.settings.delay;
     this.list.show('loading');
     this.latest.ask(text);
   }
 
   private openEntries(): void {
-    if (this.list.content === 'closed' && !this.input.value) this.showEntries();
+    if (this.list.content === 'closed' && !this.input.value) {
+      this.showEntries();
+    }
   }
 
   private showEntries(): void {
@@ -420,7 +479,9 @@ export class SearchField {
   private follow(): void {
     const busy = this.typing || this.composing;
     // A field that was moved in the page can have lost the focus without an event.
-    if (busy ? !this.isActive() : this.input.value !== this.name) this.settle();
+    if (busy ? !this.isActive() : this.input.value !== this.name) {
+      this.settle();
+    }
   }
 
   /** Back to the name. */
@@ -436,7 +497,9 @@ export class SearchField {
 
   /** So that the next key replaces it. Not without the focus: Safari would take it from where it is. */
   private selectName(): void {
-    if (this.typing || !this.isActive()) return;
+    if (this.typing || !this.isActive()) {
+      return;
+    }
     this.input.select();
     this.fresh = true;
   }
@@ -466,11 +529,12 @@ export class SearchField {
     signs.magnifier.style.display = isName ? 'none' : 'block';
     signs.chevron.style.display = isName ? 'block' : 'none';
     // With a basis of its full width the row would break into two lines before the field gives any of it.
-    if (this.look.asName)
+    if (this.look.asName) {
       Object.assign(
         element.style,
         isName ? { flex: '0 1 auto', maxWidth: '260px' } : { flex: '1 1 96px', maxWidth: '176px' },
       );
+    }
     Object.assign(drawn, isName ? { border: undefined, fill: undefined } : { border: 'input', fill: 'field' });
     input.dispatchEvent(new Event(CHANGED));
   }

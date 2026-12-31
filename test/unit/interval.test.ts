@@ -7,15 +7,18 @@ test('parseInterval splits count and unit', () => {
 });
 
 test('parseInterval rejects malformed intervals', () => {
-  for (const bad of ['', 'm', '0m', '1.5h', '1d', '-1m', '1mm']) expect(() => parseInterval(bad)).toThrow(RangeError);
+  for (const bad of ['', 'm', '0m', '1.5h', '1d', '-1m', '1mm']) {
+    expect(() => parseInterval(bad)).toThrow(RangeError);
+  }
   expect(() => parseInterval('60')).toThrow(
     'Invalid interval: "60". It has to be a whole number and s, m, h, D, W or M, such as "1h" or "1D"',
   );
 });
 
 test('isInterval: a list with one in it is none, although it reads like one', () => {
-  for (const no of [['1m'], { toString: () => '1m' }, 60, null, undefined, '60', ''])
+  for (const no of [['1m'], { toString: () => '1m' }, 60, null, undefined, '60', '']) {
     expect(isInterval(no)).toBe(false);
+  }
   expect(isInterval('15m')).toBe(true);
 });
 
@@ -29,6 +32,10 @@ test('intervalMs', () => {
 });
 
 test('isCalendarInterval is true for D, W and M only', () => {
-  for (const yes of ['1D', '1W', '1M'] as const) expect(isCalendarInterval(yes)).toBe(true);
-  for (const no of ['1s', '1m', '1h'] as const) expect(isCalendarInterval(no)).toBe(false);
+  for (const yes of ['1D', '1W', '1M'] as const) {
+    expect(isCalendarInterval(yes)).toBe(true);
+  }
+  for (const no of ['1s', '1m', '1h'] as const) {
+    expect(isCalendarInterval(no)).toBe(false);
+  }
 });

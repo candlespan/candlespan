@@ -39,7 +39,9 @@ export function firstDayOfWeek(tag: string | undefined): number {
 
 /** The first day that the page is about, without those of the month before that fill its first week. */
 export function pageOf(day: Day, level: Level, { lastYear }: Layout): Day {
-  if (level === 'days') return day.with({ day: 1 });
+  if (level === 'days') {
+    return day.with({ day: 1 });
+  }
   const { count } = PAGES.years;
   const into = level === 'years' ? count - 1 - ((((lastYear - day.year) % count) + count) % count) : 0;
   return day.with({ year: day.year - into, month: 1, day: 1 });
@@ -86,7 +88,9 @@ export function moved(day: Day, level: Level, key: string, shift: boolean, layou
     case 'PageDown':
       return day.add(far);
   }
-  if (key !== 'Home' && key !== 'End') return null;
+  if (key !== 'Home' && key !== 'End') {
+    return null;
+  }
   const into =
     level === 'days'
       ? inWeek(day, layout)

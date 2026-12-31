@@ -82,12 +82,16 @@ export class EditorSession {
 
   /** Without an id a new one, or the new one that is not saved yet: nobody could find that otherwise. */
   open(id?: ScriptId): void {
-    if (id !== undefined && id === this.id) return;
+    if (id !== undefined && id === this.id) {
+      return;
+    }
     const script = this.around.scripts.state.scripts.find((each) => each.id === id);
     if (script?.author !== undefined) {
       // Its newest text can have an error, and the trader cannot go back in it.
       const shown = runningText(script);
-      if (shown !== null) this.openText(shown, false, script.author);
+      if (shown !== null) {
+        this.openText(shown, false, script.author);
+      }
       return;
     }
     this.leave();
@@ -101,7 +105,9 @@ export class EditorSession {
     const { scripts } = this.around;
     const { scripts: all, unsaved } = scripts.state;
     const there = all.find((each) => each.source === source && each.author === undefined && !unsaved[each.id]);
-    if (there) return this.open(there.id);
+    if (there) {
+      return this.open(there.id);
+    }
     this.leave();
     this.begin(scripts.create(source, this.isUntouched(source)), isForeign, copiedFrom);
   }
@@ -127,15 +133,24 @@ export class EditorSession {
   /** The list or the texts that are not saved are other ones. Another tab can have saved this script. */
   refresh(): void {
     const { stored } = this;
-    if (this.id === null || this.id === this.leaving) return;
+    if (this.id === null || this.id === this.leaving) {
+      return;
+    }
     // Texts of a page that has ended arrive a moment after the list.
-    if (this.isFallback && this.text === this.around.examples[0] && this.waiting) return this.open();
-    if (this.isUnsaved && this.around.scripts.state.unsaved[this.id]!.source !== this.text) return this.begin(this.id);
+    if (this.isFallback && this.text === this.around.examples[0] && this.waiting) {
+      return this.open();
+    }
+    if (this.isUnsaved && this.around.scripts.state.unsaved[this.id]!.source !== this.text) {
+      return this.begin(this.id);
+    }
     // Deleted somewhere else. The text is still here, and the next save says what has happened.
-    if (!this.isUnsaved && !stored && this.around.scripts.state.status === 'ready')
+    if (!this.isUnsaved && !stored && this.around.scripts.state.status === 'ready') {
       this.around.scripts.write(this.id, this.text, this.begun.get(this.textId)?.madeFrom);
+    }
     if (!this.isUnsaved && stored && stored.source !== null) {
-      if (stored.source !== this.text) return this.begin(this.id);
+      if (stored.source !== this.text) {
+        return this.begin(this.id);
+      }
       // Saved here, or the same text somewhere else.
       this.begun.set(this.textId, { id: this.id, madeFrom: stored.versionId });
     }
@@ -145,18 +160,26 @@ export class EditorSession {
   /** `textId`: a text that comes late still belongs to its own script. One that another text has taken the place of is not kept. */
   write(textId: number, text: string): void {
     const begun = this.begun.get(textId);
-    if (!begun) return;
+    if (!begun) {
+      return;
+    }
     const { id, madeFrom } = begun;
     if (textId === this.textId) {
-      if (text === this.text) return;
+      if (text === this.text) {
+        return;
+      }
       this.text = text;
-      if (this.outcome?.type !== 'saving') this.outcome = null;
+      if (this.outcome?.type !== 'saving') {
+        this.outcome = null;
+      }
     }
     this.around.scripts.write(id, text, madeFrom);
   }
 
   check(textId: number, marks: readonly Mark[]): void {
-    if (textId !== this.textId) return;
+    if (textId !== this.textId) {
+      return;
+    }
     this.checked = marks;
     this.around.changed();
   }
@@ -165,12 +188,16 @@ export class EditorSession {
   async save(textId = this.textId): Promise<void> {
     const { around } = this;
     const id = this.begun.get(textId)?.id;
-    if (id === undefined || (id === this.id && this.outcome?.type === 'saving')) return;
+    if (id === undefined || (id === this.id && this.outcome?.type === 'saving')) {
+      return;
+    }
     const { scripts, unsaved } = around.scripts.state;
     const stored = scripts.find((each) => each.id === id);
     const show = (outcome: Outcome) => {
       // Of another script by now.
-      if (this.id !== id) return;
+      if (this.id !== id) {
+        return;
+      }
       this.outcome = outcome;
       around.changed();
     };
@@ -179,12 +206,16 @@ export class EditorSession {
       return show({ type: 'saved', script: stored, problems: [] });
     }
     const trial = around.trial();
-    if (!trial) return show({ type: 'no bars' });
+    if (!trial) {
+      return show({ type: 'no bars' });
+    }
     // Of the chart as it was at the press.
     const inChart = around.inChart();
     show({ type: 'saving' });
     const result = await around.scripts.save(id, trial);
-    if (result.type !== 'saved' || result.problems.length) return show(result);
+    if (result.type !== 'saved' || result.problems.length) {
+      return show(result);
+    }
     const [before, now] = [stored?.program, result.script.program].map(
       (program) => program?.definition.inputs ?? {},
     ) as [InputDefinitions, InputDefinitions];
@@ -196,7 +227,9 @@ export class EditorSession {
   /** Somebody else has saved this script, and this text goes on as a new one. */
   keepAsCopy(): void {
     const { id, text, around } = this;
-    if (id === null) return;
+    if (id === null) {
+      return;
+    }
     const copy = around.scripts.create(text);
     this.begin(copy);
     around.scripts.write(id, null);
@@ -207,7 +240,9 @@ export class EditorSession {
     const { id, around } = this;
     const unsaved = id && around.scripts.state.unsaved[id];
     // It can be gone since then too. Then there is only the text of here.
-    if (!unsaved || !this.stored) return;
+    if (!unsaved || !this.stored) {
+      return;
+    }
     this.deleted = null;
     this.aside = { id, ...unsaved };
     this.outcome = null;
@@ -216,12 +251,16 @@ export class EditorSession {
 
   undoTheirs(): void {
     const { aside, around } = this;
-    if (!aside) return;
+    if (!aside) {
+      return;
+    }
     this.aside = null;
     const { id, source, basedOn } = aside;
     const isFree = !around.scripts.state.unsaved[id] && around.scripts.state.scripts.some((each) => each.id === id);
     // Never over what was typed since then.
-    if (!isFree) return this.openText(source);
+    if (!isFree) {
+      return this.openText(source);
+    }
     around.scripts.write(id, source, basedOn);
     this.open(id);
   }
@@ -230,24 +269,36 @@ export class EditorSession {
   rename(name: string): boolean {
     const { id, text, isUnsaved, around } = this;
     const next = this.canRename ? renamed(text, name) : null;
-    if (id === null || next === null) return false;
-    if (next === text) return true;
+    if (id === null || next === null) {
+      return false;
+    }
+    if (next === text) {
+      return true;
+    }
     // First: with the change we are told that there is another text.
     this.text = next;
     around.scripts.write(id, next, this.begun.get(this.textId)?.madeFrom);
     this.begin(id);
-    if (!isUnsaved) void this.save();
+    if (!isUnsaved) {
+      void this.save();
+    }
     return true;
   }
 
   /** An older text becomes the newest version. False: what was not saved could not be stored first, and the panel says why. */
   async restore(source: string): Promise<boolean> {
     const { id, around } = this;
-    if (id === null) return false;
+    if (id === null) {
+      return false;
+    }
     // As a version of its own, so no press takes a text away.
-    if (this.isUnsaved) await this.save();
+    if (this.isUnsaved) {
+      await this.save();
+    }
     const { stored } = this;
-    if (this.id !== id || !stored || this.isUnsaved) return false;
+    if (this.id !== id || !stored || this.isUnsaved) {
+      return false;
+    }
     this.text = source;
     around.scripts.write(id, source, stored.versionId);
     this.begin(id);
@@ -258,33 +309,47 @@ export class EditorSession {
   /** The text of the version that the charts still show, because the newest one has an error. */
   async goBack(): Promise<void> {
     const source = this.stored?.runningSource;
-    if (source !== undefined) await this.restore(source);
+    if (source !== undefined) {
+      await this.restore(source);
+    }
   }
 
   /** The script goes at once, and what is not saved of it. `undo` brings both back. */
   async remove(): Promise<void> {
     const { id, name, around } = this;
-    if (id === null || this.leaving !== null) return;
+    if (id === null || this.leaving !== null) {
+      return;
+    }
     this.leaving = id;
     const result = await around.scripts.remove(id).finally(() => (this.leaving = null));
     if (result.type !== 'removed') {
       // It stays, and another version can have come while it was leaving.
       this.refresh();
-      if (this.id === id) this.outcome = { type: 'not deleted', why: result };
+      if (this.id === id) {
+        this.outcome = { type: 'not deleted', why: result };
+      }
       return around.changed();
     }
     this.deleted = { id, name, undo: result.undo };
     this.aside = null;
     // A text that comes late does not bring it back.
-    for (const [textId, begun] of this.begun) if (begun.id === id) this.begun.delete(textId);
-    if (this.id !== id) return around.changed();
+    for (const [textId, begun] of this.begun) {
+      if (begun.id === id) {
+        this.begun.delete(textId);
+      }
+    }
+    if (this.id !== id) {
+      return around.changed();
+    }
     this.id = null;
     this.open();
   }
 
   async undoRemove(): Promise<void> {
     const { deleted, around } = this;
-    if (!deleted) return;
+    if (!deleted) {
+      return;
+    }
     this.deleted = null;
     const result = await deleted.undo();
     if (result.type === 'failed') {
@@ -293,7 +358,9 @@ export class EditorSession {
       return around.changed();
     }
     const { scripts, unsaved } = around.scripts.state;
-    if (unsaved[deleted.id] || scripts.some(({ id }) => id === deleted.id)) this.open(deleted.id);
+    if (unsaved[deleted.id] || scripts.some(({ id }) => id === deleted.id)) {
+      this.open(deleted.id);
+    }
   }
 
   /** A new script that is not saved, but for the one that is open, and one of a file that is stored just now. */
@@ -314,7 +381,11 @@ export class EditorSession {
     this.copiedFrom = copiedFrom;
     this.outcome = null;
     this.checked = [];
-    for (const [textId, begun] of this.begun) if (begun.id === id) this.begun.delete(textId);
+    for (const [textId, begun] of this.begun) {
+      if (begun.id === id) {
+        this.begun.delete(textId);
+      }
+    }
     this.begun.set(++this.textId, {
       id,
       madeFrom: unsaved[id] ? unsaved[id].basedOn : (this.stored?.versionId ?? null),
@@ -328,6 +399,8 @@ export class EditorSession {
     const { id, text, stored, isUnsaved, around } = this;
     // First: it is told of the change, and this one is not open any more.
     this.id = null;
-    if (id !== null && isUnsaved && !stored && this.isUntouched(text)) around.scripts.write(id, null);
+    if (id !== null && isUnsaved && !stored && this.isUntouched(text)) {
+      around.scripts.write(id, null);
+    }
   }
 }

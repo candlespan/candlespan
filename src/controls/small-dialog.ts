@@ -37,7 +37,9 @@ export function smallDialog(
 
   let isClosed = false;
   const end = (hadFocus: boolean) => {
-    if (isClosed) return;
+    if (isClosed) {
+      return;
+    }
     isClosed = true;
     stay();
     removeEventListener('mousedown', press, true);
@@ -56,7 +58,9 @@ export function smallDialog(
   addEventListener('mousedown', press, true);
 
   dialog.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || isOfInputMethod(event)) return;
+    if (event.key !== 'Escape' || isOfInputMethod(event)) {
+      return;
+    }
     // Not for the page: the same Escape could close the dialog that the chart is in.
     event.preventDefault();
     event.stopPropagation();
@@ -65,8 +69,9 @@ export function smallDialog(
 
   // With Tab. Open behind the focus it would cover the chart, and Escape would not reach it.
   dialog.addEventListener('focusout', ({ relatedTarget }) => {
-    if (!isPress && relatedTarget && ![host, ...openers].some((each) => each.contains(relatedTarget as Node)))
+    if (!isPress && relatedTarget && ![host, ...openers].some((each) => each.contains(relatedTarget as Node))) {
       end(false);
+    }
   });
 
   return {

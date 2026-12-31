@@ -33,7 +33,9 @@ async function turn(page: Page, x: number, init: WheelEventInit, times = 1): Pro
 }
 
 async function press(page: Page, key: string, times = 1): Promise<void> {
-  for (let i = 0; i < times; i++) await page.keyboard.press(key);
+  for (let i = 0; i < times; i++) {
+    await page.keyboard.press(key);
+  }
 }
 
 test('view: barWidth applies at once, limits hold for wheel, pinch and keys, rightBars for End and for a new symbol', async ({
@@ -136,7 +138,9 @@ for (const off of ['nothing', 'drag', 'wheel', 'pinch', 'keyboard', 'priceAxis',
         await page.mouse.dblclick(...(await at(page, AXIS, 200)));
         const after = (await shown(page)).manual;
         // Back to what it was before the gesture, so that a change is one of the double-click.
-        if (after) await control(page, 'resetPrice');
+        if (after) {
+          await control(page, 'resetPrice');
+        }
         expect(after === null || JSON.stringify(after) === JSON.stringify(manual)).toBe(true);
         return after === null;
       },
@@ -153,7 +157,9 @@ for (const off of ['nothing', 'drag', 'wheel', 'pinch', 'keyboard', 'priceAxis',
       await control(page, 'resetPrice');
       const before = await state();
       expect(await gestures[name as keyof typeof GESTURES](), `${name} is kept from the page`).toBe(works);
-      if (name !== 'axisReset') expect((await state()) !== before, `${name} changes the view`).toBe(works);
+      if (name !== 'axisReset') {
+        expect((await state()) !== before, `${name} changes the view`).toBe(works);
+      }
     }
     await move(page, 310, 210);
     expect((await shown(page)).crosshair).toEqual({ x: 310, y: 210 });
@@ -189,7 +195,9 @@ test('touch: what is off belongs to the browser, and the other fingers go on', a
   const touch = await toucher(page, browserName);
   const swipe = async () => {
     await touch('start', [0, 300, 200]);
-    for (const x of [320, 360, 400]) await touch('move', [0, x, 200]);
+    for (const x of [320, 360, 400]) {
+      await touch('move', [0, x, 200]);
+    }
     await touch('end', [0, 400, 200]);
   };
   const pinch = async () => {

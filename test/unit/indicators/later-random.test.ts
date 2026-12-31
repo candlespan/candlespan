@@ -100,7 +100,9 @@ async function play(seed: number): Promise<void> {
   let legend = true;
   /** The bars that the study is about now. */
   const about = () => {
-    if (runs === 'price' || bars.at(-1)!.closed) return bars;
+    if (runs === 'price' || bars.at(-1)!.closed) {
+      return bars;
+    }
     return [...bars.slice(0, -2), { ...bars.at(-2)!, closed: true }];
   };
   /** What the newest of them was, and until when. */
@@ -118,7 +120,9 @@ async function play(seed: number): Promise<void> {
       const ageOf = (value: number, i?: number) => {
         const ages = before.map(({ bar, until }) => {
           const place = sent.findIndex(({ time }) => time === bar.time);
-          if (place < 0 || (i ?? place) !== place || isHidden(place)) return Infinity;
+          if (place < 0 || (i ?? place) !== place || isHidden(place)) {
+            return Infinity;
+          }
           const then = valuesOf({ bars: [...sent.slice(0, place), bar], known: place, symbol, interval, inputs });
           return value === then.values.value[0] ? now - until : Infinity;
         });
@@ -126,17 +130,25 @@ async function play(seed: number): Promise<void> {
       };
       const judge = (value: number, age: number, what: string) => {
         const says = `${where}, row ${row}, ${what}: ${value}`;
-        if (age >= GONE && age < Infinity) flaws.old.push(says);
-        if (age < Infinity) return void (age ? seen.late++ : seen.now++);
+        if (age >= GONE && age < Infinity) {
+          flaws.old.push(says);
+        }
+        if (age < Infinity) {
+          return void (age ? seen.late++ : seen.now++);
+        }
         const isForeign = Math.floor(value / 10_000) * 10_000 !== markOf(symbol, interval, inputs.length);
         flaws[isForeign ? 'foreign' : 'wrong'].push(says);
       };
       layer!.lines[0]?.values.forEach((value, i) => {
-        if (!Number.isNaN(value)) judge(value, value === right[i] && !isHidden(i) ? 0 : ageOf(value, i), `bar ${i}`);
+        if (!Number.isNaN(value)) {
+          judge(value, value === right[i] && !isHidden(i) ? 0 : ageOf(value, i), `bar ${i}`);
+        }
       });
 
       const text = layer!.texts?.[0] ?? '–';
-      if (text === '–') return;
+      if (text === '–') {
+        return;
+      }
       seen.texts++;
       const value = Number(text.slice(1));
       // With runs: 'close' the row at the newest bar has the value of the last close.
@@ -160,14 +172,18 @@ async function play(seed: number): Promise<void> {
   const press = () => {
     const buttons = painted.panes.flatMap(({ layers }) => layers.flatMap(({ row }) => row?.actions ?? []));
     const again = buttons.filter(({ icon }) => icon === 'again');
-    if (again.length) again[pick(0, again.length - 1)]!.run(element('button'));
+    if (again.length) {
+      again[pick(0, again.length - 1)]!.run(element('button'));
+    }
     return again.length > 0;
   };
   /** Of the last ones, because most of the others were given up long ago. */
   const callOf = (isAnswered: boolean) => {
     const few = calls.filter((call) => answered.has(call) === isAnswered).slice(-5);
     const call = few[pick(0, Math.max(0, few.length - 1))];
-    if (call) answered.add(call);
+    if (call) {
+      answered.add(call);
+    }
     return call;
   };
   const answer = (call: FakeCall | undefined) =>
@@ -213,12 +229,16 @@ async function play(seed: number): Promise<void> {
       case 'color':
         return api.change(item, { inputs: { color: `#${pick(100_000, 999_999)}` } });
       case 'second row': {
-        if (rows().length > 2) return false;
+        if (rows().length > 2) {
+          return false;
+        }
         const length = pick(1, 6);
         return entries.push({ key: api.add({ id: 'flow', inputs: { length } }).key, length });
       }
       case 'removed':
-        if (rows().length < 2) return false;
+        if (rows().length < 2) {
+          return false;
+        }
         entries.splice(entries.indexOf(row), 1);
         return api.remove(item);
       case 'legend':
@@ -234,8 +254,11 @@ async function play(seed: number): Promise<void> {
       case 'failure':
       case 'broken answer': {
         const call = callOf(false);
-        if (kind === 'failure') call?.fail(new Error('down'));
-        else call?.answer({ type: 'values', values: { value: [1] }, warmup: 0 });
+        if (kind === 'failure') {
+          call?.fail(new Error('down'));
+        } else {
+          call?.answer({ type: 'values', values: { value: [1] }, warmup: 0 });
+        }
         return !!call;
       }
     }
@@ -251,13 +274,17 @@ async function play(seed: number): Promise<void> {
     ];
     const was = [bars, complete, symbol, interval];
     const kind = KINDS[pick(0, KINDS.length - 1)]!;
-    if (act(kind) !== false) seen.steps[kind]++;
+    if (act(kind) !== false) {
+      seen.steps[kind]++;
+    }
     await settled();
     const where = `seed ${seed}, step ${step}, ${kind}`;
     // If nobody has asked for a frame, the one that is there still has to be right.
     const isAsked =
       [bars, complete, symbol, interval].some((each, i) => each !== was[i]) || chart.fake.redraws !== painted.redraws;
-    if (!isAsked) check(painted.panes, painted.at, `${where}, without a frame`);
+    if (!isAsked) {
+      check(painted.panes, painted.at, `${where}, without a frame`);
+    }
     paint(where);
     if (
       saved &&
@@ -286,8 +313,9 @@ async function play(seed: number): Promise<void> {
     const { length } = rows()[row]!;
     const right = valuesOf({ bars: about(), symbol, interval, inputs: { length } }).values.value;
     const drawn = layer!.lines[0]?.values ?? [];
-    if (right.some((value, i) => (complete || i >= length - 1) && drawn[i] !== value))
+    if (right.some((value, i) => (complete || i >= length - 1) && drawn[i] !== value)) {
       flaws.wrong.push(`seed ${seed}, at the end, row ${row}: not all values are there`);
+    }
   });
   chart.fake.host.set([]);
 }
@@ -295,7 +323,9 @@ async function play(seed: number): Promise<void> {
 beforeAll(async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
   vi.spyOn(Math, 'random').mockReturnValue(0.5);
-  for (let seed = 1; seed <= SEEDS; seed++) await play(seed);
+  for (let seed = 1; seed <= SEEDS; seed++) {
+    await play(seed);
+  }
 });
 
 afterAll(() => {

@@ -33,18 +33,24 @@ export class EventModel {
       data.complete === complete &&
       data.bars.length === bars.length;
     // The list is a new one with every price.
-    if (!isSame || data.bars.some(({ time }, i) => time !== bars[i]!.time)) this.kept = null;
+    if (!isSame || data.bars.some(({ time }, i) => time !== bars[i]!.time)) {
+      this.kept = null;
+    }
   }
 
   /** Those of other symbols do not count. */
   setEvents(events: readonly ChartEvent[]): void {
-    if (events === this.events) return;
+    if (events === this.events) {
+      return;
+    }
     this.events = events;
     this.changed();
   }
 
   setKinds(available: readonly string[], hidden: readonly string[]): void {
-    if (available === this.available && hidden === this.hidden) return;
+    if (available === this.available && hidden === this.hidden) {
+      return;
+    }
     this.available = available;
     this.hidden = hidden;
     this.changed();
@@ -61,7 +67,9 @@ export class EventModel {
 
   private build(): EventIndex {
     const { data, available, hidden } = this;
-    if (!data?.bars.length) return EMPTY;
+    if (!data?.bars.length) {
+      return EMPTY;
+    }
     const { symbol } = data;
     const shown = available.filter((kind) => !hidden.includes(kind));
     const own = this.events.filter((event) => event.symbolId === symbol.id && shown.includes(event.kind));

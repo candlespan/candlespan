@@ -79,7 +79,9 @@ test('the words are those of the language, and stay with their price', () => {
 test('a control character or a line break in a name does not move the prices to another line', () => {
   const shown = (name: string) => quoteText({ ...quote, name }, { ...all, time: false }).about;
   expect(shown('ACME\r\nCorp')).toBe('ACME  Corp · 1m');
-  for (const each of ['\t', '\u0085', '\u2028', '\u2029']) expect(shown(`ACME${each}Corp`)).toBe('ACME Corp · 1m');
+  for (const each of ['\t', '\u0085', '\u2028', '\u2029']) {
+    expect(shown(`ACME${each}Corp`)).toBe('ACME Corp · 1m');
+  }
   expect(shown('X\u2028\u05d1')).toBe('\u2068X \u05d1\u2069 · 1m');
 });
 

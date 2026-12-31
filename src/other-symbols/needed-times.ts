@@ -13,7 +13,9 @@ export function neededTimes(
   base: number | null,
   history = 0,
 ): { readonly view: number; readonly ask: number } | null {
-  if (!visible) return null;
+  if (!visible) {
+    return null;
+  }
   const spare = Math.ceil(width / view.barWidth / 2);
   const timeAt = (index: number) => Math.min(bars[Math.max(0, Math.floor(index))]!.time, base ?? Infinity);
   return { view: timeAt(visible.from - history), ask: timeAt(visible.from - Math.max(spare, history)) };

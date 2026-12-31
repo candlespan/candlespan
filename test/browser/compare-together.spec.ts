@@ -52,7 +52,9 @@ test('since one picked day: 5m, 1h and 1D have the same percentages, also over t
   for (const interval of ['1D', '1h', '5m'] as const) {
     await page.evaluate((interval) => {
       // It begins with 1D, and what is drawn already is not drawn again.
-      if (interval !== '1D') (window as unknown as { texts: object[] }).texts.length = 0;
+      if (interval !== '1D') {
+        (window as unknown as { texts: object[] }).texts.length = 0;
+      }
       window.chart.chart.update({ interval });
     }, interval);
     const [spx, ndx, btc] = [
@@ -126,7 +128,9 @@ for (const order of ['before', 'after', 'later'] as const) {
     page,
   }) => {
     await mountScale(page, [50, 51, 52, 55, 52, 53], { order });
-    if (order === 'later') await expect(page.getByRole('button', { name: 'Price scale: Percent' })).toBeVisible();
+    if (order === 'later') {
+      await expect(page.getByRole('button', { name: 'Price scale: Percent' })).toBeVisible();
+    }
     expect([await labels(page), await modules(page, ({ priceScale }) => priceScale.now.labels)]).toEqual([
       'percent',
       'price',
@@ -169,8 +173,12 @@ test('compare() without a symbol, candles and a linear scale are the same to the
         harness.scales.priceScale({ controls: false }),
       ];
       const { chart, canvas, box } = harness.mount({ chart: { modules: with_ ? modules : [] } });
-      while (chart.state.status !== 'ready') await new Promise(requestAnimationFrame);
-      for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+      while (chart.state.status !== 'ready') {
+        await new Promise(requestAnimationFrame);
+      }
+      for (let i = 0; i < 3; i++) {
+        await new Promise(requestAnimationFrame);
+      }
       pictures.push(canvas('base').toDataURL() + canvas('overlay').toDataURL());
       chart.destroy();
       box.remove();

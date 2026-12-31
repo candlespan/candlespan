@@ -105,7 +105,9 @@ test('each button of the list says which drawing it is about, also among several
       ],
       ...(text && { inputs: { text } }),
     });
-    for (const each of [line(100), line(102, 'Support')]) drawings.add(each);
+    for (const each of [line(100), line(102, 'Support')]) {
+      drawings.add(each);
+    }
     drawings.add({ tool: 'vertical-line', points: [{ time: from, price: 100 }] });
     drawings.list.open();
   });

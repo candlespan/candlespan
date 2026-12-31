@@ -233,7 +233,9 @@ test('the row keeps its height while another interval or symbol loads', async ({
         },
       });
       const row = box.querySelector('[data-part=quote]')!;
-      while (!row.textContent) await frame();
+      while (!row.textContent) {
+        await frame();
+      }
       await frame();
       const canvas = box.querySelector('canvas')!;
       const own = new Set([canvas.clientHeight]);

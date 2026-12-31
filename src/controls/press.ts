@@ -38,34 +38,46 @@ export function ownPress(
     down.delete(what);
   };
   button.addEventListener('pointerdown', (event) => down.set(event.pointerId, beginningOf(event)));
-  for (const type of ['pointerup', 'pointercancel'] as const)
+  for (const type of ['pointerup', 'pointercancel'] as const) {
     button.addEventListener(type, ({ pointerId }) => release(pointerId));
+  }
   button.addEventListener('keydown', (event) => {
     const { key, repeat } = event;
     // Its click comes with its beginning. Held, it would press again and again, and then what comes next.
-    if (key === 'Enter' && repeat) event.preventDefault();
-    else if (key === 'Enter') released = beginningOf(event);
-    else if (key === ' ' && !repeat) down.set(key, beginningOf(event));
+    if (key === 'Enter' && repeat) {
+      event.preventDefault();
+    } else if (key === 'Enter') {
+      released = beginningOf(event);
+    } else if (key === ' ' && !repeat) {
+      down.set(key, beginningOf(event));
+    }
   });
   button.addEventListener('keyup', ({ key }) => key === ' ' && release(key));
   button.addEventListener('click', (event) => {
     // Not by the id of its pointer: Safari ends the tap of a finger as a click of the mouse.
     let from = released;
     released = null;
-    if (from === null && event.detail > 0)
+    if (from === null && event.detail > 0) {
       from = down.size
         ? [...down.values()].reduce((one, other) => (other.round < one.round ? other : one))
         : event.pointerType
           ? ELSEWHERE
           : null;
+    }
     from ??= beginningOf(event);
-    if (from.round !== round) return late();
-    if (!isMeant(event, from.at)) return;
+    if (from.round !== round) {
+      return late();
+    }
+    if (!isMeant(event, from.at)) {
+      return;
+    }
     begin();
     run(event);
   });
   return (says) => {
-    if (says === said) return;
+    if (says === said) {
+      return;
+    }
     said = says;
     begin();
   };

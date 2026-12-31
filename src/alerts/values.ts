@@ -24,21 +24,31 @@ function readRule(
   tickSize: number,
   crossings: readonly Crossing[],
 ): PriceRule {
-  if (!isNumber(price)) throw wrong(`"price" must be a number, got ${reasonOf(price)}`);
-  if (!isOnStep(price, tickSize))
+  if (!isNumber(price)) {
+    throw wrong(`"price" must be a number, got ${reasonOf(price)}`);
+  }
+  if (!isOnStep(price, tickSize)) {
     throw wrong(
       `the price ${price} is between two steps of ${tickSize}. The nearest one is ${nearest(price, tickSize)}`,
     );
-  if (!crossings.includes(when))
+  }
+  if (!crossings.includes(when)) {
     throw wrong(`"when" must be one of ${crossings.map((each) => `'${each}'`).join(', ')}`);
+  }
   return { kind: 'price', price: nearest(price, tickSize), when };
 }
 
 function readRest<Rest extends Pick<AlertFields, 'text' | 'channels'>>(rest: Rest, names: readonly string[]): Rest {
-  if (typeof rest.text !== 'string') throw wrong('"text" must be a text');
-  if (!areNames(rest.channels)) throw wrong('"channels" must be a list of different names');
+  if (typeof rest.text !== 'string') {
+    throw wrong('"text" must be a text');
+  }
+  if (!areNames(rest.channels)) {
+    throw wrong('"channels" must be a list of different names');
+  }
   const unknown = rest.channels.find((each) => !names.includes(each));
-  if (unknown !== undefined) throw wrong(`"channels" of the options has no "${unknown}"`);
+  if (unknown !== undefined) {
+    throw wrong(`"channels" of the options has no "${unknown}"`);
+  }
   return rest;
 }
 
@@ -49,11 +59,19 @@ export function readNew(
   { available, channels: named }: Allowed,
 ): NewValue {
   // Nothing that the page has left out, not even by code.
-  if (!available.length) throw new Error(texts.readOnly);
-  if (!isObject(alert)) throw wrong('expected { symbolId, price }');
+  if (!available.length) {
+    throw new Error(texts.readOnly);
+  }
+  if (!isObject(alert)) {
+    throw wrong('expected { symbolId, price }');
+  }
   const { symbolId, price, when = available[0]!, text = '', paused = false, channels = [] } = alert;
-  if (typeof paused !== 'boolean') throw wrong('"paused" must be true or false');
-  if (!symbol || symbolId !== symbol.id) throw new Error(texts.otherSymbol);
+  if (typeof paused !== 'boolean') {
+    throw wrong('"paused" must be true or false');
+  }
+  if (!symbol || symbolId !== symbol.id) {
+    throw new Error(texts.otherSymbol);
+  }
   return {
     ...readRest({ text, channels: [...channels] }, Object.keys(named)),
     symbolId,
@@ -71,11 +89,17 @@ export function readChanges(
   { available, channels: named }: Allowed,
 ): AlertChanges {
   const other = Object.keys(isObject(changes) ? changes : { nothing: 0 }).find((key) => !FIELDS.includes(key));
-  if (other) throw wrong(`"${other}" cannot be changed, only ${FIELDS.join(', ')}`);
+  if (other) {
+    throw wrong(`"${other}" cannot be changed, only ${FIELDS.join(', ')}`);
+  }
   const { rule = item.rule, text = item.text, paused = item.paused, channels = item.channels } = changes;
-  if (typeof paused !== 'boolean') throw wrong('"paused" must be true or false');
+  if (typeof paused !== 'boolean') {
+    throw wrong('"paused" must be true or false');
+  }
   const isSame = rule.price === item.rule.price && rule.when === item.rule.when;
-  if (!isSame && item.symbolId !== symbol?.id) throw new Error(texts.otherSymbol);
+  if (!isSame && item.symbolId !== symbol?.id) {
+    throw new Error(texts.otherSymbol);
+  }
   return {
     ...readRest({ text, channels: [...channels] }, [...Object.keys(named), ...item.channels]),
     paused,

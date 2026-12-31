@@ -6,7 +6,9 @@ import { readColor } from '../../helpers/read-color.ts';
 
 test('#8b5cf6 stays on both of our backgrounds', () => {
   const clear = clearColors(readColor);
-  for (const theme of [dark, light]) expect(clear('#8b5cf6', theme)).toBe('#8b5cf6');
+  for (const theme of [dark, light]) {
+    expect(clear('#8b5cf6', theme)).toBe('#8b5cf6');
+  }
 });
 
 test('a color that is hard to see gets a contrast of 3', () => {

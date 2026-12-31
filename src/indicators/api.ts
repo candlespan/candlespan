@@ -97,7 +97,9 @@ export const savedOf = (item: ListItem): ShownIndicator =>
 
 /** Its key, or null if it is gone. In another layout an indicator of another kind can have it. */
 function keyOf(item: ShownIndicator, { entries }: ActiveList): string | null {
-  if (typeof item?.key !== 'string') throw new TypeError('indicators: this is no item of "active"');
+  if (typeof item?.key !== 'string') {
+    throw new TypeError('indicators: this is no item of "active"');
+  }
   return entries.some(({ key, entry }) => key === item.key && entry.id === item.id) ? item.key : null;
 }
 
@@ -125,7 +127,9 @@ export function createApi(
       },
       open(item: ShownIndicator, at?: HTMLElement) {
         const key = keyOf(item, current());
-        if (key !== null) controls.openable()?.settings.open(key, at);
+        if (key !== null) {
+          controls.openable()?.settings.open(key, at);
+        }
       },
       close: () => controls.get()?.settings.close(),
     }),
@@ -144,26 +148,38 @@ export function createApi(
     },
     change(item, changes) {
       const { inputs, hidden } = withChanges<typeof changes>('indicators', ['inputs', 'hidden'], {}, changes);
-      if (hidden !== undefined && typeof hidden !== 'boolean')
+      if (hidden !== undefined && typeof hidden !== 'boolean') {
         throw new TypeError(`indicators: "hidden" must be a boolean, got ${typeof hidden}`);
+      }
       const key = keyOf(item, current());
-      if (key === null) throw new RangeError('This indicator is not on the chart any more');
-      if (inputs !== undefined) list.change(key, inputs as InputValues);
-      if (hidden !== undefined) list.hide(key, hidden);
+      if (key === null) {
+        throw new RangeError('This indicator is not on the chart any more');
+      }
+      if (inputs !== undefined) {
+        list.change(key, inputs as InputValues);
+      }
+      if (hidden !== undefined) {
+        list.hide(key, hidden);
+      }
     },
     remove(item) {
       const key = keyOf(item, current());
-      if (key !== null) undo.remove(key);
+      if (key !== null) {
+        undo.remove(key);
+      }
     },
     valuesOf(item) {
       const key = keyOf(item, current());
       return key === null ? null : watched.read(key, 0);
     },
     watchValues(item, listener) {
-      if (typeof listener !== 'function')
+      if (typeof listener !== 'function') {
         throw new TypeError(`indicators: "watchValues" needs a function, got ${typeof listener}`);
+      }
       const key = keyOf(item, current());
-      if (key === null) throw new RangeError('This indicator is not on the chart any more');
+      if (key === null) {
+        throw new RangeError('This indicator is not on the chart any more');
+      }
       return watched.watch(key, listener);
     },
     update,

@@ -57,10 +57,17 @@ async function mountScripts(page: Page, setup: Setup = {}): Promise<void> {
     window.mineBegan = 0;
     const arrived = waits ? new Promise<void>((resolve) => (window.mineArrive = resolve)) : undefined;
     const write = (next: string | null) => {
-      if (next) window.mineBegan++;
-      if (note !== 'session') return;
-      if (next) sessionStorage.setItem('note', next);
-      else sessionStorage.removeItem('note');
+      if (next) {
+        window.mineBegan++;
+      }
+      if (note !== 'session') {
+        return;
+      }
+      if (next) {
+        sessionStorage.setItem('note', next);
+      } else {
+        sessionStorage.removeItem('note');
+      }
     };
     window.mine = harness.scripts({
       sandbox: '/sandbox.html',
@@ -203,7 +210,9 @@ async function blockAndExpect(page: Page): Promise<void> {
     [0, 0],
     [0, 0],
   ]);
-  for (const texts of seen) expect(texts).toEqual([expect.not.stringMatching(/\d[.,]\d\d/)]);
+  for (const texts of seen) {
+    expect(texts).toEqual([expect.not.stringMatching(/\d[.,]\d\d/)]);
+  }
   await expect(row(page)).toHaveText(BLOCKED);
 }
 

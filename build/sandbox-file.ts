@@ -24,9 +24,14 @@ export interface FileChanges {
 
 /** The one file. The policy lets the script of the iframe run, and Workers that it makes, and nothing else. */
 export function fileOf(worker: string, compiler: string, page: string, licenses: string, hasPolicy = true): string {
-  for (const script of [worker, compiler, page])
-    if (/<\/script|<!--/i.test(script)) throw new Error('This cannot stand in a script of a page');
-  if (/--!?>/.test(licenses)) throw new Error('A license ends the comment that it stands in');
+  for (const script of [worker, compiler, page]) {
+    if (/<\/script|<!--/i.test(script)) {
+      throw new Error('This cannot stand in a script of a page');
+    }
+  }
+  if (/--!?>/.test(licenses)) {
+    throw new Error('A license ends the comment that it stands in');
+  }
   const hash = createHash('sha256').update(page).digest('base64');
   const policy = `default-src 'none'; script-src 'sha256-${hash}'; worker-src blob:`;
   return `<!doctype html>
@@ -56,4 +61,6 @@ export async function sandboxFile({ worker, page, policy }: FileChanges = {}): P
   );
 }
 
-if (import.meta.main) await writeFile(at('packages/scripts/dist/sandbox.html'), await sandboxFile());
+if (import.meta.main) {
+  await writeFile(at('packages/scripts/dist/sandbox.html'), await sandboxFile());
+}

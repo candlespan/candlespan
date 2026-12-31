@@ -34,7 +34,9 @@ test('an hour: at its end, once', () => {
 
 test('a new price: still one timer', () => {
   const { period, ends } = look('2026-03-13T15:30:00', '2026-03-13T16:10:00', '1h');
-  for (const close of [11, 12]) period.look(bar(at('2026-03-13T15:30:00'), close), '1h', NEW_YORK);
+  for (const close of [11, 12]) {
+    period.look(bar(at('2026-03-13T15:30:00'), close), '1h', NEW_YORK);
+  }
   expect(vi.getTimerCount()).toBe(1);
   vi.advanceTimersByTime(3_600_000);
   expect(ends).toHaveLength(1);

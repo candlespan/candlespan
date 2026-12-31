@@ -28,7 +28,9 @@ export function levels(): ChartModule<'acme-levels', { add(price: number): void 
       prices: {
         default: [],
         read(value) {
-          if (Array.isArray(value) && value.every(Number.isFinite)) return value;
+          if (Array.isArray(value) && value.every(Number.isFinite)) {
+            return value;
+          }
           throw new TypeError('needs a list of numbers');
         },
       },

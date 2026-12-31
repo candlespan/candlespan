@@ -8,7 +8,9 @@ function setup() {
     const own = { left: false, unwatch: [] as (() => void)[], run: (run: () => void) => (run(), true) };
     const leave = () => {
       own.left = true;
-      for (const end of own.unwatch) end();
+      for (const end of own.unwatch) {
+        end();
+      }
     };
     return { own, leave, wish: (what: string) => wish(own, what) };
   };

@@ -35,21 +35,32 @@ export interface QuoteApi {
 const LEAST_WAIT = 60_000;
 
 function checkBase(base: QuoteBase | null): (QuoteBase & { date: number; until: number }) | null {
-  if (base === null) return null;
+  if (base === null) {
+    return null;
+  }
   const { price, day, until } = base ?? {};
   const date = readDate(day);
-  if (!Number.isFinite(price)) throw new TypeError(`"since" has to give a price, not ${String(price)}`);
-  if (date === null) throw new TypeError(`"since" has to give a day such as "2026-12-23", not ${String(day)}`);
-  if (until !== undefined && !Number.isFinite(until))
+  if (!Number.isFinite(price)) {
+    throw new TypeError(`"since" has to give a price, not ${String(price)}`);
+  }
+  if (date === null) {
+    throw new TypeError(`"since" has to give a day such as "2026-12-23", not ${String(day)}`);
+  }
+  if (until !== undefined && !Number.isFinite(until)) {
     throw new TypeError(`"until" has to be a time, not ${String(until)}`);
+  }
   return { price, day, until: until ?? Infinity, date };
 }
 
 function withOptions(current: Partial<QuoteOptions>, changes: Partial<QuoteOptions>) {
   const options = withChanges<QuoteOptions>('quote', ['since', 'place'], current, changes);
   const { since, place = 'top' } = options;
-  if (!isPlace(place)) throw new TypeError(`quote: ${noPlace(place)}`);
-  if (since !== undefined && typeof since !== 'function') throw new TypeError('quote: "since" has to be a function');
+  if (!isPlace(place)) {
+    throw new TypeError(`quote: ${noPlace(place)}`);
+  }
+  if (since !== undefined && typeof since !== 'function') {
+    throw new TypeError('quote: "since" has to be a function');
+  }
   return { options, since, place };
 }
 
@@ -96,19 +107,25 @@ export function quote(options: QuoteOptions = {}): ChartModule<'quote', QuoteApi
 
       const show = () => {
         // Also while the question for the next one waits.
-        if (base && base.until <= Date.now()) base = null;
+        if (base && base.until <= Date.now()) {
+          base = null;
+        }
         const { locale } = state.language;
         const last = readout?.last;
         // Unseen, the old price keeps its place while bars load, or the row could wrap anew with each of them.
         // It goes when the chart says that there are none.
         const waits = !last && state.status !== 'empty' && state.status !== 'failed' && price.textContent !== '';
         box.style.visibility = waits ? 'hidden' : '';
-        if (waits) return;
+        if (waits) {
+          return;
+        }
         setText(name, last ? text('Last') : '');
         setText(price, last?.text ?? '');
         setText(stale, readout && !readout.live ? text('Not live') : '');
         const difference = last && base ? last.price - base.price : null;
-        if (difference === null || !base) return [change, day].forEach((part) => setText(part, ''));
+        if (difference === null || !base) {
+          return [change, day].forEach((part) => setText(part, ''));
+        }
         const sign = difference > 0 ? '+' : difference < 0 ? '−' : '';
         const digits = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
         // Of a price at or below 0 a share says nothing.
@@ -133,7 +150,9 @@ export function quote(options: QuoteOptions = {}): ChartModule<'quote', QuoteApi
         const askIn = (milliseconds: number) => (wait = systemClock.after(milliseconds, () => void ask(info)));
         try {
           const answer = checkBase(await inTime(CALL_LIMIT, (each) => settings.since!(info, each), signal));
-          if (!isWanted()) return;
+          if (!isWanted()) {
+            return;
+          }
           base = answer;
           isTold = false;
           drop();
@@ -143,12 +162,18 @@ export function quote(options: QuoteOptions = {}): ChartModule<'quote', QuoteApi
           }
           show();
         } catch (error) {
-          if (!isWanted()) return;
+          if (!isWanted()) {
+            return;
+          }
           // Nobody knows whether one without an end still counts.
-          if (base?.until === Infinity) base = null;
+          if (base?.until === Infinity) {
+            base = null;
+          }
           askIn(LEAST_WAIT);
           show();
-          if (isTold) return;
+          if (isTold) {
+            return;
+          }
           isTold = true;
           reportError(error);
         }
@@ -199,11 +224,15 @@ export function quote(options: QuoteOptions = {}): ChartModule<'quote', QuoteApi
               takeOff();
               takeOff = addElement(settings.place, box);
             }
-            if (settings.since === before.since) return;
+            if (settings.since === before.since) {
+              return;
+            }
             wait();
             asked = base = null;
             isTold = false;
-            if (settings.since && state.info) void ask(state.info);
+            if (settings.since && state.info) {
+              void ask(state.info);
+            }
             show();
           },
         },

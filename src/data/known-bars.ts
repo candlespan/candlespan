@@ -42,7 +42,9 @@ export class KnownBars {
   hear(bar: Bar): Bar | undefined {
     const before = this.said.get(bar.time);
     this.said.set(bar.time, bar);
-    if (samePricesAndVolume(bar, before)) this.repeats.add(bar);
+    if (samePricesAndVolume(bar, before)) {
+      this.repeats.add(bar);
+    }
     return before;
   }
 
@@ -50,8 +52,11 @@ export class KnownBars {
   put(bar: Bar): 'replaced' | 'appended' | 'dropped' {
     this.since = Math.min(this.since, bar.time);
     const last = this.bars.at(-1);
-    if (!this.repeats.has(bar)) this.news.add(bar.time);
-    else if (last?.time === bar.time && isLaterState(last, bar)) return 'replaced'; // a page has corrected it since
+    if (!this.repeats.has(bar)) {
+      this.news.add(bar.time);
+    } else if (last?.time === bar.time && isLaterState(last, bar)) {
+      return 'replaced'; // a page has corrected it since
+    }
     return applyLiveBar(this.bars, bar);
   }
 
@@ -64,14 +69,20 @@ export class KnownBars {
 
   /** Only the news that a bar is closed. */
   close(bar: Bar): void {
-    if (!this.late.has(bar.time)) this.late.set(bar.time, 'closed');
+    if (!this.late.has(bar.time)) {
+      this.late.set(bar.time, 'closed');
+    }
     placeBar(this.bars, bar);
   }
 
   /** An older page is asked for now, so it is fresher than the corrections until now. */
   askOlder(): void {
     const first = this.bars[0]!.time;
-    for (const time of this.late.keys()) if (time < first) this.late.delete(time);
+    for (const time of this.late.keys()) {
+      if (time < first) {
+        this.late.delete(time);
+      }
+    }
   }
 
   prepend(page: readonly Bar[]): void {
@@ -82,7 +93,9 @@ export class KnownBars {
   dropOldest(count: number): void {
     this.bars = this.bars.slice(count);
     this.forgetBefore(this.bars[0]!.time);
-    if (this.stale < this.bars[0]!.time) this.stale = Infinity;
+    if (this.stale < this.bars[0]!.time) {
+      this.stale = Infinity;
+    }
   }
 
   /** The next page has to go back to this time: a hole, or a bar that no page has confirmed. A hole that was let go counts again when its bars come back. */
@@ -104,37 +117,59 @@ export class KnownBars {
     // A price that stands still is worse than one bar in its last seen state. Dropping it would leave a silent gap.
     // Without a bar from before the gap nothing connects, but a page can have all bars that came live.
     const isWhole = connected || start <= (this.bars[0]?.time ?? -Infinity);
-    if (isWhole && !rewritten) this.bars = mergeBars(this.bars, page);
-    else {
+    if (isWhole && !rewritten) {
+      this.bars = mergeBars(this.bars, page);
+    } else {
       this.bars = [...page, ...this.bars.filter(({ time }) => time > end)];
       this.forgetBefore(start);
     }
     const isOld = live && !this.news.has(end) && isLaterState(page.at(-1)!, this.said.get(end)!);
-    if (live && !isOld) placeBar(this.bars, live);
+    if (live && !isOld) {
+      placeBar(this.bars, live);
+    }
     this.putLate(start, end);
-    if (end >= this.missing.to) this.missing = NO_HOLE;
+    if (end >= this.missing.to) {
+      this.missing = NO_HOLE;
+    }
     this.stale = end < known ? Math.min(this.stale, this.bars.find(({ time }) => time > end)!.time) : Infinity;
   }
 
   /** No page has said yet whether there are bars between `from` and the live one at `reach`. */
   lacks(from: number, reach: number): Hole | null {
     const hole = holeAfter(from, reach, this.bars, this.interval);
-    if (hole)
+    if (hole) {
       this.missing = { after: Math.min(hole.after, this.missing.after), to: Math.max(hole.to, this.missing.to) };
+    }
     return hole;
   }
 
   private putLate(from: number, to: number): void {
     for (const [time, news] of this.late) {
       const bar = this.said.get(time)!;
-      if (time < from || time > to) continue;
-      if (news === 'corrected' || onlyCloses(barUpTo(this.bars, time)!, bar)) placeBar(this.bars, bar);
+      if (time < from || time > to) {
+        continue;
+      }
+      if (news === 'corrected' || onlyCloses(barUpTo(this.bars, time)!, bar)) {
+        placeBar(this.bars, bar);
+      }
     }
   }
 
   private forgetBefore(first: number): void {
-    for (const time of this.said.keys()) if (time < first) this.said.delete(time);
-    for (const time of this.late.keys()) if (time < first) this.late.delete(time);
-    for (const time of this.news) if (time < first) this.news.delete(time);
+    for (const time of this.said.keys()) {
+      if (time < first) {
+        this.said.delete(time);
+      }
+    }
+    for (const time of this.late.keys()) {
+      if (time < first) {
+        this.late.delete(time);
+      }
+    }
+    for (const time of this.news) {
+      if (time < first) {
+        this.news.delete(time);
+      }
+    }
   }
 }

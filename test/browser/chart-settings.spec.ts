@@ -192,7 +192,9 @@ test('loaded later: the chart is as the page has it, before and after', async ({
       chart: { grid: { vertical: true, horizontal: false }, modules: [theme(colors), late] },
     });
     const wait = async () => {
-      for (let i = 0; i < 30; i++) await new Promise(requestAnimationFrame);
+      for (let i = 0; i < 30; i++) {
+        await new Promise(requestAnimationFrame);
+      }
       return window.chart.canvas('base').toDataURL();
     };
     const before = await wait();

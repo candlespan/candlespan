@@ -22,7 +22,9 @@ export interface Realm {
 
 export function realmOf(global: object): Realm {
   const chain: object[] = [];
-  for (let object = global; object && object !== Object.prototype; object = getPrototypeOf(object)) chain.push(object);
+  for (let object = global; object && object !== Object.prototype; object = getPrototypeOf(object)) {
+    chain.push(object);
+  }
   return { global, chain, gone: [] };
 }
 
@@ -74,7 +76,9 @@ export const STEPS: readonly (readonly [name: StepName, step: (realm: Realm) => 
       for (const object of chain) {
         for (const name of ownKeys(object).filter((each) => !stays(each))) {
           const { value } = getOwnPropertyDescriptor(object, name)!;
-          if (deleteProperty(object, name) && typeof value === 'function') gone.push(value);
+          if (deleteProperty(object, name) && typeof value === 'function') {
+            gone.push(value);
+          }
         }
       }
     },
@@ -96,7 +100,9 @@ export const STEPS: readonly (readonly [name: StepName, step: (realm: Realm) => 
 /** All steps, then `checkSealed`. What it throws means: start nothing. */
 export function seal(global: object): void {
   const realm = realmOf(global);
-  for (const [, step] of STEPS) step(realm);
+  for (const [, step] of STEPS) {
+    step(realm);
+  }
   checkSealed(realm);
 }
 
@@ -104,15 +110,21 @@ export function seal(global: object): void {
 export function checkSealed({ chain }: Realm): void {
   for (const object of chain) {
     const left = ownKeys(object).find((name) => !stays(name) && !isHarmless(getOwnPropertyDescriptor(object, name)!));
-    if (left !== undefined) throw new Error(`sandbox: "${String(left)}" cannot be taken away`);
-    if (!Object.isFrozen(object)) throw new Error('sandbox: the global object is not frozen');
+    if (left !== undefined) {
+      throw new Error(`sandbox: "${String(left)}" cannot be taken away`);
+    }
+    if (!Object.isFrozen(object)) {
+      throw new Error('sandbox: the global object is not frozen');
+    }
   }
   for (const { constructor } of [function () {}, async function () {}, function* () {}, async function* () {}]) {
     let made: unknown;
     try {
       made = constructor('');
     } catch {} // As it should be.
-    if (made) throw new Error('sandbox: a text still becomes code');
+    if (made) {
+      throw new Error('sandbox: a text still becomes code');
+    }
   }
 }
 

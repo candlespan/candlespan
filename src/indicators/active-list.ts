@@ -46,9 +46,15 @@ const written = (value: unknown) =>
 function checked(indicator: AnyIndicator, inputs: InputValues, base: InputValues = {}): InputValues {
   const given: InputValues = { ...base, ...inputs };
   // The same as missing, unless nobody knows the name.
-  for (const name of Object.keys(base)) if (given[name] === undefined) given[name] = base[name]!;
+  for (const name of Object.keys(base)) {
+    if (given[name] === undefined) {
+      given[name] = base[name]!;
+    }
+  }
   const result = isObject(inputs) ? checkInputs(indicator, given, english) : { errors: { '': 'not an object' } };
-  if ('values' in result) return result.values;
+  if ('values' in result) {
+    return result.values;
+  }
   throw refusal(indicator, given, result.errors);
 }
 
@@ -158,7 +164,9 @@ export class ActiveList {
 
   /** What `add` takes from now on. Those on the chart keep their definition unless they are denied, and what waits is tried again. */
   setAvailable(available: readonly AnyIndicator[], denied: Denied = this.denied): void {
-    if (available === this.available && denied === this.denied) return;
+    if (available === this.available && denied === this.denied) {
+      return;
+    }
     this.available = available;
     this.denied = denied;
     this.follow(true);
@@ -178,13 +186,18 @@ export class ActiveList {
 
   /** What `add` would store, with a key of its own. Throws as that does. */
   entryOf(id: string, inputs: InputValues = {}): KeyedIndicator {
-    if (this.denied[id]) throw new RangeError(`Indicator "${id}" is denied: ${this.denied[id]}`);
+    if (this.denied[id]) {
+      throw new RangeError(`Indicator "${id}" is denied: ${this.denied[id]}`);
+    }
     const single = this.available.find((each) => each.id === id);
     const found = this.sources.find(id);
     const indicator = single ?? (found.is === 'there' ? found.definition : undefined);
-    if (!indicator && found.is !== 'loading' && found.is !== 'not loaded')
+    if (!indicator && found.is !== 'loading' && found.is !== 'not loaded') {
       throw new RangeError(`Unknown indicator: "${id}"`);
-    if (!isObject(inputs)) throw new RangeError(`"${id}" does not take these inputs: not an object`);
+    }
+    if (!isObject(inputs)) {
+      throw new RangeError(`"${id}" does not take these inputs: not an object`);
+    }
     let entry: KeyedIndicator = { id, key: newKey(), inputs };
     if (indicator) {
       const values = checked(indicator, inputs);
@@ -196,14 +209,21 @@ export class ActiveList {
   /** Inputs that are missing stay as they are. Nobody hears of a change to the same values. */
   change(key: string, inputs: InputValues): void {
     const item = this.list.find((each) => each.key === key);
-    if (!item) throw new RangeError('This indicator is not on the chart any more');
-    if (isWaiting(item)) throw new RangeError(`"${item.entry.id}" is not shown, so it cannot be changed`);
+    if (!item) {
+      throw new RangeError('This indicator is not on the chart any more');
+    }
+    if (isWaiting(item)) {
+      throw new RangeError(`"${item.entry.id}" is not shown, so it cannot be changed`);
+    }
     const values = checked(item.indicator, inputs, item.inputs);
     // `validate` is code of the page, which may have opened another layout.
     this.show();
-    if (!this.list.includes(item))
+    if (!this.list.includes(item)) {
       throw new RangeError(`"${item.entry.id}" was changed or removed while its inputs were checked`);
-    if (Object.keys(values).every((name) => values[name] === item.inputs[name])) return;
+    }
+    if (Object.keys(values).every((name) => values[name] === item.inputs[name])) {
+      return;
+    }
     const changed = (entry: KeyedIndicator) =>
       item.source ? shortEntry(entry, item.indicator, values) : { ...entry, inputs: values };
     this.put(this.store.now.map((entry) => (entry.key === key ? changed(entry) : entry)));
@@ -212,14 +232,18 @@ export class ActiveList {
   /** Hidden, it keeps its place and its row. */
   hide(key: string, isHidden: boolean): void {
     const entry = this.store.now.find((each) => each.key === key);
-    if (!entry || Boolean(entry.hidden) === isHidden) return;
+    if (!entry || Boolean(entry.hidden) === isHidden) {
+      return;
+    }
     const { hidden, ...shown } = entry;
     this.put(this.store.now.map((each) => (each !== entry ? each : isHidden ? { ...shown, hidden: true } : shown)));
   }
 
   remove(key: string): void {
     const left = this.store.now.filter((entry) => entry.key !== key);
-    if (left.length < this.store.now.length) this.put(left);
+    if (left.length < this.store.now.length) {
+      this.put(left);
+    }
   }
 
   /** Stores a whole list, or takes it back, and shows what counts then. */
@@ -246,7 +270,9 @@ export class ActiveList {
   private follow(retry: boolean): void {
     const { now, from, opened } = this.store;
     const isOther = now !== this.shown?.now || from !== this.shown.from || opened !== this.shown.opened;
-    if (!isOther && !retry) return;
+    if (!isOther && !retry) {
+      return;
+    }
     this.isNews ||= isOther;
     this.shown = { now, from, opened };
     const turn = ++this.turns;
@@ -256,23 +282,39 @@ export class ActiveList {
       const known = this.list.find(isIt) ?? this.left.find(isIt);
       const isSame = known && sameJson(known.entry, entry);
       // Its list can have changed since, also while it was off the chart.
-      if (isSame && !(isWaiting(known) ? retry : known.source || this.denied[entry.id])) return known;
+      if (isSame && !(isWaiting(known) ? retry : known.source || this.denied[entry.id])) {
+        return known;
+      }
       const { item, flaw } = this.itemOf(entry, known);
-      if (flaw) flaws.push({ at, told: `${entry.key} ${flaw.message}`, why: flaw, isShown: !isWaiting(item) });
+      if (flaw) {
+        flaws.push({ at, told: `${entry.key} ${flaw.message}`, why: flaw, isShown: !isWaiting(item) });
+      }
       return isSame && isAlike(known, item) ? known : item;
     });
     // `validate` is code of the page. What it has changed is shown already, and this list is an old one.
-    if (turn !== this.turns) return retry ? this.follow(true) : undefined;
+    if (turn !== this.turns) {
+      return retry ? this.follow(true) : undefined;
+    }
     const news = flaws.filter(({ told }) => !this.told.has(told));
-    for (const { told } of news) this.told.add(told);
+    for (const { told } of news) {
+      this.told.add(told);
+    }
     const { isNews } = this;
     this.isNews = false;
     const isChanged = isNews || next.some((item, i) => item !== this.list[i]);
-    if (isNews) this.left = this.items;
+    if (isNews) {
+      this.left = this.items;
+    }
     this.list = next;
-    if (isChanged) for (const listener of [...this.listeners]) listener(isNews);
+    if (isChanged) {
+      for (const listener of [...this.listeners]) {
+        listener(isNews);
+      }
+    }
     // Last: they run code of the page, which may change the list.
-    for (const { at, why, isShown } of news) this.flawed(at, why, isShown);
+    for (const { at, why, isShown } of news) {
+      this.flawed(at, why, isShown);
+    }
   }
 
   private itemOf(

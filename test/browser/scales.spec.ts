@@ -139,11 +139,15 @@ test('370 to 100,000 in one view: round prices, and the lowest bar can be seen',
   await mountScales(page, { symbol: 'BTC', barWidth: 1, initial: LOGARITHMIC });
   const written = (await readings(page)).axis.filter((text) => /^[\d,]+\.\d\d$/.test(text));
   expect(written).toEqual(expect.arrayContaining(['1,000.00', '100,000.00']));
-  for (const text of written) expect(text.replace(/[,.]/g, '')).toMatch(/^[1235]0+$/);
+  for (const text of written) {
+    expect(text.replace(/[,.]/g, '')).toMatch(/^[1235]0+$/);
+  }
   const [{ ticks, height }] = (await layout(page)).panes as [Awaited<ReturnType<typeof layout>>['panes'][0]];
   const heights = await Promise.all(ticks.map((tick) => heightOf(page, tick)));
   expect(heights.length).toBeGreaterThan(5);
-  for (let i = 1; i < heights.length; i++) expect(heights[i - 1]! - heights[i]!).toBeGreaterThan(40 - 1e-6);
+  for (let i = 1; i < heights.length; i++) {
+    expect(heights[i - 1]! - heights[i]!).toBeGreaterThan(40 - 1e-6);
+  }
   const [first] = await page.evaluate(() => window.harness.history.tenYears());
   const [low, high] = [await heightOf(page, first!.low), await heightOf(page, first!.high)];
   expect(low).toBeLessThan(height);
@@ -178,7 +182,9 @@ test('saved and loaded again: logarithmic in the first frame with prices', async
   await mountScales(page, { symbol: 'BTC', barWidth: 1, initial: choice });
   const drawn = await page.evaluate(() => window.drawn);
   expect(drawn.length).toBeGreaterThan(0);
-  for (const [top, middle, bottom] of drawn) expect(middle! / Math.sqrt(top! * bottom!)).toBeCloseTo(1, 9);
+  for (const [top, middle, bottom] of drawn) {
+    expect(middle! / Math.sqrt(top! * bottom!)).toBeCloseTo(1, 9);
+  }
   expect([await rows(page), await saved(page)]).toEqual([['Log'], []]);
 });
 

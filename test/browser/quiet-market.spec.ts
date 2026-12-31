@@ -26,7 +26,9 @@ test('the last trade before the close falls between history and subscription: sh
     const bars = window.harness.generateBars(120, { step: 86_400_000 });
     feed.trades = false;
     feed.getBars = async ({ before }) => {
-      if (before !== undefined) return [];
+      if (before !== undefined) {
+        return [];
+      }
       return feed.handlers.length ? [...bars.slice(0, -1), { ...bars.at(-1)!, close: 105, high: 200 }] : bars;
     };
     chart.reload();

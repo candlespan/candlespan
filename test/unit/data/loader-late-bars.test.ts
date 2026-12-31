@@ -28,7 +28,9 @@ test('the final state of a bar that arrives after the next one has opened is sho
 
 test('two new bars in the wrong order leave no hole, and a view that is scrolled back stays still', async () => {
   const t = await loaded(range(1, 3));
-  for (const time of [3, 4, 6]) t.feed.emit(bar(time));
+  for (const time of [3, 4, 6]) {
+    t.feed.emit(bar(time));
+  }
   t.onBars.mockClear();
   t.feed.emit(bar(5));
   expect(t.onBars.mock.calls).toEqual([[1, 0, [1, 2, 3, 4, 6].map((time) => bar(time))]]);
@@ -45,8 +47,9 @@ test('a correction of the volume alone', async () => {
     [4, 1],
     [3, 5],
     [3, 6],
-  ] as const)
+  ] as const) {
     t.feed.emit({ ...bar(time), volume });
+  }
   expect(t.loader.bars.slice(-2)).toEqual([
     { ...bar(3), volume: 6 },
     { ...bar(4), volume: 1 },
@@ -57,15 +60,21 @@ test('a correction of the volume alone', async () => {
 test('a late bar that repeats its prices with another volume does not count', async () => {
   const t = await loaded([bar(10), bar(20), bar(30)]);
   t.feed.emit(bar(30, 11));
-  for (const volume of [1, 2, 3, 4]) t.feed.emit({ ...bar(20, 7), volume });
+  for (const volume of [1, 2, 3, 4]) {
+    t.feed.emit({ ...bar(20, 7), volume });
+  }
   expect(t.states.at(-1)).toEqual(live);
   expect(t.errors).toEqual([]);
 });
 
 test('late bars still count: the third in a row makes the chart not live', async () => {
   const t = await loaded(range(1, 3));
-  for (const time of [3, 4, 5, 9]) t.feed.emit(bar(time));
-  for (const time of [6, 7, 8]) t.feed.emit(bar(time));
+  for (const time of [3, 4, 5, 9]) {
+    t.feed.emit(bar(time));
+  }
+  for (const time of [6, 7, 8]) {
+    t.feed.emit(bar(time));
+  }
   expect(t.times()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
   expect(t.states.at(-1)).toEqual(stale);
   expect(t.errors.map((error) => error.code)).toEqual(['invalid-data']);
@@ -109,10 +118,14 @@ test('a late bar from before the bars of a repair does not come back', async () 
 
 test('a host that removes the chart when a late bar is reported', async () => {
   const t = await loaded(range(1, 3));
-  for (const time of [3, 4, 9]) t.feed.emit(bar(time));
+  for (const time of [3, 4, 9]) {
+    t.feed.emit(bar(time));
+  }
   t.react.onState = () => t.loader.destroy();
   t.onBars.mockClear();
-  for (const time of [5, 6, 7]) t.feed.emit(bar(time));
+  for (const time of [5, 6, 7]) {
+    t.feed.emit(bar(time));
+  }
   expect(t.onBars).toHaveBeenCalledTimes(2);
   await tick(60);
   expect(t.errors).toEqual([]);
@@ -121,7 +134,9 @@ test('a host that removes the chart when a late bar is reported', async () => {
 /** Live for 290 bars. Then the history has another bar 201, so a reconnect leaves only its newest page of 100. */
 async function replaced() {
   const t = await loaded(range(1, 10));
-  for (let time = 10; time <= 300; time++) t.feed.emit(bar(time));
+  for (let time = 10; time <= 300; time++) {
+    t.feed.emit(bar(time));
+  }
   t.feed.pages = [[bar(201, 11), ...range(202, 300)]];
   t.feed.reconnect();
   await flush();
@@ -163,7 +178,9 @@ test('a late bar while the first page of a new listing is on its way', async () 
   const page = deferred();
   const t = await loaded([], page.promise);
   t.feed.reconnect();
-  for (const time of [5, 6]) t.feed.emit(bar(time));
+  for (const time of [5, 6]) {
+    t.feed.emit(bar(time));
+  }
   t.feed.emit(bar(5, 12));
   page.resolve([]);
   await flush();

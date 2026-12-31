@@ -35,21 +35,30 @@ export function holdAlert(
     const now = frame();
     const place = Math.max(0, Math.min(now.height, y - offset));
     // Where it began it has all of its digits, though they may be on no step.
-    if (Math.abs(place - now.y(price)) < 1) return price;
+    if (Math.abs(place - now.y(price)) < 1) {
+      return price;
+    }
     const next = nearest(now.value(place), tickSize);
     return Number.isFinite(now.y(next)) ? next : held.price;
   };
   return {
     move({ y }) {
-      if (!isThere(alert)) return show(null);
+      if (!isThere(alert)) {
+        return show(null);
+      }
       held.price = priceAt(y);
       show(held);
     },
     release({ edge }) {
       show(null);
-      if (held.drawn === price || !isThere(alert)) return;
-      if (edge) ask(alert, held.drawn);
-      else drop(alert, held.drawn);
+      if (held.drawn === price || !isThere(alert)) {
+        return;
+      }
+      if (edge) {
+        ask(alert, held.drawn);
+      } else {
+        drop(alert, held.drawn);
+      }
     },
     cancel: () => show(null),
   };

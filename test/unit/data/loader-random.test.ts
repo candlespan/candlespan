@@ -45,16 +45,22 @@ async function run(seed: number): Promise<void> {
     },
     'close late': () => {
       const minute = some();
-      if (isKnownLate(minute)) feed.send(minute, true);
+      if (isKnownLate(minute)) {
+        feed.send(minute, true);
+      }
     },
     'correction in the history alone': () => {
       const minute = some();
       // Of the newest one the stream would tell.
-      if (minute < feed.truth.minute) feed.trade(minute, false, false);
+      if (minute < feed.truth.minute) {
+        feed.trade(minute, false, false);
+      }
     },
     repeat: () => {
       const minute = some();
-      if (isKnownLate(minute)) feed.repeat(minute);
+      if (isKnownLate(minute)) {
+        feed.repeat(minute);
+      }
     },
     'wrong order': () => {
       const { truth } = feed;
@@ -68,7 +74,9 @@ async function run(seed: number): Promise<void> {
     reconnect: () => feed.reconnect(),
     mute: () => feed.mute(),
     unmute: async () => {
-      if (!feed.isMute) return;
+      if (!feed.isMute) {
+        return;
+      }
       // Shorter pauses than this one are the datafeed's to tell of.
       feed.trade(feed.truth.minute + 1);
       await tick(31);
@@ -88,18 +96,26 @@ async function run(seed: number): Promise<void> {
         feed.open(feed.name);
         loader.reload();
       }
-      if (how === 1) open(pick(0, 1) ? 'A' : 'B', feed);
-      if (how !== 2) return;
+      if (how === 1) {
+        open(pick(0, 1) ? 'A' : 'B', feed);
+      }
+      if (how !== 2) {
+        return;
+      }
       const next = new TrueFeed(truths, pick);
       feeds.push(next);
-      if (pick(0, 1)) return open('A', next);
+      if (pick(0, 1)) {
+        return open('A', next);
+      }
       next.open(feed.name);
       feed = next;
       loader.reload(next);
     },
     'a gap that the history is late for': async () => {
       feed.disconnect();
-      for (let i = pick(1, 5); i > 0; i--) feed.trade(feed.truth.minute + 1);
+      for (let i = pick(1, 5); i > 0; i--) {
+        feed.trade(feed.truth.minute + 1);
+      }
       feed.mode = 'late';
       feed.isMute = false;
       feed.reconnect();
@@ -149,7 +165,9 @@ async function run(seed: number): Promise<void> {
     const { truth } = feed;
     const isLive = state.kind === 'ready' && state.live;
     const end = (loader.bars.at(-1)?.time ?? 0) / M;
-    if (isLive) feed.settled(end);
+    if (isLive) {
+      feed.settled(end);
+    }
     feed.taken(end);
     const minutes = new Set(loader.bars.map(({ time }) => time / M));
     for (const each of loader.bars) {
@@ -158,20 +176,41 @@ async function run(seed: number): Promise<void> {
       const fail = (reason: string) => {
         throw new Error(`the bar of ${minute} has version ${version}, ${reason}`);
       };
-      if (each.close !== truth.bar(minute, version).close) fail(`and its price is ${each.close}`);
-      if (version < (truth.shown.get(minute) ?? 0)) fail(`after ${truth.shown.get(minute)} was shown`);
+      if (each.close !== truth.bar(minute, version).close) {
+        fail(`and its price is ${each.close}`);
+      }
+      if (version < (truth.shown.get(minute) ?? 0)) {
+        fail(`after ${truth.shown.get(minute)} was shown`);
+      }
       raise(truth.shown, minute, version);
-      if (!isLive) continue;
-      if (version < (truth.heard.get(minute) ?? 0)) fail(`and ${truth.heard.get(minute)} was told`);
-      if (truth.closed.get(minute) === version && !each.closed) fail('and was closed');
+      if (!isLive) {
+        continue;
+      }
+      if (version < (truth.heard.get(minute) ?? 0)) {
+        fail(`and ${truth.heard.get(minute)} was told`);
+      }
+      if (truth.closed.get(minute) === version && !each.closed) {
+        fail('and was closed');
+      }
     }
-    for (const minute of [...truth.closed.keys()]) if (!minutes.has(minute)) truth.closed.delete(minute);
-    for (const minute of [...feed.said.keys()])
-      if (!minutes.has(minute) && loader.bars.length && minute < loader.bars[0]!.time / M) feed.said.delete(minute);
-    if (!isLive) return;
+    for (const minute of [...truth.closed.keys()]) {
+      if (!minutes.has(minute)) {
+        truth.closed.delete(minute);
+      }
+    }
+    for (const minute of [...feed.said.keys()]) {
+      if (!minutes.has(minute) && loader.bars.length && minute < loader.bars[0]!.time / M) {
+        feed.said.delete(minute);
+      }
+    }
+    if (!isLive) {
+      return;
+    }
     const [from, to] = [loader.bars[0]!.time / M, loader.bars.at(-1)!.time / M];
     const missing = [...truth.versions.keys()].filter((minute) => minute > from && minute < to && !minutes.has(minute));
-    if (!feed.isLate && missing.length) throw new Error(`${missing.join(', ')} are missing`);
+    if (!feed.isLate && missing.length) {
+      throw new Error(`${missing.join(', ')} are missing`);
+    }
   }
 
   try {
@@ -181,7 +220,9 @@ async function run(seed: number): Promise<void> {
       log.push(name);
       await actions[name]!();
       const seconds = [0, 0, 0, 0, 0.5, 1, 3, 8][pick(0, 7)]!;
-      if (seconds) log.push(`${seconds} s`);
+      if (seconds) {
+        log.push(`${seconds} s`);
+      }
       await (seconds ? tick(seconds) : flush());
       check();
     }
@@ -213,6 +254,8 @@ test(
   `a chart that says it is live has what is true, seeds ${firstSeed} to ${lastSeed}`,
   { timeout: 600_000 },
   async () => {
-    for (let seed = firstSeed; seed <= lastSeed; seed++) await run(seed);
+    for (let seed = firstSeed; seed <= lastSeed; seed++) {
+      await run(seed);
+    }
   },
 );

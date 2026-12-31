@@ -31,7 +31,9 @@ const datafeed: Datafeed = {
   async getBars(request, signal) {
     const bars = await feed.getBars(request, signal);
     // Bars that fail the checks bring it back.
-    if (!signal.aborted) banner.clear(isAboutData);
+    if (!signal.aborted) {
+      banner.clear(isAboutData);
+    }
     return bars;
   },
 };
@@ -40,7 +42,9 @@ const charts = createChartGrid(element('charts'), {
   datafeed,
   onError: banner.show,
   onChange(state, index) {
-    if (state.symbol !== symbol) showSymbol(state.symbol);
+    if (state.symbol !== symbol) {
+      showSymbol(state.symbol);
+    }
     if (index === 0 && state.interval !== interval) {
       interval = state.interval;
       keep('interval', interval);

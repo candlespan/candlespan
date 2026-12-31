@@ -11,7 +11,9 @@ import { trade } from '../../helpers/some-events.ts';
 const DAY = 86_400_000;
 const KINDS = ['trade', 'news'];
 const settle = async () => {
-  for (let i = 0; i < 6; i++) await Promise.resolve();
+  for (let i = 0; i < 6; i++) {
+    await Promise.resolve();
+  }
 };
 const infoOf = (id: string) => ({ id, name: id, tickSize: 0.01, timezone: 'UTC', intervals: ['1D' as const] });
 const bars = Array.from({ length: 200 }, (_, i) => bar(i * DAY));
@@ -60,10 +62,16 @@ function setup() {
     controller = new AbortController();
     feeds.setState(stateOf(id, 'loading', interval));
     const data = { bars, symbol: infoOf(id), interval, complete: true };
-    if (isBarsFirst) feeds.setChart(data);
-    else feeds.setState(stateOf(id, 'ready', interval));
-    if (isBarsFirst) feeds.setState(stateOf(id, 'ready', interval));
-    else feeds.setChart(data);
+    if (isBarsFirst) {
+      feeds.setChart(data);
+    } else {
+      feeds.setState(stateOf(id, 'ready', interval));
+    }
+    if (isBarsFirst) {
+      feeds.setState(stateOf(id, 'ready', interval));
+    } else {
+      feeds.setChart(data);
+    }
     await frame();
   };
   return {
@@ -100,7 +108,9 @@ test.each([false, true])(
   async (isBarsFirst) => {
     const { feeds, load, log, sourceOf } = setup();
     feeds.setSource(sourceOf('it').source, KINDS, true);
-    for (const id of ['A', 'B', 'A']) await load(id, '1D', isBarsFirst);
+    for (const id of ['A', 'B', 'A']) {
+      await load(id, '1D', isBarsFirst);
+    }
     expect(log).toEqual([
       'it watches A',
       'it asked for A',

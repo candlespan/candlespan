@@ -34,7 +34,9 @@ export class TypeChart {
     at: Partial<Frame> = {},
   ): { rects: Rect[]; lines: Line[]; fills: Fill[]; order: string[] } | null {
     const { panes, type } = this.fake.host;
-    if (!type) return null;
+    if (!type) {
+      return null;
+    }
     const { layer } = type;
     const { theme, info } = this.fake.state.current;
     const { from = 0, to = bars.length - 1 } = at;

@@ -21,7 +21,9 @@ export function averagesOf(bars: readonly Bar[], from: number, to: number): Pric
     const at = from + i;
     const first = Math.max(0, at - WARMUP);
     let open = (bars[first]!.open + bars[first]!.close) / 2;
-    for (let before = first; before < at; before++) open = (open + closes[before - start]!) / 2;
+    for (let before = first; before < at; before++) {
+      open = (open + closes[before - start]!) / 2;
+    }
     const close = closes[at - start]!;
     return { open, high: Math.max(bar.high, open, close), low: Math.min(bar.low, open, close), close };
   });
@@ -41,7 +43,9 @@ function averagesLayer(): TypeLayer {
     },
     range(from, to) {
       const shown = averagesOf(bars, Math.max(from, first), to);
-      if (!shown.length) return null;
+      if (!shown.length) {
+        return null;
+      }
       return {
         min: shown.reduce((min, { low }) => Math.min(min, low), Infinity),
         max: shown.reduce((max, { high }) => Math.max(max, high), -Infinity),

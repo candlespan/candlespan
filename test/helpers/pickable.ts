@@ -33,8 +33,9 @@ export function pickable(
       pane.addLayer({
         order,
         draw(painter, { width, y }) {
-          for (const { name, value } of things)
+          for (const { name, value } of things) {
             painter.line([0, y(value), width, y(value)], name === selected ? 4 : 2, '#ff00ff');
+          }
         },
         hit: ({ y: height }, { y }) =>
           things.map((thing) => ({

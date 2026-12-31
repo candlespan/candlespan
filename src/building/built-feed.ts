@@ -36,8 +36,9 @@ export function buildFeed(
   const startsOf = (symbol: SymbolInfo, target: Interval) => {
     return (time: number) => {
       const start = periodStart(time, target, calendar);
-      if (start === null)
+      if (start === null) {
         warn(`candlespan: "${symbol.id}" has bars outside its session, they are left out of built intervals`);
+      }
       if (ofDays && time % 86_400_000 !== 0) {
         warn(
           `candlespan: daily bars of "${symbol.id}" do not open at 00:00 UTC of their trading day, so days may be in the wrong week or month`,
@@ -60,24 +61,36 @@ export function buildFeed(
         const reloads = latest ? [...chart.live].map((live) => ({ live, reload: live.startReload() })) : [];
         try {
           let bars: readonly Bar[] = await wholePeriods(feed, source, request, startOf, signal, opens);
-          if (checkBars(bars) !== null) return bars as Bar[];
+          if (checkBars(bars) !== null) {
+            return bars as Bar[];
+          }
           if (behind === MAX_BEHIND || !reloads.some(({ live, reload }) => live.isBehind(reload, bars))) {
             const short = reloads.some(({ live, reload }) => live.isShort(reload, bars));
             const end = bars.at(-1)?.time ?? -Infinity;
-            for (const { live, reload } of reloads) bars = live.finishReload(reload, bars, end);
+            for (const { live, reload } of reloads) {
+              bars = live.finishReload(reload, bars, end);
+            }
             // Only what the history has counts: the bars that one chart has put on the page prove nothing to the others.
-            for (const { live, reload } of reloads) if (end < reload.known) live.doubt();
+            for (const { live, reload } of reloads) {
+              if (end < reload.known) {
+                live.doubt();
+              }
+            }
             if (short) {
               const kept = `so the open ${target} bar has its last seen state until a later load`;
               warn(
                 `candlespan: the history of "${symbol.id}" ends before the last ${source} bar that was received, ${kept}`,
               );
             }
-            if (latest) chart.open = newestPeriod(bars, startOf);
+            if (latest) {
+              chart.open = newestPeriod(bars, startOf);
+            }
             return buildBars(bars, target, calendar);
           }
         } finally {
-          for (const { live, reload } of reloads) live.cancelReload(reload);
+          for (const { live, reload } of reloads) {
+            live.cancelReload(reload);
+          }
         }
         await pause(1000 * 2 ** behind, signal);
       }

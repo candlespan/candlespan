@@ -66,6 +66,19 @@ test('changedSince: a new format alone is no change', () => {
   expect(changedSince('main', folder)).toEqual([]);
 });
 
+test('changedSince: new braces alone are no change', () => {
+  const { folder, git, commit } = repository({
+    'src/a.ts': 'export function a(b: number) {\n  for (;;) if (b) return b;\n    else b++;\n}\n',
+  });
+  git('switch', '-qc', 'branch');
+  const braced =
+    'export function a(b: number) {\n  for (;;) {\n    if (b) {\n      return b;\n    } else {\n      b++;\n    }\n  }\n}\n';
+  commit({ 'src/a.ts': braced });
+  expect(changedSince('main', folder)).toEqual([]);
+  commit({ 'src/a.ts': braced.replace('b++', 'b--') });
+  expect(changedSince('main', folder)).toEqual(['src/a.ts:6-6']);
+});
+
 test('changedSince: a line that says something else counts, with its place in the new format', () => {
   const { folder, git, commit } = repository({ 'src/a.ts': packed, 'src/b/c.ts': formatted, 'src/gone.ts': packed });
   git('switch', '-qc', 'branch');

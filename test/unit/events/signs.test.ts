@@ -113,11 +113,13 @@ test('whatever is moved, zoomed and loaded: each one in sight is in exactly one 
         Math.min(778, Math.max(22, pane.x((event.time as number) / DAY))),
       );
       expect(Math.max(...xs) - Math.min(...xs)).toBeLessThan(44);
-      if (sign.isAtPrice)
-        for (const { event } of membersOf(sign, index))
+      if (sign.isAtPrice) {
+        for (const { event } of membersOf(sign, index)) {
           expect(Math.abs(sign.y - pane.y((event as ChartEvent<'trade'>).price))).toBe(7);
-      for (const other of signs)
-        if (other !== sign)
+        }
+      }
+      for (const other of signs) {
+        if (other !== sign) {
           expect(Math.max(Math.abs(other.x - sign.x), Math.abs(other.y - sign.y))).toBeGreaterThanOrEqual(
             sign.isAtPrice && other.isAtPrice
               ? spacing
@@ -125,6 +127,8 @@ test('whatever is moved, zoomed and loaded: each one in sight is in exactly one 
                 ? (spacing + TARGET) / 2
                 : TARGET,
           );
+        }
+      }
     }
   }
 });

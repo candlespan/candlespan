@@ -40,7 +40,9 @@ export function fakeBrowser(): void {
       disconnect() {}
     },
   };
-  for (const [name, value] of Object.entries({ ...globals, ...outside })) vi.stubGlobal(name, value);
+  for (const [name, value] of Object.entries({ ...globals, ...outside })) {
+    vi.stubGlobal(name, value);
+  }
 }
 
 /** The whole module on a chart without a browser. */
@@ -84,7 +86,9 @@ export async function chartWith(
     resolveSymbol: async (symbol: string) => infoOf(symbol),
     getBars: async ({ before }: { before?: number }) => (before === undefined ? [] : (feed.pastAsked++, feed.past())),
     subscribeBars(_: unknown, each: LiveHandlers) {
-      if (feed.isDown) throw new Error('one stream only');
+      if (feed.isDown) {
+        throw new Error('one stream only');
+      }
       handlers.push(each);
       return () => {};
     },
@@ -107,7 +111,9 @@ export async function chartWith(
     addMenu: (menu: MenuPart) => void menus.push(menu),
     notice(text: string | null) {
       notice = text;
-      if (text) notices.push(text);
+      if (text) {
+        notices.push(text);
+      }
     },
     reportError: (error: unknown) => void errors.push((error as Error).message),
     watch(listener: (state: ChartState) => void) {
@@ -123,7 +129,9 @@ export async function chartWith(
   });
   const load = (id = 'AAPL', close = 99, bars = [bar(-2, close), bar(-1, close), bar(0, close)]) =>
     layer.update({ symbol: infoOf(id), interval: '1m', complete: false, bars } as never);
-  if (isDrawn) load();
+  if (isDrawn) {
+    load();
+  }
   api.update({});
   const pass = async (milliseconds: number) => (clock.advance(milliseconds), settle());
   await pass(0);
@@ -175,7 +183,9 @@ export async function chartWith(
       heard.forEach((listener) => listener(stateOf('AAPL')));
     },
     async send(...bars: Bar[]) {
-      for (const each of bars) handlers.at(-1)!.onBar(each);
+      for (const each of bars) {
+        handlers.at(-1)!.onBar(each);
+      }
       await settle();
     },
     get subscriptions() {

@@ -18,8 +18,9 @@ const LOGO = 20;
 export function compose({ root, base, overlay, size }: InsideChart['dom'], caption: Caption | null): HTMLCanvasElement {
   const { width, height, pixelWidth, pixelHeight } = size;
   const page = root.ownerDocument.defaultView; // null once that window was closed
-  if (!page || !pixelWidth || !pixelHeight)
+  if (!page || !pixelWidth || !pixelHeight) {
     throw new Error('picture: the chart has no size or no window, so there is nothing to see');
+  }
   const [scale, line] = [pixelWidth / width, caption ? Math.round((LINE * pixelWidth) / width) : 0];
   const canvas = root.ownerDocument.createElement('canvas');
   Object.assign(canvas, { width: pixelWidth, height: pixelHeight + line });
@@ -27,7 +28,11 @@ export function compose({ root, base, overlay, size }: InsideChart['dom'], capti
   const style = page.getComputedStyle(root);
   context.fillStyle = style.backgroundColor;
   context.fillRect(0, 0, canvas.width, canvas.height);
-  for (const { canvas: layer } of [base, overlay]) if (layer.width) context.drawImage(layer, 0, 0);
+  for (const { canvas: layer } of [base, overlay]) {
+    if (layer.width) {
+      context.drawImage(layer, 0, 0);
+    }
+  }
 
   context.save();
   context.beginPath();

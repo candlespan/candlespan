@@ -102,8 +102,11 @@ test.describe('zoom', () => {
       const after = await shown(page);
       await touch('end', [1, 460, to + 20]);
       expect(after.rightOffset).toBeCloseTo(before.rightOffset - 60 / 8, 1);
-      if (second) expect(after.manual).toEqual(before.manual);
-      else expect(after.manual!.max).toBeGreaterThan(before.manual!.max);
+      if (second) {
+        expect(after.manual).toEqual(before.manual);
+      } else {
+        expect(after.manual!.max).toBeGreaterThan(before.manual!.max);
+      }
     });
   }
 

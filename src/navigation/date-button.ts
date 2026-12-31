@@ -42,7 +42,9 @@ export function dateButton(
   setKind(root, 'icon');
   let open: SmallDialog | undefined;
   const { element: opener, show } = actionButton(() => {
-    if (!open) return ask(own);
+    if (!open) {
+      return ask(own);
+    }
     open.close();
     // In Safari the press has taken it from the dialog and has given it to nobody.
     own.focus();
@@ -63,14 +65,18 @@ export function dateButton(
 
   const ask = ({ host, place, focus }: MenuOpener) => {
     const range = days();
-    if (!range) return;
+    if (!range) {
+      return;
+    }
     open?.close();
     const { start, min, max, locale } = range;
     const title = text('Go to a date');
     const close = (hadFocus: boolean) => {
       open = undefined;
       setState(opener, 'aria-expanded', false);
-      if (hadFocus) focus();
+      if (hadFocus) {
+        focus();
+      }
     };
     if (hasDatePicker()) {
       const texts = { today: text('Today'), earlier: text('Earlier'), later: text('Later') };
@@ -89,7 +95,9 @@ export function dateButton(
         { title, take: text('Go'), start, attributes },
         {
           take(day) {
-            if (!isDay(day)) return text('Not a date');
+            if (!isDay(day)) {
+              return text('Not a date');
+            }
             pick(day);
             return null;
           },

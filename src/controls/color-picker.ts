@@ -70,7 +70,9 @@ export function openColorPicker(
     [opener],
   );
   // They are about the colors in here, and not about the form around it.
-  for (const type of ['input', 'change', 'keydown']) dialog.addEventListener(type, (event) => event.stopPropagation());
+  for (const type of ['input', 'change', 'keydown']) {
+    dialog.addEventListener(type, (event) => event.stopPropagation());
+  }
 
   const palette = shielded(
     dialog,
@@ -103,7 +105,9 @@ export function openColorPicker(
     });
     element.addEventListener('click', () => {
       close();
-      if (each === color) return;
+      if (each === color) {
+        return;
+      }
       on.input(each);
       on.done();
     });
@@ -113,9 +117,13 @@ export function openColorPicker(
   cells[at]!.tabIndex = 0;
   palette.addEventListener('keydown', (event) => {
     const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: COLUMNS, ArrowUp: -COLUMNS }[event.key];
-    if (step === undefined) return;
+    if (step === undefined) {
+      return;
+    }
     event.preventDefault();
-    if (!cells[at + step]) return;
+    if (!cells[at + step]) {
+      return;
+    }
     cells[at]!.tabIndex = -1;
     cells[(at += step)]!.tabIndex = 0;
     cells[at]!.focus({ preventScroll: true });
@@ -161,7 +169,9 @@ export function openColorPicker(
       move(share((clientX - left) / width), share((clientY - top) / height));
     };
     element.addEventListener('pointerdown', (event) => {
-      if (event.button) return;
+      if (event.button) {
+        return;
+      }
       element.setPointerCapture(event.pointerId);
       follow(event);
     });
@@ -169,16 +179,22 @@ export function openColorPicker(
     element.addEventListener('lostpointercapture', on.done);
     let isMoving = false; // with a key
     const finishKey = () => {
-      if (isMoving) on.done();
+      if (isMoving) {
+        on.done();
+      }
       isMoving = false;
     };
     element.addEventListener('keydown', (event) => {
       const by = event.shiftKey ? 10 : 1;
       const way = { ArrowRight: [by, 0], ArrowLeft: [-by, 0], ArrowUp: [0, by], ArrowDown: [0, -by] }[event.key];
-      if (!way) return;
+      if (!way) {
+        return;
+      }
       event.preventDefault();
       // A Mac tells of no key that goes up while Cmd is down.
-      if (!event.repeat) finishKey();
+      if (!event.repeat) {
+        finishKey();
+      }
       isMoving = true;
       step(way[0]!, way[1]!);
     });
@@ -239,7 +255,9 @@ export function openColorPicker(
   const finish = () => {
     const typed = readHex(code.value);
     setState(code, 'aria-invalid', !typed);
-    if (!typed) return false;
+    if (!typed) {
+      return false;
+    }
     code.value = typed;
     hsv = toHsv(typed, hsv);
     use(typed);
@@ -248,10 +266,14 @@ export function openColorPicker(
   };
   code.addEventListener('change', finish);
   code.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' || isOfInputMethod(event)) return;
+    if (event.key !== 'Enter' || isOfInputMethod(event)) {
+      return;
+    }
     // Or it would submit a form of the page.
     event.preventDefault();
-    if (finish()) close();
+    if (finish()) {
+      close();
+    }
   });
 
   const draw = () => {
@@ -270,7 +292,9 @@ export function openColorPicker(
     const isNew = next !== color;
     color = next;
     draw();
-    if (isNew) on.input(next);
+    if (isNew) {
+      on.input(next);
+    }
   };
   draw();
   return { ...show(() => cells[at]!), dialog };

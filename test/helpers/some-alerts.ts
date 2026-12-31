@@ -8,5 +8,7 @@ export const alertAt = (
 
 /** Lets all promises go on that wait for nothing else. */
 export const settle = async () => {
-  for (let i = 0; i < 12; i++) await Promise.resolve();
+  for (let i = 0; i < 12; i++) {
+    await Promise.resolve();
+  }
 };

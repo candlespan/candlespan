@@ -39,14 +39,18 @@ export function showUndoRow<Last extends object>(
     takeOff?.();
     takeOff = undefined;
     // The same row on the chart again is still under the mouse, and says nothing anew.
-    if (last !== shown || !on.isOn()) isHeld = false;
+    if (last !== shown || !on.isOn()) {
+      isHeld = false;
+    }
     if (last !== shown) {
       stopTimer();
       isOver = false;
     }
     if (last && last !== shown) {
       const end = () => {
-        if (isHeld) return void (stopTimer = clock.after(STAYS_LEFT, end));
+        if (isHeld) {
+          return void (stopTimer = clock.after(STAYS_LEFT, end));
+        }
         isOver = true;
         show();
       };
@@ -66,7 +70,9 @@ export function showUndoRow<Last extends object>(
       };
     }
     shown = last;
-    if (last && !isOver && on.isOn()) takeOff = main.addLayer(layer);
+    if (last && !isOver && on.isOn()) {
+      takeOff = main.addLayer(layer);
+    }
   };
   list.watch(show);
   return { show, end: () => stopTimer() };

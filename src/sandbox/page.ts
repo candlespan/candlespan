@@ -21,7 +21,9 @@ const toUrl = (url: string) => url;
 let trusted = toUrl;
 try {
   const rule = trustedTypes?.createPolicy('candlespan', { createScriptURL: toUrl });
-  if (rule) trusted = (url) => rule.createScriptURL(url);
+  if (rule) {
+    trusted = (url) => rule.createScriptURL(url);
+  }
 } catch {
   // Its `trusted-types` does not have our name. Then no Worker starts, and the page hears that.
 }
@@ -59,7 +61,9 @@ function launch(text: string, heard: (event: MessageEvent) => void, failed: (eve
 
 /** What the browser says about a program that it cannot read. Firefox and WebKit say nothing. */
 function problemOf({ message, lineno }: ErrorEvent, first: number): Problem | null {
-  if (!message || lineno < first) return null;
+  if (!message || lineno < first) {
+    return null;
+  }
   return {
     text: '{problem}',
     values: { problem: message.replace(/^Uncaught /, '').slice(0, 200) },
@@ -79,9 +83,13 @@ function serve(): void {
   /** The Worker that does it is ended by the page, like every other one, if it takes too long. */
   const compile = (worker: number, source: string, port: MessagePort) => {
     const done = ({ data }: MessageEvent<Compiled>) => {
-      if (workers.get(worker) !== compiling) return;
+      if (workers.get(worker) !== compiling) {
+        return;
+      }
       compiling.end();
-      if ('problem' in data) return unreadable(worker, data.problem);
+      if ('problem' in data) {
+        return unreadable(worker, data.problem);
+      }
       tell({ is: 'compiled', worker, code: data.code });
       start(worker, data.code, port);
     };
@@ -92,7 +100,9 @@ function serve(): void {
 
   const start = (worker: number, code: string, port: MessagePort) => {
     const line = importLine(code);
-    if (line !== null) return unreadable(worker, { text: RUN_TEXTS.import, line });
+    if (line !== null) {
+      return unreadable(worker, { text: RUN_TEXTS.import, line });
+    }
     const label = `r${Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('')}`;
     const { text, first } = workerText(part, code, label);
     const started = launch(
@@ -106,10 +116,15 @@ function serve(): void {
   };
 
   addEventListener('message', ({ source, data, ports: [port] }: MessageEvent<ToFrame>) => {
-    if (source !== parent) return;
+    if (source !== parent) {
+      return;
+    }
     if (data.is === 'start' && port) {
-      if ('source' in data) compile(data.worker, data.source, port);
-      else start(data.worker, data.code, port);
+      if ('source' in data) {
+        compile(data.worker, data.source, port);
+      } else {
+        start(data.worker, data.code, port);
+      }
     } else if (data.is === 'end') {
       workers.get(data.worker)?.end();
       workers.delete(data.worker);
@@ -138,10 +153,13 @@ function tryWorker(done: (works: boolean) => void): void {
   }
 }
 
-if (origin !== 'null') tell({ is: 'unusable', why: 'origin' });
-else {
+if (origin !== 'null') {
+  tell({ is: 'unusable', why: 'origin' });
+} else {
   tryWorker((works) => {
-    if (!works) return tell({ is: 'unusable', why: 'worker' });
+    if (!works) {
+      return tell({ is: 'unusable', why: 'worker' });
+    }
     serve();
     tell({ is: 'hello', messages: [1, 2, 3, MESSAGES], formats: FORMATS });
   });

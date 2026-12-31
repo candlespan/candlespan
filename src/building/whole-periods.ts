@@ -30,14 +30,20 @@ export async function wholePeriods(
     const end = bars[0]?.time ?? (before === undefined ? before : opens(before));
     const answer = await feed.getBars({ symbol, interval: source, limit: size, before: end }, signal);
     signal.throwIfAborted();
-    if (checkBars(answer) !== null) return answer;
+    if (checkBars(answer) !== null) {
+      return answer;
+    }
     const page = end === undefined ? answer : answer.filter((bar) => bar.time < end);
     bars = [...page, ...bars];
     const inside = bars.filter((bar) => startOf(bar.time) !== null);
-    if (!page.length) return inside;
+    if (!page.length) {
+      return inside;
+    }
     // Every small bar since the oldest one is here, so only a period that started before that one can miss some.
     const whole = inside.filter((bar) => opens(startOf(bar.time)!) >= bars[0]!.time);
-    if (whole.length) return whole;
+    if (whole.length) {
+      return whole;
+    }
   }
   // An empty page would end history, and an incomplete bar would be wrong.
   throw new Error(`No whole ${interval} bar in ${MAX_REQUESTS} requests for ${source} bars`);

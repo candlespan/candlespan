@@ -59,7 +59,13 @@ export function countCharts(box: HTMLElement, seen: { charts: number }): void {
   const isChart = (node: Node) => node instanceof HTMLElement && node.matches('[role=group][aria-roledescription]');
   // In the order of events, so it also sees a chart that is gone already. One that got a row above it was moved.
   new MutationObserver((records) => {
-    for (const { addedNodes } of records) for (const node of addedNodes) if (isChart(node)) known.add(node);
+    for (const { addedNodes } of records) {
+      for (const node of addedNodes) {
+        if (isChart(node)) {
+          known.add(node);
+        }
+      }
+    }
     seen.charts = known.size;
   }).observe(box, { childList: true, subtree: true });
 }

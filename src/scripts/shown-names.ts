@@ -15,7 +15,9 @@ export function shownNames(
       .map(({ id, name }) => {
         let count = (counts.get(seen(name)) ?? 0) + 1;
         // Somebody can have called one "Trend (2)".
-        while (count > 1 && own.has(`${seen(name)} (${count})`)) count++;
+        while (count > 1 && own.has(`${seen(name)} (${count})`)) {
+          count++;
+        }
         counts.set(seen(name), count);
         return [id, count > 1 ? `${name} (${count})` : name];
       }),

@@ -120,7 +120,9 @@ test('halving finds what a walk finds', () => {
     let at = interval === '1M' ? random(0, 24) : midnight('2025-01-06') + 7 * DAY * random(0, 104);
     const bars = Array.from({ length: count }, () => {
       at += step();
-      if (interval === '1M') return { time: Date.UTC(2025, at, random(1, 28)) };
+      if (interval === '1M') {
+        return { time: Date.UTC(2025, at, random(1, 28)) };
+      }
       return { time: interval === '1W' ? at + DAY * random(-2, 4) : at };
     });
     const [first, last] = [bars[0]?.time ?? midnight('2026-03-11'), bars.at(-1)?.time ?? midnight('2026-03-11')];
@@ -184,7 +186,9 @@ test('open', () => {
 });
 
 test('what is a day', () => {
-  for (const day of ['2026-03-12', '2024-02-29', '1900-01-01']) expect(isDay(day), day).toBe(true);
+  for (const day of ['2026-03-12', '2024-02-29', '1900-01-01']) {
+    expect(isDay(day), day).toBe(true);
+  }
   const others = [
     '2026-02-29',
     '2026-02-30',
@@ -199,5 +203,7 @@ test('what is a day', () => {
     5,
     null,
   ];
-  for (const other of others) expect(isDay(other), String(other)).toBe(false);
+  for (const other of others) {
+    expect(isDay(other), String(other)).toBe(false);
+  }
 });

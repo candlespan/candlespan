@@ -56,13 +56,17 @@ const TURNS =
 /** What the legend says about a bar, without the parts that are off. */
 export function quoteText(quote: Quote, legend: ChartConfig['legend']): QuoteText {
   const { name, interval, bar, selected, language, format, time, fits } = quote;
-  if (!legend) return { about: '', direction: null, prices: '' };
+  if (!legend) {
+    return { about: '', direction: null, prices: '' };
+  }
   // In one line, or the prices would move down, and on its own, or it would turn them and the interval around.
   const plain = name.replace(/[\u202a-\u202e\u2066-\u2069]/g, '').replace(/[\p{Cc}\u2028\u2029]/gu, ' ');
   const shown = TURNS.test(name) ? `\u2068${plain}\u2069` : plain;
   const symbol = legend.symbol ? [shown, translate(language, interval)] : [];
   const known = symbol.length ? { symbol: symbol.join(' · ') } : {};
-  if (!bar) return { about: symbol.join(' · '), direction: null, prices: '', ...known };
+  if (!bar) {
+    return { about: symbol.join(' · '), direction: null, prices: '', ...known };
+  }
   const direction = legend.time ? directionOf(bar) : null;
   const which = selected ? translate(language, 'Selected') : translate(language, 'Latest');
   const abouts = legend.time
@@ -141,13 +145,17 @@ export function legendLook(
 
 /** Writes a text with some of its words, in their order, in a color of their own. */
 function writeWith(part: HTMLElement, text: string, words: readonly (readonly [word: string, color: string])[]): void {
-  if (part.textContent === text) return;
+  if (part.textContent === text) {
+    return;
+  }
   part.replaceChildren();
   let rest = text;
   for (const [value, color] of words) {
     const at = rest.indexOf(value);
     // A language can write them in another way.
-    if (at < 0) break;
+    if (at < 0) {
+      break;
+    }
     part.append(rest.slice(0, at));
     element(part, 'span', { ...PLAIN_TEXT, fontWeight: '600', color: `var(--candlespan-${color})` }).textContent =
       value;
@@ -193,7 +201,9 @@ function showMessage({ root, message, messageText, retry }: StateElements, text:
   // It lies over the whole picture, and a page may give every div a background.
   message.style.clipPath = text ? '' : 'inset(50%)';
   // Last: it runs code of the page, which may change the message.
-  if (loses) root.focus({ preventScroll: true });
+  if (loses) {
+    root.focus({ preventScroll: true });
+  }
 }
 
 /**

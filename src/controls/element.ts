@@ -7,7 +7,9 @@ export function element<K extends keyof HTMLElementTagNameMap>(
   const child = document.createElement(tag);
   // As the chart has it, also when the page has a rule about every element.
   Object.assign(child.style, { direction: 'inherit', lineHeight: 'inherit' }, style);
-  for (const [name, value] of Object.entries(attributes)) child.setAttribute(name, value);
+  for (const [name, value] of Object.entries(attributes)) {
+    child.setAttribute(name, value);
+  }
   parent?.append(child);
   return child;
 }
@@ -49,11 +51,16 @@ export function shielded<K extends keyof HTMLElementTagNameMap>(
 
 /** Writing the same text again would make screen readers repeat it. */
 export function setText(part: HTMLElement, text: string): void {
-  if (part.textContent === text) return;
+  if (part.textContent === text) {
+    return;
+  }
   const { firstChild } = part;
   // The same node with another text: in Safari a press on a node that is gone when it ends is no click.
-  if (firstChild?.nodeType === 3 && !firstChild.nextSibling) firstChild.nodeValue = text;
-  else part.textContent = text;
+  if (firstChild?.nodeType === 3 && !firstChild.nextSibling) {
+    firstChild.nodeValue = text;
+  } else {
+    part.textContent = text;
+  }
 }
 
 /** What has the focus. In a shadow root the document only knows its host. */
@@ -61,13 +68,22 @@ export const focusedIn = (part: Element) => (part.getRootNode() as Document | Sh
 
 /** Gives a parent these children. The one with the focus keeps it, and one in its place already is not touched. */
 export function arrange(parent: HTMLElement, children: readonly HTMLElement[]): void {
-  for (const child of [...parent.children]) if (!children.includes(child as HTMLElement)) child.remove();
+  for (const child of [...parent.children]) {
+    if (!children.includes(child as HTMLElement)) {
+      child.remove();
+    }
+  }
   const focused = focusedIn(parent);
   // Moving the one with the focus would take it away, or scroll the page to it. The others go around it.
   const kept = children.find((child) => child.parentNode === parent && child.contains(focused));
   children.forEach((child, i) => {
-    if (child === kept) while (parent.children[i] !== child) parent.append(parent.children[i]!);
-    else if (parent.children[i] !== child) parent.insertBefore(child, parent.children[i] ?? null);
+    if (child === kept) {
+      while (parent.children[i] !== child) {
+        parent.append(parent.children[i]!);
+      }
+    } else if (parent.children[i] !== child) {
+      parent.insertBefore(child, parent.children[i] ?? null);
+    }
   });
 }
 

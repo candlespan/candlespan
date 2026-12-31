@@ -23,14 +23,22 @@ export interface Fit {
 export function fitOf(run: readonly Bar[], bars: readonly Bar[]): Fit {
   const first = run[0]!.time;
   const shift = bars.findIndex(({ time }) => time >= first);
-  if (bars[shift]?.time !== first) return { shift: -1, same: 0, newest: -1 };
+  if (bars[shift]?.time !== first) {
+    return { shift: -1, same: 0, newest: -1 };
+  }
 
   const last = run.length - 1;
   let same = 0;
-  while (same < last && isSameAt(run, same, bars, shift + same)) same++;
+  while (same < last && isSameAt(run, same, bars, shift + same)) {
+    same++;
+  }
   const newest = shift + last;
-  if (same < last || bars[newest]?.time !== run[last]!.time) return { shift, same, newest: -1 };
-  if (isSameAt(run, last, bars, newest)) return { shift, same: same + 1, newest };
+  if (same < last || bars[newest]?.time !== run[last]!.time) {
+    return { shift, same, newest: -1 };
+  }
+  if (isSameAt(run, last, bars, newest)) {
+    return { shift, same: same + 1, newest };
+  }
   const isCorrected = run[last]!.closed === true && !samePricesAndVolume(run[last]!, bars[newest]);
   return { shift, same, newest: isCorrected ? -1 : newest };
 }
@@ -43,7 +51,9 @@ export function carry(answered: Answered, fit: Fit, now: { bars: number; complet
   const until = late && fit.newest >= 0 ? answered.bars.length : fit.same;
   const placed = (values: Float64Array) => {
     const drawn = new Float64Array(now.bars).fill(NaN);
-    for (let i = from; i < until; i++) drawn[fit.shift + i] = values[i]!;
+    for (let i = from; i < until; i++) {
+      drawn[fit.shift + i] = values[i]!;
+    }
     return drawn;
   };
   return Object.fromEntries(Object.entries(answered.values).map(([plot, values]) => [plot, placed(values)]));

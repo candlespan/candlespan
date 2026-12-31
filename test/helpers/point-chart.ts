@@ -27,7 +27,9 @@ export function fakeModule(heard: string[] = []) {
     run(run: () => unknown): boolean {
       try {
         const result = run();
-        if (result instanceof Promise) result.catch(failed);
+        if (result instanceof Promise) {
+          result.catch(failed);
+        }
         return true;
       } catch (error) {
         failed(error);
@@ -35,9 +37,13 @@ export function fakeModule(heard: string[] = []) {
       }
     },
     leave() {
-      if (module.left) return;
+      if (module.left) {
+        return;
+      }
       module.left = true;
-      for (const cancel of [...module.open]) module.run(() => cancel('module'));
+      for (const cancel of [...module.open]) {
+        module.run(() => cancel('module'));
+      }
       heard.push('cleaned');
     },
   };
@@ -63,7 +69,9 @@ export function pointChart() {
       now += milliseconds;
       const due = timers.filter(({ at }) => at <= now);
       timers = timers.filter(({ at }) => at > now);
-      for (const { run } of due) run();
+      for (const { run } of due) {
+        run();
+      }
     },
     get frame(): Frame {
       return chart.drawn!.frames[0]!;

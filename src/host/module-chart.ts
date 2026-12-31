@@ -82,8 +82,9 @@ const copyLanguage = ({ locale, texts }: Language): Language =>
   Object.freeze({ ...(locale !== undefined && { locale }), ...(texts && { texts: Object.freeze({ ...texts }) }) });
 
 function copyType({ id, name, derived, layer }: ChartType, module: AttachedModule): ChartType {
-  if (!id || !name || typeof layer?.draw !== 'function')
+  if (!id || !name || typeof layer?.draw !== 'function') {
     throw new TypeError('setType needs an id, a name and a layer with draw');
+  }
   return { id: String(id), name: String(name), derived: Boolean(derived), layer: guardLayer(layer, module) };
 }
 
@@ -91,7 +92,9 @@ function copyScale({ logarithm, labels, since }: ScaleSetting, fail: (cause: unk
   if (labels !== undefined && labels?.[OURS] !== 'labels') {
     throw new TypeError('setScale: "labels" must come from @candlespan/chart-types/scales');
   }
-  if (since !== undefined && !isDay(since)) throw new TypeError('setScale: "since" must be a day like "2026-03-12"');
+  if (since !== undefined && !isDay(since)) {
+    throw new TypeError('setScale: "since" must be a day like "2026-03-12"');
+  }
   if (
     logarithm !== undefined &&
     [logarithm?.to, logarithm?.from, logarithm?.ticks].some((each) => typeof each !== 'function')
@@ -104,10 +107,13 @@ function copyScale({ logarithm, labels, since }: ScaleSetting, fail: (cause: unk
 /** Throws for what no chart can have. */
 function copyOver({ grid, prices, modules, up, down, timezone }: OptionsOver, chart: HostedChart): OptionsOver {
   for (const [name, value] of Object.entries({ grid, prices, modules })) {
-    if (value !== undefined && typeof value !== 'boolean')
+    if (value !== undefined && typeof value !== 'boolean') {
       throw new TypeError(`"${name}" of setOptions has to be true or false`);
+    }
   }
-  if (timezone !== undefined && timezone !== 'exchange') new Intl.DateTimeFormat('en-US', { timeZone: timezone });
+  if (timezone !== undefined && timezone !== 'exchange') {
+    new Intl.DateTimeFormat('en-US', { timeZone: timezone });
+  }
   const { theme } = chart.page.current;
   chart.checkTheme({ ...theme, ...(up !== undefined && { up }), ...(down !== undefined && { down }) });
   return Object.freeze({ grid, prices, modules, up, down, timezone });
@@ -134,32 +140,44 @@ export function createModuleChart(
       return addPane(module, chart, list, { range: range && { ...range }, format }, ownFormat);
     },
     addElement: (place, element) => {
-      if (module.left) return () => {};
+      if (module.left) {
+        return () => {};
+      }
       // Later it would throw in the code of the chart.
       const isPlace = PLACES.has(place) || (place as Partial<HTMLElement> | null)?.nodeType === 1;
-      if (!isPlace || element?.nodeType !== 1) throw new TypeError('addElement needs a place and an element');
+      if (!isPlace || element?.nodeType !== 1) {
+        throw new TypeError('addElement needs a place and an element');
+      }
       chart.checkElement(element);
       const placed = { place, element };
       module.elements = [...module.elements, placed];
       list.changed();
       return () => {
-        if (module.left || !module.elements.includes(placed)) return;
+        if (module.left || !module.elements.includes(placed)) {
+          return;
+        }
         module.elements = module.elements.filter((each) => each !== placed);
         list.changed();
       };
     },
     // A cleanup too: the chart has to get the focus before it is nowhere.
     focus: () => {
-      if (!module.left || module.cleaning) chart.focus();
+      if (!module.left || module.cleaning) {
+        chart.focus();
+      }
     },
     watch: (listener) => watch(module, (tell) => chart.state.watch(tell, true), listener),
     settings: settingsFor(module, module.settings),
     link: (given) => {
-      if (given?.[OURS] !== 'links') throw new TypeError('link needs `links` of @candlespan/core/links');
+      if (given?.[OURS] !== 'links') {
+        throw new TypeError('link needs `links` of @candlespan/core/links');
+      }
       return chart.link(given as OwnLinkRules, module);
     },
     [OURS]: (take) => {
-      if (!module.left) chart.inside(take);
+      if (!module.left) {
+        chart.inside(take);
+      }
     },
     whole: {
       get isTelling() {
@@ -168,8 +186,9 @@ export function createModuleChart(
       hold: (run) => chart.whole.hold(run),
       afterHold: (run) => {
         // What a cleanup asks for is the last word of the module, and comes also when it is gone.
-        if (!module.left || module.cleaning)
+        if (!module.left || module.cleaning) {
           chart.whole.afterHold(run, () => void module.run(run), module.left ? undefined : module);
+        }
       },
       saving: {
         get now() {
@@ -180,11 +199,16 @@ export function createModuleChart(
           return chart.whole.saving.isNew;
         },
         watch(listener, isNew) {
-          if (module.left) return;
+          if (module.left) {
+            return;
+          }
           // Not guarded: whoever throws has not stored it, and the chart says so.
           const end = chart.whole.saving.keep(listener, isNew);
-          if (module.left) end();
-          else module.unwatch.push(end);
+          if (module.left) {
+            end();
+          } else {
+            module.unwatch.push(end);
+          }
         },
       },
       settings: {
@@ -206,14 +230,19 @@ export function createModuleChart(
     watchReadout: (listener) => watch(module, (tell) => chart.watchReadout(tell), listener),
     // A cleanup may still put the symbol back, or tell that it could not save something.
     update: (changes) => {
-      if (!module.left || module.cleaning) chart.update(changes);
+      if (!module.left || module.cleaning) {
+        chart.update(changes);
+      }
     },
     loadSymbol: (given, symbol, datafeed) => {
-      if (given?.[OURS] !== 'other-symbols')
+      if (given?.[OURS] !== 'other-symbols') {
         throw new TypeError('loadSymbol needs `otherSymbols` of @candlespan/core/other-symbols');
+      }
       checkRequired({ symbol, datafeed: datafeed ?? chart.datafeed() }, ['symbol', 'datafeed']);
       const rules = given as OtherRules;
-      if (module.left) return rules.none;
+      if (module.left) {
+        return rules.none;
+      }
       let loaded!: OtherSymbol;
       const remove = untilItLeaves(module, () => (loaded = chart.loadSymbol(rules, module, symbol, datafeed)).remove);
       // With this one the module forgets it too, and nothing holds its bars any more.
@@ -223,32 +252,44 @@ export function createModuleChart(
     scope: () => (module.left ? Object.freeze({ signal: AbortSignal.abort() }) : chart.scope()),
     notice: (text) => {
       const own = String(text ?? '');
-      if (module.left || own === module.notice) return;
+      if (module.left || own === module.notice) {
+        return;
+      }
       module.notice = own;
       list.changed();
     },
     reportError: (error) => {
-      if (!module.left || module.cleaning) list.report(module.name, error);
+      if (!module.left || module.cleaning) {
+        list.report(module.name, error);
+      }
     },
     redraw: () => {
-      if (!module.left) chart.redraw();
+      if (!module.left) {
+        chart.redraw();
+      }
     },
     show: async (given, place) => {
-      if (given?.[OURS] !== 'places') throw new TypeError('show needs `places` of @candlespan/core/places');
+      if (given?.[OURS] !== 'places') {
+        throw new TypeError('show needs `places` of @candlespan/core/places');
+      }
       return !module.left && (await chart.show(given as OwnPlaceRules, place, module)) && !module.left;
     },
     takeSelection: (lost) =>
       untilItLeaves(module, (end) =>
         chart.takeSelection(() => {
           end();
-          if (!module.left) module.run(lost);
+          if (!module.left) {
+            module.run(lost);
+          }
         }),
       ),
     addKeys: (listener) =>
       untilItLeaves(module, () =>
         chart.addKeys((event) => {
           let taken: unknown;
-          if (!module.left) module.run(() => (taken = listener(event)));
+          if (!module.left) {
+            module.run(() => (taken = listener(event)));
+          }
           return taken === true;
         }),
       ),
@@ -256,7 +297,9 @@ export function createModuleChart(
     addMenu: (part) => untilItLeaves(module, () => chart.addMenu(part, module)),
     setTheme: (theme) => {
       let own!: Theme;
-      if (module.left || !module.run(() => chart.checkTheme((own = copyTheme(theme))))) return;
+      if (module.left || !module.run(() => chart.checkTheme((own = copyTheme(theme))))) {
+        return;
+      }
       module.theme = own;
       list.changed();
     },
@@ -264,13 +307,17 @@ export function createModuleChart(
     setLanguage: (language) => {
       let own!: Language;
       // A malformed locale would throw in every frame.
-      if (module.left || !module.run(() => Intl.getCanonicalLocales((own = copyLanguage(language)).locale))) return;
+      if (module.left || !module.run(() => Intl.getCanonicalLocales((own = copyLanguage(language)).locale))) {
+        return;
+      }
       module.language = own;
       list.changed();
     },
     setType: (type) => {
       let own!: ChartType | null;
-      if (module.left || !module.run(() => (own = type === null ? null : copyType(type, module)))) return;
+      if (module.left || !module.run(() => (own = type === null ? null : copyType(type, module)))) {
+        return;
+      }
       module.type = own;
       list.changed();
     },
@@ -283,7 +330,9 @@ export function createModuleChart(
         list.changed();
       };
       let own: ChosenScale | undefined;
-      if (module.left || !module.run(() => (own = setting === null ? undefined : copyScale(setting, fail)))) return;
+      if (module.left || !module.run(() => (own = setting === null ? undefined : copyScale(setting, fail)))) {
+        return;
+      }
       module.scale = own;
       list.changed();
     },
@@ -293,8 +342,9 @@ export function createModuleChart(
         module.left ||
         !module.run(() => (own = over === null ? null : copyOver(over, chart))) ||
         same(own, module.over)
-      )
+      ) {
         return;
+      }
       module.over = own;
       list.changed();
     },
@@ -329,7 +379,9 @@ const settingsFor = (module: AttachedModule, settings: AttachedSettings): Module
 
 /** For what the chart takes back when the module leaves. `start` returns how, and gets what to call if it is over before. */
 function untilItLeaves(module: AttachedModule, start: (end: () => void) => () => void): () => void {
-  if (module.left) return () => {};
+  if (module.left) {
+    return () => {};
+  }
   let stop = () => {};
   const end = () => {
     module.open.delete(end);
@@ -338,7 +390,9 @@ function untilItLeaves(module: AttachedModule, start: (end: () => void) => () =>
   module.open.add(end);
   stop = start(end);
   // Another module, which has heard of it, may have taken this one out.
-  if (module.left) stop();
+  if (module.left) {
+    stop();
+  }
   return end;
 }
 
@@ -349,11 +403,16 @@ function watch<T>(
   listener: (value: T) => void,
 ): void {
   const unwatch = start((value) => {
-    if (!module.left) module.run(() => listener(value));
+    if (!module.left) {
+      module.run(() => listener(value));
+    }
   });
   // It may have left before, or in the first call.
-  if (module.left) unwatch();
-  else module.unwatch.push(unwatch);
+  if (module.left) {
+    unwatch();
+  } else {
+    module.unwatch.push(unwatch);
+  }
 }
 
 /** That the format of the page throws is no failure of a module that asks for a text. */
@@ -361,7 +420,9 @@ function formatPrice(module: AttachedModule, chart: HostedChart, value: number):
   try {
     return chart.formatPrice(value);
   } catch (failure) {
-    if (module.inFrame || !(failure instanceof FormatFailure)) throw failure;
+    if (module.inFrame || !(failure instanceof FormatFailure)) {
+      throw failure;
+    }
     chart.formatFailed(failure);
     return failure.usual;
   }
@@ -390,22 +451,31 @@ function addPane(
     source = { ...old, ...changes };
     setPanes(module.panes.map((each) => (each === old ? source : each)));
   };
-  if (!module.left) setPanes([...module.panes, source]);
+  if (!module.left) {
+    setPanes([...module.panes, source]);
+  }
   return {
     addLayer: (layer) => {
-      if (!exists()) return () => {};
+      if (!exists()) {
+        return () => {};
+      }
       const guarded = module.guardedOf(layer);
       let isOn = true; // what this call has added. The same layer may have been put on anew since
       change({ layers: [...source.layers, guarded] });
       return () => {
-        if (isOn && exists() && source.layers.includes(guarded))
+        if (isOn && exists() && source.layers.includes(guarded)) {
           change({ layers: source.layers.filter((each) => each !== guarded) });
+        }
         isOn = false;
       };
     },
     addElement: (element, place) => {
-      if (!exists()) return () => {};
-      if (element?.nodeType !== 1) throw new TypeError('addElement needs an element and its place');
+      if (!exists()) {
+        return () => {};
+      }
+      if (element?.nodeType !== 1) {
+        throw new TypeError('addElement needs an element and its place');
+      }
       chart.checkElement(element);
       const has = () => exists() && source.elements!.includes(added);
       const added: PaneElement = {
@@ -421,12 +491,16 @@ function addPane(
       };
       change({ elements: [...(source.elements ?? []), added] });
       return () => {
-        if (has()) change({ elements: source.elements!.filter((each) => each !== added) });
+        if (has()) {
+          change({ elements: source.elements!.filter((each) => each !== added) });
+        }
       };
     },
     format: ownFormat,
     remove: () => {
-      if (exists()) setPanes(module.panes.filter((each) => each !== source));
+      if (exists()) {
+        setPanes(module.panes.filter((each) => each !== source));
+      }
     },
   };
 }

@@ -57,10 +57,20 @@ const swing =
     const ago = (bars: number) => sign * (values[(count - 1 - bars) % size] ?? NaN);
     return (value) => {
       values[count++ % size] = Number.isFinite(value) ? value : NaN;
-      if (count < size) return NaN;
+      if (count < size) {
+        return NaN;
+      }
       const middle = ago(right);
-      for (let i = 0; i < right; i++) if (!(ago(i) < middle)) return NaN;
-      for (let i = right + 1; i < size; i++) if (!(ago(i) <= middle)) return NaN;
+      for (let i = 0; i < right; i++) {
+        if (!(ago(i) < middle)) {
+          return NaN;
+        }
+      }
+      for (let i = right + 1; i < size; i++) {
+        if (!(ago(i) <= middle)) {
+          return NaN;
+        }
+      }
       return sign * middle;
     };
   };

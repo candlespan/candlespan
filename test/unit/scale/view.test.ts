@@ -64,8 +64,9 @@ describe('time axis', () => {
     for (const view of [
       { barWidth: 8, rightOffset: 5 },
       { barWidth: 10, rightOffset: -20 },
-    ])
+    ]) {
       expect(clampView(view, 100, 0)).toEqual(view);
+    }
     expect(clampView({ barWidth: 8, rightOffset: 5 }, 0, 50).rightOffset).toBe(0);
   });
 });

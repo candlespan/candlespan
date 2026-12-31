@@ -150,7 +150,9 @@ export class ChartView implements Chart<ModuleEntry> {
       hold: (held) => {
         this.viewState.held = held;
         // The scale may have to follow the bars again.
-        if (!held) this.picture.invalidate();
+        if (!held) {
+          this.picture.invalidate();
+        }
       },
       repaint: () => this.picture.repaint(),
       panes: () => this.host.panes,
@@ -199,8 +201,9 @@ export class ChartView implements Chart<ModuleEntry> {
     this.dom.retry.addEventListener('click', () => this.loader.retry());
     this.unsubscribeRestore = renderer.onRestore(() => this.picture.invalidate());
     // The end of the graphics process empties them, and until the next price nothing else would draw.
-    for (const { canvas } of [this.dom.base, this.dom.overlay])
+    for (const { canvas } of [this.dom.base, this.dom.overlay]) {
       canvas.addEventListener('contextrestored', () => this.picture.invalidate());
+    }
     // The ring first: it must see a press before the press moves the focus.
     this.detachRing = attachFocusRing(this.dom.root);
     this.input = this.attachInput();
@@ -238,7 +241,9 @@ export class ChartView implements Chart<ModuleEntry> {
   }
 
   open(saved: SavedChart): void {
-    if (this.destroyed) return;
+    if (this.destroyed) {
+      return;
+    }
     const tell = this.host.kept.replace(readSaved(saved, (error) => this.report(error)));
     this.saves.opened();
     tell();
@@ -249,32 +254,50 @@ export class ChartView implements Chart<ModuleEntry> {
   }
 
   update(changes: Partial<ChartOptions>): void {
-    if (this.destroyed) return;
+    if (this.destroyed) {
+      return;
+    }
     const { options, changed } = applyChanges(this.page, changes);
     this.given = { ...this.given, ...givenLook(changes) };
     const look = resolveLook(this.given, this.base.theme.defaults);
     const looksDifferent = (Object.keys(look) as (keyof typeof look)[]).some(
       (group) => !same(look[group], this.page[group]),
     );
-    if (!changed.size && !looksDifferent) return;
+    if (!changed.size && !looksDifferent) {
+      return;
+    }
     const could = canScale(this.options);
     this.page = { ...options, ...look };
     this.options = layered(this.page, this.host.over);
     this.configure(changed, could);
-    if (changed.has('symbol')) this.main.load('symbol');
-    else if (changed.has('interval')) this.main.load('interval');
+    if (changed.has('symbol')) {
+      this.main.load('symbol');
+    } else if (changed.has('interval')) {
+      this.main.load('interval');
+    }
     // Its new state also repaints.
     else if (changed.has('datafeed')) {
       this.main.reload();
       this.others.now?.follow();
-    } else if (looksDifferent || [...changed].some((key) => REPAINTS.has(key))) this.picture.invalidate();
-    else if (changed.has('onReadout')) this.picture.repaint();
-    if (!this.destroyed && (looksDifferent || changed.has('legend') || changed.has('timezone'))) this.modulesChanged();
-    if (changed.has('fixed')) this.host.kept.setFixed(this.page.fixed ?? []);
+    } else if (looksDifferent || [...changed].some((key) => REPAINTS.has(key))) {
+      this.picture.invalidate();
+    } else if (changed.has('onReadout')) {
+      this.picture.repaint();
+    }
+    if (!this.destroyed && (looksDifferent || changed.has('legend') || changed.has('timezone'))) {
+      this.modulesChanged();
+    }
+    if (changed.has('fixed')) {
+      this.host.kept.setFixed(this.page.fixed ?? []);
+    }
     // After the load, so that a new module finds the new symbol. Not the list from above: the load runs code of the
     // page, which may have changed it again.
-    if (changed.has('modules')) this.host.set(this.options.modules ?? []);
-    if (changed.has('onSave')) this.saves.changed();
+    if (changed.has('modules')) {
+      this.host.set(this.options.modules ?? []);
+    }
+    if (changed.has('onSave')) {
+      this.saves.changed();
+    }
     this.publish();
   }
 
@@ -287,13 +310,17 @@ export class ChartView implements Chart<ModuleEntry> {
   }
 
   reload(): void {
-    if (this.destroyed) return;
+    if (this.destroyed) {
+      return;
+    }
     this.main.reload();
     this.others.now?.reload();
   }
 
   destroy(): void {
-    if (this.destroyed) return;
+    if (this.destroyed) {
+      return;
+    }
     // First: the modules, the datafeed and the page run code in here, which must not start anything again.
     this.destroyed = true;
     runAll([
@@ -324,15 +351,23 @@ export class ChartView implements Chart<ModuleEntry> {
       this.viewState.configure(view);
       this.zoom.settle();
     }
-    if (changed.has('priceAxis')) this.picture.formatChanged();
+    if (changed.has('priceAxis')) {
+      this.picture.formatChanged();
+    }
     // Nobody could reset it any more, and the price would leave the picture. One that the page fixes later stays.
-    if (could && !canScale(this.options)) this.viewState.manualRange = null;
+    if (could && !canScale(this.options)) {
+      this.viewState.manualRange = null;
+    }
     if (changed.has('input')) {
       this.pointing.end('input', !input);
-      if (this.destroyed) return; // by a module that has heard of it
+      if (this.destroyed) {
+        return; // by a module that has heard of it
+      }
       this.input.detach();
       this.input = this.attachInput();
-    } else if (changed.has('crosshair')) this.input.refresh();
+    } else if (changed.has('crosshair')) {
+      this.input.refresh();
+    }
   }
 
   private attachInput(): PointerInput {
@@ -341,8 +376,11 @@ export class ChartView implements Chart<ModuleEntry> {
 
   /** What still fails while the chart is destroyed: the page hears of nothing any more. */
   private report(error: ChartError): void {
-    if (this.destroyed) console.error(error);
-    else this.reporter.report(error);
+    if (this.destroyed) {
+      console.error(error);
+    } else {
+      this.reporter.report(error);
+    }
   }
 
   private createModuleHost(kept: KeptSettings): ModuleHost {
@@ -366,11 +404,12 @@ export class ChartView implements Chart<ModuleEntry> {
         },
         redraw: () => this.picture.invalidate(),
         show: (rules, place, module) => {
-          if (!this.destroyed)
+          if (!this.destroyed) {
             this.places ??= newPlaces(rules, () => this.options, {
               viewState: this.viewState,
               redraw: () => this.viewChanged(),
             });
+          }
           return this.destroyed ? Promise.resolve(false) : this.places!.ask(place, module);
         },
         whole: wholeOf(this.dependencies.reports, this, this.saves),
@@ -404,19 +443,25 @@ export class ChartView implements Chart<ModuleEntry> {
   }
 
   private modulesChanged(): void {
-    if (this.telling) return this.tellPage();
+    if (this.telling) {
+      return this.tellPage();
+    }
     // First: a module answers a new theme with the colors for it, and no state and no frame may have only one of the two.
     this.telling = true;
     this.tellPage();
     this.telling = false;
-    if (this.destroyed) return; // by one of them
+    if (this.destroyed) {
+      return; // by one of them
+    }
     this.applyLook();
     this.dom.around.set(this.host.elements);
     this.showElements();
     this.picture.invalidate();
     const { held } = this.viewState;
     // The logarithm in it has failed, and the next frame has another scale under the pointer.
-    if (held && !held.axis.works) this.pointing.end('picture');
+    if (held && !held.axis.works) {
+      this.pointing.end('picture');
+    }
     this.publish();
   }
 
@@ -456,17 +501,24 @@ export class ChartView implements Chart<ModuleEntry> {
   private watch(known: Pick<ChartOptions, 'symbol' | 'interval'>): void {
     const listen = (now: boolean) => {
       const tell = () => this.destroyed || this.options.onChange?.(this.store.current);
-      if (!this.destroyed) this.unwatch = this.store.watch(() => this.dependencies.reports.tell(this, tell), now);
+      if (!this.destroyed) {
+        this.unwatch = this.store.watch(() => this.dependencies.reports.tell(this, tell), now);
+      }
     };
     const { symbol, interval } = this.options;
-    if (symbol === known.symbol && interval === known.interval) return listen(false);
+    if (symbol === known.symbol && interval === known.interval) {
+      return listen(false);
+    }
     // A module has changed it already. The page learns that once createChart has returned.
     queueMicrotask(() => listen(true));
   }
 
   private onBars(appended: number, from?: number, before?: readonly Bar[]): void {
-    if (before) this.viewState.replace(before, this.loader.bars, this.picture.layout?.width ?? 0);
-    else this.viewState.append(appended);
+    if (before) {
+      this.viewState.replace(before, this.loader.bars, this.picture.layout?.width ?? 0);
+    } else {
+      this.viewState.append(appended);
+    }
     this.picture.barsChanged(from);
     this.publish();
   }
@@ -492,7 +544,9 @@ export class ChartView implements Chart<ModuleEntry> {
 
   private publish(): void {
     // What belongs to the old symbol ends before anybody hears of the new one.
-    if (this.destroyed || this.main.clearing || this.scope.changing) return;
+    if (this.destroyed || this.main.clearing || this.scope.changing) {
+      return;
+    }
     // The page hears of it after all modules.
     this.dependencies.reports.hold(() => this.store.set(this.snapshot()));
   }

@@ -21,7 +21,9 @@ function drawn(
 
 test('nothing has changed: every value', () => {
   expect(fitOf(run, run)).toEqual({ shift: 0, same: 5, newest: 4 });
-  for (const late of [true, false]) expect(drawn(run, { late })).toEqual(values);
+  for (const late of [true, false]) {
+    expect(drawn(run, { late })).toEqual(values);
+  }
   // As after `reload()`.
   expect(
     drawn(
@@ -66,8 +68,9 @@ test('the newest bar gets closed: true with the same prices: its value is late',
 
 test('a closed bar is corrected: its value is not late but wrong, and so is that of one that opens again', () => {
   const closed = changed(4, { closed: true });
-  for (const again of [true, undefined])
+  for (const again of [true, undefined]) {
     expect(fitOf(closed, changed(4, { closed: again, close: 20 }))).toEqual({ shift: 0, same: 4, newest: -1 });
+  }
 });
 
 test('a run that got it as closed: the next bar changes nothing, and `closed` of an older bar neither', () => {
@@ -147,7 +150,9 @@ test('the run did not know that history begins there: its first values stay hidd
 
 test('a warmup longer than the run hides all of it, also what is late', () => {
   const bars = changed(4, { close: 20 });
-  for (const warmup of [5, 1e9]) expect(drawn(bars, { complete: false, warmup })).toEqual(Array(5).fill(NaN));
+  for (const warmup of [5, 1e9]) {
+    expect(drawn(bars, { complete: false, warmup })).toEqual(Array(5).fill(NaN));
+  }
 });
 
 test('bars that are the same objects are not read', () => {

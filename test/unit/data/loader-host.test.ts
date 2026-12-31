@@ -19,8 +19,11 @@ const never = () => new Promise<never>(() => {});
 async function busy(what: 'an older page' | 'a repair', act: (t: Test) => void, ...pages: Test['feed']['pages']) {
   const t = await loaded(range(1, 2), never(), ...pages);
   const signals = vi.spyOn(t.feed, 'getBars');
-  if (what === 'a repair') t.feed.reconnect();
-  else t.loader.needOlder();
+  if (what === 'a repair') {
+    t.feed.reconnect();
+  } else {
+    t.loader.needOlder();
+  }
   signals.mock.calls[0]![1].addEventListener('abort', () => act(t));
   t.feed.calls.length = t.states.length = 0;
   const running = () => signals.mock.calls.filter(([, signal]) => !signal.aborted).length;
@@ -40,7 +43,9 @@ test.each(['an older page', 'a repair'] as const)(
 
 test('destroy when the recovery from rejected bars aborts an older page: no timer is left', async () => {
   const t = await busy('an older page', ({ loader }) => loader.destroy());
-  for (let i = 0; i < 3; i++) t.feed.emit({ ...bar(2), close: NaN });
+  for (let i = 0; i < 3; i++) {
+    t.feed.emit({ ...bar(2), close: NaN });
+  }
   t.feed.emit(bar(2));
   expect(vi.getTimerCount()).toBe(0);
 });
@@ -76,7 +81,9 @@ test.each(['the report that it is not live', 'getBars'])(
   async (where) => {
     for (const rejected of [0, 3]) {
       const t = await loaded(range(1, 2), range(1, 3), range(1, 3));
-      for (let i = 0; i < rejected; i++) t.feed.emit({ ...bar(2), close: NaN });
+      for (let i = 0; i < rejected; i++) {
+        t.feed.emit({ ...bar(2), close: NaN });
+      }
       const newer = () => {
         t.react.onState = () => {};
         getBars.mockRestore();
@@ -89,7 +96,9 @@ test.each(['the report that it is not live', 'getBars'])(
           newer();
           return original(request, signal);
         });
-      } else t.react.onState = newer;
+      } else {
+        t.react.onState = newer;
+      }
       t.feed.emit(bar(3, 11));
       await tick(60);
       expect(t.states.at(-1)).toEqual(live);

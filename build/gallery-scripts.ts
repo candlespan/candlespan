@@ -24,6 +24,7 @@ export async function addSandbox(folder: string): Promise<void> {
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, content);
   }
-  for (const name of ['LICENSE', 'ThirdPartyNotices.txt'])
+  for (const name of ['LICENSE', 'ThirdPartyNotices.txt']) {
     await cp(installed('monaco-editor', name), join(folder, 'candlespan-monaco', name));
+  }
 }

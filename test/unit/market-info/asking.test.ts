@@ -65,7 +65,9 @@ test('a chart that is taken away while `watch` begins anew still ends what that 
   let calls = 0;
   const { asking, asked, clock } = setup({
     changed() {
-      if (!isEnding) return;
+      if (!isEnding) {
+        return;
+      }
       isEnding = false;
       asking.end();
     },

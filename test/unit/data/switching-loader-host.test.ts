@@ -83,7 +83,9 @@ const moments: [string, (t: Host, act: () => void) => void][] = [
     'the report of the swap',
     (t, act) => {
       t.react.onState = (state) => {
-        if (state.kind !== 'ready' || !state.live) return;
+        if (state.kind !== 'ready' || !state.live) {
+          return;
+        }
         t.react.onState = () => {};
         act();
       };
@@ -113,7 +115,9 @@ test.each(moments)('reload inside %s wins', async (_name, moment) => {
   expect([t.old, t.next, t.last].map(subscribed)).toEqual([0, 0, 1]);
   // Info and bars of one datafeed, and neither old nor new ones look live on the way.
   const allowed = { OLD: [1, 2], NEW: [5, 6, 7], LAST: [8, 9] } as Record<string, number[]>;
-  for (const [state, id, times] of t.seen) expect([state.kind, times]).toEqual(['ready', allowed[id!]]);
+  for (const [state, id, times] of t.seen) {
+    expect([state.kind, times]).toEqual(['ready', allowed[id!]]);
+  }
 });
 
 test.each(moments)('load inside %s wins', async (_name, moment) => {

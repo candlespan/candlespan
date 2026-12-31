@@ -47,8 +47,9 @@ test('no text or an empty one for user and chart: a TypeError', () => {
 });
 
 test('nothing stored: saved is {}, last is null, also without a window', () => {
-  for (const mine of [browser().tab().mine, localSaved('ann', 'main')])
+  for (const mine of [browser().tab().mine, localSaved('ann', 'main')]) {
     expect([mine.saved, mine.last]).toEqual([{}, null]);
+  }
 });
 
 test('both parts under their keys, and only what has changed is written', () => {
@@ -241,7 +242,9 @@ test('20,000 random texts under all keys: saved, last and moved never throw', ()
       next(0, 3)
         ? JSON.stringify(next(0, 1) ? randomJunk(next) : { version: next(0, 2), settings: randomJunk(next) })
         : '{"ver';
-    for (const key of [LAYOUT, PERSON, PLACE]) local.setItem(key, junk());
+    for (const key of [LAYOUT, PERSON, PLACE]) {
+      local.setItem(key, junk());
+    }
     session.setItem(PLACE, junk());
     expect(typeof mine.saved).toBe('object');
     void mine.last;

@@ -107,7 +107,9 @@ test('a held price does not make the chart observe the host page', async ({ page
         super(callback);
         // The code of Playwright creates one too.
         const { stack } = new Error();
-        if (stack!.includes('/src/')) observers.push(stack!);
+        if (stack!.includes('/src/')) {
+          observers.push(stack!);
+        }
       }
     };
   });

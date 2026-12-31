@@ -18,7 +18,9 @@ export interface Limits {
 /** A frozen copy. Throws the reason why it cannot be shown. A kind of the page has the fields of news. */
 export function readEvent(raw: unknown, { symbolId, available }: Limits): ChartEvent {
   const need = (isRight: boolean, reason: string) => {
-    if (!isRight) throw new TypeError(reason);
+    if (!isRight) {
+      throw new TypeError(reason);
+    }
   };
   need(isObject(raw), `expected an event, got ${reasonOf(raw)}`);
   // Read once: what is checked is what is shown.
@@ -27,11 +29,15 @@ export function readEvent(raw: unknown, { symbolId, available }: Limits): ChartE
   need(isText(id), '"id" must be a text');
   need(isText(event.symbolId), '"symbolId" must be a text');
   need(isText(kind), '"kind" must be a text');
-  if (symbolId !== undefined)
+  if (symbolId !== undefined) {
     need(event.symbolId === symbolId, `it is about "${String(event.symbolId)}", and "${symbolId}" was asked for`);
-  if (available) need(available.includes(kind as string), `its kind "${String(kind)}" is not in "available"`);
-  if (kind === 'trade') need(isTime(time), '"time" of a trade must be in whole Unix milliseconds');
-  else if (!(kind === 'earnings' && time === null)) {
+  }
+  if (available) {
+    need(available.includes(kind as string), `its kind "${String(kind)}" is not in "available"`);
+  }
+  if (kind === 'trade') {
+    need(isTime(time), '"time" of a trade must be in whole Unix milliseconds');
+  } else if (!(kind === 'earnings' && time === null)) {
     need(
       isTime(time) || readDate(time) !== null,
       '"time" must be in whole Unix milliseconds, or a day such as "2026-03-17"',
@@ -49,9 +55,9 @@ export function readEvent(raw: unknown, { symbolId, available }: Limits): ChartE
   } else if (kind === 'dividend') {
     need(isNumber(event.amount), '"amount" must be a number');
     need(isText(event.currency), '"currency" must be a text');
-  } else if (kind === 'split')
+  } else if (kind === 'split') {
     need(isAbove0(event.before) && isAbove0(event.after), '"before" and "after" must be above 0');
-  else {
+  } else {
     // Earnings, news and all kinds of the page.
     need(
       kind === 'earnings' ? isText(event.period) : isText(event.title),
@@ -67,14 +73,20 @@ const known = /* @__PURE__ */ new WeakSet<object>();
 
 /** All of them, or a throw: a part of a list would look like all of it. */
 export function readEvents(raw: unknown, limits: Limits, name: string): readonly ChartEvent[] {
-  if (!Array.isArray(raw)) throw new TypeError(`${name} must be a list of events, got ${reasonOf(raw)}`);
-  if (known.has(raw)) return raw as readonly ChartEvent[];
+  if (!Array.isArray(raw)) {
+    throw new TypeError(`${name} must be a list of events, got ${reasonOf(raw)}`);
+  }
+  if (known.has(raw)) {
+    return raw as readonly ChartEvent[];
+  }
   const keys = new Set<string>();
   const events = raw.map((each, i) => {
     try {
       const event = readEvent(each, limits);
       const key = JSON.stringify([event.symbolId, event.id]);
-      if (keys.has(key)) throw new TypeError(`there is another one with the id "${event.id}"`);
+      if (keys.has(key)) {
+        throw new TypeError(`there is another one with the id "${event.id}"`);
+      }
       keys.add(key);
       return event;
     } catch (cause) {

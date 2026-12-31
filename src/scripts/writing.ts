@@ -66,7 +66,9 @@ export class ScriptWriting implements ScriptEditing {
     const look = async () => {
       const [before, keptAll] = [this.unsaved, this.keepsUnsaved];
       await this.kept.takeOver((id, text, isHere) => this.arrive(id, text, isHere));
-      if (this.unsaved === before && this.keepsUnsaved === keptAll) return;
+      if (this.unsaved === before && this.keepsUnsaved === keptAll) {
+        return;
+      }
       this.listed();
       this.around.changed();
     };
@@ -77,35 +79,52 @@ export class ScriptWriting implements ScriptEditing {
 
   /** The list is another one. A text that arrived can be stored already: its page ended before it knew. */
   listed(): void {
-    for (const id of this.saves.keys()) if (this.around.storedOf(id)) this.seen.add(id);
+    for (const id of this.saves.keys()) {
+      if (this.around.storedOf(id)) {
+        this.seen.add(id);
+      }
+    }
     for (const id of this.arrived) {
       const source = this.unsaved[id]?.source;
-      if (source !== undefined && (source !== this.around.storedOf(id)?.source || this.saves.has(id))) continue;
+      if (source !== undefined && (source !== this.around.storedOf(id)?.source || this.saves.has(id))) {
+        continue;
+      }
       this.arrived.delete(id);
-      if (source !== undefined) this.keep(id, null);
+      if (source !== undefined) {
+        this.keep(id, null);
+      }
     }
   }
 
   create(source: string, isExample = false): ScriptId {
     const id = this.newId();
-    if (isExample) this.examples.set(id, source);
+    if (isExample) {
+      this.examples.set(id, source);
+    }
     this.set(id, { source, basedOn: null });
     return id;
   }
 
   write(id: ScriptId, source: string | null, madeFrom?: string | null): void {
     const stored = this.around.storedOf(id);
-    if (stored?.author !== undefined) throw new Error(`scripts: "${id}" belongs to ${stored.author}`);
+    if (stored?.author !== undefined) {
+      throw new Error(`scripts: "${id}" belongs to ${stored.author}`);
+    }
     const before = this.unsaved[id];
     // With a version it was there, and has been deleted somewhere else: the next save says so. With null it begins anew.
-    if (!before && !stored && madeFrom === undefined) throw new RangeError(`scripts: there is no "${id}"`);
+    if (!before && !stored && madeFrom === undefined) {
+      throw new RangeError(`scripts: there is no "${id}"`);
+    }
     // null is an answer too: made from nothing, whatever is stored now.
     // The text of before can be stored by now, as after a save whose answer was lost: this one is made from that version.
     const isFromStored = before ? before.source === stored?.source : madeFrom === undefined;
     const basedOn = isFromStored ? stored!.versionId : before ? before.basedOn : (madeFrom ?? null);
     // A save on its way can store another text, and then this one is the newer one.
-    if (source === null || (!this.saves.has(id) && this.isStored(id, { source, basedOn }))) this.set(id, null);
-    else if (source !== before?.source) this.set(id, { source, basedOn });
+    if (source === null || (!this.saves.has(id) && this.isStored(id, { source, basedOn }))) {
+      this.set(id, null);
+    } else if (source !== before?.source) {
+      this.set(id, { source, basedOn });
+    }
   }
 
   save(id: ScriptId, trial: Trial): Promise<SaveResult> {
@@ -113,27 +132,39 @@ export class ScriptWriting implements ScriptEditing {
     const stored = this.around.storedOf(id);
     // Its own null counts: it was made from nothing, and does not know what is stored now.
     const { source, basedOn } = this.unsaved[id] ?? { source: stored?.source, basedOn: stored?.versionId ?? null };
-    if (typeof source !== 'string') return Promise.reject(new RangeError(`scripts: there is no text of "${id}"`));
+    if (typeof source !== 'string') {
+      return Promise.reject(new RangeError(`scripts: there is no text of "${id}"`));
+    }
     return this.inTurn(id, basedOn, (madeFrom) => this.saveNow(id, { source, basedOn: madeFrom }, trial));
   }
 
   async remove(id: ScriptId): Promise<RemoveResult> {
     const { storage, storedOf } = this.around;
     const stored = storedOf(id);
-    if (stored?.author !== undefined) throw new Error(`scripts: "${id}" belongs to ${stored.author}`);
-    if (!stored && !this.unsaved[id]) throw new RangeError(`scripts: there is no "${id}"`);
-    if (stored && !storage.remove) throw new Error('scripts: "storage" has no "remove"');
+    if (stored?.author !== undefined) {
+      throw new Error(`scripts: "${id}" belongs to ${stored.author}`);
+    }
+    if (!stored && !this.unsaved[id]) {
+      throw new RangeError(`scripts: there is no "${id}"`);
+    }
+    if (stored && !storage.remove) {
+      throw new Error('scripts: "storage" has no "remove"');
+    }
     return this.inTurn(id, stored?.versionId ?? null, (madeFrom) => this.removeNow(id, madeFrom));
   }
 
   async earlier(id: ScriptId, signal: AbortSignal): Promise<readonly EarlierText[]> {
     const { storage, storedOf } = this.around;
-    if (!storage.earlier) throw new Error('scripts: "storage" has no "earlier"');
+    if (!storage.earlier) {
+      throw new Error('scripts: "storage" has no "earlier"');
+    }
     signal.throwIfAborted();
     // The sign out ends it too. Without AbortSignal.any, which Safari 17.0 does not have.
     const own = new AbortController();
     const both = [signal, this.end.signal];
-    for (const each of both) each.addEventListener('abort', () => own.abort(each.reason), { signal: own.signal });
+    for (const each of both) {
+      each.addEventListener('abort', () => own.abort(each.reason), { signal: own.signal });
+    }
     let texts: unknown;
     try {
       texts = await storage.earlier(id, own.signal);
@@ -142,8 +173,9 @@ export class ScriptWriting implements ScriptEditing {
       // Takes the listeners away.
       own.abort();
     }
-    if (!Array.isArray(texts) || !texts.every(isEarlier))
+    if (!Array.isArray(texts) || !texts.every(isEarlier)) {
       throw new TypeError('it gave no list of texts with "version", "at" and "source"');
+    }
     const sorted = texts
       .map(({ version, at: time, source }) => ({ version, at: time, source }))
       .sort((a, b) => b.version - a.version);
@@ -165,10 +197,14 @@ export class ScriptWriting implements ScriptEditing {
       return work(left === before ? seen : left!.versionId);
     };
     const done = (this.saves.get(id) ?? Promise.resolve()).then(next, next).finally(() => {
-      if (this.saves.get(id) !== done) return;
+      if (this.saves.get(id) !== done) {
+        return;
+      }
       this.saves.delete(id);
       const now = this.unsaved[id];
-      if (now && this.isStored(id, now)) this.set(id, null);
+      if (now && this.isStored(id, now)) {
+        this.set(id, null);
+      }
     });
     this.saves.set(id, done);
     return done;
@@ -181,22 +217,36 @@ export class ScriptWriting implements ScriptEditing {
 
   private async removeNow(id: ScriptId, madeFrom: string | null): Promise<RemoveResult> {
     const stored = this.around.storedOf(id);
-    if (stored && stored.versionId !== madeFrom) return { type: 'newer', script: stored };
+    if (stored && stored.versionId !== madeFrom) {
+      return { type: 'newer', script: stored };
+    }
     const wrong = stored && (await this.asks(id, (saving, around) => saving.removeScript(stored, around)));
-    if (wrong) return wrong;
+    if (wrong) {
+      return wrong;
+    }
     // Of this moment: somebody can have typed while the storage was asked.
     const unsaved = this.unsaved[id];
     this.keep(id, null);
     this.left.set(id, { versionId: null });
-    if (stored) this.around.drop(id);
-    else this.around.changed();
+    if (stored) {
+      this.around.drop(id);
+    } else {
+      this.around.changed();
+    }
     const undo = async (): Promise<{ type: 'back' } | NotStored> => {
       const script = stored && { ...stored, basedOn: null };
       const wrong = script && (await this.asks(id, (saving, around) => saving.bringBack(script, around)));
-      if (wrong) return wrong;
-      if (unsaved && !this.unsaved[id]) this.keep(id, unsaved);
-      if (script) this.around.put(script);
-      else this.around.changed();
+      if (wrong) {
+        return wrong;
+      }
+      if (unsaved && !this.unsaved[id]) {
+        this.keep(id, unsaved);
+      }
+      if (script) {
+        this.around.put(script);
+      } else {
+        this.around.changed();
+      }
       return { type: 'back' };
     };
     return { type: 'removed', undo: () => this.inTurn(id, null, undo) };
@@ -224,7 +274,9 @@ export class ScriptWriting implements ScriptEditing {
     if (isObject(result) && 'type' in result && result.type === 'newer') {
       // Whoever has another text of it can open it before the next list comes. One that came meanwhile can be newer than this answer.
       const isKnown = this.around.storedOf(id)?.versionId === known;
-      if (result.script && this.unsaved[result.script.id] && isKnown) this.around.put(result.script);
+      if (result.script && this.unsaved[result.script.id] && isKnown) {
+        this.around.put(result.script);
+      }
       this.around.reload();
     }
     return result;
@@ -236,17 +288,23 @@ export class ScriptWriting implements ScriptEditing {
     const result = await this.asks<SaveResult>(id, (saving, around) =>
       saving.saveScript({ id, text, stored, trial }, around),
     );
-    if (result.type !== 'saved') return result;
+    if (result.type !== 'saved') {
+      return result;
+    }
     const { script } = result;
     this.left.set(id, script);
     // What was typed meanwhile goes on from here.
     const now = this.unsaved[id];
-    if (now) this.keep(id, now.source === text.source ? null : { source: now.source, basedOn: script.versionId });
+    if (now) {
+      this.keep(id, now.source === text.source ? null : { source: now.source, basedOn: script.versionId });
+    }
     const listed = this.around.storedOf(id)?.versionId;
     const isGone = listed === undefined && this.seen.has(id);
     this.around.put(script);
     // A list has brought something else meanwhile, or that it was deleted. That can be newer than this answer.
-    if (isGone || (listed !== stored?.versionId && listed !== script.versionId)) this.around.reload();
+    if (isGone || (listed !== stored?.versionId && listed !== script.versionId)) {
+      this.around.reload();
+    }
     return result;
   }
 

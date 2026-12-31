@@ -115,7 +115,9 @@ test('from a place to its time and back', () => {
     ['1M', barsOf('2026-11-01T00:00', '2026-12-01T00:00')],
   ] as const) {
     const places = placesOf(bars, interval, 'UTC');
-    for (let index = 0; index < 40; index++) expect(places.indexOf(places.timeOf(index)!, interval)?.index).toBe(index);
+    for (let index = 0; index < 40; index++) {
+      expect(places.indexOf(places.timeOf(index)!, interval)?.index).toBe(index);
+    }
     expect(places.timeOf(-1)).toBeNull();
   }
   expect(placesOf([], '1h', 'UTC').timeOf(0)).toBeNull();
@@ -128,8 +130,12 @@ describe('after the last bar, with a week or more loaded', () => {
     const bars: { time: number }[] = [];
     for (let day = at(`${from}T00:00`); day <= at(`${to}T00:00`); day += DAY) {
       const date = new Date(day);
-      if (date.getUTCDay() % 6 === 0 || closed.includes(date.toISOString().slice(0, 10))) continue;
-      for (let hour = 0; hour < 7; hour++) bars.push({ time: day + 14.5 * 3_600_000 + hour * 3_600_000 });
+      if (date.getUTCDay() % 6 === 0 || closed.includes(date.toISOString().slice(0, 10))) {
+        continue;
+      }
+      for (let hour = 0; hour < 7; hour++) {
+        bars.push({ time: day + 14.5 * 3_600_000 + hour * 3_600_000 });
+      }
     }
     return bars;
   };
@@ -177,9 +183,13 @@ describe('after the last bar, with a week or more loaded', () => {
       // Over the change and a year on, to the next one.
       for (let index = bars.length; index < bars.length + (400 * DAY) / step; index++) {
         const time = places.timeOf(index)!;
-        if (time <= last) throw new Error(`${text(time)} after ${text(last)}`);
+        if (time <= last) {
+          throw new Error(`${text(time)} after ${text(last)}`);
+        }
         const found = places.indexOf(time, interval)!.index;
-        if (found !== index) throw new Error(`${text(time)} is at ${found} and not at ${index}`);
+        if (found !== index) {
+          throw new Error(`${text(time)} is at ${found} and not at ${index}`);
+        }
         last = time;
       }
       expect(last).toBeGreaterThan(bars.at(-1)!.time + 399 * DAY);

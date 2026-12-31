@@ -29,9 +29,13 @@ function together(bars: readonly Bar[], other: readonly Bar[], interval: Data['i
   let next = 0;
   return bars.map((bar) => {
     const start = begins(bar);
-    while (next < other.length && begins(other[next]!) < start) next++;
+    while (next < other.length && begins(other[next]!) < start) {
+      next++;
+    }
     // Of two bars of one week the last one counts.
-    while (next + 1 < other.length && begins(other[next + 1]!) === start) next++;
+    while (next + 1 < other.length && begins(other[next + 1]!) === start) {
+      next++;
+    }
     const found = other[next];
     return found && begins(found) === start ? found : null;
   });
@@ -44,7 +48,9 @@ function openFrom(bars: readonly Bar[], matched: Matched, other: readonly Bar[])
   // Two bars later no price of it is on its way any more. Without that a market on holiday would leave all days open.
   while (open > Math.max(0, bars.length - 2)) {
     const [bar, found] = [bars[open - 1]!, matched[open - 1]];
-    if (last && (found ? found !== last || last.closed : last.time > bar.time)) break;
+    if (last && (found ? found !== last || last.closed : last.time > bar.time)) {
+      break;
+    }
     open--;
   }
   return open;
@@ -98,7 +104,11 @@ export class OtherBars {
       // What is left of its first bar is not loaded, and counts as if it were there.
       const start = first < 0 ? from + 1 : Math.min(first, from + 1);
       let found = 0;
-      for (let at = from; at >= start && from - at < most; at--) if (matched[at] && ++found >= count) return from - at;
+      for (let at = from; at >= start && from - at < most; at--) {
+        if (matched[at] && ++found >= count) {
+          return from - at;
+        }
+      }
       return from - start + count - found;
     });
     return Math.min(most, Math.max(0, ...backs));
@@ -113,11 +123,17 @@ export class OtherBars {
   at(given: OtherSymbolRules, symbol: string, { bars, interval, symbol: info }: Data): Matched {
     const rules = given as BarsRules;
     // Untyped code gets here too.
-    if (!rules?.notes) throw new TypeError('barsOf needs `otherSymbols` of @candlespan/core/other-symbols');
-    if (!symbol || typeof symbol !== 'string') throw new TypeError(`barsOf needs a symbol, got ${String(symbol)}`);
+    if (!rules?.notes) {
+      throw new TypeError('barsOf needs `otherSymbols` of @candlespan/core/other-symbols');
+    }
+    if (!symbol || typeof symbol !== 'string') {
+      throw new TypeError(`barsOf needs a symbol, got ${String(symbol)}`);
+    }
     const isOwn = symbol === this.shown();
     // While the chart reloads from another datafeed it still shows the bars of before.
-    if (isOwn && this.were.get(symbol)?.info !== info) this.were.set(symbol, { info, datafeed: this.chart.datafeed() });
+    if (isOwn && this.were.get(symbol)?.info !== info) {
+      this.were.set(symbol, { info, datafeed: this.chart.datafeed() });
+    }
     const from = isOwn ? [] : this.sourceOf(symbol);
     // A second subscription for the symbol of the chart could be a price behind it.
     const other = isOwn ? bars : ((from[0] as readonly Bar[] | undefined) ?? []);
@@ -135,10 +151,17 @@ export class OtherBars {
 
   /** A calculation has ended. One that has failed may not have come to all that it needs. */
   settle(hasFailed: boolean): void {
-    if (!hasFailed) this.good = [...this.asked.keys()];
-    for (const symbol of this.were.keys())
-      if (!this.asked.has(symbol) && !this.good.includes(symbol)) this.were.delete(symbol);
-    if (this.isPlanned || !(this.missing.length || this.spare.length)) return;
+    if (!hasFailed) {
+      this.good = [...this.asked.keys()];
+    }
+    for (const symbol of this.were.keys()) {
+      if (!this.asked.has(symbol) && !this.good.includes(symbol)) {
+        this.were.delete(symbol);
+      }
+    }
+    if (this.isPlanned || !(this.missing.length || this.spare.length)) {
+      return;
+    }
     this.isPlanned = true;
     // Not here: this is the middle of a frame, and it runs code of the datafeed.
     queueMicrotask(() => {
@@ -156,9 +179,13 @@ export class OtherBars {
   /** What is wrong with them, or still on its way. */
   note({ text, language }: { text: ModuleChart['text']; language: Language }): Note | undefined {
     const notes = [...this.asked].flatMap(([symbol, { rules, own, first }]): readonly Note[] => {
-      if (own !== null) return [];
+      if (own !== null) {
+        return [];
+      }
       const other = this.loaded.get(symbol);
-      if (!other && !this.isBehind(symbol)) return [{ text: text('Loading'), kind: 'quiet' }];
+      if (!other && !this.isBehind(symbol)) {
+        return [{ text: text('Loading'), kind: 'quiet' }];
+      }
       const found: readonly Note[] = !other
         ? [{ text: text('Not from the data source of the chart'), kind: 'error' }]
         : rules.notes(other, other.missing, language);
@@ -168,7 +195,9 @@ export class OtherBars {
         ? says.map((note) => ({ ...note, text: `${other?.info?.name ?? symbol}: ${note.text}` }))
         : says;
     });
-    if (!notes.length) return undefined;
+    if (!notes.length) {
+      return undefined;
+    }
     return {
       text: notes.map((note) => note.text).join(' · '),
       kind: notes.some(({ kind }) => kind === 'error') ? 'error' : 'quiet',
@@ -181,9 +210,17 @@ export class OtherBars {
 
   again(): void {
     // Only now a trader has asked for it.
-    for (const symbol of this.were.keys()) if (this.isBehind(symbol)) this.were.delete(symbol);
+    for (const symbol of this.were.keys()) {
+      if (this.isBehind(symbol)) {
+        this.were.delete(symbol);
+      }
+    }
     this.load();
-    for (const [symbol, other] of [...this.loaded]) if (this.hasFailed(symbol)) other.reload();
+    for (const [symbol, other] of [...this.loaded]) {
+      if (this.hasFailed(symbol)) {
+        other.reload();
+      }
+    }
   }
 
   destroy(): void {
@@ -227,11 +264,16 @@ export class OtherBars {
   private load(): void {
     for (const symbol of this.missing) {
       const { rules } = this.asked.get(symbol) ?? {};
-      if (this.isOver || !rules) continue;
+      if (this.isOver || !rules) {
+        continue;
+      }
       const other = this.chart.loadSymbol(rules, symbol);
       // The datafeed may have taken the indicator off the chart.
-      if (this.isOver) other.remove();
-      else this.loaded.set(symbol, other);
+      if (this.isOver) {
+        other.remove();
+      } else {
+        this.loaded.set(symbol, other);
+      }
     }
   }
 

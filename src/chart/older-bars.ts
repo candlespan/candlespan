@@ -27,8 +27,12 @@ export class OlderBars {
   /** Half a screen of spare bars on the left, too. The loader ignores it at the end of history. */
   needed({ view, width, visible }: FrameLayout, length: number, panes: readonly PaneSource[]): boolean {
     this.history = visible ? historyOf(panes) : 0;
-    if (!width) return false;
-    if (this.picked?.at === 'loading' || indexAtX(view, width, length, 0) < width / view.barWidth / 2) return true;
+    if (!width) {
+      return false;
+    }
+    if (this.picked?.at === 'loading' || indexAtX(view, width, length, 0) < width / view.barWidth / 2) {
+      return true;
+    }
     return visible !== null && visible.from < this.history;
   }
 
@@ -40,9 +44,13 @@ export class OlderBars {
     most: number | false,
   ): number {
     const { length } = bars;
-    if (!most || length <= 1.1 * most || visible?.to !== length - 1) return 0;
+    if (!most || length <= 1.1 * most || visible?.to !== length - 1) {
+      return 0;
+    }
     const count = Math.floor(Math.min(length - most, visible.from - Math.max(this.history, width / view.barWidth)));
-    if (count < most / 10) return 0;
+    if (count < most / 10) {
+      return 0;
+    }
     const first = bars[count]!.time;
     return this.base < first || panes.flatMap(layersOf).some((layer) => layer.needsBefore?.(first)) ? 0 : count;
   }

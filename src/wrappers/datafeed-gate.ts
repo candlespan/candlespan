@@ -66,7 +66,9 @@ export class DatafeedGate {
 
 /** Ends early when `signal` is aborted. It does not reject then: zone.js would report that before anybody can catch it. */
 function wait(milliseconds: number, signal: AbortSignal): Promise<void> | void {
-  if (milliseconds <= 0 || signal.aborted) return;
+  if (milliseconds <= 0 || signal.aborted) {
+    return;
+  }
   return new Promise((resolve) => {
     const timer = setTimeout(resolve, milliseconds);
     signal.addEventListener('abort', () => {

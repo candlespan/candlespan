@@ -42,7 +42,9 @@ export async function mountContent(page: Page, setup: Setup = {}): Promise<void>
         chart.onCleanup(() => window.told.push(`${name} first cleanup`));
         const symbol = element.appendChild(document.createElement('output'));
         chart.watch((state) => (symbol.textContent = state.symbol));
-        if (window.fails) throw new Error('no news');
+        if (window.fails) {
+          throw new Error('no news');
+        }
         for (const field of ['one', 'two']) {
           element.append(
             Object.assign(document.createElement('input'), { id: `${name}-${field}`, ariaLabel: `${name} ${field}` }),

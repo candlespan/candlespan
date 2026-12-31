@@ -35,8 +35,9 @@ test('with the mouse: a press on its text pans the chart, one on its button and 
 }) => {
   await mountControls(page);
   const before = await shown(page);
-  for (const from of [await middle(page), await middle(page, field(page))])
+  for (const from of [await middle(page), await middle(page, field(page))]) {
     await drag(page, from, [from[0] + 80, from[1]]);
+  }
   expect((await shown(page)).rightOffset).toBe(before.rightOffset);
   const from = await text(page);
   await drag(page, from, [from[0] + 80, from[1]]);
@@ -54,14 +55,18 @@ test.describe('on a touch screen', () => {
     const touch = await toucher(page, browserName);
     const swipe = async ([x, y]: [number, number]) => {
       await touch('start', [0, x, y]);
-      for (const dx of [20, 50, 80]) await touch('move', [0, x + dx, y]);
+      for (const dx of [20, 50, 80]) {
+        await touch('move', [0, x + dx, y]);
+      }
       await touch('end', [0, x + 80, y]);
       return (await shown(page)).rightOffset;
     };
     // Synthetic PointerEvents make no click.
     const presses = browserName === 'chromium' ? 1 : 0;
     // Before the swipes: Chromium takes a tap soon after a quick swipe as the end of its fling, and makes no click of it.
-    if (presses) await go(page).tap();
+    if (presses) {
+      await go(page).tap();
+    }
     expect(await pressed(page)).toBe(presses);
     const { rightOffset } = await shown(page);
     expect(await swipe(await middle(page))).toBe(rightOffset);
@@ -185,7 +190,9 @@ test('arrows and plus in the field do not move the chart', async ({ page }) => {
   await mountControls(page);
   await field(page).focus();
   const before = await shown(page);
-  for (const key of ['ArrowLeft', 'ArrowRight', 'End', '+', '=', '-']) await page.keyboard.press(key);
+  for (const key of ['ArrowLeft', 'ArrowRight', 'End', '+', '=', '-']) {
+    await page.keyboard.press(key);
+  }
   await page.keyboard.press('ArrowUp');
   const after = await shown(page);
   expect([after.barWidth, after.rightOffset, after.crosshair]).toEqual([

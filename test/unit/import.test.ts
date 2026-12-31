@@ -20,7 +20,9 @@ test('every name leads to a source', () => {
 for (const { entry, path } of all) {
   test(`importing ${entry} touches no browser global`, async () => {
     // The build of an app, or this compiler, turns what is for Angular into code.
-    if (entry === '@candlespan/angular') await import('@angular/compiler');
+    if (entry === '@candlespan/angular') {
+      await import('@angular/compiler');
+    }
     expect(typeof window).toBe('undefined');
     expect(Object.keys((await import(root + path)) as object)).not.toEqual([]);
   });

@@ -22,7 +22,9 @@ const files = withExported([...globSync('src/*.ts', { cwd: root })].map((path) =
 function lost(text: string): string[] {
   let exported = false;
   return text.split('\n').filter((line) => {
-    if (/^\w/.test(line)) exported = /^export (interface|type) /.test(line);
+    if (/^\w/.test(line)) {
+      exported = /^export (interface|type) /.test(line);
+    }
     return exported && /^\s*[^\s/].* \/\/ /.test(line);
   });
 }

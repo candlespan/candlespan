@@ -27,7 +27,9 @@ for (const name of ['to', 'from', 'ticks'] as const) {
           };
           const usual: (...given: never[]) => unknown = own[name];
           const shaky = (...given: never[]) => {
-            if (fails) throw new Error('boom');
+            if (fails) {
+              throw new Error('boom');
+            }
             return usual(...given);
           };
           window.told = [];
@@ -71,7 +73,9 @@ test('a logarithm that fails while another module draws: that module stays, and 
     const { harness } = window;
     const { chart, canvas } = window.chart;
     const to = (price: number) => {
-      if (price === 7) throw new Error('boom');
+      if (price === 7) {
+        throw new Error('boom');
+      }
       return Math.log(price);
     };
     const asks = harness.study('asks', { layer: { order: 'below', draw: (_painter, { y }) => void y(7) } });
@@ -132,7 +136,9 @@ for (const name of ['to', 'from', 'ticks', 'to for one price'] as const) {
       const { from } = drawn.layout.visible!;
       const { close } = harness.generateBars(120, { step: 86_400_000 })[from + 1]!;
       const check = (own: string, price?: number) => {
-        if (own === name || (own === 'to' && name === 'to for one price' && price === close)) throw new Error('boom');
+        if (own === name || (own === 'to' && name === 'to for one price' && price === close)) {
+          throw new Error('boom');
+        }
       };
       const broken = () =>
         harness.logScale({

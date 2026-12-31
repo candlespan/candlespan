@@ -27,7 +27,9 @@ export const prepareSaving = (page: Page) =>
   page.evaluate(() => {
     Object.assign(window, { saves: [], failures: [], disk: { isFull: false } });
     window.note = (now, before) => {
-      if (window.disk.isFull) throw new Error('quota');
+      if (window.disk.isFull) {
+        throw new Error('quota');
+      }
       window.saves.push([now, before]);
     };
     window.savingProps = (start, note) => ({
@@ -59,8 +61,9 @@ export function testSaved(open: Open): void {
     await mountSaving(page, open, { saved: heightOf(0.4), barWidth: 20 });
     const seen = await page.evaluate(async () => {
       const { current } = window.app.ref;
-      for (let i = 0; i < 1000; i++)
+      for (let i = 0; i < 1000; i++) {
         await window.app.set({ saved: { layout: { volume: { height: 0.3 } } }, barWidth: 12 });
+      }
       return [current === window.app.ref.current, window.app.seen.charts, window.saves.length, window.failures];
     });
     expect(seen).toEqual([true, 1, 0, []]);
@@ -71,7 +74,9 @@ export function testSaved(open: Open): void {
     await mountSaving(page, open, {}, false);
     const called = await page.evaluate(async () => {
       const called: number[] = [];
-      for (const name of [1, 2, 3]) await window.app.set({ onSave: () => void called.push(name) });
+      for (const name of [1, 2, 3]) {
+        await window.app.set({ onSave: () => void called.push(name) });
+      }
       window.volumeOf().set({ height: 0.4 });
       return called;
     });

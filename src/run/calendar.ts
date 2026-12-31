@@ -21,7 +21,9 @@ export function calendarOf(timezone: string, interval: string): Calendar {
   let last = NaN;
   let date = '';
   const dateOf = (day: number) => {
-    if (day !== last) date = new Date(day * DAY).toISOString().slice(0, 10);
+    if (day !== last) {
+      date = new Date(day * DAY).toISOString().slice(0, 10);
+    }
     last = day;
     return date;
   };

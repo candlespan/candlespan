@@ -90,8 +90,9 @@ test('one that goes to the earlier versions still does, and one that lacks what 
     [keep, before],
     [before, keep],
     [keep, keep],
-  ] as const)
+  ] as const) {
     expect(rowsTogether(before, mine, theirs)).toEqual(keep);
+  }
   expect(rowsTogether(before, isGiven, isGiven)).toEqual(isGiven);
   expect(rowsTogether(before, isGiven, before)).toEqual(before);
   expect(rowsTogether(before, before, isGiven)).toEqual(before);

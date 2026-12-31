@@ -37,7 +37,9 @@ test('three zooms in a row: onChange once, and the next chart that gets the widt
     const { controls } = window.chart.chart as unknown as {
       controls: { zoomBy(x: number, factor: number): void; toLatest(): void };
     };
-    for (let i = 0; i < 3; i++) controls.zoomBy(400, 1.25);
+    for (let i = 0; i < 3; i++) {
+      controls.zoomBy(400, 1.25);
+    }
     controls.toLatest();
   });
   expect([await told(page), await barWidth(page)]).toEqual([[], 8]);

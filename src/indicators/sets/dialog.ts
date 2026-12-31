@@ -76,17 +76,25 @@ export function setsDialog(chart: ModuleChart, scene: () => Scene, toggled: (isO
   // Such as the page that goes to another tab of its own. Nobody could see and close it, and the page would take no input.
   const watchSize = new ResizeObserver(() => dialog.getClientRects().length || end());
   const end = () => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     isOpen = false;
     watchSize.disconnect();
-    for (const type of ['resize', 'scroll']) view?.removeEventListener(type, layOut);
+    for (const type of ['resize', 'scroll']) {
+      view?.removeEventListener(type, layOut);
+    }
     dialog.close();
     dialog.style.display = 'none';
-    if (!hasLeft) giveBack();
+    if (!hasLeft) {
+      giveBack();
+    }
     toggled(false);
   };
   const refresh = (focus?: string) => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const before = shown?.view;
     shown = scene();
     setText(title, shown.title);
@@ -97,9 +105,14 @@ export function setsDialog(chart: ModuleChart, scene: () => Scene, toggled: (isO
     const isNew = pieces.show(shown.view, shown.pieces);
     const isOther = before !== shown.view;
     // Something else stands where the finger has just been.
-    if (before !== undefined && (isOther || (isNew && shown.asks))) guard.opened(false);
-    if (focus !== undefined) pieces.focus(focus);
-    else if (isOther || !card.contains(focusedIn(card))) title.focus({ preventScroll: true });
+    if (before !== undefined && (isOther || (isNew && shown.asks))) {
+      guard.opened(false);
+    }
+    if (focus !== undefined) {
+      pieces.focus(focus);
+    } else if (isOther || !card.contains(focusedIn(card))) {
+      title.focus({ preventScroll: true });
+    }
   };
   const goBack = () => (shown?.back ? shown.back() : end());
 
@@ -109,7 +122,9 @@ export function setsDialog(chart: ModuleChart, scene: () => Scene, toggled: (isO
   press(cross, end);
   press(back, goBack);
   dialog.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || isOfInputMethod(event) || event.defaultPrevented) return;
+    if (event.key !== 'Escape' || isOfInputMethod(event) || event.defaultPrevented) {
+      return;
+    }
     // Not for the page: the same Escape could close the dialog that the chart is in.
     event.preventDefault();
     event.stopPropagation();
@@ -117,7 +132,9 @@ export function setsDialog(chart: ModuleChart, scene: () => Scene, toggled: (isO
   });
   // The Back of Android, for example.
   dialog.addEventListener('cancel', (event) => {
-    if (event.target !== dialog) return;
+    if (event.target !== dialog) {
+      return;
+    }
     event.preventDefault();
     goBack();
   });
@@ -130,7 +147,9 @@ export function setsDialog(chart: ModuleChart, scene: () => Scene, toggled: (isO
       return isOpen;
     },
     open(back) {
-      if (isOpen || hasLeft) return;
+      if (isOpen || hasLeft) {
+        return;
+      }
       giveBack = back;
       // Or the release after it would move something to a price that nobody sees any more.
       window.dispatchEvent(new Event(COVERED));
@@ -138,12 +157,16 @@ export function setsDialog(chart: ModuleChart, scene: () => Scene, toggled: (isO
       shown = undefined;
       layOut();
       markOpen(dialog);
-      if (dialog.isConnected) dialog.showModal();
+      if (dialog.isConnected) {
+        dialog.showModal();
+      }
       if (!dialog.getClientRects().length) {
         chart.reportError(new Error('indicators: the list of the sets cannot open, because the chart is hidden'));
         return end();
       }
-      for (const type of ['resize', 'scroll']) view?.addEventListener(type, layOut);
+      for (const type of ['resize', 'scroll']) {
+        view?.addEventListener(type, layOut);
+      }
       watchSize.observe(dialog);
       guard.opened(false);
       toggled(true);

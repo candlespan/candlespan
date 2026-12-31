@@ -20,7 +20,9 @@ function setup(...answers: unknown[]) {
     const answer = answers.length > 1 ? answers.shift() : answers[0];
     await new Promise((resolve) => setTimeout(resolve));
     signal.throwIfAborted();
-    if (answer instanceof Error) throw answer;
+    if (answer instanceof Error) {
+      throw answer;
+    }
     return answer instanceof Response ? answer : new Response(JSON.stringify(answer));
   });
   const search = createSymbolSearch({ fetch: fetch as unknown as typeof globalThis.fetch });

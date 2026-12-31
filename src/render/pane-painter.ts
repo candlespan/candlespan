@@ -56,7 +56,9 @@ export function createPainter(
   /** Both edges snap, so neighbours always meet. A thin rectangle stays visible. */
   const snap = (start: number, size: number, round: (value: number) => number): [start: number, size: number] => {
     // As in a canvas. Leaving it out would hide a column below its zero line.
-    if (size < 0) return snap(start + size, -size, round);
+    if (size < 0) {
+      return snap(start + size, -size, round);
+    }
     const first = round(start * dpr);
     return [first, size === 0 ? 0 : Math.max(1, round((start + size) * dpr) - first)];
   };
@@ -106,7 +108,9 @@ export function createPainter(
         const none = (top + fade.none) * dpr;
         const length = (top + fade.full) * dpr - none;
         // Without a place, as `y(0)` on a logarithm.
-        if (!Number.isFinite(length)) return;
+        if (!Number.isFinite(length)) {
+          return;
+        }
         if (Math.abs(length) >= 0.001) {
           slope = 1 / length;
           start = -none / length;
@@ -121,11 +125,19 @@ export function createPainter(
     },
     axisLabel(value, text, css) {
       color(css);
-      if (Number.isFinite(value)) label(value, String(text), css);
+      if (Number.isFinite(value)) {
+        label(value, String(text), css);
+      }
     },
     text(x, y, text, look) {
-      for (const css of [look.color, look.background]) if (css !== undefined) color(css);
-      if (Number.isFinite(x + y)) write({ area, x, y, text: String(text), look: { ...look } });
+      for (const css of [look.color, look.background]) {
+        if (css !== undefined) {
+          color(css);
+        }
+      }
+      if (Number.isFinite(x + y)) {
+        write({ area, x, y, text: String(text), look: { ...look } });
+      }
     },
   };
 }

@@ -16,7 +16,9 @@ const rightOf = (element: HTMLElement) => element.offsetLeft + element.offsetWid
  */
 function pricesEnd({ root, legend }: Pick<ChartDom, 'root' | 'legend'>, width: number): number {
   const prices = legend.querySelector('[data-part=prices]');
-  if (!prices?.textContent) return 0;
+  if (!prices?.textContent) {
+    return 0;
+  }
   const range = document.createRange();
   const ends: number[] = [];
   // The numbers have elements of their own.
@@ -62,13 +64,19 @@ export class LegendFit {
     const elements = header.getElementsByTagName('*').length;
     const key = JSON.stringify([look, rooms, text, elements, messages.length, root.style.fontFamily]);
     // Measuring makes the browser lay out the page in the middle of a frame, for every price of a live chart.
-    if (key === this.roomy) return;
+    if (key === this.roomy) {
+      return;
+    }
     this.roomy = '';
 
     // Measured without what the last call did.
     const besideAxis = [legend, rows];
-    for (const { style } of besideAxis) Object.assign(style, { maxWidth: '', marginRight: '' });
-    for (const { style } of [header, legend]) Object.assign(style, { maxHeight: '', overflowY: '' });
+    for (const { style } of besideAxis) {
+      Object.assign(style, { maxWidth: '', marginRight: '' });
+    }
+    for (const { style } of [header, legend]) {
+      Object.assign(style, { maxHeight: '', overflowY: '' });
+    }
     header.style.backgroundColor = '';
     stale.style.order = messages.length ? '-1' : '';
     legend.style.flexBasis = messages.length ? '100%' : '';
@@ -81,9 +89,13 @@ export class LegendFit {
       stale.style.order = '-1';
       legend.style.flexBasis = '100%';
       const beside = { maxWidth: `calc(100% - ${look.axisWidth}px)`, marginRight: `${look.axisWidth}px` };
-      for (const { style } of besideAxis) Object.assign(style, beside);
+      for (const { style } of besideAxis) {
+        Object.assign(style, beside);
+      }
     }
-    if (stale.textContent && bottomOf([stale]) > rooms.prices) stale.style.order = '-1';
+    if (stale.textContent && bottomOf([stale]) > rooms.prices) {
+      stale.style.order = '-1';
+    }
     // Alone then, over everything that is drawn there: the axis, and what is below the pane.
     if (bottomOf(marks) > rooms.marks) {
       Object.assign(header.style, { right: header.style.left, backgroundColor: 'inherit' });
@@ -92,15 +104,20 @@ export class LegendFit {
     const height = Math.max(0, rooms.prices, bottomOf(marks));
     const isWide = header.offsetLeft + legend.offsetLeft + legend.scrollWidth > look.plot;
     // As wide as its longest word otherwise, and so would be what is behind the text.
-    if (isWide) legend.style.maxWidth ||= '100%';
+    if (isWide) {
+      legend.style.maxWidth ||= '100%';
+    }
     // That word can be the symbol, and then the prices may still fit below it. Half a pixel for rounding.
     const isCut = isWide && pricesEnd(this.dom, look.width) > look.plot + 0.5;
     // The first line of a legend that is too narrow for a price has no price.
     const most = isCut ? Number(look.hasAbout) : Infinity;
     const lines = Math.min(most, Math.max(0, Math.floor((height - legend.offsetTop) / LINE)));
-    if (legend.offsetHeight > lines * LINE)
+    if (legend.offsetHeight > lines * LINE) {
       Object.assign(legend.style, { maxHeight: `${lines * LINE}px`, overflowY: 'clip' });
-    if (header.offsetHeight > height) Object.assign(header.style, { maxHeight: `${height}px`, overflowY: 'clip' });
+    }
+    if (header.offsetHeight > height) {
+      Object.assign(header.style, { maxHeight: `${height}px`, overflowY: 'clip' });
+    }
 
     const over = marks.filter(
       (mark) => header.offsetLeft + rightOf(mark) > look.plot || bottomOf([mark]) > rooms.prices,
@@ -112,6 +129,8 @@ export class LegendFit {
     const longest = Math.max(...legend.textContent!.split(' ').map((word) => word.length)) * LINE;
     const isRoomy = header.offsetHeight + spare <= rooms.prices && header.offsetLeft + longest <= look.plot;
     // What a mark behind the prices covers depends on their digits. Such prices do not tick, only the crosshair moves.
-    if (isRoomy && !isTight && !isWide && !stale.textContent) this.roomy = key;
+    if (isRoomy && !isTight && !isWide && !stale.textContent) {
+      this.roomy = key;
+    }
   }
 }

@@ -8,7 +8,9 @@ export interface PageOfScripts {
 export const browserPage: PageOfScripts = {
   visible: () => typeof document === 'undefined' || !document.hidden,
   onLeave(run) {
-    if (typeof window === 'undefined') return () => {};
+    if (typeof window === 'undefined') {
+      return () => {};
+    }
     window.addEventListener('pagehide', run);
     return () => window.removeEventListener('pagehide', run);
   },

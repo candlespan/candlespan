@@ -28,7 +28,9 @@ function setup({ isReady = true, limit = 1000, text = { code: 'A' } as ScriptTex
   const over = vi.fn<WorkerAround['over']>();
   const worker = new ScriptWorker(port1, { clock, visible: () => true, limit: () => page.limit, over }, text);
   const says = new FakeWorker(port2);
-  if (isReady) says.ready();
+  if (isReady) {
+    says.ready();
+  }
   /** Starts a run with so many bars. `end` is what came of it: an answer, an error, or neither yet. */
   const add = (changes: Partial<ScriptRequest> = {}) => {
     const abort = new AbortController();
@@ -165,9 +167,12 @@ test('garbage of ten kinds, and 10,000 answers with another `run`: nothing chang
     { is: 'values', run: 1 },
     { is: 'problem', run: 1 },
     { is: 'ready' },
-  ])
+  ]) {
     says.say(garbage);
-  for (let run = 2; run < 10_000; run++) says.values(run, valuesOf(0));
+  }
+  for (let run = 2; run < 10_000; run++) {
+    says.values(run, valuesOf(0));
+  }
   says.unsafe('too late');
   clock.advance(999);
   expect([await end(), over.mock.calls.length]).toEqual([NEVER, 0]);
@@ -317,15 +322,21 @@ test('close in each state: no timer, a closed port, and every run without an ans
   for (const state of ['starting', 'sent', 'begun', 'unreadable'] as const) {
     const { add, worker, says, clock, over, isClosed } = setup({ isReady: state === 'sent' || state === 'begun' });
     const runs = [add(), add()];
-    if (state === 'begun') says.begins(1);
-    if (state === 'unreadable') worker.unreadable(null);
+    if (state === 'begun') {
+      says.begins(1);
+    }
+    if (state === 'unreadable') {
+      worker.unreadable(null);
+    }
     expect(worker.close()).toEqual(state === 'unreadable' ? [] : runs.map(({ run }) => run));
     expect(worker.close()).toEqual([]);
     says.ready();
     says.values(1, valuesOf(1));
     clock.advance(20_000);
     expect([clock.waiting, isClosed(), over.mock.calls.length]).toEqual([0, true, 0]);
-    if (state !== 'unreadable') expect(await runs[0]!.end()).toBe(NEVER);
+    if (state !== 'unreadable') {
+      expect(await runs[0]!.end()).toBe(NEVER);
+    }
   }
 });
 

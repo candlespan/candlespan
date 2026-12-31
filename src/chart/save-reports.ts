@@ -63,16 +63,25 @@ export class SaveReports implements KeptEvents {
 
   /** After every change by the trader, and after the page has given another `onSave`. */
   changed(): void {
-    if (this.telling || this.state === 'starting' || this.state === 'closed') return;
+    if (this.telling || this.state === 'starting' || this.state === 'closed') {
+      return;
+    }
     this.telling = true;
     for (let calls = 0; this.isWaiting(); calls++) {
-      if (calls < MAX_CALLS) this.tell();
-      else this.refuse(this.chart.saved(), this.onSave(), new Error(ENDLESS));
+      if (calls < MAX_CALLS) {
+        this.tell();
+      } else {
+        this.refuse(this.chart.saved(), this.onSave(), new Error(ENDLESS));
+      }
     }
     this.telling = false;
-    if (this.state !== 'closing') return;
+    if (this.state !== 'closing') {
+      return;
+    }
     this.state = 'closed';
-    if (this.chart.saved() !== this.before) this.chart.untold(this.before);
+    if (this.chart.saved() !== this.before) {
+      this.chart.untold(this.before);
+    }
   }
 
   /** From now on this one gets what the page would get. Returns its end: then it is the one before it, or the page again. */
@@ -99,7 +108,9 @@ export class SaveReports implements KeptEvents {
 
   /** The chart is gone. What nobody has taken yet is told once more. After it nothing. */
   close(): void {
-    if (this.state !== 'open') return;
+    if (this.state !== 'open') {
+      return;
+    }
     this.state = 'closing';
     this.refused = undefined;
     this.changed();

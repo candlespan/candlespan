@@ -39,9 +39,13 @@ export function binanceRest(fetch: typeof globalThis.fetch): Pick<Datafeed, 'res
         symbols?: { symbol: string; status: string; filters: { filterType: string; tickSize?: string }[] }[];
       };
       const info = body.symbols?.[0];
-      if (!info) throw new Error(unknown);
+      if (!info) {
+        throw new Error(unknown);
+      }
       // A halted pair gets no live bars, so its last price would pass for the current one.
-      if (info.status !== 'TRADING') throw new Error(`"${info.symbol}" is not trading (status ${info.status})`);
+      if (info.status !== 'TRADING') {
+        throw new Error(`"${info.symbol}" is not trading (status ${info.status})`);
+      }
       return {
         id: info.symbol,
         name: info.symbol,
@@ -63,7 +67,9 @@ export function binanceRest(fetch: typeof globalThis.fetch): Pick<Datafeed, 'res
         },
         signal,
       );
-      if (!Array.isArray(rows)) throw new Error('Binance sent klines that are not a list');
+      if (!Array.isArray(rows)) {
+        throw new Error('Binance sent klines that are not a list');
+      }
       return rows.map((row: unknown[]) => toBar(row?.[0], row?.[1], row?.[2], row?.[3], row?.[4], row?.[5]));
     },
   };

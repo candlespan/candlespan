@@ -18,8 +18,11 @@ export class ArrayDatafeed implements Pick<Datafeed, 'getBars' | 'subscribeBars'
     let end = 0;
     for (let high = this.bars.length; end < high;) {
       const middle = (end + high) >> 1;
-      if (this.bars[middle]!.time < before) end = middle + 1;
-      else high = middle;
+      if (this.bars[middle]!.time < before) {
+        end = middle + 1;
+      } else {
+        high = middle;
+      }
     }
     return this.bars.slice(Math.max(0, end - Math.min(limit, this.cap)), end);
   }

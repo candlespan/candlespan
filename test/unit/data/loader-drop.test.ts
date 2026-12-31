@@ -73,7 +73,9 @@ test('a hole in what was let go is forgotten, so the next gap needs one page', a
   t.feed.getBars = async () => minutes(1, 10);
   t.feed.emit(bar(14 * M));
   await tick(7);
-  for (let i = 15; i < 20; i++) t.feed.emit(bar(i * M));
+  for (let i = 15; i < 20; i++) {
+    t.feed.emit(bar(i * M));
+  }
   t.loader.dropOldest(11);
   expect(t.times()[0]).toBe(15 * M);
   const getBars = vi.spyOn(t.feed, 'getBars').mockImplementation(async () => minutes(17, 20));

@@ -8,7 +8,9 @@ let count = 0;
 
 /** Unique in a chart, also with the same indicator twice, and the same after its row has moved to another pane. */
 function keyOf({ layer, key, label }: PaneRow): string {
-  if (!ids.has(layer)) ids.set(layer, ++count);
+  if (!ids.has(layer)) {
+    ids.set(layer, ++count);
+  }
   return `${ids.get(layer)}:${key ?? label}`;
 }
 

@@ -34,6 +34,7 @@ test('the same bars are no change, also in new objects', () => {
     { bars: bars.slice(1) },
     { bars: bars.slice(0, -1) },
     { interval: '1h' as const },
-  ])
+  ]) {
     expect(areSameBars(loaded(), loaded(other))).toBe(false);
+  }
 });

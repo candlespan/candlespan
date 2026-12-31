@@ -70,11 +70,18 @@ export class LegendLine {
     // Safari would give the focus to the chart. The list would close for that, and open again with the click.
     this.opener.addEventListener('mousedown', (event) => this.list && event.preventDefault());
     this.opener.addEventListener('click', (event) => {
-      if (!press.meant(event)) return;
+      if (!press.meant(event)) {
+        return;
+      }
       // The second tap of a double tap would close it again, or press what has come under it. A key has no `detail`.
-      if (event.detail) press.opened(false);
-      if (this.list) this.list.close();
-      else this.open();
+      if (event.detail) {
+        press.opened(false);
+      }
+      if (this.list) {
+        this.list.close();
+      } else {
+        this.open();
+      }
     });
   }
 
@@ -92,12 +99,16 @@ export class LegendLine {
   ): void {
     this.rows = rows;
     this.paint = paint;
-    if (!rows.length) return this.list?.close();
+    if (!rows.length) {
+      return this.list?.close();
+    }
     arrange(this.element, [...views.map(({ element }) => element), this.opener]);
     const name = translate(language, 'On chart: {count}', { count: rows.length });
     this.opener.setAttribute('aria-label', name);
     this.fit(views, key, folded);
-    if (this.list) this.showList(this.list);
+    if (this.list) {
+      this.showList(this.list);
+    }
   }
 
   /** Whether the focus is on the button or in its list. */
@@ -120,22 +131,29 @@ export class LegendLine {
     const key = JSON.stringify([around, texts, buttons, hasActions]);
     // Measuring makes the browser lay out the page in the middle of a frame.
     if (key !== this.fitted.key) {
-      for (const { style } of [...elements, this.opener]) style.display = 'flex';
+      for (const { style } of [...elements, this.opener]) {
+        style.display = 'flex';
+      }
       setText(this.count, `+${count}`);
       const room = this.element.clientWidth;
       const button = this.opener.offsetWidth + BETWEEN;
       const measure = (isShort: boolean) => {
-        for (const view of views) view.setShort(isShort);
+        for (const view of views) {
+          view.setShort(isShort);
+        }
         const ends = elements.map((row) => row.offsetLeft + row.offsetWidth - this.element.offsetLeft);
         const isWhole = ends.at(-1)! + (hasActions ? button : 0) <= room;
         return { key, count: isWhole ? count : ends.filter((end) => end + button <= room).length, isShort };
       };
       this.fitted = measure(false);
-      if (this.fitted.count < count && this.rows.some(({ values }) => values.some(({ extra }) => extra)))
+      if (this.fitted.count < count && this.rows.some(({ values }) => values.some(({ extra }) => extra))) {
         this.fitted = measure(true);
+      }
     }
     // Also those that have come back to the line.
-    for (const view of views) view.setShort(this.fitted.isShort);
+    for (const view of views) {
+      view.setShort(this.fitted.isShort);
+    }
     const shown = folded ? 0 : this.fitted.count;
     elements.forEach(({ style }, i) => (style.display = i < shown ? 'flex' : 'none'));
     setText(this.count, shown < count ? `+${count - shown}` : '');
@@ -147,7 +165,9 @@ export class LegendLine {
   private showOpener(): void {
     const { root } = this.dom;
     const isShown = this.needsOpener || this.list !== null;
-    if (!isShown && focusedIn(root) === this.opener) root.focus({ preventScroll: true });
+    if (!isShown && focusedIn(root) === this.opener) {
+      root.focus({ preventScroll: true });
+    }
     this.opener.style.display = isShown ? 'flex' : 'none';
   }
 
@@ -164,29 +184,39 @@ export class LegendLine {
       element,
       views: [],
       close: (hadFocus = element.contains(focusedIn(element))) => {
-        if (this.list !== list) return;
+        if (this.list !== list) {
+          return;
+        }
         this.list = null;
         stay();
         element.remove();
         setState(this.opener, 'aria-expanded', false);
         this.showOpener();
-        if (!hadFocus) return;
+        if (!hadFocus) {
+          return;
+        }
         this.opener.focus({ preventScroll: true });
         // The button can be gone with the last row, or hidden: in a low chart, or when all rows fit.
-        if (focusedIn(root) !== this.opener) root.focus({ preventScroll: true });
+        if (focusedIn(root) !== this.opener) {
+          root.focus({ preventScroll: true });
+        }
       },
     };
     const stay = onLeave([element, this.opener], () => list.close(false));
     element.addEventListener('wheel', (event) => event.stopPropagation());
     element.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape') return;
+      if (event.key !== 'Escape') {
+        return;
+      }
       // Not for the page: the same Escape could close the dialog that the chart is in.
       event.preventDefault();
       event.stopPropagation();
       list.close();
     });
     element.addEventListener('focusout', ({ relatedTarget }) => {
-      if (relatedTarget && !element.contains(relatedTarget as Node) && relatedTarget !== this.opener) list.close(false);
+      if (relatedTarget && !element.contains(relatedTarget as Node) && relatedTarget !== this.opener) {
+        list.close(false);
+      }
     });
     this.list = list;
     setState(this.opener, 'aria-expanded', true);
@@ -210,14 +240,20 @@ export class LegendLine {
       before.some((view) => !list.views.includes(view) && view.element.contains(focused)) ||
       list.views.some((view, i) => view.loses(focused, this.rows[i]!));
     // This runs code of the page, which may close the list or change what the chart shows.
-    if (loses) element.focus({ preventScroll: true });
-    if (this.list !== list) return;
+    if (loses) {
+      element.focus({ preventScroll: true });
+    }
+    if (this.list !== list) {
+      return;
+    }
     list.views.forEach((view, i) => view.show(this.inList(this.rows[i]!, list), this.paint));
     arrange(
       element,
       list.views.map((view) => view.element),
     );
-    if (!isNew) return;
+    if (!isNew) {
+      return;
+    }
     // Below the line, and in a low chart as far up as it has to be.
     const below = header.offsetTop + this.element.offsetTop + LINE + GAP / 2;
     element.style.maxHeight = `${root.clientHeight - 2 * GAP}px`;
@@ -229,7 +265,9 @@ export class LegendLine {
     const actions = row.actions?.map((action) => ({
       ...action,
       run: (button: HTMLElement) => {
-        if (action.icon !== 'settings') return action.run(button);
+        if (action.icon !== 'settings') {
+          return action.run(button);
+        }
         list.close();
         action.run(this.opener);
       },

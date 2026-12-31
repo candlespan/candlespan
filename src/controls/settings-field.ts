@@ -34,7 +34,9 @@ type Kind<T extends Field['type']> = Extract<Field, { type: T }>;
 
 const inputModeOf = ({ type, min }: Kind<'number' | 'integer' | 'percent'>) => {
   // The number pad of an iPhone has no minus.
-  if (!(min! >= 0)) return 'text';
+  if (!(min! >= 0)) {
+    return 'text';
+  }
   return type === 'integer' ? 'numeric' : 'decimal';
 };
 
@@ -64,7 +66,9 @@ function numberField(
     read() {
       const value = isShare ? element.value.replaceAll('%', '') : element.value;
       // 1,000 would be taken for 1. This is no whole number, which is the reason to show.
-      if (input.type === 'integer' && /[.,]/.test(value)) return 0.5;
+      if (input.type === 'integer' && /[.,]/.test(value)) {
+        return 0.5;
+      }
       // NaN for what is no number. The keyboard of a phone may have a comma and no point.
       return value.trim() ? Number(value.replace(',', '.')) / (isShare ? 100 : 1) : NaN;
     },
@@ -112,8 +116,12 @@ function controlOf(place: HTMLElement, attributes: Record<string, string>, input
     const own = toggle(place, attributes, changed);
     return { element: own.control, read: () => own.isOn, show: (value) => void (own.isOn = value === true) };
   }
-  if (input.type === 'choice') return choiceField(place, attributes, input.label, labelsOf(input), changed);
-  if (input.type === 'source') return choiceField(place, attributes, input.label, PRICES, changed);
+  if (input.type === 'choice') {
+    return choiceField(place, attributes, input.label, labelsOf(input), changed);
+  }
+  if (input.type === 'source') {
+    return choiceField(place, attributes, input.label, PRICES, changed);
+  }
   const made =
     input.type === 'color'
       ? colorControl(place, attributes, input.label)

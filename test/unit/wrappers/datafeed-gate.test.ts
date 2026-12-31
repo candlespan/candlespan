@@ -37,7 +37,9 @@ function setup() {
 
 test('four changes in 10 s pass untouched, the fifth waits 1 s, then 2, 4 ... 30', async () => {
   const { pass, change } = setup();
-  for (const { feed, passed } of change(4)) expect(passed).toBe(feed);
+  for (const { feed, passed } of change(4)) {
+    expect(passed).toBe(feed);
+  }
   for (const pause of [1, 2, 4, 8, 16, 30, 30]) {
     const { feed, resolve } = pass();
     const resolved = resolve();
@@ -66,7 +68,9 @@ test('a page that renders more often than the pauses last: the newest datafeed s
     const controller = new AbortController();
     resolve(controller.signal).catch(() => {});
     await vi.advanceTimersByTimeAsync(SECOND / 2);
-    if (feed.calls.length) asked.push((Date.now() - start) / SECOND);
+    if (feed.calls.length) {
+      asked.push((Date.now() - start) / SECOND);
+    }
     controller.abort(); // the chart has a newer one
   }
   // Each half second begins with a change and ends with a look at the calls.
@@ -87,7 +91,9 @@ test('a page that renders just before each pause ends: its turn is not skipped',
     await vi.advanceTimersByTimeAsync(SECOND - 1);
     // The second is over for the page, but not for the timer that waits for it.
     vi.setSystemTime(Date.now() + 1);
-    if (feed.calls.length) asked.push(at);
+    if (feed.calls.length) {
+      asked.push(at);
+    }
   }
   // Every pause ends with a request, at most one change later.
   expect(asked).toEqual([0, 1, 2, 3, 5, 8, 13, 22, 39, 70]);
@@ -129,7 +135,9 @@ test('after 10 quiet seconds the next change passes at once', async () => {
   expect(early.passed).not.toBe(early.feed);
   vi.advanceTimersByTime(10 * SECOND);
   // From the beginning: four are free again, and the pauses start with one second.
-  for (const { feed, passed } of change(4)) expect(passed).toBe(feed);
+  for (const { feed, passed } of change(4)) {
+    expect(passed).toBe(feed);
+  }
   const { feed, resolve } = pass();
   void resolve();
   await vi.advanceTimersByTimeAsync(SECOND);

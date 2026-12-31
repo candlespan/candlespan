@@ -27,14 +27,20 @@ export function slowAdx(bars: readonly Bar[], n: number, smoothing: number): Rec
       downSum = downSum * keep + (down > up && down > 0 ? down : 0);
       rangeSum = rangeSum * keep + range;
     }
-    if (at < n) return void [plus!, minus!, strength!, adx!].forEach((each) => each.push(NaN));
+    if (at < n) {
+      return void [plus!, minus!, strength!, adx!].forEach((each) => each.push(NaN));
+    }
     plus!.push((upSum / rangeSum) * 100);
     minus!.push((downSum / rangeSum) * 100);
     const all = plus!.at(-1)! + minus!.at(-1)!;
     strength!.push(all === 0 ? 0 : (100 * Math.abs(plus!.at(-1)! - minus!.at(-1)!)) / all);
-    if (at < n + smoothing - 1) adx!.push(NaN);
-    else if (at === n + smoothing - 1) adx!.push(mean(strength!.slice(n)));
-    else adx!.push((adx!.at(-1)! * (smoothing - 1) + strength!.at(-1)!) / smoothing);
+    if (at < n + smoothing - 1) {
+      adx!.push(NaN);
+    } else if (at === n + smoothing - 1) {
+      adx!.push(mean(strength!.slice(n)));
+    } else {
+      adx!.push((adx!.at(-1)! * (smoothing - 1) + strength!.at(-1)!) / smoothing);
+    }
   });
   return { adx: adx!, plus: plus!, minus: minus! };
 }
@@ -62,7 +68,9 @@ export function slowSupertrend(bars: readonly Bar[], n: number, times: number): 
 
 /** One trade after the other, as Wilder tells it: each begins at the extreme of the one before. */
 export function slowSar(bars: readonly Bar[], step: number, most: number): Series {
-  if (!bars.length) return [];
+  if (!bars.length) {
+    return [];
+  }
   const out: Series = [NaN];
   let isLong = bars.length > 1 && bars[1]!.close >= bars[0]!.close;
   let entered = 0;
@@ -79,7 +87,9 @@ export function slowSar(bars: readonly Bar[], step: number, most: number): Serie
       highs = 1;
       const near = bars.slice(at - 1, at + 1);
       stop = isLong ? Math.min(reached, bottom(near)) : Math.max(reached, top(near));
-    } else if (isLong ? today.high > extremeOf(entered, at - 1) : today.low < extremeOf(entered, at - 1)) highs++;
+    } else if (isLong ? today.high > extremeOf(entered, at - 1) : today.low < extremeOf(entered, at - 1)) {
+      highs++;
+    }
     out.push(stop);
     const next = stop + Math.min(most, step * highs) * (extremeOf(entered, at) - stop);
     const near = bars.slice(at - 1, at + 1);
@@ -104,13 +114,14 @@ export const slowWilliams = (bars: readonly Bar[], n: number): Series =>
 export const slowObv = (bars: readonly Bar[]): Series =>
   bars.map((_, at) => {
     let sum = 0;
-    for (let i = 1; i <= at; i++)
+    for (let i = 1; i <= at; i++) {
       sum +=
         bars[i]!.close > bars[i - 1]!.close
           ? bars[i]!.volume!
           : bars[i]!.close < bars[i - 1]!.close
             ? -bars[i]!.volume!
             : 0;
+    }
     return sum;
   });
 
@@ -119,8 +130,12 @@ export const slowMfi = (bars: readonly Bar[], n: number): Series =>
     const money = last.map((bar) => typical(bar) * bar.volume!);
     let [rising, falling] = [0, 0];
     for (let i = 1; i <= n; i++) {
-      if (typical(last[i]!) > typical(last[i - 1]!)) rising += money[i]!;
-      if (typical(last[i]!) < typical(last[i - 1]!)) falling += money[i]!;
+      if (typical(last[i]!) > typical(last[i - 1]!)) {
+        rising += money[i]!;
+      }
+      if (typical(last[i]!) < typical(last[i - 1]!)) {
+        falling += money[i]!;
+      }
     }
     return rising + falling === 0 ? 50 : falling === 0 ? 100 : 100 - 100 / (1 + rising / falling);
   });

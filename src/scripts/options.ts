@@ -26,7 +26,9 @@ const shown = (value: unknown) =>
   typeof value === 'string' ? `"${value}"` : isObject(value) ? 'an object' : String(value);
 
 function need(fits: boolean, name: string, what: string, value: unknown): void {
-  if (!fits) throw new RangeError(`scripts: "${name}" has to ${what}, not ${shown(value)}`);
+  if (!fits) {
+    throw new RangeError(`scripts: "${name}" has to ${what}, not ${shown(value)}`);
+  }
 }
 
 const isText = (value: unknown): value is string => typeof value === 'string' && value !== '';
@@ -58,8 +60,9 @@ export function checkedOptions(options: unknown): Settings {
     need(isFunction(save), 'storage.save', 'be a function', save);
     need(unsent === null || canReadAndWrite(unsent), 'unsent', 'be null or have the functions read and write', unsent);
   }
-  if (crashNote !== undefined)
+  if (crashNote !== undefined) {
     need(canReadAndWrite(crashNote), 'crashNote', 'have the functions read and write', crashNote);
+  }
   const isId = (id: unknown) => typeof id === 'string' && id.startsWith('script:');
   need(
     blocked === 'all' || (Array.isArray(blocked) && blocked.every(isId)),

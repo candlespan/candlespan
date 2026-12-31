@@ -104,7 +104,9 @@ const news = (id: string, detail = 'At 1'): News => ({ id, title: `${id} reached
 test('the card has the three newest ones, the last one first, and each alert once', () => {
   const each = setup();
   expect([each.card.isHidden, each.lines]).toEqual([true, []]);
-  for (const id of ['A', 'B', 'C']) each.notify.fired(news(id));
+  for (const id of ['A', 'B', 'C']) {
+    each.notify.fired(news(id));
+  }
   expect(each.lines).toEqual(['C reached 1 At 1', 'B reached 1 At 1', 'A reached 1 At 1']);
   each.notify.fired(news('B', 'At 2'));
   expect(each.lines).toEqual(['B reached 1 At 2', 'C reached 1 At 1', 'A reached 1 At 1']);
@@ -115,7 +117,9 @@ test('the card has the three newest ones, the last one first, and each alert onc
 
 test('a cross takes one away and gives the focus back to the chart, and a press on the words opens the list', () => {
   const each = setup();
-  for (const id of ['A', 'B']) each.notify.fired(news(id));
+  for (const id of ['A', 'B']) {
+    each.notify.fired(news(id));
+  }
   each.press('Close: A reached 1');
   expect([each.lines, each.focus.mock.calls.length, each.open.mock.calls.length]).toEqual([['B reached 1 At 1'], 1, 0]);
   each.press('B reached 1 At 1');

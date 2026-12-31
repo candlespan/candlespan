@@ -38,9 +38,13 @@ function setup({ isStarted = true } = {}) {
     publish: () => call(`publish ${main.state.kind}`)(),
     isDestroyed: () => chart.destroyed,
   });
-  if (isStarted) main.start();
+  if (isStarted) {
+    main.start();
+  }
   const take = () => calls.splice(0).join(', ');
-  if (isStarted) take();
+  if (isStarted) {
+    take();
+  }
   return { main, chart, on, take };
 }
 

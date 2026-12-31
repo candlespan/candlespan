@@ -18,11 +18,15 @@ export class PeriodEnd {
   /** `timezone` is that of the exchange. */
   look(bar: Bar | undefined, interval: Interval, timezone: string): void {
     this.stop();
-    if (!bar) return;
+    if (!bar) {
+      return;
+    }
     const end = endOf(bar.time, interval);
     const moment = isCalendarInterval(interval) ? fromZoned(end, timezone) : end;
     const isOver = () => !isOpen(bar, interval, timezone, Date.now());
-    if (isOver()) return;
+    if (isOver()) {
+      return;
+    }
     this.isOver = isOver;
     const wait = () => {
       const left = moment - Date.now();
@@ -34,7 +38,9 @@ export class PeriodEnd {
 
   /** Before a frame too: the timer of a page in the background can be late. Returns whether the bar has ended. */
   check(): boolean {
-    if (!this.isOver?.()) return false;
+    if (!this.isOver?.()) {
+      return false;
+    }
     this.stop();
     this.ended();
     return true;

@@ -31,7 +31,9 @@ export function drawCandles(
   }: Pick<SceneInput, 'dpr' | 'bars' | 'visible' | 'view' | 'colors' | 'config'>,
   places: CandlePlaces,
 ): void {
-  if (!visible) return;
+  if (!visible) {
+    return;
+  }
   const { width, wicks, hollow } = config.candles;
   const { wick, body } = candleWidths(view.barWidth, dpr, width);
   const thin = view.barWidth * dpr < 3;
@@ -47,16 +49,24 @@ export function drawCandles(
     // Three wicks: two edges, and a hole that can be seen.
     if (hollow && close > open && Math.min(body, height) >= 3 * wick) {
       const end = bodyTop + height;
-      if (wicks && bodyTop > top) list.rect(x, top, wick, bodyTop - top, color);
+      if (wicks && bodyTop > top) {
+        list.rect(x, top, wick, bodyTop - top, color);
+      }
       list.rect(left, bodyTop, body, wick, color);
       list.rect(left, bodyTop + wick, wick, height - 2 * wick, color);
       list.rect(left + body - wick, bodyTop + wick, wick, height - 2 * wick, color);
       list.rect(left, end - wick, body, wick, color);
-      if (wicks && bottom > end) list.rect(x, end, wick, bottom - end, color);
+      if (wicks && bottom > end) {
+        list.rect(x, end, wick, bottom - end, color);
+      }
       continue;
     }
-    if (wicks) list.rect(x, top, wick, bottom - top, color);
-    if (wicks && thin) continue;
+    if (wicks) {
+      list.rect(x, top, wick, bottom - top, color);
+    }
+    if (wicks && thin) {
+      continue;
+    }
     list.rect(left, bodyTop, body, height, color);
   }
 }

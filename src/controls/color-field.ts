@@ -28,8 +28,9 @@ export function colorField(
     { 'aria-haspopup': 'dialog', 'aria-expanded': 'false', ...attributes },
     isCircle ? {} : { border: 'input', fill: 'field' },
   );
-  if (isCircle) Object.assign(element.style, { width: '32px', height: '32px', minHeight: '0', padding: '0' });
-  else
+  if (isCircle) {
+    Object.assign(element.style, { width: '32px', height: '32px', minHeight: '0', padding: '0' });
+  } else {
     Object.assign(element.style, {
       width: '100%',
       height: hasTouch() ? '36px' : '28px',
@@ -40,6 +41,7 @@ export function colorField(
       fontWeight: '400',
       ...forFingers(),
     });
+  }
   const swatch = swatchOver(place);
   Object.assign(
     swatch.style,
@@ -57,13 +59,17 @@ export function colorField(
     // As an input for a color has it.
     element.value = value.toLowerCase();
     swatch.style.background = element.value;
-    if (code) setText(code, element.value);
+    if (code) {
+      setText(code, element.value);
+    }
     element.setAttribute('aria-label', `${name}: ${element.value}`);
   };
   const tell = (type: 'input' | 'change') => element.dispatchEvent(new Event(type, { bubbles: true }));
 
   element.addEventListener('click', () => {
-    if (open) return open.close();
+    if (open) {
+      return open.close();
+    }
     const isOver = new AbortController();
     const picker = openColorPicker(
       place,
@@ -81,7 +87,9 @@ export function colorField(
           // Also what was typed and not confirmed is on the chart.
           tell('change');
           setState(element, 'aria-expanded', false);
-          if (hadFocus) element.focus({ preventScroll: true });
+          if (hadFocus) {
+            element.focus({ preventScroll: true });
+          }
         },
       },
     );
@@ -95,7 +103,9 @@ export function colorField(
     show,
     speak(next, translate) {
       [name, text] = [next, translate];
-      if (isCircle) element.title = name;
+      if (isCircle) {
+        element.title = name;
+      }
       show(element.value);
     },
   };

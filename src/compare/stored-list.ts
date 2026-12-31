@@ -16,7 +16,9 @@ export interface SymbolStore extends UndoStore<KeyedSymbol> {
 
 /** What the setting takes. Its own result goes through unchanged. */
 export function readSymbols(value: unknown): readonly KeyedSymbol[] {
-  if (!Array.isArray(value)) throw new TypeError('The compared symbols have to be a list');
+  if (!Array.isArray(value)) {
+    throw new TypeError('The compared symbols have to be a list');
+  }
   return keyed<ComparedSymbol>(value, 'symbol');
 }
 
@@ -25,13 +27,17 @@ export function startingSymbols(initial: unknown = []): {
   readonly symbols: readonly KeyedSymbol[];
   readonly flaws: readonly Error[];
 } {
-  if (!Array.isArray(initial)) return { symbols: [], flaws: [new TypeError('"initial" has to be a list')] };
+  if (!Array.isArray(initial)) {
+    return { symbols: [], flaws: [new TypeError('"initial" has to be a list')] };
+  }
   const flaws: Error[] = [];
   // One by one: what JSON cannot write costs only its own entry.
   const entries = Array.from(initial, (entry: unknown, at) => {
     try {
       const own = plain(entry);
-      if (textIn(own, 'symbol')) return own;
+      if (textIn(own, 'symbol')) {
+        return own;
+      }
       throw new TypeError('It has no "symbol"');
     } catch (why) {
       flaws.push(because(`Entry ${at} of "initial" is left out`, why));

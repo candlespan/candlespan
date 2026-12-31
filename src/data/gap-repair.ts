@@ -63,15 +63,21 @@ export async function fetchGap(
   small = true,
   least?: number,
 ): Promise<Gap> {
-  if (known === undefined || from === undefined) return { connected: false, bars: await history.page(signal) };
+  if (known === undefined || from === undefined) {
+    return { connected: false, bars: await history.page(signal) };
+  }
   let bars = await newestPage(history, known, signal, small, least ?? known);
   for (let pages = 1; pages < MAX_PAGES && bars[0]!.time > from; pages++) {
     const page = await history.page(signal, bars[0]!.time).catch((error: unknown) => {
-      if (error instanceof NewerPage) return []; // the newest bars are right without older ones, and live
+      if (error instanceof NewerPage) {
+        return []; // the newest bars are right without older ones, and live
+      }
       throw error;
     });
     signal.throwIfAborted();
-    if (!page.length) break;
+    if (!page.length) {
+      break;
+    }
     bars = [...page, ...bars];
   }
   return { connected: bars[0]!.time <= from, bars };
@@ -89,16 +95,22 @@ async function newestPage(
   if (small) {
     const page = await history.page(signal, undefined, SMALL_PAGE).catch((error: unknown) => {
       // Built bars find out themselves that a page is stale. After any other error the next request has to wait.
-      if (error instanceof StalePage) return [];
+      if (error instanceof StalePage) {
+        return [];
+      }
       throw error;
     });
     signal.throwIfAborted();
-    if (reaches(page, known)) return page;
+    if (reaches(page, known)) {
+      return page;
+    }
     // Where nothing has traded for long, a datafeed may find bars only for a full page.
   }
   const full = await history.page(signal);
   signal.throwIfAborted();
   // An older or empty one is stale, not the end of history.
-  if (!reaches(full, least)) throw new StalePage();
+  if (!reaches(full, least)) {
+    throw new StalePage();
+  }
   return full;
 }

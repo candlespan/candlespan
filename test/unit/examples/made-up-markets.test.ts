@@ -37,10 +37,12 @@ test.each(MARKETS)(
       bars.at(-1)!.close,
     ];
     const compared = days!.slice(-60);
-    for (const { time, open, high, low, close } of compared)
+    for (const { time, open, high, low, close } of compared) {
       expect(range(within(hours!, day(time)))).toEqual([open, high, low, close]);
-    for (const bars of [fives!, minutes!])
+    }
+    for (const bars of [fives!, minutes!]) {
       expect(range(within(bars, day(compared.at(-1)!.time)))).toEqual(range(compared.slice(-1)));
+    }
     for (const { time, open, high, low, close } of weeks!.slice(-10)) {
       expect(weekday(time)).toBe(1);
       expect(range(days!.filter((each) => each.time >= time && each.time < time + 7 * DAY))).toEqual([
@@ -50,7 +52,9 @@ test.each(MARKETS)(
         close,
       ]);
     }
-    for (const bars of [weeks!, days!, hours!, fives!, minutes!]) expect(checkBars(bars)).toBeNull();
+    for (const bars of [weeks!, days!, hours!, fives!, minutes!]) {
+      expect(checkBars(bars)).toBeNull();
+    }
   },
 );
 
@@ -180,7 +184,9 @@ describe('live', () => {
     expect(spx.heard.slice(0, 2)).toEqual(['cut', 'healed']);
     expect(bars(spx.heard).length).toBeGreaterThan(0);
     expect(btc.heard).not.toContain('healed');
-    for (const { end } of [spx, btc, late]) end();
+    for (const { end } of [spx, btc, late]) {
+      end();
+    }
   });
 });
 

@@ -67,7 +67,9 @@ interface Market {
 const programs = new Map<string, RunnableProgram>();
 /** A run of this program over bars of the Worker. */
 function runOf(code: string, bars: Parameters<typeof walk>[1], start: Parameters<typeof walk>[2]): Walked {
-  if (!programs.has(code)) programs.set(code, compile(code));
+  if (!programs.has(code)) {
+    programs.set(code, compile(code));
+  }
   return walk(programs.get(code)!, bars, start, FIRST_LINE);
 }
 
@@ -78,7 +80,9 @@ function fresh(code: string, length: number, bars: readonly Bar[], { symbol, int
   known.set(bars, byRun);
   const key = `${length} ${code}`;
   const before = byRun.get(key);
-  if (before) return before;
+  if (before) {
+    return before;
+  }
   const calendar = calendarOf(symbol.timezone, interval);
   const own = bars.map(({ time, open, high, low, close, volume, closed }, i) =>
     scriptBar(
@@ -94,7 +98,9 @@ function fresh(code: string, length: number, bars: readonly Bar[], { symbol, int
   );
   const market = { symbol: symbol.name, tickSize: symbol.tickSize, timezone: symbol.timezone, interval };
   const walked = runOf(code, own, { inputs: { length }, market });
-  if ('problem' in walked) throw new Error(walked.problem.text);
+  if ('problem' in walked) {
+    throw new Error(walked.problem.text);
+  }
   const line = lineOf(walked);
   byRun.set(key, line);
   return line;
@@ -122,7 +128,9 @@ class Machine {
   /** False if it has nothing to do. */
   goOn(): boolean {
     const { says } = this;
-    if (this.isSilent || this.isEnded) return false;
+    if (this.isSilent || this.isEnded) {
+      return false;
+    }
     if (!this.isReady) {
       this.isReady = true;
       says.ready();
@@ -135,22 +143,32 @@ class Machine {
       return true;
     }
     const order = says.orders[this.taken];
-    if (!order) return false;
-    for (const name of order.gone) this.all.delete(name);
+    if (!order) {
+      return false;
+    }
+    for (const name of order.gone) {
+      this.all.delete(name);
+    }
     const series = this.all.get(order.series) ?? new Series();
-    if (series.length < order.from) throw new Error('the Worker does not have these bars');
+    if (series.length < order.from) {
+      throw new Error('the Worker does not have these bars');
+    }
     this.all.set(order.series, series);
     const bars = series.take(order);
     this.running = bars.length;
     says.begins(order.run);
     const walked = runOf(this.code, bars, order);
-    if ('problem' in walked) throw new Error(walked.problem.text);
+    if ('problem' in walked) {
+      throw new Error(walked.problem.text);
+    }
     this.answer = () => says.values(order.run, { value: lineOf(walked).slice(order.known) }, bars.length);
     return true;
   }
 
   throwError(): boolean {
-    if (this.isSilent || this.isEnded || !this.running) return false;
+    if (this.isSilent || this.isEnded || !this.running) {
+      return false;
+    }
     this.running = 0;
     this.says.problem(this.says.orders[this.taken++]!.run, {
       text: '{problem}',
@@ -168,7 +186,9 @@ const count = (name: string) => (counts[name] = (counts[name] ?? 0) + 1);
 
 /** All that waits only for promises has happened. Without a task of Node: 50,000 of them take seconds on a busy machine. */
 async function settled(): Promise<void> {
-  for (let i = 0; i < 25; i++) await null;
+  for (let i = 0; i < 25; i++) {
+    await null;
+  }
 }
 
 async function play(seed: number): Promise<void> {
@@ -257,7 +277,9 @@ async function play(seed: number): Promise<void> {
   let picture: Layers = [];
   let redraws = 0;
   const draw = () => {
-    if (isHidden) return;
+    if (isHidden) {
+      return;
+    }
     redraws = chart.fake.redraws;
     picture = chart.frame(market).flatMap(({ layers }) => layers);
   };
@@ -281,63 +303,94 @@ async function play(seed: number): Promise<void> {
     const last = bars.length - 1;
     for (const { lines, row } of picture) {
       const [, name, version, length] = /^([AB])(\d+) (\d+) · script$/.exec(row!.label) ?? [];
-      if (!name) return note(found.wrong, `the row says "${row!.label}"`);
+      if (!name) {
+        return note(found.wrong, `the row says "${row!.label}"`);
+      }
       const [values = []] = lines.map((line) => line.values);
       const isShown = values.some((value) => !Number.isNaN(value));
-      if (isShown && blocked.includes(`script:${name}`)) note(found.forbidden, `${name} is blocked and has values`);
-      if (isShown && !complete) note(found.wrong, 'a value without all of history');
+      if (isShown && blocked.includes(`script:${name}`)) {
+        note(found.forbidden, `${name} is blocked and has values`);
+      }
+      if (isShown && !complete) {
+        note(found.wrong, 'a value without all of history');
+      }
       const code = codeOf(name, Number(version));
       const right = fresh(code, Number(length), bars, market);
       values.forEach((value, i) => {
-        if (Number.isNaN(value) || value === right[i]) return void (Number.isNaN(value) || count('values'));
+        if (Number.isNaN(value) || value === right[i]) {
+          return void (Number.isNaN(value) || count('values'));
+        }
         // Only that of the newest bar of its run may be an older one, not for long, and with the same bars before it.
         const isOf = (old: ArrayLike<number>) => old[i] === value && old[i - 1] === right[i - 1];
         const was = past
           .filter((each) => i === newestOf(each.bars) && isOf(fresh(code, Number(length), each.bars, market)))
           .at(-1);
         const age = was ? clock.now() - was.until : Infinity;
-        if (age >= LAG || (age >= 250 && i === last && !row!.values[0]!.late))
+        if (age >= LAG || (age >= 250 && i === last && !row!.values[0]!.late)) {
           note(found.wrong, `${value} and not ${right[i]} at bar ${i} of ${last}, ${age} ms old`);
-        else count('late values');
+        } else {
+          count('late values');
+        }
       });
-      if (runs === 'close' && !bars[last]!.closed && !Number.isNaN(values[last] ?? NaN))
+      if (runs === 'close' && !bars[last]!.closed && !Number.isNaN(values[last] ?? NaN)) {
         note(found.wrong, 'a value at the open bar');
+      }
       const text = row!.values[0]!.text;
       const at = values.map(Number.isNaN).lastIndexOf(false);
       const until = past.filter((each) => newestOf(each.bars) === at).at(-1)?.until ?? -Infinity;
       const isNow = at === newestOf(bars) || (runs === 'close' && clock.now() - until < LAG);
-      if (text !== '–' && !(isNow && text === `$${values[at]}`))
+      if (text !== '–' && !(isNow && text === `$${values[at]}`)) {
         note(found.wrong, `the row says ${text}, and the line has ${values[at]} at bar ${at} of ${last}`);
+      }
     }
   };
 
   const isBlocked = (code: string) => blocked.some((id) => code === codeOf(id.slice(-1), versions[id.slice(-1)]!));
   /** What the page has sent to its iframe. `byClock`: since a time has passed and nothing else was done. */
   const checkSandbox = (byClock = false) => {
-    if (frames.opened.filter(({ there }) => there).length > 1) note(found.forbidden, 'two iframes');
+    if (frames.opened.filter(({ there }) => there).length > 1) {
+      note(found.forbidden, 'two iframes');
+    }
     for (const each of frames.opened) {
       const its = machines.get(each) ?? [];
       machines.set(each, its);
-      for (const { worker, code, says } of each.started.slice(its.length)) its.push(new Machine(worker, code, says));
-      if (!each.there) continue;
+      for (const { worker, code, says } of each.started.slice(its.length)) {
+        its.push(new Machine(worker, code, says));
+      }
+      if (!each.there) {
+        continue;
+      }
       const running = its.filter(({ number }) => !each.ended.includes(number)).map(({ code }) => code);
-      if (running.some(isBlocked)) note(found.forbidden, 'the Worker of a blocked one goes on');
-      if (new Set(running).size < running.length) note(found.forbidden, 'two Workers for one version');
+      if (running.some(isBlocked)) {
+        note(found.forbidden, 'the Worker of a blocked one goes on');
+      }
+      if (new Set(running).size < running.length) {
+        note(found.forbidden, 'two Workers for one version');
+      }
       for (const machine of its) {
         for (const { from, columns } of machine.says.orders.slice(machine.seen)) {
           count('runs');
           const { code } = machine;
           const bars = from + columns[0]!.length;
-          if (pressed.delete(code)) stopped.delete(code);
-          if (bars >= (stopped.get(code) ?? Infinity))
+          if (pressed.delete(code)) {
+            stopped.delete(code);
+          }
+          if (bars >= (stopped.get(code) ?? Infinity)) {
             note(found.forbidden, `it was too slow over ${stopped.get(code)} bars, and runs over ${bars}`);
-          if (isBlocked(code)) note(found.forbidden, 'a blocked one runs');
+          }
+          if (isBlocked(code)) {
+            note(found.forbidden, 'a blocked one runs');
+          }
         }
         machine.seen = machine.says.orders.length;
-        if (machine.isEnded || !each.ended.includes(machine.number)) continue;
+        if (machine.isEnded || !each.ended.includes(machine.number)) {
+          continue;
+        }
         machine.isEnded = true;
         // Else it was not needed any more, and that is no fault of its.
-        if (!byClock) machine.running = 0;
+        if (!byClock) {
+          machine.running = 0;
+        }
       }
     }
   };
@@ -345,19 +398,27 @@ async function play(seed: number): Promise<void> {
   /** One thing that happens in the sandbox, or none. */
   const sandboxGoesOn = () => {
     const now = frame();
-    if (!now || dead.has(now)) return;
+    if (!now || dead.has(now)) {
+      return;
+    }
     if (!greeted.has(now)) {
-      if (pick(0, 2)) return;
+      if (pick(0, 2)) {
+        return;
+      }
       greeted.add(now);
       return now.hello();
     }
     for (const machine of machines.get(now) ?? []) {
-      if (pick(1, 4) > pace) continue;
-      if (!machine.isEnded) machine.goOn();
-      else if (now.ended.includes(machine.number) && !confirmed.has(machine)) {
+      if (pick(1, 4) > pace) {
+        continue;
+      }
+      if (!machine.isEnded) {
+        machine.goOn();
+      } else if (now.ended.includes(machine.number) && !confirmed.has(machine)) {
         confirmed.add(machine);
-        if (machine.running)
+        if (machine.running) {
           stopped.set(machine.code, Math.min(machine.running, stopped.get(machine.code) ?? Infinity));
+        }
         now.confirm(machine.number);
       }
     }
@@ -367,9 +428,13 @@ async function play(seed: number): Promise<void> {
   const look = async () => {
     checkSandbox();
     await settled();
-    if (chart.fake.redraws > redraws) draw();
+    if (chart.fake.redraws > redraws) {
+      draw();
+    }
     checkSandbox();
-    if (!isHidden) checkPicture();
+    if (!isHidden) {
+      checkPicture();
+    }
   };
   const pass = async (milliseconds: number, most = 250) => {
     for (let left = milliseconds; left > 0;) {
@@ -386,7 +451,9 @@ async function play(seed: number): Promise<void> {
   const steps: Record<string, () => unknown> = {
     'a price': () => {
       const last = market.bars.at(-1)!;
-      if (last.closed) return false;
+      if (last.closed) {
+        return false;
+      }
       const next = { ...last, close: pick(10, 99), volume: pick(0, 900), ...(!pick(0, 7) && { closed: true }) };
       change({ bars: [...market.bars.slice(0, -1), next] });
     },
@@ -398,7 +465,9 @@ async function play(seed: number): Promise<void> {
     'older bars': () => {
       const { complete, bars } = market;
       // As after a reload of the chart.
-      if (complete) return (pick(0, 7) || change({ complete: false }), false);
+      if (complete) {
+        return (pick(0, 7) || change({ complete: false }), false);
+      }
       const length = pick(1, 6);
       change({
         bars: [...Array.from({ length }, (_, i) => newBar(bars[0]!.time - length + i)), ...bars],
@@ -421,12 +490,19 @@ async function play(seed: number): Promise<void> {
     },
     'the iframe dies': () => {
       const now = frame();
-      if (!now || dead.has(now) || pick(0, 1)) return false;
-      if (!greeted.has(now) || !pick(0, 3)) dead.add(now);
-      else now.remove();
+      if (!now || dead.has(now) || pick(0, 1)) {
+        return false;
+      }
+      if (!greeted.has(now) || !pick(0, 3)) {
+        dead.add(now);
+      } else {
+        now.remove();
+      }
     },
     'blocked or not': () => {
-      if (!blocked.length && pick(0, 5)) return false;
+      if (!blocked.length && pick(0, 5)) {
+        return false;
+      }
       const id: ScriptId = `script:${oneOf(['A', 'B'])}`;
       blocked = blocked.includes(id) ? blocked.filter((each) => each !== id) : [...blocked, id];
       scripts.update({ blocked });
@@ -439,17 +515,25 @@ async function play(seed: number): Promise<void> {
     },
     'a press': () => {
       const rows = picture.map(({ row }) => row!).filter(({ actions }) => actions?.length);
-      if (isHidden || !rows.length) return false;
+      if (isHidden || !rows.length) {
+        return false;
+      }
       const row = oneOf(rows);
       const [, name, version] = /^([AB])(\d+)/.exec(row.label)!;
       const code = codeOf(name!, Number(version));
       pressed.add(code);
       stopped.delete(code);
-      for (const each of [...machines.values()].flat()) if (each.code === code && each.isEnded) each.running = 0;
+      for (const each of [...machines.values()].flat()) {
+        if (each.code === code && each.isEnded) {
+          each.running = 0;
+        }
+      }
       row.actions![0]!.run(element('button'));
     },
     'hidden or seen': () => {
-      if (!isHidden && pick(0, 2)) return false;
+      if (!isHidden && pick(0, 2)) {
+        return false;
+      }
       isHidden = !isHidden;
       draw();
     },
@@ -479,7 +563,9 @@ async function play(seed: number): Promise<void> {
       continue;
     }
     const name = oneOf(names);
-    if (steps[name]!() !== false) count(name);
+    if (steps[name]!() !== false) {
+      count(name);
+    }
     await look();
     // Without the sandbox: what is on its way there waits for one of the steps.
     clock.advance(pick(0, 20));
@@ -497,11 +583,16 @@ async function play(seed: number): Promise<void> {
       says === undefined || says === 'at the last close'
         ? row!.values[0]!.text !== '–'
         : says !== 'calculating' && (says !== 'loading older bars' || !market.complete);
-    if (!isExpected) note(found.lost, `${row!.label}: ${row!.values[0]!.text} ${says}`);
-    if (!row!.label.startsWith(`${row!.label[0]}${versions[row!.label[0]!]} `))
+    if (!isExpected) {
+      note(found.lost, `${row!.label}: ${row!.values[0]!.text} ${says}`);
+    }
+    if (!row!.label.startsWith(`${row!.label[0]}${versions[row!.label[0]!]} `)) {
       note(found.lost, `an old version: ${row!.label}`);
+    }
   }
-  if (picture.length !== list.entries.length) note(found.lost, 'a row');
+  if (picture.length !== list.entries.length) {
+    note(found.lost, 'a row');
+  }
 
   if (seed % 2) {
     chart.fake.host.set([]);
@@ -513,21 +604,28 @@ async function play(seed: number): Promise<void> {
       await settled();
     }
     // One that never said hello stays, because it still can.
-    if (scripts.state.sandbox !== 'unavailable' && (frame() || clock.waiting))
+    if (scripts.state.sandbox !== 'unavailable' && (frame() || clock.waiting)) {
       note(found.left, `without a chart: ${clock.waiting} timers, ${scripts.state.sandbox}`);
+    }
   } else {
     // In the middle of a run, or while another iframe starts.
-    if (seed % 4 === 0) frame()?.remove();
+    if (seed % 4 === 0) {
+      frame()?.remove();
+    }
     steps['a new bar']!();
     clock.advance(5);
     chart.fake.host.set([]);
   }
   scripts.destroy();
-  if (frame() || clock.waiting) note(found.left, `destroyed: ${clock.waiting} timers`);
+  if (frame() || clock.waiting) {
+    note(found.left, `destroyed: ${clock.waiting} timers`);
+  }
 }
 
 beforeAll(async () => {
-  for (let seed = 1; seed <= SEEDS; seed++) await play(seed);
+  for (let seed = 1; seed <= SEEDS; seed++) {
+    await play(seed);
+  }
 });
 
 test('every value at a closed bar is that of a fresh run of this script over the bars of now, and one at the open bar less than 1 s old', () => {

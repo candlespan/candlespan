@@ -18,9 +18,13 @@ export function* pieces(
 ): Generator<{ readonly text: string; readonly kind: Kind | null }> {
   let end = 0;
   for (const match of code.matchAll(isHtml ? HTML : TYPESCRIPT)) {
-    if (match.index > end) yield { text: code.slice(end, match.index), kind: null };
+    if (match.index > end) {
+      yield { text: code.slice(end, match.index), kind: null };
+    }
     yield { text: match[0], kind: KINDS[match.slice(1).findIndex((group) => group)]! };
     end = match.index + match[0].length;
   }
-  if (end < code.length) yield { text: code.slice(end), kind: null };
+  if (end < code.length) {
+    yield { text: code.slice(end), kind: null };
+  }
 }

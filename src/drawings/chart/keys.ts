@@ -38,35 +38,49 @@ export function drawingKeys(
       }
       return true;
     }
-    if (event.altKey || event.ctrlKey || event.metaKey) return false;
+    if (event.altKey || event.ctrlKey || event.metaKey) {
+      return false;
+    }
     const [bars, steps] = ARROWS[event.key] ?? [];
     const times = event.shiftKey ? 10 : 1;
     if (byHand) {
       if (bars !== undefined) {
         byHand.moveCross(bars * times, steps! * times);
         speech.crosshair(byHand, false);
-      } else if (event.key !== 'Enter') return false;
-      else if (!event.repeat) {
+      } else if (event.key !== 'Enter') {
+        return false;
+      } else if (!event.repeat) {
         byHand.setAtCross();
         const added = drawings.byHand === byHand ? null : selected();
-        if (added) speech.added(...added);
-        else if (byHand.draft.set.length > points) speech.pointSet(byHand);
+        if (added) {
+          speech.added(...added);
+        } else if (byHand.draft.set.length > points) {
+          speech.pointSet(byHand);
+        }
       }
       return true;
     }
     const before = selected();
-    if (!before || !drawings.canChange) return false;
+    if (!before || !drawings.canChange) {
+      return false;
+    }
     const [{ key, locked }, itsTool] = before;
     if (bars !== undefined) {
       // Then they move the chart, as without a drawing.
-      if (locked) return false;
-      if (!event.repeat) gesture = {};
+      if (locked) {
+        return false;
+      }
+      if (!event.repeat) {
+        gesture = {};
+      }
       drawings.nudge(key, bars * times, steps! * times, gesture);
       speech.moved(...(selected() ?? before));
       return true;
     }
     // A Mac has no Delete key on most keyboards.
-    if (!['Delete', 'Backspace'].includes(event.key)) return false;
+    if (!['Delete', 'Backspace'].includes(event.key)) {
+      return false;
+    }
     drawings.remove(key);
     speech.removed(itsTool);
     return true;

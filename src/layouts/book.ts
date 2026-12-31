@@ -26,9 +26,15 @@ function earlierIn(text: string | null): readonly EarlierLayout[] {
 
 function textsTogether(name: string, before: string | null, mine: string | null, theirs: string | null) {
   // What was forgotten here and is something else by now is in use again.
-  if (mine === null || theirs === null) return theirs ?? mine;
-  if (name.startsWith(EARLIER)) return JSON.stringify(earlierTogether(earlierIn(mine), earlierIn(theirs)));
-  if (!name.startsWith(ROW)) return theirs;
+  if (mine === null || theirs === null) {
+    return theirs ?? mine;
+  }
+  if (name.startsWith(EARLIER)) {
+    return JSON.stringify(earlierTogether(earlierIn(mine), earlierIn(theirs)));
+  }
+  if (!name.startsWith(ROW)) {
+    return theirs;
+  }
   const id = name.slice(ROW.length);
   const [here, there] = [rowIn(id, mine), rowIn(id, theirs)];
   return here && there ? textOf(rowsTogether(rowIn(id, before), here, there)) : mine;
@@ -85,7 +91,9 @@ class Texts implements TextsHere {
   read(name: string): string | null {
     const waiting = this.missing.get(name);
     const stored = this.stored(name, waiting?.base);
-    if (!waiting || stored === waiting.base) return waiting ? waiting.text : stored;
+    if (!waiting || stored === waiting.base) {
+      return waiting ? waiting.text : stored;
+    }
     const text = this.together(name, waiting.base, waiting.text, stored);
     this.missing.set(name, { text, base: stored });
     return text;
@@ -96,14 +104,21 @@ class Texts implements TextsHere {
     this.missing.set(name, { text, base: this.stored(name) });
     // Rows first: an earlier version must not take the room of a change.
     const isRow = (each: string) => each.startsWith(ROW);
-    for (const each of [...this.missing.keys()].sort((a, b) => Number(isRow(b)) - Number(isRow(a))))
-      if (this.store(each, this.read(each))) this.missing.delete(each);
+    for (const each of [...this.missing.keys()].sort((a, b) => Number(isRow(b)) - Number(isRow(a)))) {
+      if (this.store(each, this.read(each))) {
+        this.missing.delete(each);
+      }
+    }
   }
 
   /** In a full browser all rows give up what they can do without, the largest part first, until there is room. False: also then there is none. */
   private store(name: string, text: string | null): boolean {
-    if (this.takes(name, text)) return true;
-    if (text === null) return false;
+    if (this.takes(name, text)) {
+      return true;
+    }
+    if (text === null) {
+      return false;
+    }
     let own = text;
     for (const lighter of lighterTexts) {
       const parts = this.names().flatMap((each) => {
@@ -112,9 +127,14 @@ class Texts implements TextsHere {
         return now && less && less !== now ? [{ each, less, gain: now.length - less.length }] : [];
       });
       for (const { each, less } of parts.sort((a, b) => b.gain - a.gain)) {
-        if (each === name) own = less;
-        else if (!this.takes(each, less)) return false;
-        if (this.takes(name, own)) return true;
+        if (each === name) {
+          own = less;
+        } else if (!this.takes(each, less)) {
+          return false;
+        }
+        if (this.takes(name, own)) {
+          return true;
+        }
       }
     }
     return false;
@@ -168,14 +188,18 @@ export class LayoutBook {
   }
 
   setFirst(id: string): void {
-    if (this.first !== null) return;
+    if (this.first !== null) {
+      return;
+    }
     this.waiting = id;
     this.storeFirst();
   }
 
   private storeFirst(): void {
     const id = this.waiting;
-    if (id === null || !this.row(id) || this.texts.waits(ROW + id)) return;
+    if (id === null || !this.row(id) || this.texts.waits(ROW + id)) {
+      return;
+    }
     this.texts.write(BEFORE, id);
     this.waiting = null;
   }
@@ -186,9 +210,13 @@ export class LayoutBook {
 
   row(id: string): Row | null {
     const text = this.texts.read(ROW + id);
-    if (text === null) return null;
+    if (text === null) {
+      return null;
+    }
     const known = this.read.get(id);
-    if (known?.text === text) return known.row;
+    if (known?.text === text) {
+      return known.row;
+    }
     const row = rowIn(id, text);
     this.read.set(id, { text, row });
     return row;
@@ -198,7 +226,9 @@ export class LayoutBook {
   change(id: string, before: unknown, mine: unknown): unknown {
     const there = this.row(id);
     const value = layoutTogether(before, mine, there ? there.value : before);
-    if (!there || !sameJson(value, there.value)) this.put(id, value);
+    if (!there || !sameJson(value, there.value)) {
+      this.put(id, value);
+    }
     return value;
   }
 
@@ -217,8 +247,14 @@ export class LayoutBook {
       ...((keep || there?.keep) && { keep: true }),
     });
     // After the change, which needs the room more.
-    if (earlier) this.texts.write(EARLIER + id, JSON.stringify(earlier));
-    for (const row of this.rows) if (isForgotten(row, at)) this.forget(row.id);
+    if (earlier) {
+      this.texts.write(EARLIER + id, JSON.stringify(earlier));
+    }
+    for (const row of this.rows) {
+      if (isForgotten(row, at)) {
+        this.forget(row.id);
+      }
+    }
   }
 
   /** The newest first. */
@@ -233,7 +269,9 @@ export class LayoutBook {
   addBefore(value: unknown): boolean {
     const there = this.row(PERSON);
     const isNew = there ? !!there.isGiven : this.hasLayouts;
-    if (isNew) this.put(PERSON, there ? layoutTogether(NOTHING, there.value, value) : value);
+    if (isNew) {
+      this.put(PERSON, there ? layoutTogether(NOTHING, there.value, value) : value);
+    }
     return isNew;
   }
 
@@ -253,7 +291,9 @@ export class LayoutBook {
   /** The storage has not taken it, so it is none of those that can have arrived. But the same one from another tab, or from before, can have. */
   refuse({ id, value, isRepeat }: ReturnType<LayoutBook['sending']>): void {
     const there = this.row(id);
-    if (!there || isRepeat) return;
+    if (!there || isRepeat) {
+      return;
+    }
     const { sent: _, sentBefore: __, ...row } = there;
     this.write(id, { ...row, ...asSent(sentOf(there).filter((each) => !sameJson(each, value))) });
   }
@@ -267,13 +307,19 @@ export class LayoutBook {
     // A lower number counts too, as after a backup, but only if nobody has heard of the storage since. If somebody has, and has a lower one
     // than there was when this was asked, then this is of the time before the backup came back.
     const [now, then] = [there?.rev, asked?.rev];
-    if (now !== then && !(there && rev > (now ?? 0) && (now ?? 0) >= (then ?? 0))) return;
+    if (now !== then && !(there && rev > (now ?? 0) && (now ?? 0) >= (then ?? 0))) {
+      return;
+    }
     if (!there) {
-      if (value !== null) this.write(id, { value, at, rev, ...(id === PERSON && { isGiven: true }) });
+      if (value !== null) {
+        this.write(id, { value, at, rev, ...(id === PERSON && { isGiven: true }) });
+      }
       return;
     }
     // It says nothing about what was sent after it was asked.
-    if (there.rev === rev && !(asked && 'sent' in asked && sameJson(asked.sent, there.sent))) return;
+    if (there.rev === rev && !(asked && 'sent' in asked && sameJson(asked.sent, there.sent))) {
+      return;
+    }
     // The oldest first: what was sent before this was asked, and then what has been since.
     const sent = [...(asked ? sentOf(asked) : []), ...sentOf(there)];
     const hasArrived = sent.some((each) => sameJson(each, value));
@@ -303,11 +349,18 @@ export class LayoutBook {
     const asked = new Map(before.map((row) => [row.id, row]));
     const ids = new Set(rows.map(({ id }) => id));
     for (const { id, value, at, rev, isGiven } of this.rows) {
-      if (rev === undefined || ids.has(id) || rev !== asked.get(id)?.rev) continue;
-      if (value === null) this.forget(id);
-      else this.write(id, { value, at, isGiven });
+      if (rev === undefined || ids.has(id) || rev !== asked.get(id)?.rev) {
+        continue;
+      }
+      if (value === null) {
+        this.forget(id);
+      } else {
+        this.write(id, { value, at, isGiven });
+      }
     }
-    for (const row of rows) this.take(row, asked.get(row.id) ?? null);
+    for (const row of rows) {
+      this.take(row, asked.get(row.id) ?? null);
+    }
   }
 
   private write(id: string, row: ToStore): void {
@@ -316,6 +369,8 @@ export class LayoutBook {
   }
 
   private forget(id: string): void {
-    for (const name of [ROW + id, EARLIER + id]) this.texts.write(name, null);
+    for (const name of [ROW + id, EARLIER + id]) {
+      this.texts.write(name, null);
+    }
   }
 }

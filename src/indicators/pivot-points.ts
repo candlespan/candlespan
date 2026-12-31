@@ -9,7 +9,9 @@ import { windowed } from './stages.ts';
 
 /** Whether a period begins with this bar: a trading day, for daily bars a month, and for longer ones a year. */
 function beginnings(memory: Memory, bars: readonly Bar[], about: About): boolean[] {
-  if (!isCalendarInterval(about.interval)) return beginningsOfDays(memory, bars, about);
+  if (!isCalendarInterval(about.interval)) {
+    return beginningsOfDays(memory, bars, about);
+  }
   // Their times are the days of the exchange, at midnight UTC.
   const letters = parseInterval(about.interval).unit === 'D' ? 7 : 4; // 2026-12 or 2026
   const periods = bars.map(({ time }) => new Date(time).toISOString().slice(0, letters));
@@ -18,7 +20,9 @@ function beginnings(memory: Memory, bars: readonly Bar[], about: About): boolean
 
 /** The bars of the longest period. */
 function barsOfPeriod(about: About): number {
-  if (!isCalendarInterval(about.interval)) return barsOfDay(about);
+  if (!isCalendarInterval(about.interval)) {
+    return barsOfDay(about);
+  }
   const { count, unit } = parseInterval(about.interval);
   return Math.ceil({ D: 31, W: 53, M: 12 }[unit as 'D' | 'W' | 'M'] / count);
 }

@@ -34,11 +34,17 @@ export function copying({ here, table, there, clock }: Copying): ScriptStorage {
   const notThere = async (isThere: (id: ScriptId) => boolean) => {
     // A browser that lets nobody store anything has nothing to bring either.
     const list = await here.storage.load(new AbortController().signal);
-    if (!Array.isArray(list)) return [];
+    if (!Array.isArray(list)) {
+      return [];
+    }
     return table
       .change(async (rows) => {
         const copied = new Set((await rows.keys(COPIED)).map((key) => key[1]));
-        for (const { id } of list as StoredScript[]) if (isThere(id) && !copied.has(id)) rows.put([COPIED, id], true);
+        for (const { id } of list as StoredScript[]) {
+          if (isThere(id) && !copied.has(id)) {
+            rows.put([COPIED, id], true);
+          }
+        }
         return (list as StoredScript[]).filter(({ id }) => !isThere(id) && !copied.has(id));
       })
       .catch(() => []);
@@ -53,9 +59,13 @@ export function copying({ here, table, there, clock }: Copying): ScriptStorage {
     const answer = await Promise.race([Promise.resolve().then(() => there.save({ ...script, basedOn: null })), silent])
       .catch((): StoreAnswer => ({ refused: { text: texts.silent } }))
       .finally(() => stop());
-    if (answer !== 'done' && !isObject(answer)) return { refused: { text: texts.silent } };
+    if (answer !== 'done' && !isObject(answer)) {
+      return { refused: { text: texts.silent } };
+    }
     // Another tab was faster, or an answer was lost.
-    if (answer !== 'done' && !('newer' in answer && answer.newer)) return answer;
+    if (answer !== 'done' && !('newer' in answer && answer.newer)) {
+      return answer;
+    }
     waiting.delete(script.id);
     return answer === 'done' || ('newer' in answer && answer.newer!.versionId === script.versionId) ? 'done' : answer;
   };
@@ -68,11 +78,17 @@ export function copying({ here, table, there, clock }: Copying): ScriptStorage {
     let refused: WaitingScripts['problem'] = null;
     for (const script of [...waiting.values()]) {
       // Deleted meanwhile, or it went there with a save.
-      if (!waiting.has(script.id)) continue;
+      if (!waiting.has(script.id)) {
+        continue;
+      }
       const answer = await copy(script);
       // Another list was asked for, or somebody else has signed in.
-      if (signal.aborted) return;
-      if (answer !== 'done' && 'refused' in answer) refused ??= answer.refused;
+      if (signal.aborted) {
+        return;
+      }
+      if (answer !== 'done' && 'refused' in answer) {
+        refused ??= answer.refused;
+      }
     }
     problem = refused;
     isOwnNews = true;
@@ -85,13 +101,18 @@ export function copying({ here, table, there, clock }: Copying): ScriptStorage {
       const isQuiet = isOwnNews;
       const list = await there.load(signal);
       // Nobody knows what is missing in the part of a list.
-      if (!Array.isArray(list)) return list;
+      if (!Array.isArray(list)) {
+        return list;
+      }
       const ids = new Set(list.map((each: unknown) => (Object(each) as Partial<StoredScript>).id));
       const own = await notThere((id) => ids.has(id));
       signal.throwIfAborted();
       waiting = new Map(own.map((script) => [script.id, script]));
-      if (!own.length) problem = null;
-      else if (!isQuiet) void copyAll(signal);
+      if (!own.length) {
+        problem = null;
+      } else if (!isQuiet) {
+        void copyAll(signal);
+      }
       return [...(list as StoredScript[]), ...own];
     },
     async save(script) {
@@ -105,7 +126,9 @@ export function copying({ here, table, there, clock }: Copying): ScriptStorage {
         await turns.get(id);
         if (waiting.has(id)) {
           const answer = await here.storage.remove(id, versionId);
-          if (answer === 'done') waiting.delete(id);
+          if (answer === 'done') {
+            waiting.delete(id);
+          }
           return answer;
         }
         const answer = await there.remove!(id, versionId);
@@ -113,7 +136,9 @@ export function copying({ here, table, there, clock }: Copying): ScriptStorage {
         if (isGone) {
           const list = await here.storage.load(new AbortController().signal);
           const own = Array.isArray(list) ? (list as StoredScript[]).find((each) => each.id === id) : undefined;
-          if (own) await here.storage.remove(id, own.versionId);
+          if (own) {
+            await here.storage.remove(id, own.versionId);
+          }
         }
         return answer;
       },
@@ -121,7 +146,9 @@ export function copying({ here, table, there, clock }: Copying): ScriptStorage {
     ...(there.earlier && {
       async earlier(id: ScriptId, signal: AbortSignal) {
         const theirs = waiting.has(id) ? [] : await there.earlier!(id, signal);
-        if (!Array.isArray(theirs)) return theirs;
+        if (!Array.isArray(theirs)) {
+          return theirs;
+        }
         const oldest = Math.min(...theirs.map(({ version }) => version));
         const own = await here.storage.earlier(id, signal).catch(() => []);
         return [...theirs, ...own.filter(({ version }) => version < oldest)];

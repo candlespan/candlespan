@@ -63,14 +63,21 @@ async function each(count: number, visible: number) {
  * Without a graphics card, as in a container, the browser draws by itself, and that takes most of a frame. `?paint=no` leaves
  * out the painting alone: what is left is what our code costs.
  */
-if (new URLSearchParams(location.search).get('paint') === 'no')
+if (new URLSearchParams(location.search).get('paint') === 'no') {
   WebGL2RenderingContext.prototype.drawArraysInstanced = () => {};
+}
 
 async function runAll() {
   const results = [];
   const only = new URLSearchParams(location.search).get('only');
-  if (only) return { results: [await each(...(only.split(',').map(Number) as [number, number]))] };
-  for (const visible of [200, 4900]) for (const count of [0, 1, 3, 6]) results.push(await each(count, visible));
+  if (only) {
+    return { results: [await each(...(only.split(',').map(Number) as [number, number]))] };
+  }
+  for (const visible of [200, 4900]) {
+    for (const count of [0, 1, 3, 6]) {
+      results.push(await each(count, visible));
+    }
+  }
   return { results };
 }
 

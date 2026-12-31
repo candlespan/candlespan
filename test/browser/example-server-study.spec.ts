@@ -8,7 +8,9 @@ async function open(page: Page): Promise<string[]> {
   const wrong: string[] = [];
   page.on('pageerror', (error) => void wrong.push(String(error)));
   page.on('request', (request) => {
-    if (new URL(request.url()).hostname !== 'localhost') wrong.push(request.url());
+    if (new URL(request.url()).hostname !== 'localhost') {
+      wrong.push(request.url());
+    }
   });
   await page.goto('/examples/server-study.html');
   return wrong;

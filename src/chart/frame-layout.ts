@@ -50,7 +50,9 @@ export class LabelSpacing {
   private widest = 0;
 
   atLeast(needed: number, ...reason: readonly unknown[]): number {
-    if (reason.some((value, i) => value !== this.reason[i])) this.widest = 0;
+    if (reason.some((value, i) => value !== this.reason[i])) {
+      this.widest = 0;
+    }
     this.reason = reason;
     return (this.widest = Math.max(this.widest, needed));
   }
@@ -86,7 +88,9 @@ function timeLabels(
   const ofBars = [bars[0], bars.length, bars.at(-1)!.time, view.barWidth, interval, timezone, language.locale];
   const ofPlaces = places ? [places, times.at(bars.length)!.time, times.at(times.length - 1)!.time] : [];
   const usual = written(kept.between(from, last, times.length, between, ...ofBars, ...ofPlaces));
-  if (!format) return usual;
+  if (!format) {
+    return usual;
+  }
   const widest = Math.max(...usual.map(({ label }) => measure(label))) + LABEL_GAP;
   const needed = spacing.atLeast(widest, format, interval, view.barWidth);
   return needed > TICK_SPACING ? written(between(from, last, Math.min(needed, width))) : usual;
@@ -112,7 +116,9 @@ export function layoutFrame(
     const visible = bars.length && width && height ? visibleRange(view, width, bars.length) : null;
     const { scale, auto, panes } = layoutPanes(input, height, visible);
     const labels = panes.flatMap(({ axis, ticks, format, relative }, i) => {
-      if (!axis) return [];
+      if (!axis) {
+        return [];
+      }
       // Every price the main axis can show lies between the ends of the range, except the last price. The format of
       // a module or of the page can be widest anywhere. To that of the page the ends are no prices: nobody sees them,
       // and the axis would get wider and narrower with their decimals.
@@ -133,7 +139,9 @@ export function layoutFrame(
     return { width, visible, scale, auto, panes, needed, fits: needed <= axisWidth };
   };
   let fitted = fit(minWidth);
-  if (fitted.needed !== minWidth) fitted = fit(fitted.needed);
+  if (fitted.needed !== minWidth) {
+    fitted = fit(fitted.needed);
+  }
   const { width, visible, scale, auto, panes, fits } = fitted;
   // After a linear first round this one can be a logarithm, which goes much further up.
   if (priceAxis && !(plain && fits)) {
@@ -164,12 +172,15 @@ export function hasCandle(
   { left, right, top, bottom }: Box,
 ): boolean {
   const { axis } = panes[0]!;
-  if (!visible || !axis) return false;
+  if (!visible || !axis) {
+    return false;
+  }
   const half = view.barWidth / 2;
   for (let i = visible.from; i <= visible.to; i++) {
     const x = xOfIndex(view, width, bars.length, i);
-    if (x + half > left && x - half < right && axis.y(bars[i]!.high) < bottom && axis.y(bars[i]!.low) > top)
+    if (x + half > left && x - half < right && axis.y(bars[i]!.high) < bottom && axis.y(bars[i]!.low) > top) {
       return true;
+    }
   }
   return false;
 }

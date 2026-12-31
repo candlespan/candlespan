@@ -69,7 +69,9 @@ test('each member is read once', () => {
 
 test('from a bar on: new lists, and the whole ones stay', () => {
   const rows = new Rows(definition, 3);
-  for (const bar of [0, 1, 2]) rows.take({ value: { value: bar, color: 'up' }, turn: `${bar}` }, bar);
+  for (const bar of [0, 1, 2]) {
+    rows.take({ value: { value: bar, color: 'up' }, turn: `${bar}` }, bar);
+  }
   const { lists } = rows;
   expect(answerFrom(lists, 2)).toEqual({ value: { values: Float64Array.of(2), colors: ['up'] }, turn: ['2'] });
   expect(answerFrom(lists, 3)).toEqual({ value: { values: new Float64Array(0), colors: [] }, turn: [] });

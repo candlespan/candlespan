@@ -24,7 +24,9 @@ export async function mountPinned(
     window.pins = pins.map(({ value, ...options }) => window.harness.pinned(value, options));
     window.chart.chart.update({ modules: window.pins });
   }, pins);
-  if (!options.pages && !options.hidden) await expectCandles(page);
+  if (!options.pages && !options.hidden) {
+    await expectCandles(page);
+  }
   await nextFrame(page);
 }
 

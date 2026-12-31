@@ -10,7 +10,9 @@ export const asks: ChartModule = {
         cursor: 'copy',
         move: (at, frame) => taken.cross(at && { index: at.index, value: frame.value(at.y) }),
         press({ value, shift }) {
-          if (!shift) taken.end();
+          if (!shift) {
+            taken.end();
+          }
           return void value.toFixed(2);
         },
         drag: (at) =>

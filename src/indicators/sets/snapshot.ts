@@ -12,7 +12,9 @@ export const snapshotOf = ({ list: { entries }, options }: Pick<SetsHost, 'list'
     // One that waits has perhaps a list that has not told it yet.
     const versionId = versionOf(options().available, id)?.versionId ?? (isWaiting(item) ? '' : undefined);
     const own = { id, ...(hidden && { hidden }), ...(versionId !== undefined && { versionId }) };
-    if (isWaiting(item)) return { ...own, ...(name !== undefined && { name }), inputs: stored };
+    if (isWaiting(item)) {
+      return { ...own, ...(name !== undefined && { name }), inputs: stored };
+    }
     const values = { ...item.inputs };
     const isWhole = Object.keys(stored).every((input) => stored[input] === values[input]);
     return {

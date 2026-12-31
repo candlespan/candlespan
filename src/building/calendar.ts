@@ -57,7 +57,9 @@ export function sessionCalendar({ firstDay, week, corrections }: Schedule, timez
       // Times above 2400 end a day late, and F6 starts six days early.
       for (let day = today - DAY; day <= today + 6 * DAY; day += DAY) {
         const session = sessionsOf(day).find(({ start, end }) => time >= start && time < end);
-        if (session) return session;
+        if (session) {
+          return session;
+        }
       }
       return null;
     },

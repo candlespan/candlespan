@@ -22,8 +22,11 @@ const all = /* @__PURE__ */ new WeakMap<Element, Folded>();
 
 /** Lets `more` take the button away. One that says nothing always stays, and so does one with null. */
 export function foldable(element: HTMLElement, folded: Folded | null): void {
-  if (folded) all.set(element, folded);
-  else all.delete(element);
+  if (folded) {
+    all.set(element, folded);
+  } else {
+    all.delete(element);
+  }
 }
 
 /** Of an element of a module, or of a button in it. */

@@ -55,7 +55,9 @@ export function openForm(
   const { text } = chart;
   const drawing = drawings.find(key);
   const tool = drawing && drawings.toolOf(drawing);
-  if (!tool || !drawings.scene) return null;
+  if (!tool || !drawings.scene) {
+    return null;
+  }
   const locale = state().language.locale;
   const zone = () => state().timezone ?? 'UTC';
   const scene = () => drawings.scene!;
@@ -116,12 +118,16 @@ export function openForm(
     };
     const done = () => {
       // What is typed ends with the form, and that can go because its drawing has.
-      if (!isTyped || isClosed || !drawings.find(key)) return;
+      if (!isTyped || isClosed || !drawings.find(key)) {
+        return;
+      }
       const problem = live ? null : take(input.value);
       // Then it stays as it was typed.
       isTyped = problem !== null;
       gesture = {};
-      if (!isTyped && !isClosed) input.value = read();
+      if (!isTyped && !isClosed) {
+        input.value = read();
+      }
       say(problem);
     };
     input.addEventListener('input', () => {
@@ -130,7 +136,9 @@ export function openForm(
     });
     input.addEventListener('change', done);
     input.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter' || isOfInputMethod(event)) return;
+      if (event.key !== 'Enter' || isOfInputMethod(event)) {
+        return;
+      }
       // It would submit a form of the page around the chart.
       event.preventDefault();
       done();
@@ -139,7 +147,9 @@ export function openForm(
     const line: Line = {
       element: input,
       show(isLocked) {
-        if (!isTyped) input.value = read();
+        if (!isTyped) {
+          input.value = read();
+        }
         input.disabled = isLocked;
         setState(input, 'aria-disabled', isLocked);
       },
@@ -174,8 +184,9 @@ export function openForm(
         () => String(value()),
         (typed) => {
           const count = numbersIn(typed)?.length ?? 0;
-          if (!count || count > max)
+          if (!count || count > max) {
             return max === 1 ? text('Not a number') : text('1 to {max} numbers between spaces', { max });
+          }
           change(typed.trim());
           return null;
         },
@@ -196,7 +207,9 @@ export function openForm(
       own.speak(text);
       return void lines.push({ element: own.control, show: () => own.show(value(), locale) });
     }
-    if (input.type !== 'integer') return;
+    if (input.type !== 'integer') {
+      return;
+    }
     addField(
       body,
       label,
@@ -205,7 +218,9 @@ export function openForm(
       (typed) => {
         const number = typed.trim() ? Number(typed) : NaN;
         const problem = reasonAgainst(input, number, text);
-        if (problem === null) change(number);
+        if (problem === null) {
+          change(number);
+        }
         return problem;
       },
     );
@@ -218,11 +233,12 @@ export function openForm(
     const own: string | undefined = tool.pointNames?.[i];
     const name = own === undefined ? text('Point {number}', { number: i + 1 }) : text(own);
     const group = shielded(body, 'div', { display: 'block' }, count > 1 ? { role: 'group', 'aria-label': name } : {});
-    if (count > 1)
+    if (count > 1) {
       shielded(group, 'div', { display: 'block', padding: '10px 14px 2px', fontWeight: '600' }).textContent = name;
+    }
     const point = () => now().points[i]!;
     const { tickSize } = scene().series;
-    if (tool.price !== 'none')
+    if (tool.price !== 'none') {
       addField(
         group,
         text('Price'),
@@ -230,13 +246,18 @@ export function openForm(
         () => typedPrice(point().price, decimalsOf(tickSize), locale),
         (typed) => {
           const read = readPrice(typed, locale);
-          if ('reason' in read) return text(read.reason.text, read.reason.values);
+          if ('reason' in read) {
+            return text(read.reason.text, read.reason.values);
+          }
           setPoint(i, { ...point(), price: toTick(read.price, tickSize) });
           return null;
         },
       );
+    }
     // Or it has the time of another one, which is asked for there.
-    if (timeOf(tool) === 'none' || tool.timeFrom?.[i] !== undefined) return;
+    if (timeOf(tool) === 'none' || tool.timeFrom?.[i] !== undefined) {
+      return;
+    }
 
     const clock = () => clockOf(point(), scene(), zone());
     const pair = shielded(group, 'div', {
@@ -245,12 +266,17 @@ export function openForm(
       gap: '8px',
       padding: '4px 14px',
     });
-    if (clock().time !== null) pairs.add(pair);
-    else Object.assign(pair.style, { display: 'block', padding: '0' });
+    if (clock().time !== null) {
+      pairs.add(pair);
+    } else {
+      Object.assign(pair.style, { display: 'block', padding: '0' });
+    }
     /** False: it is no time. */
     const setClock = (changes: Partial<ClockTime>) => {
       const next = pointAtClock({ ...clock(), ...changes }, point().price, scene(), zone());
-      if (next) setPoint(i, next);
+      if (next) {
+        setPoint(i, next);
+      }
       return next !== null;
     };
     if (hasDatePicker()) {
@@ -282,7 +308,9 @@ export function openForm(
           pick: (day) => void setClock({ day }),
           close(hadFocus) {
             picker = undefined;
-            if (hadFocus && !isClosed) opener.focus({ preventScroll: true });
+            if (hadFocus && !isClosed) {
+              opener.focus({ preventScroll: true });
+            }
           },
         });
       });
@@ -377,10 +405,13 @@ export function openForm(
     });
   };
 
-  for (const [name, input] of Object.entries(tool.inputs as Readonly<Record<string, DrawingInput>>))
+  for (const [name, input] of Object.entries(tool.inputs as Readonly<Record<string, DrawingInput>>)) {
     addInput(name, input);
+  }
   const inputs = lines.length;
-  for (let i = 0; i < tool.points; i++) addPoint(i, tool, tool.points);
+  for (let i = 0; i < tool.points; i++) {
+    addPoint(i, tool, tool.points);
+  }
   const points = lines.length;
   addLimit();
   addDefault();

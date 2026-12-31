@@ -74,7 +74,9 @@ export class KeptQuotes {
     const { bars, symbol, options, state, language, now, isRead, overlay, plot } = given;
     const { priceAxis, timeAxis } = options;
     // Only the page knows when its format says something else, so that is asked in every frame.
-    if (isRead || (priceAxis && priceAxis.format) || (timeAxis && timeAxis.format)) return quotesOf(given, index);
+    if (isRead || (priceAxis && priceAxis.format) || (timeAxis && timeAxis.format)) {
+      return quotesOf(given, index);
+    }
     const reason = [bars.at(index ?? -1), bars.at(-1), symbol, options, state, language, plot, overlay.font, digits];
     if (!this.quotes || reason.some((value, i) => value !== this.reason[i])) {
       this.quotes = quotesOf(given, index);

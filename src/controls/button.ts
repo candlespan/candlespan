@@ -73,7 +73,9 @@ export function wordButton(parent: HTMLElement | null, label: string): HTMLButto
 }
 
 export function nameButton(button: HTMLButtonElement, label: string): void {
-  if (button.title === label) return;
+  if (button.title === label) {
+    return;
+  }
   button.title = label;
   button.setAttribute('aria-label', label);
 }

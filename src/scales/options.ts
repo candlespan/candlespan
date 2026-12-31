@@ -44,7 +44,9 @@ export interface CurrentOptions {
 
 /** `current` with `changes`. Throws before anything is taken over, because a typo that does nothing is hard to find. */
 export function withOptions(current: Partial<CurrentOptions>, changes: PriceScaleLiveOptions): CurrentOptions {
-  if (!isObject(changes)) throw new TypeError('priceScale: options must be an object');
+  if (!isObject(changes)) {
+    throw new TypeError('priceScale: options must be an object');
+  }
   // Missing stays, `undefined` is the default. Not a spread, which would lose what an instance has from its class.
   const or = <Name extends keyof CurrentOptions>(name: Name) => (name in changes ? undefined : current[name]);
   const {
@@ -59,8 +61,12 @@ export function withOptions(current: Partial<CurrentOptions>, changes: PriceScal
   if (unknown === 'initial') {
     throw new TypeError('priceScale: "initial" is what a chart starts with, and cannot be updated. Use use()');
   }
-  if (unknown !== undefined) throw new TypeError(`priceScale: unknown option "${unknown}"`);
-  if (!Array.isArray(available)) throw new TypeError('priceScale: "available" must be a list');
+  if (unknown !== undefined) {
+    throw new TypeError(`priceScale: unknown option "${unknown}"`);
+  }
+  if (!Array.isArray(available)) {
+    throw new TypeError('priceScale: "available" must be a list');
+  }
   if (available.some((each) => !OFFERED.includes(each))) {
     throw new RangeError(
       `priceScale: "available" can only have "logarithmic", "percent" and "index", got "${available.join(', ')}"`,
@@ -69,9 +75,12 @@ export function withOptions(current: Partial<CurrentOptions>, changes: PriceScal
   if (onChange !== undefined && typeof onChange !== 'function') {
     throw new TypeError(`priceScale: "onChange" must be a function, got ${typeof onChange}`);
   }
-  if (typeof controls !== 'boolean')
+  if (typeof controls !== 'boolean') {
     throw new TypeError(`priceScale: "controls" must be a boolean, got ${typeof controls}`);
-  if (!isPlace(place)) throw new TypeError(`priceScale: ${noPlace(place)}`);
+  }
+  if (!isPlace(place)) {
+    throw new TypeError(`priceScale: ${noPlace(place)}`);
+  }
   return { available: [...available], onChange, controls, place };
 }
 
@@ -103,13 +112,21 @@ const notOffered = ({ scale, labels }: ScaleChoice, available: Offered) =>
 
 /** What a choice changes. Throws for what nobody can choose. */
 export function changesOf(choice: unknown, available: Offered): ScaleChoice {
-  if (!isObject(choice)) throw new TypeError(`priceScale: ${NO_CHOICE}`);
+  if (!isObject(choice)) {
+    throw new TypeError(`priceScale: ${NO_CHOICE}`);
+  }
   const unknown = Object.keys(choice).find((name) => !(name in FIELDS));
-  if (unknown !== undefined) throw new TypeError(`priceScale: unknown field "${unknown}"`);
+  if (unknown !== undefined) {
+    throw new TypeError(`priceScale: unknown field "${unknown}"`);
+  }
   const [wrong] = wrongIn(choice);
-  if (wrong) throw new RangeError(`priceScale: ${wrong.why.message}`);
+  if (wrong) {
+    throw new RangeError(`priceScale: ${wrong.why.message}`);
+  }
   const [missing] = notOffered(choice, available);
-  if (missing) throw missing;
+  if (missing) {
+    throw missing;
+  }
   return Object.fromEntries(said(choice).map((name) => [name, (choice as ScaleChoice)[name]]));
 }
 
@@ -118,9 +135,13 @@ export function changesOf(choice: unknown, available: Offered): ScaleChoice {
  * for one in which nothing can be used.
  */
 export function readChoice(value: unknown): ScaleChoice {
-  if (!isObject(value) || Array.isArray(value)) throw new TypeError(NO_CHOICE);
+  if (!isObject(value) || Array.isArray(value)) {
+    throw new TypeError(NO_CHOICE);
+  }
   const wrong = wrongIn(value);
-  if (wrong[0] && wrong.length === said(value).length) throw wrong[0].why;
+  if (wrong[0] && wrong.length === said(value).length) {
+    throw wrong[0].why;
+  }
   return value;
 }
 
@@ -140,7 +161,9 @@ export function startingChoice(
     // Null: nothing was saved. As JSON, because it can be a draft of a state library, whose fields can no longer be read.
     const given: unknown =
       typeof initial === 'function' ? initial : JSON.parse(JSON.stringify(initial === undefined ? {} : initial));
-    if (!isObject(given) || Array.isArray(given)) throw new TypeError(NO_CHOICE);
+    if (!isObject(given) || Array.isArray(given)) {
+      throw new TypeError(NO_CHOICE);
+    }
     const wrong = wrongIn(given);
     const choice: ScaleChoice = Object.fromEntries(
       Object.entries(given).filter(([name]) => !wrong.some((each) => each.name === name)),

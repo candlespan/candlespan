@@ -37,7 +37,9 @@ export function defineLive<const Id extends string, const D extends InputDefinit
   const calculate: Defined<Id, D>['calculate'] = (bars, inputs, about) => {
     const memory = new Memory();
     const plots = whole(bars, inputs, about, memory);
-    if (memory.flaw) throw new Error(memory.flaw);
+    if (memory.flaw) {
+      throw new Error(memory.flaw);
+    }
     return plots;
   };
   setFormula(calculate as Indicator['calculate'], (reachOf ? formula : whole) as Formula);

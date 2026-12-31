@@ -151,7 +151,9 @@ export class Surroundings {
   set(elements: Elements): void {
     this.wanted = elements;
     // An element that enters or leaves the page can run code, and that may change the modules. The newest list wins.
-    if (this.arranging) return;
+    if (this.arranging) {
+      return;
+    }
     this.arranging = true;
     try {
       for (let done: Elements | undefined; done !== this.wanted && !this.destroyed;) {
@@ -176,8 +178,11 @@ export class Surroundings {
         // Not only with the next frame: a module can give the focus at once, and the browser scrolls to where that is now.
         this.layOut();
         this.resized.disconnect();
-        if (end.length + left.length + side.length > 0)
-          for (const each of [this.grid, ...(this.place ? [this.place.page] : [])]) this.resized.observe(each);
+        if (end.length + left.length + side.length > 0) {
+          for (const each of [this.grid, ...(this.place ? [this.place.page] : [])]) {
+            this.resized.observe(each);
+          }
+        }
         const { inRow } = this;
         const ends = end.length ? [this.end] : [];
         arrange(this.end, this.joined(inRow ? end : ledBy(end), inRow));
@@ -188,15 +193,21 @@ export class Surroundings {
         this.fill(this.over, [...new Set(over)]);
         this.fillPage(inPage);
         // Moving it took the focus.
-        if (focused?.isConnected && focusedIn(this.chart) !== focused) focused.focus({ preventScroll: true });
+        if (focused?.isConnected && focusedIn(this.chart) !== focused) {
+          focused.focus({ preventScroll: true });
+        }
       }
     } catch (error) {
       // Moving the chart takes the focus from it, and the page may destroy the chart when it hears of that.
-      if (!this.destroyed) throw error;
+      if (!this.destroyed) {
+        throw error;
+      }
     } finally {
       this.arranging = false;
       // Again: what was going on may have put something back.
-      if (this.destroyed) this.destroy();
+      if (this.destroyed) {
+        this.destroy();
+      }
     }
   }
 
@@ -214,8 +225,11 @@ export class Surroundings {
   setHeight(height: number): void {
     this.height = height;
     // In the page whoever has put them there measures.
-    if (!this.place)
-      for (const part of [this.row, this.dock]) part.style.setProperty('--candlespan-height', `${height}px`);
+    if (!this.place) {
+      for (const part of [this.row, this.dock]) {
+        part.style.setProperty('--candlespan-height', `${height}px`);
+      }
+    }
   }
 
   destroy(): void {
@@ -223,21 +237,28 @@ export class Surroundings {
     this.resized.disconnect();
     this.place?.holder.remove();
     this.grid.remove();
-    for (const holder of this.inPage.values()) holder.remove();
+    for (const holder of this.inPage.values()) {
+      holder.remove();
+    }
   }
 
   private fill(part: HTMLElement, children: readonly HTMLElement[]): void {
     const { grid, row, over, place } = this;
     const parent = place && part !== over ? place.holder : grid;
-    if (!children.length) part.remove();
-    else if (part.parentNode !== parent) part === row ? parent.prepend(part) : parent.append(part);
+    if (!children.length) {
+      part.remove();
+    } else if (part.parentNode !== parent) {
+      part === row ? parent.prepend(part) : parent.append(part);
+    }
     arrange(part, children);
   }
 
   private fillPage(wanted: Elements['inPage']): void {
     const { inPage } = this;
     for (const [page, holder] of inPage) {
-      if (wanted.has(page)) continue;
+      if (wanted.has(page)) {
+        continue;
+      }
       inPage.delete(page);
       holder.remove();
     }
@@ -258,12 +279,17 @@ export class Surroundings {
     for (const element of new Set(elements)) {
       const { kind } = element.dataset;
       const last = runs.at(-1);
-      if (kind && (inRow ? last?.[0]!.dataset.kind === kind : last?.[0]!.dataset.kind)) last!.push(element);
-      else runs.push([element]);
+      if (kind && (inRow ? last?.[0]!.dataset.kind === kind : last?.[0]!.dataset.kind)) {
+        last!.push(element);
+      } else {
+        runs.push([element]);
+      }
     }
     return runs.map((run) => {
       const [first] = run as [HTMLElement];
-      if (run.length === 1) return first;
+      if (run.length === 1) {
+        return first;
+      }
       const capsule = this.capsules.get(first) ?? createCapsule({ 'data-part': 'capsule' });
       this.capsules.set(first, capsule);
       // One that is wider than the chart breaks as the row does. In the dock `more` or a push shows the rest.
@@ -278,8 +304,11 @@ export class Surroundings {
 
   private fillLeft(elements: readonly HTMLElement[]): void {
     const { chart, grid, left } = this;
-    if (!elements.length) left.remove();
-    else if (!grid.contains(left)) chart.before(left);
+    if (!elements.length) {
+      left.remove();
+    } else if (!grid.contains(left)) {
+      chart.before(left);
+    }
     left.style.display = this.beside && !this.place ? 'flex' : 'none';
     arrange(left, [...new Set(elements)]);
   }
@@ -287,13 +316,18 @@ export class Surroundings {
   /** What has come last stands on top, whatever the order of the modules is: nothing opens below what was there before. */
   private fillSide(elements: readonly HTMLElement[]): void {
     const { chart, grid, side } = this;
-    if (!elements.length) side.remove();
-    else if (!grid.contains(side)) chart.after(side);
+    if (!elements.length) {
+      side.remove();
+    } else if (!grid.contains(side)) {
+      chart.after(side);
+    }
     const before = ([...side.children] as HTMLElement[]).filter((element) => elements.includes(element));
     const came = elements.filter((element) => !before.includes(element)).reverse();
     arrange(side, [...new Set([...came, ...before])]);
     // The browser would keep what is in sight there.
-    if (came.length) side.scrollTop = 0;
+    if (came.length) {
+      side.scrollTop = 0;
+    }
   }
 
   /** Whether it is another one than before. */
@@ -302,7 +336,9 @@ export class Surroundings {
     // In a hidden chart everything stays where it is.
     const beside = width ? width >= MIN_WIDTH_BESIDE : this.beside;
     const inRow = rowWidth ? rowWidth >= MIN_WIDTH_BESIDE : this.inRow;
-    if (beside === this.beside && inRow === this.inRow) return false;
+    if (beside === this.beside && inRow === this.inRow) {
+      return false;
+    }
     this.beside = beside;
     this.inRow = inRow;
     this.grid.style.gridTemplate = beside ? BESIDE : BELOW;
@@ -314,18 +350,27 @@ export class Surroundings {
 
   private show(visible: boolean): void {
     const { chart, grid } = this;
-    if (visible === grid.contains(chart)) return;
+    if (visible === grid.contains(chart)) {
+      return;
+    }
     const active = focusedIn(chart);
     const focused = chart.contains(active) ? (active as HTMLElement) : null;
     const ring = chart.querySelector<HTMLElement>('[data-part=focus-ring]');
     const ringHidden = ring?.style.display === 'none';
-    if (visible) chart.replaceWith(grid);
-    else grid.replaceWith(chart);
-    if (visible) grid.append(chart);
+    if (visible) {
+      chart.replaceWith(grid);
+    } else {
+      grid.replaceWith(chart);
+    }
+    if (visible) {
+      grid.append(chart);
+    }
     chart.style.gridArea = visible ? 'chart' : '';
     // Moving it took the focus.
     focused?.focus({ preventScroll: true });
     // That can count as focus by keyboard, and somebody who has pressed the chart with a mouse had no ring.
-    if (ringHidden) ring!.style.display = 'none';
+    if (ringHidden) {
+      ring!.style.display = 'none';
+    }
   }
 }

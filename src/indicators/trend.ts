@@ -95,12 +95,16 @@ export const supertrend = /* @__PURE__ */ defineLive({
       const before = own.count ? own.before : close;
       const isSettled = own.count++ > SETTLED * length;
       own.before = close;
-      if (Number.isNaN(distance)) return void (values.push(NaN), colors.push(null));
+      if (Number.isNaN(distance)) {
+        return void (values.push(NaN), colors.push(null));
+      }
       own.upperIsKnown ||= isSettled && before > own.upper;
       own.lowerIsKnown ||= isSettled && before < own.lower;
       own.upper = before > own.upper ? middle + distance : Math.min(own.upper, middle + distance);
       own.lower = before < own.lower ? middle - distance : Math.max(own.lower, middle - distance);
-      if (own.isUp ? close < own.lower : close > own.upper) own.isUp = !own.isUp;
+      if (own.isUp ? close < own.lower : close > own.upper) {
+        own.isUp = !own.isUp;
+      }
       values.push(own.upperIsKnown && own.lowerIsKnown ? (own.isUp ? own.lower : own.upper) : NaN);
       colors.push(own.isUp ? null : 'downColor');
     });
@@ -185,13 +189,17 @@ export const parabolicSar = /* @__PURE__ */ defineLive({
       own.ways = complete ? [startOf(isUp)] : [startOf(isUp), startOf(!isUp)];
     }
     const [one, other] = own.ways.map((way) => stops(all, way, step, most));
-    if (one) own.ways = other && !isSame(one.next, other.next) ? [one.next, other.next] : [one.next];
+    if (one) {
+      own.ways = other && !isSame(one.next, other.next) ? [one.next, other.next] : [one.next];
+    }
     // Until both go on alike, a later bar can part them again, and then none of the stops before it is certain.
     memory.isOpen = !complete && own.ways.length !== 1;
     const { values = [] } = one ?? {};
     // Once both ways have come to the same stops, neither matters.
     let same = other ? values.length : 0;
-    while (same > 0 && values[same - 1] === other!.values[same - 1]) same--;
+    while (same > 0 && values[same - 1] === other!.values[same - 1]) {
+      same--;
+    }
     return { value: [...none, ...values.map((each, i) => (i < same ? NaN : each))] };
   },
 });

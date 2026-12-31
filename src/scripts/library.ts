@@ -51,48 +51,70 @@ export class Library {
 
   /** The first call also begins to watch the storage. */
   load(): void {
-    if (this.isDestroyed) return;
+    if (this.isDestroyed) {
+      return;
+    }
     const before = this.request;
     const request = (this.request = new AbortController());
-    if (before) before.abort();
-    else
+    if (before) {
+      before.abort();
+    } else {
       this.watching(() => {
         this.unwatch = this.storage.watch?.(() => this.load());
-        if (this.isDestroyed) this.unwatch?.();
+        if (this.isDestroyed) {
+          this.unwatch?.();
+        }
       });
+    }
     // Whoever hears of any of this can call `load` or `destroy`, and the state is no longer ours then.
-    if (request.signal.aborted) return;
-    if (this.current.status === 'failed') this.set({ ...NOTHING, status: 'loading' });
-    if (!request.signal.aborted) void this.ask(request);
+    if (request.signal.aborted) {
+      return;
+    }
+    if (this.current.status === 'failed') {
+      this.set({ ...NOTHING, status: 'loading' });
+    }
+    if (!request.signal.aborted) {
+      void this.ask(request);
+    }
   }
 
   /** This version is stored now. A list that is on its way was asked for before that, so it is asked for again. */
   put(script: StoredScript): void {
     const found = checkedScript(script);
-    if ('flaw' in found) return this.load();
+    if ('flaw' in found) {
+      return this.load();
+    }
     const { id } = script;
     const isNew = !this.checked.some((each) => each.script.id === id);
     this.checked = isNew
       ? [...this.checked, found]
       : this.checked.map((each) => (each.script.id === id ? found : each));
     this.set({ ...this.current, groups: this.groups(), scripts: this.checked.map((each) => each.script) });
-    if (this.isAsking) this.load();
+    if (this.isAsking) {
+      this.load();
+    }
   }
 
   /** It is stored no longer. */
   drop(id: ScriptId): void {
     this.checked = this.checked.filter(({ script }) => script.id !== id);
     this.set({ ...this.current, groups: this.groups(), scripts: this.checked.map(({ script }) => script) });
-    if (this.isAsking) this.load();
+    if (this.isAsking) {
+      this.load();
+    }
   }
 
   /** The groups again, with other studies or another title. */
   renew(): void {
-    if (this.checked.length) this.set({ ...this.current, groups: this.groups() });
+    if (this.checked.length) {
+      this.set({ ...this.current, groups: this.groups() });
+    }
   }
 
   destroy(): void {
-    if (this.isDestroyed) return;
+    if (this.isDestroyed) {
+      return;
+    }
     this.isDestroyed = true;
     this.request?.abort();
     this.watching(() => this.unwatch?.());
@@ -120,12 +142,16 @@ export class Library {
     try {
       list = checkedList(await this.storage.load(signal));
     } catch (cause) {
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        return;
+      }
       stop();
       this.isAsking = false;
       return this.fail(cause);
     }
-    if (signal.aborted) return;
+    if (signal.aborted) {
+      return;
+    }
     stop();
     this.isAsking = false;
     this.take(list);
@@ -135,11 +161,15 @@ export class Library {
     if (checked) {
       this.checked = checked;
       this.set({ status: 'ready', problem, groups: this.groups(), scripts: checked.map(({ script }) => script) });
-    } else if (this.current.status === 'ready')
+    } else if (this.current.status === 'ready') {
       this.fail(new Error(translate(undefined, problem!.text, problem!.values)));
-    else this.set({ ...NOTHING, status: 'failed', problem });
+    } else {
+      this.set({ ...NOTHING, status: 'failed', problem });
+    }
     for (const flaw of flaws) {
-      if (this.told.has(flaw)) continue;
+      if (this.told.has(flaw)) {
+        continue;
+      }
       this.told.add(flaw);
       this.around.report(new Error(flaw));
     }
@@ -147,7 +177,9 @@ export class Library {
 
   /** The last list stays. */
   private fail(cause: unknown): void {
-    if (this.current.status !== 'ready') this.set({ ...NOTHING, status: 'failed' });
+    if (this.current.status !== 'ready') {
+      this.set({ ...NOTHING, status: 'failed' });
+    }
     this.around.report(because('"load" failed', cause));
   }
 

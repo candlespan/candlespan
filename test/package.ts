@@ -37,7 +37,9 @@ try {
 
   // Each in a run of its own: whether a type fits can depend on what the compiler has seen before.
   const tests = globSync('{*,declared/*}.{ts,tsx}', { cwd: TESTS });
-  for (const folder of ['declared', 'vue', 'svelte']) mkdirSync(join(app, folder));
+  for (const folder of ['declared', 'vue', 'svelte']) {
+    mkdirSync(join(app, folder));
+  }
   for (const test of tests) {
     writeFileSync(join(app, test), asInApp(join(TESTS, test)));
     writeFileSync(join(app, `${test}.json`), JSON.stringify({ compilerOptions: OPTIONS, files: [basename(test)] }));
@@ -62,13 +64,15 @@ try {
     return tests.map((test) => ({ test, version, ...tscOf(tsc, test, `${version}-${test}`) }));
   });
   // What a template sees, with the one version that can read it.
-  for (const test of globSync('{vue/*.vue,svelte/*.svelte}', { cwd: TESTS }))
+  for (const test of globSync('{vue/*.vue,svelte/*.svelte}', { cwd: TESTS })) {
     writeFileSync(join(app, test), asInApp(join(TESTS, test)));
-  for (const name of ['vue', 'svelte'])
+  }
+  for (const name of ['vue', 'svelte']) {
     writeFileSync(
       join(app, `${name}.json`),
       JSON.stringify({ compilerOptions: { ...OPTIONS, rootDir: '.' }, include: [name] }),
     );
+  }
   const { vue, svelte } = templateCompilers();
   const out = join(app, 'out/vue');
   runs.push({ test: 'vue', version: 'vue-tsc', out, command: [...vue('vue.json'), '--outDir', out] });
@@ -87,10 +91,11 @@ try {
         const internal = globSync('**/*.d.ts', { cwd: out }).filter((file) =>
           readFileSync(join(out, file), 'utf8').includes('@candlespan/core/internal/'),
         );
-        if (internal.length)
+        if (internal.length) {
           throw Object.assign(new Error(), {
             stdout: `an internal file of the core is named in ${internal.join(', ')}`,
           });
+        }
         console.log(`ok ${test}, ${version}`);
       } catch (error) {
         failed = true;
@@ -102,4 +107,6 @@ try {
 } finally {
   rmSync(app, { recursive: true });
 }
-if (failed) process.exitCode = 1;
+if (failed) {
+  process.exitCode = 1;
+}

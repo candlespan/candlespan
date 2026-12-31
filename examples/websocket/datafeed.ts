@@ -18,7 +18,9 @@ export function createDatafeed(server: string): Datafeed {
   async function get<T>(path: string, signal: AbortSignal): Promise<T> {
     const response = await fetch(base + path, { signal, cache: 'no-store' }).catch(() => null);
     // Traders read this text on the chart.
-    if (!response?.ok) throw new Error('No prices at the moment');
+    if (!response?.ok) {
+      throw new Error('No prices at the moment');
+    }
     return response.json() as Promise<T>;
   }
 
@@ -27,7 +29,9 @@ export function createDatafeed(server: string): Datafeed {
 
     getBars({ symbol, interval, before, limit }, signal) {
       const query = new URLSearchParams({ symbol: symbol.id, interval, limit: String(limit) });
-      if (before !== undefined) query.set('before', String(before));
+      if (before !== undefined) {
+        query.set('before', String(before));
+      }
       return get<Bar[]>(`/bars?${query}`, signal);
     },
 
@@ -55,7 +59,9 @@ function follow(url: string, { onBar, onDisconnect, onReconnect }: LiveHandlers)
       } catch {
         return lost(); // to skip it could leave an old price on the chart
       }
-      if (message.type === 'bar') onBar(message.bar);
+      if (message.type === 'bar') {
+        onBar(message.bar);
+      }
       if (message.type === 'ready') {
         pause = 1000;
         onReconnect(); // the chart is live again once it has asked `getBars` for what it has missed

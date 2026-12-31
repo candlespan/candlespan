@@ -56,14 +56,17 @@ export const isSource = (each: object): each is IndicatorSource => 'prefix' in e
 export function checkPrefixes(available: readonly ({ readonly id: string } | IndicatorSource)[]): void {
   const prefixes = available.filter(isSource).map(({ prefix }) => prefix);
   prefixes.forEach((prefix, i) => {
-    if (!prefix || typeof prefix !== 'string') throw new TypeError('A list in "available" needs a prefix for its ids');
+    if (!prefix || typeof prefix !== 'string') {
+      throw new TypeError('A list in "available" needs a prefix for its ids');
+    }
     // Also where one goes on after the other: an id that begins with both would belong to two.
     if (prefixes.some((other, j) => j !== i && prefix.startsWith(other))) {
       throw new RangeError(`Two lists in "available" have ids that begin with "${prefix}"`);
     }
     for (const each of available) {
-      if (!isSource(each) && each.id.startsWith(prefix))
+      if (!isSource(each) && each.id.startsWith(prefix)) {
         throw new RangeError(`Indicator "${each.id}" has the prefix "${prefix}" of a list`);
+      }
     }
   });
 }
@@ -91,7 +94,9 @@ export const UNREADABLE: UsableState = {
 };
 
 function checkedUnfinished({ id, name, note }: Unfinished): Unfinished {
-  if (typeof name !== 'string' || !isShownText(note)) throw new TypeError(`Indicator "${id}": needs a name and a note`);
+  if (typeof name !== 'string' || !isShownText(note)) {
+    throw new TypeError(`Indicator "${id}": needs a name and a note`);
+  }
   return { id, name, note };
 }
 
@@ -102,8 +107,9 @@ export function usableState(
   leaveOut: (cause: unknown) => void,
 ): UsableState {
   const texts = [missing, ...(problem === undefined ? [] : [problem]), ...groups.map(({ title }) => title)];
-  if (!['loading', 'ready', 'failed'].includes(status) || !texts.every(isShownText))
+  if (!['loading', 'ready', 'failed'].includes(status) || !texts.every(isShownText)) {
     throw new TypeError('its state has a wrong shape');
+  }
   const definitions = new Map<string, LaterIndicator>();
   const unfinished = new Map<string, Unfinished>();
   const refused = new Set<unknown>();
@@ -117,10 +123,12 @@ export function usableState(
       try {
         ({ id } = entry);
         const checked = check(entry);
-        if (!checked.id.startsWith(prefix))
+        if (!checked.id.startsWith(prefix)) {
           throw new RangeError(`Indicator "${checked.id}": its id does not begin with "${prefix}"`);
-        if (definitions.has(checked.id) || unfinished.has(checked.id))
+        }
+        if (definitions.has(checked.id) || unfinished.has(checked.id)) {
           throw new RangeError(`Indicator "${checked.id}": its id is there twice`);
+        }
         into.set(checked.id, checked);
         return [checked];
       } catch (cause) {
@@ -134,7 +142,9 @@ export function usableState(
     title,
     indicators: take(indicators, checkedLater, definitions),
   }));
-  for (const group of groups) take(group.unfinished ?? [], checkedUnfinished, unfinished);
+  for (const group of groups) {
+    take(group.unfinished ?? [], checkedUnfinished, unfinished);
+  }
   return {
     status,
     problem,

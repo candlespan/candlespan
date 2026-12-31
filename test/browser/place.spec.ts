@@ -118,8 +118,9 @@ test('custom properties of the page move a list, so controls can also stand in a
     const { style } = document.querySelector('header')!;
     Object.assign(style, { flexDirection: 'column', width: '56px' });
     document.body.style.margin = '0';
-    for (const [name, value] of Object.entries({ top: '8px', left: '64px', width: '300px' }))
+    for (const [name, value] of Object.entries({ top: '8px', left: '64px', width: '300px' })) {
       style.setProperty(`--candlespan-popup-${name}`, value);
+    }
   });
   // Only the icon is left.
   await expect(type(page)).toHaveText('');
@@ -136,7 +137,9 @@ test('`place` can change while the chart runs, and the focus is not lost', async
       string,
       Update
     >;
-    for (const each of [chartType, priceScale, indicators]) each!.update({ place: 'end' });
+    for (const each of [chartType, priceScale, indicators]) {
+      each!.update({ place: 'end' });
+    }
     symbolSearch!.update({ place: undefined });
     news!.update({ place: undefined });
   });

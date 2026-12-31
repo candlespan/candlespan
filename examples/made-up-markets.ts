@@ -93,9 +93,15 @@ type Span = readonly [from: number, to: number];
 
 /** `day` is midnight in UTC, which stands for midnight at the exchange. Null: it is closed then. */
 function sessionOf({ session, timezone, since }: Market, day: number): Span | null {
-  if (day < Date.parse(since)) return null;
-  if (!session) return [fromZoned(day, timezone), fromZoned(day + DAY, timezone)];
-  if ([0, 6].includes(new Date(day).getUTCDay())) return null;
+  if (day < Date.parse(since)) {
+    return null;
+  }
+  if (!session) {
+    return [fromZoned(day, timezone), fromZoned(day + DAY, timezone)];
+  }
+  if ([0, 6].includes(new Date(day).getUTCDay())) {
+    return null;
+  }
   const [open, close] = session.map((clock) => fromZoned(day + Date.parse(`1970-01-01T${clock}Z`), timezone)) as [
     number,
     number,
@@ -109,14 +115,19 @@ function barsFrom(market: Market, interval: Interval, day: number, now: number, 
   const sessions = Array.from({ length: isWeek ? 7 : 1 }, (_, i) => sessionOf(market, day + i * DAY)).filter(
     (each) => each !== null && each[0] <= now,
   ) as Span[];
-  if (!sessions.length) return [];
-  if (isWeek || interval === '1D') return [barOf(market, day, sessions, now)];
+  if (!sessions.length) {
+    return [];
+  }
+  if (isWeek || interval === '1D') {
+    return [barOf(market, day, sessions, now)];
+  }
   const [[open, close]] = sessions as [Span];
   const step = intervalMs(interval);
   const bars: Bar[] = [];
   const first = open + Math.max(0, Math.ceil((after - open) / step) - 1) * step;
-  for (let time = first; time < close && time <= now; time += step)
+  for (let time = first; time < close && time <= now; time += step) {
     bars.push(barOf(market, time, [[time, Math.min(time + step, close)]], now));
+  }
   return bars;
 }
 
@@ -158,7 +169,9 @@ export function marketFeed(
   const isCut = new Set<string>();
   const marketOf = (symbol: string) => {
     const market = markets.find((each) => each.symbol === symbol);
-    if (!market) throw new Error(`There are no made-up prices of ${symbol}`);
+    if (!market) {
+      throw new Error(`There are no made-up prices of ${symbol}`);
+    }
     return market;
   };
   /** Where the bars of a moment are, for `barsFrom`. */
@@ -169,17 +182,26 @@ export function marketFeed(
     const before = clock;
     clock += STEP;
     for (const { symbol, interval, handlers } of live) {
-      if (isCut.has(symbol.id)) continue;
+      if (isCut.has(symbol.id)) {
+        continue;
+      }
       const market = marketOf(symbol.id);
       const day = dayOf(market, interval, clock);
       const known = new Set(barsFrom(market, interval, day, before, before).map((bar) => JSON.stringify(bar)));
       // Two when one has ended, and none while the market is closed.
-      for (const bar of barsFrom(market, interval, day, clock, before))
-        if (!known.has(JSON.stringify(bar))) handlers.onBar(bar);
+      for (const bar of barsFrom(market, interval, day, clock, before)) {
+        if (!known.has(JSON.stringify(bar))) {
+          handlers.onBar(bar);
+        }
+      }
     }
   };
   const tell = (symbol: string, how: 'onDisconnect' | 'onReconnect') => {
-    for (const each of live) if (each.symbol.id === symbol) each.handlers[how]();
+    for (const each of live) {
+      if (each.symbol.id === symbol) {
+        each.handlers[how]();
+      }
+    }
   };
 
   return {
@@ -188,7 +210,9 @@ export function marketFeed(
       return { id: symbol, name: symbol, tickSize, timezone, intervals: INTERVALS };
     },
     async getBars({ symbol, interval, before = Infinity, limit }, signal) {
-      if (delay) await wait(delay, signal);
+      if (delay) {
+        await wait(delay, signal);
+      }
       const market = marketOf(symbol.id);
       const step = parseInterval(interval).unit === 'W' ? 7 * DAY : DAY;
       let bars: Bar[] = [];
@@ -205,12 +229,17 @@ export function marketFeed(
     subscribeBars(request, handlers) {
       const own = { ...request, handlers };
       live.add(own);
-      if (isCut.has(request.symbol.id))
+      if (isCut.has(request.symbol.id)) {
         queueMicrotask(() => live.has(own) && isCut.has(request.symbol.id) && handlers.onDisconnect());
-      if (tick) timer ??= setInterval(goOn, tick);
+      }
+      if (tick) {
+        timer ??= setInterval(goOn, tick);
+      }
       return () => {
         live.delete(own);
-        if (live.size) return;
+        if (live.size) {
+          return;
+        }
         clearInterval(timer);
         timer = undefined;
       };
@@ -220,7 +249,9 @@ export function marketFeed(
       tell(symbol, 'onDisconnect');
     },
     heal(symbol) {
-      if (isCut.delete(symbol)) tell(symbol, 'onReconnect');
+      if (isCut.delete(symbol)) {
+        tell(symbol, 'onReconnect');
+      }
     },
   };
 }

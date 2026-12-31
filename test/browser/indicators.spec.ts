@@ -124,14 +124,18 @@ test('bars in pages of 20: a gap until enough of them are loaded, then the value
     feed.pages.push(pages[1]!, third, ...pages.slice(3));
     const row = () => box.querySelector('[data-part=legend-row]')?.textContent;
     const until = async (done: () => boolean) => {
-      while (!done()) await new Promise(requestAnimationFrame);
+      while (!done()) {
+        await new Promise(requestAnimationFrame);
+      }
       return row();
     };
     const { loader } = chart as unknown as { loader: { bars: unknown[]; complete: boolean } };
     const early = await until(() => loader.bars.length === 40 && row() !== undefined);
     release(pages[2]!);
     await until(() => loader.bars.length >= 200);
-    for (let i = 0; i < 30; i++) await new Promise(requestAnimationFrame);
+    for (let i = 0; i < 30; i++) {
+      await new Promise(requestAnimationFrame);
+    }
     const inputs = { length: 20, color: '#000000', width: 1 };
     const whole = ema.calculate(bars, inputs, {
       complete: true,
@@ -156,7 +160,9 @@ test('an RSI of a price that stands still comes without scrolling, also when a p
     const bars = generateBars(1000);
     const { close } = bars[749]!;
     // No trade in the last 250.
-    for (let i = 750; i < 1000; i++) bars[i] = { time: bars[i]!.time, open: close, high: close, low: close, close };
+    for (let i = 750; i < 1000; i++) {
+      bars[i] = { time: bars[i]!.time, open: close, high: close, low: close, close };
+    }
     const pages = [bars.slice(700), bars.slice(400, 700), bars.slice(100, 400), bars.slice(0, 100)];
     window.chart = mount({
       pages,
@@ -165,7 +171,9 @@ test('an RSI of a price that stands still comes without scrolling, also when a p
   });
   await expect.poll(() => rows(page)).toEqual([expect.stringMatching(/^RSI 14\d+\.\d$/)]);
   // And no more than it needs.
-  for (let i = 0; i < 10; i++) await nextFrame(page);
+  for (let i = 0; i < 10; i++) {
+    await nextFrame(page);
+  }
   expect(await page.evaluate(() => window.chart.feed.calls.filter((call) => call.startsWith('bars')))).toHaveLength(2);
   expect(await errors(page)).toEqual([]);
 });

@@ -8,7 +8,9 @@ export interface HighLowOptions {
 /** Throws for a wrong option, before anything has changed. */
 function lengthOf({ length = 20, ...others }: HighLowOptions): number {
   const [unknown] = Object.keys(others);
-  if (unknown !== undefined) throw new TypeError(`highLow: unknown option "${unknown}"`);
+  if (unknown !== undefined) {
+    throw new TypeError(`highLow: unknown option "${unknown}"`);
+  }
   if (!Number.isInteger(length) || length < 1) {
     throw new RangeError(`highLow: "length" has to be a whole number from 1 on, not ${length}`);
   }
@@ -33,7 +35,9 @@ export function highLow(
       const search = () => {
         found = null;
         // There are older bars, and one of them can be higher than all that are loaded.
-        if (bars.length < length && !complete) return;
+        if (bars.length < length && !complete) {
+          return;
+        }
         const first = Math.max(0, bars.length - length);
         let [high, low] = [-Infinity, Infinity];
         for (const bar of bars.slice(first)) {
@@ -58,9 +62,13 @@ export function highLow(
         },
         range: (_from, to) => (found && to >= found.first ? { min: found.low, max: found.high } : null),
         draw(painter, { barWidth, theme, width, x, y }) {
-          if (!found) return;
+          if (!found) {
+            return;
+          }
           const left = x(found.first) - barWidth / 2;
-          for (const price of [found.high, found.low]) painter.rect(left, y(price), width - left, 1, theme.crosshair);
+          for (const price of [found.high, found.low]) {
+            painter.rect(left, y(price), width - left, 1, theme.crosshair);
+          }
         },
         legend: legendRows(() => ({
           label: `${text('High/Low')} ${length}`,

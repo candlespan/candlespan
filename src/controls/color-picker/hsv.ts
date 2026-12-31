@@ -32,6 +32,8 @@ export function toHsv(hex: string, was: Hsv = { hue: 0, saturation: 0, brightnes
 /** '#rrggbb' of what was typed, also without the '#' and with three digits. */
 export function readHex(typed: string): string | null {
   const digits = /^\s*#?([\da-f]{6}|[\da-f]{3})\s*$/i.exec(typed)?.[1]?.toLowerCase();
-  if (!digits) return null;
+  if (!digits) {
+    return null;
+  }
   return `#${digits.length === 3 ? digits.replace(/./g, '$&$&') : digits}`;
 }

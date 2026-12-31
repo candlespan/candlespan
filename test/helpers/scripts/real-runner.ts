@@ -13,7 +13,7 @@ export class RealRunner implements Runner {
   async run(request: ScriptRequest, given: ScriptText): Promise<unknown> {
     this.requests.push(request);
     const made = 'code' in given ? given : compiled(given.source);
-    if ('problem' in made)
+    if ('problem' in made) {
       return {
         type: 'problem',
         problem: made.problem,
@@ -21,6 +21,7 @@ export class RealRunner implements Runner {
         column: made.problem.column,
         again: 'bars',
       };
+    }
     const { code } = made;
     const { bars, isTrial, describe, inputs, symbol, interval } = request;
     const calendar = calendarOf(symbol.timezone, interval);
@@ -34,13 +35,14 @@ export class RealRunner implements Runner {
       { inputs: isTrial ? null : (inputs as Record<string, number>), market, describe },
       FIRST,
     );
-    if ('values' in walked)
+    if ('values' in walked) {
       return {
         type: 'values',
         values: walked.values,
         ...(walked.definition !== undefined && { definition: walked.definition, code }),
         warmup: 0,
       };
+    }
     const { text, values, line } = walked.problem;
     return { type: 'problem', problem: { text, values }, line, again: 'bars' };
   }

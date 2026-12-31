@@ -20,9 +20,12 @@ export interface ContextMenuOptions {
 export function contextMenu(options: ContextMenuOptions = {}): ChartModule<'contextMenu'> {
   const { change, ...rest } = options;
   const [unknown] = Object.keys(rest);
-  if (unknown !== undefined) throw new TypeError(`contextMenu: unknown option "${unknown}"`);
-  if (change !== undefined && typeof change !== 'function')
+  if (unknown !== undefined) {
+    throw new TypeError(`contextMenu: unknown option "${unknown}"`);
+  }
+  if (change !== undefined && typeof change !== 'function') {
     throw new TypeError('contextMenu: "change" must be a function');
+  }
   return {
     name: 'contextMenu',
     attach(chart) {
@@ -32,7 +35,9 @@ export function contextMenu(options: ContextMenuOptions = {}): ChartModule<'cont
       let about: string | undefined;
       chart.watch(({ symbol, interval, language }) => {
         const now = JSON.stringify([symbol, interval, language]);
-        if (now !== about) menus.close();
+        if (now !== about) {
+          menus.close();
+        }
         about = now;
       });
       return () => menus.end();

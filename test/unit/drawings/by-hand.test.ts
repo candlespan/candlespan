@@ -34,7 +34,9 @@ test('Enter sets the point where the mouse is, and a mouse that clicks counts wh
 test('the keys move the crosshair to the edge of the plot and not out of it', () => {
   const chart = withTool('horizontal-line');
   chart.over(445, 7);
-  for (let i = 0; i < 3; i++) chart.key('ArrowUp', { shiftKey: true });
+  for (let i = 0; i < 3; i++) {
+    chart.key('ArrowUp', { shiftKey: true });
+  }
   chart.key('ArrowUp');
   chart.key('Enter');
   const [[index, price] = []] = pointsOf(chart);

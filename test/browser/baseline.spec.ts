@@ -40,7 +40,9 @@ test('it asks for a price first, and draws around it', async ({ page }) => {
   expect(await shownType(page)).toBe('baseline');
   await expect(row(page)).toContainText(`Baseline${last}`);
   await expect(typeButton(page)).toBeFocused();
-  for (const color of [dark.up, dark.down]) expect(await colored(page, color)).toBeGreaterThan(100);
+  for (const color of [dark.up, dark.down]) {
+    expect(await colored(page, color)).toBeGreaterThan(100);
+  }
   await expect(page.locator('body > div')).toHaveScreenshot('baseline.png', { threshold: 0.05 });
   expect(await saved(page)).toMatchObject([{ id: 'baseline', level: { price: Number(last) } }]);
   expect(await errors(page)).toEqual([]);
@@ -134,8 +136,9 @@ test.describe('with a finger at 390 px, in Polish', () => {
     await item(page, 'Linia bazowa').tap();
     await expect(menu(page)).toHaveCount(0);
     expect(await isInside(page, 'dialog')).toBe(true);
-    for (const part of [price(page), form(page).getByRole('button', { name: 'Ustaw' })])
+    for (const part of [price(page), form(page).getByRole('button', { name: 'Ustaw' })]) {
       expect((await part.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
     await price(page).fill('99,5');
     await expect(page.locator('body > div')).toHaveScreenshot('baseline-phone.png', { threshold: 0.05 });
     await form(page).getByRole('button', { name: 'Ustaw' }).tap();

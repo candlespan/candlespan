@@ -56,8 +56,11 @@ test('a tool that is picked with a key, or from code, is on the button of its gr
     page.evaluate((what) => {
       const { drawings } = window.chart.chart.modules as unknown as { drawings: DrawingsApi };
       const { drawingTools } = window.harness;
-      if (what === 'use') drawings.use('arrow');
-      else drawings.update({ available: drawingTools.filter(({ id }) => !['arrow', 'rectangle'].includes(id)) });
+      if (what === 'use') {
+        drawings.use('arrow');
+      } else {
+        drawings.update({ available: drawingTools.filter(({ id }) => !['arrow', 'rectangle'].includes(id)) });
+      }
     }, what);
   await change('use');
   await expect(tool(page, 'Arrow')).toHaveAttribute('aria-pressed', 'true');

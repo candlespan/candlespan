@@ -15,7 +15,9 @@ export const areNames = (value: unknown): value is readonly string[] =>
   Array.isArray(value) && value.every(isText) && new Set(value).size === value.length;
 
 const need = (isRight: boolean, reason: string) => {
-  if (!isRight) throw new TypeError(reason);
+  if (!isRight) {
+    throw new TypeError(reason);
+  }
 };
 
 /** A frozen copy with all of its fields. Throws the reason why it cannot be shown. */
@@ -76,7 +78,9 @@ export interface ReadList {
 /** All of them, or a throw: a part of a list would look like all of it. */
 export function readList(raw: unknown): ReadList {
   const { alerts, rev } = (isObject(raw) ? raw : {}) as Record<string, unknown>;
-  if (!Array.isArray(alerts)) throw new TypeError('expected { alerts } with a list');
+  if (!Array.isArray(alerts)) {
+    throw new TypeError('expected { alerts } with a list');
+  }
   need(isRevision(rev ?? undefined), '"rev" of the list must be a whole number from 0 on');
   const ids = new Set<string>();
   const read = alerts.map((each, i) => {

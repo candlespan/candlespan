@@ -67,7 +67,9 @@ export function createControls(
 
   /** The button of a group is the tool of it that was used last, however it was picked. */
   const groupItem = ({ name: group, tools }: ToolGroup, tool: string | null): BarItem => {
-    if (group !== null && tools.some(({ id }) => id === tool)) used.set(group, tool!);
+    if (group !== null && tools.some(({ id }) => id === tool)) {
+      used.set(group, tool!);
+    }
     const { id, name, icon } = tools.find(({ id }) => id === used.get(group ?? '')) ?? tools[0]!;
     return {
       key: group === null ? `tool/${id}` : `group/${group}`,
@@ -110,7 +112,9 @@ export function createControls(
     // Those that stay are not touched: a row that is empty for a moment goes, and that would end a drag on the chart.
     const differs = row === at ? wanted.findIndex(({ key }, i) => key !== buttons[i]?.key) : 0;
     const stay = differs < 0 ? wanted.length : differs;
-    for (const { remove } of buttons.slice(stay)) remove();
+    for (const { remove } of buttons.slice(stay)) {
+      remove();
+    }
     buttons = [
       ...buttons.slice(0, stay),
       ...wanted.slice(stay).map(({ key, press }) => {
@@ -130,10 +134,14 @@ export function createControls(
     const measure = () => {
       const hasRoom = made.element.offsetWidth > 0;
       // Without a chart around it nobody has asked for it any more.
-      if (left !== made || !made.element.isConnected || hasRoom === made.hasRoom) return;
+      if (left !== made || !made.element.isConnected || hasRoom === made.hasRoom) {
+        return;
+      }
       made.hasRoom = hasRoom;
       // Or it would be there again together with the bar.
-      if (!hasRoom) made.close();
+      if (!hasRoom) {
+        made.close();
+      }
       changed();
     };
     // In the next frame: the row above changes with it, and the browser reports a size that changes while sizes are told as an error.
@@ -234,7 +242,9 @@ export function createControls(
       press: () => panels.toggleList(),
     };
     const withList = all.length || allHidden || panels.isListOpen ? [...ofTools, list] : ofTools;
-    if (!canUndo && !canRedo) return withList;
+    if (!canUndo && !canRedo) {
+      return withList;
+    }
     return [
       ...withList,
       { key: 'undo', label: text('Undo drawing'), icon: UNDO, disabled: !canUndo, press: () => drawings.go('undo') },
@@ -254,7 +264,9 @@ export function createControls(
     const { selected } = drawings.state;
     const shown = drawings.state.drawings.find(({ drawing }) => drawing.key === selected);
     const tool = shown && drawings.toolOf(shown.drawing);
-    if (!canChange || !tool) return bar?.hide();
+    if (!canChange || !tool) {
+      return bar?.hide();
+    }
     bar ??= createBar(chart, drawings, panels);
     bar.show(shown, tool, inputsOf(tool, shown.drawing.inputs), popoverColors(state().theme).clear(WARNING, 4.5));
   };

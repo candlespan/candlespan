@@ -108,7 +108,9 @@ test('false for every part at once: only candles, no room for axes, no error', a
     const canvas = window.chart.canvas('base');
     const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
     const seen = new Set<string>();
-    for (let i = 0; i < data.length; i += 4) seen.add(data.slice(i, i + 3).join());
+    for (let i = 0; i < data.length; i += 4) {
+      seen.add(data.slice(i, i + 3).join());
+    }
     return [...seen].sort();
   });
   expect(colors).toEqual(['0,0,0', '0,255,0', '255,0,0']);
@@ -247,7 +249,9 @@ test('axes, labels and lines go one by one', async ({ page }) => {
       const { data } = window.chart.canvas('overlay').getContext('2d')!.getImageData(0, 0, 744, 472);
       const lines = { column: new Map<number, number>(), row: new Map<number, number>() };
       for (let i = 0; i < data.length; i += 4) {
-        if (data[i + 2]! < 100 || data[i]! > 50) continue;
+        if (data[i + 2]! < 100 || data[i]! > 50) {
+          continue;
+        }
         const [x, y] = [(i / 4) % 744, Math.floor(i / 4 / 744)];
         lines.column.set(x, (lines.column.get(x) ?? 0) + 1);
         lines.row.set(y, (lines.row.get(y) ?? 0) + 1);

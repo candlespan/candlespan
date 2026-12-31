@@ -76,7 +76,9 @@ test('each text that was saved stays with its time, and the same text again take
     storage.save(
       stored({ version, versionId: `v${version}`, basedOn: version > 1 ? `v${version - 1}` : null, source }),
     );
-  for (const [i, source] of ['a', 'b', 'b', 'c'].entries()) await save(i + 1, source);
+  for (const [i, source] of ['a', 'b', 'b', 'c'].entries()) {
+    await save(i + 1, source);
+  }
   // A save that another tab was faster than leaves nothing.
   await save(3, 'late');
   expect(await storage.earlier(first.id, signal)).toEqual([
@@ -107,7 +109,9 @@ test('of 25 texts the newest 21 stay, in the order of their versions, and a scri
     storage.save(
       stored({ version, versionId: `v${version}`, basedOn: version > 1 ? `v${version - 1}` : null, source }),
     );
-  for (let version = 1; version <= 25; version++) await save(version, `text ${version}`);
+  for (let version = 1; version <= 25; version++) {
+    await save(version, `text ${version}`);
+  }
   await save(26, null);
   expect((await storage.earlier(first.id, signal)).map(({ version }) => version)).toEqual(
     Array.from({ length: 21 }, (_, i) => i + 5),

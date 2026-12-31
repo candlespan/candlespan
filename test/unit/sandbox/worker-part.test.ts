@@ -64,7 +64,9 @@ function setup(program: RunnableProgram, { origin = 'null', seal = () => {} } = 
   };
   /** What it has said since the last call, after all tasks. */
   const answers = () => {
-    for (const task of tasks.splice(0)) task();
+    for (const task of tasks.splice(0)) {
+      task();
+    }
     return said.splice(0);
   };
   /** The answer alone: the values, or the text of the problem. */
@@ -101,7 +103,9 @@ test.each<[name: string, changes: Parameters<typeof setup>[1], isOpen: boolean, 
     'sandbox: a text still becomes code',
   ],
 ])('%s: unsafe with the reason, and an order is not answered', (_, changes, isOpen, why) => {
-  if (isOpen) vi.stubGlobal('Function', () => () => {});
+  if (isOpen) {
+    vi.stubGlobal('Function', () => () => {});
+  }
   const { posted, answers, send } = setup(closes, changes);
   expect([answers(), posted]).toEqual([[{ is: 'unsafe', why }], [null]]);
   send();

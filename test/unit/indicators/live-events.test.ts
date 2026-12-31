@@ -41,20 +41,29 @@ test.each(all.map((indicator) => [indicator.name, indicator] as const))(
         past.push(isSkipped ? `(${name})` : name);
         if (pick(0, 19) === 0) {
           inputs = inputsOf(indicator, pick);
-          for (const each of [live, full]) each.setInputs(inputs);
+          for (const each of [live, full]) {
+            each.setInputs(inputs);
+          }
           past.push('other inputs');
         }
-        for (const each of [live, full]) each.update(data);
-        if (isSkipped) continue;
+        for (const each of [live, full]) {
+          each.update(data);
+        }
+        if (isSkipped) {
+          continue;
+        }
         const values = drawnBy(live, indicator);
         const said = (each: ValuesNow) => [each.failed, each.history, each.newest, each.unconfirmed];
         const difference = differenceOf(values, drawnBy(full, indicator));
-        if (difference)
+        if (difference) {
           expect.fail(
             `seed ${seed}, ${JSON.stringify(inputs)}, ${data.bars.length} bars, after ${past.slice(-6).join(', ')}: ${difference}`,
           );
+        }
         expect([said(live), heard[0]]).toEqual([said(full), heard[1]]);
-        if (values && Object.values(values).some((list) => ![NaN, undefined].includes(list.at(-1) as number))) shown++;
+        if (values && Object.values(values).some((list) => ![NaN, undefined].includes(list.at(-1) as number))) {
+          shown++;
+        }
       }
     }
     expect(shown).toBeGreaterThan(20);

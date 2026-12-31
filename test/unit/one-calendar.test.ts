@@ -59,7 +59,9 @@ test('the times of a layout: when it was saved, and those of its earlier version
       .all('button')
       .find((each) => each.textContent.includes(name))!
       .fire('click');
-  for (const button of root.all('button')) Object.assign(button, { offsetParent: root });
+  for (const button of root.all('button')) {
+    Object.assign(button, { offsetParent: root });
+  }
   press('Swing');
   expect(root.textContent).toMatch(/Saved 23 ธ\.ค\. 2026/);
   press('Earlier versions');

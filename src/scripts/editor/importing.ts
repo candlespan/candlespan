@@ -78,7 +78,9 @@ export class Importing {
 
   async start(): Promise<void> {
     const { scripts, trial, changed } = this.around;
-    if (this.isRunning) return;
+    if (this.isRunning) {
+      return;
+    }
     this.isRunning = true;
     this.isStopped = false;
     this.problem = null;
@@ -104,8 +106,11 @@ export class Importing {
       this.now = found;
       // With the id of the last try: where no list has come since then, the storage says whether it has that one.
       let id = this.tried.get(found);
-      if (id && !scripts.state.scripts.some((each) => each.id === id)) scripts.write(id, found.source, null);
-      else id = scripts.create(found.source);
+      if (id && !scripts.state.scripts.some((each) => each.id === id)) {
+        scripts.write(id, found.source, null);
+      } else {
+        id = scripts.create(found.source);
+      }
       this.tried.set(found, id);
       const result = await scripts.save(id, bars);
       this.rest = others;
@@ -119,7 +124,9 @@ export class Importing {
       }
       // It is in the file, and else each try would leave one more here.
       scripts.write(id, null);
-      if (result.type === 'failed') this.problem = result.problem;
+      if (result.type === 'failed') {
+        this.problem = result.problem;
+      }
       failed.push(found);
       inARow++;
     }
@@ -129,14 +136,18 @@ export class Importing {
   /** Deletes all that it has stored, but for what was changed since then. The scripts wait for another press again. */
   async undo(): Promise<void> {
     const { scripts, changed } = this.around;
-    if (this.isRunning) return;
+    if (this.isRunning) {
+      return;
+    }
     this.isRunning = true;
     this.isStopped = false;
     this.problem = null;
     this.kept = 0;
     const back: Found[] = [];
     for (const each of this.stored) {
-      if (this.isStopped) break;
+      if (this.isStopped) {
+        break;
+      }
       changed();
       const now = scripts.state.scripts.find(({ id }) => id === each.id);
       const isChanged =
@@ -146,8 +157,11 @@ export class Importing {
         this.problem = result.problem;
         break;
       }
-      if (isChanged || result?.type === 'newer') this.kept++;
-      else back.push(each.found);
+      if (isChanged || result?.type === 'newer') {
+        this.kept++;
+      } else {
+        back.push(each.found);
+      }
       this.stored = this.stored.filter((one) => one !== each);
     }
     this.end([...back, ...this.rest]);

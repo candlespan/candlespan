@@ -93,7 +93,9 @@ test('one that onChange makes ends it too, and `canUndo` is right in there', () 
   const own = chartWith({
     onChange: (active) => {
       seen.push(own.api.canUndo);
-      if (active.length === 2) own.api.add({ id: 'macd' });
+      if (active.length === 2) {
+        own.api.add({ id: 'macd' });
+      }
     },
   });
   own.api.remove(own.api.active[1]!);

@@ -39,8 +39,11 @@ async function load(page: Page, changes: { symbol?: string; interval?: '1D' | '1
       const waits = (bars: Bar[]) => new Promise<Bar[]>((resolve) => (window.arrive = () => resolve(bars)));
       feed.pages = pages.map((bars, i) => (i === ready ? waits(bars) : bars));
       feed.calls = [];
-      if (Object.keys(changes).length) chart.update(changes);
-      else chart.reload();
+      if (Object.keys(changes).length) {
+        chart.update(changes);
+      } else {
+        chart.reload();
+      }
     },
     { changes, ready },
   );
@@ -50,7 +53,9 @@ async function load(page: Page, changes: { symbol?: string; interval?: '1D' | '1
 
 /** Until no page is on its way any more. */
 async function settle(page: Page): Promise<void> {
-  for (let i = 0; i < 9; i++) await nextFrame(page);
+  for (let i = 0; i < 9; i++) {
+    await nextFrame(page);
+  }
 }
 
 const requests = (page: Page) =>
@@ -71,7 +76,9 @@ const watchLines = (page: Page) =>
         .map((row) => row.firstElementChild!.textContent!.replaceAll('\u00a0', ' '))
         .join('; ');
       const now = `${chart.state.priceLabels}: ${line}`;
-      if (window.dayLines.at(-1) !== now) window.dayLines.push(now);
+      if (window.dayLines.at(-1) !== now) {
+        window.dayLines.push(now);
+      }
       requestAnimationFrame(look);
     };
     look();
@@ -118,7 +125,9 @@ test('a base that stays, wherever the chart is scrolled', async ({ page }) => {
   const seen = await framesAfter(page, [null, { pan: 1 }, { pan: 10 }, { pan: 30 }, { pan: -41 }]);
   const last = seen[0]!.axis.at(-2);
   expect(last).toMatch(/^[+-]\d+\.\d\d%$/);
-  for (const { rows, axis } of seen) expect([rows, axis.at(-2)]).toEqual([['% since the close of Oct 19, 2027'], last]);
+  for (const { rows, axis } of seen) {
+    expect([rows, axis.at(-2)]).toEqual([['% since the close of Oct 19, 2027'], last]);
+  }
   expect(new Set(seen.map(({ first }) => first.time)).size).toBeGreaterThan(3);
 });
 
@@ -126,7 +135,9 @@ test('a base that stays, wherever the chart is scrolled', async ({ page }) => {
 function sessions(minutes: number | null): Bar[] {
   return [50, 55, 60].flatMap((close, i) => {
     const day = Date.UTC(2026, 2, 11) + i * DAY;
-    if (!minutes) return daysAt([close], day);
+    if (!minutes) {
+      return daysAt([close], day);
+    }
     const step = minutes * 60_000;
     return Array.from({ length: Math.ceil((6.5 * 3_600_000) / step) }, (_, k) => ({
       ...daysAt([close], day + 13.5 * 3_600_000 + k * step)[0]!,

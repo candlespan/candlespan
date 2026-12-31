@@ -54,7 +54,9 @@ describe('values', () => {
       const [main, own] = chart.frame({ bars: bars.slice(-count), complete: count === bars.length });
       const lines = [...main!.layers[0]!.lines, ...own!.layers[0]!.lines].map(({ values }) => values);
       const columns = Array<number>(count).fill(none);
-      for (const { x, width, height } of own!.layers[0]!.rects) columns[Math.round(x + width / 2)] = height;
+      for (const { x, width, height } of own!.layers[0]!.rects) {
+        columns[Math.round(x + width / 2)] = height;
+      }
       return [...lines, columns];
     };
     const final = shown(bars.length);
@@ -63,7 +65,9 @@ describe('values', () => {
     for (let count = 20; count < bars.length; count += 20) {
       shown(count).forEach((values, line) =>
         values.forEach((value, i) => {
-          if (Number.isNaN(value)) return;
+          if (Number.isNaN(value)) {
+            return;
+          }
           compared[line]!++;
           const at = bars.length - count + i;
           worst = Math.max(worst, Math.abs(value - final[line]![at]!) / bars[at]!.close);
@@ -71,7 +75,9 @@ describe('values', () => {
       );
     }
     expect(worst).toBeLessThan(1e-4);
-    for (const count of compared) expect(count).toBeGreaterThan(3000);
+    for (const count of compared) {
+      expect(count).toBeGreaterThan(3000);
+    }
   });
 
   test('loading older bars never moves a shown RSI by more than a tenth, also when the price stood still', () => {
@@ -88,7 +94,9 @@ describe('values', () => {
     let [compared, worst] = [0, 0];
     for (let count = 20; count < bars.length; count += 20) {
       lineOf(chart, bars.slice(-count), false, 1).forEach((value, i) => {
-        if (Number.isNaN(value)) return;
+        if (Number.isNaN(value)) {
+          return;
+        }
         compared++;
         worst = Math.max(worst, Math.abs(value - final[bars.length - count + i]!));
       });
@@ -217,7 +225,9 @@ describe('drawing', () => {
       { center: 1, y: 0, height: -2, color: '#ff0000' },
       { center: 2, y: 0, height: 0, color: '#00ff00' },
     ]);
-    for (const { width } of layer.rects) expect(width).toBeCloseTo(0.7);
+    for (const { width } of layer.rects) {
+      expect(width).toBeCloseTo(0.7);
+    }
     expect(chart.frame({ bars: barsOf([8, 3]), at: 0 })[1]!.layers[0]!.row!.values).toEqual([
       { text: '~3', color: '#00ff00' },
     ]);
@@ -352,7 +362,9 @@ describe('one indicator that throws', () => {
     const picky = defineIndicator({
       ...sma,
       calculate(all) {
-        if (all.at(-1)!.close === 13) boom();
+        if (all.at(-1)!.close === 13) {
+          boom();
+        }
         return { value: all.map(({ close }) => close) };
       },
     });
@@ -402,7 +414,9 @@ describe('changes of the list', () => {
   test('add and remove: layers and panes come and go, the others stay the same', () => {
     const { chart, list, labels, key } = live();
     expect(labels()).toEqual([[]]);
-    for (const id of ['sma', 'rsi', 'ema', 'macd']) list.add(id);
+    for (const id of ['sma', 'rsi', 'ema', 'macd']) {
+      list.add(id);
+    }
     expect(labels()).toEqual([['SMA 20', 'EMA 20'], ['RSI 14'], ['MACD 12 26 9']]);
     const { layers } = chart.fake.host.panes[2]!;
     list.remove(key(1));
@@ -448,7 +462,9 @@ describe('changes of the list', () => {
         id: 'picky',
         [part]: (...args: [never, never, never]) => {
           const { length } = (part === 'warmup' ? args[0] : args[1]) as { length: number };
-          if (length > 5) throw new Error('too long');
+          if (length > 5) {
+            throw new Error('too long');
+          }
           return part === 'warmup' ? 0 : sma.calculate(...args);
         },
       } as unknown as Indicator);
@@ -470,7 +486,9 @@ describe('changes of the list', () => {
       const { chart, list, labels, key } = live();
       let changes = 0;
       const change = () => {
-        if (!changes++) list.change(key(0), { length: 50 });
+        if (!changes++) {
+          list.change(key(0), { length: 50 });
+        }
       };
       const nervous = defineIndicator({
         ...sma,
@@ -510,7 +528,9 @@ describe('changes of the list', () => {
     const mine: Indicator = {
       ...sma,
       calculate(all) {
-        if (!calls++) chart.frame({ bars: barsOf([7, 7, 7]) });
+        if (!calls++) {
+          chart.frame({ bars: barsOf([7, 7, 7]) });
+        }
         return { value: all.map(({ close }) => close) };
       },
     };
@@ -525,7 +545,9 @@ describe('changes of the list', () => {
       ...sma,
       id: 'broken',
       calculate(_, { length }) {
-        if (length === 20) list.change(key(0), { length: 5 });
+        if (length === 20) {
+          list.change(key(0), { length: 5 });
+        }
         throw new Error(`no ${length}`);
       },
     });
@@ -539,7 +561,9 @@ describe('changes of the list', () => {
     let calls = 0;
     const counted = defineIndicator({ ...sma, calculate: (...args) => (calls++, sma.calculate(...args)) });
     const chart = new IndicatorChart(indicators({ available: [counted], initial: [{ id: 'sma' }] }));
-    for (let i = 0; i < 5; i++) chart.frame({ bars });
+    for (let i = 0; i < 5; i++) {
+      chart.frame({ bars });
+    }
     expect(calls).toBe(1);
     chart.frame({ bars, complete: false });
     chart.frame({ bars: [...bars, bar(1e9)] });

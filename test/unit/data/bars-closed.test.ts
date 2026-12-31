@@ -59,7 +59,9 @@ test('a volume that history lacks is another volume', () => {
 
 test('inPlaceOf gives the bar itself when there is nothing to keep', () => {
   const next = bar(1);
-  for (const before of [undefined, bar(1), closed(1, 9), closed(2)]) expect(inPlaceOf(before, next)).toBe(next);
+  for (const before of [undefined, bar(1), closed(1, 9), closed(2)]) {
+    expect(inPlaceOf(before, next)).toBe(next);
+  }
   const both = closed(1);
   expect(inPlaceOf(closed(1), both)).toBe(both);
 });

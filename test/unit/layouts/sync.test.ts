@@ -172,18 +172,28 @@ test.each([
         }
         await pages[any()]!.after(random() * 3000);
         arrive();
-        if (random() < 0.2) server.tell();
+        if (random() < 0.2) {
+          server.tell();
+        }
       }
       server.on.loses = null;
-      for (let round = 0; round < 3; round++) for (const page of pages) await page.after(10_000);
+      for (let round = 0; round < 3; round++) {
+        for (const page of pages) {
+          await page.after(10_000);
+        }
+      }
       server.tell();
       await settled();
       const { charts: all } = [...server.rows.values()][0]!.value as any;
       expect({ ...all.main.settings, ...all.second?.settings }, `day ${day}`).toMatchObject(
         Object.fromEntries(mine.flatMap((own, i) => (Object.keys(own).length ? [[`of${i}`, own]] : []))),
       );
-      for (const page of pages) expect(page.store.state).toMatchObject({ saving: 'saved', loading: 'loaded' });
-      for (const page of pages) page.store.destroy();
+      for (const page of pages) {
+        expect(page.store.state).toMatchObject({ saving: 'saved', loading: 'loaded' });
+      }
+      for (const page of pages) {
+        page.store.destroy();
+      }
     }
   },
 );
@@ -350,7 +360,9 @@ test('a way back and "Undo" never take away silently what another device has cha
   const server = layoutServer(() => clock.now);
   const [desk, phone] = [device(server), device(server)];
   const both = async () => {
-    for (const { store } of [phone, desk, phone]) await store.flush();
+    for (const { store } of [phone, desk, phone]) {
+      await store.flush();
+    }
     server.tell();
     await settled();
   };
@@ -510,7 +522,11 @@ test('two tabs without room that have heard of the server: neither one sends bac
   inA.set({ layout: { levels: { width: 5 } } });
   browser.on.isFull = false;
   inB.set({ layout: { volume: { height: 0.3 } } });
-  for (let round = 0; round < 3; round++) for (const page of [b, a, phone]) await page.after(5000);
+  for (let round = 0; round < 3; round++) {
+    for (const page of [b, a, phone]) {
+      await page.after(5000);
+    }
+  }
   const all = { volume: { height: 0.3 }, levels: { width: 5 }, rsi: { length: 1 } };
   expect([inA.own.saved.layout, inB.own.saved.layout, stored(server)]).toEqual([all, all, [all]]);
 });
@@ -522,9 +538,13 @@ function slow(storage: LayoutStorage, asks: 'load' | 'save') {
   const wait = () => new Promise<void>((resolve) => waiting.push(resolve));
   const run = async <T>(ask: () => Promise<T>) => {
     const isSlow = on.isSlow;
-    if (isSlow && on.isLate) await wait();
+    if (isSlow && on.isLate) {
+      await wait();
+    }
     const answer = await ask();
-    if (isSlow && !on.isLate) await wait();
+    if (isSlow && !on.isLate) {
+      await wait();
+    }
     return answer;
   };
   const slowly: LayoutStorage = {
@@ -537,7 +557,9 @@ function slow(storage: LayoutStorage, asks: 'load' | 'save') {
     storage: slowly,
     async arrive() {
       on.isSlow = false;
-      for (const go of waiting.splice(0)) go();
+      for (const go of waiting.splice(0)) {
+        go();
+      }
       await settled();
     },
   };
@@ -545,9 +567,9 @@ function slow(storage: LayoutStorage, asks: 'load' | 'save') {
 
 test('two tabs send at the same time: the answer to an older request takes nothing back', async () => {
   // `last`: also the way back to what the server had before.
-  for (const start of [undefined, 0.1])
-    for (const last of [0.4, 0.1])
-      for (const isLate of [false, true])
+  for (const start of [undefined, 0.1]) {
+    for (const last of [0.4, 0.1]) {
+      for (const isLate of [false, true]) {
         for (const isFirst of [false, true]) {
           const [server, browser] = [layoutServer(), browserHere()];
           const line = slow(server.storage, 'save');
@@ -566,7 +588,9 @@ test('two tabs send at the same time: the answer to an older request takes nothi
           await a.after(1000);
           inA.set(volume(last));
           // The answer to A comes before or after the one to B.
-          if (isFirst) await line.arrive();
+          if (isFirst) {
+            await line.arrive();
+          }
           await b.after(5000);
           await line.arrive();
           await a.after(5000);
@@ -578,6 +602,9 @@ test('two tabs send at the same time: the answer to an older request takes nothi
             JSON.stringify({ start, last, isLate, isFirst }),
           ).toEqual([last, last, [volume(last).layout], 'saved', 'saved']);
         }
+      }
+    }
+  }
 });
 
 test('a page that is closed while two of its requests are on their way: the last change counts at the next visit', async () => {
@@ -625,7 +652,9 @@ test('an answer that is older than what another tab has stored meanwhile takes n
   await loaded;
   // `Second` is no layout that the server has lost.
   expect([heightOf(inA), a.names(), b.names()]).toEqual([0.2, [null, 'Second'], [null, 'Second']]);
-  for (const page of [a, b]) await page.after(5000);
+  for (const page of [a, b]) {
+    await page.after(5000);
+  }
   expect([...server.rows]).toEqual(before);
   b.store.open(id);
   expect(heightOf(inB)).toBe(0.2);
@@ -637,7 +666,9 @@ test('an answer that is older than what another tab has stored meanwhile takes n
   a.store.remove(second);
   await a.after(1000);
   await line.arrive();
-  for (const page of [a, b]) await page.after(5000);
+  for (const page of [a, b]) {
+    await page.after(5000);
+  }
   expect([a.names(), b.names(), server.rows.get(second)!.value]).toEqual([[null], [null], null]);
 });
 
@@ -651,15 +682,24 @@ test('a server that was set back to a backup: its lower numbers count, and savin
     }
     expect(server.rows.get(id)!.rev).toBe(3);
     server.rows.clear();
-    for (const [name, row] of backup) server.rows.set(name, row);
+    for (const [name, row] of backup) {
+      server.rows.set(name, row);
+    }
     // One tab saves before anybody has asked, or both only ask.
-    if (isChanged) inA.set({ layout: { levels: { width: 5 } } });
-    else server.tell();
-    for (const page of [a, b]) await page.after(5000);
+    if (isChanged) {
+      inA.set({ layout: { levels: { width: 5 } } });
+    } else {
+      server.tell();
+    }
+    for (const page of [a, b]) {
+      await page.after(5000);
+    }
     const all = isChanged ? { volume: { height: 0.1 }, levels: { width: 5 } } : { volume: { height: 0.1 } };
     expect([inA.own.saved.layout, inB.own.saved.layout, stored(server)]).toEqual([all, all, [all]]);
     inB.set(volume(0.4));
-    for (const page of [b, a]) await page.after(5000);
+    for (const page of [b, a]) {
+      await page.after(5000);
+    }
     expect([stored(server), a.errors, b.errors]).toEqual([[{ ...all, ...volume(0.4).layout }], [], []]);
     expect([a.store.state.saving, b.store.state.saving]).toEqual(['saved', 'saved']);
   }

@@ -51,7 +51,9 @@ for (let i = 0; i < names.length; i += 3) {
         while (hang) {
           const asked = performance.now();
           const answer = await runs.ask('closes', closes, bars);
-          if (typeof answer === 'string' || answer.type !== 'values') throw new Error(JSON.stringify(answer));
+          if (typeof answer === 'string' || answer.type !== 'values') {
+            throw new Error(JSON.stringify(answer));
+          }
           slowest = Math.max(slowest, performance.now() - asked);
           others++;
           await new Promise((resolve) => setTimeout(resolve, 20));

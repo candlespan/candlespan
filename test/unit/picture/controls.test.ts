@@ -22,7 +22,9 @@ function shown() {
   const controls = pictureControls(
     {
       addElement(place: string, element: DomElement) {
-        if (place !== 'end') return () => {};
+        if (place !== 'end') {
+          return () => {};
+        }
         row.push(element);
         return () => void row.splice(row.indexOf(element), 1);
       },

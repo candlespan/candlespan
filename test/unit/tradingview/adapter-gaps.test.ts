@@ -43,15 +43,23 @@ test.each(both)('%s: a polling datafeed goes on after two hours of sleep', async
   let last = -Infinity;
   const poll = async () => {
     const now = Math.floor((Date.now() - START) / M);
-    if (now > last && last > -Infinity) feed.tick(at(now - 1));
+    if (now > last && last > -Infinity) {
+      feed.tick(at(now - 1));
+    }
     feed.tick(at((last = now)));
     await tick(10);
   };
-  for (let i = 0; i < 12; i++) await poll();
+  for (let i = 0; i < 12; i++) {
+    await poll();
+  }
   vi.setSystemTime(Date.now() + 120 * M); // timers stood still
   const now = Math.floor((Date.now() - START) / M);
-  for (let i = last + 1; i <= now; i++) feed.past.push(at(i)); // the market did not
-  for (let i = 0; i < 120; i++) await poll();
+  for (let i = last + 1; i <= now; i++) {
+    feed.past.push(at(i)); // the market did not
+  }
+  for (let i = 0; i < 120; i++) {
+    await poll();
+  }
   expect([state(), errors]).toEqual([live, []]);
   expect(holes(minutes(), step)).toEqual([]);
   expect(loader.bars.slice(0, -1).filter(({ volume }) => volume !== step)).toEqual([]);
@@ -77,7 +85,9 @@ test('a short sleep inside one built bar', async () => {
   const { loader, state } = await openChart(feed, '15m');
   feed.tick(at(3000));
   await tick(300);
-  for (let i = 3001; i < 3005; i++) feed.past.push(at(i, 200));
+  for (let i = 3001; i < 3005; i++) {
+    feed.past.push(at(i, 200));
+  }
   feed.tick(at(3005));
   await flush();
   expect(loader.bars.at(-1)).toMatchObject({ high: 200, volume: 6 });
@@ -91,7 +101,9 @@ test('a sleep while a built interval waits for its page: that page is too old', 
   feed.reply = (reply) => replies.push(reply);
   feed.tick(at(3001)); // newer than the page, so it asks for another one
   await tick(50);
-  for (let i = 3002; i < 3005; i++) feed.past.push(at(i, 200));
+  for (let i = 3002; i < 3005; i++) {
+    feed.past.push(at(i, 200));
+  }
   feed.reply = ({ answer }) => answer();
   feed.tick(at(3005));
   replies[0]!.answer(true);
@@ -108,7 +120,9 @@ test.each(both)('%s: a history that lags behind the live bars', async (interval,
   const lag = (by: number) => {
     feed.getBars = (...args) => {
       const [, , { from, to }, onResult] = args;
-      if (!by) return getBars.apply(feed, args);
+      if (!by) {
+        return getBars.apply(feed, args);
+      }
       const end = Math.min(to * 1000, feed.past.at(-1)!.time - (by - 1) * M);
       onResult(
         feed.past.filter(({ time }) => time >= from * 1000 && time < end),
@@ -117,7 +131,9 @@ test.each(both)('%s: a history that lags behind the live bars', async (interval,
     };
   };
   lag(3);
-  for (let i = 3001; i < 3007; i++) feed.past.push(at(i, 100 + i));
+  for (let i = 3001; i < 3007; i++) {
+    feed.past.push(at(i, 100 + i));
+  }
   vi.setSystemTime(START + 3007 * M);
   feed.tick(at(3007));
   await tick(1.5);
@@ -193,20 +209,28 @@ test.each(both)(
     const seconds: number[] = []; // until each trade is shown
     const trade = async (minute: number, reset = false) => {
       await tick((START + (minute + 0.5) * M - Date.now()) / 1000);
-      if (reset) feed.outage([]);
+      if (reset) {
+        feed.outage([]);
+      }
       feed.tick(at(minute, minute));
       await flush();
       let waited = 0;
-      for (; loader.bars.at(-1)!.close !== minute; waited++) await tick(1);
+      for (; loader.bars.at(-1)!.close !== minute; waited++) {
+        await tick(1);
+      }
       seconds.push(waited);
       expect(state()).toEqual(live);
     };
-    for (const minute of [3003, 3006, 3009]) await trade(minute);
+    for (const minute of [3003, 3006, 3009]) {
+      await trade(minute);
+    }
     await trade(3012, true);
     await trade(3015);
     await tick(90);
     feed.outage([]);
-    for (const minute of [3018, 3021]) await trade(minute);
+    for (const minute of [3018, 3021]) {
+      await trade(minute);
+    }
     expect(seconds).toEqual([7, 0, 0, 7, 0, 7, 0]);
     // Of a minute without a trade the chart cannot know. It says so where it has waited, and not with each trade.
     expect(errors.map(({ message }) => message.includes('may be missing'))).toEqual(
@@ -219,7 +243,9 @@ test.each([true, false])(
   'the first trade of a new built bar after a repair needs no request, open bars in the history: %s',
   async (open) => {
     const feed = market(3000);
-    if (!open) closedOnly(feed);
+    if (!open) {
+      closedOnly(feed);
+    }
     const { loader, state, errors } = await openChart(feed, '15m');
     const getBars = vi.spyOn(feed, 'getBars');
     const trade = async (minute: number, close: number) => {
@@ -270,7 +296,9 @@ test('a chart opened just before a new built bar in an active market', async () 
     await tick(1);
     feed.tick(at(3014 + Math.floor(second / 60), 100 + second));
     await flush();
-    if (JSON.stringify(state()) !== JSON.stringify(live)) seconds++;
+    if (JSON.stringify(state()) !== JSON.stringify(live)) {
+      seconds++;
+    }
   }
   expect(seconds).toBeLessThanOrEqual(7);
   expect(errors).toEqual([]);
@@ -298,7 +326,9 @@ test.each([
       await flush();
     };
     await run(3000.5 * 60, 3010 * 60); // the chart knows now that this history never has the open bar
-    for (let i = 3010; i < 3075; i++) feed.past.push(at(i));
+    for (let i = 3010; i < 3075; i++) {
+      feed.past.push(at(i));
+    }
     vi.setSystemTime(START + 3075 * M + (second + fast) * 1000); // slept
     await run(3075 * 60 + second, 3083 * 60);
     const step = interval === '1m' ? 1 : 15;
@@ -336,7 +366,9 @@ test.each(both)(
     const feed = market(3000);
     const { loader, state, errors } = await openChart(feed, interval);
     feed.tick(at(3000));
-    for (const { onTick } of feed.listeners.values()) onTick(at(3060, 7));
+    for (const { onTick } of feed.listeners.values()) {
+      onTick(at(3060, 7));
+    }
     feed.outage([]);
     feed.tick(at(3000, 101));
     await tick(20);
@@ -344,7 +376,9 @@ test.each(both)(
     await tick(20);
     expect(state()).toEqual(stale);
     expect(errors.map(({ message }) => message)).toContainEqual(expect.stringMatching(/stale|ends too early/));
-    for (let i = 3001; i <= 3060; i++) feed.past.push(at(i));
+    for (let i = 3001; i <= 3060; i++) {
+      feed.past.push(at(i));
+    }
     vi.setSystemTime(START + 3060 * M);
     feed.tick(at(3060, 103));
     await tick(40);
@@ -362,15 +396,23 @@ test.each([
   async (interval, first) => {
     const feed = market(3000);
     const { loader, state } = await openChart(feed, interval);
-    if (!first) feed.tick(at(3000));
-    for (const { onTick } of feed.listeners.values()) onTick(at(3060, 7));
+    if (!first) {
+      feed.tick(at(3000));
+    }
+    for (const { onTick } of feed.listeners.values()) {
+      onTick(at(3060, 7));
+    }
     await tick(7);
-    for (let i = 0; i < 3; i++) feed.tick(at(3000, 101 + i));
+    for (let i = 0; i < 3; i++) {
+      feed.tick(at(3000, 101 + i));
+    }
     expect(state()).toEqual(stale);
     feed.outage([]);
     for (let second = 1; second <= 120; second++) {
       await tick(1);
-      if (second % 20 === 0) feed.tick(at(3000, 101 + (second % 3)));
+      if (second % 20 === 0) {
+        feed.tick(at(3000, 101 + (second % 3)));
+      }
       expect([state(), loader.bars.at(-1)!.close]).toEqual([stale, 7]);
     }
   },
@@ -384,7 +426,9 @@ test.each(both)(
     const { state, errors } = await openChart(feed, interval);
     for (const minute of [3001, 3002]) {
       await tick((START + minute * M - Date.now()) / 1000);
-      if (minute === 3001) feed.outage([]);
+      if (minute === 3001) {
+        feed.outage([]);
+      }
       feed.tick(at(minute));
       await tick(20); // for 3001 the page has the bars up to 3000
     }
@@ -416,13 +460,18 @@ async function daily(day: number, late: number, interval: Interval, foreign = sy
   /** The day `at` its hour, trade by trade for 100 s. Returns the seconds without a live price. */
   const trade = async (at: number, hour: number, price: number) => {
     const start = START + at * DAY + hour * 60 * M;
-    if (start > Date.now()) vi.setSystemTime(start); // slept
+    if (start > Date.now()) {
+      vi.setSystemTime(start); // slept
+    }
     let waited = 0;
     for (let i = 0; i < 100; i++) {
       feed.tick({ ...bar(START + at * DAY, price + i), volume: 1 });
       await tick(1);
-      if (chart.loader.bars.at(-1)!.close !== price + i) waited++;
-      else expect(chart.state()).toEqual(live);
+      if (chart.loader.bars.at(-1)!.close !== price + i) {
+        waited++;
+      } else {
+        expect(chart.state()).toEqual(live);
+      }
     }
     return waited;
   };
@@ -520,11 +569,17 @@ test('a correction that changes only the volume of an earlier small bar counts',
 test('small bars of a closed bar never get between the built ones, and still count', async () => {
   const feed = market(3000);
   const { minutes, state, errors } = await openChart(feed, '15m');
-  for (let i = 3000; i < 3032; i++) feed.tick(at(i));
-  for (const late of [3029, 3020, 3015]) feed.tick(at(late, 100)); // also one with the time of a built bar
+  for (let i = 3000; i < 3032; i++) {
+    feed.tick(at(i));
+  }
+  for (const late of [3029, 3020, 3015]) {
+    feed.tick(at(late, 100)); // also one with the time of a built bar
+  }
   expect(holes(minutes(), 15)).toEqual([]);
   expect(state()).toEqual(live);
-  for (const late of [3029, 3020, 3015]) feed.tick(at(late, 130));
+  for (const late of [3029, 3020, 3015]) {
+    feed.tick(at(late, 130));
+  }
   expect(holes(minutes(), 15)).toEqual([]);
   expect(state()).toEqual(stale);
   expect(errors.map(({ code }) => code)).toEqual(['invalid-data']);
@@ -533,8 +588,12 @@ test('small bars of a closed bar never get between the built ones, and still cou
 test('a market that stands still: small bars that give no new price count also when they are all alike', async () => {
   const feed = market(3000);
   const { state } = await openChart(feed, '15m');
-  for (let i = 3000; i < 3016; i++) feed.tick(at(i));
+  for (let i = 3000; i < 3016; i++) {
+    feed.tick(at(i));
+  }
   feed.tick(at(3040, 7)); // from the future
-  for (let i = 3016; i < 3022; i++) feed.tick(at(i));
+  for (let i = 3016; i < 3022; i++) {
+    feed.tick(at(i));
+  }
   expect(state()).toEqual(stale);
 });

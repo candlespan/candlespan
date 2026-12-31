@@ -30,8 +30,9 @@ export function monacoFrame(
 ): TextPane & { readonly element: HTMLIFrameElement } {
   const page = host.ownerDocument.defaultView!;
   const { origin } = page.location;
-  if (new URL(url, page.document.baseURI).origin !== origin)
+  if (new URL(url, page.document.baseURI).origin !== origin) {
     throw new TypeError(`"monaco" has to come from the origin of the page: ${url}`);
+  }
   let { colors, dark } = look;
   const element = shielded(
     host,
@@ -64,7 +65,9 @@ export function monacoFrame(
   const hear = (given: unknown) => {
     const message = fromMonaco(given);
     // Not left out in silence: it could have been a text. The plain field has the last one.
-    if (!message) return events.failed('the file of "monaco" sent what is no message, or too much');
+    if (!message) {
+      return events.failed('the file of "monaco" sent what is no message, or too much');
+    }
     switch (message.type) {
       case 'opened':
         return events.opened();
@@ -85,8 +88,9 @@ export function monacoFrame(
       from !== origin ||
       !isObject(data) ||
       (data as MonacoReady).type !== 'ready'
-    )
+    ) {
       return;
+    }
     void open().catch((cause: unknown) => events.failed(String(cause)));
   };
   page.addEventListener('message', onReady);
@@ -100,7 +104,9 @@ export function monacoFrame(
     mark(marks) {
       // Monaco answers new marks with a new check, and that comes back here.
       const now = JSON.stringify(marks);
-      if (now === marked) return;
+      if (now === marked) {
+        return;
+      }
       marked = now;
       send({ type: 'mark', marks });
     },

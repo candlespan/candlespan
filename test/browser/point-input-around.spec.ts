@@ -59,10 +59,15 @@ for (const place of ['the chart', 'the body', 'a field of the page', 'a plain bu
   test(`Escape with the focus in ${place}: it ends the input, and the page does not hear of it`, async ({ page }) => {
     await mountTaker(page);
     const keys = await watchKeys(page);
-    if (place === 'the chart') await click(page, 300, 200);
-    if (place === 'a field of the page')
+    if (place === 'the chart') {
+      await click(page, 300, 200);
+    }
+    if (place === 'a field of the page') {
       await page.evaluate(() => document.body.appendChild(document.createElement('input')).focus());
-    if (place === 'a plain button in the row') await addToRow(page, '<button>Plain</button>');
+    }
+    if (place === 'a plain button in the row') {
+      await addToRow(page, '<button>Plain</button>');
+    }
     await heard(page);
     await page.keyboard.press('Escape');
     expect([await heard(page), await keys()]).toEqual([['cancel escape'], []]);
@@ -90,7 +95,9 @@ test('a held Escape ends one thing', async ({ page }) => {
 
 for (const name of ['the menu of the indicators', 'the list of the symbol search'] as const) {
   const openIt = async (page: Page) => {
-    if (name === 'the menu of the indicators') return indicators(page).click();
+    if (name === 'the menu of the indicators') {
+      return indicators(page).click();
+    }
     await page.getByRole('combobox').click();
     await page.keyboard.type('AB');
   };
@@ -105,7 +112,9 @@ for (const name of ['the menu of the indicators', 'the list of the symbol search
     await expect(list(page)).toBeHidden();
     expect(await heard(page)).toEqual([]);
     await click(page, 300, 200);
-    if (!(await heard(page)).length) await click(page, 300, 200); // the field of the search still had the focus
+    if (!(await heard(page)).length) {
+      await click(page, 300, 200); // the field of the search still had the focus
+    }
     await page.keyboard.press('Escape');
     expect((await heard(page)).at(-1)).toBe('cancel escape');
   });
@@ -208,7 +217,9 @@ test('100 times on and off: no listener is left, and nothing is inert', async ({
     const before = window.active.size;
     for (let i = 0; i < 100; i++) {
       window.taker.start();
-      if (i % 2) window.taker.end();
+      if (i % 2) {
+        window.taker.end();
+      }
     }
     return [before, window.active.size, document.querySelectorAll('[inert]').length];
   });

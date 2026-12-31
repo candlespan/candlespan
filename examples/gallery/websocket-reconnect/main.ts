@@ -12,7 +12,9 @@ function start(failures: number) {
   const place = element('#chart').appendChild(document.createElement('div'));
   let show = () => {}; // while the chart is made there is nothing to show
   const server = new MadeUpServer(failures, (what) => {
-    if (what) addToLog(what);
+    if (what) {
+      addToLog(what);
+    }
     show();
   });
 
@@ -37,9 +39,13 @@ function start(failures: number) {
 
     const closes = [server.bars, bars].map((all) => all.filter(({ time }) => time >= at(0)).map(({ close }) => close));
     const { text, next } = nextStep(server, closes[0]!, closes[1]!, live);
-    if (element('#next').textContent !== text) element('#next').textContent = text;
+    if (element('#next').textContent !== text) {
+      element('#next').textContent = text;
+    }
     // Not `disabled`, or whoever uses the keyboard would lose the place.
-    for (const button of buttons) button.ariaDisabled = String(button.dataset.step !== next);
+    for (const button of buttons) {
+      button.ariaDisabled = String(button.dataset.step !== next);
+    }
   };
   // At once, and after each new or changed bar.
   loaded.watch(show);
@@ -65,14 +71,18 @@ function restart() {
 
 for (const button of buttons) {
   button.onclick = () => {
-    if (button.ariaDisabled !== 'true') run.server[button.dataset.step as Step]?.();
+    if (button.ariaDisabled !== 'true') {
+      run.server[button.dataset.step as Step]?.();
+    }
   };
 }
 element('#reset').onclick = restart;
 for (const mode of modes) {
   mode.onclick = () => {
     failures = Number(mode.dataset.failures);
-    for (const each of modes) each.ariaPressed = String(each === mode);
+    for (const each of modes) {
+      each.ariaPressed = String(each === mode);
+    }
     restart();
   };
 }

@@ -21,7 +21,9 @@ export function firstOther(
 ): string | null {
   for (const [name, list] of Object.entries(stored)) {
     const bar = list.findIndex((value, i) => !Object.is(value ?? NaN, found[name]?.[i] ?? NaN));
-    if (bar >= 0) return `${name} at bar ${bar}: ${found[name]?.[bar]} and not ${list[bar]}`;
+    if (bar >= 0) {
+      return `${name} at bar ${bar}: ${found[name]?.[bar]} and not ${list[bar]}`;
+    }
   }
   return null;
 }

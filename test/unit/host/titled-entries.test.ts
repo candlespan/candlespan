@@ -129,7 +129,9 @@ test('wrong entries throw the new message', () => {
   const load = async () => fullModule('orders');
   const wrong = [{ load }, { title: 1, load }, { title: 'x' }, { title: 'x', load: 5 }, null];
   const message = 'An entry of "modules" has to be a module, a function that loads one, or { title, load }';
-  for (const entry of wrong) expect(() => checkModules([entry as ModuleEntry])).toThrow(new TypeError(message));
+  for (const entry of wrong) {
+    expect(() => checkModules([entry as ModuleEntry])).toThrow(new TypeError(message));
+  }
   expect(() => checkModules([{ title: 'x', load }, load, fullModule('a')])).not.toThrow();
 });
 

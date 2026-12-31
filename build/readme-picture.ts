@@ -16,7 +16,9 @@ const server = await createServer({
       name: 'look',
       enforce: 'pre',
       transform(code, id) {
-        if (!id.split('?')[0]!.endsWith('/examples/gallery/everything/main.ts')) return;
+        if (!id.split('?')[0]!.endsWith('/examples/gallery/everything/main.ts')) {
+          return;
+        }
         const changed = code
           .replace('modules: [', `modules: [theme(${look}),`)
           .replace(

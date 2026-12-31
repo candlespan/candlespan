@@ -122,7 +122,9 @@ describe('a label that follows another one', () => {
     ['hourly bars round the clock', hours(0, 24), '1h', 'UTC', [1, 1.5, 2.5, 3, 4, 8]],
     ['hourly bars of a stock', session, '1h', NY, [1, 2.5, 4, 8, 10, 12]],
   ])('never seems to belong to another year, month or day: %s', (_, bars, interval, timezone, widths) => {
-    for (const width of widths) expect([width, misleading(bars, interval, width, timezone)]).toEqual([width, []]);
+    for (const width of widths) {
+      expect([width, misleading(bars, interval, width, timezone)]).toEqual([width, []]);
+    }
   });
 
   it('says the day where the first bar of the day has no room', () => {
@@ -158,7 +160,9 @@ describe('a label that follows another one', () => {
       const texts = all.map(({ label }) => label);
       expect(texts.slice(texts.indexOf(expected[0]!)).slice(0, expected.length)).toEqual(expected);
       // No room for one more label anywhere.
-      for (let i = 1; i < all.length; i++) expect((all[i]!.index - all[i - 1]!.index) * 8).toBeLessThan(160);
+      for (let i = 1; i < all.length; i++) {
+        expect((all[i]!.index - all[i - 1]!.index) * 8).toBeLessThan(160);
+      }
       for (let from = 0; from + 112 < bars.length; from++) {
         const inView = all.filter(({ index }) => index >= from && index <= from + 112);
         expect(timeTicks(bars, from, from + 112, 8, interval, timezone, 'en-GB')).toEqual(inView);
@@ -186,7 +190,9 @@ describe('time labels while panning', () => {
     for (let from = 2000; from <= 2060; from++) {
       const result = timeTicks(minutes, from, from + 100, barWidth, '1m', NY, 'en-GB');
       expect(result.length).toBeGreaterThan(4);
-      for (const { label } of result) expect(label).toMatch(round);
+      for (const { label } of result) {
+        expect(label).toMatch(round);
+      }
     }
   });
 

@@ -84,7 +84,9 @@ test('a source is asked for the dates in sight, tells a fill that is new, and ca
         source: {
           getEvents(request) {
             shared.requests.push(request);
-            if (shared.isDown) throw new Error('The server is down');
+            if (shared.isDown) {
+              throw new Error('The server is down');
+            }
             return [old];
           },
           watch(_symbolId, tell) {

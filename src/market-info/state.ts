@@ -50,7 +50,9 @@ export function stateAt(time: number, known: Known): MarketState {
       opens: null,
     };
   }
-  if (!times) return { is: 'unknown', certain: false, reason: null, next: null, opens: null };
+  if (!times) {
+    return { is: 'unknown', certain: false, reason: null, next: null, opens: null };
+  }
 
   const next = times.next(time);
   const isDaySure = next !== null && times.on(next.day).certain;
@@ -70,6 +72,8 @@ export function stateAt(time: number, known: Known): MarketState {
   // Between two main sessions of one day.
   const isBreak =
     next?.phase === 'main' && times.on(next.day).sessions.some(({ phase, end }) => phase === 'main' && end <= time);
-  if (isBreak) return { is: 'break', certain: isDaySure, reason: null, next: begins, opens };
+  if (isBreak) {
+    return { is: 'break', certain: isDaySure, reason: null, next: begins, opens };
+  }
   return { is: 'closed', certain: isSure, reason: times.nameAt(time), next: begins, opens };
 }

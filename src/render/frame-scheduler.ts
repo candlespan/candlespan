@@ -16,7 +16,9 @@ export function createFrameScheduler(): FrameScheduler {
   const frames = new Map<Document, Set<Drawable>>();
 
   function run(document: Document, items: Set<Drawable>): void {
-    if (frames.get(document) === items) frames.delete(document);
+    if (frames.get(document) === items) {
+      frames.delete(document);
+    }
     for (const item of items) {
       // One broken chart must not stop the others.
       try {
@@ -30,7 +32,11 @@ export function createFrameScheduler(): FrameScheduler {
   function cancel(item: Drawable): void {
     // Not only in its window: it may stand in another one since the request. The frame still comes and draws nothing: by
     // now its number can be that of another one, of the next page in that window.
-    for (const [document, items] of frames) if (items.delete(item) && !items.size) frames.delete(document);
+    for (const [document, items] of frames) {
+      if (items.delete(item) && !items.size) {
+        frames.delete(document);
+      }
+    }
   }
 
   return {
@@ -38,9 +44,13 @@ export function createFrameScheduler(): FrameScheduler {
       const { view } = item;
       const { document } = view;
       const waiting = frames.get(document);
-      if (waiting?.has(item)) return;
+      if (waiting?.has(item)) {
+        return;
+      }
       cancel(item);
-      if (waiting) return void waiting.add(item);
+      if (waiting) {
+        return void waiting.add(item);
+      }
       const items = new Set([item]);
       frames.set(document, items);
       view.requestAnimationFrame(() => run(document, items));

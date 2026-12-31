@@ -26,7 +26,9 @@ export class ManyFeed implements Datafeed {
 
   async resolveSymbol(symbol: string): Promise<SymbolInfo> {
     await this.asked(`${symbol}: resolve`);
-    if (symbol === 'NONE') throw new Error('Unknown symbol');
+    if (symbol === 'NONE') {
+      throw new Error('Unknown symbol');
+    }
     return { id: symbol, name: symbol, tickSize: 0.01, timezone: 'Etc/UTC', intervals: ['1m', '1h', '1D'] };
   }
 
@@ -100,8 +102,9 @@ export function loads(symbols: Record<string, Datafeed | undefined>, name = 'loa
   const module: ChartModule = {
     name,
     attach(chart) {
-      for (const [symbol, datafeed] of Object.entries(symbols))
+      for (const [symbol, datafeed] of Object.entries(symbols)) {
         loaded[symbol] = chart.loadSymbol(otherSymbols, symbol, datafeed);
+      }
       chart.main.addLayer({
         update: ({ bars }) => {
           const others = Object.entries(loaded).map(([symbol, other]) => [symbol, other.bars.length] as const);
@@ -145,12 +148,16 @@ export function otherLine(
             2,
             color,
           );
-          if (label && seen.last !== null) painter.axisLabel(seen.last, other.format(seen.last), color);
+          if (label && seen.last !== null) {
+            painter.axisLabel(seen.last, other.format(seen.last), color);
+          }
         },
         other: {
           symbol: other,
           price(index) {
-            if (fails) throw new Error('no price');
+            if (fails) {
+              throw new Error('no price');
+            }
             return price(index);
           },
         },

@@ -47,19 +47,28 @@ export class Readouts {
   }
 
   show(next: Readout | null): void {
-    if (this.destroyed) return;
-    if (!same(next, this.current, 5)) this.current = next;
+    if (this.destroyed) {
+      return;
+    }
+    if (!same(next, this.current, 5)) {
+      this.current = next;
+    }
     const { current } = this;
     const page = this.ofPage();
     // Also null at the start: its strip can still have the price of another chart that was in this place.
-    if (!page) this.toldPage = undefined;
-    else if (this.toldPage !== current) {
+    if (!page) {
+      this.toldPage = undefined;
+    } else if (this.toldPage !== current) {
       this.toldPage = current;
       this.tell(page, current);
     }
     for (const [listener, told] of [...this.listeners]) {
-      if (this.current !== current || this.destroyed) return;
-      if (told === current || !this.listeners.has(listener)) continue;
+      if (this.current !== current || this.destroyed) {
+        return;
+      }
+      if (told === current || !this.listeners.has(listener)) {
+        continue;
+      }
       this.listeners.set(listener, current);
       this.tell(listener, current);
     }
@@ -67,12 +76,16 @@ export class Readouts {
 
   /** Another symbol. With nothing to take away the next frame says it: `createChart` may not have returned yet. */
   clear(): void {
-    if (this.current) this.show(null);
+    if (this.current) {
+      this.show(null);
+    }
   }
 
   /** The prices stay, but nothing says any more that they are the newest. */
   stop(): void {
-    if (this.current?.live) this.show({ ...this.current, live: false });
+    if (this.current?.live) {
+      this.show({ ...this.current, live: false });
+    }
   }
 
   /** Tells it the last one before this returns. */
@@ -110,7 +123,9 @@ export class SpokenBar {
   /** `quote` is null if none is picked. */
   show(quote: Quote | null): void {
     const { bar } = quote ?? {};
-    if ((bar?.time ?? null) === this.time) return;
+    if ((bar?.time ?? null) === this.time) {
+      return;
+    }
     this.time = bar?.time ?? null;
     setText(this.element, quote && bar ? [quote.time('full'), priceWords(bar, quote)].join(', ') : '');
   }

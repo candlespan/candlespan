@@ -147,7 +147,9 @@ export class MatchList {
   /** Moves the highlight by one, from the last match to the first and back. */
   move(step: 1 | -1): void {
     const { length } = this.rows;
-    if (!length) return;
+    if (!length) {
+      return;
+    }
     const from = this.highlight < 0 && step < 0 ? 0 : this.highlight;
     this.goTo((from + step + length) % length);
   }
@@ -155,7 +157,9 @@ export class MatchList {
   /** Moves the highlight by about what fits into the list, up to its ends. Returns whether there are matches. */
   movePage(step: 1 | -1): boolean {
     const { length } = this.rows;
-    if (!length) return false;
+    if (!length) {
+      return false;
+    }
     const page = Math.max(1, Math.floor((this.box.clientHeight * length) / this.box.scrollHeight) - 1);
     this.goTo(Math.max(0, Math.min(length - 1, this.highlight + step * page)));
     return true;
@@ -176,12 +180,22 @@ export class MatchList {
 
   private describe(): string {
     const { shown, text } = this;
-    if (shown === 'closed') return '';
-    if (shown === 'loading') return text('Loading');
-    if (shown === 'failed') return text('Search failed');
+    if (shown === 'closed') {
+      return '';
+    }
+    if (shown === 'loading') {
+      return text('Loading');
+    }
+    if (shown === 'failed') {
+      return text('Search failed');
+    }
     const count = { count: this.rows.length };
-    if (entriesOf(shown)) return text('In the chart: {count}', count);
-    if (this.isCut) return text('First {count} matches', count);
+    if (entriesOf(shown)) {
+      return text('In the chart: {count}', count);
+    }
+    if (this.isCut) {
+      return text('First {count} matches', count);
+    }
     return this.rows.length ? text('Matches: {count}', count) : text('No symbols found');
   }
 
@@ -194,7 +208,9 @@ export class MatchList {
     // The parts stand next to each other without a space.
     row.setAttribute('aria-label', [name, exchange, description, symbol, datafeed].filter(Boolean).join(', '));
     const add = (content: string | undefined, style: Partial<CSSStyleDeclaration>) => {
-      if (content) shielded(row, 'span', { maxWidth: '100%', overflowWrap: 'anywhere', ...style }).append(content);
+      if (content) {
+        shielded(row, 'span', { maxWidth: '100%', overflowWrap: 'anywhere', ...style }).append(content);
+      }
     };
     add(name, { fontWeight: '500' });
     // To the right of everything else, whatever is there. Its smaller letters must not make the line higher.
@@ -231,7 +247,9 @@ export class MatchList {
     );
     row.addEventListener('click', () => {
       // The page can have changed the list in this very click.
-      if (this.rows[index] !== row) return;
+      if (this.rows[index] !== row) {
+        return;
+      }
       this.picks[index]!();
       this.on.pressed();
     });
@@ -248,8 +266,11 @@ export class MatchList {
   private setHighlight(index: number): void {
     this.highlight = index;
     const row = this.rows[index];
-    if (row) this.field.setAttribute('aria-activedescendant', row.id);
-    else this.field.removeAttribute('aria-activedescendant');
+    if (row) {
+      this.field.setAttribute('aria-activedescendant', row.id);
+    } else {
+      this.field.removeAttribute('aria-activedescendant');
+    }
     this.paint();
   }
 
@@ -268,7 +289,9 @@ export class MatchList {
     const { anchor, element } = this;
     // The row or the dock, or what has the `position` in the page. Nothing while it is hidden.
     const row = anchor.offsetParent;
-    if (!row) return;
+    if (!row) {
+      return;
+    }
     const own = getComputedStyle(anchor);
     const given = (name: string) => !['', 'auto'].includes(own.getPropertyValue(`--candlespan-popup-${name}`).trim());
     const isUp = given('bottom');

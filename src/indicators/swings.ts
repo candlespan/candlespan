@@ -20,9 +20,13 @@ function turnsOf(bars: readonly Bar[], startsUp: boolean, share: number): Turn[]
   let furthest: Turn | undefined;
   bars.forEach(({ high, low }, at) => {
     const price = isUp ? high : low;
-    if (!furthest || (isUp ? price > furthest.price : price < furthest.price)) return void (furthest = { at, price });
+    if (!furthest || (isUp ? price > furthest.price : price < furthest.price)) {
+      return void (furthest = { at, price });
+    }
     const back = isUp ? low : high;
-    if (Math.abs(furthest.price - back) < share * Math.abs(furthest.price) || back === furthest.price) return;
+    if (Math.abs(furthest.price - back) < share * Math.abs(furthest.price) || back === furthest.price) {
+      return;
+    }
     turns.push(furthest);
     isUp = !isUp;
     furthest = { at, price: back };
@@ -54,18 +58,24 @@ export const zigzag = /* @__PURE__ */ defineIndicator({
     const first = ([turn, next]: readonly Turn[]) => (turn && next ? turn.at : Infinity);
     const [one, other] = first(ways[0]) <= first(ways[1]) ? ways : [ways[1], ways[0]];
     let same = 0;
-    while (same < one.length && isSame(one.at(-1 - same), other.at(-1 - same))) same++;
+    while (same < one.length && isSame(one.at(-1 - same), other.at(-1 - same))) {
+      same++;
+    }
     // The first turn of a way can be hidden by a further price before the bars, unless a price before it was far enough from it.
     const way = ways.findIndex(({ length }) => length === same);
     const begin = ways[way]?.[0];
     const isFar = ({ high, low }: Bar) =>
       Math.abs(begin!.price - (way ? high : low)) >= (deviation / 100) * Math.abs(begin!.price);
-    if (begin && !bars.slice(0, begin.at).some(isFar)) same--;
+    if (begin && !bars.slice(0, begin.at).some(isFar)) {
+      same--;
+    }
     const turns = complete ? one : one.slice(one.length - same);
     const values = bars.map(() => NaN);
     const colors = bars.map((): 'lastColor' | null => null);
     // One turn alone is only the furthest price so far.
-    if (turns.length < 2) return { value: { values, colors } };
+    if (turns.length < 2) {
+      return { value: { values, colors } };
+    }
     const last = bars.length - 1;
     const sure = turns.at(-2)!.at;
     const ends = turns.at(-1)!.at < last ? [...turns, { at: last, price: bars[last]!.close }] : turns;
@@ -73,7 +83,9 @@ export const zigzag = /* @__PURE__ */ defineIndicator({
       const start = ends[i]!;
       for (let at = start.at; at <= end.at; at++) {
         values[at] = start.price + ((end.price - start.price) * (at - start.at)) / (end.at - start.at);
-        if (at > sure) colors[at] = 'lastColor';
+        if (at > sure) {
+          colors[at] = 'lastColor';
+        }
       }
     });
     return { value: { values, colors } };

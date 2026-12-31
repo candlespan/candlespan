@@ -36,7 +36,9 @@ test('Alt+T and Enter while another symbol loads: no point of the one before, an
   });
   await page.locator('[aria-roledescription=chart]').focus();
   await page.keyboard.press('Alt+KeyT');
-  for (const key of ['ArrowLeft', 'Enter', 'ArrowUp', 'Enter']) await page.keyboard.press(key);
+  for (const key of ['ArrowLeft', 'Enter', 'ArrowUp', 'Enter']) {
+    await page.keyboard.press(key);
+  }
   expect([await state(page), await errors(page)]).toEqual([{ tool: 'trend-line', points: 0 }, []]);
 });
 

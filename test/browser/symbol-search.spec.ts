@@ -111,7 +111,9 @@ test('Enter before the answer for the current text does nothing', async ({ page 
   // A new letter: the matches are those of another text now.
   await page.keyboard.press('p');
   await expect(matches(page)).toHaveCount(0);
-  for (const key of ['Enter', 'ArrowDown', 'Enter']) await page.keyboard.press(key);
+  for (const key of ['Enter', 'ArrowDown', 'Enter']) {
+    await page.keyboard.press(key);
+  }
   expect(await symbol(page)).toBe('NASDAQ:TSLA');
   await expect(field(page)).toHaveValue('aap');
   // Nor does one that comes with the answer, before anything is highlighted.
@@ -303,7 +305,9 @@ test('typing, scrolling and pressing in the field and the list never reach the c
     Array.from({ length: 40 }, (_, i) => ({ symbol: `S${i}` })),
   );
   await expect(matches(page)).toHaveCount(40);
-  for (const key of ['ArrowLeft', 'ArrowRight', 'End', 'ArrowDown', 'ArrowUp']) await page.keyboard.press(key);
+  for (const key of ['ArrowLeft', 'ArrowRight', 'End', 'ArrowDown', 'ArrowUp']) {
+    await page.keyboard.press(key);
+  }
   const box = (await list(page).boundingBox())!;
   await page.mouse.move(box.x + 50, box.y + 50);
   await page.mouse.wheel(0, 100);
@@ -326,8 +330,11 @@ test('the module leaves, or the chart, while a search runs: it is aborted, and n
     const seen = await page.evaluate(async (leave) => {
       const { chart, api } = { ...window.chart, api: window.searchApi };
       const { signal, fail } = window.asked[0]!;
-      if (leave === 'chart') chart.destroy();
-      else chart.update({ modules: [] });
+      if (leave === 'chart') {
+        chart.destroy();
+      } else {
+        chart.update({ modules: [] });
+      }
       const { aborted } = signal;
       fail(new Error('late'));
       api.open();

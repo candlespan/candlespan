@@ -17,8 +17,9 @@ async function open(page: Page, query = '') {
   const errors: string[] = [];
   page.on('console', async (message) => {
     // The browser warns of its own things too, without an argument.
-    if (message.type() === 'warning')
+    if (message.type() === 'warning') {
       reported.push(...(await Promise.all(message.args().map((arg) => arg.evaluate((error) => String(error))))));
+    }
   });
   page.on('pageerror', (error) => errors.push(String(error)));
   const binance = await fakeBinance(page);

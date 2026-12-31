@@ -253,8 +253,9 @@ describe('options', () => {
     expect(() => api.update({ legend: false, initial: [] } as never)).toThrow(
       '"initial" is what a chart starts with, and cannot be updated',
     );
-    for (const wrong of [null, 5])
+    for (const wrong of [null, 5]) {
       expect(() => api.update(wrong as never)).toThrow('indicators: options must be an object');
+    }
     expect(() => entry.indicators(undefined as never)).toThrow('"available" must be a list of indicators');
     expect(labels()).toEqual([['SMA 20']]);
   });
@@ -439,7 +440,9 @@ describe('the buttons in the legend', () => {
       ...sma,
       id: 'moody',
       calculate(bars, inputs, about) {
-        if (inputs.length === 13) throw new Error('boom');
+        if (inputs.length === 13) {
+          throw new Error('boom');
+        }
         return sma.calculate(bars, inputs, about);
       },
     });

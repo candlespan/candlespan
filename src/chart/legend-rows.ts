@@ -44,7 +44,9 @@ function createRow(): HTMLElement {
     { ...line, width: 'fit-content', maxWidth: '100%', overflowWrap: 'anywhere' },
     { 'data-part': 'legend-row' },
   );
-  for (let i = 0; i < 2; i++) element(row, 'span', {});
+  for (let i = 0; i < 2; i++) {
+    element(row, 'span', {});
+  }
   return row;
 }
 
@@ -109,13 +111,17 @@ export class LegendRows {
   }
 
   private measure(): Pick<LegendRows['measured'], 'heights' | 'room'> {
-    if (!this.shown) return { heights: [], room: 0 };
+    if (!this.shown) {
+      return { heights: [], room: 0 };
+    }
     const { root, header, legend, stale } = this.dom;
     const { notes, panes, look } = this.shown;
     const places = panes.map(({ top, height }) => [top, height]);
     const text = asWide(JSON.stringify([notes, this.view?.written, legend.textContent, stale.textContent]));
     const key = JSON.stringify([look, places, text, root.style.fontFamily]);
-    if (key === this.measured.key) return this.measured;
+    if (key === this.measured.key) {
+      return this.measured;
+    }
     const picture = this.picture.slice(0, notes.picture.length);
     const bottom = shownBottom([
       legend,
@@ -142,20 +148,29 @@ export class LegendRows {
       this.view = first.view.create(this.dom);
       this.view.line.style.opacity = legend.style.opacity;
     }
-    if (this.view && !this.view.take(panes, look, paint)) return;
+    if (this.view && !this.view.take(panes, look, paint)) {
+      return;
+    }
     const messages = written(this.messages, notes.messages);
     const picture = written(this.picture, notes.picture);
-    for (const { style } of [...messages, ...picture])
+    for (const { style } of [...messages, ...picture]) {
       Object.assign(style, { backgroundColor: look.surface, padding: `0 ${PADDING}px` });
+    }
     arrange(this.before, messages);
     this.applyLook(look);
     // The view can move rows of a low pane into the main one. The first of its elements is the line, also without rows.
     const hasRows = messages.length + picture.length > 0 || (this.view?.main.length ?? 0) > 1;
     // Without rows the page is as if there were no modules.
-    if (!hasRows) this.main.remove();
-    else if (!this.main.parentElement) header.append(this.main);
-    if (this.view) this.view.place(this.main, picture);
-    else arrange(this.main, picture);
+    if (!hasRows) {
+      this.main.remove();
+    } else if (!this.main.parentElement) {
+      header.append(this.main);
+    }
+    if (this.view) {
+      this.view.place(this.main, picture);
+    } else {
+      arrange(this.main, picture);
+    }
     const own = [...notes.messages, ...notes.picture].map(({ key, label }) => ({ about: key ?? label, text: label }));
     this.say([...own, ...(this.view?.said ?? [])]);
     // A chart that is nothing but its main pane has the time axis below it, whose labels a mark may cover. Rows of a pane
@@ -186,7 +201,9 @@ export class LegendRows {
   /** The mouse may stand still, and a button that lets it through must not look as if it could be pressed. */
   setInert(inert: boolean): void {
     this.main.inert = inert;
-    if (inert) this.view?.hover(null);
+    if (inert) {
+      this.view?.hover(null);
+    }
   }
 
   destroy(): void {
@@ -204,7 +221,9 @@ export class LegendRows {
     this.saying = text;
     const isSame = text === this.news.textContent;
     // Nobody hears of a text that is there already, so for a frame it is not.
-    if (isNews && isSame) requestAnimationFrame(() => setText(this.news, this.saying));
+    if (isNews && isSame) {
+      requestAnimationFrame(() => setText(this.news, this.saying));
+    }
     setText(this.news, isNews !== isSame ? text : '');
   }
 

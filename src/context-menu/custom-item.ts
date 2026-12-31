@@ -29,15 +29,26 @@ type Settings = Omit<CustomMenuItemOptions, 'name'>;
 
 function withOptions(name: string, current: Partial<Settings>, changes: Partial<Settings>): Settings {
   const wrong = (reason: string) => new TypeError(`customMenuItem "${name}": ${reason}`);
-  if (typeof changes !== 'object' || changes === null) throw wrong('options must be an object');
+  if (typeof changes !== 'object' || changes === null) {
+    throw wrong('options must be an object');
+  }
   const { label, icon, where, onPress, ...rest } = { ...current, ...changes };
   const [unknown] = Object.keys(rest);
-  if (unknown !== undefined) throw wrong(`unknown option "${unknown}"`);
-  if (typeof label !== 'string' || !label.trim()) throw wrong('"label" must be a text');
-  if (icon !== undefined && (typeof icon !== 'string' || !/^\s*m/i.test(icon)))
+  if (unknown !== undefined) {
+    throw wrong(`unknown option "${unknown}"`);
+  }
+  if (typeof label !== 'string' || !label.trim()) {
+    throw wrong('"label" must be a text');
+  }
+  if (icon !== undefined && (typeof icon !== 'string' || !/^\s*m/i.test(icon))) {
     throw wrong('"icon" must be the "d" of an SVG path');
-  if (where !== undefined && typeof where !== 'function') throw wrong('"where" must be a function');
-  if (typeof onPress !== 'function') throw wrong('"onPress" must be a function');
+  }
+  if (where !== undefined && typeof where !== 'function') {
+    throw wrong('"where" must be a function');
+  }
+  if (typeof onPress !== 'function') {
+    throw wrong('"onPress" must be a function');
+  }
   return { label, icon, where, onPress };
 }
 
@@ -46,7 +57,9 @@ export function customMenuItem<const Name extends string>({
   name,
   ...options
 }: CustomMenuItemOptions<Name>): ChartModule<Name, CustomMenuItemApi> {
-  if (typeof name !== 'string' || !name) throw new TypeError('customMenuItem: "name" must be a text');
+  if (typeof name !== 'string' || !name) {
+    throw new TypeError('customMenuItem: "name" must be a text');
+  }
   const initial = withOptions(name, {}, options);
   return {
     name,
@@ -68,7 +81,9 @@ export function customMenuItem<const Name extends string>({
           await onPress(chart, place, life.signal);
         } catch (error) {
           // What the signal has stopped is no failure.
-          if (!life.signal.aborted) reportError(error);
+          if (!life.signal.aborted) {
+            reportError(error);
+          }
         }
       };
       addMenu({

@@ -8,13 +8,16 @@ test('every price that is counted in ticks is the one that is written, however l
     [0.0001, 4],
     [1e-8, 8],
     [0.25, 2],
-  ] as const)
-    for (const from of [1, 5700, 1e7, 1e11])
+  ] as const) {
+    for (const from of [1, 5700, 1e7, 1e11]) {
       for (let count = from; count < from + 300; count++) {
         const written = Number((count * tickSize).toFixed(decimals));
-        for (const sign of [1, -1])
+        for (const sign of [1, -1]) {
           expect(onLevel(sign * count * tickSize, sign * written, tickSize)).toBe(sign * written);
+        }
       }
+    }
+  }
 });
 
 test('at 1e9 the float error of a price is more than a millionth of a tick of 0.01', () => {
@@ -29,11 +32,12 @@ test('the next tick is another price, also where a number has hardly any digits 
   for (const [price, tickSize] of [
     [100_000_000, 5e-8],
     [50_000_000, 1e-8],
-  ] as const)
+  ] as const) {
     for (const next of [price + tickSize, price - tickSize]) {
       expect(next).not.toBe(price);
       expect(isSamePrice(next, price, tickSize)).toBe(false);
     }
+  }
 });
 
 test('a price after a split that is finer than the tick stays as it is', () => {

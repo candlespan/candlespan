@@ -16,17 +16,24 @@ export function serveMonaco(base: string): Plugin {
     name: 'candlespan-monaco',
     configureServer({ middlewares, watcher }) {
       watcher.on('all', (_, path) => {
-        if (path.includes('/monaco/')) made = undefined;
+        if (path.includes('/monaco/')) {
+          made = undefined;
+        }
       });
       middlewares.use((request, response, next) => {
         const path = request.url!.split('?')[0]!;
-        if (!path.startsWith(base)) return next();
+        if (!path.startsWith(base)) {
+          return next();
+        }
         made ??= monacoFiles();
         made.then(
           (files) => {
             const file = files.get(path.slice(base.length));
-            if (file === undefined) response.statusCode = 404;
-            else response.setHeader('Content-Type', TYPES[extname(path)] ?? 'application/octet-stream');
+            if (file === undefined) {
+              response.statusCode = 404;
+            } else {
+              response.setHeader('Content-Type', TYPES[extname(path)] ?? 'application/octet-stream');
+            }
             response.end(file);
           },
           (error: unknown) => {

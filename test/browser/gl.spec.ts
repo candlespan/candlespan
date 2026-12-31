@@ -164,12 +164,18 @@ test('draws more rectangles than the initial buffer holds', async ({ page }) => 
     target.canvas.width = 200;
     target.canvas.height = 100;
     const list = new DrawList();
-    for (let y = 0; y < 100; y++) for (let x = 0; x < 200; x++) list.rect(x, y, 1, 1, 0xff0000ff);
+    for (let y = 0; y < 100; y++) {
+      for (let x = 0; x < 200; x++) {
+        list.rect(x, y, 1, 1, 0xff0000ff);
+      }
+    }
     createWebGlRenderer().draw(target, 200, 100, 0xff000000, list);
     const { data } = target.getImageData(0, 0, 200, 100);
     let wrong = 0;
     for (let i = 0; i < data.length; i += 4) {
-      if (data[i] !== 255 || data[i + 1] !== 0 || data[i + 2] !== 0 || data[i + 3] !== 255) wrong++;
+      if (data[i] !== 255 || data[i + 1] !== 0 || data[i + 2] !== 0 || data[i + 3] !== 255) {
+        wrong++;
+      }
     }
     return { count: list.buffers.rect.count, wrong };
   });

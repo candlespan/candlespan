@@ -35,7 +35,9 @@ export function favoriteButtons(on: { pick(key: string): void; leave(): void }):
       const isNew = buttons.map(({ key }) => key).join() !== shown.map(({ key }) => key).join();
       shown = buttons;
       if (isNew) {
-        if (element.contains(focusedIn(element))) on.leave();
+        if (element.contains(focusedIn(element))) {
+          on.leave();
+        }
         elements = buttons.map((_, at) => create(at));
         element.replaceChildren(...elements);
         element.style.display = buttons.length ? 'flex' : 'none';

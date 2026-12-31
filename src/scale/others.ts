@@ -28,11 +28,17 @@ function firstCommon({ from, to }: Visible, others: readonly Other[]) {
   let at = from;
   const counting: Other[] = [];
   for (const other of others) {
-    if (!other.reaches && other.price(from) === null) continue;
+    if (!other.reaches && other.price(from) === null) {
+      continue;
+    }
     const all = [...counting, other];
     let first = at;
-    while (first <= to && all.some((each) => each.price(first) === null)) first++;
-    if (first > to) continue;
+    while (first <= to && all.some((each) => each.price(first) === null)) {
+      first++;
+    }
+    if (first > to) {
+      continue;
+    }
     at = first;
     counting.push(other);
   }
@@ -41,11 +47,17 @@ function firstCommon({ from, to }: Visible, others: readonly Other[]) {
 
 /** The rules for other symbols on the scale of the main one, null without any. They come in the order in which they were added. */
 export function scaleOfOthers(others: readonly Other[]): Others | null {
-  if (!others.length) return null;
+  if (!others.length) {
+    return null;
+  }
   const isSeen =
     ({ from, to }: Visible) =>
     (other: Other) => {
-      for (let i = from; i <= to; i++) if (other.price(i) !== null) return true;
+      for (let i = from; i <= to; i++) {
+        if (other.price(i) !== null) {
+          return true;
+        }
+      }
       return false;
     };
   return {
@@ -58,7 +70,9 @@ export function scaleOfOthers(others: readonly Other[]): Others | null {
           const factors = new Map<object, number>();
           for (const other of counting) {
             const price = other.price(at);
-            if (price !== null && price > 0) factors.set(other.key, close / price);
+            if (price !== null && price > 0) {
+              factors.set(other.key, close / price);
+            }
           }
           return factors;
         },
@@ -67,8 +81,14 @@ export function scaleOfOthers(others: readonly Other[]): Others | null {
     nearZero({ from, to }, lowest, factors) {
       const isLow = (other: Other) => {
         const factor = factors.get(other.key);
-        if (factor === undefined) return false;
-        for (let i = from; i <= to; i++) if ((other.price(i) ?? Infinity) * factor < lowest) return true;
+        if (factor === undefined) {
+          return false;
+        }
+        for (let i = from; i <= to; i++) {
+          if ((other.price(i) ?? Infinity) * factor < lowest) {
+            return true;
+          }
+        }
         return false;
       };
       return others.find(isLow)?.name ?? null;

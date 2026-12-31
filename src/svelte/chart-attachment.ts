@@ -54,7 +54,9 @@ export function chartAttachment(getOptions: () => ChartOptions): AttachedChart {
     // The same ones for as long as the chart lives, so a new handler of the page is no change for it.
     const callbacks = {
       onChange: (now) => {
-        if (!isShown()) return;
+        if (!isShown()) {
+          return;
+        }
         state.set(now);
         newest.onChange?.(now);
       },
@@ -89,7 +91,9 @@ export function chartAttachment(getOptions: () => ChartOptions): AttachedChart {
       chart.destroy();
       const wasShown = isShown();
       running = running.filter((each) => each !== own);
-      if (!wasShown) return;
+      if (!wasShown) {
+        return;
+      }
       running.at(-1)?.listen();
       show();
     };

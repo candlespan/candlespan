@@ -27,7 +27,9 @@ export class ZoomRest {
   /** After whatever may have moved the view. */
   look(): void {
     const width = this.width();
-    if (width === this.last) return;
+    if (width === this.last) {
+      return;
+    }
     this.last = width;
     this.cancel?.();
     this.cancel =

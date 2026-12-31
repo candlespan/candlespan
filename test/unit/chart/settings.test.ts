@@ -159,8 +159,9 @@ test('an interval that no chart can draw throws RangeError, in update and at the
     expect(() => applyChanges(current, { interval })).toThrow(reason);
     expect(() => checkOptions({ ...current, interval })).toThrow(reason);
   }
-  for (const interval of ['1s', '45m', '2h', '1D', '1W', '12M'] as const)
+  for (const interval of ['1s', '45m', '2h', '1D', '1W', '12M'] as const) {
     expect(() => checkOptions({ interval })).not.toThrow();
+  }
 });
 
 test('options that are no object throw TypeError, in update and at the start', () => {

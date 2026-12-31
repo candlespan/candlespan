@@ -103,7 +103,9 @@ test('a traded bar keeps a column next to one with a far larger volume, a bar wi
       } as unknown as Frame);
       const columns = drawnRects(list);
       expect([dpr, height, columns.length]).toEqual([dpr, height, 7]);
-      for (const column of columns) expect(column.h).toBeGreaterThanOrEqual(1);
+      for (const column of columns) {
+        expect(column.h).toBeGreaterThanOrEqual(1);
+      }
     }
   }
 });
@@ -143,7 +145,9 @@ test('columns are translucent, so they never lie on each other, and the largest 
       const tall = columns
         .filter((column) => column.h === 60 * dpr)
         .map((column) => column.x / dpr + column.w / dpr / 2 - x(390));
-      if (overlap || tall.length !== 1 || Math.abs(tall[0]!) > 1) wrong.push(`${barWidth} at ${dpr}`);
+      if (overlap || tall.length !== 1 || Math.abs(tall[0]!) > 1) {
+        wrong.push(`${barWidth} at ${dpr}`);
+      }
     }
   }
   expect(wrong).toEqual([]);
@@ -181,7 +185,9 @@ test('a volume that is not a number from 0 up is like no volume', () => {
   const { load, draw, legend } = setup();
   load(bars(NaN, -5, Infinity, -Infinity, '7' as unknown as number, null as unknown as number, 10));
   expect(draw()).toEqual([expect.objectContaining({ x: 61.5, height: 100 })]);
-  for (let i = 0; i < 6; i++) expect(legend(i)).toEqual({ label: 'Volume', values: [] });
+  for (let i = 0; i < 6; i++) {
+    expect(legend(i)).toEqual({ label: 'Volume', values: [] });
+  }
 });
 
 test('legend: 1234 -> "1.2K" in en-US, "1234" or its local form in pl', () => {
@@ -297,7 +303,9 @@ test('an instance keeps what it has from its class', () => {
 test('one module in two charts: update changes only its own', () => {
   const module: ChartModule<'volume', Api> = volume(behind({ height: 0.4 }));
   const [a, b] = [new FakeChart(), new FakeChart()];
-  for (const chart of [a, b]) chart.host.set([module]);
+  for (const chart of [a, b]) {
+    chart.host.set([module]);
+  }
   (a.host.apis as unknown as { volume: Api }).volume.update({ height: 1 });
   const height = (chart: FakeChart) => {
     const layer: Layer = chart.host.panes[0]!.layers[0]!;
@@ -352,8 +360,9 @@ test('bad values throw, in volume() and in update before anything changes', () =
   expect(heights(draw())).toEqual([100]);
   expect(chart.redraws).toBe(redraws);
   expect(chart.host.failed).toEqual([]);
-  for (const edge of [{ height: 1, opacity: 1 }, { height: 0.01, opacity: 0 }, {}, undefined])
+  for (const edge of [{ height: 1, opacity: 1 }, { height: 0.01, opacity: 0 }, {}, undefined]) {
     expect(() => volume(edge)).not.toThrow();
+  }
 });
 
 test('the options object may change afterwards without effect', () => {

@@ -55,7 +55,9 @@ for (const step of [7.3, 1, 0.5, 0.37]) {
             // Close to an edge that grid decides, but also there a pixel is painted once or not at all.
             const sure = edges.every((edge) => Math.abs(y + 0.5 - edge.y) > edge.unsure);
             const between = (y + 0.5 - edges[0]!.y) * (y + 0.5 - edges[1]!.y) < 0;
-            if ((red && !half) || (sure && half !== between)) wrong.push(`${dpr}: ${x}, ${y} is ${red}`);
+            if ((red && !half) || (sure && half !== between)) {
+              wrong.push(`${dpr}: ${x}, ${y} is ${red}`);
+            }
           }
         }
         return wrong;
@@ -138,7 +140,9 @@ test('the fade follows the height, whatever the points are', async ({ page }) =>
     [49, 129],
     [99, 1],
   ] as const) {
-    for (const red of rows[y]!) expect(Math.abs(red - expected)).toBeLessThanOrEqual(2);
+    for (const red of rows[y]!) {
+      expect(Math.abs(red - expected)).toBeLessThanOrEqual(2);
+    }
   }
 });
 
@@ -181,7 +185,13 @@ test('in the pane at a density of 1.5, and nothing outside of it', async ({ page
       painter.fill(one!, other!, 'white');
       const at = show(renderer);
       const painted: number[][] = [];
-      for (let y = 0; y < 135; y++) for (let x = 0; x < 150; x++) if (at(x, y)[0]) painted.push([x, y]);
+      for (let y = 0; y < 135; y++) {
+        for (let x = 0; x < 150; x++) {
+          if (at(x, y)[0]) {
+            painted.push([x, y]);
+          }
+        }
+      }
       const [xs, ys] = [0, 1].map((axis) => painted.map((pixel) => pixel[axis]!));
       return {
         count: painted.length,
@@ -262,7 +272,9 @@ test('a page without fill compiles two programs, the first fill the third, a sec
     painter.rect(0, 0, 20, 20, '#f00');
     painter.line([0, 10, 20, 10], 2, '#0f0');
     return [0, 1, 2].map((fills) => {
-      if (fills) painter.fill([0, 0, 20, 0], [0, 10, 20, 10], '#00f');
+      if (fills) {
+        painter.fill([0, 0, 20, 0], [0, 10, 20, 10], '#00f');
+      }
       show(renderer);
       return programs;
     });
@@ -280,7 +292,9 @@ test('a shader of the strips that does not link: areas are drawn without it', as
       const { painter, show } = pane(20, 20);
       painter.rect(0, 0, 20, 20, '#f00');
       painter.line([0, 10, 20, 10], 2, '#0f0');
-      if (fills) painter.fill([0, 0, 20, 0], [0, 8, 20, 8], '#00f');
+      if (fills) {
+        painter.fill([0, 0, 20, 0], [0, 8, 20, 8], '#00f');
+      }
       const at = show(renderer);
       return [at(10, 2), at(10, 10), at(10, 15)];
     });
@@ -332,9 +346,14 @@ test('whatever a module passes, the next chart is right', async ({ page }) => {
     for (let y = 0; y < 100; y++) {
       for (let x = 0; x < 200; x++) {
         const [r, g, b] = at(x, y);
-        if (!r && !g && !b) continue;
-        if (y < 50) inside++;
-        else outside++;
+        if (!r && !g && !b) {
+          continue;
+        }
+        if (y < 50) {
+          inside++;
+        } else {
+          outside++;
+        }
       }
     }
     const { words, stride, count } = list.buffers.strip;
@@ -343,7 +362,9 @@ test('whatever a module passes, the next chart is right', async ({ page }) => {
     for (let i = 0; i < count * stride; i++) {
       const field = i % stride;
       // The fade can be steep, the corners are never far away.
-      if (field !== 4 && !(field > 6 ? Number.isFinite(floats[i]) : Math.abs(floats[i]!) < 1e5)) absurd++;
+      if (field !== 4 && !(field > 6 ? Number.isFinite(floats[i]) : Math.abs(floats[i]!) < 1e5)) {
+        absurd++;
+      }
     }
     const error = (window as unknown as Shared).sharedContext.getError();
     return { same: good() === before, count: count > 1000, inside: inside > 1000, outside, absurd, error };

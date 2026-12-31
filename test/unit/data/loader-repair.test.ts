@@ -334,7 +334,9 @@ test('a gap of 200 pages goes live although every 100th request fails', async ()
   const t = await loaded(range(1, 10));
   let requests = 0;
   t.feed.getBars = async ({ before = 200_001 }: { before?: number }) => {
-    if (++requests % 100 === 0) throw new Error('429');
+    if (++requests % 100 === 0) {
+      throw new Error('429');
+    }
     return range(Math.max(1, before - 1000), before - 1);
   };
   t.onBars.mockClear();

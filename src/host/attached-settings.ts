@@ -53,23 +53,30 @@ export class AttachedSettings {
       const stored = this.kept.of(home, this.name);
       for (const [key, part] of Object.entries(this.parts)) {
         const before = this.judged[home].get(key);
-        if (!Object.hasOwn(stored, key)) this.judged[home].delete(key);
-        else if (!before || !sameJson(before.content, stored[key])) {
+        if (!Object.hasOwn(stored, key)) {
+          this.judged[home].delete(key);
+        } else if (!before || !sameJson(before.content, stored[key])) {
           const judged = part.judge(stored[key]);
           this.judged[home].set(key, judged);
-          if (judged.flaw !== undefined) flaws.push(`The stored "${key}" is not used: ${judged.flaw}`);
+          if (judged.flaw !== undefined) {
+            flaws.push(`The stored "${key}" is not used: ${judged.flaw}`);
+          }
         }
       }
     }
     const tell = this.store.hold(this.counting());
     return () => {
       tell();
-      for (const flaw of flaws) this.report(new Error(flaw));
+      for (const flaw of flaws) {
+        this.report(new Error(flaw));
+      }
     };
   }
 
   set(changes: object, home?: Home): void {
-    if (this.isClosed) return;
+    if (this.isClosed) {
+      return;
+    }
     if (home !== undefined && !isHome(home)) {
       throw new TypeError(`${this.name}: the home has to be "layout" or "person", got "${reasonOf(home)}"`);
     }
@@ -77,11 +84,16 @@ export class AttachedSettings {
     const { saved } = this.kept;
     // Everything that can throw comes before the first change.
     const wanted = changesOf(this.name, this.parts, changes);
-    for (const [key] of wanted)
-      if (this.kept.isFixed(this.name, key)) throw new Error(`${this.name}: "${key}" is fixed by the page`);
+    for (const [key] of wanted) {
+      if (this.kept.isFixed(this.name, key)) {
+        throw new Error(`${this.name}: "${key}" is fixed by the page`);
+      }
+    }
     const taken = wanted.flatMap(([key, value]) => {
       const counting = from[key]!;
-      if (value === undefined && !home && counting === 'page') return [];
+      if (value === undefined && !home && counting === 'page') {
+        return [];
+      }
       const to = home ?? (counting === 'page' ? this.parts[key]!.home : counting);
       return [
         { key, to, judged: value === undefined ? undefined : this.checked(key, value, this.judged[to].get(key), true) },
@@ -89,15 +101,23 @@ export class AttachedSettings {
     });
     for (const each of HOMES) {
       const own = taken.filter(({ to }) => to === each);
-      for (const { key, judged } of own) if (judged) this.judged[each].set(key, judged);
+      for (const { key, judged } of own) {
+        if (judged) {
+          this.judged[each].set(key, judged);
+        }
+      }
       this.kept.put(each, this.name, Object.fromEntries(own.map(({ key, judged }) => [key, judged?.content])), now);
     }
     this.refresh();
-    if (this.kept.saved !== saved) this.kept.told();
+    if (this.kept.saved !== saved) {
+      this.kept.told();
+    }
   }
 
   setDefaults(changes: object): void {
-    if (this.isClosed) return;
+    if (this.isClosed) {
+      return;
+    }
     const taken = changesOf(this.name, this.parts, changes).map(
       ([key, value]) =>
         [
@@ -105,7 +125,9 @@ export class AttachedSettings {
           value === undefined ? this.parts[key]!.default : this.checked(key, value, this.page.get(key), false),
         ] as const,
     );
-    for (const [key, judged] of taken) this.page.set(key, judged);
+    for (const [key, judged] of taken) {
+      this.page.set(key, judged);
+    }
     this.store.set(this.counting());
   }
 
@@ -124,9 +146,13 @@ export class AttachedSettings {
     try {
       const next = plain(value);
       const content = isStored && fits ? withLeftOut(before.content, before.value, next) : next;
-      if (fits && sameJson(before.content, content)) return before;
+      if (fits && sameJson(before.content, content)) {
+        return before;
+      }
       const judged = judge(content);
-      if (judged.flaw === undefined) return judged;
+      if (judged.flaw === undefined) {
+        return judged;
+      }
       throw new Error(judged.flaw);
     } catch (cause) {
       throw new Error(`${this.name}: "${key}" cannot be used: ${reasonOf(cause)}`, { cause });

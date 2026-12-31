@@ -38,7 +38,9 @@ export function marketInfo(options: MarketInfoOptions): ChartModule<'marketInfo'
       const tell = () => {
         for (const listener of [...listeners]) {
           try {
-            if (listeners.has(listener)) listener();
+            if (listeners.has(listener)) {
+              listener();
+            }
           } catch (error) {
             reportError(error);
           }
@@ -65,7 +67,9 @@ export function marketInfo(options: MarketInfoOptions): ChartModule<'marketInfo'
           now.symbolId,
           words,
         );
-        if (!takeOff) return;
+        if (!takeOff) {
+          return;
+        }
         const { info } = state;
         panel.show({
           name: info?.name ?? state.symbol,
@@ -92,7 +96,9 @@ export function marketInfo(options: MarketInfoOptions): ChartModule<'marketInfo'
         { clock, life: browserPageLife(clock, () => clock.now()), report: reportError },
         (isNew) => {
           draw();
-          if (isNew) tell();
+          if (isNew) {
+            tell();
+          }
         },
       );
       const look = () =>
@@ -103,7 +109,9 @@ export function marketInfo(options: MarketInfoOptions): ChartModule<'marketInfo'
         });
 
       const show = (focus?: () => void) => {
-        if (takeOff) return;
+        if (takeOff) {
+          return;
+        }
         back = focus;
         markOpen(panel.element);
         takeOff = addElement(settings.place, panel.element);
@@ -113,13 +121,18 @@ export function marketInfo(options: MarketInfoOptions): ChartModule<'marketInfo'
         tell();
       };
       const hide = () => {
-        if (!takeOff) return;
+        if (!takeOff) {
+          return;
+        }
         const off = takeOff;
         takeOff = undefined;
         // Before the panel goes: then the chart would have it.
         if (panel.element.contains(focusedIn(panel.element))) {
-          if (back) back();
-          else if (settings.controls) button.element.focus({ preventScroll: true });
+          if (back) {
+            back();
+          } else if (settings.controls) {
+            button.element.focus({ preventScroll: true });
+          }
         }
         off();
         drawButton();

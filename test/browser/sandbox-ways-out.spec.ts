@@ -65,13 +65,19 @@ test('odd programs: each comes to its end, and the next one works', async ({ pag
   );
   for (const [name, { gives, or }] of Object.entries(oddPrograms)) {
     const [said] = found[name]!;
-    if (or && typeof said === 'string') expect(said, name).toMatch(or);
-    else if (gives instanceof RegExp) expect(said, name).toMatch(gives);
-    else expect(typeof said === 'object' ? said.value!.map((value) => value !== null) : said, name).toEqual(gives);
+    if (or && typeof said === 'string') {
+      expect(said, name).toMatch(or);
+    } else if (gives instanceof RegExp) {
+      expect(said, name).toMatch(gives);
+    } else {
+      expect(typeof said === 'object' ? said.value!.map((value) => value !== null) : said, name).toEqual(gives);
+    }
   }
   // An average of one bar is its close, as the other one gives it.
   const [atTheEnd] = found['a function of the library at the end of the stack']!;
-  if (typeof atTheEnd === 'object') expect(atTheEnd).toEqual(found['a rejection that nobody handles']![0]);
+  if (typeof atTheEnd === 'object') {
+    expect(atTheEnd).toEqual(found['a rejection that nobody handles']![0]);
+  }
 });
 
 test('all that can be reached is frozen', async ({ page }) => {

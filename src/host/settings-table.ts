@@ -44,9 +44,12 @@ function partOf(key: string, entry: Entry): Part {
   if (typeof read !== 'function' && (read !== undefined || typeof type !== 'string')) {
     throw new TypeError(`"${key}" has to be a field, or to have a function "read"`);
   }
-  if (key in {}) throw new TypeError(`A setting cannot have the name "${key}"`);
-  if (!isHome(home))
+  if (key in {}) {
+    throw new TypeError(`A setting cannot have the name "${key}"`);
+  }
+  if (!isHome(home)) {
     throw new TypeError(`The home of "${key}" has to be "layout" or "person", got "${reasonOf(home)}"`);
+  }
   const field = read
     ? undefined
     : ({
@@ -76,14 +79,20 @@ function partOf(key: string, entry: Entry): Part {
   } catch (cause) {
     judged = { content: first, flaw: reasonOf(cause) };
   }
-  if (judged.flaw !== undefined) throw new RangeError(`The default of "${key}" cannot be used: ${judged.flaw}`);
+  if (judged.flaw !== undefined) {
+    throw new RangeError(`The default of "${key}" cannot be used: ${judged.flaw}`);
+  }
   return { home, field, default: judged, judge };
 }
 
 /** The table of a module, read once: what its owner does with it later changes nothing. Throws for a wrong one. */
 export function partsOf(table: unknown): Readonly<Record<string, Part>> {
-  if (table === undefined) return {};
-  if (!isObject(table)) throw new TypeError('The settings have to be an object');
+  if (table === undefined) {
+    return {};
+  }
+  if (!isObject(table)) {
+    throw new TypeError('The settings have to be an object');
+  }
   return Object.fromEntries(
     Object.keys(table).map((key) => [key, partOf(key, (table as Record<string, Entry>)[key]!)]),
   );

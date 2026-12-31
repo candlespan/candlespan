@@ -88,7 +88,9 @@ test('two tabs: a set comes to the other one at once, and of two with the same n
     ),
   );
   expect((await Promise.all(both)).sort()).toEqual(['There is a set with this name', 'saved']);
-  for (const each of [page, other]) await expect.poll(() => own(each)).toEqual(['Morning: macd', 'Noon: macd']);
+  for (const each of [page, other]) {
+    await expect.poll(() => own(each)).toEqual(['Morning: macd', 'Noon: macd']);
+  }
 });
 
 test('a full disk: the trader reads why, and the name stays for the next try', async ({ page }) => {

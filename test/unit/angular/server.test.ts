@@ -16,5 +16,7 @@ test('a component with a chart gives its empty element, asks the datafeed for no
   expect(html).toMatch(/<candlespan-chart [^>]*style="[^"]*display: ?block[^"]*"[^>]*><\/candlespan-chart>/);
   expect(datafeed.calls).toEqual([]);
   expect(told).not.toHaveBeenCalled();
-  for (const each of logged) expect(each).not.toHaveBeenCalled();
+  for (const each of logged) {
+    expect(each).not.toHaveBeenCalled();
+  }
 });

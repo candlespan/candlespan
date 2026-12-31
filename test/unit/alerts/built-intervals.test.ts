@@ -64,7 +64,9 @@ test('the first price that comes long after the chart has shown one counts only 
   ] as const) {
     const market = minutes();
     const chart = await chartOf(builtIntervals(market, { '5m': '1m' }), '5m');
-    for (const each of between) market.past.splice(each.time === NOW ? 0 : 1, 1, each);
+    for (const each of between) {
+      market.past.splice(each.time === NOW ? 0 : 1, 1, each);
+    }
     expect(await pricesOf(chart, market, bar(9, 101))).toEqual([[], [null], prices]);
   }
 });
@@ -89,7 +91,9 @@ test('without a history of the minutes an alert waits for a price to compare wit
   for (const isDown of [true, false]) {
     const market = minutes();
     market.getBars = async () => {
-      if (isDown) throw new Error('busy');
+      if (isDown) {
+        throw new Error('busy');
+      }
       return [];
     };
     const chart = await chartOf(builtIntervals(market, { '5m': '1m' }), '5m');
@@ -122,7 +126,9 @@ test('a price that comes before the history of the minutes is there counts as so
 test('a lost connection meanwhile ends what was seen, and so does the end of the chart', async () => {
   const lost = await asking();
   await pricesOf(lost.chart, lost.market, bar(0, 99));
-  for (const { handlers } of lost.market.listeners) handlers.onDisconnect();
+  for (const { handlers } of lost.market.listeners) {
+    handlers.onDisconnect();
+  }
   await lost.answer([bar(0, 99)]);
   expect(await pricesOf(lost.chart, lost.market, bar(1, 101))).toEqual([[], [null], []]);
   const left = await asking();

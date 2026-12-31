@@ -41,7 +41,9 @@ const notRun: unknown[] = [texts.unavailable, texts.tooSlow, texts.blocked];
 function historyOf({ bars, complete }: LaterRequest, history: 'all' | undefined, most: number): ScriptAnswer | null {
   const count = bars.length;
   if (history === 'all') {
-    if (count > most || (count === most && !complete)) return TOO_MUCH_HISTORY;
+    if (count > most || (count === most && !complete)) {
+      return TOO_MUCH_HISTORY;
+    }
     return complete ? null : { type: 'more', bars: most };
   }
   return complete || count >= LEAST ? null : { type: 'more', bars: LEAST };
@@ -51,11 +53,17 @@ function historyOf({ bars, complete }: LaterRequest, history: 'all' | undefined,
 function problemOf(answer: unknown) {
   try {
     const { type, problem, line, again } = answer as { [Name in 'type' | 'problem' | 'line' | 'again']: unknown };
-    if (type !== 'problem') return null;
+    if (type !== 'problem') {
+      return null;
+    }
     const { text, values = {} } = problem as { text: unknown; values?: unknown };
-    if (typeof text !== 'string' || !isObject(values)) return null;
+    if (typeof text !== 'string' || !isObject(values)) {
+      return null;
+    }
     const copy = { ...values } as Record<string, string | number>;
-    if (!Object.values(copy).every((value) => ['string', 'number'].includes(typeof value))) return null;
+    if (!Object.values(copy).every((value) => ['string', 'number'].includes(typeof value))) {
+      return null;
+    }
     return {
       text,
       values: copy,
@@ -87,7 +95,9 @@ export function studyOf(
 
   /** null: they do, or this is no answer with values. */
   function otherText(answer: unknown): ScriptAnswer | null {
-    if (isSame || Object(answer).type !== 'values') return null;
+    if (isSame || Object(answer).type !== 'values') {
+      return null;
+    }
     const said = programFrom(String((answer as ScriptAnswer).definition), {
       id,
       version: program.version,
@@ -121,10 +131,15 @@ export function studyOf(
         warmup,
         values,
       } = Object(answer) as { readonly [Name in 'type' | 'bars' | 'warmup' | 'values']?: unknown };
-      if (type === 'more' && typeof more === 'number')
+      if (type === 'more' && typeof more === 'number') {
         return last ? TOO_MUCH_HISTORY : { type, bars: Math.min(more, options.bars) };
-      if (type !== 'values' || !Number.isInteger(warmup)) return answer;
-      if (!complete) measured.set(key, own.length, warmup as number);
+      }
+      if (type !== 'values' || !Number.isInteger(warmup)) {
+        return answer;
+      }
+      if (!complete) {
+        measured.set(key, own.length, warmup as number);
+      }
       return first
         ? {
             ...(answer as object),
@@ -139,14 +154,18 @@ export function studyOf(
 
   function read(answer: unknown, { symbol, interval }: LaterRequest): unknown {
     const found = problemOf(answer);
-    if (!found) return answer;
+    if (!found) {
+      return answer;
+    }
     const { text, values, line, again } = found;
     // That one is no mistake of a trader.
     if (text !== texts.unavailable) {
       const english = translate(undefined, text, values);
       around.tell({ id, version: program.version, line, text: english, symbol: symbol.name, interval }, versionId);
     }
-    if (line === null) return answer;
+    if (line === null) {
+      return answer;
+    }
     const inLine = texts.inLine.replace('{problem}', () => text);
     return { type: 'problem', problem: { text: inLine, values: { ...values, line } }, line, again };
   }
@@ -160,19 +179,27 @@ export function studyOf(
     runs: options.runs,
     async run(request, signal) {
       const bars = request.bars.length;
-      if (around.isBlocked(id)) return BLOCKED;
+      if (around.isBlocked(id)) {
+        return BLOCKED;
+      }
       if (request.pressed) {
         isPressed = true;
         crashNote.forget(versionId);
       }
-      if (crashNote.has(versionId)) return problem(texts.crashed, 'press', { script: name });
+      if (crashNote.has(versionId)) {
+        return problem(texts.crashed, 'press', { script: name });
+      }
       const missing = historyOf(request, history, options.bars);
-      if (missing) return missing;
+      if (missing) {
+        return missing;
+      }
       const ends = crashNote.begins(versionId, bars);
       let ran = false;
       try {
         // The note is a store of the page, and its `onError` can block this one.
-        if (around.isBlocked(id)) return BLOCKED;
+        if (around.isBlocked(id)) {
+          return BLOCKED;
+        }
         const pressed = isPressed && { pressed: true };
         isPressed = false;
         const { asked, placed } = part(request);
@@ -195,7 +222,9 @@ export function onceEach(tell: (error: ScriptError) => void): (error: ScriptErro
   const told = new Set<string>();
   return (error, versionId) => {
     const key = JSON.stringify([versionId, error.line, error.text]);
-    if (told.has(key)) return;
+    if (told.has(key)) {
+      return;
+    }
     told.add(key);
     tell(error);
   };

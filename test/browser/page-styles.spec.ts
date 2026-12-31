@@ -27,8 +27,12 @@ const words = (page: Page) =>
         range.setStart(text, i);
         range.setEnd(text, i + 1);
         const { top } = range.getBoundingClientRect();
-        if (top >= bottom - 1) break;
-        if (line !== undefined && Math.abs(top - line) > 2) seen += '|';
+        if (top >= bottom - 1) {
+          break;
+        }
+        if (line !== undefined && Math.abs(top - line) > 2) {
+          seen += '|';
+        }
         line = top;
         seen += text.data[i];
       }
@@ -49,7 +53,11 @@ for (const css of [
     for (const width of [400, 360, 340, 320, 300, 280, 200, 160, 140, 120, 100, 80]) {
       await page.evaluate((width) => void (window.chart.box.style.width = `${width}px`), width);
       await nextFrame(page);
-      for (const word of await words(page)) if (/\d\|?[\d.,]*\|/.test(word)) broken.push(`${width}: ${word}`);
+      for (const word of await words(page)) {
+        if (/\d\|?[\d.,]*\|/.test(word)) {
+          broken.push(`${width}: ${word}`);
+        }
+      }
     }
     expect(broken).toEqual([]);
   });
@@ -90,8 +98,11 @@ for (const rowed of [false, true]) {
   test(`a page that gives its boxes a padding does not stretch the picture, ${rowed ? 'with' : 'without'} a row above`, async ({
     page,
   }) => {
-    if (rowed) await mountControls(page);
-    else await mount(page);
+    if (rowed) {
+      await mountControls(page);
+    } else {
+      await mount(page);
+    }
     await expect
       .poll(() => page.evaluate(() => window.harness.painted(window.chart.canvas('base'))))
       .toBeGreaterThan(0);
@@ -138,7 +149,9 @@ test('a page that gives every div a background leaves the candles in sight', asy
 /** Where everything stands in a chart that is not live and has negative prices, and what is written on its axes. */
 async function look(page: Page, css: string) {
   await open(page);
-  if (css) await page.addStyleTag({ content: css });
+  if (css) {
+    await page.addStyleTag({ content: css });
+  }
   await page.evaluate(() => {
     const { mount, volume, indicators, macd } = window.harness;
     const modules = [volume(), indicators({ available: [macd], initial: [{ id: 'macd' }] })];
@@ -186,7 +199,9 @@ for (const css of ['* { line-height: calc(1em + 0.5rem) }', 'div { line-height: 
       for (const width of [120, 200, 320]) {
         for (let height = 50; height <= 200; height += 10) {
           Object.assign(box.style, { width: `${width}px`, height: `${height}px` });
-          for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+          for (let i = 0; i < 3; i++) {
+            await new Promise(requestAnimationFrame);
+          }
           const { bottom } = legend.getBoundingClientRect();
           const walker = document.createTreeWalker(legend, NodeFilter.SHOW_TEXT);
           const lines: DOMRect[] = [];
@@ -196,9 +211,14 @@ for (const css of ['* { line-height: calc(1em + 0.5rem) }', 'div { line-height: 
           }
           for (const line of lines) {
             // The digits, without what a font leaves free above and below them.
-            if (!line.width || line.top + 3 >= bottom) continue;
-            if (line.bottom - 3 <= bottom) seen.whole++;
-            else seen.cut.push(`${width} x ${height}`);
+            if (!line.width || line.top + 3 >= bottom) {
+              continue;
+            }
+            if (line.bottom - 3 <= bottom) {
+              seen.whole++;
+            } else {
+              seen.cut.push(`${width} x ${height}`);
+            }
           }
         }
       }

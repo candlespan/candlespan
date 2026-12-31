@@ -23,7 +23,9 @@ export async function mountTaker(
     window.taker = window.harness.inputTaker(options);
     window.under = window.harness.pickable([{ name: 'line', value: 105, title: 'Line', menu: true }]);
     window.chart.chart.update({ modules: [window.taker, window.under] });
-    if (!isOff && !options.atOnce) window.taker.start();
+    if (!isOff && !options.atOnce) {
+      window.taker.start();
+    }
   }, options);
   await nextFrame(page);
   return Math.round(await heightOf(page, 105));

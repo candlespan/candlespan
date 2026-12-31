@@ -77,7 +77,9 @@ test('scrolled by one bar, and with new bars: line, legend, tag and axis are of 
     ...Array(5).fill({ pan: 1 }),
     { pan: -2 },
   ]);
-  for (const each of seen) expectOneBase(each);
+  for (const each of seen) {
+    expectOneBase(each);
+  }
   expect(new Set(seen.map(({ first }) => first.time)).size).toBeGreaterThan(4);
 });
 
@@ -91,7 +93,11 @@ test('oil in April 2020: no percentage since a close below 0, and percent again 
     expect(rows).toEqual(['No percentage: at or below 0 at the close of Apr 20, 2020']);
     expect([...axis, legend].join(' ')).not.toContain('%');
   }
-  for (const frame of frames) if (!lost.includes(frame)) expectOneBase(frame);
+  for (const frame of frames) {
+    if (!lost.includes(frame)) {
+      expectOneBase(frame);
+    }
+  }
   expect([frames[0]!.state, frames.at(-1)!.state]).toEqual(['percent', 'percent']);
   // Each change once. The axis has another width in percent, so a scroll can come to that day twice.
   const states = frames.map(({ state }) => state);
@@ -115,7 +121,9 @@ test('the line is spoken when it comes, not while the base moves, and once more 
   await framesAfter(page, [{ pan: -1 }, { pan: -1 }, { pan: 1 }]);
   const heard = async () => (await told(page)).filter(Boolean).map((text) => text.replaceAll('\u00a0', ' '));
   expect(await heard()).toEqual(rows);
-  for (let i = 0; i < 9 && (await readFrame(page)).state === 'percent'; i++) await framesAfter(page, [{ pan: 1 }]);
+  for (let i = 0; i < 9 && (await readFrame(page)).state === 'percent'; i++) {
+    await framesAfter(page, [{ pan: 1 }]);
+  }
   await framesAfter(page, [null, null]);
   expect(await heard()).toEqual(['No percentage: at or below 0 at the close of Apr 20, 2020']);
 });
@@ -250,7 +258,9 @@ test('a legend that is higher in prices than in percent, and bars at the left ed
       }),
     ];
     const frames = async (count: number) => {
-      for (let i = 0; i < count; i++) await new Promise(requestAnimationFrame);
+      for (let i = 0; i < count; i++) {
+        await new Promise(requestAnimationFrame);
+      }
     };
     const found: number[] = [];
     for (let width = 330; width <= 360; width += 1) {
@@ -273,7 +283,9 @@ test('a legend that is higher in prices than in percent, and bars at the left ed
       await frames(12);
       const before = draws;
       await frames(4);
-      if (draws > before) found.push(width);
+      if (draws > before) {
+        found.push(width);
+      }
       chart.chart.destroy();
       chart.box.remove();
     }

@@ -22,7 +22,9 @@ export class SymbolScope {
   }
 
   follow(symbol: string): void {
-    if (symbol === this.symbol) return;
+    if (symbol === this.symbol) {
+      return;
+    }
     const old = this.controller;
     this.symbol = symbol;
     this.controller = new AbortController();

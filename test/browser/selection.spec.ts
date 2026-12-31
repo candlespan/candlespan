@@ -19,7 +19,9 @@ async function mountPicks(page: Page, keys: string[] = []): Promise<void> {
     const { pickable } = window.harness;
     const heard: string[] = [];
     const modules = [pickable([{ name: 'a', value: 105 }], { keys }), pickable([{ name: 'b', value: 103 }])];
-    for (const { seen } of modules) seen.push = (...told) => heard.push(...told);
+    for (const { seen } of modules) {
+      seen.push = (...told) => heard.push(...told);
+    }
     window.heardOfPicks = () => heard.splice(0);
     window.pageKeys = [];
     document.addEventListener('keydown', ({ key }) => window.pageKeys.push(key));

@@ -56,16 +56,22 @@ export class PointGesture implements InputGesture {
   over(point: InputPoint | null): void {
     const { overFrame } = this;
     const here = point && this.inPlot(point, false);
-    if (here) this.overFrame = here.frame;
-    else if (overFrame) this.overFrame = null;
-    else return;
+    if (here) {
+      this.overFrame = here.frame;
+    } else if (overFrame) {
+      this.overFrame = null;
+    } else {
+      return;
+    }
     this.input.move?.(here && here.at, (here?.frame ?? overFrame)!);
   }
 
   press(point: InputPoint, touch: boolean): void {
     this.cancel('pointer'); // the release of the one before got lost
     const here = this.inPlot(point, touch);
-    if (!here) return;
+    if (!here) {
+      return;
+    }
     const isSpent = this.around.spent();
     this.current = {
       ...here,
@@ -76,14 +82,20 @@ export class PointGesture implements InputGesture {
       moves: false,
       ended: isSpent ? 'spent' : null,
     };
-    if (!isSpent) this.chart.hold(true);
+    if (!isSpent) {
+      this.chart.hold(true);
+    }
   }
 
   /** The press became a drag. False: it is one of the chart. */
   drag(): boolean {
     const press = this.current;
-    if (!press) return false;
-    if (press.ended !== null || press.dragged) return true;
+    if (!press) {
+      return false;
+    }
+    if (press.ended !== null || press.dragged) {
+      return true;
+    }
     press.dragged = true;
     const hold = this.input.drag?.(press.at, press.frame);
     if (press.ended !== null) {
@@ -101,43 +113,66 @@ export class PointGesture implements InputGesture {
 
   move(point: InputPoint): void {
     const press = this.current;
-    if (!press?.hold) return;
+    if (!press?.hold) {
+      return;
+    }
     const here = this.chart.at(point, press.touch);
-    if (!here) return void this.cancel('picture');
+    if (!here) {
+      return void this.cancel('picture');
+    }
     const { hold } = press;
     press.edge = here.edge;
     press.moves = true;
     hold.move(here);
     press.moves = false;
     // The scale has failed in there. Only now: the module may have written what it got from it, and has to put that back.
-    if (press.ended === 'picture') hold.cancel('picture');
+    if (press.ended === 'picture') {
+      hold.cancel('picture');
+    }
   }
 
   /** Whether the input has it. A finger that has rested presses too. */
   release(point: InputPoint): boolean {
     const press = this.current;
     this.current = null;
-    if (!press) return false;
-    if (press.ended !== null) return true;
+    if (!press) {
+      return false;
+    }
+    if (press.ended !== null) {
+      return true;
+    }
     const here = this.chart.at(point, press.touch);
     const { at, frame, dragged, edge } = press;
     const hold = this.stop(press, 'pointer');
-    if (!here) hold?.cancel('picture');
+    if (!here) {
+      hold?.cancel('picture');
+    }
     // The value of the last move counts. If that was cut at the end of the scale, it must not pass for a chosen one.
-    else if (dragged) hold?.release({ ...here, edge: edge || here.edge });
-    else this.input.press(at, frame);
+    else if (dragged) {
+      hold?.release({ ...here, edge: edge || here.edge });
+    } else {
+      this.input.press(at, frame);
+    }
     return true;
   }
 
   cancel(reason: string): boolean {
-    if (reason === 'interval') this.place = null;
+    if (reason === 'interval') {
+      this.place = null;
+    }
     const press = this.current;
     // The pointer is gone, or nobody listens to it any more. After every other end it is still down.
-    if (reason === 'pointer' || reason === 'input') this.current = null;
-    if (!press || press.ended !== null) return false;
+    if (reason === 'pointer' || reason === 'input') {
+      this.current = null;
+    }
+    if (!press || press.ended !== null) {
+      return false;
+    }
     const hold = this.stop(press, reason);
     // `move` tells it of a scale that has failed in there, once it has returned.
-    if (!press.moves || reason !== 'picture') hold?.cancel(reason);
+    if (!press.moves || reason !== 'picture') {
+      hold?.cancel(reason);
+    }
     return true;
   }
 
@@ -146,14 +181,18 @@ export class PointGesture implements InputGesture {
     this.place = null;
     this.around.end();
     this.cancel(reason);
-    if (told) this.input.cancel(reason);
+    if (told) {
+      this.input.cancel(reason);
+    }
   }
 
   cross(at: { readonly index: number; readonly value: number } | null): void {
     const { place } = this;
     const first = this.chart.frame()?.bars[0]?.time;
     const next = at && first !== undefined ? { index: at.index, value: at.value, first } : null;
-    if (next?.index === place?.index && next?.value === place?.value && next?.first === place?.first) return;
+    if (next?.index === place?.index && next?.value === place?.value && next?.first === place?.first) {
+      return;
+    }
     this.place = next;
     this.chart.repaint();
   }
@@ -161,10 +200,14 @@ export class PointGesture implements InputGesture {
   /** By the bar that it was said of: older bars give that one another number. */
   crossOn({ bars, width, height, ...frame }: Frame): InputPoint | null | undefined {
     const { place } = this;
-    if (!place) return;
+    if (!place) {
+      return;
+    }
     const moved = bars.findIndex(({ time }) => time === place.first);
     this.place = moved < 0 ? null : { ...place, index: place.index + moved, first: bars[0]!.time };
-    if (!this.place) return;
+    if (!this.place) {
+      return;
+    }
     const [x, y] = [frame.x(this.place.index), frame.y(this.place.value)];
     return x >= 0 && x < width && y >= 0 && y < height ? { x, y } : null;
   }

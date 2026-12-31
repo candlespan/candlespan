@@ -158,7 +158,9 @@ test.each(all.filter(({ id }) => id !== 'zigzag').map((indicator) => [indicator.
   (_, indicator) => {
     const bars = barsOf(Array<number>(450).fill(0.1)).map((bar, i) => ({ ...bar, time: i * 86_400_000, volume: 3 }));
     for (const [plot, values] of Object.entries(valuesOf(indicator, bars))) {
-      if (indicator.plots[plot]!.type === 'mark') continue;
+      if (indicator.plots[plot]!.type === 'mark') {
+        continue;
+      }
       const shown = values.filter((value) => !Number.isNaN(value));
       expect(shown.length).toBeGreaterThan(300);
       expect(Math.max(...shown) - Math.min(...shown)).toBeLessThan(1e-12);
@@ -175,7 +177,9 @@ test.each(all.filter(({ id }) => SUMS.includes(id)).map((indicator) => [indicato
     const whole = generateBars(300, { seed: 5 });
     const [now, later] = [valuesOf(indicator, whole.slice(100)).value!, valuesOf(indicator, whole).value!.slice(100)];
     // The first bar has no bar before it.
-    for (let i = 2; i < now.length; i++) expect(now[i]! - now[1]!).toBeCloseTo(later[i]! - later[1]!, 6);
+    for (let i = 2; i < now.length; i++) {
+      expect(now[i]! - now[1]!).toBeCloseTo(later[i]! - later[1]!, 6);
+    }
   },
 );
 
@@ -188,11 +192,14 @@ test('prices of 0 and below, as oil has had, give no infinite value', () => {
     close: Math.round(bar.close - 100),
   }));
   for (const indicator of Object.values(entry)) {
-    if (!('id' in indicator)) continue;
-    for (const [plot, values] of Object.entries(valuesOf(indicator, bars)))
+    if (!('id' in indicator)) {
+      continue;
+    }
+    for (const [plot, values] of Object.entries(valuesOf(indicator, bars))) {
       expect(
         values.filter((value) => Math.abs(value) > 1e9),
         `${indicator.name} ${plot}`,
       ).toEqual([]);
+    }
   }
 });

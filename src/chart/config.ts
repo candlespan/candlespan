@@ -61,8 +61,12 @@ const ALWAYS_ON: readonly string[] = ['candles', 'view', 'panes'] satisfies Grou
 const kindOf = (value: unknown) => Object.prototype.toString.call(value).slice(8, -1).toLowerCase();
 
 function resolveChoice(name: string, { oneOf }: Choice, given: unknown): unknown {
-  if (given === undefined) return oneOf[0];
-  if (oneOf.some((value) => value === given)) return given;
+  if (given === undefined) {
+    return oneOf[0];
+  }
+  if (oneOf.some((value) => value === given)) {
+    return given;
+  }
   const wanted = oneOf.map((value) => JSON.stringify(value)).join(' or ');
   throw new TypeError(
     `"${name}" has to be ${wanted}, got ${typeof given === 'string' ? JSON.stringify(given) : String(given)}`,
@@ -70,29 +74,42 @@ function resolveChoice(name: string, { oneOf }: Choice, given: unknown): unknown
 }
 
 function resolveValue(name: string, rule: Rule, given: unknown): unknown {
-  if (typeof rule === 'object' && 'oneOf' in rule) return resolveChoice(name, rule, given);
-  if (given === false && typeof rule === 'object' && rule[3] === false) return false;
-  if (given === undefined) return typeof rule === 'boolean' ? rule : rule === 'function' ? undefined : rule[0];
+  if (typeof rule === 'object' && 'oneOf' in rule) {
+    return resolveChoice(name, rule, given);
+  }
+  if (given === false && typeof rule === 'object' && rule[3] === false) {
+    return false;
+  }
+  if (given === undefined) {
+    return typeof rule === 'boolean' ? rule : rule === 'function' ? undefined : rule[0];
+  }
   const [type, wanted] =
     typeof rule === 'boolean'
       ? ['boolean', 'true or false']
       : rule === 'function'
         ? ['function', 'a function']
         : ['number', 'a number'];
-  if (typeof given !== type) throw new TypeError(`"${name}" has to be ${wanted}, got ${kindOf(given)}`);
-  if (typeof given === 'number') checkRange(name, given, rule as readonly number[]);
+  if (typeof given !== type) {
+    throw new TypeError(`"${name}" has to be ${wanted}, got ${kindOf(given)}`);
+  }
+  if (typeof given === 'number') {
+    checkRange(name, given, rule as readonly number[]);
+  }
   return given;
 }
 
 function checkRange(name: string, value: number, [, min, max]: readonly number[]): void {
   // Written so that NaN is out too.
-  if (!(value >= min! && value <= max!))
+  if (!(value >= min! && value <= max!)) {
     throw new RangeError(`"${name}" has to be from ${min} to ${max}, got ${value}`);
+  }
 }
 
 function resolveGroup(group: Group, given: unknown): unknown {
   const canBeOff = !ALWAYS_ON.includes(group);
-  if (given === false && canBeOff) return false;
+  if (given === false && canBeOff) {
+    return false;
+  }
   if (given !== undefined && kindOf(given) !== 'object') {
     throw new TypeError(`"${group}" has to be ${canBeOff ? 'false or ' : ''}an object, got ${kindOf(given)}`);
   }
@@ -101,7 +118,9 @@ function resolveGroup(group: Group, given: unknown): unknown {
   const rules: Record<string, Rule> = RULES[group];
   // A typo that does nothing is hard to find.
   const unknown = Object.keys(values).find((name) => !Object.hasOwn(rules, name));
-  if (unknown !== undefined) throw new TypeError(`Unknown option "${group}.${unknown}"`);
+  if (unknown !== undefined) {
+    throw new TypeError(`Unknown option "${group}.${unknown}"`);
+  }
   return Object.fromEntries(
     Object.entries(rules).map(([name, rule]) => [name, resolveValue(`${group}.${name}`, rule, values[name])]),
   );
@@ -122,7 +141,9 @@ export function resolveConfig(options: Partial<ChartOptions>): ChartConfig {
       `"view.minBarWidth" must not be above "view.maxBarWidth", got ${minBarWidth} and ${maxBarWidth}`,
     );
   }
-  if (options.view?.barWidth !== undefined) checkRange('view.barWidth', barWidth, [barWidth, minBarWidth, maxBarWidth]);
+  if (options.view?.barWidth !== undefined) {
+    checkRange('view.barWidth', barWidth, [barWidth, minBarWidth, maxBarWidth]);
+  }
   return config;
 }
 
@@ -134,7 +155,9 @@ type Look = NonNullable<Theme['defaults']>;
 export function givenLook(options: Partial<ChartOptions>): Look {
   const copy = (group: (typeof LOOK)[number]) => {
     const values = options[group] as false | Record<string, unknown> | undefined;
-    if (!values) return values;
+    if (!values) {
+      return values;
+    }
     return Object.fromEntries(
       Object.keys(RULES[group]).flatMap((name) => (values[name] === undefined ? [] : [[name, values[name]]])),
     );
@@ -146,7 +169,9 @@ export function givenLook(options: Partial<ChartOptions>): Look {
 export function resolveLook(given: Look, defaults: Look = {}): Pick<ChartConfig, (typeof LOOK)[number]> {
   const layered = (group: (typeof LOOK)[number]) => {
     const [own, usual] = [given[group], defaults[group]];
-    if (own === undefined) return usual;
+    if (own === undefined) {
+      return usual;
+    }
     return own && usual ? { ...usual, ...own } : own;
   };
   return Object.fromEntries(LOOK.map((group) => [group, resolveGroup(group, layered(group))])) as unknown as ReturnType<
@@ -165,7 +190,9 @@ export function priceMargin({ priceAxis }: Pick<ChartConfig, 'priceAxis'>): numb
 
 /** How much of the width the legend leaves to the axis, whose width is Infinity before the first frame. */
 export function legendInset({ priceAxis }: Pick<ChartConfig, 'priceAxis'>, axisWidth: number): number {
-  if (!priceAxis) return 0;
+  if (!priceAxis) {
+    return 0;
+  }
   return axisWidth === Infinity ? Math.max(priceAxis.minWidth, RULES.priceAxis.minWidth[0]) : axisWidth;
 }
 

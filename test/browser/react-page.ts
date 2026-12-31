@@ -89,7 +89,9 @@ function News({ chart }: { chart: CustomChart }) {
     window.news.push('mounted');
     return () => void window.news.push('unmounted');
   }, []);
-  if (window.newsFails) throw new Error('no news');
+  if (window.newsFails) {
+    throw new Error('no news');
+  }
   return createElement(
     'form',
     null,

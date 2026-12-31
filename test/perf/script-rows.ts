@@ -61,27 +61,34 @@ async function pricesWith(onError: OnError, lengths: readonly number[]) {
     const start = performance.now();
     draw();
     const end = performance.now();
-    if (spent) costs.push(spent + end - start);
+    if (spent) {
+      costs.push(spent + end - start);
+    }
     spent = 0;
     shown().forEach((value, row) => {
       const its = prices.findIndex(({ close }, i) => {
         const now = before[row]!.map(([length, old]) => old + ((close - old) * 2) / (length + 1));
         return i > seen[row]! && value !== null && Math.abs(Math.max(...now) - value) < 1e-9;
       });
-      if (its < 0) return;
+      if (its < 0) {
+        return;
+      }
       seen[row] = its;
       ages.push(end - prices[its]!.at);
     });
   };
   const { fps } = await measure([chart], (time) => {
-    if (time < prices.length * 100) return;
+    if (time < prices.length * 100) {
+      return;
+    }
     const at = performance.now();
     tick(false);
     spent = performance.now() - at;
     prices.push({ at, close: chart.loader.bars.at(-1)!.close });
   });
-  if (ages.length < (prices.length * lengths.length) / 2)
+  if (ages.length < (prices.length * lengths.length) / 2) {
     throw new Error(`only ${ages.length} numbers came for ${prices.length} prices`);
+  }
 
   const changes: number[] = [];
   for (let i = 0; i < 8 && lengths.length; i++) {

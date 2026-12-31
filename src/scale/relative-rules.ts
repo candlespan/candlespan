@@ -19,7 +19,9 @@ function pick(day: string, input: PickInput, before: Picked | null): Loading {
   const { pages } = (before as Loading | null) ?? { pages: new LoadBack() };
   const used = pages.follow(day, input.bars[0]?.time);
   const at = pickedDay(day, input);
-  if (at === null) return { at: used < PAGES ? 'loading' : 'missed', time: Infinity, pages };
+  if (at === null) {
+    return { at: used < PAGES ? 'loading' : 'missed', time: Infinity, pages };
+  }
   return { at, time: input.bars[at]!.time, pages };
 }
 
@@ -44,11 +46,13 @@ function note(
   // It can be taken back while a drag still holds its scale.
   if (day && since) {
     const date = whole(formatTime(Date.parse(since), '1D', 'UTC', language.locale));
-    if (day === 'loading') parts.push(translate(language, 'Loading back to {date}', { date }));
-    else
+    if (day === 'loading') {
+      parts.push(translate(language, 'Loading back to {date}', { date }));
+    } else {
       parts.push(
         translate(language, '{date} is too far back for {interval}', { date, interval: translate(language, interval) }),
       );
+    }
   }
   if (base) {
     const bar = barText(base.time, about);
@@ -75,13 +79,19 @@ export function relativeRules(relative: Relative, others: Others | null = null):
       day: typeof picked === 'string' ? picked : null,
       factors: new Map(),
     };
-    if (!visible) return { ...none, labels: name };
-    if (picked === 'loading') return none;
+    if (!visible) {
+      return { ...none, labels: name };
+    }
+    if (picked === 'loading') {
+      return none;
+    }
     const day = typeof picked === 'number' ? picked : null;
     const { at, factors } = others?.begin(visible, day) ?? { at: day ?? visible.from };
     const { time, close } = bars[at]!;
     const base = { time, close };
-    if (!(close > 0)) return { ...none, base };
+    if (!(close > 0)) {
+      return { ...none, base };
+    }
     return { ...none, labels: name, base, ...(factors && { factors: factors(close) }) };
   }
   return Object.freeze<RelativeRules>({

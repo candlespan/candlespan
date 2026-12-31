@@ -44,12 +44,13 @@ export function attachSets(host: SetsHost, presets: readonly SetItem[], sets: Se
         const isWrong = isWaiting(item)
           ? item.why === 'unknown' || item.why === 'inputs'
           : Object.keys(inputs).some((name) => inputs[name] !== item.inputs[name]);
-        if (isWrong)
+        if (isWrong) {
           reportError(
             new RangeError(
               `The set "${id}" does not fit: "${own}" is not in "available", or does not take these inputs`,
             ),
           );
+        }
       }
     }
   };
@@ -72,14 +73,20 @@ export function attachSets(host: SetsHost, presets: readonly SetItem[], sets: Se
       problem: problem && text(problem.text, problem.values),
       canSave: sets !== null && !loading && !problem,
     });
-    for (const listener of [...listeners]) if (listeners.has(listener)) listener();
+    for (const listener of [...listeners]) {
+      if (listeners.has(listener)) {
+        listener();
+      }
+    }
     dialog?.refresh();
   };
 
   const nameOf = ({ name, fixed }: SetItem) => (fixed ? text(name) : name);
   const ownOf = (item: SetItem): SetItem => {
     const own = now.available.find(({ id }) => id === item?.id);
-    if (!own || !sameJson(own, item)) throw new RangeError('This set has changed or is gone. Take it from "now" again');
+    if (!own || !sameJson(own, item)) {
+      throw new RangeError('This set has changed or is gone. Take it from "now" again');
+    }
     return own;
   };
   const momentOf = ({ active }: SavedSet): Moment => {
@@ -93,12 +100,16 @@ export function attachSets(host: SetsHost, presets: readonly SetItem[], sets: Se
   };
   /** Nothing is on the chart before the whole plan stands, and `validate` of the page may have opened another layout meanwhile. */
   const planned = (item: SetItem) => {
-    if (isOver || !host.canChange()) throw new Error('The indicators of this chart cannot be changed');
+    if (isOver || !host.canChange()) {
+      throw new Error('The indicators of this chart cannot be changed');
+    }
     const set = ownOf(item);
     list.show();
     const before = momentOf(set);
     const rows = planOf(set, host, language.locale);
-    if (isOver || !isSame(before, momentOf(set))) throw new Error('The chart was changed while the set was checked');
+    if (isOver || !isSame(before, momentOf(set))) {
+      throw new Error('The chart was changed while the set was checked');
+    }
     return {
       set,
       before,
@@ -126,8 +137,9 @@ export function attachSets(host: SetsHost, presets: readonly SetItem[], sets: Se
     }
     const apply = () => {
       const again = planned(plan.set);
-      if (!isSame(before, again.before) || !sameJson([again.reasons, again.active], [reasons, active]))
+      if (!isSame(before, again.before) || !sameJson([again.reasons, again.active], [reasons, active])) {
         throw new RangeError('Something has changed since. Use the set again');
+      }
       put(again);
     };
     return { reasons, active, apply: active.length ? apply : null };
@@ -141,8 +153,12 @@ export function attachSets(host: SetsHost, presets: readonly SetItem[], sets: Se
       : cause;
   const change = async (edit: () => Edit) => {
     try {
-      if (!sets) throw new Error('The sets have no "user" and no "storage", so nothing can be saved');
-      if (isOver) throw new Error('This chart is gone, so nothing can be saved from it');
+      if (!sets) {
+        throw new Error('The sets have no "user" and no "storage", so nothing can be saved');
+      }
+      if (isOver) {
+        throw new Error('This chart is gone, so nothing can be saved from it');
+      }
       await sets.change(edit());
     } catch (cause) {
       throw said(cause);
@@ -151,19 +167,25 @@ export function attachSets(host: SetsHost, presets: readonly SetItem[], sets: Se
   /** What the storage has of a set of the trader. */
   const savedOf = (item: SetItem): SavedSet => {
     const { fixed, ...set } = ownOf(item);
-    if (fixed) throw new Error('A set of the page cannot be changed');
+    if (fixed) {
+      throw new Error('A set of the page cannot be changed');
+    }
     return set;
   };
   const capture = () => {
     list.show();
     const active = snapshotOf(host);
-    if (!active.length) throw new SetProblem({ text: texts.nothing });
+    if (!active.length) {
+      throw new SetProblem({ text: texts.nothing });
+    }
     return active;
   };
   const itemOf = (id: string) => {
     // Not in `now`, which stands still once the chart is gone.
     const item = itemsOf(sets!.state.book.sets).find((each) => each.id === id);
-    if (!item) throw new Error(text(texts.gone));
+    if (!item) {
+      throw new Error(text(texts.gone));
+    }
     return item;
   };
   const save = async (name: string) => {
@@ -187,7 +209,9 @@ export function attachSets(host: SetsHost, presets: readonly SetItem[], sets: Se
     });
   const reload = async () => {
     await sets?.load();
-    if (now.problem) throw new Error(now.problem);
+    if (now.problem) {
+      throw new Error(now.problem);
+    }
   };
 
   const steps = setSteps({
@@ -212,7 +236,9 @@ export function attachSets(host: SetsHost, presets: readonly SetItem[], sets: Se
     close: () => dialog!.close(),
   });
   const open = (giveBack: () => void) => {
-    if (isOver || !host.canChange()) return;
+    if (isOver || !host.canChange()) {
+      return;
+    }
     dialog ??= setsDialog(chart, steps.scene, () => steps.reset());
     endNotice();
     // Another tab may have no way to tell of its sets.
@@ -223,14 +249,18 @@ export function attachSets(host: SetsHost, presets: readonly SetItem[], sets: Se
 
   // At once with the first state, so that a page finds its sets.
   chart.watch((state) => {
-    if (state.language === language) return;
+    if (state.language === language) {
+      return;
+    }
     ({ language } = state);
     changed();
   });
   checkPresets();
   let toldAt: Pick<SetsHost['store'], 'now' | 'opened'> | undefined; // when a line was shown
   const tellOnChart = (line: string) => {
-    if (isOver) return;
+    if (isOver) {
+      return;
+    }
     chart.notice(line);
     toldAt = { now: store.now, opened: store.opened };
   };
@@ -251,7 +281,9 @@ export function attachSets(host: SetsHost, presets: readonly SetItem[], sets: Se
     startOf(host, systemClock, {
       begin() {
         const { isChosen, item } = forNewCharts() ?? {};
-        if (!isChosen) return isChosen === false;
+        if (!isChosen) {
+          return isChosen === false;
+        }
         try {
           const review = item && useAs(item, true);
           asIs = notHere(item, review?.reasons[0] ?? '');
@@ -263,10 +295,11 @@ export function attachSets(host: SetsHost, presets: readonly SetItem[], sets: Se
       },
       late(isNew) {
         const { isChosen, item } = forNewCharts() ?? {};
-        if (isChosen)
+        if (isChosen) {
           tellOnChart(
             asIs ?? notHere(item, isNew ? text('it came too late') : text('your layouts have not loaded yet')),
           );
+        }
         return isChosen !== undefined;
       },
     });
@@ -276,12 +309,16 @@ export function attachSets(host: SetsHost, presets: readonly SetItem[], sets: Se
   });
   // Whoever goes on with the chart has read it.
   const endNotice = () => {
-    if (toldAt) chart.notice(null);
+    if (toldAt) {
+      chart.notice(null);
+    }
     toldAt = undefined;
   };
   list.watch(() => {
     dialog?.refresh();
-    if (store.now !== toldAt?.now || store.opened !== toldAt.opened) endNotice();
+    if (store.now !== toldAt?.now || store.opened !== toldAt.opened) {
+      endNotice();
+    }
     // After a module that has just opened its own, and before it has said whether the chart is new.
     queueMicrotask(() => start?.look());
   });
@@ -322,7 +359,9 @@ export function attachSets(host: SetsHost, presets: readonly SetItem[], sets: Se
       reload,
       update(changes) {
         const next = withChanges<{ available: readonly PresetSet[] | undefined }>('sets', ['available'], {}, changes);
-        if (!('available' in changes)) return;
+        if (!('available' in changes)) {
+          return;
+        }
         presets = presetsOf(next.available ?? []);
         changed();
         checkPresets();
@@ -337,8 +376,11 @@ export function attachSets(host: SetsHost, presets: readonly SetItem[], sets: Se
     open: (at) => open(() => at.focus()),
     show() {
       start?.look();
-      if (host.canChange()) dialog?.refresh();
-      else dialog?.close();
+      if (host.canChange()) {
+        dialog?.refresh();
+      } else {
+        dialog?.close();
+      }
     },
     end() {
       isOver = true;

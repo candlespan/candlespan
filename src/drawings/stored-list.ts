@@ -23,7 +23,9 @@ const isReadable = ({ tool, points, inputs }: StoredDrawing) =>
 
 /** What the setting takes. An entry that we cannot read is left out here, and the chart keeps it stored. */
 export function readDrawings(value: unknown): readonly StoredDrawing[] {
-  if (!Array.isArray(value)) throw new TypeError('The drawings have to be a list');
+  if (!Array.isArray(value)) {
+    throw new TypeError('The drawings have to be a list');
+  }
   return keyed<StoredDrawing>(value, 'symbolId').filter(isReadable);
 }
 

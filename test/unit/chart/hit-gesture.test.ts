@@ -127,7 +127,9 @@ test('the scale is held from the press to the end', () => {
     gesture.press(DOWN, false);
     expect(chart.held).toMatchObject([{ layer: line.layer, axis: { range: { min: 0, max: 300 } } }]);
     expect(chart.watches).toBe(1);
-    if (drags) gesture.drag();
+    if (drags) {
+      gesture.drag();
+    }
     gesture.move({ x: 50, y: 112 });
     expect(chart.held).toHaveLength(1);
     gesture.release({ x: 50, y: 112 });
@@ -187,7 +189,9 @@ test('after a cancel the pointer belongs to nobody until it is up', () => {
   for (const drags of [true, false]) {
     const { gesture, calls } = lineOf();
     gesture.press(DOWN, false);
-    if (drags) gesture.drag();
+    if (drags) {
+      gesture.drag();
+    }
     gesture.cancel('escape');
     calls.length = 0;
     expect(flags(gesture)).toEqual({ grabs: true, takes: true, holds: false });
@@ -281,7 +285,9 @@ test('a hold that ends itself in its own call hears of no second end', () => {
     gesture.press(DOWN, false);
     gesture.drag();
     gesture.move(DOWN);
-    if (name === 'cancel') gesture.cancel('escape');
+    if (name === 'cancel') {
+      gesture.cancel('escape');
+    }
     gesture.release(DOWN);
     const ends = { move: ['cancel symbol'], release: ['release'], cancel: ['cancel escape'] };
     expect(calls).toEqual(['move', ...ends[name]]);

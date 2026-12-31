@@ -19,8 +19,9 @@ async function pagedBack(page: Page, average: boolean): Promise<void> {
       next.info = { ...next.info, name: 'Next' };
       next.pages = pages;
       const initial = [{ id: 'ema' as const, inputs: { length: 125 } }];
-      if (average)
+      if (average) {
         chart.chart.update({ modules: [harness.indicators({ available: [harness.ema], initial, controls: false })] });
+      }
     },
     { pages, average },
   );
@@ -35,7 +36,9 @@ for (const [name, average] of [
     page,
   }) => {
     await pagedBack(page, average);
-    for (let i = 0; i < 3; i++) await control(page, 'panBy', 900 * 8, 0);
+    for (let i = 0; i < 3; i++) {
+      await control(page, 'panBy', 900 * 8, 0);
+    }
     await control(page, 'zoomBy', 300, 1.3);
     const { before, frames, after } = await page.evaluate(async () => {
       const { chart, box, canvas } = window.chart;
@@ -62,12 +65,16 @@ for (const [name, average] of [
         const name = box.querySelector('[data-part=legend]')!.textContent!.startsWith('Next') ? 'new' : 'old';
         const same = JSON.stringify(look()) === JSON.stringify(before) ? '' : ', another picture';
         const seen = `${name}, ${box.querySelector('[role=status]')!.textContent}${same}`;
-        if (frames.at(-1) !== seen) frames.push(seen);
+        if (frames.at(-1) !== seen) {
+          frames.push(seen);
+        }
       };
       // Some frames for every page.
       const { getBars } = next;
       next.getBars = async (request, signal) => {
-        for (let i = 0; i < 3; i++) await frame();
+        for (let i = 0; i < 3; i++) {
+          await frame();
+        }
         return getBars.call(next, request, signal);
       };
       chart.update({ datafeed: next });
@@ -101,12 +108,16 @@ test('at the last bar nothing waits', async ({ page }) => {
     const latest = window.harness.generateBars(120, { step: 86_400_000 }).slice(-50);
     let drawn: string | undefined;
     next.getBars = ({ before }) => {
-      if (before === undefined) return Promise.resolve(latest);
+      if (before === undefined) {
+        return Promise.resolve(latest);
+      }
       drawn ??= `${box.querySelector('[data-part=legend]')!.textContent} ${box.querySelector('[role=status]')!.textContent}`;
       return new Promise(() => {});
     };
     chart.update({ datafeed: next });
-    while (drawn === undefined) await new Promise(requestAnimationFrame);
+    while (drawn === undefined) {
+      await new Promise(requestAnimationFrame);
+    }
     return drawn;
   });
   // The new bars were there before the chart asked for the first older page, which never comes.

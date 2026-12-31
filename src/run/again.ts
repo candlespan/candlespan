@@ -7,8 +7,9 @@ function comparisons(one: Lists, other: Lists, count: number): ((bar: number) =>
     // Colors can be in one of the two alone.
     const [a, b] = [one[name], other[name]];
     const largest = a instanceof Float64Array ? largestOf(a.subarray(0, count)) : 0;
-    if (a instanceof Float64Array || b instanceof Float64Array)
+    if (a instanceof Float64Array || b instanceof Float64Array) {
       return (bar) => differs((a?.[bar] ?? NaN) as number, (b?.[bar] ?? NaN) as number, largest);
+    }
     return (bar) => (a?.[bar] ?? null) !== (b?.[bar] ?? null);
   });
 }
@@ -19,7 +20,13 @@ function comparisons(one: Lists, other: Lists, count: number): ((bar: number) =>
  */
 export function firstChange(before: Lists, now: Lists, same: number): number {
   let first = same;
-  for (const isOther of comparisons(now, before, same)) for (let i = 0; i < first; i++) if (isOther(i)) first = i;
+  for (const isOther of comparisons(now, before, same)) {
+    for (let i = 0; i < first; i++) {
+      if (isOther(i)) {
+        first = i;
+      }
+    }
+  }
   return first < same ? first : -1;
 }
 
@@ -27,6 +34,12 @@ export function firstChange(before: Lists, now: Lists, same: number): number {
 export function lastChange(full: Lists, part: Lists, from: number): number {
   const count = Object.values(full)[0]?.length ?? 0;
   let last = from - 1;
-  for (const isOther of comparisons(full, part, count)) for (let i = count - 1; i > last; i--) if (isOther(i)) last = i;
+  for (const isOther of comparisons(full, part, count)) {
+    for (let i = count - 1; i > last; i--) {
+      if (isOther(i)) {
+        last = i;
+      }
+    }
+  }
   return last;
 }

@@ -67,7 +67,9 @@ test('a market without any bar yet starts with its first live bar', async () => 
   const t = await setup().chart([]);
   t.source.onDisconnect();
   t.source.onReconnect();
-  for (let i = 0; i < 2; i++) expect(await t.load([])).toEqual([]);
+  for (let i = 0; i < 2; i++) {
+    expect(await t.load([])).toEqual([]);
+  }
   t.source.onBar(at(5, 12));
   expect(t.take()).toEqual([...ASKED, built(0, 12, 12, 12, 12)]);
 });
@@ -197,7 +199,9 @@ test('the third earlier small bar in a row counts as rejected, because the price
   const t = await setup().chart(upTo(6));
   t.source.onBar(at(6));
   t.take();
-  for (const minute of [1, 2]) t.source.onBar(at(minute, 20 + minute));
+  for (const minute of [1, 2]) {
+    t.source.onBar(at(minute, 20 + minute));
+  }
   expect(t.take()).toEqual([built(0, 10, 21, 10, 10), built(0, 10, 22, 10, 10)]);
   t.source.onBar(at(3, 23));
   expect(t.take()).toEqual([{ ...at(3, 23), time: TEN - 1 }]); // older than the open bar, so the loader rejects it
@@ -234,7 +238,9 @@ test('a page from before rejected small bars does not close the hole that they l
   t.source.onBar(at(4));
   const page = deferred();
   const reload = t.load(page.promise); // of another chart with the same symbol object
-  for (let i = 0; i < 3; i++) t.source.onBar({ ...at(5), close: NaN });
+  for (let i = 0; i < 3; i++) {
+    t.source.onBar({ ...at(5), close: NaN });
+  }
   t.take();
   t.source.onBar(at(6));
   expect(t.take()).toEqual(ASKED);
@@ -427,7 +433,9 @@ test('charts on one feed do not disturb each other', async () => {
   const a = await chart([...upTo(3), at(4, 30)]);
   const b = await chart([...upTo(3), at(4, 30)]);
   const long = await chart([at(-10, 5), ...upTo(3), at(4, 30)], '4h');
-  for (const t of [a, b, long]) t.source.onBar(at(4, 30));
+  for (const t of [a, b, long]) {
+    t.source.onBar(at(4, 30));
+  }
   expect(a.take()).toEqual([built(0, 10, 30, 10, 30)]);
   expect(b.take()).toEqual([built(0, 10, 30, 10, 30)]);
   expect(long.take()).toEqual([built(-120, 5, 30, 5, 30)]);
@@ -435,7 +443,9 @@ test('charts on one feed do not disturb each other', async () => {
   a.source.onReconnect();
   const page = deferred();
   const reload = a.load(page.promise);
-  for (const t of [a, b]) t.source.onBar(at(5, 40));
+  for (const t of [a, b]) {
+    t.source.onBar(at(5, 40));
+  }
   expect(a.take()).toEqual(ASKED);
   expect(b.take()).toEqual([built(0, 10, 40, 10, 40)]);
   page.resolve(upTo(5));

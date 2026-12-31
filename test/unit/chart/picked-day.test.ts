@@ -19,7 +19,9 @@ test('there, and before the first bar of all', () => {
 test('not loaded yet', () => {
   expect(pickedDay('2026-03-01', daily)).toBeNull();
   expect(pickedDay('2026-03-11', daily)).toBeNull();
-  for (const complete of [false, true]) expect(pickedDay('2026-03-12', { ...daily, bars: [], complete })).toBeNull();
+  for (const complete of [false, true]) {
+    expect(pickedDay('2026-03-12', { ...daily, bars: [], complete })).toBeNull();
+  }
 });
 
 test('the clock of the exchange', () => {

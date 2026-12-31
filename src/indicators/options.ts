@@ -89,7 +89,9 @@ export const singlesOf = (available: readonly Available[]) =>
 
 /** `current` with `changes`. Throws before anything is taken over, because a typo that does nothing is hard to find. */
 export function withOptions(current: Partial<IndicatorsLiveOptions>, changes: Partial<IndicatorsLiveOptions>) {
-  if (!isObject(changes)) throw new TypeError('indicators: options must be an object');
+  if (!isObject(changes)) {
+    throw new TypeError('indicators: options must be an object');
+  }
   // Missing stays, `undefined` is the default. Not a spread, which would lose what an instance has from its class.
   const or = <Name extends keyof IndicatorsLiveOptions>(name: Name) => (name in changes ? undefined : current[name]);
   const {
@@ -110,26 +112,40 @@ export function withOptions(current: Partial<IndicatorsLiveOptions>, changes: Pa
       `indicators: "${unknown}" is what a chart starts with, and cannot be updated. Use add, change and remove`,
     );
   }
-  if (unknown !== undefined) throw new TypeError(`indicators: unknown option "${unknown}"`);
-  if (!Array.isArray(available)) throw new TypeError('indicators: "available" must be a list of indicators');
+  if (unknown !== undefined) {
+    throw new TypeError(`indicators: unknown option "${unknown}"`);
+  }
+  if (!Array.isArray(available)) {
+    throw new TypeError('indicators: "available" must be a list of indicators');
+  }
   // Such as an import that does not exist, or an id.
   const gap = available.findIndex((each) => !isObject(each));
-  if (gap >= 0) throw new TypeError(`indicators: "available" has no indicator at place ${gap}`);
-  for (const [name, value] of Object.entries({ onChange, onDenied })) {
-    if (value !== undefined && typeof value !== 'function')
-      throw new TypeError(`indicators: "${name}" must be a function, got ${typeof value}`);
+  if (gap >= 0) {
+    throw new TypeError(`indicators: "available" has no indicator at place ${gap}`);
   }
-  if (typeof controls !== 'boolean')
+  for (const [name, value] of Object.entries({ onChange, onDenied })) {
+    if (value !== undefined && typeof value !== 'function') {
+      throw new TypeError(`indicators: "${name}" must be a function, got ${typeof value}`);
+    }
+  }
+  if (typeof controls !== 'boolean') {
     throw new TypeError(`indicators: "controls" must be a boolean, got ${typeof controls}`);
-  if (!isPlace(place)) throw new TypeError(`indicators: ${noPlace(place)}`);
-  if (typeof legend !== 'boolean') throw new TypeError(`indicators: "legend" must be a boolean, got ${typeof legend}`);
+  }
+  if (!isPlace(place)) {
+    throw new TypeError(`indicators: ${noPlace(place)}`);
+  }
+  if (typeof legend !== 'boolean') {
+    throw new TypeError(`indicators: "legend" must be a boolean, got ${typeof legend}`);
+  }
   // Again for each of them, because untyped code may not have used it.
   const known: readonly Available[] = changes.available
     ? available.map((each) => (isSource(each) ? each : defineIndicator(each as Indicator)))
     : available;
   const ids = singlesOf(known);
   const twice = ids.find(({ id }, i) => ids.findIndex((each) => each.id === id) < i);
-  if (twice) throw new RangeError(`Indicator "${twice.id}" is in "available" twice`);
+  if (twice) {
+    throw new RangeError(`Indicator "${twice.id}" is in "available" twice`);
+  }
   checkPrefixes(known);
   return {
     available: known,
@@ -149,12 +165,17 @@ export const NONE: Denied = Object.freeze(Object.create(null));
 
 /** A copy without those that are `undefined`. An id that nothing has would lock nothing, and nobody would see it. */
 function checkedDenied(denied: Readonly<Record<string, string | undefined>>, available: readonly Available[]): Denied {
-  if (!isObject(denied)) throw new TypeError('indicators: "denied" must be an object with a reason for each id');
+  if (!isObject(denied)) {
+    throw new TypeError('indicators: "denied" must be an object with a reason for each id');
+  }
   const reasons = Object.entries(denied).filter((each): each is [string, string] => each[1] !== undefined);
   for (const [id, reason] of reasons) {
-    if (!available.some((each) => (isSource(each) ? id.startsWith(each.prefix) : each.id === id)))
+    if (!available.some((each) => (isSource(each) ? id.startsWith(each.prefix) : each.id === id))) {
       throw new RangeError(`indicators: "denied" has the unknown id "${id}"`);
-    if (typeof reason !== 'string' || !reason) throw new TypeError(`indicators: "denied" needs a reason for "${id}"`);
+    }
+    if (typeof reason !== 'string' || !reason) {
+      throw new TypeError(`indicators: "denied" needs a reason for "${id}"`);
+    }
   }
   return Object.assign(Object.create(null), Object.fromEntries(reasons)) as Denied;
 }

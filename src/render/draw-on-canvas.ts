@@ -20,14 +20,18 @@ function stroke(context: CanvasRenderingContext2D, line: LineBuffer, color: stri
     context.beginPath();
     for (; i < end * stride && floats[i + 5] === width; i += stride) {
       const isDot = floats[i] === floats[i + 2] && floats[i + 1] === floats[i + 3];
-      if (floats[i] !== x || floats[i + 1] !== y) context.moveTo(floats[i]!, floats[i + 1]!);
+      if (floats[i] !== x || floats[i + 1] !== y) {
+        context.moveTo(floats[i]!, floats[i + 1]!);
+      }
       x = floats[i + 2]!;
       y = floats[i + 3]!;
       // Chromium and WebKit draw no round ends for a line without a length.
       context.lineTo(isDot ? x + 0.01 : x, y);
     }
     // A width that is 0 as a float32 is ignored above, and the line would be as wide as the one before.
-    if (width) context.stroke();
+    if (width) {
+      context.stroke();
+    }
   }
 }
 
@@ -39,7 +43,9 @@ const paints: Record<Batch['shape'], Paint> = {
   rect(context, { rect: { floats, words, stride } }, first, end) {
     let color = -1;
     for (let i = first * stride; i < end * stride; i += stride) {
-      if (words[i + 4] !== color) context.fillStyle = css((color = words[i + 4]!));
+      if (words[i + 4] !== color) {
+        context.fillStyle = css((color = words[i + 4]!));
+      }
       context.fillRect(floats[i]!, floats[i + 1]!, floats[i + 2]!, floats[i + 3]!);
     }
   },
@@ -49,8 +55,12 @@ const paints: Record<Batch['shape'], Paint> = {
     const rgba = words[first * stride + 4]!;
     const alpha = (rgba >>> 24) / 255;
     let same = first + 1;
-    while (same < end && floats[same * stride + 5] === floats[first * stride + 5]) same++;
-    if (same === end || alpha === 1) return stroke(context, line, css(rgba), first, end);
+    while (same < end && floats[same * stride + 5] === floats[first * stride + 5]) {
+      same++;
+    }
+    if (same === end || alpha === 1) {
+      return stroke(context, line, css(rgba), first, end);
+    }
     // Each width is a stroke of its own. A translucent line has to cover each pixel once, so they are drawn opaque first.
     mask ??= document.createElement('canvas').getContext('2d')!;
     const { width, height } = context.canvas;
@@ -67,8 +77,9 @@ const paints: Record<Batch['shape'], Paint> = {
     for (let i = first * stride; i < end * stride;) {
       const from = i;
       const [rgba, slope, start] = [words[i + 4]!, floats[i + 7]!, floats[i + 8]!];
-      do i += stride;
-      while (
+      do {
+        i += stride;
+      } while (
         i < end * stride &&
         floats[i] === floats[i - stride + 3] &&
         floats[i + 1] === floats[i - stride + 5] &&
@@ -86,11 +97,17 @@ const paints: Record<Batch['shape'], Paint> = {
         fade.addColorStop(0, css(rgba, 0));
         fade.addColorStop(1, css(rgba));
         context.fillStyle = fade;
-      } else context.fillStyle = css(rgba, Math.max(0, Math.min(1, start)));
+      } else {
+        context.fillStyle = css(rgba, Math.max(0, Math.min(1, start)));
+      }
       context.beginPath();
       context.moveTo(floats[from]!, floats[from + 1]!);
-      for (let k = from; k < i; k += stride) context.lineTo(floats[k + 3]!, floats[k + 5]!);
-      for (let k = i - stride; k >= from; k -= stride) context.lineTo(floats[k + 3]!, floats[k + 6]!);
+      for (let k = from; k < i; k += stride) {
+        context.lineTo(floats[k + 3]!, floats[k + 5]!);
+      }
+      for (let k = i - stride; k >= from; k -= stride) {
+        context.lineTo(floats[k + 3]!, floats[k + 6]!);
+      }
       context.lineTo(floats[from]!, floats[from + 2]!);
       context.fill();
     }

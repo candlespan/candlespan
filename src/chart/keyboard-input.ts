@@ -25,7 +25,9 @@ export function attachKeyboardInput(
   return listen(root, {
     keydown: (event) => {
       // Not the keys of a button in the chart.
-      if (event.target !== root) return;
+      if (event.target !== root) {
+        return;
+      }
       const isPlain = !event.ctrlKey && !event.metaKey && !event.altKey;
       if (keys.take(event) || (isPlain && event.key === 'Escape' && controls.deselect())) {
         event.preventDefault();
@@ -33,11 +35,17 @@ export function attachKeyboardInput(
         return;
       }
       // Not browser shortcuts such as ctrl and '+'.
-      if (!isPlain) return;
+      if (!isPlain) {
+        return;
+      }
       // Not prevented: the host may close a dialog with the same Escape.
-      if (event.key === 'Escape') return controls.setCrosshair(null);
+      if (event.key === 'Escape') {
+        return controls.setCrosshair(null);
+      }
       const act = own[event.key];
-      if (!act) return;
+      if (!act) {
+        return;
+      }
       event.preventDefault();
       act(event.shiftKey);
     },

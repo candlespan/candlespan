@@ -33,7 +33,11 @@ for (const [name, step] of [
       );
       const corner = sharp.show(renderer);
       let brightest = 0;
-      for (let y = 0; y < 100; y++) for (let x = 0; x < 200; x++) brightest = Math.max(brightest, corner(x, y)[0]!);
+      for (let y = 0; y < 100; y++) {
+        for (let x = 0; x < 200; x++) {
+          brightest = Math.max(brightest, corner(x, y)[0]!);
+        }
+      }
       return { rows, brightest };
     }, step);
     for (const [i, expected] of [127.5, 63.75].entries()) {
@@ -61,7 +65,9 @@ test('a line has as much ink as the path of a canvas, however many points it has
         const path = document.createElement('canvas').getContext('2d')!;
         Object.assign(path.canvas, { width: 1000, height: 200 });
         Object.assign(path, { lineWidth: width, lineJoin: 'round', lineCap: 'round', strokeStyle: 'white' });
-        for (const [x, y] of points) path.lineTo(x!, y!);
+        for (const [x, y] of points) {
+          path.lineTo(x!, y!);
+        }
         path.stroke();
         const { data } = path.getImageData(0, 0, 1000, 200);
         let [ours, theirs] = [0, 0];
@@ -75,7 +81,9 @@ test('a line has as much ink as the path of a canvas, however many points it has
       }),
     );
   });
-  for (const ratio of ratios) expect(Math.abs(ratio - 1)).toBeLessThan(0.05);
+  for (const ratio of ratios) {
+    expect(Math.abs(ratio - 1)).toBeLessThan(0.05);
+  }
 });
 
 test('lines of different colors that cross are blended in their order', async ({ page }) => {
@@ -131,7 +139,13 @@ test('the page never shines through, wherever lines and translucent shapes are',
       painter.line([59.7, -5, 59.2, 15, 59.9, 35], 0.4, 'rgba(255, 255, 0, 0.1)');
       const at = show(renderer);
       let translucent = 0;
-      for (let y = 0; y < 90 * dpr; y++) for (let x = 0; x < 100 * dpr; x++) if (at(x, y)[3] !== 255) translucent++;
+      for (let y = 0; y < 90 * dpr; y++) {
+        for (let x = 0; x < 100 * dpr; x++) {
+          if (at(x, y)[3] !== 255) {
+            translucent++;
+          }
+        }
+      }
       return translucent;
     });
   });
@@ -169,8 +183,12 @@ for (const failure of ['throws', 'loses the context'] as const) {
         );
         let calls = 0;
         gl.drawArraysInstanced = (...args) => {
-          if (++calls !== at) return original.apply(gl, args);
-          if (failure === 'throws') throw new Error('boom');
+          if (++calls !== at) {
+            return original.apply(gl, args);
+          }
+          if (failure === 'throws') {
+            throw new Error('boom');
+          }
           original.apply(gl, args);
           extension.loseContext();
         };

@@ -90,7 +90,9 @@ export function attachAlerts(
   const tell = () => {
     for (const listener of [...listeners]) {
       try {
-        if (listeners.has(listener)) listener();
+        if (listeners.has(listener)) {
+          listener();
+        }
       } catch (error) {
         reportError(error);
       }
@@ -108,7 +110,9 @@ export function attachAlerts(
       pending: same(pending, now.pending) ? now.pending : Object.freeze(pending),
       canUndo: changes?.canUndo ?? false,
     };
-    if ((Object.keys(next) as (keyof AlertsNow)[]).every((key) => next[key] === now[key])) return;
+    if ((Object.keys(next) as (keyof AlertsNow)[]).every((key) => next[key] === now[key])) {
+      return;
+    }
     now = Object.freeze(next);
     redraw();
     tell();
@@ -119,9 +123,15 @@ export function attachAlerts(
   const said = (): string | null => {
     const { list, here } = account ?? {};
     const lost = here?.notStored;
-    if (lost) return notStoredText(symbolName(lost.symbolId, board()), lost, tickOf(lost, board()), words());
-    if (list?.state === 'failed') return text('Alerts unavailable');
-    if (worst) return worst === 'stopped' ? stoppedText(words()) : missedText(words());
+    if (lost) {
+      return notStoredText(symbolName(lost.symbolId, board()), lost, tickOf(lost, board()), words());
+    }
+    if (list?.state === 'failed') {
+      return text('Alerts unavailable');
+    }
+    if (worst) {
+      return worst === 'stopped' ? stoppedText(words()) : missedText(words());
+    }
     return list?.isSlow ? text('Loading alerts') : null;
   };
   const show = () => {
@@ -158,9 +168,15 @@ export function attachAlerts(
         took(begun) {
           changes.took(begun);
           // In this browser only the tab that was first tells of it.
-          if (here) return;
+          if (here) {
+            return;
+          }
           // The page can sign out when it hears of one, and then the others are no matter of who comes next.
-          for (const each of news(list.alerts)) if (account?.list === list) tellFired(each);
+          for (const each of news(list.alerts)) {
+            if (account?.list === list) {
+              tellFired(each);
+            }
+          }
         },
       });
       const changes = changesOf({ source, clock, list, report: reportError, changed: show });
@@ -178,7 +194,9 @@ export function attachAlerts(
   }
   /** To the trader who began it. */
   const tellWhy = (own: typeof account, { message }: Error) => {
-    if (account !== own || !own) return;
+    if (account !== own || !own) {
+      return;
+    }
     setProblem(text(message));
     show();
   };
@@ -192,7 +210,9 @@ export function attachAlerts(
   };
   /** Of the account that is there now. */
   const writes = () => {
-    if (!account) throw new Error(texts.otherList);
+    if (!account) {
+      throw new Error(texts.otherList);
+    }
     return account.changes;
   };
 
@@ -262,24 +282,29 @@ export function attachAlerts(
   const nameOf = ({ rule }: Alert) => text('Alert {price}', { price: written(rule.price) });
   const begin = (symbolId: string, price: number) => {
     // A menu can be older than a sign out, or another symbol.
-    if (canWrite() && seat.now?.symbol.id === symbolId)
+    if (canWrite() && seat.now?.symbol.id === symbolId) {
       dialog.openForm({
         item: null,
         symbolId,
         fields: { rule: { kind: 'price', price, when: options.available[0]! }, text: '', paused: false, channels: [] },
       });
+    }
   };
   /** Null: nobody can add one there. */
   const newAt = (value: number) => {
     const symbol = seat.now?.symbol;
-    if (!symbol || !canWrite() || !options.available.length) return null;
+    if (!symbol || !canWrite() || !options.available.length) {
+      return null;
+    }
     const price = nearest(value, symbol.tickSize);
     const label = text('Add alert at {price}…', { price: written(price) });
     return { price, item: { key: 'add-alert', label, icon: BELL, run: () => begin(symbol.id, price) } };
   };
 
   chart.watch((next) => {
-    if (state && state.info?.id !== next.info?.id) plus?.close();
+    if (state && state.info?.id !== next.info?.id) {
+      plus?.close();
+    }
     if (state && state.language !== next.language) {
       plus?.remove();
       plus = null;
@@ -288,10 +313,14 @@ export function attachAlerts(
     state = next;
     seat.setState(next);
     show();
-    if (next.status !== 'ready' || seat.now) return;
+    if (next.status !== 'ready' || seat.now) {
+      return;
+    }
     cancelUndrawn ??= clock.after(UNDRAWN, () => {
       cancelUndrawn = null;
-      if (seat.now) return;
+      if (seat.now) {
+        return;
+      }
       seat.notDrawn();
       show();
     });
@@ -333,7 +362,9 @@ export function attachAlerts(
     // The bars of a symbol come after its state, so only a frame knows both.
     active() {
       const active = activeOf(now.all);
-      if (!same(active, now.active) || (account?.here?.worstOf(now.all) ?? null) !== worst) queueMicrotask(show);
+      if (!same(active, now.active) || (account?.here?.worstOf(now.all) ?? null) !== worst) {
+        queueMicrotask(show);
+      }
       return active;
     },
     saving: () =>
@@ -370,14 +401,21 @@ export function attachAlerts(
     close: dialog.close,
     create({ symbolId, price }) {
       const found = symbolId === seat.now?.symbol.id ? newAt(price) : null;
-      if (!found) throw new Error(canWrite() ? texts.otherSymbol : texts.readOnly);
+      if (!found) {
+        throw new Error(canWrite() ? texts.otherSymbol : texts.readOnly);
+      }
       found.item.run();
     },
     edit(item) {
-      if (!canWrite()) throw new Error(texts.readOnly);
-      if (item.symbolId !== seat.now?.symbol.id) throw new Error(texts.otherSymbol);
-      if (item.fired || !now.all.some((each) => sameAlert(each, item)))
+      if (!canWrite()) {
+        throw new Error(texts.readOnly);
+      }
+      if (item.symbolId !== seat.now?.symbol.id) {
+        throw new Error(texts.otherSymbol);
+      }
+      if (item.fired || !now.all.some((each) => sameAlert(each, item))) {
         throw new Error(item.fired ? texts.fired : texts.changed);
+      }
       editAt(item);
     },
     add: async (alert) => writes().add({ ...readNew(alert, seat.now?.symbol, options), ...barNow(alert.symbolId) }),
@@ -394,8 +432,12 @@ export function attachAlerts(
       checkColor(next.options, canPaint);
       const isOther = next.options.source !== options.source;
       ({ given, options } = next);
-      if ('source' in changes) seat.sourceGiven();
-      if (isOther) setSource();
+      if ('source' in changes) {
+        seat.sourceGiven();
+      }
+      if (isOther) {
+        setSource();
+      }
       setPlus();
       redraw();
       show();
@@ -409,7 +451,9 @@ export function attachAlerts(
   });
   let plus: ReturnType<typeof plusAtCrosshair> | null = null;
   const setPlus = () => {
-    if (options.plus === !!plus) return;
+    if (options.plus === !!plus) {
+      return;
+    }
     plus?.remove();
     plus = options.plus
       ? plusAtCrosshair(chart, {

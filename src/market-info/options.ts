@@ -14,9 +14,13 @@ const wrong = (reason: string) => new TypeError(`marketInfo: ${reason}`);
 
 /** `current` with `changes`, where undefined is the default. Throws for a wrong one. */
 export function settingsWith(current: Partial<LiveOptions>, changes: Partial<LiveOptions>): Settings {
-  if (!isObject(changes)) throw wrong('options must be an object');
+  if (!isObject(changes)) {
+    throw wrong('options must be an object');
+  }
   const unknown = Object.keys(changes).find((key) => !KNOWN.includes(key));
-  if (unknown !== undefined) throw wrong(`unknown option "${unknown}"`);
+  if (unknown !== undefined) {
+    throw wrong(`unknown option "${unknown}"`);
+  }
   const {
     source,
     place = 'side',
@@ -27,18 +31,30 @@ export function settingsWith(current: Partial<LiveOptions>, changes: Partial<Liv
     again = 300_000,
     onLink,
   } = { ...current, ...changes };
-  if (!isObject(source) || typeof (source as Partial<MarketSource>).info !== 'function')
+  if (!isObject(source) || typeof (source as Partial<MarketSource>).info !== 'function') {
     throw wrong('"source" must be an object with an "info" method');
-  if (place !== 'side' && !isElement(place)) throw wrong('"place" must be "side" or an element of the page');
-  if (typeof controls !== 'boolean') throw wrong('"controls" must be true or false');
-  if (typeof notice !== 'boolean') throw wrong('"notice" must be true or false');
-  if (!Array.isArray(without) || without.some((part) => !PARTS.includes(part)))
+  }
+  if (place !== 'side' && !isElement(place)) {
+    throw wrong('"place" must be "side" or an element of the page');
+  }
+  if (typeof controls !== 'boolean') {
+    throw wrong('"controls" must be true or false');
+  }
+  if (typeof notice !== 'boolean') {
+    throw wrong('"notice" must be true or false');
+  }
+  if (!Array.isArray(without) || without.some((part) => !PARTS.includes(part))) {
     throw wrong(`"without" must be a list of ${PARTS.join(', ')}`);
-  if (pinned !== undefined && typeof pinned !== 'string' && !isElement(pinned))
+  }
+  if (pinned !== undefined && typeof pinned !== 'string' && !isElement(pinned)) {
     throw wrong('"pinned" must be a text or an element of the page');
-  if (typeof again !== 'number' || !(again >= 0 && again < Infinity))
+  }
+  if (typeof again !== 'number' || !(again >= 0 && again < Infinity)) {
     throw wrong(`"again" must be a number of milliseconds, got ${String(again)}`);
-  if (onLink !== undefined && typeof onLink !== 'function') throw wrong('"onLink" must be a function');
+  }
+  if (onLink !== undefined && typeof onLink !== 'function') {
+    throw wrong('"onLink" must be a function');
+  }
   return { source, place, controls, notice, without, pinned, again, onLink };
 }
 
@@ -46,7 +62,8 @@ export function settingsWith(current: Partial<LiveOptions>, changes: Partial<Liv
 export const wallClock: Clock = { now: () => Date.now(), after: systemClock.after };
 
 export function clockOf({ clock = wallClock }: Pick<MarketInfoOptions, 'clock'>): Clock {
-  if (!isObject(clock) || typeof clock.now !== 'function' || typeof clock.after !== 'function')
+  if (!isObject(clock) || typeof clock.now !== 'function' || typeof clock.after !== 'function') {
     throw wrong('"clock" must have "now" and "after"');
+  }
   return clock;
 }

@@ -35,8 +35,9 @@ export function pinned(value: number, { controls, own }: PinnedOptions = {}) {
         const button = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Go' });
         button.onclick = () => void seen.pressed++;
         const field = Object.assign(document.createElement('input'), { type: 'number', value: '5' });
-        for (const { style } of [button, field])
+        for (const { style } of [button, field]) {
           Object.assign(style, { width: '40px', height: '16px', padding: '0', border: '0' });
+        }
         element.append(button, field);
       }
       const pane = own ? chart.addPane({ range: { min: 0, max: 100 } }) : chart.main;

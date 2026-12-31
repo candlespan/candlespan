@@ -38,14 +38,18 @@ const isSet = (set: unknown) => {
 /** What a storage has answered, frozen. A page and an older version can have written anything, and nothing of it is thrown away in silence. */
 export function readRow(answer: unknown): SetRow {
   const { rev, at, value } = (isObject(answer) ? plain(answer) : {}) as Partial<SetRow>;
-  if (!Number.isSafeInteger(rev) || rev! < 0 || !Number.isFinite(at) || !isObject(value))
+  if (!Number.isSafeInteger(rev) || rev! < 0 || !Number.isFinite(at) || !isObject(value)) {
     throw new SetProblem({ text: texts.unreadable });
-  if (Number(value.version) > 1) throw new SetProblem({ text: texts.newer });
+  }
+  if (Number(value.version) > 1) {
+    throw new SetProblem({ text: texts.newer });
+  }
   const { version, sets, defaultId } = value;
   const isBook =
     version === 1 && Array.isArray(sets) && sets.every(isSet) && new Set(sets.map(({ id }) => id)).size === sets.length;
-  if (!isBook || (defaultId !== null && typeof defaultId !== 'string'))
+  if (!isBook || (defaultId !== null && typeof defaultId !== 'string')) {
     throw new SetProblem({ text: texts.unreadable });
+  }
   return { id: 'sets', rev: rev!, at: at!, value };
 }
 
@@ -66,16 +70,21 @@ const alike = (name: string) => name.toLowerCase();
 
 function nameFor(book: SetBook, wanted: string, own?: string): string {
   const name = String(wanted).trim().normalize('NFC');
-  if (!name) throw new SetProblem({ text: texts.noName });
-  if (book.sets.some((each) => each.id !== own && alike(each.name) === alike(name)))
+  if (!name) {
+    throw new SetProblem({ text: texts.noName });
+  }
+  if (book.sets.some((each) => each.id !== own && alike(each.name) === alike(name))) {
     throw new SetProblem({ text: texts.sameName });
+  }
   return name;
 }
 
 /** `seen`: the set as the trader has seen it. Another one is there now if somebody else has changed it. */
 function needSame(book: SetBook, seen: SavedSet): void {
   const there = book.sets.find(({ id }) => id === seen.id);
-  if (!there || !sameJson(there, seen)) throw new SetProblem({ text: texts.gone });
+  if (!there || !sameJson(there, seen)) {
+    throw new SetProblem({ text: texts.gone });
+  }
 }
 
 const withSet = (book: SetBook, id: string, change: (set: SavedSet) => SavedSet): SetBook => ({
@@ -105,7 +114,9 @@ export const replaced =
 export const chosen =
   (id: string | null, isMine: boolean): Edit =>
   (book) => {
-    if (isMine && !book.sets.some((set) => set.id === id)) throw new SetProblem({ text: texts.gone });
+    if (isMine && !book.sets.some((set) => set.id === id)) {
+      throw new SetProblem({ text: texts.gone });
+    }
     return { ...book, defaultId: id };
   };
 

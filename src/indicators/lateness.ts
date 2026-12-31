@@ -40,17 +40,26 @@ export class Lateness {
   /** Since when a price is there that the shown values lack, null if they have all. `answered`: an answer has just brought them. */
   behind(since: number | null, now: number, answered: boolean): void {
     const from = since ?? Infinity;
-    if (from === this.since && !answered) return;
-    if (!this.counts) this.forget();
+    if (from === this.since && !answered) {
+      return;
+    }
+    if (!this.counts) {
+      this.forget();
+    }
 
     this.tooSlow = this.look(now) === 'too slow';
-    if (this.counts && now >= this.since + this.inTime) this.calm = now + CALM;
+    if (this.counts && now >= this.since + this.inTime) {
+      this.calm = now + CALM;
+    }
     this.counts ||= answered;
     this.since = from;
     const dash = Math.max(now, from + this.lag);
     const unbroken = this.dash <= now && dash <= now;
-    if (!unbroken) this.dash = dash;
-    else if (answered && now - this.dash >= DASHES_WITHIN) this.tooSlow = true;
+    if (!unbroken) {
+      this.dash = dash;
+    } else if (answered && now - this.dash >= DASHES_WITHIN) {
+      this.tooSlow = true;
+    }
     this.dashes = [...this.dashes.filter((at) => at <= now), dash].slice(-DASHES);
   }
 
@@ -58,8 +67,12 @@ export class Lateness {
     const late = this.since + this.inTime;
     const remembered = now < this.calm || late < this.calm;
     const often = this.dashes.length === DASHES && this.dashes.at(-1)! - this.dashes[0]! <= DASHES_WITHIN;
-    if ((this.tooSlow && remembered) || (often && now >= this.dashes.at(-1)!)) return 'too slow';
-    if (now >= this.since + this.lag) return 'none';
+    if ((this.tooSlow && remembered) || (often && now >= this.dashes.at(-1)!)) {
+      return 'too slow';
+    }
+    if (now >= this.since + this.lag) {
+      return 'none';
+    }
     return now >= late || remembered ? 'late' : 'full';
   }
 

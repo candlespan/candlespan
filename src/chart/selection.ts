@@ -10,7 +10,9 @@ export class Selection {
     this.lost = own;
     before?.();
     return () => {
-      if (this.lost === own) this.lost = null;
+      if (this.lost === own) {
+        this.lost = null;
+      }
     };
   }
 

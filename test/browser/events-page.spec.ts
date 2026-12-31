@@ -29,7 +29,9 @@ async function setup(page: Page, { popup = false } = {}): Promise<void> {
     window.heard = [];
     const update = (options: object) =>
       (window.chart.chart.modules as unknown as { events: { update(options: object): void } }).events.update(options);
-    if (!hasPopup) return;
+    if (!hasPopup) {
+      return;
+    }
     update({
       popup({
         event,
@@ -61,7 +63,9 @@ test('the page takes a press: its own dialog gets the focus, and ours does not o
     events.update({
       onPress({ event, preventDefault }: { event: { kind: string }; preventDefault(): void }) {
         window.heard.push(`${event.kind} ${events.isOpen}`);
-        if (event.kind !== 'news') return;
+        if (event.kind !== 'news') {
+          return;
+        }
         preventDefault();
         own.showModal();
       },
@@ -97,7 +101,9 @@ test('a press that throws, or ends the chart', async ({ page }) => {
       const { events } = window.chart.chart.modules as unknown as { events: { update(options: object): void } };
       events.update({
         onPress() {
-          if (what === 'destroy') return window.chart.chart.destroy();
+          if (what === 'destroy') {
+            return window.chart.chart.destroy();
+          }
           throw new Error('No report');
         },
       });

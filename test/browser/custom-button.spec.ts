@@ -116,7 +116,7 @@ test('update: a switch, only an icon, off, the other end of the row. The other b
   await expect(help).toBeFocused();
 });
 
-for (const change of [{ look: 'primary' }, { icon: ICON, iconOnly: true }] as const)
+for (const change of [{ look: 'primary' }, { icon: ICON, iconOnly: true }] as const) {
   test(`a button that gets ${Object.keys(change).join(' and ')} stands where a new one would, and keeps the focus`, async ({
     page,
   }) => {
@@ -139,6 +139,7 @@ for (const change of [{ look: 'primary' }, { icon: ICON, iconOnly: true }] as co
     await expect(deposit(page)).toBeFocused();
     expect(await places()).toEqual(wanted);
   });
+}
 
 test('primary: the colors of the theme, and it keeps them under the mouse. In the dock it is 48 px high', async ({
   page,
@@ -164,7 +165,9 @@ test('more buttons than the row is wide stand in two lines inside of the chart, 
   });
   const lines = async (width: number) => {
     await page.evaluate((width) => (window.chart.box.style.width = `${width}px`), width);
-    for (let i = 0; i < 4; i++) await nextFrame(page);
+    for (let i = 0; i < 4; i++) {
+      await nextFrame(page);
+    }
     return page.evaluate(() => {
       const chart = window.chart.box.getBoundingClientRect();
       const places = [...window.chart.box.querySelectorAll('[data-part=capsule] button')].map((each) =>

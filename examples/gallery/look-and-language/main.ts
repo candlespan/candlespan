@@ -89,10 +89,14 @@ const buttons = Object.entries(languages).map(([name, load]) => {
   button.textContent = name;
   button.ariaPressed = String(name === 'English');
   button.onclick = async () => {
-    for (const each of buttons) each.ariaPressed = String(each === button);
+    for (const each of buttons) {
+      each.ariaPressed = String(each === button);
+    }
     const loaded = await load();
     // Somebody may have picked another one in the meantime.
-    if (button.ariaPressed === 'true') show(look, loaded);
+    if (button.ariaPressed === 'true') {
+      show(look, loaded);
+    }
   };
   return button;
 });

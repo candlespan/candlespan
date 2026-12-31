@@ -18,8 +18,9 @@ async function openExample(page: Page): Promise<string[]> {
 
 test('its indicators have values, and a search finds one more', async ({ page }) => {
   const problems = await openExample(page);
-  for (const name of ['VWAP', 'HMA 50', 'Stochastic 21 3 3'])
+  for (const name of ['VWAP', 'HMA 50', 'Stochastic 21 3 3']) {
     await expect(rows(page).filter({ hasText: name })).toContainText(/\d\.\d/, { timeout: 20_000 });
+  }
   await menuButton(page).click();
   await expect(search(page)).toBeFocused();
   await expect(page.getByRole('group', { name: 'Averages' }).getByRole('menuitem')).toHaveCount(12);

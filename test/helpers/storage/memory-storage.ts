@@ -14,8 +14,9 @@ export function memoryStorage(room = Infinity): PlainStorage & { room: number } 
       const others = [...texts]
         .filter(([name]) => name !== key)
         .reduce((sum, [name, each]) => sum + name.length + each.length, 0);
-      if (others + key.length + text.length > this.room)
+      if (others + key.length + text.length > this.room) {
         throw new DOMException('The quota has been exceeded', 'QuotaExceededError');
+      }
       texts.set(key, text);
     },
     removeItem: (key) => void texts.delete(key),

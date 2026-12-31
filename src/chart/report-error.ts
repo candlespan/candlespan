@@ -2,7 +2,9 @@ import type { ChartError, ChartOptions } from '../types.ts';
 
 /** The host's handler runs inside draws, observers and the datafeed's callbacks, so it may not throw through them. */
 export function reportError(onError: ChartOptions['onError'], error: ChartError): void {
-  if (!onError) return console.error(error);
+  if (!onError) {
+    return console.error(error);
+  }
   try {
     onError(error);
   } catch (cause) {
@@ -30,9 +32,14 @@ export class ErrorReporter {
   }
 
   report(error: ChartError): void {
-    if (this.closed) return;
-    if (this.held) this.held.push(error);
-    else reportError(this.onError(), error);
+    if (this.closed) {
+      return;
+    }
+    if (this.held) {
+      this.held.push(error);
+    } else {
+      reportError(this.onError(), error);
+    }
   }
 
   close(): void {

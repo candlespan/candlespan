@@ -178,7 +178,7 @@ test('the question of beforeClose can be another dialog, which opens over the fi
   expect(await errors(page)).toEqual([]);
 });
 
-for (const way of ['the page hides the chart', 'the answer comes first'])
+for (const way of ['the page hides the chart', 'the answer comes first']) {
   test(`the first dialog closes before its question, for ${way}: each opens again`, async ({ page }) => {
     await mountContent(page);
     await page.evaluate(() => {
@@ -193,8 +193,11 @@ for (const way of ['the page hides the chart', 'the answer comes first'])
     });
     await expect(page.getByRole('dialog', { name: 'Second' })).toBeVisible();
     await page.evaluate((hides) => {
-      if (hides) window.chart.box.style.display = 'none';
-      else (window as unknown as { answer(may: boolean): void }).answer(true);
+      if (hides) {
+        window.chart.box.style.display = 'none';
+      } else {
+        (window as unknown as { answer(may: boolean): void }).answer(true);
+      }
     }, way === 'the page hides the chart');
     await expect.poll(() => isOpen(page, 'deposit')).toBe(false);
     await page.evaluate(() => {
@@ -224,6 +227,7 @@ for (const way of ['the page hides the chart', 'the answer comes first'])
     expect(await isOpen(page, 'deposit')).toBe(true);
     expect(await errors(page)).toEqual([]);
   });
+}
 
 test('the answer to a question of before does not open what waited for it', async ({ page }) => {
   await mountContent(page);

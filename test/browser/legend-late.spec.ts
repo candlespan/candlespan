@@ -41,7 +41,9 @@ async function mountLate(
         range: () => null,
         draw() {},
         legend() {
-          if (!window.lateRow) return null;
+          if (!window.lateRow) {
+            return null;
+          }
           const { again, ...rest } = window.lateRow;
           const press = () => void window.agains.push(again!);
           return {
@@ -165,7 +167,9 @@ test('an error is spoken once with its text, and again only for another text', a
     values: [],
     note: { text, kind: 'error' as const },
   });
-  for (let i = 0; i < 20; i++) await say(page, failed(`Flow ${i}`));
+  for (let i = 0; i < 20; i++) {
+    await say(page, failed(`Flow ${i}`));
+  }
   expect(await heard(page)).toEqual(['Flow 0: gave no usable answer']);
   await say(page, failed('Flow 14', 'no answer'));
   expect(await heard(page)).toEqual(['Flow 0: gave no usable answer', 'Flow 14: no answer']);

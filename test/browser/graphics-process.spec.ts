@@ -64,12 +64,16 @@ for (const [name, hasWebGl] of [
     const browser = await playwright.chromium.launch({ channel });
     try {
       const page = await browser.newPage({ baseURL });
-      if (!hasWebGl) await noWebGl(page);
+      if (!hasWebGl) {
+        await noWebGl(page);
+      }
       // Without it the browser never restores the context.
       await page.addInitScript(() => {
         const { preventDefault } = Event.prototype;
         Event.prototype.preventDefault = function () {
-          if (this.type !== 'webglcontextlost') preventDefault.call(this);
+          if (this.type !== 'webglcontextlost') {
+            preventDefault.call(this);
+          }
         };
       });
       await mount(page);
@@ -84,10 +88,11 @@ for (const [name, hasWebGl] of [
       expect(before.candles).toBeGreaterThan(0);
       await page.evaluate(() => {
         Object.assign(window, { emptied: 0 });
-        for (const layer of ['base', 'overlay'] as const)
+        for (const layer of ['base', 'overlay'] as const) {
           window.chart
             .canvas(layer)
             .addEventListener('contextlost', () => void (window as unknown as { emptied: number }).emptied++);
+        }
       });
       await (await browser.newBrowserCDPSession()).send('Browser.crashGpuProcess');
       await page.waitForFunction(() => (window as unknown as { emptied: number }).emptied === 2);

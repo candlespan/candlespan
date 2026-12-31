@@ -136,19 +136,25 @@ test('stale mark', async ({ page }) => {
   await expect(mark).toHaveCount(0);
   // The base layer has the last-price line, the overlay its tag.
   const layers = ['base', 'overlay'] as const;
-  for (const layer of layers) expect(await colored(page, gray, layer)).toBe(0);
+  for (const layer of layers) {
+    expect(await colored(page, gray, layer)).toBe(0);
+  }
 
   await page.evaluate(() => window.chart.feed.disconnect());
   await expect(mark).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('Not live');
-  for (const layer of layers) await expect.poll(() => colored(page, gray, layer)).toBeGreaterThan(30);
+  for (const layer of layers) {
+    await expect.poll(() => colored(page, gray, layer)).toBeGreaterThan(30);
+  }
 
   await page.evaluate(() => {
     window.chart.feed.pages.push(window.harness.generateBars(120, { step: 86_400_000 }).slice(-3));
     window.chart.feed.reconnect();
   });
   await expect(mark).toHaveCount(0);
-  for (const layer of layers) await expect.poll(() => colored(page, gray, layer)).toBe(0);
+  for (const layer of layers) {
+    await expect.poll(() => colored(page, gray, layer)).toBe(0);
+  }
 });
 
 test('idle page', async ({ page }) => {
@@ -183,7 +189,9 @@ test('context loss', async ({ page }) => {
   await loseContext(page);
   const lost = await page.evaluate(() => {
     // Wipe the pictures, so only a new draw can bring them back.
-    for (const chart of window.charts) chart.canvas('base').width++;
+    for (const chart of window.charts) {
+      chart.canvas('base').width++;
+    }
     return (window as unknown as { sharedContext: WebGL2RenderingContext }).sharedContext.isContextLost();
   });
   expect(lost).toBe(true);
@@ -224,7 +232,9 @@ test('destroy', async ({ page }) => {
     // Also while loading and after a failure.
     const others = [window.harness.mount({ pages: ['pending'] }), window.harness.mount({ unknownSymbol: true })];
     await new Promise((resolve) => setTimeout(resolve, 100));
-    for (const other of others) other.chart.destroy();
+    for (const other of others) {
+      other.chart.destroy();
+    }
     return {
       nodes: [box, ...others.map((other) => other.box)].map((element) => element.childNodes.length),
       unsubscribed: feed.calls.includes('unsubscribe'),

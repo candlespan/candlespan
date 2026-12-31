@@ -21,7 +21,9 @@ function sourceOf(prefix: string, inputs: InputDefinitions = {}) {
     watch: () => () => {},
     reload() {},
     inChart(chart) {
-      if (!parts.has(chart)) parts.set(chart, {});
+      if (!parts.has(chart)) {
+        parts.set(chart, {});
+      }
       return parts.get(chart)!;
     },
   };

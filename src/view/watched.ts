@@ -18,22 +18,32 @@ export class Watched<T extends object> {
 
   /** Nobody hears of it yet: a listener reads the other values of the same frame too. */
   put(next: T | null): void {
-    if (next === null || this.now === null || !this.isSame(next, this.now)) this.now = next;
+    if (next === null || this.now === null || !this.isSame(next, this.now)) {
+      this.now = next;
+    }
   }
 
   tell(): void {
     const { now } = this;
     for (const [listener, told] of [...this.listeners]) {
       // A listener has changed the chart, and all have heard of that already.
-      if (this.now !== now) return;
-      if (told !== now && this.listeners.has(listener)) this.call(listener, told);
+      if (this.now !== now) {
+        return;
+      }
+      if (told !== now && this.listeners.has(listener)) {
+        this.call(listener, told);
+      }
     }
   }
 
   /** Tells it what is there before this returns. */
   watch(listener: Listener<T>): () => void {
-    if (this.hasEnded) return () => {};
-    if (typeof listener !== 'function') throw new TypeError('view: "watch" needs a function');
+    if (this.hasEnded) {
+      return () => {};
+    }
+    if (typeof listener !== 'function') {
+      throw new TypeError('view: "watch" needs a function');
+    }
     // The same function twice is two listeners.
     const own: Listener<T> = (now, before) => listener(now, before);
     this.call(own, null);

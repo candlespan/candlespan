@@ -117,7 +117,9 @@ test('the legend writes Heikin-Ashi and the real O, H, L, C, and the name goes w
   const legend = () => page.locator('[data-part=legend]').textContent();
   const real = await legend();
   const last = generateBars(120, { step: DAY }).at(-1)!;
-  for (const price of [last.open, last.high, last.low, last.close]) expect(real).toContain(price.toFixed(2));
+  for (const price of [last.open, last.high, last.low, last.close]) {
+    expect(real).toContain(price.toFixed(2));
+  }
   expect(await rows(page)).toEqual([]);
   await page.evaluate(() => window.typesApi.use('heikin-ashi'));
   await nextFrame(page);

@@ -87,7 +87,9 @@ test('over: every place, and out once', () => {
   const { inputs, heard } = takenChart();
   const gesture = inputs.gesture!;
   gesture.over({ x: 60, y: 330 });
-  for (const point of [DOWN, { x: 60, y: 122 }, { x: 60, y: 330 }, { x: 60, y: 340 }, null]) gesture.over(point);
+  for (const point of [DOWN, { x: 60, y: 122 }, { x: 60, y: 330 }, { x: 60, y: 340 }, null]) {
+    gesture.over(point);
+  }
   expect(heard.splice(0)).toEqual(['move 50 122', 'move 60 122', 'out']);
   gesture.over(DOWN);
   gesture.over(null);
@@ -152,7 +154,9 @@ test('cross, older bars: the same bar, and one right of the last bar stays as fa
     taken.cross({ index, value: 180 });
     const older = Array.from({ length: 41 }, (_, i) => bar(i - 40));
     chart.showBars(older);
-    for (let i = 0; i < 2; i++) expect(barOn()).toBe(index + 40);
+    for (let i = 0; i < 2; i++) {
+      expect(barOn()).toBe(index + 40);
+    }
     // And once more.
     chart.showBars([bar(-41), ...older]);
     expect(barOn()).toBe(index + 41);

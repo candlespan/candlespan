@@ -3,7 +3,9 @@ const LIMIT = 20_000;
 
 /** How a canvas writes a color of sRGB: `#rrggbb`, or `rgba(r, g, b, a)`. Undefined for any other text. */
 function parse(style: string): number[] | undefined {
-  if (style.startsWith('#')) return [...[1, 3, 5].map((i) => parseInt(style.slice(i, i + 2), 16)), 255];
+  if (style.startsWith('#')) {
+    return [...[1, 3, 5].map((i) => parseInt(style.slice(i, i + 2), 16)), 255];
+  }
   const [r, g, b, a] = /^rgba\((\d+), (\d+), (\d+), ([\d.e-]+)\)$/.exec(style)?.slice(1).map(Number) ?? [];
   return a === undefined ? undefined : [r!, g!, b!, Math.round(a * 255)];
 }
@@ -24,7 +26,9 @@ export function cssColors(): (css: string) => number {
 
   return (css) => {
     const cached = known.get(css);
-    if (cached !== undefined) return cached;
+    if (cached !== undefined) {
+      return cached;
+    }
     if (typeof css !== 'string' || !CSS.supports('color', css) || !paintable(css)) {
       throw new TypeError(`Invalid color: ${String(css)}`);
     }
@@ -34,7 +38,9 @@ export function cssColors(): (css: string) => number {
     // The pixel last: it is noise in a browser that resists fingerprinting.
     const [r, g, b, a] = parse(String(context.fillStyle)) ?? context.getImageData(0, 0, 1, 1).data;
     const rgba = ((a! << 24) | (b! << 16) | (g! << 8) | r!) >>> 0;
-    if (known.size === LIMIT) known.clear();
+    if (known.size === LIMIT) {
+      known.clear();
+    }
     known.set(css, rgba);
     return rgba;
   };

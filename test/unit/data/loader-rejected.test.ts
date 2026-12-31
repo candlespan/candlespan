@@ -25,7 +25,9 @@ test('the third invalid live bar in a row makes the chart not live and is report
   const t = await loaded([bar(1)]);
   emit(t, bad(1), bad(1));
   expect(t.states.at(-1)).toEqual(live);
-  for (let i = 0; i < 50; i++) emit(t, bad(1));
+  for (let i = 0; i < 50; i++) {
+    emit(t, bad(1));
+  }
   expect(t.states).toEqual([{ kind: 'loading' }, live, stale]);
   expect(t.errors.map((error) => error.code)).toEqual(['invalid-data', 'invalid-data', 'invalid-data']);
   expect(t.errors[0]!.message).toBe('close must be a finite number, got string 12.5');
@@ -36,7 +38,9 @@ test('the third invalid live bar in a row makes the chart not live and is report
 test('the third older live bar in a row makes the chart not live and is reported once', async () => {
   const day = Date.UTC(2026, 0, 10);
   const t = await loaded([bar(day - 86_400_000), bar(day, 50)]);
-  for (let i = 0; i < 50; i++) emit(t, bar(day - 3_600_000, 60 + i)); // midnight in Warsaw
+  for (let i = 0; i < 50; i++) {
+    emit(t, bar(day - 3_600_000, 60 + i)); // midnight in Warsaw
+  }
   expect(t.loader.bars.at(-1)).toEqual(bar(day, 50));
   expect(t.states.at(-1)).toEqual(stale);
   // Also for a stream that only repeats itself, which is no error: its times can be in another unit.
@@ -77,7 +81,9 @@ test('the first good bar after rejected ones repairs the hole that they left', a
 test('a last bar in the future stays not live without asking for anything', async () => {
   const t = await loaded(range(1, 3));
   emit(t, bar(3), bar(5000));
-  for (let i = 0; i < 1000; i++) emit(t, bar(4 + i));
+  for (let i = 0; i < 1000; i++) {
+    emit(t, bar(4 + i));
+  }
   await tick(3600);
   expect(t.states.at(-1)).toEqual(stale);
   expect(t.count('bars latest')).toBe(1);
@@ -104,7 +110,9 @@ test.each([
   const start = Date.now();
   t.feed.getBars = async () => {
     requests.push((Date.now() - start) / 1000);
-    if (history === 'fails') throw new Error('429');
+    if (history === 'fails') {
+      throw new Error('429');
+    }
     return range(1, 3);
   };
   for (let i = 0; i < 1200; i++) {
@@ -130,7 +138,9 @@ test('a stream that keeps changing between good and older bars is reported once 
 test('a stream of a broken connection that keeps changing between good and bad bars is reported once', async () => {
   const t = await loaded(range(1, 3));
   t.feed.disconnect();
-  for (let i = 0; i < 9; i++) emit(t, bar(1, 10 + i), bar(2, 10 + i), bar(1, 50 + i), bar(3, i));
+  for (let i = 0; i < 9; i++) {
+    emit(t, bar(1, 10 + i), bar(2, 10 + i), bar(1, 50 + i), bar(3, i));
+  }
   expect(t.errors).toHaveLength(1);
 });
 
@@ -297,7 +307,9 @@ test('a disconnect after rejected bars waits for the reconnect', async () => {
 
 test('rejected bars of a new listing are reported once, and the first good one loads the others', async () => {
   const t = await loaded([], range(1, 5));
-  for (let i = 0; i < 9; i++) emit(t, bad(4));
+  for (let i = 0; i < 9; i++) {
+    emit(t, bad(4));
+  }
   expect(t.states.at(-1)).toEqual({ kind: 'empty' });
   expect(t.errors).toHaveLength(3);
   emit(t, bar(5));
@@ -312,8 +324,12 @@ test.each([
   [3, true], // the good bar waits for its repair
 ])('a switch after %i rejected bars starts from nothing, with a good one after them: %s', async (count, good) => {
   const t = await loaded([bar(1), bar(3)], range(7, 8), range(8, 9));
-  for (let i = 0; i < count; i++) emit(t, { ...bar(2), volume: i, close: bar(2).close + i / 1000 });
-  if (good) emit(t, bar(4));
+  for (let i = 0; i < count; i++) {
+    emit(t, { ...bar(2), volume: i, close: bar(2).close + i / 1000 });
+  }
+  if (good) {
+    emit(t, bar(4));
+  }
   t.loader.load('MSFT', '1m');
   expect(vi.getTimerCount()).toBe(1); // the time limit of its own first request
   await flush();
@@ -346,7 +362,9 @@ test('a failed request is repeated once, also when bars were rejected meanwhile'
 test('a datafeed that sends its last bars again and again stays live', async () => {
   const t = await loaded(range(1, 9));
   emit(t, bar(9));
-  for (let i = 9; i < 40; i++) emit(t, ...range(i - 5, i + 1));
+  for (let i = 9; i < 40; i++) {
+    emit(t, ...range(i - 5, i + 1));
+  }
   await tick(60);
   expect(t.times()).toEqual(times(1, 40));
   expect(t.states).toEqual([{ kind: 'loading' }, live]);
@@ -359,7 +377,9 @@ test.each([false, true])(
   async (down) => {
     const t = await loaded(range(1, 5));
     emit(t, bar(5), bar(50));
-    for (let i = 6; i < 50; i++) emit(t, bar(i));
+    for (let i = 6; i < 50; i++) {
+      emit(t, bar(i));
+    }
     expect(t.states.at(-1)).toEqual(stale);
     t.onBars.mockClear();
     t.feed.getBars = async ({ before = 52 }: { before?: number }) => range(Math.max(1, before - 10), before - 1);
@@ -384,7 +404,9 @@ test.each([false, true])(
 test('rejected bars inside subscribeBars do not flash not live twice', async () => {
   const t = setup(range(1, 3));
   vi.spyOn(t.feed, 'subscribeBars').mockImplementationOnce((_request, handlers) => {
-    for (let i = 0; i < 3; i++) handlers.onBar(bad(3));
+    for (let i = 0; i < 3; i++) {
+      handlers.onBar(bad(3));
+    }
     return () => {};
   });
   t.loader.load('AAPL', '1m');
@@ -399,15 +421,22 @@ test.each(['destroy', 'load'] as const)('%s() in the not-live handler silences t
   const loader: Loader = new Loader(feed, {
     onBars: () => {},
     onState: (state) => {
-      if (state.kind !== 'ready' || state.live) return;
-      if (action === 'destroy') loader.destroy();
-      else loader.load('MSFT', '1m');
+      if (state.kind !== 'ready' || state.live) {
+        return;
+      }
+      if (action === 'destroy') {
+        loader.destroy();
+      } else {
+        loader.load('MSFT', '1m');
+      }
     },
     onError,
   });
   loader.load('AAPL', '1m');
   await flush();
-  for (let i = 0; i < 3; i++) feed.emit(bar(2, 90 + i));
+  for (let i = 0; i < 3; i++) {
+    feed.emit(bar(2, 90 + i));
+  }
   await flush();
   expect(feed.calls).toContain('unsubscribe');
   expect(onError).not.toHaveBeenCalled();
@@ -416,10 +445,14 @@ test.each(['destroy', 'load'] as const)('%s() in the not-live handler silences t
 
 test('an older bar that is sent again and again counts once, also when the history has other values', async () => {
   const t = await loaded(range(1, 5), range(1, 5));
-  for (let i = 0; i < 20; i++) emit(t, bar(2, 7), bar(3, 7), bar(4, 7), bar(5, i));
+  for (let i = 0; i < 20; i++) {
+    emit(t, bar(2, 7), bar(3, 7), bar(4, 7), bar(5, i));
+  }
   await tick(1);
   t.states.length = 0;
-  for (let i = 0; i < 20; i++) emit(t, bar(2, 7), bar(3, 7), bar(4, 7), bar(5, i));
+  for (let i = 0; i < 20; i++) {
+    emit(t, bar(2, 7), bar(3, 7), bar(4, 7), bar(5, i));
+  }
   expect(t.states).toEqual([]);
   expect(t.errors).toHaveLength(1);
 });

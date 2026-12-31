@@ -38,7 +38,9 @@ test('another module hears of another layout first: it sees that list, and what 
   let seen: unknown;
   const attach: Parameters<typeof fakeModule>[1] = ({ settings }) => {
     settings.watch(() => {
-      if (!(settings.now as { on: boolean }).on) return;
+      if (!(settings.now as { on: boolean }).on) {
+        return;
+      }
       seen = it.api().active;
       it.api().remove(it.api().active[0]!);
     });

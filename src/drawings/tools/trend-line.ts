@@ -20,7 +20,9 @@ function middleOf([[x0, y0], [x1, y1]]: Line['points'], extend: Line['inputs']['
   const isUpright = x0 === x1;
   const from = extend === 'both' && !isUpright ? 0 : Math.max(0, Math.min(x0, x1));
   const to = extend === 'none' || isUpright ? Math.min(width, Math.max(x0, x1)) : width;
-  if (from > to) return null;
+  if (from > to) {
+    return null;
+  }
   const x = (from + to) / 2;
   return [x, isUpright ? (y0 + y1) / 2 : y0 + ((x - x0) / (x1 - x0)) * (y1 - y0)];
 }
@@ -57,7 +59,9 @@ export const ray = /* @__PURE__ */ defineDrawing({
 
 /** Both sides of the head go back from the tip. None without a direction. */
 function headOf([[x0, y0], [x1, y1]]: Line['points'], width: number): readonly (readonly [Px, Px])[] {
-  if (x0 === x1 && y0 === y1) return [];
+  if (x0 === x1 && y0 === y1) {
+    return [];
+  }
   const back = Math.atan2(y0 - y1, x0 - x1);
   const length = 6 + 3 * width;
   return [-Math.PI / 6, Math.PI / 6].map((turn): readonly [Px, Px] => [

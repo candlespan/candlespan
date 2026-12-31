@@ -7,7 +7,9 @@ const [BESIDE, HALF] = [2, 0.65];
 export function textHit(): (shape: TextShape, fontFamily: string, x: number, y: number) => boolean {
   let context: CanvasRenderingContext2D | undefined;
   return ({ text, at: [left, middle], align = 'left', size = 12 }, fontFamily, x, y) => {
-    if (Math.abs(y - middle) > HALF * size) return false;
+    if (Math.abs(y - middle) > HALF * size) {
+      return false;
+    }
     context ??= document.createElement('canvas').getContext('2d')!;
     context.font = `${size}px ${fontFamily}`;
     const { width } = context.measureText(text);

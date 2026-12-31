@@ -14,7 +14,9 @@ const LEFT = KEYS.filter((key) => !key.startsWith('candlespan/ann/'));
 
 function filled() {
   const storage = memoryStorage();
-  for (const key of KEYS) storage.setItem(key, 'x');
+  for (const key of KEYS) {
+    storage.setItem(key, 'x');
+  }
   return storage;
 }
 const keysIn = (storage: ReturnType<typeof filled>) => Array.from({ length: storage.length }, (_, i) => storage.key(i));

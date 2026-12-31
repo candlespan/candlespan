@@ -61,7 +61,9 @@ async function askedFor(timezone: string, target: string, multipliers: string[])
   const { signal } = new AbortController();
   const symbol = await datafeed.resolveSymbol('X', signal);
   const interval = symbol.intervals[0];
-  if (!interval) return null;
+  if (!interval) {
+    return null;
+  }
   await datafeed.getBars({ symbol, interval, limit: 1000, before: Date.UTC(2026, 5, 1) }, signal);
   return feed.requests[0]!.resolution;
 }

@@ -47,8 +47,12 @@ export function importOf(text: string, name: string): Edit | null {
   // The limits: without them a text full of blank lines or of its beginning would take seconds.
   const found =
     /^[\t ]{0,99}import\s{0,99}\{([^}]{0,2000})\}\s{0,99}from\s{0,99}['"]@candlespan\/scripts\/sdk['"]/m.exec(source);
-  if (!found) return { at: 0, text: `import { ${name} } from '@candlespan/scripts/sdk'\n` };
-  if (found[1]!.split(',').some((each) => each.trim() === name)) return null;
+  if (!found) {
+    return { at: 0, text: `import { ${name} } from '@candlespan/scripts/sdk'\n` };
+  }
+  if (found[1]!.split(',').some((each) => each.trim() === name)) {
+    return null;
+  }
   return { at: found.index + found[0].indexOf('{') + 1, text: ` ${name},` };
 }
 

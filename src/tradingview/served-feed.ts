@@ -23,7 +23,9 @@ export function servedFeed(feed: ForeignDatafeed, foreign: (symbol: SymbolInfo) 
       const unsubscribe = () => {
         active = false;
         // Also after a failure: the datafeed may have kept the listener.
-        if (!listening) return;
+        if (!listening) {
+          return;
+        }
         listening = false;
         const unsubscribed: unknown = feed.unsubscribeBars(listenerId);
         Promise.resolve(unsubscribed).catch((error: unknown) => console.warn('candlespan: unsubscribe failed', error));
@@ -33,19 +35,27 @@ export function servedFeed(feed: ForeignDatafeed, foreign: (symbol: SymbolInfo) 
           target,
           toResolution(interval),
           (bar) => {
-            if (active) handlers.onBar(foreignBar(bar));
+            if (active) {
+              handlers.onBar(foreignBar(bar));
+            }
           },
           listenerId,
           // The datafeed dropped its cache: a gap repair keeps live bars from being appended over a hole.
           () => {
-            if (active) handlers.onDisconnect();
-            if (active) handlers.onReconnect();
+            if (active) {
+              handlers.onDisconnect();
+            }
+            if (active) {
+              handlers.onReconnect();
+            }
           },
         );
         // An `async` subscribeBars fails only after the loader has its unsubscribe function, too late for its
         // retry. Disconnecting is what is left: the chart says it is not live until it is loaded again.
         Promise.resolve(subscribed).catch((error: unknown) => {
-          if (!active) return;
+          if (!active) {
+            return;
+          }
           active = false;
           console.warn('candlespan: subscribeBars failed', error);
           handlers.onDisconnect();

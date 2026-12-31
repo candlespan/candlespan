@@ -194,9 +194,15 @@ function streaks(memory: Memory, values: readonly number[]): number[] {
 /** Which part of the last `length` values, in percent, is below this one. */
 const rankOf = (values: readonly number[], length: number) =>
   values.map((value, i) => {
-    if (Number.isNaN(value) || Number.isNaN(values[i - length] ?? NaN)) return NaN;
+    if (Number.isNaN(value) || Number.isNaN(values[i - length] ?? NaN)) {
+      return NaN;
+    }
     let below = 0;
-    for (let back = 1; back <= length; back++) if (values[i - back]! < value) below++;
+    for (let back = 1; back <= length; back++) {
+      if (values[i - back]! < value) {
+        below++;
+      }
+    }
     return (100 * below) / length;
   });
 
@@ -257,7 +263,9 @@ export const fisherTransform = /* @__PURE__ */ defineLive({
   calculate(bars, { length }, _, memory) {
     const own = memory.keep({ value: 0, result: 0 });
     const fisher = windowed(memory, mediansOf(bars), length - 1, (all) => placeAmong(all, length)).map((place) => {
-      if (Number.isNaN(place)) return NaN;
+      if (Number.isNaN(place)) {
+        return NaN;
+      }
       // At 1 the logarithm has no end.
       const value = (own.value = Math.max(-0.999, Math.min(0.999, 0.66 * (place - 0.5) + 0.67 * own.value)));
       return (own.result = 0.5 * Math.log((1 + value) / (1 - value)) + 0.5 * own.result);

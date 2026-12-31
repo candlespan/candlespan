@@ -26,12 +26,19 @@ const isSameSeries = (one: LoadedBars, other: LoadedBars) =>
 
 /** Which is the first bar that differs from before. Their number, if there is none. */
 export function changedFrom(now: LoadedBars | null, before: LoadedBars | null): number {
-  if (!now || !before || !isSameSeries(now, before)) return 0;
+  if (!now || !before || !isSameSeries(now, before)) {
+    return 0;
+  }
   const [bars, old] = [now.bars, before.bars];
   let from = 0;
   // From the start, or a price that was corrected in the middle would be missed. 100,000 bars that are the same take a tenth of a millisecond.
-  while (from < bars.length && samePricesAndVolume(bars[from]!, old[from]) && bars[from]!.closed === old[from]!.closed)
+  while (
+    from < bars.length &&
+    samePricesAndVolume(bars[from]!, old[from]) &&
+    bars[from]!.closed === old[from]!.closed
+  ) {
     from++;
+  }
   return from;
 }
 

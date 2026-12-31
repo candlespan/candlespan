@@ -41,7 +41,9 @@ function stepsOf(document: Document): Map<string, { file: string; code: string }
   const steps = new Map<string, { file: string; code: string }[]>();
   for (const { line, language, code } of samplesOf(document)) {
     const above = lines.filter((each) => each.line < line).flatMap(({ names }) => names);
-    if (!above.length || !/^(tsx?|vue|svelte)$/.test(language)) continue;
+    if (!above.length || !/^(tsx?|vue|svelte)$/.test(language)) {
+      continue;
+    }
     const key = [...new Set(above)].sort().join(' ');
     // Another sample can import one that begins with its name.
     const name = /^<!-- (\w+\.(?:vue|svelte)) -->/.exec(code)?.[1];
@@ -90,9 +92,12 @@ async function errorOf(
       { cwd: app },
     );
     linkPackages(app, [...brought, ...peers, ...(peers.length ? ['@types'] : [])]);
-    for (const { from, to } of copiesOf(document))
+    for (const { from, to } of copiesOf(document)) {
       cpSync(join(app, 'node_modules/@candlespan/core', from), join(app, 'src', to), { recursive: true });
-    for (const { file, code } of samples) writeFileSync(join(app, 'src', file), code);
+    }
+    for (const { file, code } of samples) {
+      writeFileSync(join(app, 'src', file), code);
+    }
     writeFileSync(join(app, 'src/css.d.ts'), "declare module '*.css'\n"); // as Vite and Next.js have it
     const isAngular = names.includes('@candlespan/angular');
     const settings = isAngular
@@ -139,9 +144,13 @@ try {
     for (let next = todo.shift(); next; next = todo.shift()) {
       const { document, names, samples, place } = next;
       const said = await errorOf(document, names, samples, place);
-      if (document === forgets) assert.match(said, /^src\/forgets\.md\.4\.ts\(4,21\): error TS2307/);
-      else if (said) wrong.push(`${document.path}, with ${names}\n${said}`);
-      else console.log(`ok ${document.path}: ${samples.length} samples with ${names}`);
+      if (document === forgets) {
+        assert.match(said, /^src\/forgets\.md\.4\.ts\(4,21\): error TS2307/);
+      } else if (said) {
+        wrong.push(`${document.path}, with ${names}\n${said}`);
+      } else {
+        console.log(`ok ${document.path}: ${samples.length} samples with ${names}`);
+      }
     }
   };
   await Promise.all(Array.from({ length: 4 }, work));

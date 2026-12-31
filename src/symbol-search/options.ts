@@ -34,7 +34,9 @@ export function withOptions(
   current: Defaults & { search?: SymbolSearch },
   changes: Partial<SymbolSearchOptions>,
 ): Settings {
-  if (typeof changes !== 'object' || changes === null) throw new TypeError('symbolSearch: options must be an object');
+  if (typeof changes !== 'object' || changes === null) {
+    throw new TypeError('symbolSearch: options must be an object');
+  }
   // Missing stays, `undefined` is the default. Not a spread, which would lose what an instance has from its class.
   const or = <Name extends keyof Settings>(name: Name) =>
     (name in changes ? (DEFAULTS as typeof current) : current)[name];
@@ -48,11 +50,15 @@ export function withOptions(
     ...others
   } = changes;
   const [unknown] = Object.keys(others);
-  if (unknown !== undefined) throw new TypeError(`symbolSearch: unknown option "${unknown}"`);
+  if (unknown !== undefined) {
+    throw new TypeError(`symbolSearch: unknown option "${unknown}"`);
+  }
   if (typeof search !== 'function') {
     throw new TypeError(`symbolSearch: "search" must be a function, got ${typeof search}`);
   }
-  if (typeof delay !== 'number') throw new TypeError(`symbolSearch: "delay" must be a number, got ${typeof delay}`);
+  if (typeof delay !== 'number') {
+    throw new TypeError(`symbolSearch: "delay" must be a number, got ${typeof delay}`);
+  }
   // Written so that NaN is out too.
   if (!(delay >= 0 && delay <= LONGEST)) {
     throw new RangeError(`symbolSearch: "delay" must be from 0 to ${LONGEST}, got ${delay}`);
@@ -63,8 +69,11 @@ export function withOptions(
   if (typeof placeholder !== 'string') {
     throw new TypeError(`symbolSearch: "placeholder" must be a string, got ${typeof placeholder}`);
   }
-  if (!isPlace(place)) throw new TypeError(`symbolSearch: ${noPlace(place)}`);
-  if (typeof controls !== 'boolean')
+  if (!isPlace(place)) {
+    throw new TypeError(`symbolSearch: ${noPlace(place)}`);
+  }
+  if (typeof controls !== 'boolean') {
     throw new TypeError(`symbolSearch: "controls" must be a boolean, got ${typeof controls}`);
+  }
   return { search, delay, limit, placeholder, place, controls };
 }

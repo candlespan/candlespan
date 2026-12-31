@@ -3,7 +3,9 @@ import { toggle } from '../../../src/controls/toggle.ts';
 import { domGlobals, type DomElement } from '../../helpers/fake-dom.ts';
 
 beforeEach(() => {
-  for (const [name, value] of Object.entries(domGlobals())) vi.stubGlobal(name, value);
+  for (const [name, value] of Object.entries(domGlobals())) {
+    vi.stubGlobal(name, value);
+  }
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -14,10 +16,14 @@ test('an Enter that is held turns a switch once, and the next one turns it back'
   const control = one.control as unknown as DomElement;
   /** As the browser does it: a click comes with each Enter that nobody has stopped. */
   const enter = (repeat: boolean) => control.fire('keydown', { key: 'Enter', repeat }) && control.fire('click');
-  for (const repeat of [false, true, true, true]) enter(repeat);
+  for (const repeat of [false, true, true, true]) {
+    enter(repeat);
+  }
   expect([said, control.getAttribute('aria-checked')]).toEqual([[true], 'true']);
   enter(false);
   expect([said, control.getAttribute('aria-checked')]).toEqual([[true, false], 'false']);
   // The space presses when it goes up, and Tab goes on.
-  for (const key of [' ', 'Tab']) expect(control.fire('keydown', { key, repeat: true })).toBe(true);
+  for (const key of [' ', 'Tab']) {
+    expect(control.fire('keydown', { key, repeat: true })).toBe(true);
+  }
 });

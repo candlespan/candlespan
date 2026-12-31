@@ -43,12 +43,15 @@ export const framesAfter = (page: Page, changes: ({ pan: number } | { emit: numb
     for (const change of changes) {
       texts.length = 0;
       const { layout, frames: before } = picture.drawn;
-      if (change && 'pan' in change) controls.panBy(change.pan * layout.view.barWidth, 0);
-      else if (change) {
+      if (change && 'pan' in change) {
+        controls.panBy(change.pan * layout.view.barWidth, 0);
+      } else if (change) {
         const last = before[0]!.bars.at(-1)!;
         const close = change.emit;
         feed.emit({ time: last.time + 86_400_000, open: close, high: close, low: close, close });
-      } else picture.invalidate();
+      } else {
+        picture.invalidate();
+      }
       await new Promise(requestAnimationFrame);
       const { layout: now, frames: drawn } = picture.drawn;
       const { bars, from } = drawn[0]!;

@@ -31,7 +31,9 @@ export function pressOf(
   const { drawn } = picture;
   const pane = drawn?.layout.panes.findIndex(({ top, height }) => at.y < top + height) ?? -1;
   const frame = drawn?.frames[pane];
-  if (!frame || !loader.symbol) return null;
+  if (!frame || !loader.symbol) {
+    return null;
+  }
   const { bars } = frame;
   const index = frame.index(at.x);
   const approximate = index >= bars.length;

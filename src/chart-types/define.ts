@@ -35,11 +35,19 @@ export interface ChartTypeDefinition<Id extends string = string> {
 
 /** Returns what is wrong with a type. Untyped code gets here too. */
 function flawOf({ id, name, icon, layer }: ChartTypeDefinition): string | null {
-  if (!id || typeof id !== 'string' || !name || typeof name !== 'string') return 'needs an id and a name';
-  if (layer !== null && typeof layer !== 'function') return 'needs a layer, which is a function or null';
+  if (!id || typeof id !== 'string' || !name || typeof name !== 'string') {
+    return 'needs an id and a name';
+  }
+  if (layer !== null && typeof layer !== 'function') {
+    return 'needs a layer, which is a function or null';
+  }
   // `chart.state.chartType` would say that candles are shown.
-  if (id === 'candles' && layer) return 'is the id of the candles of the chart';
-  if (icon !== undefined && (!icon || typeof icon !== 'string')) return 'needs an icon as the path data of an SVG';
+  if (id === 'candles' && layer) {
+    return 'is the id of the candles of the chart';
+  }
+  if (icon !== undefined && (!icon || typeof icon !== 'string')) {
+    return 'needs an icon as the path data of an SVG';
+  }
   return null;
 }
 
@@ -48,10 +56,16 @@ const made = new WeakSet<object>();
 
 /** Checks the type, and freezes it. One that has been here before stays the same object. */
 export function defineChartType<const Id extends string>(type: ChartTypeDefinition<Id>): ChartTypeDefinition<Id> {
-  if (!isObject(type)) throw new TypeError('defineChartType needs a type');
+  if (!isObject(type)) {
+    throw new TypeError('defineChartType needs a type');
+  }
   const flaw = flawOf(type);
-  if (flaw) throw new RangeError(`Chart type "${type.id}": ${flaw}`);
-  if (made.has(type)) return type;
+  if (flaw) {
+    throw new RangeError(`Chart type "${type.id}": ${flaw}`);
+  }
+  if (made.has(type)) {
+    return type;
+  }
   const { id, name, icon, derived, level, layer } = type;
   // By name and bound, because a spread leaves out what an instance has from its class.
   const own = Object.freeze({

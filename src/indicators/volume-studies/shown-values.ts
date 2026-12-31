@@ -24,9 +24,14 @@ export class ShownValues {
 
   /** Watchers hear of it later: this can be inside of a frame, and they are code of the page. */
   set(key: string, values: StudyValues | null): void {
-    if (values) this.values.set(key, values);
-    else this.values.delete(key);
-    if (this.watchers.size) this.stop ??= this.clock.after(0, () => this.tell());
+    if (values) {
+      this.values.set(key, values);
+    } else {
+      this.values.delete(key);
+    }
+    if (this.watchers.size) {
+      this.stop ??= this.clock.after(0, () => this.tell());
+    }
   }
 
   watch(key: string, listener: (values: StudyValues | null) => void): () => void {
@@ -43,8 +48,11 @@ export class ShownValues {
 
   private tell(): void {
     this.stop = null;
-    for (const watcher of [...this.watchers])
-      if (this.watchers.has(watcher) && this.of(watcher.key) !== watcher.told) this.call(watcher);
+    for (const watcher of [...this.watchers]) {
+      if (this.watchers.has(watcher) && this.of(watcher.key) !== watcher.told) {
+        this.call(watcher);
+      }
+    }
   }
 
   private call(watcher: {

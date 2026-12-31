@@ -44,7 +44,9 @@ export class CandlespanChart<E extends ModuleEntry = ModuleEntry> {
       newest = { onChange, onError, onSave: onSave ?? newest.onSave };
       // Only while there is one: the chart takes what it has told for stored.
       const options: ChartOptions = { ...others, ...(onSave && { onSave: tellSave }) };
-      if (running) return running.update(options);
+      if (running) {
+        return running.update(options);
+      }
       const once = {
         saved,
         barWidth,

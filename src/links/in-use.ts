@@ -7,12 +7,22 @@ const EVENTS = ['pointerdown', 'click', 'input', 'keydown'] as const;
 export function watchUse(parts: readonly HTMLElement[], begin: () => () => void): () => void {
   const heard = (event: Event) => {
     const use = begin();
-    if (event.type !== 'keydown') return use();
+    if (event.type !== 'keydown') {
+      return use();
+    }
     // Whoever takes a key says so only later, and may keep the event for itself. By then another chart can have been pressed.
     setTimeout(() => event.defaultPrevented && use());
   };
-  for (const part of parts) for (const type of EVENTS) part.addEventListener(type, heard, true);
+  for (const part of parts) {
+    for (const type of EVENTS) {
+      part.addEventListener(type, heard, true);
+    }
+  }
   return () => {
-    for (const part of parts) for (const type of EVENTS) part.removeEventListener(type, heard, true);
+    for (const part of parts) {
+      for (const type of EVENTS) {
+        part.removeEventListener(type, heard, true);
+      }
+    }
   };
 }

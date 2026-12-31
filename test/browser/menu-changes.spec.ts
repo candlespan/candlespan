@@ -11,7 +11,9 @@ const showOnFocus = (page: Page, role: 'menu' | 'menuitemradio', content: MenuBu
   page.evaluate(
     ({ role, content }) => {
       const show = ({ target }: Event) => {
-        if ((target as Element).getAttribute('role') !== role) return;
+        if ((target as Element).getAttribute('role') !== role) {
+          return;
+        }
         removeEventListener('focusin', show);
         window.showMenu('types', content);
       };
@@ -187,7 +189,9 @@ test('it is closed again while it closes: its owner hears of it once', async ({ 
         pick() {},
         close(hadFocus) {
           heard.push(hadFocus);
-          if (heard.length < 3) menu.close();
+          if (heard.length < 3) {
+            menu.close();
+          }
         },
       },
     );

@@ -9,8 +9,11 @@ export function volumesOf(memory: Memory, name: string, bars: readonly Bar[]): n
   const own = memory.keep({ hasSome: false });
   const volumes = bars.map(({ volume = NaN }) => (volume >= 0 ? volume : NaN));
   own.hasSome ||= !volumes.every(Number.isNaN);
-  if (own.hasSome) memory.flaw = null;
-  else if (bars.length) memory.flaw = `${name} needs the volume of the bars`;
+  if (own.hasSome) {
+    memory.flaw = null;
+  } else if (bars.length) {
+    memory.flaw = `${name} needs the volume of the bars`;
+  }
   return volumes;
 }
 
@@ -64,15 +67,22 @@ export const mfi = /* @__PURE__ */ defineLive(
       const prices = bars.map(({ high, low, close }) => (high + low + close) / 3);
       return {
         value: bars.map((_, i) => {
-          if (i < length) return NaN;
+          if (i < length) {
+            return NaN;
+          }
           let [rising, falling] = [0, 0];
           for (let each = i - length + 1; each <= i; each++) {
             const move = prices[each]! - prices[each - 1]!;
             const money = prices[each]! * volumes[each]!;
-            if (move > 0) rising += money;
-            else if (move < 0) falling += money;
+            if (move > 0) {
+              rising += money;
+            } else if (move < 0) {
+              falling += money;
+            }
             // Without its volume nobody knows this window.
-            else if (Number.isNaN(money)) return NaN;
+            else if (Number.isNaN(money)) {
+              return NaN;
+            }
           }
           return rising + falling === 0 ? 50 : (100 * rising) / (rising + falling);
         }),

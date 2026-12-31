@@ -59,7 +59,9 @@ function answerOf({ bars, complete }: Market, length: number): Answered {
     { bars: bars.length, known: 0, complete },
     { inputs: {}, plots: { value: { type: 'columns' } } },
   );
-  if (answer.type !== 'values') throw new Error(`Got ${answer.type}`);
+  if (answer.type !== 'values') {
+    throw new Error(`Got ${answer.type}`);
+  }
   return { bars, complete, warmup: answer.warmup, values: answer.lists };
 }
 
@@ -75,10 +77,14 @@ test('12,000 random steps: every value on a closed bar equals that of a fresh ru
     let answered: Answered | undefined;
     for (let step = 1; step <= 60; step++) {
       // The answer of a run that began up to 5 steps ago.
-      if (pick(0, 1)) answered = answerOf(markets[Math.max(0, markets.length - pick(1, 6))]!, length);
+      if (pick(0, 1)) {
+        answered = answerOf(markets[Math.max(0, markets.length - pick(1, 6))]!, length);
+      }
       const now = next(markets.at(-1)!, pick);
       markets.push(now);
-      if (!answered) continue;
+      if (!answered) {
+        continue;
+      }
 
       const run = answered.bars;
       const { bars, complete } = now;
@@ -91,7 +97,9 @@ test('12,000 random steps: every value on a closed bar equals that of a fresh ru
         const value = all![i]!;
         let isRight: boolean;
         if (Object.is(sure![i], value)) {
-          if (Number.isNaN(value)) return;
+          if (Number.isNaN(value)) {
+            return;
+          }
           compared++;
           isRight = value === fresh[i];
         } else {
@@ -104,7 +112,9 @@ test('12,000 random steps: every value on a closed bar equals that of a fresh ru
             value === answerOf(before, length).values.value![i];
         }
         // The first bars have none, unless history begins with them.
-        if (!isRight || (!complete && i < length - 1)) wrong.push(`seed ${seed}, step ${step}, bar ${i}`);
+        if (!isRight || (!complete && i < length - 1)) {
+          wrong.push(`seed ${seed}, step ${step}, bar ${i}`);
+        }
       });
     }
   }

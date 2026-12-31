@@ -90,7 +90,9 @@ for (const [tool, labels] of [
       for (let count = 2; count <= tool.points; count++) {
         const shapes = draw(tool, count, places);
         JSON.stringify(shapes, (_, value: unknown) => {
-          if (typeof value === 'number') expect(Number.isFinite(value)).toBe(true);
+          if (typeof value === 'number') {
+            expect(Number.isFinite(value)).toBe(true);
+          }
           return value;
         });
         expect(shapes.filter((s) => 'line' in s && !s.dashed)).toEqual(

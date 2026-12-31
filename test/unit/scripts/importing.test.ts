@@ -126,6 +126,30 @@ test('stopped: the one on its way is stored, and the rest waits', async () => {
   expect([importing.done, restOf(importing)]).toEqual([1, ['b']]);
 });
 
+test('stopped, and started again while one is still on its way: nothing is stored twice', async () => {
+  const { importing, save, state } = setup(['a', 'b']);
+  const all = importing.start();
+  importing.stop();
+  expect(importing.isRunning).toBe(true);
+  await Promise.all([all, importing.start()]);
+  expect([save.mock.calls.length, importing.done, restOf(importing)]).toEqual([1, 1, ['b']]);
+  await importing.start();
+  expect([state.scripts.map(({ source }) => source), restOf(importing), importing.isRunning]).toEqual([
+    ['a', 'b'],
+    [],
+    false,
+  ]);
+});
+
+test('an undo can be stopped too, and not be started twice', async () => {
+  const { importing, remove } = setup(['a', 'b']);
+  await importing.start();
+  const all = importing.undo();
+  importing.stop();
+  await Promise.all([all, importing.undo()]);
+  expect([remove.mock.calls.length, importing.done, restOf(importing)]).toEqual([1, 1, ['a']]);
+});
+
 test('without prices nothing begins', async () => {
   const { importing, save } = setup(['a'], { trial: null });
   await importing.start();

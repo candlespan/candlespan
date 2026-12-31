@@ -53,6 +53,12 @@ test('the import that a function needs', () => {
   expect(put('', 'sma')).toBe("import { sma } from '@candlespan/scripts/sdk'\n");
 });
 
+test('a script with the line ends of Windows: the import goes to its place in the field, which has none of them', () => {
+  const field = `// Mine\n// An average\n${EXAMPLE}`;
+  const { at, text } = importOf(field.replaceAll('\n', '\r\n'), 'wma')!;
+  expect(field.slice(0, at) + text + field.slice(at)).toBe(field.replace('import {', 'import { wma,'));
+});
+
 test('the text for an AI: rules, types, names and scripts that work, and nothing of a trader', () => {
   const text = forAi();
   for (const part of [

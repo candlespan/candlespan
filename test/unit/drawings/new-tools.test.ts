@@ -4,6 +4,7 @@ import {
   callout,
   fibonacciExtension,
   horizontalRay,
+  path,
   pitchfork,
   triangle,
   type Px,
@@ -316,6 +317,23 @@ test('a pitchfork goes from its first point through the middle of the others, an
     },
   ]);
   expect(pitchfork.endless).toBe(true);
+});
+
+test('a path joins its points, from 2 to 100 of them', () => {
+  const at = (...points: [Px, Px, ...Px[]]) =>
+    path.shapes({ ...pane, points, prices: [110, 120], bars: [1, 2], inputs: { ...look, style: 'dashed' } });
+  const joined = { ...drawn, dashed: true };
+  const [a, b, c]: Px[] = [
+    [10, 20],
+    [60, 80],
+    [90, 30],
+  ];
+  expect(at(a!, b!)).toEqual([{ line: [a, b], ...joined }]);
+  expect(at(a!, b!, c!)).toEqual([
+    { line: [a, b], ...joined },
+    { line: [b, c], ...joined },
+  ]);
+  expect([path.points, path.maxPoints, path.id, timeOf(path)]).toEqual([2, 100, 'path', 'slope']);
 });
 
 test('which of them stay without the bars of their points', () => {

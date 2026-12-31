@@ -20,11 +20,13 @@ export {
 } from './drawings/tools/define.ts';
 export { callout } from './drawings/tools/callout.ts';
 export { channel } from './drawings/tools/channel.ts';
+export { ellipse } from './drawings/tools/ellipse.ts';
 export { fibonacci } from './drawings/tools/fibonacci.ts';
 export { fibonacciExtension } from './drawings/tools/fibonacci-extension.ts';
 export { horizontalLine } from './drawings/tools/horizontal-line.ts';
 export { horizontalRay } from './drawings/tools/horizontal-ray.ts';
 export { measure } from './drawings/tools/measure.ts';
+export { path } from './drawings/tools/path.ts';
 export { elliottCorrection, elliottImpulse, headAndShoulders, xabcd } from './drawings/tools/patterns.ts';
 export { pitchfork } from './drawings/tools/pitchfork.ts';
 export { longPosition, shortPosition } from './drawings/tools/position.ts';

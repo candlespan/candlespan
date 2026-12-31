@@ -36,6 +36,32 @@ test('a tool from the bar draws, and the bar takes its width from the chart', as
   expect(await errors(page)).toEqual([]);
 });
 
+test('forced colors: a switch that is on can be told from one that is off, with the focus and without', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Playwright emulates it only there');
+  await page.emulateMedia({ forcedColors: 'active' });
+  await mount(page);
+  const keep = tool(page, 'Keep the tool on');
+  await keep.focus();
+  const { width, height } = (await keep.boundingBox())!;
+  const looks: string[] = [];
+  for (const pressed of ['false', 'true', 'false']) {
+    await expect(keep).toHaveAttribute('aria-pressed', pressed);
+    for (const isFocused of [true, false]) {
+      if (isFocused) await keep.focus();
+      else await keep.blur();
+      looks.push((await keep.screenshot({ animations: 'disabled' })).toString('base64'));
+    }
+    await keep.press('Enter');
+  }
+  const [offFocused, off, onFocused, on, offAgainFocused, offAgain] = looks;
+  expect([onFocused === offFocused, on === off]).toEqual([false, false]);
+  expect([offAgainFocused === offFocused, offAgain === off]).toEqual([true, true]);
+  expect(await keep.boundingBox()).toMatchObject({ width, height });
+});
+
 test('"Keep the tool on" draws one after the other, and the switches are saved', async ({ page }) => {
   await mount(page);
   await tool(page, 'Keep the tool on').click();

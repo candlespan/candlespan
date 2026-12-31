@@ -68,7 +68,7 @@ form at the last price, and a price between two steps is not saved. On the chart
 a press on it opens the form. With the module [`contextMenu`](context-menu.md) a right click, or a long press with a finger,
 adds one at that price, and on a bell it pauses or deletes. `plus: true` adds a plus where the crosshair meets the prices.
 
-When an alert fires, a card on the chart says so until it is closed. A sound and notifications of the browser are switches in the
+When an alert fires, a card on the chart says so until it is closed. It has the three newest ones, and the others are in the list. A sound and notifications of the browser are switches in the
 list. Both are off until the trader turns them on, and only for this visit. Emails and messages to a phone
 are sent by your server, and `channels` lets a trader choose between them:
 

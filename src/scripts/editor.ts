@@ -12,7 +12,7 @@ export type { ScriptFile } from './files.ts';
 export type { ScriptId } from './types.ts';
 
 export interface ScriptEditorOptions {
-  /** From `createScripts`, with a `compiler`. */
+  /** From `scripts(…)`, with `unsent` and a `storage` that can save. Without them nobody can write. */
   readonly scripts: Scripts;
   /**
    * Where you serve `index.html` of the large editor, on the origin of your page. It has completion, and marks mistakes while one types.
@@ -53,7 +53,7 @@ export interface ScriptEditorApi {
 export function scriptEditor(options: ScriptEditorOptions): ChartModule<'scriptEditor', ScriptEditorApi> {
   const { scripts, monaco, place = 'side', onExport, examples } = options;
   if (typeof (scripts as Scripts | undefined)?.inChart !== 'function')
-    throw new TypeError('scriptEditor: "scripts" must be those from "createScripts"');
+    throw new TypeError('scriptEditor: "scripts" has to be what scripts(…) gives');
   if (monaco !== undefined && (typeof monaco !== 'string' || !monaco))
     throw new TypeError('scriptEditor: "monaco" must be the address of a file');
   if (place !== 'side' && !isElement(place))

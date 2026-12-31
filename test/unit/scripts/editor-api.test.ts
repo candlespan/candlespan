@@ -1,5 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import type { PartsInChart } from '../../../src/indicators/source.ts';
+import { scripts } from '../../../src/scripts.ts';
 import { scriptEditor, type ScriptEditorApi } from '../../../src/scripts/editor.ts';
 import type { ScriptId, Scripts } from '../../../src/scripts/types.ts';
 import { FakeChart } from '../../helpers/fake-module.ts';
@@ -20,6 +21,11 @@ function setup() {
   chart.host.set([scriptEditor({ scripts: mine })]);
   return { chart, parts, api: chart.host.apis.scriptEditor as ScriptEditorApi };
 }
+
+test('the error about wrong "scripts" names the function that a page imports', () => {
+  const wrong = () => scriptEditor({ scripts: {} as Scripts });
+  expect(wrong).toThrow(new TypeError(`scriptEditor: "scripts" has to be what ${scripts.name}(…) gives`));
+});
 
 test('it is open from the call on, and no more when it could not be loaded', async () => {
   const { api, chart } = setup();

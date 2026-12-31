@@ -99,13 +99,15 @@ export async function fetchHistory(
 
     // Nothing older than 0 can be asked for.
     if (period.from === 0) break;
-    // nextTime wins over noData. Some datafeeds send it in seconds.
+    // nextTime wins over noData. Some datafeeds send it in seconds. One that would lie years ahead then is in milliseconds.
     const nextTime = meta?.nextTime;
     const short = range < LONGEST_CLOSE;
     // Datafeeds send noData for any empty window, also one that only covers a closed night.
     if (!nextTime && meta?.noData && !short) break;
     // One second past nextTime, because `to` is exclusive.
-    const next = nextTime ? (nextTime < 1e11 ? nextTime * 1000 : nextTime) + 1000 : NaN;
+    const next = nextTime
+      ? (nextTime * 1000 > Math.max(to, asked) + 366 * DAY ? nextTime : nextTime * 1000) + 1000
+      : NaN;
     if (next < to) end = to = next;
     else {
       end = period.from * 1000;

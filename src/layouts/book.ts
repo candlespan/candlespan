@@ -377,7 +377,9 @@ export class LayoutBook {
     // One whose changes are all there has arrived, also when another browser has put something beside them since. Only what is something else by now
     // was changed after that. For a layout that was removed nothing says so.
     const from = there.rev === undefined ? NOTHING : baseOf(there);
-    const within = sent.flatMap((each) => {
+    // Unless one is what the storage has: then the very next number belongs to a request of another browser, so none of here has arrived.
+    const isNext = there.rev !== undefined && rev === there.rev + 1;
+    const within = (isNext ? [] : sent).flatMap((each) => {
       const before = withoutKept(from, each, value);
       return each !== null && sameJson(layoutTogether(before, each, value), value) ? { each, before } : [];
     });

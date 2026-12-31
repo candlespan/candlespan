@@ -154,6 +154,8 @@ test('a drawing that was deleted and brought back keeps the change of another de
     ['request', [a, b], [b], [changed, b], [changed, b]],
     ['request', [a, b], [b], [a, b, c], [a, b, c]],
     ['answer', [a, b], [b], [b, c], [a, b, c]],
+    // Two were deleted, and the other device has deleted one of them itself.
+    ['request', [a, b, c], [c], [changed, c], [changed, c]],
     // Two were deleted, and the other device has brought one of them back.
     ['answer', [a, b, c], [c], [changed, c], [changed, b, c]],
   ] as const) {

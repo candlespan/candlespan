@@ -37,6 +37,9 @@ export class Importing {
     readonly hasError: boolean;
   }[] = [];
 
+  /** The id of the last try. Its answer can get lost after it was stored. */
+  private readonly tried = new Map<Found, ScriptId>();
+
   constructor(
     { scripts, left }: FoundScripts,
     private readonly around: ImportingAround,
@@ -82,6 +85,14 @@ export class Importing {
     while (this.rest.length && this.isRunning && inARow < ENOUGH) {
       changed();
       const [found, ...others] = this.rest as [Found, ...Found[]];
+      const there = scripts.state.scripts.find(
+        ({ id, source }) => id === this.tried.get(found) && source === found.source,
+      );
+      if (there) {
+        this.rest = others;
+        this.stored = [...this.stored, { found, id: there.id, versionId: there.versionId, hasError: !there.program }];
+        continue;
+      }
       const bars = trial();
       if (!bars) {
         this.problem = { text: 'The chart has no prices yet to try it with' };
@@ -89,6 +100,7 @@ export class Importing {
       }
       this.now = found;
       const id = scripts.create(found.source);
+      this.tried.set(found, id);
       const result = await scripts.save(id, bars);
       this.rest = others;
       if (result.type === 'saved') {

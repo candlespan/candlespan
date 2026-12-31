@@ -15,16 +15,18 @@ const found = (...sources: string[]) => ({ scripts: sources.map((source) => ({ n
 
 function setup(
   sources: string[],
-  { answers = [] as string[], trial = {} as Trial | null, list = [] as StoredScript[] } = {},
+  { answers = [] as string[], lost = [] as string[], trial = {} as Trial | null, list = [] as StoredScript[] } = {},
 ) {
   const unsaved = new Map<ScriptId, string>();
+  let created = 0;
   const state = { scripts: list, unsaved: {} as Record<string, unknown> };
   const save = vi.fn<Scripts['save']>(async (id) => {
     const source = unsaved.get(id)!;
     if (answers.includes(source)) return { type: 'failed', problem: { text: `no to ${source}` } };
     unsaved.delete(id);
-    const script = stored({ id, source, versionId: `${source}1` });
+    const script = stored({ id, source, versionId: `${source}1`, ...(source === 'wrong' && { program: null }) });
     state.scripts = [...state.scripts, script];
+    if (lost.includes(source)) return { type: 'failed', problem: { text: 'no answer' } };
     return {
       type: 'saved',
       script,
@@ -41,7 +43,7 @@ function setup(
     scripts: {
       state: state as unknown as ScriptsState,
       create(source) {
-        const id: ScriptId = `script:${unsaved.size}${source}`;
+        const id: ScriptId = `script:${created++}${source}`;
         unsaved.set(id, source);
         return id;
       },
@@ -76,6 +78,38 @@ test('one that is refused holds up no other, and stays for the next press withou
   answers.pop();
   await importing.start();
   expect([importing.done, restOf(importing), importing.problem]).toEqual([3, [], null]);
+});
+
+test('the answer to one that was stored got lost: the next press does not store it twice, and "Undo" takes it back', async () => {
+  const { importing, save, state } = setup(['a', 'wrong', 'b'], { lost: ['a', 'wrong', 'b'] });
+  await importing.start();
+  expect([importing.done, restOf(importing), importing.problem]).toEqual([
+    0,
+    ['a', 'wrong', 'b'],
+    { text: 'no answer' },
+  ]);
+  await importing.start();
+  expect([importing.done, importing.withError, restOf(importing), importing.problem]).toEqual([3, 1, [], null]);
+  expect([save.mock.calls.length, state.scripts.length]).toEqual([3, 3]);
+  await importing.undo();
+  expect(state.scripts).toEqual([]);
+});
+
+test('its answer got lost, and it was changed since: that one stays as it is, and the text of the file is stored', async () => {
+  const lost = ['a'];
+  const { importing, state } = setup(['a'], { lost });
+  await importing.start();
+  lost.pop();
+  state.scripts = [{ ...state.scripts[0]!, versionId: 'newer', source: 'changed' }];
+  await importing.start();
+  await importing.undo();
+  expect(state.scripts.map(({ source }) => source)).toEqual(['changed']);
+});
+
+test('the same text twice in a file: two scripts, as the file has them', async () => {
+  const { importing, state } = setup(['a', 'a']);
+  await importing.start();
+  expect([importing.done, state.scripts.length]).toEqual([2, 2]);
 });
 
 test('three in a row: the storage is full or away, and the others are not tried', async () => {

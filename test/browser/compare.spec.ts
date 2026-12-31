@@ -98,6 +98,16 @@ test('Escape gives the button and the focus back, a press on the chart only the 
   await expect(button(page)).not.toBeFocused();
 });
 
+test('the module leaves while its field is open: the chart has the focus', async ({ page }) => {
+  await mount(page);
+  await button(page).click();
+  await expect(field(page)).toBeFocused();
+  await page.evaluate(() => window.chart.chart.update({ modules: [] }));
+  await expect(field(page)).toHaveCount(0);
+  await expect(page.locator('[aria-roledescription=chart]')).toBeFocused();
+  expect(await errors(page)).toEqual([]);
+});
+
 test('the same symbol again is there once, and it is said. At the limit the field says why nothing can be typed', async ({
   page,
 }) => {

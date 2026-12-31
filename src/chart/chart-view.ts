@@ -154,6 +154,7 @@ export class ChartView implements Chart<ModuleEntry> {
       },
       repaint: () => this.picture.repaint(),
       panes: () => this.host.panes,
+      orderOf: (module) => this.host.orderOf(module),
       elementsChanged: () => {
         this.showElements();
         this.picture.invalidate();

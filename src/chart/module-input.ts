@@ -23,6 +23,8 @@ export interface ModuleInputDependencies {
   hold(held: HeldScale | null): void;
   repaint(): void;
   panes(): readonly PaneSource[];
+  /** The place of a module in the list. */
+  orderOf(module: PartOwner): number;
   /** The elements in the panes are others now. */
   elementsChanged(): void;
   /** An input was taken or has ended. */
@@ -42,7 +44,7 @@ export class ModuleInput {
   readonly list: HitListPlace;
   readonly hits: HitGesture;
   readonly chart: ModuleInputDependencies;
-  /** Of the menus, in the order in which they came. Two modules can have added the same object. */
+  /** Of the menus. Two modules can have added the same object. */
   readonly parts = new Set<readonly [MenuPart | MenuRules, PartOwner]>();
   private menus: OwnMenus | null = null;
   private unguard = () => {};

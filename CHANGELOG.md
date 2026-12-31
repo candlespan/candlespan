@@ -5,7 +5,7 @@ They follow [semver](https://semver.org): before 1.0 the second number goes up w
 change, as from 0.1 to 0.2, and the third one for what only fixes or adds. Each such change is listed
 here, with what to write in place of the old one.
 
-## Unreleased
+## 0.1.5
 
 - 12 new [drawing tools](https://candlespan.com/docs/drawings/): long and short position, Fibonacci extension, pitchfork, horizontal ray,
   arrow, triangle, callout, XABCD pattern, head and shoulders, and two Elliott waves
@@ -17,6 +17,26 @@ here, with what to write in place of the old one.
 - a browser without WebGL2 gets a whole chart too, drawn on a 2D canvas. Until now it got only a message. The same goes for as long as
   a browser has lost its graphics context, and for a driver that rejects the shaders: the chart goes on, and there is no `render-failed`
 - a chart that stands still comes back after the end of the graphics process also if WebGL does not
+- saved layouts: a page that moves from `localSaved` to layouts keeps the drawings and settings of before. Until now the first change made
+  the rest vanish at the next load. What was already lost that way does not come back
+- saved layouts: changes stay where they could get lost, as in a full browser, with two tabs that save at the same time, and after an
+  answer of your server that got lost or came late
+- `localAlerts` works on built intervals. Until now no alert of the browser fired there
+- an alert is reached by a price that your datafeed counts in ticks, such as `57 * 0.01`. Until now about one in seven such prices passed
+  an alert that stood exactly on it
+- after a split an old alert waits until the trader confirms its price, also when the split came while the laptop slept or another
+  symbol was shown, and then it is watched again
+- alerts: a price that was reached within one bar while nobody watched is said too, after a sign out nobody sees what has fired for the
+  account of before, and hundreds of alerts on one symbol cost less time with each price
+- scripts of traders: a save and a delete never touch a version of another device that nobody has seen, an unsaved text overwrites no newer
+  version, and an import whose answer got lost is not stored twice
+- the newest day, week or month is there when a server stops right before it, and a new listing gets the bars before its first live one
+- a last bar that the datafeed repeats brings no old price back, and built intervals keep the high and the low of the history after a sleep
+- trading hours such as 09:05-16:00 build bars, and are read from a TradingView symbol
+- the chart is sharp in a page with CSS zoom
+- keyboard and screen readers: the element with the focus is in sight in long lists and low charts, undo and save work with a keyboard of
+  another alphabet, and Enter and Escape of an input method are for its word alone
+- about a hundred smaller fixes in drawings, compare, linked charts, the quote, menus, dates and the guides
 - deprecated: the error code `webgl-unavailable`. No chart reports it any more, and a later version takes it away
 
 ## 0.1.4

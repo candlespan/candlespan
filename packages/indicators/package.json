@@ -1,6 +1,6 @@
 {
   "name": "@candlespan/indicators",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Technical indicators for Candlespan candlestick charts: SMA, EMA, RSI, MACD, Bollinger Bands, volume, and your own in TypeScript.",
   "keywords": [
     "candlespan",
@@ -59,6 +59,6 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.4"
+    "@candlespan/core": "0.1.5"
   }
 }

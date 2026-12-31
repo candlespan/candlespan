@@ -17,6 +17,22 @@ const pick = async (page: Page, of: RegExp, name: string) => {
   await page.getByRole('menuitemradio', { name, exact: true }).click();
 };
 
+test('an option of a tool of the page without a label is written as it is, whatever its name', async ({ page }) => {
+  await mountDrawings(page);
+  await page.evaluate(() => {
+    const { drawings, trendLine } = window.harness;
+    const [options, labels, icons] = [['constructor', 'other'], { other: 'Other' }, { other: 'M3 12h18' }];
+    const kind = { type: 'choice', label: 'Kind', options, labels, icons, default: 'constructor' } as const;
+    const own = { ...trendLine, inputs: { ...trendLine.inputs, kind } };
+    window.chart.chart.update({ modules: [drawings({ available: [own as never], magnet: false, place: 'top' })] });
+  });
+  await button(page).click();
+  await drag(page, [300, 300], [500, 200]);
+  await pick(page, /^Kind: constructor$/, 'Other');
+  await expect(control(page, 'Kind: Other')).toBeVisible();
+  expect(await errors(page)).toEqual([]);
+});
+
 test('color, width, style and extension of the selected line, and all of it back with Ctrl+Z', async ({ page }) => {
   await drawLine(page);
   const before = await inputs(page);

@@ -104,9 +104,33 @@ describe('a definition that is another one now', () => {
       price: { type: 'source', default: 'close', label: 'Price' },
       kind: { type: 'choice', default: 'a', options: ['a', 'b'], labels: { a: 'Simple' }, label: 'Kind' },
       way: { type: 'choice', default: 'up', options: ['up', 'down'], label: 'Way' },
+      // Every object has something under this name.
+      basis: { type: 'source', default: 'close', label: 'Basis' },
+      type: {
+        type: 'choice',
+        default: 'constructor',
+        options: ['constructor', 'b'],
+        labels: { b: 'B' },
+        label: 'Type',
+      },
     } as const;
     const { use } = await chartWith(
-      [{ id: 'own', inputs: { length: 7.5, smooth: 0, raw: 'no', price: 'last', kind: true, way: false, old: true } }],
+      [
+        {
+          id: 'own',
+          inputs: {
+            length: 7.5,
+            smooth: 0,
+            raw: 'no',
+            price: 'last',
+            kind: true,
+            way: false,
+            basis: 'constructor',
+            type: 5,
+            old: true,
+          },
+        },
+      ],
       [own({ inputs } as never)],
     );
     expect(use()!.reasons.map((reason) => reason.replace(/^Own.*?: /, ''))).toEqual([
@@ -116,6 +140,8 @@ describe('a definition that is another one now', () => {
       'Price last → Close price',
       'Kind on → Simple',
       'Way off → up',
+      'Basis constructor → Close price',
+      'Type 5 → constructor',
       'old on is gone',
     ]);
   });

@@ -6,6 +6,7 @@ import { BIN, DOTS, icon } from '../controls/icons.ts';
 import { createPressGuard } from '../controls/meant.ts';
 import { menuButton, type MenuButtonContent } from '../controls/menu-button.ts';
 import { setState } from '../controls/state.ts';
+import { ownValue } from '../json.ts';
 import type { ModuleChart } from '../module-types.ts';
 import type { ChartDrawings } from './chart/chart-drawings.ts';
 import { BACK, COPY, EYE_OFF, FRONT, LOCK, SLIDERS, UNLOCKED } from './icons.ts';
@@ -63,8 +64,11 @@ function menuControl(
     const isNumber = input.type === 'integer';
     const values: readonly (number | string)[] = isNumber ? numbersOf(input, value as number) : input.options;
     const labelOf = (each: number | string) =>
-      isNumber ? `${each}${input.unit ? ` ${input.unit}` : ''}` : text(input.labels?.[each] ?? String(each));
-    const iconOf = (each: number | string) => (isNumber ? undefined : input.icons?.[each]);
+      isNumber
+        ? `${each}${input.unit ? ` ${input.unit}` : ''}`
+        : text(String(ownValue(input.labels, String(each)) ?? each));
+    const iconOf = (each: number | string) =>
+      isNumber ? undefined : (ownValue(input.icons, String(each)) as string | undefined);
     return {
       name,
       caption: labelOf(value),

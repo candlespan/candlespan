@@ -1,6 +1,7 @@
 import { PRICES } from '../../controls/inputs.ts';
 import { writeNumber } from '../../controls/write-number.ts';
 import type { InputDefinition, InputDefinitions, InputValue, InputValues } from '../../definition.ts';
+import { ownValue } from '../../json.ts';
 import type { ModuleChart } from '../../module-types.ts';
 
 /** An input that has another default now, and that goes on with what the trader has set in the form. */
@@ -30,7 +31,7 @@ export function sayStay({ input, value }: Stay, text: ModuleChart['text'], local
           ? text('on')
           : text('off')
         : input.type === 'choice'
-          ? text(input.labels?.[word] ?? word)
+          ? text(String(ownValue(input.labels, word) ?? word))
           : input.type === 'source'
             ? text(PRICES[word as keyof typeof PRICES] ?? word)
             : word;

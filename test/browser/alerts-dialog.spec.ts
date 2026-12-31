@@ -41,6 +41,16 @@ test('a new alert is typed with a comma, saved, and taken back', async ({ page }
   expect(await lineAt(page, price)).toBeGreaterThan(20);
 });
 
+test('a channel that only the server knows has its own name, also one that every object has', async ({ page }) => {
+  const channels = ['constructor'];
+  await mountAlerts(page, [{ ...alertAt(103), channels }]);
+  await openList(page);
+  await expect(dialog(page)).toContainText('constructor');
+  await expect(dialog(page)).not.toContainText('native code');
+  await button(page, /^Edit/).click();
+  await expect(page.getByRole('switch', { name: 'constructor', exact: true })).toBeVisible();
+});
+
 test('a price between two steps is not saved, and the nearest one is named', async ({ page }) => {
   await mountAlerts(page, [], { info: { tickSize: 0.05 } });
   await api(page, (alerts) => alerts.create({ symbolId: 'AAPL', price: 103 }));

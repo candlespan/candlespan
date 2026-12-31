@@ -3,7 +3,12 @@ import { reasonOf } from '../reason-of.ts';
 import type { Options } from './options.ts';
 import type { ChartEvent } from './types.ts';
 
-const LETTERS: Readonly<Record<string, string>> = { dividend: 'D', earnings: 'E', split: 'S', news: 'N' };
+const LETTERS = new Map([
+  ['dividend', 'D'],
+  ['earnings', 'E'],
+  ['split', 'S'],
+  ['news', 'N'],
+]);
 
 export interface Looks {
   label(kind: string): string;
@@ -65,7 +70,7 @@ export function createLooks(
   const label = (kind: string) => looks()[kind]?.label ?? names(kind);
   return {
     label,
-    mark: (kind) => looks()[kind]?.mark ?? LETTERS[kind] ?? [...label(kind).trim()][0]!.toLocaleUpperCase(),
+    mark: (kind) => looks()[kind]?.mark ?? LETTERS.get(kind) ?? [...label(kind).trim()][0]!.toLocaleUpperCase(),
     color(event) {
       const color = looks()[event.kind]?.color;
       return typeof color === 'function'

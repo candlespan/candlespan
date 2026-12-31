@@ -279,8 +279,17 @@ test('a change that could not be stored still counts when the layout is removed 
   expect(await store.flush()).toBe(0);
   expect(store.state).toMatchObject(SAVED);
   expect(stored(server)).toEqual([{ volume: { height: 0.6 }, levels: { width: 5 } }]);
-  // From here on there is nothing left of it.
-  server.rows.set(id, { id, rev: 5, value: null, at: 5 });
+  // From here on there is nothing left of it. The same once there is one again that this page can show.
+  server.rows.set(id, { id, rev: 5, value: NEWER, at: 5 });
+  server.tell();
+  await settled();
+  main.set(volume(0.7));
+  expect(await store.flush()).toBe(1);
+  server.rows.set(id, { id, rev: 6, value: { version: 1, name: null, charts: {} }, at: 6 });
+  server.tell();
+  await settled();
+  expect(await store.flush()).toBe(0);
+  server.rows.set(id, { id, rev: 9, value: null, at: 9 });
   server.tell();
   await settled();
   expect(await store.flush()).toBe(0);

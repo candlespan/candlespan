@@ -19,7 +19,7 @@ export interface PresetSet<I extends IndicatorDefinition = IndicatorDefinition> 
   /** In English, translated like every text of the chart. */
   readonly name: string;
   /** At least one, or `indicatorSets` throws. */
-  readonly active: readonly (StartIndicator<I> & { readonly key?: undefined; readonly hidden?: boolean | undefined })[];
+  readonly active: readonly (StartIndicator<I> & { readonly key?: undefined })[];
 }
 
 /** One of the list. Another object once something of it changes. */

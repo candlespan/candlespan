@@ -41,6 +41,7 @@ export type StartIndicator<I extends IndicatorDefinition = IndicatorDefinition> 
       readonly id: I['id'];
       readonly key?: string | undefined;
       readonly inputs?: Partial<InputsOf<I>> | undefined;
+      readonly hidden?: boolean | undefined;
       readonly name?: string | undefined;
     }
   : never;

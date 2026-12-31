@@ -190,6 +190,7 @@ export type StartIndicator<I extends IndicatorDefinition = IndicatorDefinition> 
   readonly id: I['id'];
   readonly key?: string | undefined;
   readonly inputs?: Partial<InputsOf<I>> | undefined;
+  readonly hidden?: boolean | undefined;
   readonly name?: string | undefined;
 } : never;
 export const accumulationDistribution: Defined<"accumulation-distribution", {
@@ -3654,7 +3655,6 @@ export interface PresetSet<I extends IndicatorDefinition = IndicatorDefinition> 
   readonly name: string;
   readonly active: readonly (StartIndicator<I> & {
     readonly key?: undefined;
-    readonly hidden?: boolean | undefined;
   })[];
 }
 export interface SavedSet {

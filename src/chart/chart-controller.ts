@@ -111,7 +111,8 @@ export class ChartController implements ChartControls {
 
   hasCrosshair(): boolean {
     const { crosshair } = this;
-    return crosshair !== null && ['plot', 'pane'].includes(this.areaAt(crosshair.x, crosshair.y));
+    if (!crosshair || crosshair.x < 0 || crosshair.y < 0) return false;
+    return ['plot', 'pane'].includes(this.areaAt(crosshair.x, crosshair.y));
   }
 
   plotWidth(): number {

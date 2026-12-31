@@ -129,7 +129,9 @@ export class Studies {
     checkedHidden(hidden);
     const { key, entry } = this.wanted(item);
     const isMoved = from !== undefined || to !== undefined;
-    const before = this.placeNow(entry, from === undefined || (entry.id === 'fixed' && to === undefined), shown);
+    // Only another range needs to know its ends.
+    const isNeeded = isMoved && (from === undefined || (entry.id === 'fixed' && to === undefined));
+    const before = this.placeNow(entry, isNeeded, shown);
     const place = isMoved ? this.checkedPlace(entry.id, { from: from ?? before.from, to: to ?? before.to }) : null;
     if (inputs !== undefined) this.list.change(key, inputs as InputValues);
     if (hidden !== undefined) this.list.hide(key, hidden);

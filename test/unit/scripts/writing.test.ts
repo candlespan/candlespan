@@ -299,6 +299,27 @@ test('typing goes on while it is saved: the newer text stays, and is based on wh
   expect(writing.unsaved).toEqual({ [id]: { source: 'typed meanwhile', basedOn: script.versionId } });
 });
 
+describe('a list comes before the answer to a save', () => {
+  const before = storedScript({ source: 'a' });
+  test.each<[string, (saved: StoredScript) => StoredScript | null, number]>([
+    ['it was deleted somewhere else: the list is asked for again', () => null, 1],
+    ['somebody has saved over it: the list is asked for again', (saved) => ({ ...saved, versionId: 'theirs' }), 1],
+    ['it has this save: that is enough', (saved) => saved, 0],
+    ['it is older than this save: that is enough', () => before, 0],
+  ])('%s', async (_, listed, times) => {
+    const { writing, save, scripts, around } = setup({ list: [before] });
+    save.mockImplementationOnce(async (script) => {
+      const now = listed(script);
+      if (now) scripts.set(before.id, now);
+      else scripts.delete(before.id);
+      return 'done';
+    });
+    writing.write(before.id, sourceOf());
+    expect((await writing.save(before.id, trial)).type).toBe('saved');
+    expect(around.reload).toHaveBeenCalledTimes(times);
+  });
+});
+
 describe('back to the text of before while the next one is saved', () => {
   const before = storedScript({ source: 'a' });
 

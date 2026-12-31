@@ -4,7 +4,8 @@ import { texts } from './texts.ts';
 const NAME = /\bname:\s{0,20}(['"`])((?:[^\\\n\r]|\\.){1,200}?)\1/;
 
 /** One that has never worked has no name yet, but the text says which one it will be. */
-export const nameIn = (source: string): string => NAME.exec(source)?.[2] ?? texts.newScript;
+export const nameIn = (source: string): string =>
+  NAME.exec(source)?.[2]!.replace(/\\(['"`\\])/g, '$1') ?? texts.newScript;
 
 /** The text with another name in it. null: there is none that we can read, or not with this name. */
 export function renamed(source: string, name: string): string | null {

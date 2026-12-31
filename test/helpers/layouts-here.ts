@@ -169,9 +169,10 @@ export function device(
   server: ReturnType<typeof layoutServer>,
   browser = browserHere(),
   storage: LayoutStorage = server.storage,
+  now = 1,
 ) {
   const timers = new FakeClock();
-  const page = pageOf(browser.tab(), { now: 1 }, storage, timers);
+  const page = pageOf(browser.tab(), { now }, storage, timers);
   return {
     ...page,
     /** Step by step: what is asked is answered long before its time is over. */

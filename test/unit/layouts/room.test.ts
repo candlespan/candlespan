@@ -6,6 +6,8 @@ import type { SavedChart } from '../../../src/module-apis.ts';
 import { browserHere, device, heightOf, layoutServer, pageOf, settled, volume } from '../../helpers/layouts-here.ts';
 
 const LONG = 1000;
+/** A real time has 13 digits, which matters for the room that a row takes. */
+const NOW = Date.UTC(2026, 11, 31);
 /** A layout of some thousand characters. */
 const large = (name: string, mark: string) => ({ version: 1, name, charts: {}, page: mark.repeat(LONG) });
 const rowsIn = (browser: ReturnType<typeof browserHere>) =>
@@ -180,7 +182,7 @@ test('what the server has got is not overwritten after a reload by an older chan
   for (const isNew of [false, true]) {
     const server = layoutServer();
     const browser = browserHere();
-    const page = device(server, browser);
+    const page = device(server, browser, server.storage, NOW);
     await page.store.ready();
     const main = page.chart('main');
     const change = (height: number, length: number) =>
@@ -196,8 +198,10 @@ test('what the server has got is not overwritten after a reload by an older chan
     expect(await page.store.flush()).toBe(0);
     const id = page.store.state.open!;
     // The old one stays for a page without a connection, but not as a change.
-    const old = browser.all.get(`row/${id}`);
-    expect(old && JSON.parse(old)).toEqual(isNew ? undefined : { value: expect.anything(), at: 1, rev: 1 });
+    expect(rowsIn(browser)[`row/${id}`]).toEqual({
+      value: expect.anything(),
+      ...(isNew ? { at: 0, rev: 0 } : { at: NOW, rev: 1 }),
+    });
     expect([heightOf(main), page.store.state.onlyOnThisPage]).toEqual([3, false]);
     // The later one is still what the page goes on from.
     page.store.rename(id, 'Mine');
@@ -220,7 +224,7 @@ test('what the server has got is not overwritten after a reload by an older chan
 
 test('an older change that no later one has reached the server with stays in a full browser', () => {
   const browser = browserHere();
-  const book = new LayoutBook(browser.tab().all, () => 1);
+  const book = new LayoutBook(browser.tab().all, () => NOW);
   sentIn(book, 'a', 'b');
   const old = browser.all.get('row/a');
   const person = { version: 1, settings: { notes: { text: 'n' } } };
@@ -229,12 +233,12 @@ test('an older change that no later one has reached the server with stays in a f
   book.put('a', { ...large('a', 'c'), page: 'c'.repeat(5 * LONG) });
   expect(rowsIn(browser)['row/a'].value).toEqual(JSON.parse(old!).value);
   expect(partsOf(browser, 'a').slice(0, 2)).toEqual(['b', '-']);
-  // The person: with nothing in it if the number finds no room, so what charts had before there were layouts does not come in again.
+  // Of the person it stays too, but not as a change.
   book.take(
     { id: 'person', rev: 1, value: { version: 1, settings: { notes: { text: 'n'.repeat(LONG) } } }, at: 1 },
     book.row('person'),
   );
-  expect(rowsIn(browser)['row/person']).toEqual({ value: { version: 1, settings: {} }, at: 1, rev: 0 });
+  expect(rowsIn(browser)['row/person']).toEqual({ value: person, at: 0, rev: 0 });
 });
 
 test('the same for what belongs to the person, once the server has had it', () => {
@@ -256,12 +260,12 @@ test('the same for what belongs to the person, once the server has had it', () =
 
 test('a drawing that was deleted in a full browser before the first answer of the server stays deleted after a reload', async () => {
   const drawn = (...keys: string[]) => ({ person: { drawings: { all: keys.map((key) => ({ key })) } } }) as SavedChart;
-  // `isAsked`: the first state was on its way, so there is room for the number.
+  // `isAsked`: the first state was on its way already.
   for (const isAsked of [false, true]) {
     const server = layoutServer();
     // The chart had them before there were layouts.
     const browser = browserHere(() => ({ saved: drawn('a', 'b'), last: null }));
-    const page = device(server, browser);
+    const page = device(server, browser, server.storage, NOW);
     await page.store.ready();
     const main = page.chart('main');
     main.set(volume(0.4));
@@ -284,28 +288,25 @@ test('a drawing that was deleted in a full browser before the first answer of th
   }
 });
 
-test('a server that has lost its data gets what a tab still has, and not what stands for it in a full browser', async () => {
-  const drawn = (...keys: string[]) => ({ person: { drawings: { all: keys.map((key) => ({ key })) } } }) as SavedChart;
+test('when the server has lost its data and no tab is open any more, the old rows of a full browser are still there', async () => {
   const server = layoutServer();
-  // The chart had them before there were layouts, and they do not come in once more.
-  const browser = browserHere(() => ({ saved: drawn('a', 'b'), last: null }));
-  const page = device(server, browser);
+  const browser = browserHere();
+  const page = device(server, browser, server.storage, NOW);
   await page.store.ready();
   const main = page.chart('main');
-  main.set(volume(0.4));
+  const drawings = { all: [{ key: 'b' }] };
+  main.set({ ...volume(0.4), person: { drawings } } as never);
   browser.on.room = 0;
-  main.set({ person: { ...drawn('b').person, notes: { text: 'n'.repeat(5 * LONG) } } } as never);
+  const notes = { text: 'n'.repeat(5 * LONG) };
+  main.set({ layout: { notes }, person: { notes } } as never);
   expect(await page.store.flush()).toBe(0);
-  expect(JSON.parse(browser.all.get('row/person')!).value.settings).toEqual({});
+  page.store.destroy();
   server.rows.clear();
   browser.on.room = Infinity;
-  const other = device(server, browser);
-  await other.store.ready();
-  other.chart('main');
-  await other.store.flush();
-  server.tell();
-  await page.after(5000);
-  expect(await page.store.flush()).toBe(0);
-  expect(main.own.saved.person).toMatchObject(drawn('b').person!);
-  expect(server.rows.get('person')!.value).toMatchObject({ settings: { drawings: { all: [{ key: 'b' }] } } });
+  const next = device(server, browser);
+  await next.store.ready();
+  const again = next.chart('main');
+  expect(await next.store.flush()).toBe(0);
+  expect(again.own.saved).toEqual({ ...volume(0.4), person: { drawings } });
+  expect(server.rows.size).toBe(2);
 });

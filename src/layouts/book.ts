@@ -58,18 +58,17 @@ const parsed = (text: string | null): unknown => {
 };
 
 /**
- * What an old row of a full browser can be, the best first, when the storage has something later that finds no room. It must not count over that
- * after a reload, so it is no change any more. One that the storage has never answered gets 0 as its number, which is before all that the
- * storage gives. If that finds no room either, a layout goes, and the storage gives it again. Of the person a row stays, or what charts had
- * before there were layouts would come in once more.
+ * An old row of a full browser, when the storage has something later that finds no room. It must not count over that after a reload, so it is no
+ * change any more. One that the storage has never answered gets 0 as its number, which is before all that the storage gives, and as its time:
+ * that is shorter than any other, so there is room for it.
  */
-function settled(id: string, text: string): readonly (string | null)[] {
+function settled(id: string, text: string): string {
   const row = rowIn(id, text);
   if (!row || !isUnsent(row)) {
-    return [];
+    return text;
   }
-  const { value, at, rev = 0, isGiven } = row;
-  return [textOf({ value, at, rev, isGiven }), id === PERSON ? textOf({ value: NOTHING, at, rev }) : null];
+  const { value, at, rev, isGiven } = row;
+  return textOf({ value, at: rev === undefined ? 0 : at, rev: rev ?? 0, isGiven });
 }
 
 /** Keeps in the page what the browser does not take, and tries it again with each write. */
@@ -127,16 +126,16 @@ class Texts implements TextsHere {
     }
   }
 
-  /** Puts the first one of these that finds room below a text that waits for room. */
-  putBelow(name: string, smaller: (stored: string) => readonly (string | null)[]): void {
+  /** Puts something smaller below a text that waits for room. */
+  putBelow(name: string, smaller: (stored: string) => string): void {
     const waiting = this.missing.get(name);
     const stored = this.stored(name);
     if (!waiting || stored === null) {
       return;
     }
-    const base = smaller(stored).find((text) => this.takes(name, text));
-    if (base !== undefined) {
-      this.missing.set(name, { text: waiting.text, base });
+    const text = smaller(stored);
+    if (text !== stored && this.takes(name, text)) {
+      this.missing.set(name, { text: waiting.text, base: text });
     }
   }
 
@@ -442,10 +441,6 @@ export class LayoutBook {
     const ids = new Set(rows.map(({ id }) => id));
     for (const { id, value, at, rev, isGiven } of this.rows) {
       if (rev === undefined || ids.has(id) || rev !== asked.get(id)?.rev) {
-        continue;
-      }
-      if (rev === 0 && sameJson(value, NOTHING)) {
-        // In a full browser it only stands for something that another tab still has, see `settled`.
         continue;
       }
       if (value === null) {

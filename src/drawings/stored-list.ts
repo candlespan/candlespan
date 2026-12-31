@@ -5,8 +5,8 @@ import type { AnyTool, DrawingInputValues } from './tools/define.ts';
 import { checkInputs } from './tools/define.ts';
 import type { DrawingPoint, StoredDrawing } from './types.ts';
 
-/** Not one that no Date can hold, as nanoseconds: who writes it as a date would throw. */
-export const isTime = (time: unknown): boolean => Number.isFinite(time) && Math.abs(time as number) <= 8.64e15;
+/** Not one that no Date can hold, as nanoseconds: who writes it as a date would throw. A day less, for the clock of the exchange. */
+export const isTime = (time: unknown): boolean => Number.isFinite(time) && Math.abs(time as number) < 8.64e15 - 864e5;
 
 export const isPoint = (point: unknown): point is DrawingPoint =>
   isObject(point) &&

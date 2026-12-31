@@ -17,13 +17,14 @@ test.each([
   ['an interval that nobody knows', { points: [LINE[0], { ...LINE[1], interval: 'soon' }] }],
   ['a time that no date can hold', { points: [LINE[0], { ...LINE[1], time: 1.7e18 }] }],
   ['one that is as far back', { points: [{ ...LINE[0], time: -1.7e18 }, LINE[1]] }],
+  ['a time that no date can hold in Tokyo', { points: [LINE[0], { ...LINE[1], time: 8.64e15 }] }],
   ['no inputs', { inputs: undefined }],
 ])('a stored drawing with %s is left out, and the others are there', (_, broken) => {
   expect(readDrawings([{ ...GOOD, key: 'b', ...broken }, GOOD])).toEqual([GOOD]);
 });
 
-test('the last moment that a date can hold is one', () => {
-  const last = { ...GOOD, points: [LINE[0], { ...LINE[1], time: 8.64e15 }] };
+test('the last days that a date can hold are fine', () => {
+  const last = { ...GOOD, points: [LINE[0], { ...LINE[1], time: 8.64e15 - 2 * 864e5 }] };
   expect(readDrawings([last])).toEqual([last]);
 });
 

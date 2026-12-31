@@ -3,9 +3,11 @@
 TradingView has two free charting libraries: Lightweight Charts, which is open source, and
 Advanced Charts, which is not. Candlespan is an open source alternative that stands between them:
 you install it from npm like the first one, and it brings indicators, drawing tools and menus for
-traders like the second one.
+traders like the second one. Your page needs no logo and no link to us.
 
-We make Candlespan, so read this page with that in mind. What it says about the other two comes from
+There are [other open source libraries](#other-open-source-libraries) for traders too, and they have more tools.
+
+We make Candlespan, so read this page with that in mind. What it says about the others comes from
 [their own pages](#where-this-comes-from), as of December 30, 2026.
 
 ## Which one fits
@@ -73,6 +75,27 @@ Each number has the lowest and the highest of two runs in Chromium and two in Fi
 not in them. In a copy of our repository `npm run perf -- versus chromium` measures it again, and [Performance](performance.md)
 has the times of Candlespan with indicators and many charts. We have not measured Advanced Charts.
 
+## Other open source libraries
+
+Vela, by LuxAlgo, and TradeCanvas also bring indicators, drawing tools and menus for traders.
+
+|                                | Candlespan 0.1                           | Vela 0.11                                             | TradeCanvas 3.16       |
+| ------------------------------ | ---------------------------------------- | ----------------------------------------------------- | ---------------------- |
+| License                        | Apache 2.0                               | Apache 2.0, and its NOTICE asks for a visible name    | MIT                    |
+| Name of the maker on your page | Not needed                               | Its logo on the chart, or its name with a link nearby | Not needed             |
+| Drawn with                     | WebGL2, and Canvas without it            | WebGL2, or Canvas without it                          | Canvas or WebGL        |
+| Indicators                     | [69](indicators.md)                      | More than 70                                          | 138                    |
+| Drawing tools for traders      | [10](drawings.md)                        | 79                                                    | 76                     |
+| Orders on the chart            | No                                       | Not said                                              | Yes                    |
+| Packages for frameworks        | React, Vue, Svelte and Angular           | Not said                                              | React, Vue and Svelte  |
+| A datafeed for TradingView     | Stays, with [an adapter](tradingview.md) | Not said                                              | Stays, with an adapter |
+
+**Take one of them** when your traders need many drawing tools, or, with TradeCanvas, when they place orders on the chart.
+
+**Take Candlespan** when you use Angular, when a page should load only [the modules that it imports](using-modules.md), or when
+traders must see that [a connection is lost](datafeed.md) and get the missing bars later. The others may do some of that too: we have
+read what they say of themselves, and have not tested or measured them.
+
 ## What works differently
 
 **Who loads the prices.** Lightweight Charts gets an array from you, and you write the code that fetches older bars
@@ -99,8 +122,12 @@ With Candlespan you pick modules, and you can write [your own](modules.md).
 - Advanced Charts: its [introduction](https://www.tradingview.com/charting-library-docs/latest/introduction/), its
   [questions and answers](https://www.tradingview.com/charting-library-docs/latest/getting_started/Frequently-Asked-Questions/),
   and the [table of all three products](https://www.tradingview.com/free-charting-libraries/) of TradingView.
+- Vela: its [README](https://github.com/LuxAlgo/Vela), its [NOTICE](https://github.com/LuxAlgo/Vela/blob/main/NOTICE), and its list of
+  [drawing tools](https://github.com/LuxAlgo/Vela/blob/main/docs/user/drawing-tools.md).
+- TradeCanvas: its [README](https://github.com/bonguynvan/tradecanvas), and its page about
+  [moving from TradingView](https://tradecanvas.dev/docs/from-tradingview/).
 
 Is something wrong or out of date? [Tell us](https://github.com/candlespan/candlespan/issues), and we correct it.
 
-TradingView and Lightweight Charts are trademarks of their owner. Candlespan is not affiliated with it and contains
-none of its code.
+TradingView, Lightweight Charts, Vela and TradeCanvas are names or trademarks of their owners. Candlespan is not affiliated with
+them and contains none of their code.

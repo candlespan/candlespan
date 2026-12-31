@@ -1,6 +1,6 @@
 # React
 
-Candlespan is an open source candlestick chart library, and `@candlespan/react` is its React
+Candlespan is an open source stock and candlestick chart library, and `@candlespan/react` is its React
 component, `<CandlespanChart>`. It draws live prices with WebGL2, or on a [2D canvas](../README.md#browsers) in a browser without it. Its props are
 the options of the chart, and a changed prop changes the chart that runs. It needs React 18 or 19
 with `react-dom`, which your app has already. No other package needs React.

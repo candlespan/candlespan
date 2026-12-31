@@ -2,6 +2,7 @@ import { button, wordButton } from '../../controls/button.ts';
 import { element, setText, shielded } from '../../controls/element.ts';
 import { itemStyle } from '../../controls/popup.ts';
 import type { ModuleChart } from '../../module-types.ts';
+import { markFocus } from './code-view.ts';
 import type { HelpItem } from './functions.ts';
 
 export interface Help {
@@ -66,6 +67,7 @@ export function functionsView(text: ModuleChart['text'], events: FunctionsEvents
           color: 'var(--candlespan-muted-foreground)',
         });
         about.textContent = item.about;
+        markFocus(part);
         part.addEventListener('click', () => events.pick(item));
       }
     };

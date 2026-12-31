@@ -1,7 +1,7 @@
 import { FONT, hasTouch, iconButton, nameButton } from '../controls/button.ts';
 import { shielded } from '../controls/element.ts';
 import { CROSS } from '../controls/icons.ts';
-import { popup } from '../controls/popup.ts';
+import { markItem, popup } from '../controls/popup.ts';
 import { spokenText } from '../controls/spoken.ts';
 import type { ModuleChart } from '../module-types.ts';
 import { because } from '../tell-page.ts';
@@ -96,6 +96,8 @@ export function notifyOn({ chart, open, changed }: NotifyParts): Notify {
           fontSize: '12px',
           lineHeight: '16px',
         }).textContent = detail;
+        words.addEventListener('focus', () => words.matches(':focus-visible') && markItem(words, 'next'));
+        words.addEventListener('blur', () => markItem(words, 'none'));
         words.addEventListener('click', () => {
           close(id);
           open();

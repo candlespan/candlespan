@@ -2,7 +2,7 @@ import { button, wordButton } from '../../controls/button.ts';
 import { element, setText, shielded } from '../../controls/element.ts';
 import { itemStyle } from '../../controls/popup.ts';
 import type { ModuleChart } from '../../module-types.ts';
-import { codeView, markPicked } from './code-view.ts';
+import { codeView, markFocus, markPicked } from './code-view.ts';
 import type { Found, Importing } from './importing.ts';
 
 /** Names at once in the list. */
@@ -129,6 +129,7 @@ export function importView(text: ModuleChart['text'], events: ImportEvents): Imp
           color: 'var(--candlespan-muted-foreground)',
         }).textContent = note;
       if (!found) continue;
+      markFocus(part);
       part.addEventListener('click', () => events.pick(found));
       buttons.push({ found, part });
     }

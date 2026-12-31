@@ -8,6 +8,7 @@ import { itemStyle } from '../../controls/popup.ts';
 import { setState } from '../../controls/state.ts';
 import type { ModuleChart } from '../../module-types.ts';
 import type { ScriptProblem } from '../types.ts';
+import { markFocus } from './code-view.ts';
 import { earlierView } from './earlier-view.ts';
 import { functionsView, type FunctionsEvents, type Help } from './functions-view.ts';
 import type { EarlierTexts } from './earlier.ts';
@@ -317,7 +318,10 @@ export function createPanel(text: ModuleChart['text'], phone: boolean, events: P
         place.textContent = text('line {line}: {problem}', { line, problem: '' });
         part.append(problem);
       } else part.textContent = problem;
-      if (isPlace) part.addEventListener('click', () => events.goTo(line, column));
+      if (isPlace) {
+        markFocus(part);
+        part.addEventListener('click', () => events.goTo(line, column));
+      }
     }
     if (hadFocus) save.focus({ preventScroll: true });
   };

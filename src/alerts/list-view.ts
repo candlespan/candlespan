@@ -91,7 +91,12 @@ export function listView(
         ['pointerenter', 'hovered'],
         ['pointerleave', 'none'],
       ] as const)
-        main.addEventListener(type, ({ pointerType }) => pointerType !== 'touch' && markItem(main, mark));
+        main.addEventListener(
+          type,
+          ({ pointerType }) => pointerType !== 'touch' && focusedIn(main) !== main && markItem(main, mark),
+        );
+      main.addEventListener('focus', () => main.matches(':focus-visible') && markItem(main, 'next'));
+      main.addEventListener('blur', () => markItem(main, 'none'));
     }
     if (!canWrite) return;
     // While it is saved they stay, and so does the focus.

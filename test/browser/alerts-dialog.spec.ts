@@ -91,6 +91,38 @@ test('one that fires is told once on the chart, and its record is deleted with t
   await expect(button(page, 'Undo')).toBeHidden();
 });
 
+test('the row with the focus of the keyboard has a line around it, and the mouse does not take that away', async ({
+  page,
+}) => {
+  await mountAlerts(page, [alertAt(103)]);
+  await openList(page);
+  const row = button(page, /^Edit, /);
+  await expect(row).toHaveCSS('outline-style', 'none');
+  await page.keyboard.press('Tab');
+  await row.focus();
+  await expect(row).toHaveCSS('outline-style', 'solid');
+  await row.hover();
+  await button(page, 'Close').hover();
+  await expect(row).toHaveCSS('outline-style', 'solid');
+  await button(page, /^Pause: /).focus();
+  await expect(row).toHaveCSS('outline-style', 'none');
+  await row.hover();
+  await expect(row).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+});
+
+test('so has what a fired alert says on the chart', async ({ page }) => {
+  await mountAlerts(page, [alertAt(103)]);
+  await expect.poll(() => api(page, ({ now }) => now.all.length)).toBe(1);
+  await serve(page, [alertAt(103, { fired: FIRED })]);
+  const words = news(page).getByRole('button', { name: /^AAPL reached/ });
+  await expect(words).toHaveCSS('outline-style', 'none');
+  await page.keyboard.press('Tab');
+  await words.focus();
+  await expect(words).toHaveCSS('outline-style', 'solid');
+  await words.blur();
+  await expect(words).toHaveCSS('outline-style', 'none');
+});
+
 test('a list from the start has no news', async ({ page }) => {
   await mountAlerts(page, [alertAt(103, { fired: FIRED })]);
   await expect.poll(() => api(page, ({ now }) => now.all.length)).toBe(1);

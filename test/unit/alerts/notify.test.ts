@@ -122,6 +122,19 @@ test('a cross takes one away and gives the focus back to the chart, and a press 
   expect([each.lines, each.card.isHidden, each.open.mock.calls.length]).toEqual([[], true, 1]);
 });
 
+test('the words have a line around them while the keyboard is there, and none after a press with the mouse', () => {
+  const { notify, card } = setup();
+  notify.fired(news('A'));
+  const [words] = card.all('button');
+  words!.fire('focus');
+  expect(words!.style.outline).toBeUndefined();
+  words!.matches = (selector) => selector === ':focus-visible';
+  words!.fire('focus');
+  expect(words!.style.outline).toContain('solid');
+  words!.fire('blur');
+  expect(words!.style.outline).toBe('none');
+});
+
 test('the card stands in the upper right corner below the legend, and a press on it is none on the chart', () => {
   const { placed, card } = setup();
   expect([600, 10].map((width) => placed[0]!.at({ width, legendHeight: 40 }))).toEqual([

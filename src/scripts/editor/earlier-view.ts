@@ -2,7 +2,7 @@ import { button, wordButton } from '../../controls/button.ts';
 import { element, setText, shielded } from '../../controls/element.ts';
 import { itemStyle } from '../../controls/popup.ts';
 import type { ModuleChart } from '../../module-types.ts';
-import { codeView, markPicked } from './code-view.ts';
+import { codeView, markFocus, markPicked } from './code-view.ts';
 import type { EarlierTexts } from './earlier.ts';
 
 export interface EarlierView {
@@ -83,6 +83,7 @@ export function earlierView(text: ModuleChart['text'], events: EarlierEvents): E
             { type: 'button' },
           );
           part.textContent = `${text('Version {version}', { version })}, ${format.format(time)}`;
+          markFocus(part);
           part.addEventListener('click', () => events.pick(version));
           return { version, part };
         });

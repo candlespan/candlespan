@@ -171,7 +171,10 @@ export interface LayoutStore {
   setPage(page: Json): void;
   /** A chart comes in. The module `layouts` calls it. */
   join(chart: string, to: ChartWithLayouts): JoinedChart;
-  /** Sends what the server does not have yet, for example before a trader signs out. Gives how many layouts still wait. Never rejects. */
+  /**
+   * Sends what the server does not have yet, for example before a trader signs out. Gives how many layouts still wait, and what belongs to
+   * the person counts as one. Never rejects.
+   */
   flush(): Promise<number>;
   /** The end. Destroy the charts first. */
   destroy(): void;

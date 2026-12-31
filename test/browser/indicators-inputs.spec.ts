@@ -94,6 +94,28 @@ test('with the keyboard: Space turns the switch, and Escape closes', async ({ pa
   await expect(form(page)).toHaveCount(0);
 });
 
+test('an input and an option with a name that every object has', async ({ page }) => {
+  await mountIndicators(page, []);
+  await page.evaluate(() => {
+    const own = window.harness.defineIndicator({
+      id: 'own',
+      name: 'Own',
+      pane: 'own',
+      plots: { value: { type: 'columns' } },
+      inputs: { constructor: { type: 'choice', label: 'Kind', options: ['constructor', 'b'], default: 'constructor' } },
+      warmup: () => 0,
+      calculate: (bars) => ({ value: bars.map(() => 1) }),
+    });
+    window.api.update({ available: [own as never] });
+    window.api.add({ id: 'own' });
+  });
+  await nextFrame(page);
+  await openForm(page, 'Own');
+  await expect(choice(page, 'Kind')).toHaveText('constructor');
+  await expect(form(page)).not.toContainText('native code');
+  expect(await errors(page)).toEqual([]);
+});
+
 test.describe('on a phone, in Polish', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 

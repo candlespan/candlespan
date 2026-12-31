@@ -3,6 +3,7 @@ import { focusedIn, setText, shielded } from '../controls/element.ts';
 import { CROSS } from '../controls/icons.ts';
 import { isOfInputMethod } from '../controls/input-method.ts';
 import { fadeIn, popup } from '../controls/popup.ts';
+import { ownValue } from '../json.ts';
 import type { ModuleChart } from '../module-types.ts';
 import type { Language } from '../types.ts';
 import type { ActiveItem } from './active-list.ts';
@@ -137,7 +138,7 @@ export function openSettings(
     }
     for (const field of fields) {
       if (!typed.has(field.name)) field.show(current[field.name]!, locale);
-      field.explain(reasons[field.name]);
+      field.explain(ownValue(reasons, field.name) as string | undefined);
     }
   };
 

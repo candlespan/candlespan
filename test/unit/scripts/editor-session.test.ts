@@ -529,6 +529,12 @@ test('another default: it is said of what the trader has set on this chart, and 
   expect(stays!.map((each) => sayStay(each, filled, 'en'))).toEqual(['On this chart Fast stays at 12']);
 });
 
+test('an option without a label is said as it is, whatever its name', () => {
+  const options = ['a', 'constructor'];
+  const input = { type: 'choice', label: 'Kind', options, labels: { a: 'A' }, default: 'a' } as const;
+  expect(sayStay({ input, value: 'constructor' }, filled, 'en')).toBe('On this chart Kind stays at constructor');
+});
+
 /** A text of a stored script and one of a new script were left by a page that has ended. `begin` runs before they arrive. */
 async function afterEnd(begin: (session: EditorSession) => void) {
   const one = storedScript({ id: 'script:one', source: 'one' });

@@ -105,7 +105,7 @@ function choiceField(
 }
 
 const labelsOf = ({ options, labels = {} }: Kind<'choice'>) =>
-  Object.fromEntries(options.map((each) => [each, labels[each] ?? each]));
+  Object.fromEntries(options.map((each) => [each, (Object.hasOwn(labels, each) ? labels[each] : null) ?? each]));
 
 function controlOf(place: HTMLElement, attributes: Record<string, string>, input: Field, changed: () => void): Control {
   if (input.type === 'switch') {

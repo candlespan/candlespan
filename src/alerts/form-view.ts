@@ -8,6 +8,7 @@ import { PriceField } from '../controls/price-field.ts';
 import { readPrice, typedPrice } from '../controls/price-text.ts';
 import { setState } from '../controls/state.ts';
 import { toggle, type Toggle } from '../controls/toggle.ts';
+import { ownValue } from '../json.ts';
 import { decimalsOf } from '../scale/price-labels.ts';
 import { symbolName, tickOf, type Board } from './board.ts';
 import { PLUS } from '../controls/icons.ts';
@@ -155,7 +156,7 @@ export function formView({ guard, save, done }: FormParts): FormView {
     channelRow.style.display = toggles.size ? 'flex' : 'none';
     channelRow.setAttribute('aria-label', text('Send to'));
     for (const [name, { control }] of toggles)
-      setText(control.parentElement!.firstElementChild as HTMLElement, channels[name] ?? name);
+      setText(control.parentElement!.firstElementChild as HTMLElement, String(ownValue(channels, name) ?? name));
     setText(coverage, isHere ? coverageText(spoken) : '');
     coverage.style.display = isHere ? 'block' : 'none';
     setText(problem, failure ?? '');

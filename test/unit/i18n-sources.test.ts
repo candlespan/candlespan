@@ -140,7 +140,7 @@ const DYNAMIC = [
   'drawings/bar.ts: text(input.label)',
   'drawings/bar.ts: text(input.label)',
   'drawings/bar.ts: text(tool.name)',
-  'drawings/bar.ts: text(input.labels?.[each] ?? String',
+  'drawings/bar.ts: text(String',
   'drawings/chart/chart-drawings.ts: text(tool.name)',
   'drawings/chart/speech.ts: text(tool.name)',
   'drawings/chart/speech.ts: text(tool.name)',
@@ -207,8 +207,8 @@ const DYNAMIC = [
   'indicators/sets/attach.ts: text(problem.text, problem.values)',
   'indicators/sets/attach.ts: text(texts.gone)',
   'indicators/sets/plan.ts: text(indicator.inputs[name]!.label)',
-  'indicators/sets/plan.ts: text(input.labels?.[word] ?? word)',
-  'indicators/sets/plan.ts: text(PRICES[word as keyof typeof PRICES] ?? word)',
+  'indicators/sets/plan.ts: text(String',
+  'indicators/sets/plan.ts: text(String',
   'indicators/sets/plan.ts: text(item.name)',
   'indicators/sets/attach.ts: text(name)',
   'indicators/waiting-layer.ts: text(name)',
@@ -228,7 +228,7 @@ const DYNAMIC = [
   'scripts/editor/where-kept.ts: text(problem.text, problem.values)',
   // Names from the script of the trader, and the table of prices.
   'scripts/editor/stays.ts: text(input.label)',
-  'scripts/editor/stays.ts: text(input.labels?.[word] ?? word)',
+  'scripts/editor/stays.ts: text(String',
   'scripts/editor/stays.ts: text(PRICES[word as keyof typeof PRICES] ?? word)',
   // Of a file.
   'scripts/editor/page-files.ts: text()',

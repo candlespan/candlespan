@@ -3,6 +3,7 @@ import { focusedIn, shielded } from '../controls/element.ts';
 import { BIN } from '../controls/icons.ts';
 import { itemStyle, markItem } from '../controls/popup.ts';
 import { setState } from '../controls/state.ts';
+import { ownValue } from '../json.ts';
 import { sectionsOf, symbolName, tickOf, type Board, type Section } from './board.ts';
 import { PAUSE, PLAY } from './icons.ts';
 import type { AlertActions } from './menu.ts';
@@ -56,7 +57,7 @@ export function listView(
       crossingText(rule.when, words),
       isSaving ? text('Saving') : reasonText(board.reasonOf(alert), words),
       fired && firedText(fired, tickSize, words),
-      ...alert.channels.map((each) => channels[each] ?? each),
+      ...alert.channels.map((each) => String(ownValue(channels, each) ?? each)),
       alert.text || null,
     ].filter((each): each is string => !!each);
     const item = shielded(

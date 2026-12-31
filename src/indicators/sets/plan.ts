@@ -1,5 +1,6 @@
 import { PRICES } from '../../controls/inputs.ts';
 import { writeNumber } from '../../controls/write-number.ts';
+import { ownValue } from '../../json.ts';
 import type { ModuleChart } from '../../module-types.ts';
 import { isWaiting, type ActiveItem } from '../active-list.ts';
 import { titleOf } from '../indicator-layer.ts';
@@ -37,9 +38,9 @@ function written(value: unknown, item: ActiveItem | undefined, name: string, { t
         ? text('on')
         : text('off')
       : input?.type === 'choice'
-        ? text(input.labels?.[word] ?? word)
+        ? text(String(ownValue(input.labels, word) ?? word))
         : input?.type === 'source'
-          ? text(PRICES[word as keyof typeof PRICES] ?? word)
+          ? text(String(ownValue(PRICES, word) ?? word))
           : word;
 }
 

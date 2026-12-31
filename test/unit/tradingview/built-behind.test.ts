@@ -232,3 +232,29 @@ test('a page that has a live bar with the same range and more volume has its lat
   t.source.onBar({ ...state, close: 9, volume: 5 });
   expect(await t.load([...upTo(4), { ...state, close: 11, volume: 7 }])).toMatchObject([{ close: 11 }]);
 });
+
+test.each([
+  ['no volume', undefined, undefined],
+  ['the same volume', 5, 5],
+  ['a volume only live', 5, undefined],
+  ['a volume only in the page', undefined, 5],
+])('a page wins over an equal range from before its request, with %s', async (_name, before, after) => {
+  const t = await setup().chart(upTo(4));
+  const state = { ...at(5), high: 12, low: 8 };
+  t.source.onBar({ ...state, close: 9, volume: before });
+  expect(await t.load([...upTo(4), { ...state, close: 11, volume: after }])).toMatchObject([{ close: 11 }]);
+  // The next load does not bring the old close back.
+  expect(await t.load([...upTo(4), { ...state, close: 11, volume: after }])).toMatchObject([{ close: 11 }]);
+});
+
+test.each([
+  ['a higher high', { high: 13 }],
+  ['a lower low', { low: 7 }],
+  ['more volume', { volume: 6 }],
+  ['its end', { closed: true }],
+])('a live bar from before the request with %s than the page is newer', async (_name, later) => {
+  const t = await setup().chart(upTo(4));
+  const state = { ...at(5), high: 12, low: 8, volume: 5 };
+  t.source.onBar({ ...state, close: 9, ...later });
+  expect(await t.load([...upTo(4), { ...state, close: 11 }])).toMatchObject([{ close: 9 }]);
+});

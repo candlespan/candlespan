@@ -128,7 +128,91 @@ test('an answer is kept when only the scope is another one, as after another int
   basis.since(alert, data(), asked, before.signal);
   await settle();
   before.abort();
-  expect([basis.since(alert, data(), asked, signal), asked.mock.calls.length]).toEqual(['same', 1]);
+  expect(basis.since(alert, data(), asked, signal)).toBe('same');
+  await settle();
+  expect(asked).toHaveBeenCalledTimes(1);
+});
+
+test('the datafeed is asked again when the chart has loaded its bars anew with other prices, as after a split in the night', async () => {
+  const [old, later] = [
+    [23, 24, 25],
+    [25, 26, 27],
+  ].map((days) => days.map((day) => bar(day * DAY, 102))) as [Bar[], Bar[]];
+  for (const [now, questions] of [
+    [{ bars: [bar(22 * DAY, 102), ...old] }, 1], // the trader has looked back
+    [{ bars: later }, 1], // after a short gap
+    [{ bars: [25, 26].map((day) => bar(day * DAY, 51)) }, 2],
+    [{ bars: [26, 27].map((day) => bar(day * DAY, 102)) }, 2], // nothing tells whether they are the same ones
+    [{ interval: '12h', bars: [25, 25.5].map((day) => bar(day * DAY, 102)) }, 1],
+    [{ interval: '12h', bars: [25, 25.5].map((day) => bar(day * DAY, 51)) }, 2],
+  ] as const) {
+    const { basis, data, asked } = anySetup(async () => [19, 20, 21].map((day) => bar(day * DAY, 102)));
+    basis.since(alert, data({ bars: old }), asked, signal);
+    await settle();
+    basis.since(alert, data(now), asked, signal);
+    await settle();
+    expect(asked.mock.calls.length).toBe(questions);
+  }
+});
+
+test('a wrong price in the newest bar that the datafeed corrects asks nothing again, and the alert stays watched', async () => {
+  const { basis, data, asked } = anySetup(async () => [19, 20, 21].map((day) => bar(day * DAY, 102)));
+  const before = [24, 25].map((day) => bar(day * DAY, 102));
+  basis.since(alert, data({ bars: [...before, bar(26 * DAY, 120)] }), asked, signal);
+  await settle();
+  const now = data({ bars: [...before, bar(26 * DAY, 102)] });
+  expect([basis.since(alert, now, asked, signal), asked.mock.calls.length]).toEqual(['same', 1]);
+});
+
+test('another interval alone asks nothing again, also when its bars do not reach back to the start of the day', async () => {
+  const minutes = (day: number, price: number) => ({
+    interval: '1m',
+    bars: Array.from({ length: 300 }, (_, i) => bar(day * DAY + 14 * 3_600_000 + i * 60_000, price)),
+  });
+  const month = { interval: '1M', bars: [bar(0, 102), bar(31 * DAY, 102)] };
+  const deepMonth = { interval: '1M', bars: [bar(0, 102), { ...bar(31 * DAY, 102), low: 50 }] };
+  for (const [steps, questions] of [
+    [[{}, minutes(29, 102), {}, minutes(29, 102)], 1],
+    [[month, minutes(33, 102), month], 1],
+    // The page has slept over a night, and nothing tells whether the prices are the same ones.
+    [[{}, minutes(30, 102)], 2],
+    // In the same month, but after a split.
+    [[month, minutes(33, 51)], 2],
+    // The month had been as low as the prices are after the split, and all of its days are there.
+    [[deepMonth, { bars: [31, 32, 33].map((day) => bar(day * DAY, 51)) }], 2],
+    [[{}, minutes(29, 102), { bars: [28, 29].map((day) => bar(day * DAY, 51)) }], 2],
+    [[{}, { interval: '1m', bars: [] }], 2],
+  ] as const) {
+    const { basis, data, asked } = anySetup(async () => [19, 20, 21].map((day) => bar(day * DAY, 102)));
+    // Of a day that no chart here has loaded.
+    const old = { ...alert, bar: { ...alert.bar, time: -20 * DAY } };
+    for (const step of steps) {
+      basis.since(old, data(step), asked, signal);
+      await settle();
+    }
+    expect([steps, asked.mock.calls.length]).toEqual([steps, questions]);
+  }
+});
+
+test('a page that was opened in the background asks again when it has bars, and the alert goes on until there is an answer', async () => {
+  for (const [price, found] of [
+    [102, 'same'],
+    [51, 'changed'],
+  ] as const) {
+    let now = 102;
+    const { basis, data, asked } = anySetup(async () => [bar(20 * DAY, now)]);
+    const since = (bars: Bar[]) => basis.since(alert, data({ bars }), asked, signal);
+    expect(since([])).toBe('asking');
+    await settle();
+    expect(since([])).toBe('same');
+    await settle();
+    expect(asked).toHaveBeenCalledTimes(1);
+    now = price;
+    const bars = [bar(29 * DAY, price)];
+    expect(since(bars)).toBe('same');
+    await settle();
+    expect([since(bars), asked.mock.calls.length]).toEqual([found, 2]);
+  }
 });
 
 test('with another symbol, or at the end, nothing is asked again and a late answer is no news', async () => {

@@ -175,6 +175,22 @@ test('a split that the loaded bars show is said with the picture that has them',
   expect(chart.notice).toBe('An alert is not watched now. The list says why');
 });
 
+test('an old alert is compared again after a split that came while another symbol was on the chart', async () => {
+  const source = await withOldAlert();
+  const chart = await chartWith({ source: null });
+  chart.feed.past = async () => daysAt(99);
+  chart.api.update({ source });
+  await chart.pass(0);
+  await chart.pass(0);
+  expect(active(chart)).toEqual(['a']);
+  await chart.show('MSFT'); // without an alert
+  chart.feed.past = async () => daysAt(49.5);
+  await chart.show('AAPL', 49.5);
+  await chart.pass(0);
+  await chart.pass(0);
+  expect([active(chart), chart.notice]).toEqual([[], 'An alert is not watched now. The list says why']);
+});
+
 test('a question for old bars that nobody answers is asked again', async () => {
   const source = await withOldAlert();
   const chart = await chartWith({ source: null });

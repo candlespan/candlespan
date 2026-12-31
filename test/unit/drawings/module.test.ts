@@ -226,6 +226,8 @@ test('what does not fit throws and changes nothing', () => {
   expect(add({ tool: 'ray', points: LINE })).toThrow('there is no tool "ray". There are: trend-line');
   expect(add({ tool: 'trend-line', points: LINE.slice(1) })).toThrow('needs 2 points');
   expect(add({ tool: 'trend-line', points: [LINE[0], { ...LINE[1], price: NaN }] })).toThrow('needs 2 points');
+  // Nanoseconds.
+  expect(add({ tool: 'trend-line', points: [LINE[0], { ...LINE[1], time: 1.7e18 }] })).toThrow('needs 2 points');
   expect(add({ tool: 'trend-line', points: LINE, inputs: { width: 0 } })).toThrow('"width"');
   expect(() => chart.api.select('x')).toThrow('there is no drawing "x"');
   expect(() => chart.api.use('ray')).toThrow('there is no tool');

@@ -8,7 +8,7 @@ import { readPrice, typedPrice } from '../controls/price-text.ts';
 import { settingsField } from '../controls/settings-field.ts';
 import type { SmallDialog } from '../controls/small-dialog.ts';
 import { setState } from '../controls/state.ts';
-import { intervalMs } from '../interval.ts';
+import { intervalMs, isInterval } from '../interval.ts';
 import type { ModuleChart } from '../module-types.ts';
 import { decimalsOf } from '../scale/price-labels.ts';
 import { formatTime } from '../scale/time-labels.ts';
@@ -340,7 +340,8 @@ export function openForm(
     lines.push({
       element: own.element,
       show(isLocked) {
-        const { upTo = '' } = now();
+        const { upTo: stored } = now();
+        const upTo = isInterval(stored) ? stored : '';
         // Also one that this symbol does not have.
         const all = [...new Set([...(state().info?.intervals ?? []), ...(upTo ? [upTo] : [])])].sort(
           (a, b) => intervalMs(a) - intervalMs(b),

@@ -1,6 +1,7 @@
 import { hasTouch, iconButton, nameButton, wordButton } from '../controls/button.ts';
 import { arrange, focusedIn, setText, shielded } from '../controls/element.ts';
 import { CROSS } from '../controls/icons.ts';
+import { isOfInputMethod } from '../controls/input-method.ts';
 import { reasonInForm, type Field } from '../controls/inputs.ts';
 import { settingsField } from '../controls/settings-field.ts';
 import type { ModuleChart, ModuleTable } from '../module-types.ts';
@@ -80,8 +81,8 @@ export function settingsSection(
       const done = () => isTyping && take(line.read());
       line.control.addEventListener('change', done);
       line.control.addEventListener('keydown', (event) => {
-        const { key, isComposing } = event as KeyboardEvent;
-        if (key !== 'Enter' || isComposing) return;
+        const pressed = event as KeyboardEvent;
+        if (pressed.key !== 'Enter' || isOfInputMethod(pressed)) return;
         // It would submit a form of the page around the chart.
         event.preventDefault();
         done();
@@ -161,7 +162,7 @@ export function settingsPanel(close: () => void): SettingsPanel {
   Object.assign(cross.style, { position: 'absolute', top: '8px', right: '8px' });
   cross.addEventListener('click', close);
   element.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || event.isComposing) return;
+    if (event.key !== 'Escape' || isOfInputMethod(event)) return;
     // Not for the page: the same Escape could close the dialog that the chart is in.
     event.preventDefault();
     event.stopPropagation();

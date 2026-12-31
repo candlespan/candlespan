@@ -1,3 +1,4 @@
+import { isOfInputMethod } from '../controls/input-method.ts';
 import type { InputChart } from '../module-types.ts';
 
 /** Of every chart on the page that has an input: the root, and what is around it. */
@@ -55,7 +56,7 @@ export class Around {
 
   /** An Escape that nobody there has used. */
   private back(event: KeyboardEvent): void {
-    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+    if (event.key !== 'Escape' || event.defaultPrevented || isOfInputMethod(event)) return;
     event.preventDefault();
     event.stopPropagation();
     if (!event.repeat) this.chart.escape();

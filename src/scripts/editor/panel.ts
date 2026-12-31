@@ -1,6 +1,7 @@
 import { button, hasTouch, iconButton, nameButton, wordButton } from '../../controls/button.ts';
 import { element, focusedIn, setText, shielded } from '../../controls/element.ts';
 import { BIN, CLOCK, CROSS, PLUS } from '../../controls/icons.ts';
+import { isOfInputMethod } from '../../controls/input-method.ts';
 import { menuButton, type MenuButtonContent, type MenuOpener } from '../../controls/menu-button.ts';
 import { markOpen } from '../../controls/open-mark.ts';
 import { itemStyle } from '../../controls/popup.ts';
@@ -120,7 +121,12 @@ export function createPanel(text: ModuleChart['text'], phone: boolean, events: P
   markOpen(panel);
   panel.addEventListener('keydown', (event) => {
     // Not that of an input method, nor what a menu has taken. In the text it would close the editor by mistake.
-    if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented || host.contains(event.target as Node))
+    if (
+      event.key !== 'Escape' ||
+      isOfInputMethod(event) ||
+      event.defaultPrevented ||
+      host.contains(event.target as Node)
+    )
       return;
     // Not for the page: the same Escape could close the dialog that the chart is in.
     event.preventDefault();

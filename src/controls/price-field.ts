@@ -1,5 +1,6 @@
 import { hasTouch, iconButton, nameButton } from './button.ts';
 import { field } from './field.ts';
+import { isOfInputMethod } from './input-method.ts';
 import type { createPressGuard } from './meant.ts';
 import { setState } from './state.ts';
 
@@ -61,9 +62,9 @@ export class PriceField {
     input.value = start;
     input.addEventListener('input', () => type(input.value));
     input.addEventListener('keydown', (event) => {
-      const { key, repeat, isComposing } = event;
+      const { key, repeat } = event;
       const steps = KEYS[key];
-      if (isComposing || (steps === undefined && key !== 'Enter')) return;
+      if (isOfInputMethod(event) || (steps === undefined && key !== 'Enter')) return;
       // Enter would submit a form of the page around the chart, and the arrows would move the cursor.
       event.preventDefault();
       event.stopPropagation();

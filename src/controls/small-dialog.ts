@@ -1,4 +1,5 @@
 import { focusedIn, shielded } from './element.ts';
+import { isOfInputMethod } from './input-method.ts';
 import { onLeave } from './leave.ts';
 import { fadeIn, popup } from './popup.ts';
 
@@ -55,7 +56,7 @@ export function smallDialog(
   addEventListener('mousedown', press, true);
 
   dialog.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
+    if (event.key !== 'Escape' || isOfInputMethod(event)) return;
     // Not for the page: the same Escape could close the dialog that the chart is in.
     event.preventDefault();
     event.stopPropagation();

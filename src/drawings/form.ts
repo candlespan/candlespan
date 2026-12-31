@@ -3,6 +3,7 @@ import { choice } from '../controls/choice.ts';
 import { hasDatePicker, openDatePicker } from '../controls/date-picker.ts';
 import { setText, shielded } from '../controls/element.ts';
 import { field } from '../controls/field.ts';
+import { isOfInputMethod } from '../controls/input-method.ts';
 import { reasonAgainst, type Field } from '../controls/inputs.ts';
 import { readPrice, typedPrice } from '../controls/price-text.ts';
 import { settingsField } from '../controls/settings-field.ts';
@@ -128,7 +129,7 @@ export function openForm(
     });
     input.addEventListener('change', done);
     input.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter' || event.isComposing) return;
+      if (event.key !== 'Enter' || isOfInputMethod(event)) return;
       // It would submit a form of the page around the chart.
       event.preventDefault();
       done();

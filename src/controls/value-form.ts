@@ -1,6 +1,7 @@
 import { button, BUTTON_HEIGHT, BUTTON_RADIUS, hasTouch } from './button.ts';
 import { setText, shielded } from './element.ts';
 import { field } from './field.ts';
+import { isOfInputMethod } from './input-method.ts';
 import { smallDialog, type SmallDialog } from './small-dialog.ts';
 import { setState } from './state.ts';
 
@@ -82,7 +83,7 @@ export function openValueForm(
   taker.addEventListener('click', submit);
   dialog.addEventListener('keydown', (event) => {
     const { key, target } = event;
-    if (key === 'Enter' && target === input && !event.isComposing) {
+    if (key === 'Enter' && target === input && !isOfInputMethod(event)) {
       // It would submit a form of the page around the chart.
       event.preventDefault();
       // The held one that has opened the form is none for its value.

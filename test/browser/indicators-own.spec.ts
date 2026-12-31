@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { IndicatorsApi } from '../../src/indicators.ts';
 import { nextFrame, open } from './chart-setup.ts';
-import { item, menuButton, names } from './indicators-setup.ts';
+import { item, menuButton, mountIndicators, names, setLook } from './indicators-setup.ts';
 import { errors } from './modules-setup.ts';
 
 const ICON = 'M4 17l5-6 4 3 7-9';
@@ -65,9 +65,9 @@ test('stand under a heading of their own, also in a short menu, with their icon'
   expect(await errors(page)).toEqual([]);
 });
 
-test('the search finds one by its keywords, in the language of the chart and in English', async ({ page }) => {
-  await mountOwn(page, {}, true);
-  await page.evaluate(() => {
+/** So many that the list has the field to search. */
+const offerMany = (page: Page) =>
+  page.evaluate(() => {
     const { defineIndicator, sma } = window.harness;
     const more = Array.from({ length: 9 }, (_, i) => defineIndicator({ ...sma, id: `more-${i}`, name: `More ${i}` }));
     window.api.update({
@@ -78,6 +78,10 @@ test('the search finds one by its keywords, in the language of the chart and in 
       ],
     });
   });
+
+test('the search finds one by its keywords, in the language of the chart and in English', async ({ page }) => {
+  await mountOwn(page, {}, true);
+  await offerMany(page);
   await menuButton(page).click();
   for (const word of ['nierownowaga', 'imbalance', 'strength', 'sila']) {
     await page.keyboard.press('ControlOrMeta+a');
@@ -86,6 +90,25 @@ test('the search finds one by its keywords, in the language of the chart and in 
   }
   await page.keyboard.press('Enter');
   expect(await names(page)).toEqual(['Siła trendu 20']);
+});
+
+test('another language while the list is open: the field to search and what it says take it too', async ({ page }) => {
+  await mountIndicators(page, [], { polish: true });
+  await offerMany(page);
+  await menuButton(page).click();
+  const input = page.getByRole('textbox');
+  await expect(input).toHaveAccessibleName('Szukaj wskaźnika');
+  await page.keyboard.type('zzz');
+  await expect(page.getByText('Nie znaleziono wskaźnika')).toBeVisible();
+  await setLook(page, {});
+  await expect(input).toHaveAccessibleName('Search indicators');
+  await expect(page.getByText('No indicators found')).toBeVisible();
+  await input.clear();
+  await expect(page.getByText('Search indicators', { exact: true })).toBeVisible();
+  // A short list has no field, and this one keeps its own until it closes.
+  await page.evaluate(() => window.api.update({ available: [window.harness.sma] }));
+  await page.keyboard.type('zzz');
+  await expect(page.getByText('No indicators found')).toBeVisible();
 });
 
 /** The same chart, with a list of the ids that the page heard of. */

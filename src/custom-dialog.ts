@@ -152,7 +152,8 @@ export function customDialog<const Name extends string>({
             asking = undefined;
             if (may) end();
           }
-          answer(may);
+          // Whoever waited for it to close would close the one that is open now.
+          answer(may && !isOpen);
         });
         return own;
       };

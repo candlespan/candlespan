@@ -225,6 +225,28 @@ for (const way of ['the page hides the chart', 'the answer comes first'])
     expect(await errors(page)).toEqual([]);
   });
 
+test('the answer to a question of before does not open what waited for it', async ({ page }) => {
+  await mountContent(page);
+  await page.evaluate(() => {
+    const { deposit, second } = window.apis;
+    const beforeClose = () => new Promise<boolean>((resolve) => Object.assign(window, { answer: resolve }));
+    deposit.update({ beforeClose });
+    deposit.open();
+    second.open();
+    window.chart.box.style.display = 'none';
+  });
+  await expect.poll(() => isOpen(page, 'deposit')).toBe(false);
+  await page.evaluate(async () => {
+    window.chart.box.style.display = '';
+    window.apis.deposit.update({ beforeClose: undefined });
+    window.apis.deposit.open();
+    (window as unknown as { answer(may: boolean): void }).answer(true);
+    await new Promise((resolve) => setTimeout(resolve));
+  });
+  expect([await isOpen(page, 'deposit'), await isOpen(page, 'second')]).toEqual([true, false]);
+  expect(await errors(page)).toEqual([]);
+});
+
 test('Escape in something of the content that closes by itself leaves the dialog open', async ({ page }) => {
   await mountContent(page);
   await page.evaluate(() => {

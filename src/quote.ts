@@ -43,7 +43,7 @@ function checkBase(base: QuoteBase | null): (QuoteBase & { date: Date; until: nu
   }
   if (until !== undefined && !Number.isFinite(until))
     throw new TypeError(`"until" has to be a time, not ${String(until)}`);
-  return { price, day, until: until === undefined ? Infinity : Math.max(until, Date.now() + LEAST_WAIT), date };
+  return { price, day, until: until ?? Infinity, date };
 }
 
 function withOptions(current: Partial<QuoteOptions>, changes: Partial<QuoteOptions>) {
@@ -133,7 +133,7 @@ export function quote(options: QuoteOptions = {}): ChartModule<'quote', QuoteApi
           drop();
           if (answer && answer.until < Infinity) {
             drop = systemClock.after(answer.until - Date.now(), show);
-            askIn(answer.until - Date.now());
+            askIn(Math.max(answer.until - Date.now(), LEAST_WAIT));
           }
           show();
         } catch (error) {

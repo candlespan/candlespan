@@ -34,7 +34,9 @@ export function pointAtClock(
   timezone: string,
 ): DrawingPoint | null {
   const { interval } = series;
-  const typed = Date.parse(`${day}T${(time ?? '0:00').trim().padStart(5, '0')}Z`);
+  // An hour of one digit, or of none.
+  const clock = (time ?? '0:00').trim().replace(/^\d?(?=:)/, (hour) => hour.padStart(2, '0'));
+  const typed = Date.parse(`${day}T${clock}Z`);
   if (Number.isNaN(typed)) return null;
   const at = isCalendarInterval(interval) ? typed : fromZoned(typed, timezone);
   const place = places.indexOf(at, interval);

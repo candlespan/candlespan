@@ -59,7 +59,7 @@ export function flawOfNothing(plots: Indicator['plots'], values: Values, warmup:
 export class ValuesNow {
   history = 0; // the warmup of these inputs, once it was asked for, or more while the newest value is missing. Until then 0
   failed = false;
-  private warmup = 0;
+  private warmup: number | undefined; // undefined until it was asked for
   private saidNothing = false; // that it has no value anywhere, which `report` has heard
   private readonly indicator: Indicator;
   private readonly report: (cause: unknown) => void;
@@ -100,17 +100,22 @@ export class ValuesNow {
 
   /** `history`, or more where another symbol lacks bars before the first visible one, which is at `from`. */
   historyAt(from: number): number {
-    const { history, warmup, others } = this;
+    const { history, warmup = 0, others } = this;
     return Math.max(history, others?.back(from, warmup + 1, MOST_WARMUPS * warmup) ?? 0);
   }
 
   /** Whether it can be a sum from the first bar on. Nobody reads the values of a hidden one, so its warmup is asked for here. */
   needsAll(): boolean {
     const { indicator, inputs, data } = this;
+    if (this.warmup !== undefined) return !this.warmup;
+    // The other symbols are only asked for once somebody wants to see the values.
+    const barsOf = () => {
+      throw new Error();
+    };
     try {
-      return !data || !warmupOf(indicator, inputs, aboutOf(data));
+      return !data || !warmupOf(indicator, inputs, { ...aboutOf(data), barsOf });
     } catch {
-      return true; // `read` reports it, once somebody wants to see the values
+      return true; // `read` reports it, if it is a failure
     }
   }
 
@@ -140,7 +145,8 @@ export class ValuesNow {
     this.inputs = inputs;
     this.failed = false;
     this.values = undefined;
-    this.history = this.warmup = 0;
+    this.history = 0;
+    this.warmup = undefined;
     this.kept.changed(0);
     this.others?.forget();
   }
@@ -154,7 +160,10 @@ export class ValuesNow {
     if (isSame && !this.others?.hasNews) return;
     this.values = undefined;
     // Nobody reads the values of a hidden one, so with each new price it would lose what it knows.
-    if (!isSameAbout) this.history = this.warmup = 0;
+    if (!isSameAbout) {
+      this.history = 0;
+      this.warmup = undefined;
+    }
     this.kept.changed(sameIn(before, data));
   }
 
@@ -164,7 +173,8 @@ export class ValuesNow {
     if (this.values !== undefined || !data) return this.values ?? null;
     // First, because the report of a failure runs code of the page, which may set other inputs.
     this.values = null;
-    this.history = this.warmup = 0;
+    this.history = 0;
+    this.warmup = undefined;
     // The indicator is code of the page too. If it sets other inputs, this result is not theirs, and is thrown away.
     const isCurrent = () => inputs === this.inputs && data === this.data;
     others?.begin();

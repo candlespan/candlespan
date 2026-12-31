@@ -77,7 +77,12 @@ export class Layouts implements LayoutStore {
         this.sync?.later(AFTER_OTHER_TAB);
       }),
     );
-    if (storage?.watch) this.watching.push(storage.watch(() => void this.sync!.load()));
+    try {
+      if (storage?.watch) this.watching.push(storage.watch(() => void this.sync!.load()));
+    } catch (error) {
+      // The layouts are loaded and saved all the same.
+      onError(error);
+    }
     if (here.page) this.watching.push(here.page.watch((isSeen) => (isSeen ? void this.sync?.load() : this.leave())));
     void this.sync?.load();
   }

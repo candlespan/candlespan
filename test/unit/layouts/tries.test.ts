@@ -306,3 +306,18 @@ test('`ready`: at once with a layout in this browser or without a server, else a
   await phone.after(100);
   expect(isReady).toBe(true);
 });
+
+test('a storage whose "watch" throws is told, and it loads and saves all the same', async () => {
+  const server = layoutServer();
+  const page = device(server, browserHere(), {
+    ...server.storage,
+    watch() {
+      throw new Error('offline');
+    },
+  });
+  await page.store.ready();
+  page.chart('main').set(volume(0.3));
+  await page.after(1000);
+  expect([page.errors, stored(server)]).toEqual([[new Error('offline')], [{ volume: { height: 0.3 } }]]);
+  page.store.destroy();
+});

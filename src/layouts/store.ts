@@ -208,9 +208,7 @@ export class Layouts implements LayoutStore {
   }
 
   setPage(page: Json): void {
-    if (!this.openId) {
-      this.begin();
-    }
+    this.useEarly(true);
     this.edit(this.openId!, (layout) => ({ ...layout, page }));
   }
 
@@ -369,29 +367,38 @@ export class Layouts implements LayoutStore {
       }
       this.follow();
     };
-    // Before the first chart nothing can jump, and whoever waits with `ready` has a field with the focus, such as that of a password.
+    this.whenFree(run);
+    this.tell();
+  }
+
+  /** Before the first chart nothing can jump, and whoever waits with `ready` has a field with the focus, such as that of a password. */
+  private whenFree(run: () => void): void {
     if (this.here.page && this.charts.size) {
       this.here.page.whenFree(run);
     } else {
       run();
     }
-    this.tell();
   }
 
   private get isLoading(): boolean {
     return this.sync?.state.loading === 'loading';
   }
 
-  /** On a new device the layout that was stored last, with what a trader has changed while it was on its way. Symbol and interval stay. Else a first one. */
-  private useEarly(): void {
+  /**
+   * On a new device the layout that was stored last, with what a trader has changed while it was on its way. Symbol and interval stay. Else a
+   * first one. Without a server it can be of another tab, and this one keeps its screen until something is changed here too. Then only the one
+   * without a name counts: with a name the trader has made it for something else. `isChanged`: something is, beside what the charts have.
+   */
+  private useEarly(isChanged = false): void {
     if (this.openId) {
       return;
     }
-    const id = this.sync && !this.visited.length ? this.newest() : null;
     const early = [...this.early].filter(([chart]) => this.charts.has(chart));
     this.early.clear();
+    const isOwn = isChanged || early.length > 0;
+    const id = (this.sync || isOwn) && !this.visited.length ? this.newest(!this.sync) : null;
     if (!id) {
-      return early.length ? this.begin() : undefined;
+      return isOwn ? this.begin() : undefined;
     }
     this.openId = id;
     this.known = this.layout(id);
@@ -401,9 +408,12 @@ export class Layouts implements LayoutStore {
     for (const [chart, before] of early) {
       this.keep(chart, before, this.charts.get(chart)!.settings().layout);
     }
-    for (const [chart, to] of this.charts) {
-      to.show(this.savedOf(chart));
-    }
+    // The change can come out of a drag or a form.
+    this.whenFree(() => {
+      for (const [chart, to] of this.charts) {
+        to.show(this.savedOf(chart));
+      }
+    });
     this.enter(id);
     this.tell();
   }
@@ -538,8 +548,11 @@ export class Layouts implements LayoutStore {
 
   private found = (id: string | null) => (this.layout(id) ? id : null);
 
-  private newest(): string | null {
-    const all = this.book.rows.filter(({ id }) => this.layout(id));
+  private newest(isUnnamed = false): string | null {
+    const all = this.book.rows.filter(({ id }) => {
+      const layout = this.layout(id);
+      return layout && (!isUnnamed || layout.name === null);
+    });
     return all.sort((a, b) => b.at - a.at)[0]?.id ?? null;
   }
 

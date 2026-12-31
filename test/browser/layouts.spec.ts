@@ -153,6 +153,24 @@ test('two tabs: a new layout is in the list of the other one, and changes of bot
   await expect(opener(page)).toHaveAccessibleName('Layouts: My layout');
 });
 
+test('two new tabs: the change of the second one goes into the first layout, which the other one has made', async ({
+  page,
+  context,
+}) => {
+  const other = await context.newPage();
+  await visit(page);
+  await visit(other);
+  await setHeight(page, 0.4);
+  const names = (tab: Page) => tab.evaluate(() => window.layoutStore.state.layouts.map(({ name }) => name));
+  await expect.poll(() => names(other)).toEqual([null]);
+  await setHeight(other, 0.2);
+  await expect.poll(() => height(page)).toBe(0.2);
+  for (const each of [page, other]) {
+    expect(await names(each)).toEqual([null]);
+    await expect(opener(each)).toHaveAccessibleName('Layouts: My layout');
+  }
+});
+
 test('two linked charts: one symbol for both, and each one its own settings', async ({ page }) => {
   await visit(page, ['one', 'two']);
   await setHeight(page, 0.4);

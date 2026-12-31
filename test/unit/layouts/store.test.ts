@@ -424,6 +424,66 @@ test('a deleted first layout does not bring back the settings of before, also wh
   expect(heightOf(pageOf(browser.tab(), clock).chart('main'))).toBe(undefined);
 });
 
+test('two tabs without a layout: the change of the second one goes into the first layout, which the other one has made', () => {
+  const browser = browserHere(keptBefore);
+  const [a, b] = [pageOf(browser.tab()), pageOf(browser.tab())];
+  const [one, two, late] = [a.chart('main'), b.chart('main'), b.chart('late')];
+  one.set(volume(0.5));
+  expect([heightOf(two), b.store.state.open]).toEqual([0.35, null]);
+  two.set({ layout: { levels: { width: 5 } } });
+  expect([b.store.state.open, b.names()]).toEqual([a.store.state.open, [null]]);
+  for (const each of [one, two, pageOf(browser.tab()).chart('main')]) {
+    expect(each.own.saved.layout).toEqual({ volume: { height: 0.5 }, levels: { width: 5 } });
+  }
+  expect([two.at, heightOf(late)]).toEqual([keptBefore('main').last, 0.6]);
+  // One that has deleted the only layout begins with a new one.
+  b.store.remove(b.store.state.open!);
+  two.set(volume(0.7));
+  expect(b.names()).toEqual([null]);
+  expect(b.store.state.open).not.toBe(a.store.state.open);
+});
+
+test('two tabs without a layout: a layout that the trader has made meanwhile for something else stays as it is', () => {
+  const browser = browserHere();
+  const [a, b, c] = [pageOf(browser.tab()), pageOf(browser.tab()), pageOf(browser.tab())];
+  const [one, two, three] = [a.chart('main'), b.chart('main'), c.chart('main')];
+  one.set(volume(0.3));
+  const first = a.store.state.open;
+  a.store.create('Portfolio');
+  one.set(volume(0.8));
+  two.set(volume(0.2));
+  expect([b.store.state.open, heightOf(one), heightOf(two)]).toEqual([first, 0.8, 0.2]);
+  // With a name the first one is for something too.
+  a.store.rename(first!, 'Mine');
+  three.set(volume(0.1));
+  expect([c.names(), heightOf(two)]).toEqual([[null, 'Mine', 'Portfolio'], 0.2]);
+});
+
+test('two tabs without a layout: what the page stores of its own goes into one layout too', () => {
+  const browser = browserHere();
+  const [a, b] = [pageOf(browser.tab()), pageOf(browser.tab())];
+  const [one, two] = [a.chart('main'), b.chart('main')];
+  one.set(volume(0.5));
+  b.store.setPage({ charts: 2 });
+  expect([b.names(), a.store.page, heightOf(two)]).toEqual([[null], { charts: 2 }, 0.5]);
+});
+
+test('the second tab shows the first layout only when nothing is in use, and further changes count until then', () => {
+  const browser = browserHere();
+  const here = browser.tab();
+  let free = () => {};
+  const two = pageOf({ ...here, page: { watch: () => () => {}, whenFree: (run) => void (free = run) } }).chart('main');
+  const one = pageOf(browser.tab()).chart('main');
+  one.set(volume(0.5));
+  two.set({ layout: { levels: { width: 5 } } });
+  two.set({ layout: { levels: { width: 6 } } });
+  expect(two.own).toMatchObject({ shown: 0, saved: { layout: { levels: { width: 6 } } } });
+  free();
+  for (const each of [one, two]) {
+    expect(each.own.saved.layout).toEqual({ volume: { height: 0.5 }, levels: { width: 6 } });
+  }
+});
+
 test('another tab without a layout keeps its settings on the screen when the person changes', () => {
   const browser = browserHere(keptBefore);
   const [a, b] = [pageOf(browser.tab()).chart('main'), pageOf(browser.tab()).chart('main')];

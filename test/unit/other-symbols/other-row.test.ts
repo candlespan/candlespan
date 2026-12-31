@@ -10,13 +10,12 @@ const at = (day: number) => Date.UTC(2026, 2, day);
 const days = (closes: Record<number, number>) =>
   Object.entries(closes).map(([day, close]) => bar(at(Number(day)), close));
 const dateOf = (time: number) => new Date(time).toJSON().slice(0, 10);
-const about = { interval: '1D', timezone: 'Etc/UTC' } as const;
 
 /** The quote at a day of the chart, whose days are 9 to 13 March 2026, a Friday. */
-function quote(closes: Record<number, number>, day: number, now = at(13) + DAY / 2) {
+function quote(closes: Record<number, number>, day: number, now = at(13) + DAY / 2, timezone = 'Etc/UTC') {
   const bars = days({ 9: 1, 10: 1, 11: 1, 12: 1, 13: 1 });
   const other = days(closes);
-  const match = matchBars(bars, other, about, now);
+  const match = matchBars(bars, other, { interval: '1D', timezone }, now);
   const source = match.at(day - 9);
   const found = quoteAt(other, match, source && !source.ended ? other[source.index]!.close : null, day - 9, day === 13);
   return found && [found.price, found.from && dateOf(found.from), found.newest?.close ?? null];
@@ -31,6 +30,12 @@ test('its own bar, and a day off with the day that its price is from', () => {
 test('one that has ended says its last price and the day of it, one that has not begun nothing', () => {
   expect(quote({ 9: 5, 10: 6 }, 13)).toEqual([6, '2026-03-10', null]);
   expect(quote({ 12: 8, 13: 9 }, 10)).toBeNull();
+});
+
+test('Friday evening in New York, and a coin is in its Saturday already: its price has that day', () => {
+  const evening = at(14) + 2 * 3_600_000;
+  expect(quote({ 13: 9, 14: 10 }, 13, evening, 'America/New_York')).toEqual([10, '2026-03-14', null]);
+  expect(quote({ 12: 8, 13: 9 }, 13, evening, 'America/New_York')).toEqual([9, null, null]);
 });
 
 test('the last bar is closed and it trades on: also the newest price', () => {

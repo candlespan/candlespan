@@ -8,6 +8,8 @@ export interface Source {
   readonly index: number;
   /** The period of that bar had ended when the bar of the chart began. So the price is from before it, and has to be named with its date. */
   readonly past: boolean;
+  /** The period of that bar begins only after the one of the bar of the chart, as in a time zone where it is tomorrow already. */
+  readonly later: boolean;
   /** `past`, and it is the last one: the line has ended. */
   readonly ended: boolean;
 }
@@ -49,8 +51,9 @@ export function matchBars(
       const bar = bars[index];
       if (!bar || newest < 0) return null;
       const start = begins(bar);
-      if (start >= end) return { index: newest, past: true, ended: true };
-      if (open && bar === last) return { index: newest, past: false, ended: false };
+      if (start >= end) return { index: newest, past: true, later: false, ended: true };
+      if (open && bar === last)
+        return { index: newest, past: false, later: begins(other[newest]!) >= ends(bar), ended: false };
       // A frame asks for one bar after the other, so most often it is the one of before or the next one.
       const isNear = near >= 0 && begins(other[near]!) <= start;
       const first = isNear ? near + 1 : 0;
@@ -58,7 +61,12 @@ export function matchBars(
       const found = first + countFirst(later - first, (at) => begins(other[first + at]!) <= start) - 1;
       near = found;
       if (found < 0) return null;
-      return { index: found, past: !(untilNext && found < newest) && ends(other[found]!) <= start, ended: false };
+      return {
+        index: found,
+        past: !(untilNext && found < newest) && ends(other[found]!) <= start,
+        later: false,
+        ended: false,
+      };
     },
   };
 }

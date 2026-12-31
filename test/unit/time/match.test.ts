@@ -10,7 +10,7 @@ const at = (...times: string[]) => times.map((time) => bar(utc(time)));
 const days = (...dates: string[]) => at(...dates.map((date) => `2026-${date}`));
 const LATER = '2027-01-01T00:00';
 
-type Seen = [index: number, ...('past' | 'ended')[]] | null;
+type Seen = [index: number, ...('past' | 'later' | 'ended')[]] | null;
 
 /** What belongs to each bar of the chart, and whether its last one is open. */
 function match(
@@ -26,6 +26,7 @@ function match(
       source && [
         source.index,
         ...(source.past ? (['past'] as const) : []),
+        ...(source.later ? (['later'] as const) : []),
         ...(source.ended ? (['ended'] as const) : []),
       ]
     );
@@ -106,8 +107,17 @@ test('Friday closed, a coin on Saturday and Sunday', () => {
 
 test('Friday is open until midnight in New York', () => {
   const weekend = days('03-13', '03-14');
-  expect(match(days('03-13'), weekend, '1D', '2026-03-14T03:59')).toEqual({ open: true, seen: [[1]] });
+  expect(match(days('03-13'), weekend, '1D', '2026-03-14T03:59')).toEqual({ open: true, seen: [[1, 'later']] });
   expect(match(days('03-13'), weekend, '1D', '2026-03-14T04:00')).toEqual({ open: false, seen: [[0]] });
+});
+
+test('while the last bar is open the newest one can be of the next week or month already, or of the same', () => {
+  const sunday = '2026-03-16T02:00';
+  expect(match(days('03-09'), days('03-09', '03-16'), '1W', sunday)).toEqual({ open: true, seen: [[1, 'later']] });
+  expect(match(days('03-09'), days('03-09', '03-13'), '1W', sunday)).toEqual({ open: true, seen: [[1]] });
+  const evening = '2026-04-01T02:00';
+  expect(match(days('03-02'), days('03-02', '04-01'), '1M', evening)).toEqual({ open: true, seen: [[1, 'later']] });
+  expect(match(days('03-02'), days('03-02', '03-31'), '1M', evening)).toEqual({ open: true, seen: [[1]] });
 });
 
 test('the night of the change of the clock', () => {

@@ -39,3 +39,12 @@ test('a time that was typed goes to its bar', () => {
   });
   expect(TIMES).toHaveLength(100);
 });
+
+test('bars of seconds: an hour of one digit is read with seconds and without them', () => {
+  const scene = sceneOf({ interval: '1s' });
+  const set = (time: string) => pointAtClock({ day: '2020-01-02', time }, 51, scene, 'UTC')?.time;
+  for (const time of ['9:30:05', '09:30:05', ' 9:30:05 ']) expect(set(time), time).toBe(at('2020-01-02T09:30:05'));
+  for (const time of ['9:30', '09:30']) expect(set(time), time).toBe(at('2020-01-02T09:30'));
+  expect(set(':30')).toBe(at('2020-01-02T00:30'));
+  for (const time of ['9:30:5', '9:3', '9:30:70', '19:3:05', '9']) expect(set(time), time).toBeUndefined();
+});

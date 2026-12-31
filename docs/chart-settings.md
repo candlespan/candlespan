@@ -51,7 +51,7 @@ export function gridSwitch(look: ChartSettingsApi, input: HTMLInputElement) {
 |                                     |                                                                                                                           |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `now`                               | What counts, all seven. Until the trader sets something, it is what the page has.                                         |
-| `from`                              | Who has set each one: `'page'`, or `'person'` for the trader.                                                             |
+| `from`                              | Who has set each one: `'page'`, `'person'` for the trader, or `'layout'` for what the trader has only in this chart.      |
 | `watch(listener)`                   | Calls it now and after every change, whoever made it. Returns the end of it.                                              |
 | `isOpen`, `open(button)`, `close()` | The form, [from a button of yours](using-modules.md#open-our-lists-from-your-own-button). `watch` tells of it too.        |
 | `set(changes)`                      | For the trader. `undefined` is a button "Default". A wrong value or an unknown name throws, and then nothing has changed. |
@@ -60,5 +60,5 @@ export function gridSwitch(look: ChartSettingsApi, input: HTMLInputElement) {
 - The two colors are in candles, volume, legend and every module that reads the theme. An error stays red.
 - While the clock is another one than that of the page, the legend names it.
 - What was set lasts as long as the chart, also when the module is replaced. The page [saves it](saving.md) with everything else.
-- "Only in this chart" in the form keeps the colors for this chart alone, for one to practise on. In code: `set(colors, 'layout')`.
+- "Colors only in this chart" in the form keeps the colors for this chart alone, for one to practise on. In code: `set(colors, 'layout')`.
 - A color that is close to the background, or to the other one, gets a line "Hard to see". It counts all the same.

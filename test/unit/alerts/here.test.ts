@@ -486,6 +486,33 @@ test('one that another tab has changed is read again, tells nothing, and fires a
   expect(told).toMatchObject([{ id: 'at-100', rule: { price: 105 }, fired: { price: 106 } }]);
 });
 
+test('one that was moved while its record could not be stored waits for its new price at once', async () => {
+  for (const failures of [1, 3]) {
+    const { show, send, store, list, clock, reasons, told } = watcher(row(100));
+    await show();
+    store.mockRejectedValue(new Error('full'));
+    await send(bar(0, 101));
+    for (let i = 1; i < failures; i++) {
+      clock.advance(1000 * 2 ** (i - 1));
+      await settle();
+    }
+    expect(reasons()).toEqual([failures < 3 ? null : 'unsaved']);
+    store.mockReset();
+    store.mockImplementation(async (item, fired) => {
+      const [now] = list.alerts;
+      return item.rule.price === now!.rule.price ? { alerts: [{ ...now!, fired }] } : null;
+    });
+    list.alerts = [readAlert(row(102, { id: 'at-100', rev: 2 }))];
+    await show({ bars: [bar(-2, 99), bar(-1, 99), bar(0, 101)] });
+    expect(reasons()).toEqual([null]);
+    await send(bar(0, 103));
+    expect(told).toMatchObject([{ rule: { price: 102 }, fired: { price: 103 } }]);
+    clock.advance(60_000);
+    await settle();
+    expect([told.length, clock.waiting]).toEqual([1, 1]);
+  }
+});
+
 test('a record that cannot be stored is tried again after 1, 2, 4 and 8 seconds, and then every 15', async () => {
   const { show, send, store, clock, here, reasons, errors, changed } = watcher(row(100));
   await show();

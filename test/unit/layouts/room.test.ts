@@ -1,0 +1,173 @@
+// A browser gives a page some millions of characters. When they are used up, the last change of the trader is worth more than what a row
+// remembers of its requests.
+import { expect, test } from 'vitest';
+import { LayoutBook } from '../../../src/layouts/book.ts';
+import { browserHere, device, heightOf, layoutServer, pageOf, settled, volume } from '../../helpers/layouts-here.ts';
+
+const LONG = 1000;
+/** A layout of some thousand characters. */
+const large = (name: string, mark: string) => ({ version: 1, name, charts: {}, page: mark.repeat(LONG) });
+const rowsIn = (browser: ReturnType<typeof browserHere>) =>
+  Object.fromEntries([...browser.all].map(([name, text]) => [name, JSON.parse(text)]));
+/** Characters in all, by the thousand. */
+const sizeOf = (browser: ReturnType<typeof browserHere>) =>
+  Math.round([...browser.all].reduce((sum, [name, text]) => sum + name.length + text.length, 0) / LONG);
+
+/** A row that the server has, and changes of it whose answers were lost, named by one letter each. */
+function sentIn(book: LayoutBook, id: string, letters: string, rev: number | null = 1) {
+  if (rev !== null) book.take({ id, rev, value: large(id, '-'), at: 1 }, null);
+  for (const letter of letters) {
+    book.put(id, large(id, letter));
+    book.sending(book.row(id)!);
+  }
+}
+const marks = (texts: readonly { page: string }[] = []) => texts.map(({ page }) => page[0]).join('');
+/** Value, base, sent and those before it, one letter for each. */
+const partsOf = (browser: ReturnType<typeof browserHere>, id: string) => {
+  const { value, base, sent, sentBefore } = rowsIn(browser)[`row/${id}`];
+  return [value, base, sent].map((each) => (each ? each.page[0] : '')).concat(marks(sentBefore));
+};
+
+test('with a server that is away the last change is there after a reload, also when the browser is nearly full', async () => {
+  const server = layoutServer();
+  const browser = browserHere();
+  let see = (_: boolean) => {};
+  const page = { watch: (seen: typeof see) => ((see = seen), () => {}), whenFree: (run: () => void) => run() };
+  const { store, chart, after } = device(server, { ...browser, tab: () => ({ ...browser.tab(), page }) });
+  await after(1000);
+  const main = chart('main');
+  // Each is a little longer than the one before.
+  const change = (i: number) =>
+    main.set({ layout: { volume: { height: i }, notes: { text: `${i}`.repeat(LONG + i) } } } as never);
+  change(1);
+  await after(2000);
+  server.on.loses = 'request';
+  // What is on the screen, what the server has, what was sent, and not one more.
+  browser.on.room = 3.8 * LONG;
+  for (let i = 2; i < 8; i++) {
+    change(i);
+    // The page is hidden, and sends what it has without waiting for an answer.
+    see(false);
+    await after(1000);
+    expect([i, store.state.onlyOnThisPage]).toEqual([i, false]);
+    expect(heightOf(pageOf(browser.tab()).chart('main'))).toBe(i);
+  }
+});
+
+test('the older ones that were sent go first, the largest part of all layouts, and no more than what is needed', () => {
+  const browser = browserHere();
+  const book = new LayoutBook(browser.tab().all, () => 1);
+  sentIn(book, 'a', 'bcd');
+  sentIn(book, 'b', 'efgh');
+  book.take({ id: 'c', rev: 1, value: large('c', '-'), at: 1 }, null);
+  expect([partsOf(browser, 'a'), partsOf(browser, 'b')]).toEqual([
+    ['d', '-', 'd', 'bc'],
+    ['h', '-', 'h', 'efg'],
+  ]);
+  browser.on.room = (sizeOf(browser) + 0.5) * LONG;
+  book.put('c', large('c', 'x'));
+  expect([partsOf(browser, 'a'), partsOf(browser, 'b'), partsOf(browser, 'c')]).toEqual([
+    ['d', '-', 'd', 'bc'],
+    ['h', '-', 'h', ''],
+    ['x', '-', '', ''],
+  ]);
+  expect(book.isLost).toBe(false);
+  // Then those of the other one, and at last the ones that were sent last. The changes and what they were made from stay.
+  book.sending(book.row('c')!);
+  book.take({ id: 'd', rev: 1, value: large('d', '-'), at: 1 }, null);
+  expect(partsOf(browser, 'a')).toEqual(['d', '-', 'd', 'bc']);
+  book.put('d', large('d', 'y'));
+  expect(partsOf(browser, 'a')).toEqual(['d', '-', 'd', '']);
+  book.put('e', large('e', 'z'));
+  book.put('f', large('f', 'z'));
+  book.put('g', large('g', 'z'));
+  expect(['a', 'b', 'c'].map((id) => partsOf(browser, id).slice(0, 2).join(''))).toEqual(['d-', 'h-', 'x-']);
+  expect(['a', 'b', 'c'].map((id) => partsOf(browser, id)[2]).filter(Boolean)).toHaveLength(1);
+  expect([book.isLost, book.unsent.length]).toEqual([false, 7]);
+  // More than all that is a change does not fit. It waits in the page, and says so.
+  book.put('h', large('h', 'z'));
+  book.put('i', large('i', 'z'));
+  expect([book.isLost, book.row('i')!.value, browser.all.has('row/i')]).toEqual([true, large('i', 'z'), false]);
+});
+
+test('where nothing can be stored the page forgets nothing of what was sent', () => {
+  const browser = browserHere();
+  browser.on.isFull = true;
+  const book = new LayoutBook(browser.tab().all, () => 1);
+  sentIn(book, 'a', 'bcd');
+  expect(marks(book.row('a')!.sentBefore as never)).toBe('bc');
+});
+
+test('a layout that the server never had keeps the first state that was sent: all after it is a change', () => {
+  const browser = browserHere();
+  const book = new LayoutBook(browser.tab().all, () => 1);
+  sentIn(book, 'a', 'bcd', null);
+  expect(partsOf(browser, 'a')).toEqual(['d', '', 'd', 'bc']);
+  browser.on.room = 2.5 * LONG;
+  const longer = { ...large('a', 'e'), page: 'e'.repeat(1.2 * LONG) };
+  book.put('a', longer);
+  expect(partsOf(browser, 'a')).toEqual(['e', '', 'b', '']);
+  // The first request has arrived, and another device has given it a name.
+  book.take({ id: 'a', rev: 2, value: large('New', 'b'), at: 2 }, null);
+  expect(book.row('a')!.value).toEqual({ ...longer, name: 'New' });
+});
+
+test('a row for which only the request says that there is something to send keeps it', () => {
+  const browser = browserHere();
+  const book = new LayoutBook(browser.tab().all, () => 1);
+  // Changed and changed back, and removed before the server had it.
+  sentIn(book, 'a', 'b-');
+  sentIn(book, 'b', 'c', null);
+  book.put('b', null);
+  // What the person has set, on a device that the server has never answered.
+  const person = { version: 1, settings: { notes: { text: 'n'.repeat(LONG) } } };
+  book.put('person', person);
+  book.sending(book.row('person')!);
+  browser.on.room = 0;
+  book.put('c', large('c', 'x'));
+  const rows = rowsIn(browser);
+  expect(['a', 'b', 'person'].map((id) => 'sent' in rows[`row/${id}`])).toEqual([true, true, true]);
+  expect([rows['row/a'].sentBefore, book.isLost]).toEqual([undefined, true]);
+});
+
+test('an earlier version does not take the room of the change', () => {
+  const browser = browserHere();
+  let now = 1;
+  const book = new LayoutBook(browser.tab().all, () => now);
+  book.put('a', large('a', 'b'));
+  now += 5 * 3_600_000;
+  browser.on.room = 2.5 * LONG;
+  book.put('a', { ...large('a', 'c'), page: 'c'.repeat(1.6 * LONG) });
+  expect(rowsIn(browser)['row/a'].value.page[0]).toBe('c');
+  expect([[...browser.all.keys()], book.isLost, book.earlier('a').length]).toEqual([['row/a'], true, 1]);
+  // Of two that wait the change is tried first too.
+  browser.on.isFull = true;
+  book.put('b', large('b', 'd'));
+  browser.on.isFull = false;
+  browser.on.room = 3.2 * LONG;
+  book.put('b', large('b', 'e'));
+  expect([...browser.all.keys()]).toEqual(['row/a', 'row/b']);
+});
+
+test('what a full browser has forgotten of a request does not matter to its answer', async () => {
+  const server = layoutServer();
+  const browser = browserHere();
+  const page = device(server, browser);
+  await page.after(1000);
+  const main = page.chart('main');
+  main.set(volume(1));
+  await page.after(2000);
+  const id = page.store.state.open!;
+  browser.on.room = 0;
+  let answer = () => {};
+  server.on.wait = () => new Promise<void>((resolve) => (answer = resolve));
+  main.set(volume(2));
+  await page.after(1000);
+  main.set(volume(3));
+  server.on.wait = () => Promise.resolve();
+  answer();
+  await settled();
+  await page.after(3000);
+  const { value } = server.rows.get(id)! as { value: any };
+  expect([value.charts.main.settings.volume.height, page.store.state.saving, page.errors]).toEqual([3, 'saved', []]);
+});

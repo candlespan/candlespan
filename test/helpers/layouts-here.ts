@@ -18,7 +18,14 @@ import { FakeClock } from './fake-clock.ts';
 export function browserHere(before?: LayoutsHere['before']) {
   const [all, last] = [new Map<string, string>(), new Map<string, string>()];
   const tabs = new Set<() => void>();
-  const on = { isFull: false };
+  /** `room`: characters of names and texts. As in a real browser a text that is not longer than the one before is taken in any case. */
+  const on = { isFull: false, room: Infinity };
+  const used = () => [...all].reduce((sum, [name, text]) => sum + name.length + text.length, 0);
+  const isTaken = (name: string, text: string | null) => {
+    const before = all.get(name)?.length ?? -name.length;
+    const more = (text?.length ?? 0) - before;
+    return more <= 0 || used() + more <= on.room;
+  };
   const put = (map: Map<string, string>, name: string, text: string | null) =>
     void (text === null ? map.delete(name) : map.set(name, text));
   const tab = (): LayoutsHere => {
@@ -35,7 +42,7 @@ export function browserHere(before?: LayoutsHere['before']) {
         names: () => [...all.keys()],
         read: (name) => all.get(name) ?? null,
         write(name, text) {
-          if (on.isFull) throw new DOMException('full', 'QuotaExceededError');
+          if (on.isFull || !isTaken(name, text)) throw new DOMException('full', 'QuotaExceededError');
           put(all, name, text);
           for (const each of tabs) if (each !== hears) each();
         },

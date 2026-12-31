@@ -206,7 +206,8 @@ export class EditorSession {
   openTheirs(): void {
     const { id, around } = this;
     const unsaved = id && around.scripts.state.unsaved[id];
-    if (!unsaved) return;
+    // It can be gone since then too. Then there is only the text of here.
+    if (!unsaved || !this.stored) return;
     this.deleted = null;
     this.aside = { id, ...unsaved };
     this.outcome = null;

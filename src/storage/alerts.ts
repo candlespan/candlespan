@@ -31,7 +31,12 @@ const isSameWait = (a: Alert, b: Alert) =>
   a.bar?.open === b.bar?.open;
 
 /** One row for each feed, and one transaction for each change: of two tabs that see the same price only one lets an alert fire. */
-export function alertsIn(user: string, feed: string, table: LocalTable = tableOf(user)): AlertsHere {
+export function alertsIn(
+  user: string,
+  feed: string,
+  table: LocalTable = tableOf(user),
+  now: () => number = Date.now,
+): AlertsHere {
   const key: RowKey = [KIND, feed];
   // A tab does not hear itself.
   const own = new Set<() => void>();
@@ -43,15 +48,17 @@ export function alertsIn(user: string, feed: string, table: LocalTable = tableOf
   ): Promise<AlertList | null> => {
     const answer = await table.change(async (rows) => {
       const row = rowOf(await rows.get(key));
+      // Not from 1 on: when somebody has cleared the data, the open tabs still know the number of before, and a lower one is old for them.
+      const rev = Math.max(row.rev + 1, now());
       const next = change(
         row.alerts.find((each) => each.id === id),
-        row.rev + 1,
+        rev,
       );
       if (next === undefined) {
         return null;
       }
       const others = row.alerts.filter((each) => each.id !== id);
-      const written: Row = { rev: row.rev + 1, alerts: next ? [...others, next] : others };
+      const written: Row = { rev, alerts: next ? [...others, next] : others };
       rows.put(key, written);
       return written;
     });

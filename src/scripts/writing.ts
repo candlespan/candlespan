@@ -48,6 +48,8 @@ export class ScriptWriting implements ScriptEditing {
   private readonly examples = new Map<ScriptId, string>();
   /** Texts of tabs that are gone. */
   private readonly arrived = new Set<ScriptId>();
+  /** Those that a list has had since their save began. */
+  private readonly seen = new Set<ScriptId>();
 
   constructor(private readonly around: WritingAround) {
     this.kept = new KeptTexts(around);
@@ -73,6 +75,7 @@ export class ScriptWriting implements ScriptEditing {
 
   /** The list is another one. A text that arrived can be stored already: its page ended before it knew. */
   listed(): void {
+    for (const id of this.saves.keys()) if (this.around.storedOf(id)) this.seen.add(id);
     for (const id of this.arrived) {
       const source = this.unsaved[id]?.source;
       if (source !== undefined && (source !== this.around.storedOf(id)?.source || this.saves.has(id))) continue;
@@ -224,6 +227,7 @@ export class ScriptWriting implements ScriptEditing {
 
   private async saveNow(id: ScriptId, text: UnsavedText, trial: Trial): Promise<SaveResult> {
     const stored = this.around.storedOf(id);
+    this.seen.delete(id);
     const result = await this.asks<SaveResult>(id, (saving, around) =>
       saving.saveScript({ id, text, stored, trial }, around),
     );
@@ -233,9 +237,10 @@ export class ScriptWriting implements ScriptEditing {
     const now = this.unsaved[id];
     if (now) this.keep(id, now.source === text.source ? null : { source: now.source, basedOn: script.versionId });
     const listed = this.around.storedOf(id)?.versionId;
+    const isGone = listed === undefined && this.seen.has(id);
     this.around.put(script);
     // A list has brought something else meanwhile, or that it was deleted. That can be newer than this answer.
-    if (listed !== stored?.versionId && listed !== script.versionId) this.around.reload();
+    if (isGone || (listed !== stored?.versionId && listed !== script.versionId)) this.around.reload();
     return result;
   }
 

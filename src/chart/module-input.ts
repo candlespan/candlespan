@@ -118,7 +118,9 @@ export class ModuleInput {
 
   /** One that opens the menus takes the place of the one before. */
   addMenu(part: MenuPart | MenuRules, module: PartOwner, controls: ChartController): () => void {
-    const added = [part, module] as const;
+    // A module can add the same one with each change. It has it once, as before.
+    const there = [...this.parts].find(([each, owner]) => each === part && owner === module);
+    const added = there ?? ([part, module] as const);
     this.parts.add(added);
     if (OURS in part && part[OURS] === 'menus') (this.menus = part as OwnMenus).start(this, controls);
     return () => {

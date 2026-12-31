@@ -338,3 +338,23 @@ test('two modules add the same items: when one leaves, those of the other one st
   await expect(item(page, 'Ours')).toHaveCount(1);
   expect(await errors(page)).toEqual([]);
 });
+
+test('a module that adds the same items again with each change has them once', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    const { harness } = window;
+    const part = { items: () => ({ items: [{ key: 'ours', label: 'Ours', run() {} }] }) };
+    const ours = {
+      name: 'ours',
+      attach({ addMenu, watch }: ModuleChart) {
+        addMenu(part);
+        watch(() => void addMenu(part));
+      },
+    };
+    window.chart = harness.mount({ chart: { modules: [ours, harness.contextMenu()] } });
+  });
+  await expectCandles(page);
+  await rightClick(page, 200, 380);
+  await expect(item(page, 'Ours')).toHaveCount(1);
+  expect(await errors(page)).toEqual([]);
+});

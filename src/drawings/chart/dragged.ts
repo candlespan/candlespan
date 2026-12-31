@@ -46,9 +46,10 @@ export function gripAt(
   free = false,
 ): Grip | null {
   const found = points.map(({ time, interval }) => places.indexOf(time, interval));
-  const by = level ? 0 : (handle?.[0] ?? found.findIndex(Boolean));
+  const by = level ? 0 : (handle?.[0] ?? Math.max(0, found.findIndex(Boolean)));
   const place = found[by];
-  if (!place && !level) {
+  // All of a box that goes on can be moved up and down, also while no corner of it is loaded.
+  if (!place && !level && handle !== null) {
     return null;
   }
   const grip = {
@@ -79,14 +80,14 @@ export function dragged(
     return Number.isFinite(price) ? points.map((point) => ({ ...point, price })) : null;
   }
   const here = places.indexOf(held.time, held.interval);
-  if (!here) {
+  if (!here && handle !== null) {
     return null;
   }
   // Of a whole line only the pointer is kept in the pane: its first point can lie outside.
   const pointer = inPane(at, frame);
   const { x, y } =
     handle === null ? { x: pointer.x + dx, y: pointer.y + dy } : inPane({ x: at.x + dx, y: at.y + dy }, frame);
-  const wanted = frame.index(x) - here.index;
+  const wanted = here ? frame.index(x) - here.index : 0;
   // A start that is not loaded cannot go along: a box that has one only goes up and down.
   const bars = handle !== null || points.every(({ time, interval }) => places.indexOf(time, interval)) ? wanted : 0;
   if (handle !== null) {
@@ -98,7 +99,7 @@ export function dragged(
         ? level.price
         : (heldPrice(frame.index(x), { y, magnet: at.magnet }, frame) ?? priceAt(y));
     // At its own bar it keeps its time, which can be one within that bar.
-    const next = bars ? pointAt(here.index + bars, price, places, series) : { ...held, price };
+    const next = bars ? pointAt(here!.index + bars, price, places, series) : { ...held, price };
     if (!next) {
       return null;
     }

@@ -4,7 +4,7 @@ import type { Drawn } from '../../src/chart/pane-frame.ts';
 import type { DrawingsApi } from '../../src/drawings.ts';
 import { nextFrame } from './chart-setup.ts';
 import { bar, button, fromMenu, lines, mountDrawings } from './drawings-setup.ts';
-import { drag } from './input-setup.ts';
+import { at, drag } from './input-setup.ts';
 import { errors } from './modules-setup.ts';
 import type { MountOptions } from './page.ts';
 
@@ -165,6 +165,49 @@ test('the list: pick, hide, lock, copy, and delete all but the locked one', asyn
   await rows.getByRole('button', { name: /^Delete: / }).click();
   await expect(list(page)).toContainText('No drawings');
   // The focus is still in the list.
+  await expect(list(page)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(list(page)).toHaveCount(0);
+  expect(await errors(page)).toEqual([]);
+});
+
+test('"Lock all" of the list locks and unlocks, and a line that is drawn after "Hide all" stays', async ({ page }) => {
+  await drawLine(page);
+  await page.getByRole('button', { name: 'List of drawings' }).click();
+  const [lockAll, hideAll] = ['Lock all', 'Hide all'].map((name) => list(page).getByRole('button', { name }));
+  await lockAll!.click();
+  await expect(lockAll!).toHaveAttribute('aria-pressed', 'true');
+  const lock = list(page).getByRole('button', { name: /^Lock: / });
+  await expect(lock).toHaveAttribute('aria-pressed', 'true');
+  await wait(page);
+  // One that is not locked, and it is not all any more.
+  await lock.click();
+  await expect(lockAll!).toHaveAttribute('aria-pressed', 'false');
+  await wait(page);
+  await hideAll!.click();
+  await expect(hideAll!).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await button(page).click();
+  await drag(page, [300, 350], [500, 250]);
+  await expect(bar(page)).toBeVisible();
+  await page.getByRole('button', { name: 'List of drawings' }).click();
+  await expect(list(page).getByRole('listitem')).toHaveCount(2);
+  await expect(hideAll!).toHaveAttribute('aria-pressed', 'true');
+  // It is seen without being selected: a press on it selects it.
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => (window.chart.chart.modules as unknown as { drawings: DrawingsApi }).drawings.select(null));
+  await expect(bar(page)).toHaveCount(0);
+  await page.mouse.click(...(await at(page, 400, 300)));
+  await expect(bar(page)).toBeVisible();
+  expect(await errors(page)).toEqual([]);
+});
+
+test('an undo that takes the last line away leaves the focus in the list', async ({ page }) => {
+  await drawLine(page);
+  await page.getByRole('button', { name: 'List of drawings' }).click();
+  await list(page).getByRole('button', { name: 'Lock all' }).focus();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(list(page)).toContainText('No drawings');
   await expect(list(page)).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(list(page)).toHaveCount(0);

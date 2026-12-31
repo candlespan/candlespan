@@ -113,6 +113,7 @@ export const ko: Language = Object.freeze({
     'No drawings': '드로잉 없음',
     'Starts before the bars that are loaded': '불러온 봉보다 이전에 시작',
     'Hide all': '모두 숨기기',
+    'Lock all': '모두 잠금',
     'Hide all drawings': '모든 드로잉 숨기기',
     'Delete all': '모두 삭제',
     'Delete all drawings of this symbol? Locked ones stay.':

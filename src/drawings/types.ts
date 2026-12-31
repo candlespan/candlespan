@@ -74,7 +74,7 @@ export interface DrawingsNow<T extends AnyTool = AnyTool> {
   /** Of the last 100 changes in this symbol, until the page ends. */
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  /** This chart shows only the selected one. It is never saved, and ends with the next new drawing. */
+  /** This chart shows only the selected one, and those that were drawn in it since. It is never saved. */
   readonly allHidden: boolean;
 }
 
@@ -138,6 +138,9 @@ export interface DrawingsApi<T extends AnyTool = AnyTool> {
   remove(drawing: DrawingRef): void;
   /** All of this symbol but those that are locked, in one step of the undo. It does not ask. */
   removeAll(): void;
+  /** All of this symbol, in one step of the undo. A new one is not locked. */
+  lockAll(isOn: boolean): void;
+  /** Those that are there now, of every symbol, in this chart. Again with `true`: also those that were drawn since. */
   hideAll(isOn: boolean): void;
   /** Selects it and opens our form with its exact prices and times. Null closes the form. Throws for a drawing that is not there. */
   edit(drawing: DrawingRef | null): void;

@@ -113,6 +113,7 @@ export const ptBR: Language = Object.freeze({
     'No drawings': 'Nenhum desenho',
     'Starts before the bars that are loaded': 'Começa antes dos candles carregados',
     'Hide all': 'Ocultar todos',
+    'Lock all': 'Bloquear todos',
     'Hide all drawings': 'Ocultar todos os desenhos',
     'Delete all': 'Excluir todos',
     'Delete all drawings of this symbol? Locked ones stay.':

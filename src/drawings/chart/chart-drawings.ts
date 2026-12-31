@@ -76,6 +76,8 @@ export class ChartDrawings {
     allHidden: false,
   };
   private isAllHidden = false;
+  /** Drawn here since then, so they are seen. */
+  private readonly sinceHidden = new Set<string>();
   private changing = 0;
   private hasSaid = false;
   private readonly listeners = new Set<() => void>();
@@ -145,7 +147,10 @@ export class ChartDrawings {
       const isSelected = stored.key === this.selected;
       if (
         !tool ||
-        (!isSelected && (this.isAllHidden || stored.hidden || (this.interval && isAwayOn(stored.upTo, this.interval))))
+        (!isSelected &&
+          ((this.isAllHidden && !this.sinceHidden.has(stored.key)) ||
+            stored.hidden ||
+            (this.interval && isAwayOn(stored.upTo, this.interval))))
       ) {
         return [];
       }
@@ -279,11 +284,10 @@ export class ChartDrawings {
       ...(upTo && { upTo }),
       ...(lastBar && { lastBar }),
     };
-    this.together(() => {
-      // Or the new one would vanish at once.
-      this.isAllHidden = false;
-      this.commit([[added.key, added]]);
-    });
+    if (this.isAllHidden) {
+      this.sinceHidden.add(added.key);
+    }
+    this.commit([[added.key, added]]);
     return added;
   }
 
@@ -369,9 +373,18 @@ export class ChartDrawings {
     }
   }
 
+  /** In one step of the undo. Not those that nobody sees because their tool is missing. */
+  lockAll(isOn: boolean): void {
+    // Only those that change: another chart can have changed the others since, and then an undo would be refused.
+    const all = this.ofSymbol().filter((drawing) => this.toolOf(drawing) && Boolean(drawing.locked) !== isOn);
+    this.commit(all.map(({ locked: _, ...rest }) => [rest.key, { ...rest, ...(isOn && { locked: true }) }]));
+  }
+
+  /** Those that are there now. */
   hideAll(isOn: boolean): void {
     this.together(() => {
       this.isAllHidden = isOn;
+      this.sinceHidden.clear();
       if (isOn) {
         this.select(null);
       }

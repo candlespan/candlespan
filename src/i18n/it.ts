@@ -113,6 +113,7 @@ export const it: Language = Object.freeze({
     'No drawings': 'Nessun disegno',
     'Starts before the bars that are loaded': 'Inizia prima delle candele caricate',
     'Hide all': 'Nascondi tutto',
+    'Lock all': 'Blocca tutto',
     'Hide all drawings': 'Nascondi tutti i disegni',
     'Delete all': 'Elimina tutto',
     'Delete all drawings of this symbol? Locked ones stay.':

@@ -113,6 +113,7 @@ export const de: Language = Object.freeze({
     'No drawings': 'Keine Zeichnungen',
     'Starts before the bars that are loaded': 'Beginnt vor den geladenen Kerzen',
     'Hide all': 'Alle ausblenden',
+    'Lock all': 'Alle sperren',
     'Hide all drawings': 'Alle Zeichnungen ausblenden',
     'Delete all': 'Alle löschen',
     'Delete all drawings of this symbol? Locked ones stay.':

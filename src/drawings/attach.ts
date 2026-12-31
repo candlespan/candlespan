@@ -254,6 +254,7 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
         toBack: (drawing) => own.moveTo('back', wanted(drawing).key),
         remove: (drawing) => own.remove(keyOf(drawing)),
         removeAll: () => own.removeAll(),
+        lockAll: (isOn) => own.lockAll(isOn),
         hideAll: (isOn) => own.hideAll(isOn),
         edit(drawing) {
           if (drawing === null) {

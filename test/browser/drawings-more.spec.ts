@@ -138,7 +138,7 @@ test('stored drawings with a time or a limit that nobody can read: the list and 
   const list = page.locator('[data-part=drawing-list]');
   await expect(list.getByRole('listitem')).toHaveCount(1);
   await expect(list).not.toContainText('soon');
-  await list.getByRole('button', { name: 'Lock' }).click();
+  await list.getByRole('button', { name: /^Lock: / }).click();
   expect(await all()).toMatchObject([{ key: 'a', upTo: 'soon', locked: true }, { key: 'lost' }]);
   await list.getByRole('button', { name: /^Trend line/ }).click();
   await fromMenu(page, 'Settings');

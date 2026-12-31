@@ -64,6 +64,15 @@ for (const chart of [{ input: { priceAxis: false } }, { priceAxis: false }, { in
     expect(await now(page)).toEqual(range);
     await page.evaluate(() => window.chart.chart.update({ grid: { vertical: true } }));
     expect(await now(page)).toEqual(range);
+    // Other changes of the same groups. A trader still cannot scale.
+    await page.evaluate((chart) => {
+      const { input = {}, priceAxis = {} } = chart as { input?: object | false; priceAxis?: object | false };
+      window.chart.chart.update({
+        input: input && { ...input, wheel: false },
+        priceAxis: priceAxis && { format: (price) => price.toFixed(1) },
+      });
+    }, chart);
+    expect(await now(page)).toEqual(range);
     expect(await errors(page)).toEqual([]);
   });
 }

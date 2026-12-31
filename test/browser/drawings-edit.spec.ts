@@ -67,6 +67,42 @@ test('color, width, style and extension of the selected line, and all of it back
   expect(await errors(page)).toEqual([]);
 });
 
+test('an arrow that is held on a slider of the colors is one step of the undo, also when Escape closes them meanwhile', async ({
+  page,
+}) => {
+  await drawLine(page);
+  const colorOf = async () => (await inputs(page))!.color;
+  const colors = [await colorOf()];
+  const hold = async (key: string) => {
+    for (let i = 0; i < 6; i++) await page.keyboard.down(key);
+    expect(colors).not.toContain(await colorOf());
+    colors.push(await colorOf());
+  };
+  await control(page, /^Color: /).press('Enter');
+  await page.getByRole('slider', { name: 'Hue' }).focus();
+  await hold('ArrowLeft');
+  await page.keyboard.up('ArrowLeft');
+  await hold('ArrowLeft');
+  // Nothing tells that the first one went up, as on a Mac with Cmd.
+  await page.getByRole('slider', { name: 'Hue' }).evaluate((slider) => {
+    const down = { key: 'ArrowUp', bubbles: true, cancelable: true };
+    for (const repeat of [false, true]) slider.dispatchEvent(new KeyboardEvent('keydown', { ...down, repeat }));
+  });
+  colors.push(await colorOf());
+  await page.keyboard.up('ArrowLeft');
+  await hold('ArrowRight');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('slider')).toHaveCount(0);
+  await page.keyboard.up('ArrowRight');
+  expect(await colorOf()).toBe(colors.at(-1));
+  await expect(control(page, /^Color: /)).toBeFocused();
+  for (const color of colors.slice(0, -1).reverse()) {
+    await page.keyboard.press('Control+z');
+    expect(await colorOf()).toBe(color);
+  }
+  expect(await errors(page)).toEqual([]);
+});
+
 test('a deleted line is back with the button, and the wheel in the bar moves no chart', async ({ page }) => {
   await drawLine(page);
   const before = await lines(page);

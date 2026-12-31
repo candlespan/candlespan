@@ -50,7 +50,7 @@ const within = (value: number, most: number) => Math.max(0, Math.min(most, value
 
 /**
  * Colors to choose from in a small dialog: a palette, where a press picks and closes, and below it any other color, by hand
- * or by its code. `input` comes with every color on the way, `done` at the end of a drag or with a key. `host` and
+ * or by its code. `input` comes with every color on the way, `done` at the end of a drag or when a key goes up. `host` and
  * `close` are as those of `smallDialog`.
  */
 export function openColorPicker(
@@ -167,16 +167,27 @@ export function openColorPicker(
     });
     element.addEventListener('pointermove', (event) => element.hasPointerCapture(event.pointerId) && follow(event));
     element.addEventListener('lostpointercapture', on.done);
+    let isMoving = false; // with a key
+    const finishKey = () => {
+      if (isMoving) on.done();
+      isMoving = false;
+    };
     element.addEventListener('keydown', (event) => {
       const by = event.shiftKey ? 10 : 1;
       const way = { ArrowRight: [by, 0], ArrowLeft: [-by, 0], ArrowUp: [0, by], ArrowDown: [0, -by] }[event.key];
       if (!way) return;
       event.preventDefault();
+      // A Mac tells of no key that goes up while Cmd is down.
+      if (!event.repeat) finishKey();
+      isMoving = true;
       step(way[0]!, way[1]!);
-      on.done();
     });
+    element.addEventListener('keyup', ({ key }) => key.startsWith('Arrow') && finishKey());
     element.addEventListener('focus', () => (element.style.outline = '2px solid var(--candlespan-ring)'));
-    element.addEventListener('blur', () => (element.style.outline = 'none'));
+    element.addEventListener('blur', () => {
+      element.style.outline = 'none';
+      finishKey();
+    });
     element.style.outlineOffset = '2px';
     return { element, thumb };
   };

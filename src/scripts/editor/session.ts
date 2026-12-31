@@ -92,10 +92,11 @@ export class EditorSession {
     this.isFallback = next === undefined;
   }
 
-  /** A text from a file (`isForeign`), a script of the broker (`copiedFrom`), or an example: as a new script that is not saved, or the one that has this text already. */
+  /** A text from a file (`isForeign`), a script of the broker (`copiedFrom`), or an example: as a new script that is not saved, or the one that shows this text already. */
   openText(source: string, isForeign = false, copiedFrom: string | null = null): void {
     const { scripts } = this.around;
-    const there = scripts.state.scripts.find((each) => each.source === source && each.author === undefined);
+    const { scripts: all, unsaved } = scripts.state;
+    const there = all.find((each) => each.source === source && each.author === undefined && !unsaved[each.id]);
     if (there) return this.open(there.id);
     this.leave();
     this.begin(scripts.create(source, this.isUntouched(source)), isForeign, copiedFrom);

@@ -58,16 +58,18 @@ const parsed = (text: string | null): unknown => {
 };
 
 /**
- * An old row of a full browser, when the storage has something later that finds no room. It must not count over that after a reload. Null: a layout
- * without a number would look like a change of here, and the storage gives it again. Of the person the storage counts in any case.
+ * What an old row of a full browser can be, the best first, when the storage has something later that finds no room. It must not count over that
+ * after a reload, so it is no change any more. One that the storage has never answered gets 0 as its number, which is before all that the
+ * storage gives. If that finds no room either, a layout goes, and the storage gives it again. Of the person a row stays, or what charts had
+ * before there were layouts would come in once more.
  */
-function settled(id: string, text: string): string | null {
+function settled(id: string, text: string): readonly (string | null)[] {
   const row = rowIn(id, text);
-  if (!row || !isUnsent(row) || (id === PERSON && row.rev === undefined)) {
-    return text;
+  if (!row || !isUnsent(row)) {
+    return [];
   }
-  const { value, at, rev, isGiven } = row;
-  return rev === undefined ? null : textOf({ value, at, rev, isGiven });
+  const { value, at, rev = 0, isGiven } = row;
+  return [textOf({ value, at, rev, isGiven }), id === PERSON ? textOf({ value: NOTHING, at, rev }) : null];
 }
 
 /** Keeps in the page what the browser does not take, and tries it again with each write. */
@@ -125,16 +127,16 @@ class Texts implements TextsHere {
     }
   }
 
-  /** Puts something smaller below a text that waits for room. */
-  putBelow(name: string, smaller: (stored: string) => string | null): void {
+  /** Puts the first one of these that finds room below a text that waits for room. */
+  putBelow(name: string, smaller: (stored: string) => readonly (string | null)[]): void {
     const waiting = this.missing.get(name);
     const stored = this.stored(name);
     if (!waiting || stored === null) {
       return;
     }
-    const text = smaller(stored);
-    if (text !== stored && this.takes(name, text)) {
-      this.missing.set(name, { text: waiting.text, base: text });
+    const base = smaller(stored).find((text) => this.takes(name, text));
+    if (base !== undefined) {
+      this.missing.set(name, { text: waiting.text, base });
     }
   }
 

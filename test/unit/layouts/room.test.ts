@@ -2,6 +2,7 @@
 // remembers of its requests.
 import { expect, test } from 'vitest';
 import { LayoutBook } from '../../../src/layouts/book.ts';
+import type { SavedChart } from '../../../src/module-apis.ts';
 import { browserHere, device, heightOf, layoutServer, pageOf, settled, volume } from '../../helpers/layouts-here.ts';
 
 const LONG = 1000;
@@ -228,12 +229,12 @@ test('an older change that no later one has reached the server with stays in a f
   book.put('a', { ...large('a', 'c'), page: 'c'.repeat(5 * LONG) });
   expect(rowsIn(browser)['row/a'].value).toEqual(JSON.parse(old!).value);
   expect(partsOf(browser, 'a').slice(0, 2)).toEqual(['b', '-']);
-  // Of the person the server counts over a row without a number, so that one can stay.
+  // The person: with nothing in it if the number finds no room, so what charts had before there were layouts does not come in again.
   book.take(
     { id: 'person', rev: 1, value: { version: 1, settings: { notes: { text: 'n'.repeat(LONG) } } }, at: 1 },
     book.row('person'),
   );
-  expect(rowsIn(browser)['row/person'].value).toEqual(person);
+  expect(rowsIn(browser)['row/person']).toEqual({ value: { version: 1, settings: {} }, at: 1, rev: 0 });
 });
 
 test('the same for what belongs to the person, once the server has had it', () => {
@@ -251,4 +252,34 @@ test('the same for what belongs to the person, once the server has had it', () =
   const next = new LayoutBook(browser.tab().all, () => 1);
   next.takeAll([{ id: 'person', rev: 2, value: person('c', LONG), at: 1 }], next.rows);
   expect([next.row('person')!.value, next.unsent]).toEqual([person('c', LONG), []]);
+});
+
+test('a drawing that was deleted in a full browser before the first answer of the server stays deleted after a reload', async () => {
+  const drawn = (...keys: string[]) => ({ person: { drawings: { all: keys.map((key) => ({ key })) } } }) as SavedChart;
+  // `isAsked`: the first state was on its way, so there is room for the number.
+  for (const isAsked of [false, true]) {
+    const server = layoutServer();
+    // The chart had them before there were layouts.
+    const browser = browserHere(() => ({ saved: drawn('a', 'b'), last: null }));
+    const page = device(server, browser);
+    await page.store.ready();
+    const main = page.chart('main');
+    main.set(volume(0.4));
+    if (isAsked) {
+      server.on.loses = 'request';
+      await page.store.flush();
+      server.on.loses = null;
+    }
+    browser.on.room = 0;
+    main.set({ person: { ...drawn('b').person, notes: { text: 'n'.repeat(5 * LONG) } } } as never);
+    expect(await page.store.flush()).toBe(0);
+    page.store.destroy();
+    browser.on.room = Infinity;
+    const next = device(server, browser);
+    await next.store.ready();
+    const again = next.chart('main');
+    expect(await next.store.flush()).toBe(0);
+    expect(again.own.saved.person).toMatchObject(drawn('b').person!);
+    expect(server.rows.get('person')!.value).toMatchObject({ settings: { drawings: { all: [{ key: 'b' }] } } });
+  }
 });

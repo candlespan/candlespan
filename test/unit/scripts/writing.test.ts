@@ -312,11 +312,47 @@ describe('a list comes before the answer to a save', () => {
       const now = listed(script);
       if (now) scripts.set(before.id, now);
       else scripts.delete(before.id);
+      writing.listed();
       return 'done';
     });
     writing.write(before.id, sourceOf());
     expect((await writing.save(before.id, trial)).type).toBe('saved');
     expect(around.reload).toHaveBeenCalledTimes(times);
+  });
+
+  test('a new script has come in one list and was gone in the next: the list is asked for again', async () => {
+    const { writing, save, scripts, around } = setup();
+    // As the page does it.
+    vi.mocked(around.put).mockImplementation((script) => {
+      scripts.set(script.id, script);
+      writing.listed();
+    });
+    const id = writing.create(sourceOf());
+    save.mockImplementationOnce(async (script) => {
+      scripts.set(id, script);
+      writing.listed();
+      scripts.delete(id);
+      writing.listed();
+      return 'done';
+    });
+    expect((await writing.save(id, trial)).type).toBe('saved');
+    expect(around.reload).toHaveBeenCalledTimes(1);
+    // Nothing of that is left for the next one.
+    scripts.delete(id);
+    writing.write(id, sourceOf({ name: "'Other'" }), 'deleted');
+    save.mockImplementationOnce(async () => 'done');
+    await writing.save(id, trial);
+    expect(around.reload).toHaveBeenCalledTimes(1);
+  });
+
+  test('it does not have the new script yet: that is enough', async () => {
+    const { writing, save, around } = setup();
+    save.mockImplementationOnce(async () => {
+      writing.listed();
+      return 'done';
+    });
+    await writing.save(writing.create(sourceOf()), trial);
+    expect(around.reload).not.toHaveBeenCalled();
   });
 
   test('it has a newer version than the answer: that one stays', async () => {

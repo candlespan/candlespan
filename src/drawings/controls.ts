@@ -1,5 +1,6 @@
 import { actionButton, type ActionContent } from '../controls/action-button.ts';
 import { setKind } from '../controls/capsule.ts';
+import { createPressGuard } from '../controls/meant.ts';
 import { menuInRow, type MenuButtonContent } from '../controls/menu-button.ts';
 import type { MenuItem } from '../controls/menu.ts';
 import type { ControlPlace } from '../controls/place.ts';
@@ -9,6 +10,7 @@ import type { ChartState } from '../types.ts';
 import { createBar } from './bar.ts';
 import { WARNING } from './chart/changed-prices.ts';
 import type { ChartDrawings } from './chart/chart-drawings.ts';
+import { createFinish } from './finish.ts';
 import { groupsOf, type ToolGroup } from './groups.ts';
 import { HIDDEN, KEEP, LIST, MAGNET } from './icons.ts';
 import type { DrawingSettings } from './attach.ts';
@@ -40,6 +42,7 @@ export function createControls(
   panels: Panels,
   state: () => Pick<ChartState, 'theme'>,
   changed: () => void,
+  finishDrawing: () => void,
 ): (options: Required<DrawingsLiveOptions>) => void {
   const { addElement, text, settings } = chart;
   let buttons: readonly {
@@ -49,6 +52,9 @@ export function createControls(
   }[] = [];
   let at: string | undefined; // the row that they are for
   let bar: ReturnType<typeof createBar> | undefined;
+  // The bar comes to the place of the button "Finish".
+  const guard = createPressGuard();
+  let finish: ReturnType<typeof createFinish> | undefined;
   let left: (ToolBar & { hasRoom: boolean; remove(): void }) | null = null;
   const used = new Map<string, string>(); // the last tool of each group, which its button shows
 
@@ -261,13 +267,18 @@ export function createControls(
     const isMenu = inRow && available.length > 1;
     menu.show(isMenu ? menuOf(available) : null, place);
     showButtons(inRow ? rowOf(isMenu ? [] : available) : [], place, `${place} ${isMenu}`);
+    if (canChange && drawings.byHand?.canFinish) {
+      (finish ??= createFinish(chart, drawings, guard, finishDrawing)).show();
+    } else {
+      finish?.hide();
+    }
     const { selected } = drawings.state;
     const shown = drawings.state.drawings.find(({ drawing }) => drawing.key === selected);
     const tool = shown && drawings.toolOf(shown.drawing);
     if (!canChange || !tool) {
       return bar?.hide();
     }
-    bar ??= createBar(chart, drawings, panels);
+    bar ??= createBar(chart, drawings, panels, guard);
     bar.show(shown, tool, inputsOf(tool, shown.drawing.inputs), popoverColors(state().theme).clear(WARNING, 4.5));
   };
 }

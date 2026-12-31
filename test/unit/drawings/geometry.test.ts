@@ -94,6 +94,21 @@ test('the upper and the lower edge of a triangle and of a leaning box, and what 
     [0, 0, 10, 10],
     [0, 20, 10, 30],
   ]);
+  // Any number of corners, here a stop sign from its lower left one on, against the clock.
+  const eight = [
+    [10, 30],
+    [20, 30],
+    [30, 20],
+    [30, 10],
+    [20, 0],
+    [10, 0],
+    [0, 10],
+    [0, 20],
+  ] as const;
+  expect(edgesOf(eight)).toEqual([
+    [0, 10, 10, 0, 20, 0, 30, 10],
+    [0, 20, 10, 30, 20, 30, 30, 20],
+  ]);
   expect(
     [
       [5, 5],

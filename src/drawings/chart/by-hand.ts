@@ -1,11 +1,12 @@
 import type { Frame, Hold, ModuleChart, PointerAt, TakenInput } from '../../module-types.ts';
 import { pointInput } from '../../point-input.ts';
-import type { AnyTool } from '../tools/define.ts';
+import { takes, type AnyTool } from '../tools/define.ts';
 import type { DrawingPoint } from '../types.ts';
-import { EMPTY, isSamePlace, pointOf, type Draft } from './draft.ts';
+import { EMPTY, farFrom, isSamePlace, pointOf, type Draft } from './draft.ts';
 import { inPane, type Scene } from './dragged.ts';
 import { aimOf } from './magnet.ts';
 import { priceStep, toTick } from './points.ts';
+import { FINGER } from './strokes.ts';
 
 export interface ByHandEvents {
   /** Of the last picture. `frame`: the one that a press was read from, if it is another one. Null before the first picture. */
@@ -41,7 +42,7 @@ export class ByHand {
         },
         press: (at, frame) => this.press(at, frame),
         drag: (at, frame) => this.drag(at, frame),
-        cancel: () => this.finish(null),
+        cancel: () => this.close(null),
       }),
     );
     this.say();
@@ -49,7 +50,21 @@ export class ByHand {
 
   end(): void {
     this.taken.end();
-    this.finish(null);
+    this.close(null);
+  }
+
+  /** It has enough points, and could have more. */
+  get canFinish(): boolean {
+    return takes(this.tool, this.draft.set.length);
+  }
+
+  /** With the points that are set. */
+  finish(): void {
+    if (!this.canFinish) {
+      return;
+    }
+    this.taken.end();
+    this.close(this.draft.set);
   }
 
   /** Takes the last point away. False: none is set. */
@@ -121,7 +136,11 @@ export class ByHand {
   private press(at: PointerAt, frame: Frame): void {
     const aimed = at.touch && this.isAimed ? this.cross : null;
     this.letGo();
-    this.set(aimed ?? aimOf(at, this.on.magnet()), frame);
+    if (at.touch && !aimed && this.isOnLast(at, frame)) {
+      this.finish();
+    } else {
+      this.set(aimed ?? aimOf(at, this.on.magnet()), frame);
+    }
     // A finger is nowhere once it is up.
     if (at.touch) {
       this.follow(null);
@@ -225,25 +244,35 @@ export class ByHand {
     this.say();
   }
 
+  /** Whether a finger is on the mark of the last point, where a tap ends the drawing. The bar that it would go to can be farther away, or nearer. */
+  private isOnLast(at: PointerAt, frame: Frame): boolean {
+    const scene = this.on.scene(frame);
+    return this.canFinish && scene !== null && farFrom(this.draft.set.at(-1)!, at, scene) < FINGER / 2;
+  }
+
   private set(at: NonNullable<Draft['next']>, frame?: Frame): void {
     const scene = this.on.scene(frame);
     const { set } = this.draft;
     const last = set.at(-1);
     const point = scene && pointOf(at, last, scene);
-    if (!point || (last && isSamePlace(last, point, scene))) {
+    if (!point) {
       return;
+    }
+    // Also the second click of a double click, or a second Enter.
+    if (last && isSamePlace(last, point, scene)) {
+      return this.finish();
     }
     const points = [...set, point];
     this.draft = { set: points, next: at };
-    if (points.length < this.tool.points) {
+    if (points.length < (this.tool.maxPoints ?? this.tool.points)) {
       this.say();
       return this.on.changed();
     }
     this.taken.end();
-    this.finish(points);
+    this.close(points);
   }
 
-  private finish(points: readonly DrawingPoint[] | null): void {
+  private close(points: readonly DrawingPoint[] | null): void {
     this.tell(null);
     this.on.done(points);
   }

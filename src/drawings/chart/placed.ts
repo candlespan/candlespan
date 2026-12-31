@@ -56,8 +56,8 @@ export function placed(
   if (!pixels.flat().every(Number.isFinite)) {
     return null;
   }
-  const isWhole = points.length === tool.points;
-  const each = Array.from({ length: tool.points }, (_, i) => Math.min(i, points.length - 1));
+  const isWhole = points.length >= tool.points;
+  const each = Array.from({ length: Math.max(tool.points, points.length) }, (_, i) => Math.min(i, points.length - 1));
   const drawing = {
     points: each.map((i) => pixels[i]!),
     prices: each.map((i) => points[i]?.price as number),
@@ -72,14 +72,16 @@ export function placed(
   const drawn: readonly Shape[] = isWhole || points.length > 1 ? tool.shapes(drawing) : [];
   const wanted: readonly Px[] = isWhole && tool.pointsAt ? tool.pointsAt(drawing) : pixels;
   // One without a place, as a price below 0 on a logarithm, could not be dragged. Untyped code can give too few.
-  const seen = wanted.length === tool.points && wanted.flat().every(Number.isFinite) ? wanted : pixels;
+  const seen = wanted.length === pixels.length && wanted.flat().every(Number.isFinite) ? wanted : pixels;
   return {
     strokes: strokesOf(drawn, frame),
     fills: drawn.filter((shape) => 'fill' in shape),
     // One without a place, as a level below 0 on a logarithm, would be under every pointer.
     texts: drawn.flatMap((shape) => ('text' in shape && shape.at.every(Number.isFinite) ? [shape] : [])),
     points: seen,
-    handles: isWhole ? handlesOf(tool).map(([time, price]): Px => [seen[time]![0], seen[price]![1]]) : [],
+    handles: isWhole
+      ? handlesOf(tool, points.length).map(([time, price]): Px => [seen[time]![0], seen[price]![1]])
+      : [],
     approximate: time !== 'none' && found.some((place) => place?.approximate),
   };
 }

@@ -52,8 +52,22 @@ function heightsAt(corners: Corners, x: number): readonly number[] {
 /** Its upper and its lower edge as x0, y0, x1, y1, ... from left to right. */
 export function edgesOf(corners: Corners): readonly [upper: number[], lower: number[]] {
   const places = [...new Set(corners.map(([x]) => x))].sort((a, b) => a - b);
-  const edge = (of: (...heights: number[]) => number) => places.flatMap((x) => [x, of(...heightsAt(corners, x))]);
-  return [edge(Math.min), edge(Math.max)];
+  const numbers = new Map(places.map((x, i) => [x, i]));
+  const upper = places.flatMap((x) => [x, Infinity]);
+  const lower = places.flatMap((x) => [x, -Infinity]);
+  // Each side only at the places that it passes: an ellipse has up to 256 of them.
+  corners.forEach(([x0, y0], i) => {
+    const [x1, y1] = corners[(i + 1) % corners.length]!;
+    const [one, other] = [numbers.get(x0)!, numbers.get(x1)!];
+    for (let place = Math.min(one, other); place <= Math.max(one, other); place++) {
+      const share = x0 === x1 ? 0 : (places[place]! - x0) / (x1 - x0);
+      // The end of one that is upright is the start of the next side.
+      const y = y0 + share * (y1 - y0);
+      upper[2 * place + 1] = Math.min(upper[2 * place + 1]!, y);
+      lower[2 * place + 1] = Math.max(lower[2 * place + 1]!, y);
+    }
+  });
+  return [upper, lower];
 }
 
 export function isInside(corners: Corners, x: number, y: number): boolean {

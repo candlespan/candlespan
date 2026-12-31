@@ -53,6 +53,10 @@ export function createSpeech(
       if (name !== undefined) {
         return later(SOON, `${text(name)}: ${values.time}, ${values.price}`);
       }
+      // Nobody knows yet how many it will have.
+      if (tool.maxPoints !== undefined) {
+        return later(SOON, text('Point {number}: {time}, {price}', values));
+      }
       later(SOON, text('Point {number} of {count}: {time}, {price}', values));
     },
     added({ points: all }, tool) {

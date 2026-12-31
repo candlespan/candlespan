@@ -38,7 +38,7 @@ test('each of our tools is in a group', () => {
     'Notes: callout text',
     'Patterns: elliott-correction elliott-impulse head-and-shoulders xabcd',
     'Positions and measure: long-position measure short-position',
-    'Shapes: rectangle triangle',
+    'Shapes: ellipse path rectangle triangle',
   ]);
   expect(tools).toContain(text);
 });

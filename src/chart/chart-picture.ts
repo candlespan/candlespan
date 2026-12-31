@@ -182,7 +182,7 @@ export class ChartPicture implements Drawable {
     if (inert && parts.some((part) => part.contains(focusedIn(root)))) {
       root.focus({ preventScroll: true });
     }
-    this.elements.container.inert = inert;
+    this.elements.setInert(inert);
     this.rows.setInert(inert);
   }
 

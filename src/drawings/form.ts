@@ -409,8 +409,11 @@ export function openForm(
     addInput(name, input);
   }
   const inputs = lines.length;
-  for (let i = 0; i < tool.points; i++) {
-    addPoint(i, tool, tool.points);
+  // A list of many places would help nobody.
+  if (tool.maxPoints === undefined) {
+    for (let i = 0; i < tool.points; i++) {
+      addPoint(i, tool, tool.points);
+    }
   }
   const points = lines.length;
   addLimit();

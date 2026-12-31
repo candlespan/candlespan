@@ -211,7 +211,7 @@ export class DrawingLayer implements Layer {
   }
 
   private hitOf(
-    { drawing: { key, locked }, tool, isSelected }: InPicture,
+    { drawing: { key, locked, points }, tool, isSelected }: InPicture,
     { distance, handle }: NonNullable<ReturnType<typeof grabbed>>,
   ): Hit {
     const { drawings, chart } = this;
@@ -233,7 +233,7 @@ export class DrawingLayer implements Layer {
       },
       items: () => chart.items(key),
       drag: canDrag
-        ? (at) => holdDrawing(drawings, key, handle === null ? null : handlesOf(tool)[handle]!, at)
+        ? (at) => holdDrawing(drawings, key, handle === null ? null : handlesOf(tool, points.length)[handle]!, at)
         : undefined,
     };
   }

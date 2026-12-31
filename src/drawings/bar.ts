@@ -94,6 +94,7 @@ export function createBar(
   { main, text }: Pick<ModuleChart, 'main' | 'text'>,
   drawings: ChartDrawings,
   panels: Pick<Panels, 'edit'>,
+  here: Pick<ReturnType<typeof createPressGuard>, 'meant'>,
 ): { show(shown: ShownDrawing, tool: AnyTool, inputs: DrawingInputValues, warning: string): void; hide(): void } {
   const element = shielded(
     null,
@@ -113,6 +114,8 @@ export function createBar(
   );
   beCapsule(element);
   element.addEventListener('wheel', (event) => event.stopPropagation());
+  // The second click of a double click on the button that was here before, "Finish". For the menus too.
+  element.addEventListener('click', (event) => here.meant(event) || event.stopPropagation(), { capture: true });
   const name = shielded(element, 'span', {
     display: 'block',
     padding: '0 4px 0 11px',

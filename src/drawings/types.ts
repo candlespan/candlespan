@@ -1,7 +1,7 @@
 import type { ControlPlace } from '../controls/place.ts';
 import type { LastBar } from '../time/adjusted.ts';
 import type { Interval } from '../types.ts';
-import type { AnyTool, DrawingTool, DrawingInputValues, Several, DrawingInputValuesOf } from './tools/define.ts';
+import type { AnyTool, DrawingTool, DrawingInputValues, ForPoints, DrawingInputValuesOf } from './tools/define.ts';
 
 export interface DrawingPoint {
   /** Of a bar of `interval`, Unix milliseconds UTC. Never a number of a bar: that changes when older bars load. */
@@ -79,10 +79,10 @@ export interface DrawingsNow<T extends AnyTool = AnyTool> {
 /** `interval`: that of the chart if it is missing. */
 export type NewPoint = Omit<DrawingPoint, 'interval'> & Partial<Pick<DrawingPoint, 'interval'>>;
 export type NewDrawing<T extends AnyTool = AnyTool> =
-  T extends DrawingTool<infer Id, infer D, infer N>
+  T extends DrawingTool<infer Id, infer D, infer N, infer M>
     ? {
         readonly tool: Id;
-        readonly points: Several<N, NewPoint>;
+        readonly points: ForPoints<N, M, NewPoint>;
         readonly inputs?: Partial<DrawingInputValuesOf<D>> | undefined;
       }
     : never;
@@ -110,6 +110,8 @@ export interface DrawingsApi<T extends AnyTool = AnyTool> {
   watch(listener: () => void): () => void;
   /** Turns a tool on and gives the focus to the chart. Null turns it off. */
   use(tool: T['id'] | null): void;
+  /** Ends the one that is being drawn with the points that are set, if its tool has `maxPoints` and they are enough. */
+  finish(): void;
   select(drawing: DrawingRef | null): void;
   /**
    * Brings it into the plot, and loads older bars for that. False: they do not reach back so far, or somebody has moved the

@@ -28,6 +28,7 @@ export class PaneElements {
   readonly container = shielded(null, 'div', CONTAINER, { 'data-part': 'elements' });
   private readonly boxes = new Map<PaneElement, HTMLElement>();
   private panes: readonly PaneSource[] = [];
+  private inert = false;
   private arranging = false;
   private calls = 0; // of what shows or hides
   private readonly detach: () => void;
@@ -115,6 +116,14 @@ export class PaneElements {
     this.show(new Map(), 1);
   }
 
+  /** `data-with-input` is for a button of the input itself, one that ends it for example. It goes on getting presses. */
+  setInert(inert: boolean): void {
+    this.inert = inert;
+    for (const [{ element }, box] of this.boxes) {
+      box.inert = inert && !element.matches('[data-with-input]');
+    }
+  }
+
   destroy(): void {
     this.detach();
   }
@@ -141,6 +150,7 @@ export class PaneElements {
         box.append(each.element);
       }
     }
+    this.setInert(this.inert);
     arrange(
       container,
       elements.map((each) => boxes.get(each)!),

@@ -109,6 +109,27 @@ test('many bars at once: the end of the one that was open, and of the last two',
   expect(frame(barsOf(1, 3, 5, 7, 9, 11, 13))).toEqual(['1 closed 2', '4 closed 8', '5 closed 10', '6 open 12']);
 });
 
+test('one call that fails while a bar ends does not take the end of that bar away', async () => {
+  const { study, calls } = fakeLater({ runs: 'price' });
+  const { api, item, frame, listen, heard } = setup('flow', study);
+  /** The value at each bar is its close. */
+  const answer = async () => {
+    const { request, answer } = calls.at(-1)!;
+    answer({ type: 'values', values: { value: request.bars.map(({ close }) => close) }, warmup: 0 });
+    await vi.advanceTimersByTimeAsync(0);
+    return heard.splice(0);
+  };
+  listen();
+  frame(barsOf(1, 2, 75));
+  expect(await answer()).toEqual(['2 open 75']);
+  frame(barsOf(1, 2, 60));
+  calls.at(-1)!.fail(new Error('503'));
+  await vi.advanceTimersByTimeAsync(0);
+  expect([heard, api.valuesOf(item)]).toEqual([[], null]);
+  frame(barsOf(1, 2, 60, 61));
+  expect(await answer()).toEqual(['2 closed 60', '3 open 61']);
+});
+
 test('nobody hears of a value once the chart is gone', () => {
   const { chart, heard, listen } = setup();
   listen();

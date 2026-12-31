@@ -16,6 +16,8 @@ export interface Series {
   /** Of the exchange, never the one that the chart shows. */
   readonly timezone: string;
   readonly tickSize: number;
+  /** No older bars are left to load. */
+  readonly complete: boolean;
 }
 
 export { toTick };

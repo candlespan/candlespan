@@ -44,6 +44,31 @@ test('before the first bar there is none, and no bars have none', () => {
   ]).toEqual([null, null, null]);
 });
 
+test('with the whole history, a period that the first bar lies in has its place there', () => {
+  const inWhole = (interval: Interval, bars: { time: number }[], time: string, from: Interval, timezone = 'UTC') =>
+    placesOf(bars, interval, timezone, true).indexOf(at(time), from);
+  // The day of the first hour, its week and its month.
+  expect(inWhole('1h', HOURS, '2026-12-21T00:00', '1D')).toEqual({ index: 0, approximate: true });
+  expect(inWhole('1D', DAYS, '2026-12-14T00:00', '1W')).toEqual({ index: 0, approximate: false });
+  expect(inWhole('1W', DAYS, '2026-12-01T00:00', '1M')).toEqual({ index: 0, approximate: false });
+  // The first trade was at 10:07.
+  const minutes = barsOf('2026-12-21T10:07', '2026-12-21T10:08');
+  expect(inWhole('1m', minutes, '2026-12-21T10:00', '1h')).toEqual({ index: 0, approximate: false });
+  // One that ended when the first bar began has none. The day ends at 05:00 UTC in New York.
+  expect(inWhole('1m', minutes, '2026-12-21T09:07', '1h')).toBeNull();
+  expect(inWhole('1h', HOURS, '2026-12-20T00:00', '1D')).toBeNull();
+  const night = barsOf('2026-12-22T04:00', '2026-12-22T05:00');
+  expect(inWhole('1h', night, '2026-12-21T00:00', '1D', 'America/New_York')).toEqual({ index: 0, approximate: true });
+  expect(inWhole('1h', night.slice(1), '2026-12-21T00:00', '1D', 'America/New_York')).toBeNull();
+  expect(inWhole('1D', DAYS, '2026-12-17T20:00', '1h')).toBeNull();
+});
+
+test('while older bars can come, a period that the first bar lies in has no place', () => {
+  expect(place('1h', HOURS, '2026-12-21T00:00', '1D')).toBeNull();
+  expect(place('1D', DAYS, '2026-12-14T00:00', '1W')).toBeNull();
+  expect(place('1m', barsOf('2026-12-21T10:07'), '2026-12-21T10:00', '1h')).toBeNull();
+});
+
 test('an hour on days: the date at the exchange, a guess', () => {
   expect(place('1D', DAYS, '2026-12-22T02:00', '1h')).toEqual({ index: 2, approximate: true });
   expect(place('1D', DAYS, '2026-12-22T02:00', '1h', 'America/New_York')).toEqual({ index: 1, approximate: true });

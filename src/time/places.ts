@@ -24,9 +24,14 @@ export interface Places {
 /**
  * From a time to a place and back. `timezone` is that of the exchange.
  * shortcut: the bars after the last one are those of a usual week, also on holidays, and all of them are marked as approximate. Count by the
- * trading hours of the symbol once it has some.
+ * trading hours of the symbol once it has some. `complete`: no older bars are left, so nothing was traded before the first one.
  */
-export function placesOf(bars: readonly { readonly time: number }[], interval: Interval, timezone: string): Places {
+export function placesOf(
+  bars: readonly { readonly time: number }[],
+  interval: Interval,
+  timezone: string,
+  complete = false,
+): Places {
   const last = bars.length - 1;
   const step = intervalMs(interval);
   const isCalendar = isCalendarInterval(interval);
@@ -43,6 +48,8 @@ export function placesOf(bars: readonly { readonly time: number }[], interval: I
       ? Math.floor((monthOf(time) - monthOf(from)) / count)
       : Math.floor((time - startOfBar(from)) / step);
   };
+  /** Whether a period before the first bar that ends then has the first trade in it, so that it stands at that bar. */
+  const hasFirst = (ends: number) => complete && startOfBar(bars[0]!.time) < ends;
   // Of several days in one bar only the exchange knows over which weekend it has counted them.
   const isCounted = unit === 'D' && count > 1;
   /** The last bar that is not newer. A guess too if the time has none: nobody has traded, or it was one for a holiday that nobody knew of. */
@@ -50,7 +57,7 @@ export function placesOf(bars: readonly { readonly time: number }[], interval: I
     const later = time > bars[last]!.time ? after(time) : 0;
     if (later > 0) return { index: last + later, approximate: true };
     const index = countFirst(bars.length, (i) => startOfBar(bars[i]!.time) <= time) - 1;
-    if (index < 0) return null;
+    if (index < 0) return hasFirst(endOf(time, from)) ? { index: 0, approximate: isGuess } : null;
     const { time: begins } = bars[index]!;
     const isBetween = !isCounted && time >= Math.max(endOf(begins, interval), begins + intervalMs(from));
     return { index, approximate: isGuess || isBetween };
@@ -88,7 +95,7 @@ export function placesOf(bars: readonly { readonly time: number }[], interval: I
         return { index: last + (timeOf(last + next)! < ends ? next : next - 1), approximate: true };
       }
       const first = countFirst(bars.length, (i) => startOfBar(bars[i]!.time) < begins);
-      if (first === 0 && startOfBar(bars[0]!.time) > begins) return null;
+      if (first === 0 && startOfBar(bars[0]!.time) > begins && !hasFirst(ends)) return null;
       // Closed on all of it: the last bar before it.
       const isClosed = first > last || startOfBar(bars[first]!.time) >= ends;
       return { index: isClosed ? first - 1 : first, approximate: !isCalendar };

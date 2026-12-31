@@ -391,9 +391,9 @@ export class ChartDrawings {
     const own: ByHand = new ByHand(this.chart, tool, {
       scene: (frame) => {
         const { scene } = this;
-        return scene && frame
-          ? { ...scene, frame, places: placesOf(frame.bars, scene.series.interval, scene.series.timezone) }
-          : scene;
+        if (!scene || !frame) return scene;
+        const { interval, timezone, complete } = scene.series;
+        return { ...scene, frame, places: placesOf(frame.bars, interval, timezone, complete) };
       },
       magnet: () => this.hasMagnet,
       changed: () => this.redraw(),

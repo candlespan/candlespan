@@ -58,6 +58,26 @@ test('the colors of a person on two devices: what only one of them has changed c
   expect(main.own.saved.person).toEqual({ chartSettings: { grid: true, zone: 'Asia/Tokyo' } });
 });
 
+test('the first setting of a person whose answer was lost, and that another new device has put something beside: a change of it stays', async () => {
+  const server = layoutServer();
+  const desk = device(server);
+  await settled();
+  const main = desk.chart('main');
+  server.on.loses = 'answer';
+  main.set({ person: { chartSettings: { zone: 'UTC' } } });
+  await desk.after(1000);
+  server.on.loses = null;
+  const phone = device(server);
+  await phone.store.ready();
+  phone.chart('main').set({ person: { chartSettings: { zone: 'UTC', grid: false } } });
+  await phone.store.flush();
+  main.set({ person: { chartSettings: { zone: 'Asia/Tokyo' } } });
+  await desk.after(5000);
+  const both = { chartSettings: { zone: 'Asia/Tokyo', grid: false } };
+  expect(main.own.saved.person).toEqual(both);
+  expect(server.rows.get('person')!.value).toEqual({ version: 1, settings: both });
+});
+
 test('the drawings of before there were layouts come to those that the server has, once', async () => {
   const kept = {
     saved: { person: { drawings: { all: [{ key: 'old' }, { key: 'gone' }] } } } as SavedChart,

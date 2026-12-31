@@ -25,13 +25,17 @@ const PERIODS = [M, 5 * M, 15 * M, 30 * M, H, 3 * H, 6 * H, 12 * H, D, 7 * D];
 const YEAR = PERIODS.length + 2;
 const MONTH = YEAR - 1;
 const DAY = PERIODS.length - 1;
+// Where years stand close together, those that divide by more of these go first: 2020 before 2022, and that before 2021.
+// If all were the same, the first loaded bar would decide, and the labels would jump with each older page.
+const ROUND = [2, 4, 8, 16, 32, 64];
 
 /** The largest unit that starts between two zoned times. */
 function weightOf(previous: number, time: number): number {
   if (Math.floor(time / D) !== Math.floor(previous / D)) {
     const a = new Date(previous);
     const b = new Date(time);
-    if (a.getUTCFullYear() !== b.getUTCFullYear()) return YEAR;
+    const year = b.getUTCFullYear();
+    if (a.getUTCFullYear() !== year) return YEAR + ROUND.filter((each) => year % each === 0).length;
     if (a.getUTCMonth() !== b.getUTCMonth()) return MONTH;
   }
   // 1970-01-01 was a Thursday: three days more make the weeks start on Monday.
@@ -116,7 +120,7 @@ export function timeTicks(
 
   const blocked = new Uint8Array(count);
   const placed = new Uint8Array(count);
-  const ofWeight = Array.from({ length: YEAR + 1 }, (): number[] => []);
+  const ofWeight = Array.from({ length: YEAR + ROUND.length + 1 }, (): number[] => []);
   for (let i = 0; i < count; i++) ofWeight[weights[i]!]!.push(i);
   for (const i of ofWeight.reverse().flat()) {
     if (blocked[i]) continue;
@@ -133,7 +137,7 @@ export function timeTicks(
   let missing = 0;
   for (let i = 0; i < count; i++) {
     const weight = weights[i]!;
-    let unit = weight < MONTH ? Math.min(weight, DAY) : weight; // a week begins like any other day
+    let unit = Math.min(weight, weight < MONTH ? DAY : YEAR); // a week begins like any other day
     if (placed[i] && missing === DAY) unit = Math.max(unit, DAY);
     if (unit < missing) continue;
     if (unit >= DAY) missing = placed[i] ? 0 : unit;

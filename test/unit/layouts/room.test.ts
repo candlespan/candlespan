@@ -283,3 +283,28 @@ test('a drawing that was deleted in a full browser before the first answer of th
     expect(server.rows.get('person')!.value).toMatchObject({ settings: { drawings: { all: [{ key: 'b' }] } } });
   }
 });
+
+test('a server that has lost its data gets what a tab still has, and not what stands for it in a full browser', async () => {
+  const drawn = (...keys: string[]) => ({ person: { drawings: { all: keys.map((key) => ({ key })) } } }) as SavedChart;
+  const server = layoutServer();
+  const browser = browserHere();
+  const page = device(server, browser);
+  await page.store.ready();
+  const main = page.chart('main');
+  main.set(drawn('a', 'b'));
+  browser.on.room = 0;
+  main.set({ person: { ...drawn('b').person, notes: { text: 'n'.repeat(5 * LONG) } } } as never);
+  expect(await page.store.flush()).toBe(0);
+  expect(JSON.parse(browser.all.get('row/person')!).value.settings).toEqual({});
+  server.rows.clear();
+  browser.on.room = Infinity;
+  const other = device(server, browser);
+  await other.store.ready();
+  other.chart('main');
+  await other.store.flush();
+  server.tell();
+  await page.after(5000);
+  expect(await page.store.flush()).toBe(0);
+  expect(main.own.saved.person).toMatchObject(drawn('b').person!);
+  expect(server.rows.get('person')!.value).toMatchObject({ settings: { drawings: { all: [{ key: 'b' }] } } });
+});

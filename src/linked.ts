@@ -4,7 +4,8 @@ import { sharedBar, type Market } from './linked/shared-bar.ts';
 import { links } from './links.ts';
 import { settingsApi } from './settings-api.ts';
 import { changesOf, checkField } from './settings-check.ts';
-import type { Bar, ChartState, Interval } from './types.ts';
+import { sessionsIn, type Sessions } from './time/sessions.ts';
+import type { Bar, ChartState, Interval, SymbolInfo } from './types.ts';
 
 export type { LinkedSettings } from './linked/group.ts';
 export type { ChartModule, SettingsApi } from './module-types.ts';
@@ -89,8 +90,9 @@ export function linked(options: LinkedOptions = {}): Linked {
       let state!: ChartState;
       let isActive = false;
       let bars: readonly Bar[] = [];
+      let symbol: SymbolInfo | undefined;
+      let sessions: Sessions | null = null;
       let market: Market | undefined;
-      let symbol = '';
       const own = settingsApi(chart);
       const told = new Set<() => void>();
 
@@ -122,8 +124,8 @@ export function linked(options: LinkedOptions = {}): Linked {
       main.addLayer({
         update(data) {
           ({ bars } = data);
-          market = { interval: data.interval, timezone: data.symbol.timezone };
-          symbol = data.symbol.id;
+          if (data.symbol !== symbol) sessions = sessionsIn((symbol = data.symbol));
+          market = { interval: data.interval, timezone: symbol.timezone, sessions };
           // Older bars that have arrived move all others to another index.
           if (pointed) show(pointed);
         },
@@ -132,7 +134,7 @@ export function linked(options: LinkedOptions = {}): Linked {
       const show = (at: Pointed | null) => {
         if (at?.by === member) return crosshair.show(null);
         const index = at && market && settings.now.crosshair ? sharedBar(bars, market, at.time, at.market) : null;
-        crosshair.show(index === null ? null : { index, price: at!.symbol === symbol ? at!.price : null });
+        crosshair.show(index === null ? null : { index, price: at!.symbol === symbol!.id ? at!.price : null });
       };
       crossed.add(show);
       crosshair.watch((at: CrosshairAt | null) => {
@@ -140,7 +142,7 @@ export function linked(options: LinkedOptions = {}): Linked {
         point(
           member,
           bar && market && settings.now.crosshair
-            ? { by: member, time: bar.time, market, symbol, price: at.price }
+            ? { by: member, time: bar.time, market, symbol: symbol!.id, price: at.price }
             : null,
         );
       });

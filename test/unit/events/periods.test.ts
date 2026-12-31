@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { placeIn, sessionsIn, type Market } from '../../../src/events/periods.ts';
+import { placeIn, type Market } from '../../../src/events/periods.ts';
+import { sessionsIn } from '../../../src/time/sessions.ts';
 import { readDate } from '../../../src/time/hours.ts';
 import type { Interval } from '../../../src/types.ts';
 

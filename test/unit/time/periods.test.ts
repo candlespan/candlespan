@@ -86,6 +86,15 @@ test('a day that begins at 01:00', () => {
   expect(lastBefore(hourly, '2026-04-24', '1h', 'Africa/Cairo')).toBe(2);
 });
 
+test('the last bar of a day that is shorter than its interval is over when the next day begins', () => {
+  const bars = [0, 5, 10, 15, 20, 24, 29].map((hour) => ({ time: midnight('2026-03-11') + hour * HOUR }));
+  expect(['2026-03-11', '2026-03-12', '2026-03-13'].map((day) => lastBefore(bars, day, '5h', 'UTC'))).toEqual([
+    -1, 4, 6,
+  ]);
+  // Nothing says yet that it is over at midnight.
+  expect(lastBefore(bars.slice(0, 5), '2026-03-12', '5h', 'UTC')).toBe(3);
+});
+
 test('two days are over when the next bar begins', () => {
   const bars = days('2026-03-11', '2026-03-13', '2026-03-17');
   const found = ['2026-03-13', '2026-03-14', '2026-03-16', '2026-03-17', '2026-03-19'].map((day) =>

@@ -196,6 +196,8 @@ export function changesOf({ source, clock, list, report, changed }: ChangesParts
           ask();
         })
         .catch((cause: unknown) => {
+          // Its time is up, the signal has stopped it, and the list was asked how it ended.
+          if (isOver()) return;
           each.savedAt = null;
           each.from = null;
           lose(cause);

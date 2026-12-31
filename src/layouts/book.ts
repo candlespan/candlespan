@@ -444,8 +444,11 @@ export class LayoutBook {
       if (rev === undefined || ids.has(id) || rev !== asked.get(id)?.rev) {
         continue;
       }
-      // Nothing for the person says nothing, and in a full browser it can stand for something that another tab still has.
-      if (value === null || sameJson(value, NOTHING)) {
+      if (rev === 0 && sameJson(value, NOTHING)) {
+        // In a full browser it only stands for something that another tab still has, see `settled`.
+        continue;
+      }
+      if (value === null) {
         this.forget(id);
       } else {
         this.write(id, { value, at, isGiven });

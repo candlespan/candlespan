@@ -287,11 +287,12 @@ test('a drawing that was deleted in a full browser before the first answer of th
 test('a server that has lost its data gets what a tab still has, and not what stands for it in a full browser', async () => {
   const drawn = (...keys: string[]) => ({ person: { drawings: { all: keys.map((key) => ({ key })) } } }) as SavedChart;
   const server = layoutServer();
-  const browser = browserHere();
+  // The chart had them before there were layouts, and they do not come in once more.
+  const browser = browserHere(() => ({ saved: drawn('a', 'b'), last: null }));
   const page = device(server, browser);
   await page.store.ready();
   const main = page.chart('main');
-  main.set(drawn('a', 'b'));
+  main.set(volume(0.4));
   browser.on.room = 0;
   main.set({ person: { ...drawn('b').person, notes: { text: 'n'.repeat(5 * LONG) } } } as never);
   expect(await page.store.flush()).toBe(0);

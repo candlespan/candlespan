@@ -61,6 +61,16 @@ test('Shift keeps the line level', () => {
   expect(seen(drag(0, [445, 190.5], [435, 60], { shift: true }))![0]).toEqual([88, 50.8]);
 });
 
+test('of three points and more, Shift takes the price of the point before, as while drawing', () => {
+  const points = [LINE[0], LINE[1], { ...LINE[1], time: TIMES[94]!, price: 45 }];
+  // The points are at x 445, 545 and 495.
+  const prices = (handle: number, x: number, y: number) =>
+    drag(handle, [x, y], [x + 10, 60], { shift: true, points })!.map(({ price }) => price);
+  expect(prices(0, 445, 190.5)).toEqual([50.8, 50.8, 45]);
+  expect(prices(1, 545, 138)).toEqual([47.3, 47.3, 45]);
+  expect(prices(2, 495, 225)).toEqual([47.3, 50.8, 50.8]);
+});
+
 test('the whole line, and only to the side: its prices keep their digits', () => {
   expect(seen(drag(null, [500, 160], [470, 145]))).toEqual([
     [86, 48.3],

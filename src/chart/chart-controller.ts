@@ -50,6 +50,17 @@ export class ChartController implements ChartControls {
     this.chart.invalidate();
   }
 
+  keepPrices(): () => void {
+    const { viewState } = this.chart;
+    const { manualRange } = viewState;
+    return () => {
+      // Not if they fit again by now.
+      if (!viewState.manualRange || viewState.held) return;
+      viewState.manualRange = manualRange;
+      this.chart.invalidate();
+    };
+  }
+
   scalePrice(factor: number): void {
     const { viewState, data } = this.chart;
     const tickSize = data.symbol?.tickSize;

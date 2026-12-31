@@ -23,9 +23,12 @@ function spanOf(
   if (isCalendarInterval(interval)) return [startOf(time, interval), endOf(time, interval)];
   const length = intervalMs(interval);
   if (!byDate) return [time, time + length];
-  // Also one that opens in the middle of the bar.
   const session = sessions?.next(time);
-  const day = session && session.start < time + length ? session.day : dayAt(time, timezone);
+  const today = dayAt(time, timezone);
+  // Also one that opens in the middle of the bar. Outside of them the clock counts, but no day comes before an earlier one: a
+  // session after midnight is still of the day before.
+  const isIn = session && session.start < time + length;
+  const day = isIn ? session.day : Math.min(today, session?.day ?? today);
   return [day, day + Math.max(DAY, length)];
 }
 

@@ -47,7 +47,12 @@ Paste this as the whole `src/App.svelte`, or into another component of your app:
     },
     subscribeBars({ interval }, { onBar }) {
       const span = SPANS[interval]!;
-      const timer = setInterval(() => onBar(barAt(openBar(span), span)), 1000);
+      let time = openBar(span);
+      const timer = setInterval(() => {
+        // A bar that has closed is sent once more, with its last price.
+        for (; time < openBar(span); time += span) onBar(barAt(time, span));
+        onBar(barAt(time, span));
+      }, 1000);
       return () => clearInterval(timer);
     },
   };

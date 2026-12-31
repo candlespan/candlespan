@@ -99,3 +99,35 @@ test('the first point has left the picture meanwhile: the keys begin at the edge
   const { x, y } = chart.cross!;
   expect([x, Math.round(y)]).toEqual([15, 138]);
 });
+
+test('a tool that is picked while another symbol loads takes no point of the one before, and draws once the bars are there', () => {
+  const chart = withTool();
+  chart.pick(null);
+  const { info } = chart.state.current;
+  chart.state.set({ ...chart.state.current, symbol: 'NEXT', info: null, status: 'loading' });
+  // Without a frame: the chart draws none before the bars.
+  const press = (key: string, changes = {}) => chart.keys.take({ key, ...changes } as KeyboardEvent);
+  expect(press('˙', { altKey: true, code: 'KeyH' })).toBe(true);
+  press('ArrowUp');
+  press('Enter');
+  expect(chart.errors).toEqual([]);
+  expect(chart.api.now).toMatchObject({ tool: 'horizontal-line', drawings: [] });
+  chart.state.set({ ...chart.state.current, info: { ...info!, id: 'NEXT' }, status: 'ready' });
+  chart.paint({ close: 45 });
+  chart.key('ArrowUp');
+  chart.key('Enter');
+  expect(chart.api.now.drawings[0]!.drawing).toMatchObject({ symbolId: 'NEXT', points: [{ price: 45.07 }] });
+});
+
+test('nor does one that is picked when the same ticker has turned out to be another symbol, as with another datafeed', () => {
+  const chart = withTool();
+  chart.pick(null);
+  const { info } = chart.state.current;
+  chart.state.set({ ...chart.state.current, info: null, status: 'loading' });
+  chart.state.set({ ...chart.state.current, info: { ...info!, id: 'OTHER' }, status: 'ready' });
+  const press = (key: string, changes = {}) => chart.keys.take({ key, ...changes } as KeyboardEvent);
+  press('˙', { altKey: true, code: 'KeyH' });
+  press('ArrowUp');
+  press('Enter');
+  expect(chart.api.now).toMatchObject({ tool: 'horizontal-line', drawings: [] });
+});

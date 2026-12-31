@@ -231,3 +231,12 @@ test('the same ticker turns out to be another symbol under a held drawing: it st
     [99, 50.8],
   ]);
 });
+
+test('nor does a mouse find one of them before the first picture of the other symbol', () => {
+  const { chart } = withLine();
+  const { info } = chart.state.current;
+  chart.state.set({ ...chart.state.current, info: { ...info!, id: 'OTHER' } });
+  chart.press(495, 164); // on the line of before, which still stands there
+  expect(chart.errors).toEqual([]);
+  expect(chart.api.now.selected).toBeNull();
+});

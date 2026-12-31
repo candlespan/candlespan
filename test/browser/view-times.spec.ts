@@ -36,6 +36,31 @@ test('out of reach: false, the chart says it, and it shows what there is', async
   expect(await now(page)).toEqual(['2024-01-01', '2024-03-31', 0]);
 });
 
+for (const [what, call] of [
+  ['a symbol that cannot be resolved', 'resolveSymbol'],
+  ['bars that fail', 'getBars'],
+] as const) {
+  test(`${what}: false, and the range is there once the datafeed answers`, async ({ page }) => {
+    await mountView(page);
+    const answer = await page.evaluate(async (call) => {
+      const { chart, feed } = window.chart;
+      const own = feed[call];
+      Object.assign(feed, { [call]: () => Promise.reject(new Error('no server')) });
+      chart.update({ symbol: 'OTHER' });
+      const wanted = { from: '2026-01-01', to: '2026-01-31' };
+      const waiting = await window.view.times.set(wanted);
+      // Frames of a chart without bars.
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+      const answer = [waiting, await window.view.times.set(wanted), chart.state.status];
+      Object.assign(feed, { [call]: own });
+      return answer;
+    }, call);
+    expect(answer).toEqual([false, false, 'failed']);
+    await expect.poll(() => now(page)).toEqual(['2026-01-01', '2026-01-31', 0]);
+  });
+}
+
 test('a listener hears of a pan, a zoom, a new bar, and of another symbol before any of its bars', async ({ page }) => {
   await mountView(page);
   await set(page, { from: '2026-09-01' });

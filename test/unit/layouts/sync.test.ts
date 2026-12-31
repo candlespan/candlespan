@@ -149,26 +149,28 @@ test('a drawing that was deleted and brought back keeps the change of another de
   const drawn = (...all: object[]) => ({ person: { drawings: { all } } }) as never;
   const [a, b, c] = [{ key: 'a', price: 10 }, { key: 'b' }, { key: 'c' }];
   const changed = { key: 'a', price: 20 };
-  // `answer`: the server has it, so the deletion was there before the change of the other one.
-  for (const [loses, atPhone, expected] of [
-    ['request', [changed, b], [changed, b]],
-    ['request', [a, b, c], [a, b, c]],
-    ['answer', [b, c], [a, b, c]],
+  // `answer`: the server has it, so the deletion was there before the change of the other one. `rest`: what the deletion leaves.
+  for (const [loses, before, rest, atPhone, expected] of [
+    ['request', [a, b], [b], [changed, b], [changed, b]],
+    ['request', [a, b], [b], [a, b, c], [a, b, c]],
+    ['answer', [a, b], [b], [b, c], [a, b, c]],
+    // Two were deleted, and the other device has brought one of them back.
+    ['answer', [a, b, c], [c], [changed, c], [changed, b, c]],
   ] as const) {
     const server = layoutServer();
     const desk = device(server);
     const atDesk = desk.chart('main');
-    atDesk.set(drawn(a, b));
+    atDesk.set(drawn(...before));
     await desk.after(1000);
     server.on.loses = loses;
-    atDesk.set(drawn(b));
+    atDesk.set(drawn(...rest));
     await desk.store.flush();
     server.on.loses = null;
     const phone = device(server);
     await phone.store.ready();
     phone.chart('main').set(drawn(...atPhone));
     await phone.store.flush();
-    atDesk.set(drawn(a, b));
+    atDesk.set(drawn(...before));
     await desk.store.flush();
     expect([loses, server.rows.get('person')!.value]).toMatchObject([
       loses,

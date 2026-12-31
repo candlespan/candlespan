@@ -1,5 +1,5 @@
 import { sameJson } from '../json.ts';
-import { isTakenOut, layoutTogether } from '../keeping/together.ts';
+import { layoutTogether, withoutKept } from '../keeping/together.ts';
 import { isObject } from '../tell-page.ts';
 import { isTime } from '../time/is-time.ts';
 import { asSent, baseOf, isUnsent, LIGHTER, PERSON, rowsTogether, sentOf, type Row } from './row.ts';
@@ -377,14 +377,15 @@ export class LayoutBook {
     // One whose changes are all there has arrived, also when another browser has put something beside them since. Only what is something else by now
     // was changed after that. For a layout that was removed nothing says so.
     const from = there.rev === undefined ? NOTHING : baseOf(there);
-    const within = sent.filter(
-      (each) => each !== null && sameJson(layoutTogether(from, each, value), value) && isTakenOut(from, each, value),
-    );
+    const within = sent.flatMap((each) => {
+      const before = withoutKept(from, each, value);
+      return each !== null && sameJson(layoutTogether(before, each, value), value) ? { each, before } : [];
+    });
     const base = hasArrived
       ? value
       : there.rev === undefined && !within.length
         ? sent[0]
-        : within.reduce((known, each) => layoutTogether(from, each, known), from);
+        : within.reduce((known, { each, before }) => layoutTogether(before, each, known), from);
     // Only this id is the same in every browser. For what both have the storage counts, or a phone from last year would bring back its time zone.
     const isOfOthers = id === PERSON && there.rev === undefined && !hasArrived;
     // Then, if something that was sent is there beside what another browser has put there, only the changes after it are of here, and for those
@@ -392,7 +393,7 @@ export class LayoutBook {
     const together = !isOfOthers
       ? layoutTogether(base, there.value, value)
       : within.length
-        ? layoutTogether(sent.at(-1), there.value, layoutTogether(within.at(-1), value, sent.at(-1)))
+        ? layoutTogether(sent.at(-1), there.value, layoutTogether(within.at(-1)!.each, value, sent.at(-1)))
         : layoutTogether(NOTHING, value, there.value);
     const isSame = sameJson(together, value);
     this.write(id, {

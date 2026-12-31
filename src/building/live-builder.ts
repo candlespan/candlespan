@@ -62,7 +62,7 @@ export class LiveBuilder implements Handlers {
 
   private open: Bar[]; // small bars of the open period
   private closed: Bar[][] = []; // those of the periods before it, as far as none is missing
-  private ahead: Bar[] = []; // those after it, from a page that was ahead of the live bars
+  private ahead: readonly Bar[] = []; // small bars of a page that the live ones have not come to yet
   // unchecked: no live bar yet, so some may have been missed since the page. broken: some are missing.
   // unproven: like unchecked, but the page lacked the newest one, so the loader counts as disconnected until a live bar.
   private state: 'unchecked' | 'unproven' | 'whole' | 'broken' | 'offline' = 'unchecked';
@@ -182,14 +182,17 @@ export class LiveBuilder implements Handlers {
     const last = this.open.at(-1);
     let isNews = false;
     if (whole && last) {
-      // The page may hold a next period while live bars of the open one still arrive, so the open one stays the same.
+      // The page may be ahead, while live bars from before its last one still arrive. Those are not late.
       const own = this.startOf(last.time);
-      const small = bars.filter((bar) => this.startOf(bar.time) === own);
+      const small = bars.filter((bar) => bar.time <= last.time && this.startOf(bar.time) === own);
       const before = this.build(this.open);
       if (small.length) this.open = small.map(copyBar);
-      this.ahead = bars.filter((bar) => this.startOf(bar.time)! > own!).map(copyBar);
+      this.ahead = bars.filter((bar) => bar.time > last.time);
       isNews = !sameBarAndVolume(before, this.build(this.open)) && reload.live.some((bar) => !reload.before.has(bar));
-    } else this.open = newestPeriod(bars, this.startOf);
+    } else {
+      this.open = newestPeriod(bars, this.startOf);
+      this.ahead = [];
+    }
     const openStart = this.open[0] ? this.startOf(this.open[0].time)! : -Infinity;
     this.closed = newestPeriods(bars, this.startOf, CORRECTABLE + 1).filter(
       ([one]) => this.startOf(one!.time)! < openStart,
@@ -228,13 +231,24 @@ export class LiveBuilder implements Handlers {
     this.reloads.delete(reload);
   }
 
+  /** The live bars are at `time` now, and what a page had before that comes with them. */
+  private reach(time: number): void {
+    const reached = this.ahead.filter((bar) => bar.time < time);
+    this.ahead = this.ahead.filter((bar) => bar.time > time);
+    if (!reached.length) return;
+    const periods = newestPeriods([...this.open, ...reached], this.startOf, CORRECTABLE + 1);
+    this.closed = [...this.closed, ...periods.slice(0, -1)].slice(-CORRECTABLE);
+    this.open = periods.at(-1)!;
+  }
+
   private take(incoming: Bar): void {
     const repeated = this.repeats(incoming);
+    const broken = this.state === 'broken';
+    if (!broken) this.reach(incoming.time);
     const last = this.open.at(-1);
     // A page can have corrected it since it was first said.
     const isOld = repeated && last?.time === incoming.time && isLaterState(last, incoming);
     const bar = isOld ? copyBar(last) : incoming;
-    const broken = this.state === 'broken';
     const jumped = this.jumped(bar, broken ? this.waiting.at(-1) : last);
     for (const reload of this.reloads) {
       const there = reload.live.find(({ time }) => time === bar.time);
@@ -265,8 +279,7 @@ export class LiveBuilder implements Handlers {
       return this.askForRepair(bar);
     }
     if (last && start > openStart) this.closed = [...this.closed, this.open].slice(-CORRECTABLE);
-    const known = start > openStart ? this.ahead.filter(({ time }) => this.startOf(time) === start) : this.open;
-    this.open = withBar(known, bar);
+    this.open = withBar(start > openStart ? [] : this.open, bar);
     this.known = newestThree(this.known, [bar]);
     // The newest small bar gives the price. It stands still while only earlier ones arrive.
     if (this.late >= MAX_REJECTED) {

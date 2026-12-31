@@ -181,6 +181,26 @@ test('a page that holds the next bar already does not close the open one, and st
   expect(t.take()).toEqual([built(0, 10, 30, 10, 12), built(15, 8, 8, 8, 8)]);
 });
 
+test('live bars that come later than the history are not late, and what the page had of the next minutes comes with them', async () => {
+  const t = await setup().chart(upTo(4));
+  t.source.onBar(at(4, 11));
+  await t.load([...upTo(3), at(4, 11), at(5, 30), at(6, 9)]);
+  t.take();
+  for (const close of [12, 13, 14, 15]) t.source.onBar(at(4, close));
+  expect(t.take()).toEqual([12, 13, 14, 15].map((close) => built(0, 10, close, 10, close)));
+  t.source.onBar(at(5, 31));
+  t.source.onBar(at(7, 12));
+  expect(t.take()).toEqual([built(0, 10, 31, 10, 31), built(0, 10, 31, 9, 12)]);
+  // The same over the end of the bar.
+  await t.load([...upTo(14), at(15, 7), at(16, 30), at(17)]);
+  t.source.onBar(at(14));
+  t.take();
+  for (const close of [8, 9, 11, 12]) t.source.onBar(at(15, close));
+  expect(t.take()).toEqual([8, 9, 11, 12].map((close) => built(15, close, close, close, close)));
+  t.source.onBar(at(18, 13));
+  expect(t.take()).toEqual([built(15, 12, 30, 10, 13)]);
+});
+
 test('a correction of an earlier small bar in the open bar is built in', async () => {
   const t = await setup().chart([at(-5, 99), ...upTo(4)], '30m');
   t.source.onBar(at(4));

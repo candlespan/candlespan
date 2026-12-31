@@ -189,11 +189,10 @@ test('somebody else has saved it: the text stays, and goes on as a script of its
 test('somebody else has saved it: their version is opened, and "Undo" brings back the text of here', async () => {
   const one = storedScript({ id: 'script:one', source: 'one' });
   const theirs = { ...one, versionId: 'b', source: 'theirs' };
-  const { session, writing, saved } = setup({ list: [one], answer: { newer: theirs } });
+  const { session, writing } = setup({ list: [one], answer: { newer: theirs } });
   session.open(one.id);
   session.write(session.textId, EXAMPLE);
   await session.save();
-  saved(theirs);
   session.openTheirs();
   expect([session.text, session.outcome, session.aside !== null, writing.unsaved]).toEqual(['theirs', null, true, {}]);
   session.undoTheirs();
@@ -533,4 +532,14 @@ test('a new script is saved while it is deleted, and the answer to the delete is
   gone(id!);
   session.write(session.textId, 'mine');
   expect(writing.unsaved).toEqual({ [id!]: { source: 'mine', basedOn: versionId } });
+});
+
+test('the answer to the first save is lost: what was stored then can be opened before a list has it', async () => {
+  const { session, save, writing } = setup();
+  save.mockImplementationOnce(async (script) => ({ newer: { ...script, versionId: 'a', source: 'one' } }));
+  session.open();
+  session.write(session.textId, 'one, more');
+  await session.save();
+  session.openTheirs();
+  expect([session.text, session.aside?.source, writing.unsaved]).toEqual(['one', 'one, more', {}]);
 });

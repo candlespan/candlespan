@@ -1,16 +1,10 @@
 import { isInterval } from '../interval.ts';
 import { keyed } from '../keyed.ts';
 import { isObject } from '../tell-page.ts';
+import { isTime } from '../time/is-time.ts';
 import type { AnyTool, DrawingInputValues } from './tools/define.ts';
 import { checkInputs } from './tools/define.ts';
 import type { DrawingPoint, StoredDrawing } from './types.ts';
-
-/**
- * Not one that no Date can hold, as nanoseconds: who writes it as a date would throw. Nine days less, because the clock of an
- * exchange asks for the week around it, and for the day after.
- */
-export const isTime = (time: unknown): boolean =>
-  Number.isFinite(time) && Math.abs(time as number) < 8.64e15 - 9 * 864e5;
 
 const isPart = (part: unknown): boolean => part === undefined || (typeof part === 'number' && part >= 0 && part < 1);
 

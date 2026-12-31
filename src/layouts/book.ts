@@ -1,6 +1,7 @@
 import { sameJson } from '../json.ts';
 import { layoutTogether } from '../keeping/together.ts';
 import { isObject } from '../tell-page.ts';
+import { isTime } from '../time/is-time.ts';
 import { asSent, baseOf, isUnsent, LIGHTER, PERSON, rowsTogether, sentOf, type Row } from './row.ts';
 import { earlierTogether, isForgotten, isLayout, withEarlier } from './rules.ts';
 import type { EarlierLayout, LayoutRow, LayoutsHere, TextsHere } from './types.ts';
@@ -16,12 +17,12 @@ const textOf = ({ id: _, ...row }: ToStore) => JSON.stringify(row);
 
 function rowIn(id: string, text: string | null): Row | null {
   const stored = parsed(text) as Partial<Row> | null;
-  return isObject(stored) && 'value' in stored && Number.isFinite(stored.at) ? ({ ...stored, id } as Row) : null;
+  return isObject(stored) && 'value' in stored && isTime(stored.at) ? ({ ...stored, id } as Row) : null;
 }
 
 function earlierIn(text: string | null): readonly EarlierLayout[] {
   const all = parsed(text);
-  return Array.isArray(all) ? all.filter((each) => Number.isFinite(each?.at) && isLayout(each.value)) : [];
+  return Array.isArray(all) ? all.filter((each) => isTime(each?.at) && isLayout(each.value)) : [];
 }
 
 function textsTogether(name: string, before: string | null, mine: string | null, theirs: string | null) {

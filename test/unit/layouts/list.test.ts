@@ -275,7 +275,7 @@ test('another tab: a first setting and the way back to the default arrive as wel
   expect([heightOf(inB), inB.own.saved.person ?? {}]).toEqual([undefined, {}]);
 });
 
-test('texts in the browser that are no layouts do no harm, also a setting of a person from a newer version', () => {
+test('texts in the browser that are no layouts do no harm, also a setting of a person from a newer version', async () => {
   const browser = browserHere();
   for (const [name, text] of [
     ['row/number', '5'],
@@ -283,6 +283,8 @@ test('texts in the browser that are no layouts do no harm, also a setting of a p
     ['row/null', 'null'],
     ['row/list', '[]'],
     ['row/no-time', '{"value":{"version":1,"name":"No time","charts":{}}}'],
+    ['row/nanoseconds', row(layout('Nanoseconds'), 1.79e18)],
+    ['earlier/next', JSON.stringify([1.79e18, 1].map((at) => ({ at, value: layout('Before') })))],
   ] as const) {
     browser.all.set(name, text);
   }
@@ -290,6 +292,7 @@ test('texts in the browser that are no layouts do no harm, also a setting of a p
   browser.all.set('row/next', row({ version: 2, name: 5 }));
   const { store, chart, names } = pageOf(browser.tab());
   expect(store.state.layouts).toEqual([{ id: 'next', name: null, always: null, isNewer: true }]);
+  expect((await store.earlier('next')).map(({ at }) => at)).toEqual([1]);
   chart('main').set(volume(0.4));
   expect(names()).toEqual([null, null]);
 });

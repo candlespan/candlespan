@@ -88,6 +88,7 @@ test('each wrong value is named', () => {
     7,
     {},
     { ...bar, time: '5' },
+    { ...bar, time: 1.79e18 },
     { ...bar, open: NaN },
     { ...bar, interval: '1x' },
     { ...bar, interval: 5 },

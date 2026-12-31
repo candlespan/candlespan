@@ -674,6 +674,7 @@ test('older texts: the newest first, without the one of now, and only what has t
       { version: 3, at: 3, source: 'now' },
     ],
     [{ version: 1, at: Number.NaN, source: 'a' }],
+    [{ version: 1, at: 1.79e18, source: 'a' }],
     null,
   ];
   const storage = {
@@ -684,7 +685,8 @@ test('older texts: the newest first, without the one of now, and only what has t
   const { writing } = setup({ list: [one], storage });
   expect(await writing.earlier(one.id, signal)).toEqual([{ version: 1, at: 1, source: 'a' }]);
   expect((await writing.earlier(one.id, signal)).map(({ version }) => version)).toEqual([2, 1]);
-  await expect(writing.earlier(one.id, signal)).rejects.toThrow('no list of texts');
-  await expect(writing.earlier(one.id, signal)).rejects.toThrow('no list of texts');
+  for (const _ of answers.slice()) {
+    await expect(writing.earlier(one.id, signal)).rejects.toThrow('no list of texts');
+  }
   await expect(setup().writing.earlier(one.id, signal)).rejects.toThrow('"earlier"');
 });

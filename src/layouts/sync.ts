@@ -1,6 +1,7 @@
 import type { Clock } from '../clock.ts';
 import type { ShownText } from '../text.ts';
 import { sameJson } from '../json.ts';
+import { isTime } from '../time/is-time.ts';
 import { isObject } from '../tell-page.ts';
 import type { LayoutBook } from './book.ts';
 import type { Row } from './row.ts';
@@ -33,7 +34,7 @@ const isRow = (row: unknown): row is LayoutRow => {
     typeof id === 'string' &&
     id !== '' &&
     Number.isSafeInteger(rev) &&
-    Number.isFinite(at) &&
+    isTime(at) &&
     (value === null || isObject(value))
   );
 };

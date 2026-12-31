@@ -5,6 +5,7 @@ import type { SavedChart, SavedModules } from '../module-apis.ts';
 import { newKey } from '../new-key.ts';
 import { isObject } from '../tell-page.ts';
 import type { ChartState, Interval, LastView } from '../types.ts';
+import { isTime } from '../time/is-time.ts';
 import { LayoutBook } from './book.ts';
 import { PERSON } from './row.ts';
 import { isLayout, isSymbol } from './rules.ts';
@@ -254,7 +255,7 @@ export class Layouts implements LayoutStore {
     }
     try {
       const all = (await sync.ask((call) => storage.earlier!(id, call))).filter(
-        (each) => Number.isFinite(each?.at) && isLayout(each.value),
+        (each) => isTime(each?.at) && isLayout(each.value),
       );
       this.given.set(id, all);
       return all;

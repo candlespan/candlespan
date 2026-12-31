@@ -518,3 +518,19 @@ test('texts of the page to begin with: a new script has the first, the list the 
       scriptEditor({ scripts: { inChart: () => ({}) } as unknown as Scripts, examples: examples as string[] }),
     ).toThrow('"examples" must be a list of texts');
 });
+
+test('a new script is saved while it is deleted, and the answer to the delete is lost: the text can still be changed', async () => {
+  const problem = { text: 'No answer. Is there a connection?' };
+  const { session, writing, gone } = setup({ removal: { refused: problem } });
+  session.open();
+  const { id } = session;
+  const saving = session.save();
+  await session.remove();
+  await saving;
+  expect(session.outcome).toEqual({ type: 'not deleted', why: { type: 'failed', problem } });
+  // The next list says that it was deleted all the same.
+  const { versionId } = session.stored!;
+  gone(id!);
+  session.write(session.textId, 'mine');
+  expect(writing.unsaved).toEqual({ [id!]: { source: 'mine', basedOn: versionId } });
+});

@@ -108,7 +108,8 @@ test('its context menu', async ({ page }) => {
       ] as never,
     }),
   );
-  await page.getByRole('button', { name: 'Regression channel' }).click();
+  await page.getByRole('button', { name: 'Lines', exact: true }).click();
+  await page.getByRole('menuitemradio', { name: 'Regression channel' }).click();
   await click(page, 300, 200);
   await click(page, 500, 200);
   await page.waitForTimeout(600);

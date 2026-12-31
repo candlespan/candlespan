@@ -4,6 +4,7 @@ import type { AnyTool, FillShape, DrawingInputValues, Px, Shape, TextShape } fro
 import { handlesOf, timeOf } from '../tools/define.ts';
 import type { StoredDrawing } from '../types.ts';
 import type { Scene } from './dragged.ts';
+import { withTimes } from './points.ts';
 import { strokesOf, type Stroke } from './strokes.ts';
 import type { Words } from './words.ts';
 
@@ -32,11 +33,12 @@ function barAtOf(bars: Frame['bars']): BarAt {
 
 /** With one point of several there is only that. From two on the last one stands for those that are missing. Null: a point has no place, or none on this scale. */
 export function placed(
-  { points, inputs }: Pick<StoredDrawing, 'points' | 'inputs'>,
+  { points: given, inputs }: Pick<StoredDrawing, 'points' | 'inputs'>,
   tool: AnyTool,
   { frame, places }: Scene,
   words: Words,
 ): Placed | null {
+  const points = withTimes(given, tool);
   const { width, height, y } = frame;
   const time = timeOf(tool);
   const found = points.map((point) => places.indexOf(point.time, point.interval));
@@ -70,14 +72,16 @@ export function placed(
   return {
     strokes: strokesOf(drawn, frame),
     fills: drawn.filter((shape) => 'fill' in shape),
-    texts: drawn.filter((shape) => 'text' in shape),
+    // One without a place, as a level below 0 on a logarithm, would be under every pointer.
+    texts: drawn.flatMap((shape) => ('text' in shape && shape.at.every(Number.isFinite) ? [shape] : [])),
     points: seen,
     handles: isWhole ? handlesOf(tool).map(([time, price]): Px => [seen[time]![0], seen[price]![1]]) : [],
     approximate: time !== 'none' && found.some((place) => place?.approximate),
   };
 }
 
-const goesOn = ({ extend }: DrawingInputValues) => extend !== undefined && extend !== 'none';
+const goesOn = ({ extend }: DrawingInputValues, { endless }: AnyTool) =>
+  endless === true || (extend !== undefined && extend !== 'none');
 
 /**
  * Whether it could be seen once older bars are there: a point is before the first bar, and another one is not or the line goes on. One that
@@ -89,17 +93,18 @@ export function needsOlder(
   { places }: Scene,
 ): boolean {
   if (timeOf(tool) !== 'slope') return false;
-  const isMissing = points.map(({ time, interval }) => places.indexOf(time, interval) === null);
-  return isMissing.includes(true) && (isMissing.includes(false) || goesOn(inputs));
+  const isMissing = withTimes(points, tool).map(({ time, interval }) => places.indexOf(time, interval) === null);
+  return isMissing.includes(true) && (isMissing.includes(false) || goesOn(inputs, tool));
 }
 
 /** Whether it would be cut, or gone from the picture, without the bars before `time`. A bar can stand up to one interval beside its date. */
 export function startsBefore(
   time: number,
-  { points, inputs }: Pick<StoredDrawing, 'points' | 'inputs'>,
+  { points: given, inputs }: Pick<StoredDrawing, 'points' | 'inputs'>,
   tool: AnyTool,
 ): boolean {
   if (timeOf(tool) !== 'slope') return false;
+  const points = withTimes(given, tool);
   const mayLose = points.some((point) => point.time - intervalMs(point.interval) < time);
-  return mayLose && (goesOn(inputs) || points.some((point) => point.time + intervalMs(point.interval) > time));
+  return mayLose && (goesOn(inputs, tool) || points.some((point) => point.time + intervalMs(point.interval) > time));
 }

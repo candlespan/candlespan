@@ -213,7 +213,8 @@ export function openForm(
     drawings.change(key, { points: now().points.map((point, at) => (at === i ? next : point)) });
 
   const addPoint = (i: number, tool: AnyTool, count: number) => {
-    const name = text('Point {number}', { number: i + 1 });
+    const own: string | undefined = tool.pointNames?.[i];
+    const name = own === undefined ? text('Point {number}', { number: i + 1 }) : text(own);
     const group = shielded(body, 'div', { display: 'block' }, count > 1 ? { role: 'group', 'aria-label': name } : {});
     if (count > 1)
       shielded(group, 'div', { display: 'block', padding: '10px 14px 2px', fontWeight: '600' }).textContent = name;
@@ -232,7 +233,8 @@ export function openForm(
           return null;
         },
       );
-    if (timeOf(tool) === 'none') return;
+    // Or it has the time of another one, which is asked for there.
+    if (timeOf(tool) === 'none' || tool.timeFrom?.[i] !== undefined) return;
 
     const clock = () => clockOf(point(), scene(), zone());
     const pair = shielded(group, 'div', {

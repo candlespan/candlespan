@@ -1,9 +1,10 @@
 import { COLOR, defineDrawing, EXTEND, numbersIn } from './define.ts';
 
 /** How far a move has gone back. It is drawn from where the move began to where it ended, and 0 is at its end. */
-export const fibonacci = defineDrawing({
+export const fibonacci = /* @__PURE__ */ defineDrawing({
   id: 'fibonacci',
   name: 'Fibonacci retracement',
+  group: 'Fibonacci',
   icon: 'M3 5h18M3 11h18M3 15h18M3 20h18',
   key: 'KeyF',
   points: 2,

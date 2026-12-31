@@ -29,6 +29,7 @@ test('a pick in the list turns the tool on, and then the button of the group is 
     'Ellipse',
     'Time range',
     'Path',
+    'Curve',
     'Brush',
   ]);
   await item(page, 'Triangle').click();

@@ -19,10 +19,12 @@ export {
   type DrawingInputValuesOf,
 } from './drawings/tools/define.ts';
 export { callout } from './drawings/tools/callout.ts';
-export { channel } from './drawings/tools/channel.ts';
+export { channel, fibonacciChannel } from './drawings/tools/channel.ts';
+export { curve } from './drawings/tools/curve.ts';
 export { ellipse } from './drawings/tools/ellipse.ts';
 export { fibonacci } from './drawings/tools/fibonacci.ts';
 export { fibonacciExtension } from './drawings/tools/fibonacci-extension.ts';
+export { fibonacciFan } from './drawings/tools/fibonacci-fan.ts';
 export { horizontalLine } from './drawings/tools/horizontal-line.ts';
 export { horizontalRay } from './drawings/tools/horizontal-ray.ts';
 export { arrowDown, arrowUp, priceLabel } from './drawings/tools/marks.ts';

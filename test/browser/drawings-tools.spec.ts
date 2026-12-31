@@ -38,8 +38,8 @@ test('the menu has the groups as headings', async ({ page }) => {
     );
   expect(groups).toEqual([
     ['Lines', 9],
-    ['Fibonacci', 4],
-    ['Shapes', 6],
+    ['Fibonacci', 6],
+    ['Shapes', 7],
     ['Patterns', 4],
     ['Positions and measure', 3],
     ['Notes', 5],

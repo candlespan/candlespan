@@ -160,7 +160,7 @@ export const zhCN: Language = Object.freeze({
     'Fisher transform': '费舍尔变换',
     'Detrended price oscillator': '去趋势价格震荡指标',
     'Balance of power': '多空力量均衡',
-    'How new the last high and low are': '距最近高点和低点有多久',
+    'How new the last high and low are': '最近高点和低点有多新',
     'Aroon up less Aroon down': '阿隆上行线减下行线',
     'Vortex indicator': '由 +VI 和 -VI 判断趋势方向',
     'Jaw, teeth and lips of the trend': '趋势的颚线、齿线和唇线',

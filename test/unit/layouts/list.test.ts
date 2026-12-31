@@ -76,6 +76,29 @@ test('"Always open with" can be taken back, and says nothing about a chart that 
   expect([store.last('main')!.symbol, store.state.layouts.map(({ always }) => always)]).toEqual(['ACME', [null, null]]);
 });
 
+test.each([[5], [{}], [['X']], ['']])(
+  'a stored "always" that is no symbol, %j: the chart keeps its own, and the layout stays',
+  (always) => {
+    const browser = browserHere();
+    const { store, chart } = pageOf(browser.tab());
+    const main = chart('main');
+    main.set(volume(0.4));
+    const id = store.state.open!;
+    const name = `row/${id}`;
+    const row = JSON.parse(browser.all.get(name)!);
+    browser.all.set(name, JSON.stringify({ ...row, value: { ...row.value, always } }));
+
+    const next = pageOf(browser.tab());
+    expect(next.store.last('main')).toEqual({ symbol: 'ACME', interval: '1h' });
+    expect(next.store.state.layouts).toMatchObject([{ id, always: null }]);
+    const later = next.chart('main');
+    next.store.create('Other');
+    later.go({ symbol: 'ZETA' });
+    next.store.open(id);
+    expect([later.at.symbol, heightOf(later)]).toEqual(['ZETA', 0.4]);
+  },
+);
+
 test('deleting one that is not open leaves the charts alone, and so does "Undo"', () => {
   const { store, main, a, b, names } = two();
   main.own.shown = 0;

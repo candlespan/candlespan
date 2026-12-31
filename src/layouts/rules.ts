@@ -14,6 +14,9 @@ export const isLayout = (value: unknown): value is StoredLayout => {
   return version === 1 && isObject(charts) && (name === null || typeof name === 'string');
 };
 
+/** Whether `always` of a stored layout is one: another page or a server can have written anything there. */
+export const isSymbol = (value: unknown): value is string => typeof value === 'string' && value !== '';
+
 /** The earlier versions after a change now, the newest first. Null: they stay as they are. `keep`: what is there goes to them in any case. */
 export function withEarlier(
   all: readonly EarlierLayout[],

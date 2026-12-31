@@ -5,7 +5,7 @@ import type { SavedChart, SavedModules } from '../module-apis.ts';
 import { newKey } from '../new-key.ts';
 import type { ChartState, Interval, LastView } from '../types.ts';
 import { LayoutBook, PERSON } from './book.ts';
-import { isLayout } from './rules.ts';
+import { isLayout, isSymbol } from './rules.ts';
 import { LayoutSync } from './sync.ts';
 import type {
   ChartWithLayouts,
@@ -129,7 +129,7 @@ export class Layouts implements LayoutStore {
   last(chart: string): LastView | null {
     const place = this.placeOf(chart) ?? (this.isEmpty ? (this.here.before?.(chart).last ?? null) : null);
     const always = this.known?.always;
-    return place && always ? { ...place, symbol: always } : place;
+    return place && isSymbol(always) ? { ...place, symbol: always } : place;
   }
 
   join(chart: string, to: ChartWithLayouts): JoinedChart {
@@ -379,7 +379,7 @@ export class Layouts implements LayoutStore {
         charts.forEach(([, to], i) => {
           // The symbol on the screen stays, except in a chart that has one for itself.
           const shares = charts.length === 1 || to.sharesSymbol();
-          const [symbol, interval] = [shares ? always : places[i]?.symbol, places[i]?.interval];
+          const [symbol, interval] = [shares ? isSymbol(always) && always : places[i]?.symbol, places[i]?.interval];
           to.go({ ...(symbol && { symbol }), ...(interval && { interval }) });
         });
       },
@@ -457,8 +457,9 @@ export class Layouts implements LayoutStore {
     const layouts = rows.flatMap(({ id, value }) => {
       if (id === PERSON || value === null) return [];
       const isNewer = Number((value as Partial<StoredLayout>).version) > 1;
-      const { name = null, always = null } = value as Partial<StoredLayout>;
-      return isNewer || isLayout(value) ? [{ id, name: typeof name === 'string' ? name : null, always, isNewer }] : [];
+      const { name, always } = value as Partial<StoredLayout>;
+      const shown = { name: typeof name === 'string' ? name : null, always: isSymbol(always) ? always : null };
+      return isNewer || isLayout(value) ? [{ id, ...shown, isNewer }] : [];
     });
     return Object.freeze({
       layouts: layouts.sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '') || (a.id < b.id ? -1 : 1)),

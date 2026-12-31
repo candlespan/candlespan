@@ -203,6 +203,35 @@ test('after a reload a chart that does not share its symbol has its own, and "Al
   }
 });
 
+test('a newer version of the page has stored the open layout: a change says that it is not saved, and the layout stays', async ({
+  page,
+  context,
+}) => {
+  await visit(page);
+  await setHeight(page, 0.4);
+  const other = await context.newPage();
+  await open(other);
+  const [key, text] = await other.evaluate(() => {
+    const key = Object.keys(localStorage).find((key) => /layouts.row.(?!person)/.test(key))!;
+    const text = JSON.stringify({ value: { version: 2, name: 'Next', charts: [] }, at: 1 });
+    localStorage.setItem(key, text);
+    return [key, text] as const;
+  });
+  const button = page.getByRole('button', { name: 'Layouts: Next' });
+  await expect(button).toHaveAccessibleName('Layouts: Next');
+  await setHeight(page, 0.2);
+  await expect(button).toHaveAccessibleName('Layouts: Next. Not saved. Needs a newer version of this page');
+  expect(await height(page)).toBe(0.2);
+  await button.click();
+  const menu = page.getByRole('menu');
+  await expect(menu).toContainText('Not saved. Needs a newer version of this page');
+  for (const name of ['Rename', 'Delete']) {
+    await expect(menu.getByText(name, { exact: true })).toHaveCount(0);
+  }
+  await page.keyboard.press('Escape');
+  expect(await other.evaluate((key) => localStorage.getItem(key), key)).toBe(text);
+});
+
 test('on a server: what one device changes arrives on the other, also what was changed without a connection', async ({
   page,
 }) => {

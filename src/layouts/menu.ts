@@ -110,7 +110,7 @@ export function layoutsMenu(
         })),
         action('copy', text('New layout from this one'), { icon: PLUS, line: layouts.length > 0 }),
         action('empty', text('New empty layout'), { icon: ICON }),
-        ...(open
+        ...(open && !open.isNewer
           ? [
               action('rename', text('Rename'), { icon: RENAME, line: true, heading: text('This layout') }),
               action('earlier', text('Earlier versions'), { icon: CLOCK, leads: true }),

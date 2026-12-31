@@ -5,6 +5,7 @@ import { isTime } from '../time/is-time.ts';
 import { isObject } from '../tell-page.ts';
 import type { LayoutBook } from './book.ts';
 import type { Row } from './row.ts';
+import { isNewer, NEWER } from './rules.ts';
 import type {
   LayoutAnswer,
   LayoutCall,
@@ -84,11 +85,12 @@ export class LayoutSync {
   ) {}
 
   get state(): Pick<LayoutsState, 'saving' | 'loading' | 'problem'> {
-    const [refused] = this.refused.values();
+    const { unsent } = this.book;
+    const refused = [...this.refused.values()][0] ?? (unsent.some(({ value }) => isNewer(value)) && { shown: NEWER });
     return {
-      saving: !this.book.unsent.length ? 'saved' : this.failures || refused ? 'waiting' : 'saving',
+      saving: !unsent.length ? 'saved' : this.failures || refused ? 'waiting' : 'saving',
       loading: this.failures && this.mustLoad ? 'not-loaded' : this.hasLoaded ? 'loaded' : 'loading',
-      problem: this.problem ?? refused?.shown ?? null,
+      problem: this.problem ?? (refused ? refused.shown : null),
     };
   }
 
@@ -212,7 +214,9 @@ export class LayoutSync {
         this.book.refuse(row);
       } else {
         this.refused.delete(id);
-        this.book.take(answer, row);
+        if (this.book.take(answer, row)) {
+          this.refused.set(id, { value, shown: NEWER });
+        }
       }
     }
     // First: with the first row of a person the store adds what the charts had before.
@@ -223,9 +227,10 @@ export class LayoutSync {
     }
   }
 
+  /** Without those of a newer version: the page that has changed them sends them, and knows what to do with the answer. */
   private toSend(): readonly Row[] {
     return this.book.unsent.filter(
-      ({ id, value }) => !this.refused.has(id) || !sameJson(this.refused.get(id)!.value, value),
+      ({ id, value }) => !isNewer(value) && (!this.refused.has(id) || !sameJson(this.refused.get(id)!.value, value)),
     );
   }
 

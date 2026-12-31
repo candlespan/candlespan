@@ -209,7 +209,10 @@ export class ScriptWriting implements ScriptEditing {
     // What was typed meanwhile goes on from here.
     const now = this.unsaved[id];
     if (now) this.keep(id, now.source === text.source ? null : { source: now.source, basedOn: script.versionId });
+    const listed = this.around.storedOf(id)?.versionId;
     this.around.put(script);
+    // A list has brought something else meanwhile, or that it was deleted. That can be newer than this answer.
+    if (listed !== stored?.versionId && listed !== script.versionId) this.around.reload();
     return result;
   }
 

@@ -472,6 +472,24 @@ test('the plus at the crosshair is there only with its option, and only where on
     'New alert at this price',
     true,
   ]);
+  // Out of sight it is about nothing that a trader can see. The nearest step can be outside from the start.
+  const drawAt = async (y: number, crosshair: unknown = null) => {
+    chart.places.get('alert-plus')!({ width: 600, height: 400, y: () => y } as never, crosshair as never);
+    await Promise.resolve();
+    return own!.textContent.includes('Add alert');
+  };
+  expect([await drawAt(0), await drawAt(400), await drawAt(401)]).toEqual([true, true, false]);
+  for (const [start, further] of [
+    [200, -1],
+    [-10, -11],
+    [410, 411],
+  ] as const) {
+    await drawAt(start, { y: 200, value: 100.004 });
+    own!.all('button')[0]!.fire('click');
+    expect([await drawAt(start), await drawAt(200), await drawAt(further)]).toEqual([true, true, false]);
+  }
+  at(100.004);
+  own!.all('button')[0]!.fire('click');
   // Its menu is about a price of this symbol.
   await chart.show('MSFT');
   expect(own!.textContent).not.toContain('Add alert');

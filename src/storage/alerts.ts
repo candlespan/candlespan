@@ -19,9 +19,13 @@ function rowOf(raw: unknown): Row {
   return { rev, alerts };
 }
 
-/** It waits for the same price, chosen on the same bar. */
+/** It waits for the same price, chosen on the same bar. After a split the bar of the same time has another open. */
 const isSameWait = (a: Alert, b: Alert) =>
-  a.rule.price === b.rule.price && a.rule.when === b.rule.when && a.bar?.time === b.bar?.time;
+  a.rule.price === b.rule.price &&
+  a.rule.when === b.rule.when &&
+  a.bar?.time === b.bar?.time &&
+  a.bar?.interval === b.bar?.interval &&
+  a.bar?.open === b.bar?.open;
 
 /** One row for each feed, and one transaction for each change: of two tabs that see the same price only one lets an alert fire. */
 export function alertsIn(user: string, feed: string, table: LocalTable = tableOf(user)): AlertsHere {

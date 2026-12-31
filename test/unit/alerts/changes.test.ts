@@ -332,6 +332,23 @@ test('the bar of a price goes along, so a confirmed price is not compared with t
   expect(requests).toHaveLength(3);
 });
 
+test('a price is confirmed also on a bar of the same time that a split or another interval has made another one', async () => {
+  const bar = minute(1);
+  for (const [now, isSent] of [
+    [{ ...bar }, false],
+    [{ ...bar, open: 0.5 }, true],
+    [{ ...bar, interval: '1h' }, true],
+  ] as const) {
+    const { changes, requests, follow, at } = await changesWith({ alerts: [alertAt(1, { rev: 4, bar })] });
+    follow(changes.change(at('at-1'), { ...to(1), bar: now }));
+    await settle();
+    expect([now, requests.map(({ change }) => change)]).toMatchObject([
+      now,
+      isSent ? [{ kind: 'change', value: { ...to(1), bar: now } }] : [],
+    ]);
+  }
+});
+
 test('one that fires while it is changed was moved only if it has fired at the new price', async () => {
   for (const [wanted, fired, isDone] of [
     [to(2), 2, true],

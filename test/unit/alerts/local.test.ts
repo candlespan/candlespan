@@ -76,6 +76,8 @@ test.each<[string, (alert: Alert) => object, boolean]>([
   ['another price', ({ rule }) => ({ rule: { ...rule, price: 105 } }), false],
   ['another direction', ({ rule }) => ({ rule: { ...rule, when: 'above' } }), false],
   ['chosen again on a later bar', () => ({ bar: { time: 60_000, interval: '1m', open: 99 } }), false],
+  ['confirmed on the same bar after a split', () => ({ bar: { time: 0, interval: '1m', open: 49.5 } }), false],
+  ['confirmed on a longer bar', () => ({ bar: { time: 0, interval: '1h', open: 99 } }), false],
   ['only another message', () => ({ text: 'Sell' }), true],
 ])('another tab has changed it since this one saw the price: %s', async (_, change, fires) => {
   const { one, two, first } = setup();
@@ -97,6 +99,15 @@ test.each<[string, (alert: Alert) => object, boolean]>([
   // The other alert is as it was.
   expect((await one.getAlerts(signal)).alerts.find(({ id }) => id === 'b')).toMatchObject({ rev: 2, fired: null });
   expect((await one.getAlerts(signal)).alerts.find(({ id }) => id === 'a')?.fired).toEqual(fires ? FIRED : null);
+});
+
+test('an alert that was made without a bar fires too, and once', async () => {
+  const { one, two, first } = setup();
+  const { value, ...rest } = create('a') as Extract<AlertChange, { kind: 'create' }>;
+  await one.save({ ...rest, value: { ...value, bar: undefined } }, signal);
+  const alert = await first();
+  expect((await one.fire(alert, FIRED))?.alerts).toMatchObject([{ id: 'a', fired: FIRED }]);
+  expect(await two.fire(alert, FIRED)).toBeNull();
 });
 
 test('a change keeps what it does not name, and one that has fired stays as it is', async () => {

@@ -318,6 +318,18 @@ describe('a list comes before the answer to a save', () => {
     expect((await writing.save(before.id, trial)).type).toBe('saved');
     expect(around.reload).toHaveBeenCalledTimes(times);
   });
+
+  test('it has a newer version than the answer: that one stays', async () => {
+    const { writing, save, scripts, around } = setup({ list: [before] });
+    const [second, third] = ['second', 'third'].map((versionId) => ({ ...before, versionId, source: versionId }));
+    save.mockImplementationOnce(async () => {
+      scripts.set(before.id, third!);
+      return { newer: second! };
+    });
+    writing.write(before.id, sourceOf());
+    expect((await writing.save(before.id, trial)).type).toBe('newer');
+    expect([scripts.get(before.id), vi.mocked(around.reload).mock.calls.length]).toEqual([third, 1]);
+  });
 });
 
 describe('back to the text of before while the next one is saved', () => {

@@ -175,7 +175,7 @@ export class ScriptWriting implements ScriptEditing {
 
   private async removeNow(id: ScriptId): Promise<RemoveResult> {
     const stored = this.around.storedOf(id);
-    const wrong = stored && (await this.asks((saving, around) => saving.removeScript(stored, around)));
+    const wrong = stored && (await this.asks(id, (saving, around) => saving.removeScript(stored, around)));
     if (wrong) return wrong;
     // Of this moment: somebody can have typed while the storage was asked.
     const unsaved = this.unsaved[id];
@@ -184,7 +184,7 @@ export class ScriptWriting implements ScriptEditing {
     else this.around.changed();
     const undo = async (): Promise<{ type: 'back' } | NotStored> => {
       const script = stored && { ...stored, basedOn: null };
-      const wrong = script && (await this.asks((saving, around) => saving.bringBack(script, around)));
+      const wrong = script && (await this.asks(id, (saving, around) => saving.bringBack(script, around)));
       if (wrong) return wrong;
       if (unsaved && !this.unsaved[id]) this.keep(id, unsaved);
       if (script) this.around.put(script);
@@ -194,11 +194,13 @@ export class ScriptWriting implements ScriptEditing {
     return { type: 'removed', undo: () => this.inTurn(id, undo) };
   }
 
-  /** One question to the storage, in words of `saving.ts`, which is loaded with the first one. */
+  /** One question to the storage about a script, in words of `saving.ts`, which is loaded with the first one. */
   private async asks<T>(
+    id: ScriptId,
     ask: (saving: typeof import('./saving.ts'), around: SavingAround) => Promise<T | NotStored>,
   ): Promise<T | NotStored> {
     const { signal } = this.end;
+    const known = this.around.storedOf(id)?.versionId;
     let result: T | NotStored;
     try {
       const saving = await import('./saving.ts');
@@ -212,8 +214,9 @@ export class ScriptWriting implements ScriptEditing {
     }
     signal.throwIfAborted();
     if (isObject(result) && 'type' in result && result.type === 'newer') {
-      // Whoever has another text of it can open it before the next list comes.
-      if (result.script && this.unsaved[result.script.id]) this.around.put(result.script);
+      // Whoever has another text of it can open it before the next list comes. One that came meanwhile can be newer than this answer.
+      const isKnown = this.around.storedOf(id)?.versionId === known;
+      if (result.script && this.unsaved[result.script.id] && isKnown) this.around.put(result.script);
       this.around.reload();
     }
     return result;
@@ -221,7 +224,7 @@ export class ScriptWriting implements ScriptEditing {
 
   private async saveNow(id: ScriptId, text: UnsavedText, trial: Trial): Promise<SaveResult> {
     const stored = this.around.storedOf(id);
-    const result = await this.asks<SaveResult>((saving, around) =>
+    const result = await this.asks<SaveResult>(id, (saving, around) =>
       saving.saveScript({ id, text, stored, trial }, around),
     );
     if (result.type !== 'saved') return result;

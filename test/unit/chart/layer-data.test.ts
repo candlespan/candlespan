@@ -36,6 +36,19 @@ test('every layer hears of a change once, and one that comes later hears of the 
   }
 });
 
+// What came for it alone while it was away, such as a price of another symbol, has not reached it.
+test('one that was off the chart for a frame hears of the same bars again, and one in another place does not', () => {
+  const told: string[] = [];
+  const layer = (name: string): Layer => ({ update: () => void told.push(name), draw() {} });
+  const [a, b] = [layer('a'), layer('b')];
+  const layerData = new LayerData();
+  for (const layers of [[a, b], [b, a], [b], [b], [a, b], [a, b]]) {
+    layerData.update([{ layers }], data);
+    told.push('|');
+  }
+  expect(told.join('')).toBe('ab||||a||');
+});
+
 test('without a bar the last ones are let go: the same list is news after it', () => {
   const told: number[] = [];
   const layerData = new LayerData();

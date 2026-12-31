@@ -26,7 +26,7 @@ npm run build                  # writes dist/ and packages/*/dist/
 npx playwright install         # once, for the commands below
 npm run test:browser           # Chromium, Firefox, WebKit. Compares pictures on macOS only
 npm run test:container         # the same with Docker, with pictures too: equal on every machine
-npm run size                   # of every entry point, fails when the core is above 65 kB gzip
+npm run size                   # of every entry point, fails when the core is above 65 kB gzip, or a size in README.md is off by more than 1 kB
 npm run bundle                 # what an app loads: fails when code of a module comes too early, twice or unused
 npm run package                # after a build: installs the packages in empty apps and checks types and imports
 npm run api                    # builds and writes api/, the types that pages use

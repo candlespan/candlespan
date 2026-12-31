@@ -673,13 +673,13 @@ know whether they are right.
 
 ### What a trader sees meanwhile
 
-|                                                | In the row                                                                | The line                              |
-| ---------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------- |
-| The first call is running                      | "calculating"                                                             | none                                  |
-| Once per closed bar                            | the number, and "at the last close"                                       | ends at the last closed bar           |
-| A new price, and the answer is late            | the number, paler after 250 ms, a dash after one second (`lag` sets less) | stays at the closed bars              |
-| Other settings, another symbol                 | "calculating"                                                             | none, never the old one               |
-| `run` has failed, or has not answered for 60 s | "gave no usable answer" and "Try again"                                   | stays as long as its values are right |
+|                                                | In the row                                                                | The line                        |
+| ---------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------- |
+| The first call is running                      | "calculating"                                                             | none                            |
+| Once per closed bar                            | the number, and "at the last close"                                       | ends at the last closed bar     |
+| A new price, and the answer is late            | the number, paler after 250 ms, a dash after one second (`lag` sets less) | stays at the closed bars        |
+| Other settings, another symbol                 | "calculating"                                                             | none, never the old one         |
+| `run` has failed, or has not answered for 60 s | "gave no usable answer" and "Try again"                                   | none, until a call has answered |
 
 After a failure the chart tries again by itself, after about 2, 10 and 60 seconds and
 with each closed bar. `onError` hears of it as a `module-error`.

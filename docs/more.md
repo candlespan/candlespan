@@ -22,4 +22,4 @@ export function show(container: HTMLElement, datafeed: Datafeed) {
 - **The order is yours:** the last button of `modules` goes first. Where all of them fit there is no "More".
 - The interval always stays, and so does a [button of your own](custom-button.md) with `look: 'primary'`.
 - A button that opens a list shows it in the same place, with "Back" above it.
-- A button moves only when the width of the chart, the list of modules or the language changes.
+- A button moves only when the width of the chart, the list of modules or the language changes, or when a button gets wider or narrower, such as that of the interval.

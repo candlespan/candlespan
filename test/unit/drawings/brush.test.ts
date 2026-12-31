@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { drawnOn, penAt, simpler } from '../../../src/drawings/chart/freehand.ts';
 import { pointBetween, shifted, standsAt } from '../../../src/drawings/chart/points.ts';
+import { goToDrawing } from '../../../src/drawings/go-to.ts';
 import { brush, defineDrawing, trendLine, type DrawingPoint } from '../../../src/drawings.ts';
 import { DrawingChart } from '../../helpers/drawings/drawn.ts';
 import { sceneOf, TIMES } from '../../helpers/drawings/frames.ts';
@@ -291,9 +292,101 @@ test('a point that is dragged to another bar is at that bar', () => {
   expect(drawingOf(chart).points.map(({ part }) => part)).toEqual([undefined, 0.5]);
 });
 
-test('a freehand tool needs the most that it can have', () => {
-  const pen = defineDrawing({ id: 'acme/pen', name: 'Pen', points: 2, freehand: true, inputs: {}, shapes: () => [] });
-  expect(() => new DrawingChart({ available: [pen] })).toThrow(
-    'drawings: "acme/pen" is drawn freehand and needs "maxPoints"',
+test('a freehand tool needs the most that it can have, and that is a line', () => {
+  const base = { id: 'acme/pen', name: 'Pen', freehand: true, inputs: {}, shapes: () => [] };
+  for (const pen of [defineDrawing({ ...base, points: 2 }), defineDrawing({ ...base, points: 1, maxPoints: 1 })]) {
+    expect(() => new DrawingChart({ available: [pen] })).toThrow(
+      'drawings: "acme/pen" is drawn freehand and needs "maxPoints", at least 2',
+    );
+  }
+});
+
+test('a high price in a small range has no steps', () => {
+  const { frame, ...rest } = sceneOf();
+  // 300 px are 0.2 in price.
+  const scene = { ...rest, frame: { ...frame, value: (y: number) => 100_000.2 - y / 1500 } };
+  const prices = [145, 146, 147].map((y) => penAt({ x: 300, y }, scene)!.price);
+  expect(prices.map((price) => Math.round((100_000.2 - price) * 1500))).toEqual([145, 146, 147]);
+});
+
+test('an undo while the pen is down takes its line back, and not the drawing before it', () => {
+  const chart = drawn();
+  const { key } = drawingOf(chart);
+  chart.pick('brush');
+  chart.press(200, 100);
+  chart.drag([240, 130]);
+  chart.api.undo();
+  expect(chart.api.now).toMatchObject({ tool: 'brush', drawings: [{ drawing: { key } }] });
+  chart.drag([260, 160], [280, 100]);
+  chart.release(280, 100);
+  expect(chart.api.now.drawings).toHaveLength(1);
+  // The next one is drawn again.
+  chart.pull([200, 100], [240, 130]);
+  expect(chart.api.now.drawings).toHaveLength(2);
+});
+
+test('the keys do nothing while the pen is down', () => {
+  const chart = chartWith();
+  chart.press(350, 150);
+  chart.drag([362, 100]);
+  chart.key('ArrowLeft');
+  chart.key('Enter');
+  expect(chart.cross).toBeUndefined();
+  chart.drag([398, 171], [441, 90]);
+  chart.release(441, 90);
+  expectAt(placesOf(chart), [[350, 150], ...CORNERS]);
+});
+
+test('no mark of the magnet stands beside the pen', () => {
+  const chart = chartWith({ magnet: true });
+  chart.over(350, 147);
+  expect(chart.lines).toEqual([]);
+  // The keys begin there, and what they aim at is marked.
+  chart.key('ArrowLeft');
+  expect(chart.lines).not.toEqual([]);
+});
+
+test('"Go to" shows the bars that it stands between', async () => {
+  const { places, series, frame } = sceneOf();
+  const day = { time: TIMES[24]!, price: 50, interval: '1D' } as const;
+  const drawing = {
+    key: 'a',
+    tool: 'brush',
+    inputs: {},
+    points: [
+      { ...day, part: 0.76 },
+      { ...day, part: 0.875 },
+    ],
+  };
+  const show = vi.fn(async (_: unknown, _to: object) => true);
+  const drawings = { find: () => drawing, toolOf: () => brush, scene: { places, series, frame } };
+  await goToDrawing({ show } as never, drawings as never, 'a');
+  expect(show.mock.calls[0]![1]).toMatchObject({ from: TIMES[24 + 18], to: TIMES[24 + 21] });
+});
+
+test('on a shorter interval it moves left as far as it has bars', () => {
+  const { places, series } = sceneOf();
+  const day: DrawingPoint = { time: TIMES[0]!, price: 50, interval: '1D', part: 0.75 };
+  expect(shifted(day, -18, 50, places, series)).toEqual({ time: TIMES[0], price: 50, interval: '1h' });
+  expect(shifted(day, -19, 50, places, series)).toBe(null);
+});
+
+test('a move by whole bars keeps the part as it is', () => {
+  const { places, series } = sceneOf();
+  const point: DrawingPoint = { time: TIMES[5]!, price: 50, interval: '1h', part: 0.0004 };
+  expect(shifted(point, 2, 51, places, series)).toEqual({ ...point, time: TIMES[7], price: 51 });
+  expect(shifted(point, -6, 50, places, series)).toBe(null);
+});
+
+test('it never goes back between two periods, also where nobody has traded at the start of one', () => {
+  const quarter = HOUR / 4;
+  // Nothing at 1:00.
+  const times = [0, 1, 2, 3, 5, 6, 7, 8].map((i) => TIMES[0]! + i * quarter);
+  const { places, series } = sceneOf({ interval: '15m', times });
+  const found = [0, 1].flatMap((hour) =>
+    [0, 0.5, 0.999].map(
+      (part) => standsAt({ time: TIMES[hour]!, price: 50, interval: '1h', part }, places, series)!.index,
+    ),
   );
+  expect(found).toEqual([...found].sort((a, b) => a - b));
 });

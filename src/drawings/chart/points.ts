@@ -23,9 +23,9 @@ export interface Series {
   readonly fromSunday: boolean;
 }
 
-/** Without a tick a price has so many digits that nobody sees a step. */
+/** Without a tick a price has so many digits that nobody sees a step, also in a small part of a high price. */
 export const toTick = (price: number, tickSize: number): number =>
-  tickSize ? toTickOf(price, tickSize) : Number(price.toPrecision(8));
+  tickSize ? toTickOf(price, tickSize) : Number(price.toPrecision(12));
 
 /** What the moves of a tool go by. */
 export const seriesFor = (series: Series, { freehand }: AnyTool): Series =>
@@ -45,7 +45,7 @@ export function standsAt(
   if (!longer) {
     return { ...here, index: here.index + part };
   }
-  // From the first bar of its period to that of the next one, or to the last bar before that if nobody trades then.
+  // To where a point of the next period stands, so that a line never goes back from one period to the next.
   const ends = isCalendarInterval(interval) ? endOf(time, interval, fromSunday) : time + intervalMs(interval);
   const next = places.indexOf(ends, interval)?.index ?? here.index;
   return { ...here, index: here.index + part * (next - here.index) };
@@ -96,14 +96,17 @@ export function shifted(
   if (!here) {
     return null;
   }
+  const shorter = intervalMs(interval) - intervalMs(point.interval);
+  if (shorter < 0) {
+    const index = standsAt(point, places, series)!.index + bars;
+    return index < 0 ? null : pointBetween(index, price, places, series);
+  }
   const [from, to] = [places.timeOf(here.index), places.timeOf(here.index + bars)];
   if (from === null || to === null) {
     return null;
   }
-  const shorter = intervalMs(interval) - intervalMs(point.interval);
-  if (shorter <= 0) {
-    const { index } = standsAt(point, places, series)!;
-    return pointBetween(index + bars, price, places, series);
+  if (!shorter) {
+    return { ...point, price, time: to };
   }
   if (!isCalendarInterval(interval)) {
     return { ...point, price, time: to + Math.min(point.time - from, shorter) };

@@ -56,13 +56,7 @@ export class ChangedPrices {
     const key = `${lastBar.time} ${lastBar.interval} ${lastBar.open}`;
     if (!this.checked.has(key)) {
       this.checked.add(key);
-      const {
-        bars,
-        interval,
-        complete,
-        symbol: { timezone },
-      } = this.data;
-      const found = pricesSince(lastBar, bars, { interval, timezone, complete });
+      const found = pricesSince(lastBar, this.data.bars, this.data);
       if (found !== 'unknown' || this.known.get(key) !== 'changed') {
         this.known.set(key, found);
       }

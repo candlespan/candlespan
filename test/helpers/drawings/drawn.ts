@@ -5,7 +5,7 @@ import { TakenInputs } from '../../../src/chart/taken-inputs.ts';
 import type { AttachedModule } from '../../../src/host/attached-module.ts';
 import { drawings, trendLine, type AnyTool, type DrawingsApi, type DrawingsOptions } from '../../../src/drawings.ts';
 import type { InputRules, ModuleEntry, Painter } from '../../../src/module-types.ts';
-import type { SymbolInfo } from '../../../src/types.ts';
+import type { SymbolInfo, TradingHours } from '../../../src/types.ts';
 import type { Saved } from '../../../src/host/kept-settings.ts';
 import { fakeDocument, type FakeElement } from '../fake-element.ts';
 import { FakeChart } from '../fake-module.ts';
@@ -31,6 +31,7 @@ export class DrawingChart extends FakeChart {
   texts: readonly (readonly [text: string, x: number, y: number])[] = [];
   history = 0;
   isComplete = false; // no older bars are left
+  hours: TradingHours | undefined; // of the symbol
   private drawn: Drawn;
   private options: FrameOptions;
   private readonly inputs: TakenInputs;
@@ -106,7 +107,13 @@ export class DrawingChart extends FakeChart {
     };
     const { layers } = panes[0]!;
     for (const layer of layers) {
-      layer.update?.({ bars: frame.bars, symbol: info, complete: this.isComplete, interval, waited: 0 });
+      layer.update?.({
+        bars: frame.bars,
+        symbol: { ...info, hours: this.hours },
+        complete: this.isComplete,
+        interval,
+        waited: 0,
+      });
     }
     for (const isBelow of [true, false]) {
       for (const layer of layers) {

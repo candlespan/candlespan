@@ -18,6 +18,8 @@ export interface Series {
   readonly tickSize: number;
   /** No older bars are left to load. */
   readonly complete: boolean;
+  /** Its weeks begin on Sunday. */
+  readonly fromSunday: boolean;
 }
 
 export { toTick };
@@ -47,7 +49,7 @@ export function shifted(
   bars: number,
   price: number,
   places: Places,
-  { interval, timezone }: Series,
+  { interval, timezone, fromSunday }: Series,
 ): DrawingPoint | null {
   if (!bars) {
     return { ...point, price };
@@ -70,7 +72,7 @@ export function shifted(
   // By the clock of the exchange, so that 14:35 stays 14:35 when the clocks change, and by days, because a month can be shorter.
   const isDated = isCalendarInterval(point.interval);
   let time = to + (isDated ? point.time : toZoned(point.time, timezone)) - from;
-  while (time >= endOf(to, interval)) {
+  while (time >= endOf(to, interval, fromSunday)) {
     time -= DAY;
   }
   return { ...point, price, time: isDated ? time : fromZoned(time, timezone) };

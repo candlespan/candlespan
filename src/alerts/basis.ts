@@ -38,9 +38,9 @@ export interface BasisParts {
 }
 
 /** Whether the last bar of `then` still has its price among the bars of `now`. */
-const lastIn = (then: ChartData, { bars, interval, complete, symbol: { timezone } }: ChartData) => {
+const lastIn = (then: ChartData, now: ChartData) => {
   const last = then.bars.at(-1);
-  return last && pricesSince({ ...last, interval: then.interval }, bars, { interval, timezone, complete });
+  return last && pricesSince({ ...last, interval: then.interval }, now.bars, now);
 };
 
 /** A split can come while the page sleeps or shows another symbol. Then the bars that the chart had have other prices now. */
@@ -88,8 +88,7 @@ export class Basis {
     const key = `${symbolId} ${bar.time} ${bar.interval} ${bar.open}`;
     let found = this.found.get(key);
     if (!found) {
-      const { bars, interval, complete, symbol } = data;
-      found = pricesSince(bar, bars, { interval, timezone: symbol.timezone, complete });
+      found = pricesSince(bar, data.bars, data);
       this.found.set(key, found);
     }
     if (found !== 'unknown') {
@@ -129,7 +128,7 @@ export class Basis {
       if (isOver()) {
         return;
       }
-      asked.answer = pricesSince(bar, bars, { interval, timezone: symbol.timezone, complete: false });
+      asked.answer = pricesSince(bar, bars, { interval, symbol, complete: false });
       changed();
     } catch (cause) {
       if (isOver()) {

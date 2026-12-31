@@ -9,6 +9,7 @@ import { dateButton, type Days } from './navigation/date-button.ts';
 import { places } from './places.ts';
 import { toZoned } from './scale/time-zone.ts';
 import { countFirst } from './time/count.ts';
+import { weekFromSunday } from './time/hours.ts';
 import { hasEnded } from './time/periods.ts';
 import { barTimeOf, checkTime, dateOf, dayOf, timeTravel } from './time-travel.ts';
 import type { ChartState } from './types.ts';
@@ -82,7 +83,8 @@ export function navigation(options: NavigationOptions = {}): ChartModule<'naviga
           if (!mark) {
             return;
           }
-          const index = countFirst(bars.length, (i) => hasEnded(bars, i, mark!.time, state.interval));
+          const fromSunday = weekFromSunday(state.info?.hours);
+          const index = countFirst(bars.length, (i) => hasEnded(bars, i, mark!.time, state.interval, fromSunday));
           if (index === bars.length) {
             return;
           }

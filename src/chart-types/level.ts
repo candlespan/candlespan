@@ -54,16 +54,12 @@ export interface LevelAround {
   readonly open: ((button: HTMLElement) => void) | undefined;
 }
 
-function check(
-  level: TypeLevel | undefined,
-  { changed, isNew, symbol }: LevelAround,
-  { bars, symbol: info, interval, complete }: Data,
-) {
+function check(level: TypeLevel | undefined, { changed, isNew, symbol }: LevelAround, data: Data) {
   if (level?.symbol !== symbol()) {
     return { price: null, says: 'none' } as const;
   }
   const { price, lastBar } = level;
-  const found = lastBar ? pricesSince(lastBar, bars, { interval, timezone: info.timezone, complete }) : 'unknown';
+  const found = lastBar ? pricesSince(lastBar, data.bars, data) : 'unknown';
   if (found !== 'unknown') {
     changed.of = found === 'changed' ? level : undefined;
   }

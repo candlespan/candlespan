@@ -2,16 +2,18 @@ import { intervalMs, isCalendarInterval } from '../interval.ts';
 import { fromZoned } from '../scale/time-zone.ts';
 import { periodOf, type LastBar } from '../time/adjusted.ts';
 import { countFirst } from '../time/count.ts';
+import { weekFromSunday } from '../time/hours.ts';
 import { startOf } from '../time/periods.ts';
 import { onLevel } from './crossing.ts';
 import type { ChartData } from './seat.ts';
 import type { PriceRule } from './types.ts';
 
 /** The place of the first bar that begins after the one of `then` has ended. */
-function firstAfter(then: LastBar, { bars, interval, symbol: { timezone } }: ChartData): number {
-  const { end } = periodOf(then.time, then.interval, timezone);
+function firstAfter(then: LastBar, { bars, interval, symbol: { timezone, hours } }: ChartData): number {
+  const fromSunday = weekFromSunday(hours);
+  const { end } = periodOf(then.time, then.interval, timezone, fromSunday);
   if (isCalendarInterval(interval)) {
-    return countFirst(bars.length, (at) => startOf(bars[at]!.time, interval) < end);
+    return countFirst(bars.length, (at) => startOf(bars[at]!.time, interval, fromSunday) < end);
   }
   // As a moment: the clock of the exchange goes back once a year, and shows an hour twice.
   const moment = isCalendarInterval(then.interval) ? fromZoned(end, timezone) : then.time + intervalMs(then.interval);

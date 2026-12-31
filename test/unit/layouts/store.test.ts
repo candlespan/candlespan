@@ -233,6 +233,31 @@ test('what a chart has kept before there were layouts is the start, until there 
   expect([next.at.symbol, heightOf(next)]).toEqual(['ZETA', undefined]);
 });
 
+test('what charts have kept before there were layouts is read once for each, however often something changes', () => {
+  const reads: string[] = [];
+  const browser = browserHere((name) => ({
+    // As the storage gives it: each look at it reads all of it.
+    get saved() {
+      reads.push(name);
+      return volume(name === 'main' ? 0.7 : 0.6);
+    },
+    last: null,
+  }));
+  const { store, chart } = pageOf(browser.tab());
+  const [main, second] = [chart('main'), chart('second')];
+  main.set({ layout: { levels: { width: 5 } } });
+  const other = pageOf(browser.tab());
+  reads.length = 0;
+  for (const name of ['A', 'B', 'C']) {
+    other.store.rename(store.state.open!, name);
+  }
+  expect(reads).toEqual([]);
+  expect([store.state.layouts[0]!.name, heightOf(main), heightOf(second)]).toEqual(['C', 0.7, 0.6]);
+  // A chart that comes later has its own.
+  chart('third');
+  expect(reads).toEqual(['third']);
+});
+
 const drawn = (...keys: string[]) => ({ person: { drawings: { all: keys.map((key) => ({ key })) } } }) as SavedChart;
 const drawnIn = ({ own }: { own: { saved: SavedChart } }) =>
   (own.saved.person as any).drawings.all.map(({ key }: { key: string }) => key).sort();

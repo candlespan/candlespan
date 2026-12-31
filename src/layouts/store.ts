@@ -56,6 +56,8 @@ export class Layouts implements LayoutStore {
   private readonly early = new Map<string, SavedModules | undefined>();
   /** Charts that were here before there was a layout, with the first one, which was made from them. */
   private readonly first = new Map<string, string>();
+  /** What `localSaved` has kept, read once for each chart: with layouts nobody writes it any more. */
+  private readonly old = new Map<string, { readonly saved: SavedChart; readonly last: LastView | null }>();
   private readonly asking = new Set<() => void>();
   /** As the storage gave them. */
   private readonly given = new Map<string, readonly EarlierLayout[]>();
@@ -497,7 +499,12 @@ export class Layouts implements LayoutStore {
   /** What `localSaved` has kept for this chart, as long as it counts: until there is a layout, and then in that one. */
   private before(chart: string) {
     const { first, hasLayouts, rows } = this.book;
-    const { saved, last } = this.here.before?.(chart) ?? { saved: {}, last: null };
+    let old = this.old.get(chart);
+    if (!old) {
+      const { saved, last } = this.here.before?.(chart) ?? { saved: {}, last: null };
+      this.old.set(chart, (old = { saved, last }));
+    }
+    const { saved, last } = old;
     const counts = first === null ? !hasLayouts : first === this.openId;
     // Of what is no text of ours the chart tells at its first start.
     const usable = (settings: SavedModules | undefined) => (!rows.length || isObject(settings) ? settings : undefined);

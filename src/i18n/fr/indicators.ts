@@ -160,7 +160,7 @@ export const fr: Language = Object.freeze({
     'Fisher transform': 'Transformée de Fisher',
     'Detrended price oscillator': 'Oscillateur de prix hors tendance',
     'Balance of power': 'Équilibre des forces',
-    'How new the last high and low are': 'Ancienneté du dernier plus haut et plus bas',
+    'How new the last high and low are': 'À quel point le dernier plus haut et plus bas sont récents',
     'Aroon up less Aroon down': 'Aroon Up moins Aroon Down',
     'Vortex indicator': 'Indicateur Vortex',
     'Jaw, teeth and lips of the trend': 'Mâchoire, dents et lèvres de la tendance',

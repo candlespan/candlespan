@@ -30,3 +30,16 @@ test.each(tables)(
     expect(() => ((texts as Record<string, string>)['No data'] = 'x')).toThrow(TypeError);
   },
 );
+
+test('Aroon says how new a high and a low are, and not how old', async () => {
+  const about = async (name: string) =>
+    (await tableOf(`${name}/indicators`, name)).texts!['How new the last high and low are'];
+  expect(await about('fr')).toBe('À quel point le dernier plus haut et plus bas sont récents');
+  expect(await about('zh-CN')).toBe('最近高点和低点有多新');
+});
+
+test('Polish has one word for what a trader searches', async () => {
+  const { texts } = await tableOf('pl', 'pl');
+  const own = Object.values(texts!).map((text) => text.replace(/\{\w+\}/g, ''));
+  expect(own.filter((text) => /symbol/i.test(text))).toEqual([]);
+});

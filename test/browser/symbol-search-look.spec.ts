@@ -70,9 +70,9 @@ test('roles, aria-expanded, aria-activedescendant, and a live message "Matches: 
 
 test('in Polish, also after a switch while the list is open', async ({ page }) => {
   await mountSearch(page, { polish: true });
-  await expect(page.getByRole('combobox', { name: 'Szukaj symbolu' })).toHaveValue('TSLA');
+  await expect(page.getByRole('combobox', { name: 'Szukaj instrumentu' })).toHaveValue('TSLA');
   await field(page).fill('');
-  await expect(page.locator('[data-part=symbol-search]')).toHaveText('Szukaj symbolu');
+  await expect(page.locator('[data-part=symbol-search]')).toHaveText('Szukaj instrumentu');
   await find(page, 'aa');
   await page.keyboard.press('ArrowDown');
   await expect(status(page)).toHaveText('Znaleziono: 3');

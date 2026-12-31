@@ -56,6 +56,28 @@ test('a script is stored, found, deleted and brought back, with its older texts'
   expect((await ann.earlier(first.id, signal)).map(({ version }) => version)).toEqual([2, 1]);
 });
 
+test('the texts of a deleted script go when another one is deleted', async () => {
+  const [ann, bob] = [storageOf('ann'), storageOf('bob')];
+  const other = { ...first, id: 'script:b' as const };
+  const left = { ...first, id: 'script:c' as const };
+  for (const script of [first, other, left]) {
+    await ann.save(script);
+  }
+  signedIn = 'bob';
+  await bob.save(first);
+  await bob.remove(first.id, 'v1');
+  signedIn = 'ann';
+  await ann.remove(first.id, 'v1');
+  // One that is not there any more, as of a second tab, is no other delete.
+  await ann.remove('script:gone', 'v1');
+  expect(await ann.earlier(first.id, signal)).toHaveLength(1);
+  await ann.remove(other.id, 'v1');
+  const count = async (storage: typeof ann, id: typeof first.id) => (await storage.earlier(id, signal)).length;
+  expect([await count(ann, first.id), await count(ann, other.id), await count(ann, left.id)]).toEqual([0, 1, 1]);
+  signedIn = 'bob';
+  expect(await count(bob, first.id)).toBe(1);
+});
+
 test('of 20 saves over the same version one is stored, and the others get that one', async () => {
   const ann = storageOf('ann');
   await ann.save(first);

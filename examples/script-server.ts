@@ -59,6 +59,12 @@ export function scriptTable(file = ':memory:') {
       const { changes } = db
         .prepare('delete from scripts where owner = ? and id = ? and version_id = ?')
         .run(owner, id, versionId);
+      // Texts of scripts that were deleted before this one. Its own stay, for "Undo".
+      if (changes) {
+        db.prepare(
+          'delete from texts where owner = ? and id <> ? and id not in (select id from scripts where owner = ?)',
+        ).run(owner, id, owner);
+      }
       const left = changes === 0 ? there(owner, id) : null;
       return left ? { newer: left } : 'done';
     },

@@ -483,3 +483,17 @@ test('what the keyboard has reached has a line around it: a function, a problem,
   await choose(page, 'scripts.json', JSON.stringify({ type: 'candlespan scripts', version: 1, scripts }));
   await isMarked(inPanel(/^Slope$/));
 });
+
+test('Ctrl and S saves with a Russian keyboard too, and the browser does not ask where to keep the page', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: 'New script' }).click();
+  const isTaken = await field(page).evaluate(
+    (each) =>
+      !each.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ы', code: 'KeyS', ctrlKey: true, bubbles: true, cancelable: true }),
+      ),
+  );
+  expect(isTaken).toBe(true);
+  await expect(row(page, 'Trend')).toHaveText(/\d\.\d\d(, late)?$/, SLOW);
+});

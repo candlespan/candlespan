@@ -21,20 +21,21 @@ export function ownItems(chart: ModuleChart): (controls: MenuControls, place: Me
       .find(({ type }) => type === 'group')?.value;
     return sign ? main.format(price).replaceAll(sign, '') : main.format(price);
   };
-  const copy = (price: number): ContextItem => ({
+  const copy = (price: number, hasOwnFormat: () => boolean): ContextItem => ({
     key: 'copy-price',
     label: text('Copy price {price}', { price: main.format(price) }),
     icon: COPY,
     run() {
       spoken.textContent = '';
       navigator.clipboard
-        .writeText(written(price))
+        // In what the page has written the same sign can be the decimal point.
+        .writeText(hasOwnFormat() ? main.format(price) : written(price))
         .then(() => void (spoken.textContent = text('Copied')), chart.reportError);
     },
   });
 
   return (controls, { area, price }) => {
-    const { viewState, hasPriceAxis } = controls.chart;
+    const { viewState, hasPriceAxis, hasOwnFormat } = controls.chart;
     const isAuto = viewState.manualRange === null;
     const latest: ContextItem = {
       key: 'latest',
@@ -51,7 +52,7 @@ export function ownItems(chart: ModuleChart): (controls: MenuControls, place: Me
     };
     return [
       // Without a safe connection a page cannot copy.
-      { about: 'price', items: price === null || !navigator.clipboard ? [] : [copy(price)] },
+      { about: 'price', items: price === null || !navigator.clipboard ? [] : [copy(price, hasOwnFormat)] },
       {
         about: 'view',
         items: [

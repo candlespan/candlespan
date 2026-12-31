@@ -87,6 +87,19 @@ test('a right click on the free plot: the menu stands at the pointer, and the br
   ]);
 });
 
+test('a price that the page has written is copied as it is', async ({ page }) => {
+  await mountMenu(page, { polish: true });
+  await page.evaluate(() => {
+    const writeText = async (text: string) => void window.pressed.push(text);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText } });
+    window.chart.chart.update({ priceAxis: { format: (price) => `1\u00a0000 ${price.toFixed(1)}` } });
+  });
+  await nextFrame(page);
+  await rightClick(page, 200, 380);
+  await item(page, /1\u00a0000/).click();
+  expect(await page.evaluate(() => window.pressed)).toEqual([expect.stringMatching(/^1\u00a0000 \d+\.\d$/)]);
+});
+
 test('without the module the browser has its menu, also on a line and on a row', async ({ page }) => {
   await mountMenu(page, { without: true });
   const menus = await watchMenus(page);

@@ -81,9 +81,9 @@ function charted({
       chart.bars = all.slice(all.length - chart.bars.length - count);
     },
     /** The answer, once there is one. */
-    ask(place: ShownPlace) {
+    ask(place: ShownPlace, module = { left: false }) {
       const asked: { answer?: boolean } = {};
-      void chart.place.ask(place).then((answer) => (asked.answer = answer));
+      void chart.place.ask(place, module).then((answer) => (asked.answer = answer));
       return asked;
     },
     seen: () => {
@@ -146,6 +146,30 @@ test('a time before the first bar loads first, up to five pages', async () => {
   expect(chart.frame()).toBe(false);
   await settled();
   expect([tooFar.answer, chart.viewState.shown]).toEqual([false, shown]);
+});
+
+test('it loads and moves nothing for a module that has left, and goes on for another one', async () => {
+  const chart = charted({ missing: 100 });
+  const module = { left: false };
+  const { shown } = chart.viewState;
+  const asked = chart.ask({ from: 850 }, module);
+  expect(chart.frame()).toBe(true);
+  module.left = true;
+  chart.load(20);
+  expect(chart.frame()).toBe(false);
+  await settled();
+  expect([asked.answer, chart.viewState.shown]).toEqual([false, shown]);
+
+  const first = { left: false };
+  const replaced = chart.ask({ from: 300 }, first);
+  const other = chart.ask({ from: 600 });
+  first.left = true;
+  expect(chart.frame()).toBe(true);
+  chart.load(40);
+  chart.frame();
+  chart.frame();
+  await settled();
+  expect([replaced.answer, other.answer]).toEqual([false, true]);
 });
 
 test('a range that fills the plot, also with what is empty after the last bar', async () => {

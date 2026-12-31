@@ -235,7 +235,7 @@ export function createModuleChart(
     },
     show: async (given, place) => {
       if (given?.[OURS] !== 'places') throw new TypeError('show needs `places` of @candlespan/core/places');
-      return !module.left && (await chart.show(given as OwnPlaceRules, place)) && !module.left;
+      return !module.left && (await chart.show(given as OwnPlaceRules, place, module)) && !module.left;
     },
     takeSelection: (lost) =>
       untilItLeaves(module, (end) =>

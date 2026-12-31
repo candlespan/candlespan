@@ -360,13 +360,13 @@ export class ChartView implements Chart<ModuleEntry> {
           return unwatch;
         },
         redraw: () => this.picture.invalidate(),
-        show: (rules, place) => {
+        show: (rules, place, module) => {
           if (!this.destroyed)
             this.places ??= newPlaces(rules, () => this.options, {
               viewState: this.viewState,
               redraw: () => this.viewChanged(),
             });
-          return this.destroyed ? Promise.resolve(false) : this.places!.ask(place);
+          return this.destroyed ? Promise.resolve(false) : this.places!.ask(place, module);
         },
         whole: wholeOf(this.dependencies.reports, this, this.saves),
         link: (rules, module) =>

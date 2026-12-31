@@ -135,6 +135,10 @@ export function linked(options: LinkedOptions = {}): Linked {
         crosshair.show(index === null ? null : { index, price: at!.symbol === symbol ? at!.price : null });
       };
       crossed.add(show);
+      settings.watch(() => {
+        if (!settings.now.crosshair) point(member, null);
+        if (pointed) show(pointed);
+      });
       crosshair.watch((at: CrosshairAt | null) => {
         const bar = at && bars[at.index];
         point(

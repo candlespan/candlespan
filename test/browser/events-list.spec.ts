@@ -202,6 +202,43 @@ test('an open event is corrected in place, and once it is gone the list says so'
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
+test('an event with the focus that its source takes back gives it to the next one, or to the one before', async ({
+  page,
+}) => {
+  const trades = Array.from({ length: 60 }, (_, i) =>
+    trade(dayAt(4), { id: `${i}`, quantity: { units: i + 1, unit: 'shares' } }),
+  );
+  await mountEvents(page, { source: trades });
+  await api(page, (events) => events.open());
+  await expect(rows(page)).toHaveCount(50);
+  const names = await rows(page).evaluateAll((all) => all.map((each) => each.getAttribute('aria-label')!));
+  let source = trades;
+  const takeBack = async (name: string) => {
+    const units = Number(/Bought (\d+)/.exec(name)![1]);
+    source = source.filter(({ quantity }) => quantity.units !== units);
+    await api(page, (events, source) => events.update({ source }), source);
+  };
+  const focused = () =>
+    page.evaluate(() => {
+      const row = document.activeElement!;
+      const [own, list] = [row, row.closest('[role=list]')!.parentElement!].map((each) => each.getBoundingClientRect());
+      const isSeen = own!.top >= list!.top - 1 && own!.bottom <= list!.bottom + 1;
+      return [row.getAttribute('aria-label'), isSeen];
+    });
+  await rows(page).first().focus();
+  await page.keyboard.press('End');
+  await page.keyboard.press('ArrowUp');
+  await takeBack(names[48]!);
+  expect(await focused()).toEqual([names[49], true]);
+  // The last one of all.
+  source = source.slice(0, 20);
+  await api(page, (events, source) => events.update({ source }), source);
+  const left = await rows(page).evaluateAll((all) => all.map((each) => each.getAttribute('aria-label')!));
+  await rows(page).last().focus();
+  await takeBack(left.at(-1)!);
+  expect(await focused()).toEqual([left.at(-2), true]);
+});
+
 test('beside something else that can be pressed the trader is asked which one is meant', async ({ page }) => {
   await mountEvents(page, {}, {}, { line: 103 });
   const { x, y } = await placeOf(page, 4, 103);

@@ -42,7 +42,8 @@ async function start(page: Page, options: Setup = {}): Promise<void> {
     });
   }
   // For what takes our own patience: the test moves the time on.
-  if (quick) await page.clock.install();
+  // In the year of the page: it sets a later one back, and then its time is not the one of this clock.
+  if (quick) await page.clock.install({ time: Date.UTC(2026, 11, 28) });
   await open(page);
   await page.evaluate((limit) => {
     window.sandboxRuns = window.harness.createRuns('/sandbox.html', { limit });

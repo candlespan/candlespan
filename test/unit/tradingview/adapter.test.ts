@@ -362,7 +362,7 @@ test.each([
   ['a nextTime that is not older', T * 2],
   ['one in seconds that is not older', T / 1000 + 2 * 86_400],
   // Some datafeeds name the next opening on a closed day.
-  ['one in seconds that is after now', Math.floor(Date.now() / 1000) + 3 * 86_400],
+  ['one in seconds that is after now', NOW / 1000 + 3 * 86_400],
 ])('%s does not loop and every try goes back', async (_name, nextTime) => {
   const t = await setup((feed) => (feed.answers = Array.from({ length: 20 }, () => [[], { nextTime }])));
   await expect(t.getBars(T + DAY)).resolves.toEqual([]);

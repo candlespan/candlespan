@@ -23,6 +23,9 @@ Each part has the same words:
 - **`set(…)`** changes it, the times and the prices. What `now` gives fits into it, so your page can keep a view and bring it back. A typo or a value that makes no sense throws.
 - **`watch(listener)`** calls the listener at once, and then after a frame that differs, whoever has changed it. That is at most once per frame, and never while the chart is hidden. It returns what ends it. What the listener throws goes to `onError`.
 
+If you keep a part after the module has left the chart, `now` stays as it was last, `prices.set` and `watch` do nothing, and
+`times.set` answers false.
+
 It has one option, `onPress`, and `chart.modules.view.update({ onPress })` sets another one:
 see [A press on the chart](#a-press-on-the-chart).
 

@@ -7,6 +7,7 @@ export type Listener<T> = (now: T | null, before: T | null) => void;
 export class Watched<T extends object> {
   now: T | null = null;
   private readonly listeners = new Map<Listener<T>, T | null>(); // and what each was told last
+  private hasEnded = false;
   private readonly isSame: (one: T, other: T) => boolean;
   private readonly report: (error: unknown) => void;
 
@@ -31,6 +32,7 @@ export class Watched<T extends object> {
 
   /** Tells it what is there before this returns. */
   watch(listener: Listener<T>): () => void {
+    if (this.hasEnded) return () => {};
     if (typeof listener !== 'function') throw new TypeError('view: "watch" needs a function');
     // The same function twice is two listeners.
     const own: Listener<T> = (now, before) => listener(now, before);
@@ -38,7 +40,9 @@ export class Watched<T extends object> {
     return () => void this.listeners.delete(own);
   }
 
+  /** `now` can still be read. */
   end(): void {
+    this.hasEnded = true;
     this.listeners.clear();
   }
 

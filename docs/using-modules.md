@@ -167,7 +167,7 @@ Leave the title out here: with one the legend would say "loading" for all of tha
 
 `chart.modules` has a key for every module with an API.
 
-- `chart.modules.x` is `undefined` while the code of the module loads, after it failed and after it left the list. If you keep an API longer than that, its functions do nothing and return `undefined`.
+- `chart.modules.x` is `undefined` while the code of the module loads, after it failed and after it left the list. If you keep an API longer than that, its functions do nothing and return `undefined`. Those of a part of it, such as `indicators.sets`, may throw instead, because the chart is gone.
 - What a function of an API throws reaches you, and the module stays.
 - `chart.ready()` waits until every module of the list is attached. It rejects with the `ChartError` of the first one that failed, or with an `AbortError` when the chart is destroyed. The chart never waits for it. What it gives has the APIs that are there at that moment, and to read another name throws.
 

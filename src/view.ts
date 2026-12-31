@@ -92,6 +92,7 @@ export function view(options: ViewOptions = {}): ChartModule<'view', ViewApi> {
       let inside: InsideChart | undefined; // a chart that could not start has none
       let settings = first;
       let end = () => {};
+      let hasLeft = false; // only the functions of the API itself are guarded then, not those of its parts
       lookInside(chart, (given) => {
         inside = given;
         const { picture, viewState, loader, controls } = given;
@@ -134,8 +135,10 @@ export function view(options: ViewOptions = {}): ChartModule<'view', ViewApi> {
           update(changes) {
             settings = withOptions(settings, changes);
           },
-          times: partOf(times, (wanted: WantedTimes) => showTimes(travel, wanted)),
-          prices: partOf(prices, (wanted: WantedPrices) => setPrices(inside, wanted)),
+          times: partOf(times, (wanted: WantedTimes) => (hasLeft ? Promise.resolve(false) : showTimes(travel, wanted))),
+          prices: partOf(prices, (wanted: WantedPrices) => {
+            if (!hasLeft) setPrices(inside, wanted);
+          }),
           bars: Object.freeze({
             get now() {
               return bars.now;
@@ -145,6 +148,7 @@ export function view(options: ViewOptions = {}): ChartModule<'view', ViewApi> {
           }),
         },
         cleanup() {
+          hasLeft = true;
           end();
           for (const each of [times, prices, bars]) each.end();
           travel.end();

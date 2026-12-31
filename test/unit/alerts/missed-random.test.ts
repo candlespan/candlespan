@@ -18,11 +18,13 @@ const dataOf = (bars: readonly Bar[], interval: Interval, timezone: string): Dat
 /** The rule once more, from the newest bar back, with the period of each one on the clock of the exchange. */
 function walk({ price, when }: PriceRule, then: LastBar, { bars, interval, symbol: { timezone } }: Data): boolean {
   const { end } = periodOf(then.time, then.interval, timezone);
-  for (let i = bars.length - 2; i > 0 && periodOf(bars[i]!.time, interval, timezone).start >= end; i--) {
-    const { high, low, close } = bars[i]!;
-    const before = bars[i - 1]!.close;
-    if (when !== 'down' && high >= price && (before < price || (low < price && close >= price))) return true;
-    if (when !== 'up' && low <= price && (before > price || (high > price && close <= price))) return true;
+  for (let i = bars.length - 2; i >= 0 && periodOf(bars[i]!.time, interval, timezone).start >= end; i--) {
+    const { open, high, low, close } = bars[i]!;
+    const before = bars[i - 1]?.close ?? open;
+    if (when !== 'down' && high >= price && (before < price || open < price || (low < price && close >= price)))
+      return true;
+    if (when !== 'up' && low <= price && (before > price || open > price || (high > price && close <= price)))
+      return true;
   }
   return false;
 }
@@ -48,8 +50,9 @@ test('in 3,000 cases it is what a walk over all bars says, also when it goes on 
     // January, when no clock of these is changed. The last ones reach into February only.
     for (let i = 0, count = 2 + random() * 40; i < count; i++) {
       if (random() < 0.15) continue;
-      const open = close;
-      close += Math.round(random() * 4 - 2);
+      // Some open somewhere else than the one before has closed.
+      const open = random() < 0.2 ? close + Math.round(random() * 6 - 3) : close;
+      close = open + Math.round(random() * 4 - 2);
       const high = Math.max(open, close) + Math.round(random());
       bars.push({
         time: Date.UTC(2026, 0, 5) + i * Math.min(STEPS[interval], 24 * HOUR),

@@ -19,14 +19,21 @@ function firstAfter(then: LastBar, { bars, interval, symbol: { timezone } }: Cha
  * Whether the bars show that a price was reached since the bar of `then`, which nobody saw: after a sleep, a reload, or while the chart had
  * another symbol. Nothing fires for it. Not the bar of then, which can have been there before, and not the last one, which is still
  * being watched. `known`: so many bars were there when it was last asked and said no.
+ *
+ * A bar does not say whether its high or its low came first. But its open is before both, and its close after both: whatever opens
+ * below the price and has a high at it or above has crossed it upwards, and so has one with a low below it that closes at it or above.
+ * Downwards it is the same, the other way round.
  */
 export function wasMissed({ price, when }: PriceRule, then: LastBar, data: ChartData, known = 0): boolean {
   const { bars } = data;
-  for (let i = Math.max(1, known - 1, firstAfter(then, data)); i < bars.length - 1; i++) {
-    const { high, low, close } = bars[i]!;
-    const before = bars[i - 1]!.close;
-    if (when !== 'down' && high >= price && (before < price || (low < price && close >= price))) return true;
-    if (when !== 'up' && low <= price && (before > price || (high > price && close <= price))) return true;
+  for (let i = Math.max(0, known - 1, firstAfter(then, data)); i < bars.length - 1; i++) {
+    const { open, high, low, close } = bars[i]!;
+    // Before the first one nobody knows a price, but it can prove a crossing by itself.
+    const before = bars[i - 1]?.close ?? open;
+    if (when !== 'down' && high >= price && (before < price || open < price || (low < price && close >= price)))
+      return true;
+    if (when !== 'up' && low <= price && (before > price || open > price || (high > price && close <= price)))
+      return true;
   }
   return false;
 }

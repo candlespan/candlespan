@@ -58,7 +58,6 @@ export class DrawingLayer implements Layer {
   private painted: readonly ToPaint[] = [];
   private from = 0; // the first visible bar
   private pages = { of: '', first: NaN, count: 0 }; // that were loaded for a start that is missing
-  private isComplete = false; // no older bars are left to load
   private waiting: readonly string[] = []; // keys of those that start before all bars, in the last picture
   private readonly failed = new Set<AnyTool>();
   private readonly isOnText = textHit();
@@ -97,7 +96,7 @@ export class DrawingLayer implements Layer {
 
   /** Their keys: they are not shown because they start before all bars that were loaded for them. */
   get missing(): readonly string[] {
-    return this.isComplete || this.pages.count > PAGES ? this.waiting : [];
+    return this.series?.complete || this.pages.count > PAGES ? this.waiting : [];
   }
 
   /** A line can end there. */
@@ -113,9 +112,8 @@ export class DrawingLayer implements Layer {
       interval,
     } = data;
     this.drawings.barsChanged(data);
-    this.series = { interval, timezone, tickSize };
-    this.isComplete = complete;
-    this.places = placesOf(bars, interval, timezone);
+    this.series = { interval, timezone, tickSize, complete };
+    this.places = placesOf(bars, interval, timezone, complete);
     const of = `${id} ${interval}`;
     if (of !== this.pages.of) this.pages = { of, first: NaN, count: 0 };
   }

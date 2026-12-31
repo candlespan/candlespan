@@ -1,11 +1,13 @@
 import { expect, test, vi } from 'vitest';
 import { defineDrawing, drawings, trendLine } from '../../../src/drawings.ts';
+import type { ChartDrawings } from '../../../src/drawings/chart/chart-drawings.ts';
+import { goToDrawing } from '../../../src/drawings/go-to.ts';
 import { plain } from '../../../src/json.ts';
 import { language } from '../../../src/i18n.ts';
 import { pl } from '../../../src/i18n/pl.ts';
 import { pickable } from '../../helpers/pickable.ts';
 import { DrawingChart } from '../../helpers/drawings/drawn.ts';
-import { LINE, TIMES } from '../../helpers/drawings/frames.ts';
+import { at, LINE, sceneOf, TIMES } from '../../helpers/drawings/frames.ts';
 import { readColor } from '../../helpers/read-color.ts';
 
 // The real one reads the pixel of a canvas.
@@ -200,6 +202,59 @@ test('a line that begins before the bars asks for older ones, for five pages at 
   other.isComplete = true;
   other.paint();
   expect(other.note('drawings-missing')).toBe('Drawings that start earlier: 1');
+});
+
+/** The market opens at 09:30, and the first of these days is the first one it ever had. */
+const OPENED = [21, 22, 23].flatMap((day) => ['09', '10', '11'].map((hour) => at(`2026-12-${day}T${hour}:30`)));
+const FROM_THE_FIRST_DAY = [
+  { time: at('2026-12-21T00:00'), price: 45, interval: '1D' },
+  { time: at('2026-12-23T00:00'), price: 55, interval: '1D' },
+] as const;
+
+test('a line from the first day of trading stands on hours once the whole history is loaded', () => {
+  const chart = new DrawingChart();
+  chart.api.add({ tool: 'trend-line', points: FROM_THE_FIRST_DAY });
+  chart.paint({ times: OPENED });
+  // Older bars could still come, and one of them could be of that day.
+  expect([chart.lines.length, chart.history > 0]).toEqual([0, true]);
+  chart.isComplete = true;
+  chart.paint();
+  // Bar 0 of 9 stands at x 465. It is dotted, as every day is on hours.
+  expect(chart.lines[0]!.points.slice(0, 2).map(Math.round)).toEqual([465, 225]);
+  expect([chart.lines.length, chart.history, chart.note('drawings-missing')]).toEqual([1, 0, null]);
+});
+
+test('"Show on the chart" of a line from the first day asks for its first bar', async () => {
+  const asked: unknown[] = [];
+  const show = async (_: unknown, { from }: { from?: number }) => {
+    asked.push(from);
+    return true;
+  };
+  const inList = {
+    scene: sceneOf({ times: OPENED, complete: true }),
+    find: () => ({ points: FROM_THE_FIRST_DAY }),
+    toolOf: () => trendLine,
+  } as unknown as ChartDrawings;
+  expect(await goToDrawing({ show } as Parameters<typeof goToDrawing>[0], inList, 'key')).toBe(true);
+  expect(asked).toEqual([OPENED[0]]);
+});
+
+test('a point of the first day that is set stays the start while drawing on hours', () => {
+  const chart = new DrawingChart();
+  chart.isComplete = true;
+  chart.state.set({ ...chart.state.current, interval: '1D' });
+  chart.paint({ interval: '1D', times: [21, 22, 23].map((day) => at(`2026-12-${day}T00:00`)) });
+  chart.pick('trend-line');
+  const { x, y } = { x: sceneOf({ interval: '1D', times: TIMES.slice(0, 3) }).frame.x(0), y: 150 };
+  chart.click(x, y);
+  chart.state.set({ ...chart.state.current, interval: '1h' });
+  chart.paint({ interval: '1h', times: OPENED });
+  const first = sceneOf({ times: OPENED }).frame.x(0);
+  // The same place again is the second click of a double click, and no line.
+  chart.click(first, y);
+  expect(chart.api.now).toMatchObject({ points: 1, drawings: [] });
+  chart.click(first + 30, y);
+  expect(pointsOf(chart).map(({ time }) => time)).toEqual([at('2026-12-21T00:00'), OPENED[3]]);
 });
 
 test('a tool that fails costs its own drawings, and is told once', () => {

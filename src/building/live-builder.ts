@@ -22,6 +22,7 @@ export interface Reload {
   before: ReadonlySet<Bar>; // those of them from before the request
   repeated: Set<Bar>; // those that only said the last state again since then
   known: number; // the page is stale when it ends before this small bar
+  since: number; // only a live bar after this one tells that bars were missed
   least: number; // an earlier one: a page that reaches only this one is used when nothing newer comes
   seen: readonly Bar[]; // the newest small bars from before the last gap, as they were seen
 }
@@ -134,7 +135,10 @@ export class LiveBuilder implements Handlers {
     const previous = this.known.at(this.known.at(-3)?.time === this.shortEnd ? -3 : -2);
     const known = whole ? (live[0]?.time ?? -Infinity) : newest(this.known);
     const least = Math.min(known, previous?.time ?? known);
-    const reload = { live: [...live], before: new Set(live), repeated: new Set<Bar>(), known, least, seen: this.known };
+    // Stryker disable next-line UnaryOperator: no bar is after +Infinity either, and then the first one counts too.
+    const since = whole ? -Infinity : known;
+    const own = { known, since, least, seen: this.known };
+    const reload = { live: [...live], before: new Set(live), repeated: new Set<Bar>(), ...own };
     this.reloads.add(reload);
     return reload;
   }
@@ -344,9 +348,10 @@ function newestThree(known: readonly Bar[], later: readonly Bar[]): readonly Bar
 }
 
 /** What came between the page and the first live bar since the gap is missing. */
-function lacksLive({ live, least }: Reload, page: readonly Bar[], end = newest(page)): boolean {
+function lacksLive({ live, since, least }: Reload, page: readonly Bar[], end = newest(page)): boolean {
   // An empty page is the start of a new listing, and finishReload throws for a stale one.
-  return page.length > 0 && end >= least && end < (live[0]?.time ?? -Infinity);
+  const first = live.find(({ time }) => time > since) ?? live[0];
+  return page.length > 0 && end >= least && end < (first?.time ?? -Infinity);
 }
 
 /**

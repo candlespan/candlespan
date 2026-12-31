@@ -1,3 +1,4 @@
+import { getEventListeners } from 'node:events';
 import { expect, test, vi } from 'vitest';
 import { Feeds } from '../../../src/events/feeds.ts';
 import { rangesOf } from '../../../src/events/range.ts';
@@ -75,6 +76,8 @@ function setup() {
     load,
     frame,
     reloadSymbol: () => controller.abort(),
+    /** How many wait for the end of the symbol. */
+    waiting: () => getEventListeners(controller.signal, 'abort').length,
     setDatafeed: (name: string) => void (datafeed = { name } as unknown as Datafeed),
   };
 }
@@ -282,6 +285,24 @@ test('a reload of the same symbol ends its question, and the next frame begins a
   expect(log.filter((each) => each.includes('asked'))).toHaveLength(1);
   await load('A');
   expect(log.slice(3)).toEqual(['it watches A', 'it asked for A']);
+});
+
+test('a source that was replaced waits no longer for the end of the symbol', async () => {
+  const { feeds, load, frame, sourceOf, waiting, log, reloadSymbol } = setup();
+  await load('A');
+  for (const name of ['ann', 'bob', 'cleo']) {
+    feeds.setSource(sourceOf(name).source, KINDS, true);
+    await frame();
+    expect(waiting()).toBe(1);
+  }
+  reloadSymbol();
+  expect([log.filter((each) => each.endsWith('stops')), waiting()]).toEqual([
+    ['ann stops', 'bob stops', 'cleo stops'],
+    0,
+  ]);
+  await load('A');
+  feeds.setSource([], KINDS, true);
+  expect(waiting()).toBe(0);
 });
 
 test('a frame without a bar in sight asks nothing', async () => {

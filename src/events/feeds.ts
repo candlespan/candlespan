@@ -29,7 +29,13 @@ export class Feeds {
   private available: readonly string[] = [];
   private state: ChartState | null = null;
   private data: ChartData | null = null;
-  private feed: { readonly feed: Feed; readonly of: string; readonly signal: AbortSignal } | null = null;
+  private feed: {
+    readonly feed: Feed;
+    readonly of: string;
+    readonly signal: AbortSignal;
+    /** What `signal` calls. */
+    readonly abort: () => void;
+  } | null = null;
   /** How often the page has given a source, and with which datafeed it was last seen. */
   private given = 0;
   private seen: { readonly datafeed: Datafeed; readonly given: number } | null = null;
@@ -92,6 +98,8 @@ export class Feeds {
     const { feed } = this;
     // First: a source can call back while it is stopped.
     this.feed = null;
+    // The signal lives as long as the symbol is shown, and a page can give many sources meanwhile.
+    feed?.signal.removeEventListener('abort', feed.abort);
     feed?.feed.end();
   }
 
@@ -132,14 +140,11 @@ export class Feeds {
       report: chart.reportError,
       changed: () => this.feed?.feed === feed && changed(),
     });
-    this.feed = { feed, of, signal };
-    signal.addEventListener(
-      'abort',
-      () => {
-        feed.end();
-        if (this.feed?.feed === feed) this.feed = null;
-      },
-      { once: true },
-    );
+    const abort = () => {
+      feed.end();
+      if (this.feed?.feed === feed) this.feed = null;
+    };
+    this.feed = { feed, of, signal, abort };
+    signal.addEventListener('abort', abort, { once: true });
   }
 }

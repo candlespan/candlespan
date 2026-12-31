@@ -10,6 +10,7 @@ import {
   sameBarAndVolume,
 } from '../data/bars.ts';
 import { justOpened, StalePage } from '../data/history-source.ts';
+import { samePricesAndVolume } from '../same-bar.ts';
 import type { Bar } from '../types.ts';
 import type { BarFeed } from './bar-feed.ts';
 
@@ -27,10 +28,10 @@ export interface Reload {
 }
 
 /** So many closed periods can still be corrected. */
-const CORRECTABLE = 10;
+export const CORRECTABLE = 10;
 
 /** Copies of the small bars in the newest periods, the oldest one first. */
-function newestPeriods(bars: readonly Bar[], startOf: StartOf, most: number): Bar[][] {
+export function newestPeriods(bars: readonly Bar[], startOf: StartOf, most: number): Bar[][] {
   const periods: Bar[][] = [];
   let start: number | null = null;
   for (let i = bars.length - 1; i >= 0; i--) {
@@ -46,7 +47,7 @@ function newestPeriods(bars: readonly Bar[], startOf: StartOf, most: number): Ba
 }
 
 /** Copies of the small bars in the newest period. */
-export const newestPeriod = (bars: readonly Bar[], startOf: StartOf): Bar[] => newestPeriods(bars, startOf, 1)[0] ?? [];
+const newestPeriod = (bars: readonly Bar[], startOf: StartOf): Bar[] => newestPeriods(bars, startOf, 1)[0] ?? [];
 
 /**
  * Live state of one subscription. It keeps all small bars of the open period and emits the bar built from them,
@@ -78,19 +79,21 @@ export class LiveBuilder implements Handlers {
   private patient = true;
 
   /**
+   * `newest` are the periods at the end of the last latest page.
    * `onLate` is called when live bars are too old: of a closed period, or the third in a row in the open one.
    * `jumped` tells whether small bars were missed before one, given the newest one so far.
    */
   constructor(
-    open: readonly Bar[],
+    newest: readonly (readonly Bar[])[],
     startOf: StartOf,
     build: (small: readonly Bar[]) => Bar,
     handlers: Handlers,
     onLate: (closed: boolean) => void,
     jumped: (bar: Bar, last: Bar | undefined) => boolean,
   ) {
-    this.open = [...open];
-    this.known = open.slice(-3);
+    this.open = [...(newest.at(-1) ?? [])];
+    this.closed = newest.slice(0, -1).map((period) => [...period]);
+    this.known = this.open.slice(-3);
     this.startOf = startOf;
     this.build = build;
     this.handlers = handlers;
@@ -240,7 +243,7 @@ export class LiveBuilder implements Handlers {
     if ((this.state === 'unchecked' || unproven) && bar.time !== last?.time) return this.askForRepair(bar);
     this.state = 'whole';
     // Some datafeeds send their last bars again with every update. Nothing is lost then.
-    if (repeated && last && bar.time < last.time) return;
+    if (last && bar.time < last.time && (repeated || this.isLoaded(bar))) return;
     const [start, openStart] = [this.startOf(bar.time)!, last ? this.startOf(last.time)! : -Infinity];
     this.late = last && bar.time < last.time ? this.late + 1 : 0;
     if (start < openStart) return this.takeLate(bar, start, openStart);
@@ -263,6 +266,11 @@ export class LiveBuilder implements Handlers {
     this.emit();
   }
 
+  /** Also when the news is that it has closed: a newer small bar has said that already. */
+  private isLoaded(bar: Bar): boolean {
+    return [...this.closed, this.open].some((small) => small.some((known) => samePricesAndVolume(bar, known)));
+  }
+
   private emit(): void {
     const built = this.build(this.open);
     this.first = Math.min(this.first, built.time);
@@ -280,8 +288,6 @@ export class LiveBuilder implements Handlers {
       return this.countLate(bar, openStart);
     }
     const small = this.closed[at]!;
-    const known = small.find(({ time }) => time === bar.time);
-    if (known && sameBarAndVolume(known, bar)) return;
     const before = this.build(small);
     this.closed[at] = withBar(small, bar);
     // It is on top of the page that loads.

@@ -81,6 +81,20 @@ test('what a short page has corrected counts more than the last seen state, whic
   expect(warned()).toEqual([expect.stringContaining('so the open 15m bar has its last seen state until a later load')]);
 });
 
+test.each([
+  ['repeat loaded ones', {}],
+  ['only say that loaded ones have closed', { closed: true }],
+])('older small bars that %s count neither in the open bar nor in a closed one', async (_, closed) => {
+  const t = await setup().chart(upTo(20));
+  t.source.onBar(at(20));
+  t.take();
+  for (let minute = 10; minute < 20; minute++) t.source.onBar({ ...at(minute), ...closed });
+  expect([t.take(), warned()]).toEqual([[], []]);
+  // So the next corrections are the first ones.
+  for (const minute of [16, 17]) t.source.onBar(at(minute, minute));
+  expect(t.take()).toEqual([built(15, 10, 16, 10, 10), built(15, 10, 17, 10, 10)]);
+});
+
 test('who leaves while it waits for a newer page gets no bars, and nothing is asked again', async () => {
   const t = await setup().chart(upTo(4));
   t.source.onBar(at(8));

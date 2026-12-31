@@ -168,12 +168,20 @@ export function chartSettings(
       };
 
       chart.addMenu({
-        items: () => ({
-          about: 'settings',
-          items: [
-            { key: 'settings', label: text('Settings'), icon: SLIDERS, run: () => (takeOff ? panel.focus() : show()) },
-          ],
-        }),
+        items: () =>
+          hasButton
+            ? {
+                about: 'settings',
+                items: [
+                  {
+                    key: 'settings',
+                    label: text('Settings'),
+                    icon: SLIDERS,
+                    run: () => (takeOff ? panel.focus() : show()),
+                  },
+                ],
+              }
+            : null,
       });
 
       const setOver = () => setOptions(overOf(settings.now, settings.from, scheme, localZone()));

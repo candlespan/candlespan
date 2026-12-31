@@ -38,6 +38,9 @@ const isRow = (row: unknown): row is LayoutRow => {
   );
 };
 
+/** Many servers write null for a field that they leave out. */
+const isRefusal = (answer: object): answer is LayoutsRefused => (answer as Partial<LayoutsRefused>).refused != null;
+
 /** What a page answers is as untrusted as what is stored. */
 function rowsOf(
   answer: readonly LayoutAnswer[] | LayoutsRefused,
@@ -192,7 +195,7 @@ export class LayoutSync {
     const asked = sent.map((row) => this.book.sending(row));
     const answers = rowsOf(
       await this.ask((call) => this.storage.save(sent.map(changeOf), call)),
-      (each) => isRow(each) || isShownText((each as { refused?: unknown } | null)?.refused),
+      (each) => isObject(each) && (isRefusal(each) ? isShownText(each.refused) : isRow(each)),
     );
     if (this.isOver) {
       return;
@@ -203,7 +206,7 @@ export class LayoutSync {
       if (!answer) {
         throw new TypeError(`layouts: the storage has no answer for "${id}"`);
       }
-      if ('refused' in answer) {
+      if (isRefusal(answer)) {
         this.refused.set(id, { value, shown: answer.refused });
         this.book.refuse(row);
       } else {

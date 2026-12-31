@@ -127,6 +127,22 @@ test('a refusal of a server that writes null for the values it does not have is 
   expect([page.store.state.problem?.text, page.errors]).toEqual(['Sign in', []]);
 });
 
+test('a row of a server that writes null for the refusal it does not have is saved', async () => {
+  const server = layoutServer();
+  const page = device(server, browserHere(), {
+    ...server.storage,
+    save: async (changes, call) =>
+      ((await server.storage.save(changes, call)) as readonly object[]).map((each) => ({
+        ...each,
+        refused: null,
+      })) as never,
+  });
+  await page.after(1000);
+  page.chart('main').set(volume(0.4));
+  await page.after(2000);
+  expect([page.store.state, page.errors]).toMatchObject([{ saving: 'saved', problem: null }, []]);
+});
+
 test('answers to a save that make no sense: it stays here, waits, and the broker reads what is wrong', async () => {
   const row = { id: 'a', rev: 1, at: 1, value: null };
   const list =
@@ -140,6 +156,7 @@ test('answers to a save that make no sense: it stays here, waits, and the broker
     [[{ ...row, at: undefined }], list],
     [[{ id: 'a', refused: 'no' }], list],
     [[{ id: 'a', refused: {} }], list],
+    [[{ ...row, refused: 'no' }], list],
     [{ refused: 'Sign in' }, list],
     [{ refused: { text: 'Sign in', values: 'you' } }, list],
     [[row], 'TypeError: layouts: the storage has no answer for "'],

@@ -1,4 +1,5 @@
 import { checkBars } from '../data/bars.ts';
+import { NewerPage } from '../data/history-source.ts';
 import { intervalMs } from '../interval.ts';
 import type { Bar, Interval } from '../types.ts';
 import type { BarFeed } from './bar-feed.ts';
@@ -10,7 +11,7 @@ type Request = Parameters<BarFeed['getBars']>[0];
 
 /**
  * The newest small bars older than `before`, from the first one of a whole period on. Empty means history ended.
- * An invalid answer comes back as it is, for the loader to report.
+ * An invalid answer comes back as it is, for the loader to report. Throws when the feed ignores `before`.
  * `startOf` gives the start of the period that contains a time, or null outside every session. `opens` is the moment at which
  * that period opens: a day has a date for its start. They begin before the period of the small bar at `unsure`, if that can be reached.
  */
@@ -36,6 +37,10 @@ export async function wholePeriods(
       return answer;
     }
     const page = end === undefined ? answer : answer.filter((bar) => bar.time < end);
+    // Without this the oldest period would look whole, as at the start of history.
+    if (!page.length && answer.some((bar) => bar.time !== end)) {
+      throw new NewerPage();
+    }
     bars = [...page, ...bars];
     const inside = bars.filter((bar) => startOf(bar.time) !== null);
     if (!page.length) {

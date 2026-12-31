@@ -64,6 +64,7 @@ export function askAbout({ source, symbolId, again, isAnyLink, clock, life, repo
   let info: ReadInfo | null = null; // both together
   const merge = () => (info = { ...given, ...Object.fromEntries([...told].map(([name, { value }]) => [name, value])) });
   let question = 0;
+  let begun = 0; // the question from which on `watch` has its connection of now
   let controller = new AbortController();
   let isLost = false;
   /** It was asleep or asked to begin anew, and nothing has come since. */
@@ -167,6 +168,7 @@ export function askAbout({ source, symbolId, again, isAnyLink, clock, life, repo
   const restart = () => {
     isLost = false;
     isStale = true;
+    begun = ++question;
     if (answer === 'failed') answer = 'waiting';
     listen();
     // `watch` can tell something at once, and whoever hears it can end this.
@@ -193,6 +195,8 @@ export function askAbout({ source, symbolId, again, isAnyLink, clock, life, repo
   listen();
   ask();
 
+  /** False for a status that only the connection before has told: a halt can have come since. */
+  const isHeard = () => !isLost && !isStale && (told.get('status')?.question ?? begun) >= begun;
   const isNow = () => answer === 'here' && (!again || clock.now() - answered! <= again + LIMIT);
 
   return {
@@ -206,10 +210,10 @@ export function askAbout({ source, symbolId, again, isAnyLink, clock, life, repo
       return info;
     },
     get isFresh() {
-      return !isLost && !isStale && isNow();
+      return isHeard() && isNow();
     },
     get isStatusFresh() {
-      return !isLost && !isStale && (told.has('status') || isNow());
+      return isHeard() && (told.has('status') || isNow());
     },
     get isSlow() {
       return isSlow;

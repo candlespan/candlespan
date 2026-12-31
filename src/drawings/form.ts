@@ -5,7 +5,7 @@ import { setText, shielded } from '../controls/element.ts';
 import { field } from '../controls/field.ts';
 import { isOfInputMethod } from '../controls/input-method.ts';
 import { reasonAgainst, type Field } from '../controls/inputs.ts';
-import { readPrice, typedPrice } from '../controls/price-text.ts';
+import { plainSigns, readPrice, typedPrice } from '../controls/price-text.ts';
 import { settingsField } from '../controls/settings-field.ts';
 import type { SmallDialog } from '../controls/small-dialog.ts';
 import { setState } from '../controls/state.ts';
@@ -182,7 +182,8 @@ export function openForm(
         label,
         {},
         () => String(value()),
-        (typed) => {
+        (given) => {
+          const typed = plainSigns(given);
           const count = numbersIn(typed)?.length ?? 0;
           if (!count || count > max) {
             return max === 1 ? text('Not a number') : text('1 to {max} numbers between spaces', { max });
@@ -216,7 +217,7 @@ export function openForm(
       { inputmode: 'numeric' },
       () => String(value()),
       (typed) => {
-        const number = typed.trim() ? Number(typed) : NaN;
+        const number = typed.trim() ? Number(plainSigns(typed)) : NaN;
         const problem = reasonAgainst(input, number, text);
         if (problem === null) {
           change(number);

@@ -5,7 +5,7 @@ import { colorField } from './color-field.ts';
 import { setText, shielded } from './element.ts';
 import { field, forFingers } from './field.ts';
 import { inPercent, PRICES, type Field } from './inputs.ts';
-import { readPrice, type PriceReason } from './price-text.ts';
+import { plainSigns, readPrice, type PriceReason } from './price-text.ts';
 import { setState } from './state.ts';
 import { toggle } from './toggle.ts';
 import { writeNumber } from './write-number.ts';
@@ -69,7 +69,8 @@ function numberField(
   return {
     element,
     read() {
-      const value = isShare ? element.value.replaceAll('%', '') : element.value;
+      const typed = plainSigns(element.value);
+      const value = isShare ? typed.replaceAll('%', '') : typed;
       // 1,000 would be taken for 1. This is no whole number, which is the reason to show.
       if (input.type === 'integer' && /[.,]/.test(value)) {
         return 0.5;
@@ -79,7 +80,7 @@ function numberField(
     },
     doubt(locale) {
       // A whole number has a reason of its own.
-      const found = input.type !== 'integer' && readPrice(element.value.replace(/[%+]/g, ''), locale);
+      const found = input.type !== 'integer' && readPrice(plainSigns(element.value).replace(/[%+]/g, ''), locale);
       return found && 'reason' in found && found.reason.values ? found.reason : undefined;
     },
     show: (value, locale) =>

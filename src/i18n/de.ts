@@ -56,6 +56,7 @@ export const de: Language = Object.freeze({
     Triangle: 'Dreieck',
     Ellipse: 'Ellipse',
     Path: 'Pfad',
+    Brush: 'Pinsel',
     Finish: 'Fertigstellen',
     Callout: 'Hinweis',
     'Fibonacci extension': 'Fibonacci-Extension',

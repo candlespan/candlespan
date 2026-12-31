@@ -1,6 +1,7 @@
 import { createChart } from '@candlespan/core';
 import {
   arrow,
+  brush,
   callout,
   channel,
   drawings,
@@ -61,6 +62,7 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
         triangle,
         ellipse,
         path,
+        brush,
         xabcd,
         headAndShoulders,
         elliottImpulse,

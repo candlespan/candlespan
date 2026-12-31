@@ -4,6 +4,7 @@ import { timeOf, type Handle } from '../tools/define.ts';
 import type { ChartDrawings } from './chart-drawings.ts';
 import { dragged, gripAt } from './dragged.ts';
 import { aimOf } from './magnet.ts';
+import { seriesFor } from './points.ts';
 
 const NOTHING: Hold = { move() {}, release() {}, cancel() {} };
 
@@ -29,7 +30,8 @@ export function holdDrawing(drawings: ChartDrawings, key: string, handle: Handle
       if (!scene) {
         return; // the same ticker is another symbol now
       }
-      points = dragged(drawing.points, grip, aimOf(at, drawings.hasMagnet), scene) ?? points;
+      const series = seriesFor(scene.series, tool!);
+      points = dragged(drawing.points, grip, aimOf(at, drawings.hasMagnet), { ...scene, series }) ?? points;
       drawings.show({ ...drawing, points });
     },
     release() {

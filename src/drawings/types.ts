@@ -9,6 +9,8 @@ export interface DrawingPoint {
   readonly price: number;
   /** The interval it was set on. A daily bar names a day and no moment. */
   readonly interval: Interval;
+  /** How far it is on the way to the next bar of `interval`, from 0 up to but not 1. Missing: at its bar. On a longer interval it says nothing. */
+  readonly part?: number | undefined;
 }
 
 /** As it is saved. Plain JSON. */

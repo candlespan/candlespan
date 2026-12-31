@@ -56,6 +56,7 @@ export const ru: Language = Object.freeze({
     Triangle: 'Треугольник',
     Ellipse: 'Эллипс',
     Path: 'Путь',
+    Brush: 'Кисть',
     Finish: 'Завершить',
     Callout: 'Выноска',
     'Fibonacci extension': 'Расширение Фибоначчи',

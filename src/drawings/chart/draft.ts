@@ -14,6 +14,8 @@ export interface Draft {
    * that stands still. A point is one that the keys or a finger have aimed at.
    */
   readonly next: Aim | DrawingPoint | null;
+  /** Where a pen has been that is still down. */
+  readonly pen?: readonly DrawingPoint[];
 }
 
 export const EMPTY: Draft = { set: [], next: null };
@@ -35,9 +37,12 @@ export const pointOf = (at: Aim | DrawingPoint, level: DrawingPoint | undefined,
 
 /** The points of the picture: those that are set, and the one below the pointer. `handles`: how many of them are marked, the last one while the magnet holds it. */
 export function pointsOf(
-  { set, next }: Draft,
+  { set, next, pen }: Draft,
   scene: Scene,
 ): { readonly points: readonly DrawingPoint[]; readonly handles: number } {
+  if (pen) {
+    return { points: pen, handles: 0 };
+  }
   const { point, held } = !next
     ? { point: null, held: false }
     : isPoint(next)

@@ -6,6 +6,7 @@ Lets a trader draw on the chart, with a mouse and with a finger.
 import { createChart, type Datafeed } from '@candlespan/core';
 import {
   arrow,
+  brush,
   callout,
   channel,
   drawings,
@@ -60,6 +61,7 @@ export function show(container: HTMLElement, datafeed: Datafeed) {
           triangle,
           ellipse,
           path,
+          brush,
           xabcd,
           headAndShoulders,
           elliottImpulse,
@@ -93,6 +95,7 @@ A bar with the tools stands left of the chart. Your page loads only the tools th
 | `triangle`           | Between three corners, with its inside below the candles.                                                                                                                                                                                                      |
 | `ellipse`            | In the box between two corners. The curve goes through the middle of each side, and it can be taken at all four corners.                                                                                                                                       |
 | `path`               | A line from point to point, from 2 up to 100 of them. A double click or the button "Finish" ends it.                                                                                                                                                           |
+| `brush`              | A line by hand, in one drag, with a mouse or a finger. It stands where it was drawn, also between two bars, without the magnet.                                                                                                                                |
 | `fibonacci`          | How far a move has gone back: 0, 0.236, 0.382, 0.5, 0.618, 0.786 and 1, or levels of the trader's own, each with its price. Draw it from where the move began to where it ended.                                                                               |
 | `fibonacciExtension` | How far the next move could go. The first two points are a move, and the third one is where the way back ended: 0, 0.618, 1, 1.272, 1.618 and 2.618 of the move from there, or levels of the trader's own.                                                     |
 | `pitchfork`          | A line from the first point through the middle between the other two, and one beside it through each of these. They go on beyond the picture.                                                                                                                  |
@@ -113,6 +116,7 @@ After a tool is picked:
 
 - **mouse:** click where the line begins and where it ends, or press, drag and release. Shift keeps the line level. A tool with one point needs one click, and one with more points a click for each. For a position the name of the point that comes next stands at the top of the chart.
 - **a path** has as many points as you like. A double click sets the last one, and so does a second tap or a second Enter at the same place. From the second point on there is also a button "Finish" at the top of the chart, which ends the path at the last point that is set.
+- **the brush** draws while the button of the mouse is down, or where one finger goes, and is done when it is let go. Two fingers move the chart. With the keys it is drawn like a path.
 - **finger:** tap the two places. For an exact place slide anywhere: the crosshair goes the same way, and the next tap sets the point there. Two fingers move the chart, so a line can be longer than the picture.
 - **keys:** the arrows move the crosshair by a bar or a price step, with Shift by ten, and Enter sets a point. A screen reader hears where the crosshair has come to rest, each point and what was drawn. Alt+T picks the trend line, Alt+H the horizontal line, Alt+V the vertical one, Alt+Shift+R the rectangle and Alt+F Fibonacci.
 - **Escape**, or the same tool again, ends it.
@@ -131,10 +135,10 @@ beyond its ends, buttons to lock, copy and delete it, and a menu with its settin
 "Send to back" and "Hide". `Delete`
 and `Backspace` delete it too, and the arrow keys move the drawing. A drag on a line that
 is not selected moves the chart. A rectangle and an ellipse can be taken at all four corners, and their
-inside only selects them.
+inside only selects them. A line of the brush moves as a whole, and a dot marks its two ends.
 
 **The settings** have the exact price, date and time of each point, on the clock of the
-time axis, but not of a path, which can have 100 of them. A time goes to its bar. The lines have a text there, and Fibonacci its levels.
+time axis, but not of a path, which can have 100 of them. A line of the brush has none either. A time goes to its bar. The lines have a text there, and Fibonacci its levels.
 With "Show on" a drawing is only seen up to an interval, such as a line for 5 minutes that says
 nothing on a day. While it is selected it is seen in any case, and the list has it always.
 "Use as default" gives its colors, its width and its "Show on" to every new one of the same tool.
@@ -182,7 +186,7 @@ was drawn after a reload, with older bars and in another interval.
 
 A dotted line says that one of its ends is only about right: it is in the
 future, or it was set on a shorter interval and the chart shows days or longer. A drawing with a
-slope, such as a trend line, a channel, a pitchfork, an ellipse, a path or a pattern, that starts before the bars that are loaded loads some more, at
+slope, such as a trend line, a channel, a pitchfork, an ellipse, a path, a line of the brush or a pattern, that starts before the bars that are loaded loads some more, at
 most five pages. It is not drawn as long as one of its bars is missing, because its
 slope is not known, and a note at the left edge counts those. Horizontal and vertical lines, rectangles, Fibonacci
 levels, positions and texts need no bar at their start.
@@ -308,12 +312,13 @@ with the time of the first point and the price of the second one is `[0, 1]`. `o
 settings once it is drawn, for a tool that begins with words, and `price: 'none'` is for one whose
 prices say nothing. If such a tool stands at prices that it has worked out, `pointsAt` says where, and its points are seen and dragged there.
 
-Five more fields are for some tools only:
+Six more fields are for some tools only:
 
 | Field        |                                                                                                                                                                                                                                |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `group`      | Tools with the same one share a button in the bar. Ours are in `'Lines'`, `'Fibonacci'`, `'Shapes'`, `'Patterns'`, `'Positions and measure'` and `'Notes'`. Without it, or alone in its group, a tool has a button of its own. |
 | `maxPoints`  | `points: 2, maxPoints: 100`: from 2 to 100 points, as many as somebody sets. `points` in `shapes` then is a list of at least two. The settings have no fields for the points.                                                  |
+| `freehand`   | `true` with `maxPoints`: it is drawn in one drag. Its points stand between bars too, each with a `part` from 0 up to 1, the way from its bar to the next one.                                                                  |
 | `pointNames` | `['Entry', 'Target', 'Stop']`: what its points are called while it is drawn and in its settings.                                                                                                                               |
 | `timeFrom`   | `{ 2: 1 }`: the third point always has the time of the second one, so nobody is asked for it.                                                                                                                                  |
 | `endless`    | `true` for lines that go on beyond the points without an input `extend`. Then older bars are loaded for them too.                                                                                                              |

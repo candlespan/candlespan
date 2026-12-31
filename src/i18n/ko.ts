@@ -56,6 +56,7 @@ export const ko: Language = Object.freeze({
     Triangle: '삼각형',
     Ellipse: '타원',
     Path: '경로',
+    Brush: '브러시',
     Finish: '완료',
     Callout: '말풍선',
     'Fibonacci extension': '피보나치 확장',

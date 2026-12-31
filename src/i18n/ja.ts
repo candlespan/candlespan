@@ -56,6 +56,7 @@ export const ja: Language = Object.freeze({
     Triangle: '三角形',
     Ellipse: '楕円',
     Path: 'パス',
+    Brush: 'ブラシ',
     Finish: '完了',
     Callout: '吹き出し',
     'Fibonacci extension': 'フィボナッチ・エクステンション',

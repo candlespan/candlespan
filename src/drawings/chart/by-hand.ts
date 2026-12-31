@@ -5,6 +5,7 @@ import type { DrawingPoint } from '../types.ts';
 import { EMPTY, farFrom, isSamePlace, pointOf, type Draft } from './draft.ts';
 import { inPane, type Scene } from './dragged.ts';
 import { aimOf } from './magnet.ts';
+import { drawnOn, simpler } from './freehand.ts';
 import { priceStep, toTick } from './points.ts';
 import { FINGER } from './strokes.ts';
 
@@ -38,7 +39,8 @@ export class ByHand {
       pointInput({
         move: (at) => {
           this.letGo();
-          this.follow(at && aimOf(at, on.magnet()));
+          // Nothing holds a pen, so nothing says that it does.
+          this.follow(at && { ...aimOf(at, on.magnet()), ...(tool.freehand && { magnet: 0 }) });
         },
         press: (at, frame) => this.press(at, frame),
         drag: (at, frame) => this.drag(at, frame),
@@ -67,8 +69,12 @@ export class ByHand {
     this.close(this.draft.set);
   }
 
-  /** Takes the last point away. False: none is set. */
+  /** Takes the last point away, or the line of a pen that is still down. False: there is none. */
   back(): boolean {
+    if (this.draft.pen) {
+      this.drop();
+      return true;
+    }
     if (!this.draft.set.length) {
       return false;
     }
@@ -83,7 +89,7 @@ export class ByHand {
    * shortcut: it stays in the picture, bring the bar into view once a module can move the chart.
    */
   moveCross(bars: number, steps: number): void {
-    const scene = this.on.scene();
+    const scene = this.draft.pen ? null : this.on.scene();
     const from = scene && this.crossPlace(scene);
     if (!from) {
       return;
@@ -105,6 +111,9 @@ export class ByHand {
   /** Enter. */
   setAtCross(): void {
     const { cross } = this;
+    if (this.draft.pen) {
+      return;
+    }
     if (cross) {
       this.set(cross);
     } else if (this.draft.next) {
@@ -134,6 +143,10 @@ export class ByHand {
   }
 
   private press(at: PointerAt, frame: Frame): void {
+    // A pen that does not move leaves nothing.
+    if (this.tool.freehand) {
+      return;
+    }
     const aimed = at.touch && this.isAimed ? this.cross : null;
     this.letGo();
     if (at.touch && !aimed && this.isOnLast(at, frame)) {
@@ -149,6 +162,9 @@ export class ByHand {
 
   /** As the first gesture of a mouse a drag draws the whole line. After the first point it moves the chart, so the second one can lie outside of the picture. */
   private drag(at: PointerAt, frame: Frame): Hold | null {
+    if (this.tool.freehand) {
+      return this.pen(at, frame);
+    }
     if (at.touch) {
       return this.slide(at);
     }
@@ -164,10 +180,44 @@ export class ByHand {
     return {
       move: (at) => this.follow(aim(at)),
       release: (at) => this.set(aim(at)),
-      cancel: () => {
-        this.draft = EMPTY;
-        this.on.changed();
+      cancel: () => this.drop(),
+    };
+  }
+
+  /** All that is not finished goes, and the tool stays on. */
+  private drop(): void {
+    this.draft = EMPTY;
+    this.on.changed();
+  }
+
+  /** The whole line in one drag, also with a finger: it draws where it touches. Two fingers move the chart. */
+  private pen(at: PointerAt, frame: Frame): Hold {
+    this.letGo();
+    const go = (at: PointerAt, frame?: Frame) => {
+      const scene = this.on.scene(frame);
+      const { pen } = this.draft;
+      // An undo has taken the line away, and the button is still down.
+      if (scene && pen) {
+        this.draft = { ...EMPTY, pen: drawnOn(pen, at, scene) };
+      }
+      this.on.changed();
+    };
+    this.draft = { ...EMPTY, pen: [] };
+    go(at, frame);
+    return {
+      move: (at) => go(at),
+      release: (at) => {
+        go(at);
+        const scene = this.on.scene();
+        const { pen } = this.draft;
+        const points = scene && pen && simpler(pen, this.tool.maxPoints!, scene);
+        if (!points || !takes(this.tool, points.length)) {
+          return this.drop();
+        }
+        this.taken.end();
+        this.close(points);
       },
+      cancel: () => this.drop(),
     };
   }
 

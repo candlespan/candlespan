@@ -1,7 +1,7 @@
 # @candlespan/drawings
 
 Trend lines, Fibonacci levels, planned trades, patterns and other drawings of a trader on the charts of Candlespan,
-by mouse, by finger and with the keys. There are 24 tools, and your page loads only those that you import.
+by mouse, by finger and with the keys. There are 25 tools, and your page loads only those that you import.
 
 [Documentation](https://candlespan.com/docs/drawings/) · [API](https://candlespan.com/api/drawings/) · [Examples](https://candlespan.com/examples/) · [GitHub](https://github.com/candlespan/candlespan)
 
@@ -13,6 +13,7 @@ npm install @candlespan/core @candlespan/drawings
 import { createChart, type Datafeed } from '@candlespan/core';
 import {
   arrow,
+  brush,
   callout,
   channel,
   drawings,
@@ -67,6 +68,7 @@ export function show(container: HTMLElement, datafeed: Datafeed) {
           triangle,
           ellipse,
           path,
+          brush,
           xabcd,
           headAndShoulders,
           elliottImpulse,

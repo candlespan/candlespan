@@ -11,7 +11,7 @@ import type { DrawingChanges, DrawingPoint, DrawingsLiveOptions, DrawingsNow, St
 import { ByHand } from './by-hand.ts';
 import { ChangedPrices, type PricesNow } from './changed-prices.ts';
 import { dragged, gripAt, type Scene } from './dragged.ts';
-import { priceStep, shifted, toTick, withTimes } from './points.ts';
+import { priceStep, seriesFor, shifted, toTick, withTimes } from './points.ts';
 import { History, put, type Change, type Part } from './history.ts';
 
 /** From a drawing to its copy, in CSS pixels. */
@@ -294,7 +294,7 @@ export class ChartDrawings {
     if (!tool) {
       return null;
     }
-    const { scene } = this;
+    const scene = this.scene && { ...this.scene, series: seriesFor(this.scene.series, tool) };
     const grip =
       scene && gripAt(drawing.points, null, { x: 0, y: 0 }, scene, timeOf(tool) === 'none', tool.price === 'none');
     // One without a price is only moved to the side, and would stay where it is if a bar is wider than that.
@@ -391,7 +391,7 @@ export class ChartDrawings {
     const points = drawing.points.map((point) => {
       const price =
         steps && tool.price !== 'none'
-          ? toTick(point.price + steps * priceStep(point.price, frame, series), series.tickSize)
+          ? toTick(point.price + steps * priceStep(point.price, frame, series), seriesFor(series, tool).tickSize)
           : point.price;
       return shifted(point, far, price, places, series);
     });

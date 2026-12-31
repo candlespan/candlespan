@@ -26,7 +26,7 @@ export { fibonacciExtension } from './drawings/tools/fibonacci-extension.ts';
 export { horizontalLine } from './drawings/tools/horizontal-line.ts';
 export { horizontalRay } from './drawings/tools/horizontal-ray.ts';
 export { measure } from './drawings/tools/measure.ts';
-export { path } from './drawings/tools/path.ts';
+export { brush, path } from './drawings/tools/path.ts';
 export { elliottCorrection, elliottImpulse, headAndShoulders, xabcd } from './drawings/tools/patterns.ts';
 export { pitchfork } from './drawings/tools/pitchfork.ts';
 export { longPosition, shortPosition } from './drawings/tools/position.ts';

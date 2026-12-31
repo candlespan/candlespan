@@ -56,6 +56,7 @@ export const tr: Language = Object.freeze({
     Triangle: 'Üçgen',
     Ellipse: 'Elips',
     Path: 'Yol',
+    Brush: 'Fırça',
     Finish: 'Bitir',
     Callout: 'Açıklama',
     'Fibonacci extension': 'Fibonacci uzantısı',

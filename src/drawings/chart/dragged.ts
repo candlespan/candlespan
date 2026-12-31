@@ -103,11 +103,15 @@ export function dragged(
       return null;
     }
     const { time, interval } = next;
-    return points.map((point, i) => ({
-      ...point,
-      ...(i === timeOf && { time, interval }),
-      ...(i === priceOf && { price }),
-    }));
+    return points.map((point, i) => {
+      const { part, ...rest } = point;
+      return {
+        // At another bar it is not on the way to the next one any more.
+        ...(i === timeOf && bars ? rest : point),
+        ...(i === timeOf && { time, interval }),
+        ...(i === priceOf && { price }),
+      };
+    });
   }
   const move = free ? 0 : y - frame.y(held.price);
   // By the same height on the screen: on a logarithm the line stays under the hand and keeps its look.

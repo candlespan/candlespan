@@ -1,8 +1,10 @@
 import type { PartsInChart } from '../../indicators/source.ts';
 import type { InputDefinitions } from '../../definition.ts';
+import type { FoundScripts } from '../files.ts';
 import { nameIn, renamed } from '../name-in.ts';
 import { runningText } from '../running-text.ts';
 import type { NotStored, RemoveResult, SaveResult, ScriptId, Scripts, StoredScript, Trial } from '../types.ts';
+import { Importing } from './importing.ts';
 import type { Mark } from './messages.ts';
 import { staysOf, type Stay } from './stays.ts';
 
@@ -52,6 +54,8 @@ export class EditorSession {
   private leaving: ScriptId | null = null;
   /** The example that a new script begins with, because there was no text to go on with. */
   private isFallback = false;
+  /** The last import. */
+  private importing: Importing | null = null;
   /** By `textId`: whose text it is, and the `versionId` of what it began with. Only the newest one of each script. */
   private readonly begun = new Map<number, { readonly id: ScriptId; readonly madeFrom: string | null }>();
 
@@ -99,6 +103,11 @@ export class EditorSession {
     if (there) return this.open(there.id);
     this.leave();
     this.begin(scripts.create(source, this.isUntouched(source)), isForeign, copiedFrom);
+  }
+
+  /** Several scripts of a file. None of them is opened here. */
+  import(found: FoundScripts): Importing {
+    return (this.importing = new Importing(found, this.around));
   }
 
   close(): void {
@@ -283,10 +292,13 @@ export class EditorSession {
     if (unsaved[deleted.id] || scripts.some(({ id }) => id === deleted.id)) this.open(deleted.id);
   }
 
-  /** A new script that is not saved, but for the one that is open. */
+  /** A new script that is not saved, but for the one that is open, and one of a file that is stored just now. */
   private get waiting(): ScriptId | undefined {
     const { unsaved } = this.around.scripts.state;
-    return (Object.keys(unsaved) as ScriptId[]).find((each) => each !== this.id && unsaved[each]!.basedOn === null);
+    const now = this.importing?.now?.source;
+    return (Object.keys(unsaved) as ScriptId[]).find(
+      (each) => each !== this.id && unsaved[each]!.basedOn === null && unsaved[each]!.source !== now,
+    );
   }
 
   private begin(id: ScriptId, isForeign = false, copiedFrom: string | null = null): void {

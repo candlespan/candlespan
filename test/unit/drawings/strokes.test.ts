@@ -97,6 +97,17 @@ test('a level line of 1e12 px has as many dots as fit into the picture', () => {
   expect(length).toBeLessThanOrEqual(101);
 });
 
+test('a line from far above to far below has no more dashes than fit into the picture', () => {
+  // Beside its length in pixels a dash is lost: counted from the first point there were 58,000.
+  const line = [
+    [100, -6.5e21],
+    [300, 6.5e21],
+  ] as const;
+  const [stroke] = strokesOf([{ line, color: 'red', width: 2, dashed: true }], size);
+  const [{ points } = { points: [] }] = painted((painter) => paintStroke(painter, stroke!, 'red', false));
+  expect(points.length / 6).toBeLessThanOrEqual(17);
+});
+
 test('handles: two dots on each other per point', () => {
   const colors = { line: 'violet', background: 'black' };
   for (const [finger, border, inner] of [

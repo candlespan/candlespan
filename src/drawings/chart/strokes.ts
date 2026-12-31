@@ -69,7 +69,9 @@ export function paintStroke(
     const share = Math.max(0, Math.min(length, at)) / (length || 1);
     return [x0 + share * (x1 - x0), y0 + share * (y1 - y0)];
   };
-  for (let at = Math.ceil((skipped - on) / apart) * apart - skipped; at <= length; at += apart) {
+  // Without the whole dashes before it: beside a large number a step of the loop would be lost.
+  const phase = skipped % apart;
+  for (let at = Math.ceil((phase - on) / apart) * apart - phase; at <= length; at += apart) {
     points.push(...placeAt(at), ...placeAt(at + on), NaN, NaN);
   }
   painter.line(points, width, color);

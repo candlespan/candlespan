@@ -184,6 +184,19 @@ test('on a phone a plain field does the same', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
+test('on a small phone the last item of the list of scripts can be scrolled into sight', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 });
+  await open(page);
+  await page.getByRole('button', { name: 'New script' }).click();
+  await panel(page)
+    .getByRole('button', { name: /^My scripts/ })
+    .click();
+  const list = page.getByRole('menu', { name: 'My scripts' });
+  await list.hover({ position: { x: 100, y: 60 } });
+  await page.mouse.wheel(0, 2000);
+  await expect(list.getByRole('menuitem').last()).toBeInViewport({ ratio: 1 });
+});
+
 test('two tabs change the same script: the second one is asked, and loses nothing', async ({ page, context }) => {
   const other = await context.newPage();
   for (const each of [page, other]) {

@@ -80,6 +80,17 @@ test('an alert at a high price between two steps keeps all of its digits, so it 
   expect(chart.said()).not.toContain('The nearest price');
 });
 
+test('a price with more digits than the field shows stays as it is when only the text is changed', async () => {
+  const { server, source } = plainServer([alertAt(12345.000009999)]);
+  const chart = await chartWith({ source });
+  chart.api.edit(chart.api.now.all[0]!);
+  const input = chart.root.all('input').find((each) => each.getAttribute('maxlength') === '200')!;
+  input.value = 'Sell half';
+  input.fire('input');
+  await chart.press('Save');
+  expect(server.saved[0]).toMatchObject({ value: { rule: { price: 12345.000009999 }, text: 'Sell half' } });
+});
+
 test('a step of the symbol that is another one by now is told in words of a trader', async () => {
   const { server, source } = plainServer([alertAt(100, { tickSize: 0.01 })]);
   const chart = await chartWith({ source }, { tickSize: 0.05 });

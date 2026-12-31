@@ -100,17 +100,19 @@ export function formView({ guard, save, done }: FormParts): FormView {
   let failure: string | null = null;
 
   const tickSize = () => (draft && tickOf(draft.item ?? draft, board)) ?? 0.01;
-  const write = (value: number) => {
-    // An alert between two steps keeps its digits until somebody types another price.
-    typed = typedPrice(value, Math.max(decimalsOf(tickSize()), writtenDecimals(value)), board.words.locale);
-  };
+  // An alert between two steps keeps its digits until somebody types another price.
+  const written = (value: number) =>
+    typedPrice(value, Math.max(decimalsOf(tickSize()), writtenDecimals(value)), board.words.locale);
+  const write = (value: number) => void (typed = written(value));
   /** The price that is typed, or why it cannot be saved. */
   const read = (): { price: number } | { reason: string } => {
     const { text, locale } = board.words;
     const found = readPrice(typed, locale);
     if ('reason' in found) return { reason: text(found.reason.text, found.reason.values) };
     const own = draft?.item?.rule.price;
-    if (found.price === own || isOnStep(found.price, tickSize())) return found;
+    // A price with more digits than the field shows is still the same one.
+    if (own !== undefined && typed === written(own)) return { price: own };
+    if (isOnStep(found.price, tickSize())) return found;
     return {
       reason: text('The nearest price is {price}', {
         price: priceText(nearest(found.price, tickSize()), tickSize(), board.words),

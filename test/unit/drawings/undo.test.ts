@@ -35,6 +35,18 @@ test('a line that was drawn, moved and deleted: all of it back, and forward agai
   expect([drawingsOf(chart), can(chart)]).toEqual([[], [true, false]]);
 });
 
+test('the undo with a Russian keyboard, and with a German one, where Z and Y change their places', () => {
+  const chart = new DrawingChart();
+  add(chart);
+  const after = (key: string, code: string, changes = {}) => {
+    chart.key(key, { ...CTRL, code, ...changes });
+    return drawingsOf(chart).length;
+  };
+  expect([after('я', 'KeyZ'), after('Я', 'KeyZ', { shiftKey: true })]).toEqual([0, 1]);
+  expect([after('я', 'KeyZ'), after('н', 'KeyY')]).toEqual([0, 1]);
+  expect([after('y', 'KeyZ'), after('z', 'KeyY'), after('y', 'KeyZ')]).toEqual([1, 0, 1]);
+});
+
 test('a deleted line comes back to its place, and a new change ends the way forward', () => {
   const chart = new DrawingChart();
   const [one, two, three] = [add(chart), add(chart), add(chart)];

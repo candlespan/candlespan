@@ -421,3 +421,17 @@ test('a broker has a server since today: the scripts of the browser are there to
   await expect(row(page, 'Two averages')).toHaveText(/\d\.\d\d(, late)?$/, { timeout: 20_000 });
   await expect(row(page, 'Trend')).toHaveText(/not in this browser, perhaps on another device$/);
 });
+
+test('Ctrl and S saves with a Russian keyboard too, and the browser does not ask where to keep the page', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: 'New script' }).click();
+  const isTaken = await field(page).evaluate(
+    (each) =>
+      !each.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ы', code: 'KeyS', ctrlKey: true, bubbles: true, cancelable: true }),
+      ),
+  );
+  expect(isTaken).toBe(true);
+  await expect(row(page, 'Trend')).toHaveText(/\d\.\d\d(, late)?$/, SLOW);
+});

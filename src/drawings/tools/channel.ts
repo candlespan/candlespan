@@ -48,13 +48,15 @@ export const fibonacciChannel = /* @__PURE__ */ defineDrawing({
     const isUpright = a[0] === b[0];
     const extend = isUpright || wanted === 'none' ? undefined : wanted;
     const [dx, dy] = besideOf(a, b, c);
-    // The third point is not set yet: all of them would be one line.
-    if (!dx && !dy) {
+    // The third point is not set yet: all of them would be one line. On the line it is only nearly nothing, as with all fractions.
+    if (Math.hypot(dx, dy) < 0.01) {
       return [{ line: [a, b], extend, color }];
     }
     // Not for lines that have left the picture at the left. At the right the labels go along.
     const isSeen = extend !== undefined || isUpright || Math.max(a[0], b[0]) >= 0;
-    const left = extend === 'both' ? 4 : Math.max(4, Math.min(a[0], b[0]) + 4);
+    // Behind the end of a steep line the height of its label would be far away.
+    const [low, high] = [Math.min(a[0], b[0]), Math.max(a[0], b[0])];
+    const left = extend === 'both' ? 4 : Math.max(4, extend ? low + 4 : Math.min(low + 4, high));
     return numbersIn(levels)!.flatMap((level) => {
       const moved = ([x, y]: Px): Px => [x + level * dx, y + level * dy];
       const [from, to] = [moved(a), moved(b)];

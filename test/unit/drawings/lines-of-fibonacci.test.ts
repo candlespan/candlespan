@@ -93,6 +93,33 @@ test('the levels of a channel stand at the left as long as something of it is se
   ).toEqual(['0', 4, 59]);
 });
 
+test('the levels of a steep channel stand at its lines, and not far above them', () => {
+  const steep = (extend?: 'right') =>
+    texts(
+      channelOf(
+        [
+          [50, 250],
+          [52, 50],
+          [70, 150],
+        ],
+        extend,
+      ),
+    );
+  expect(steep()[0]).toEqual(['0', 52, 41]);
+  expect(steep('right')[0]).toEqual(['0', 54, -159]);
+});
+
+test('while the third point stands on the line, the levels are not written over each other', () => {
+  for (let x = 1; x < 200; x += 7) {
+    const [a, b]: [Px, Px] = [
+      [x / 3, 60.1],
+      [x / 3 + 71.3, 20.7],
+    ];
+    expect(channelOf([a, b, b])).toHaveLength(1);
+    expect(channelOf([a, b, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]])).toHaveLength(1);
+  }
+});
+
 test('an upright channel has its lines side by side, and one without a third point is one line', () => {
   const upright = channelOf(
     [

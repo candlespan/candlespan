@@ -283,9 +283,10 @@ export class Layouts implements LayoutStore {
     this.known = this.book.change(this.openId!, withChart(before), withChart(now, opens)) as StoredLayout;
   }
 
-  /** Also while no layout is open: a trader who has set nothing yet has a place too. */
   private moved(chart: string, { symbol, interval, barWidth }: ChartState): void {
-    this.writeTab(`place/${this.openId}/${chart}`, JSON.stringify({ symbol, interval, barWidth }));
+    // Without a layout too: for a trader who has set nothing yet, and for one whose layout is removed in another tab.
+    for (const id of [this.openId, null])
+      this.writeTab(`place/${id}/${chart}`, JSON.stringify({ symbol, interval, barWidth }));
   }
 
   // What comes from another tab or device.

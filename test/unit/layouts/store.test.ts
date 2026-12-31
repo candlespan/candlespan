@@ -37,6 +37,20 @@ test('a trader who has only looked around is at the same place after a reload', 
   expect([store.state.open, pageOf(tab).store.last('main')]).toEqual([null, { symbol: 'ZETA', interval: '1h' }]);
 });
 
+test('a layout that another tab removes: after a reload the chart is where it was last, and not where it was before it', () => {
+  const browser = browserHere();
+  const tab = browser.tab();
+  const { store, chart } = pageOf(tab);
+  const main = chart('main');
+  main.go({ symbol: 'ZETA' });
+  main.set(volume(0.4));
+  main.go({ symbol: 'LATER' });
+  const other = pageOf(browser.tab()).store;
+  other.remove(other.state.open!);
+  store.destroy();
+  expect(pageOf(tab).store.last('main')?.symbol).toBe('LATER');
+});
+
 test('another layout: its settings and its interval, and the symbol on the screen stays', () => {
   const { store, chart } = pageOf(browserHere().tab());
   const main = chart('main');

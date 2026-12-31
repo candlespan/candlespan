@@ -135,12 +135,7 @@ export function timeTravel({ main, text, notice, watch, show }: ModuleChart, pla
         });
       }
       if (isOld()) return false;
-      const {
-        interval,
-        info,
-        language: { locale },
-      } = state;
-      const { timezone } = info!;
+      const { interval } = state;
       const time = barTimeOf(from, state);
       const date = dateOf(from, state);
       let isWaiting = true;
@@ -159,7 +154,7 @@ export function timeTravel({ main, text, notice, watch, show }: ModuleChart, pla
       const isFar = tooEarly && pages >= PAGES;
       notice(
         hasNone
-          ? text('No prices before {date}', { date: formatTime(series!.first, '1D', timezone, locale) })
+          ? text('No prices before {date}', { date: dateOf(series!.first, state) })
           : isFar
             ? text('{date} is too far back for {interval}', { date, interval: text(interval) })
             : null,

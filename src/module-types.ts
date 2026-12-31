@@ -139,11 +139,12 @@ export interface ModuleChart<Set extends object = {}> {
   scope(): Owner;
   redraw(): void;
   /**
-   * Brings times and prices into the plot, and 'latest' the last bar. `rules` is `places` of `@candlespan/core/places`. True once a frame shows it. What is in the plot already
+   * Brings times and prices into the plot, and 'latest' the last bar. `rules` is `places` of `@candlespan/core/places`. True once a frame shows the times. What is in the plot already
    * stays where it is. The rest comes to the middle, and gets narrower bars only if it does not fit. A time stands at the bar
-   * that has it, and right of the last one where `future` of a layer says. With `fills` the times take the whole plot, as far as the
+   * that has it, and right of the last one where `future` of a layer says, or else at the last one. With `fills` the times take the whole plot, as far as the
    * zoom goes, and `rightBars` places stay free after the last bar, as many as in `view` if there is no `to`. For a time before the first bar it loads up to
-   * `pages` of older ones, 5 without that. `low` and `high` make the range of the prices larger if they have to.
+   * `pages` of older ones, 5 without that. `low` and `high` make the range of the prices larger if they have to,
+   * one frame after the times, and only where a trader can scale the prices. Hidden from the start, the chart answers once it is seen.
    *
    * False, and no time has moved, but with `fills` as much as fits is shown: it is out of reach or does not fit, there is no picture, something is held, or while it
    * loads somebody calls `show` again, chooses another symbol or interval, reloads, or moves the chart.

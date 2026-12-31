@@ -533,7 +533,7 @@ Each drag ends with exactly one call of `release` or `cancel`:
 | `reason`                      |                                                                                                                           |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `pointer`                     | The browser has taken the pointer away, for example for a menu or another window.                                         |
-| `escape`, `hidden`            | The Escape key, or the page is not seen any more.                                                                         |
+| `escape`, `hidden`, `covered` | The Escape key, the page is not seen any more, or a dialog of a chart has opened over it.                                 |
 | `taken`                       | A module [takes every press](#take-every-press-for-a-while) now, or has ended that.                                       |
 | `symbol`, `interval`, `input` | The chart has got another one.                                                                                            |
 | `picture`                     | The chart cannot draw, has no size, the layer is gone, or the [logarithm](#the-price-scale) under the pointer has failed. |
@@ -1101,7 +1101,7 @@ export function news(): ChartModule {
 
 `show(places, { from, to, low, high })` brings times and prices into the plot, and
 `show(places, 'latest')` the last bar. `places` comes from `@candlespan/core/places`, so a page
-without such a module does not load it. The promise is true once a frame shows it:
+without such a module does not load it. The promise is true once a frame shows the times:
 
 ```ts
 import type { ModuleChart } from '@candlespan/core';
@@ -1115,6 +1115,9 @@ export async function showTrade({ show, notice, text }: ModuleChart, opened: num
 ```
 
 - What is in the plot already stays where it is. The rest comes to the middle with the zoom of now, and the bars get narrower only if it does not fit.
+- `low` and `high` come with the frame after that. Where a trader cannot scale the prices, as with `priceAxis: false` or `input: false`, they change nothing, and the promise is true without them.
+- A time after the last bar stands at the last bar if no layer has `future`. The promise is true then too.
+- In a chart that is hidden from the start the promise waits until the chart is seen.
 - For a time before the first bar it loads older ones, up to 5 pages or as many as `pages` says. `navigation` and the drawings do it this way.
 - With `fills: true` the times take the whole plot instead, in both directions of the zoom, and `rightBars` places stay empty after the last bar. That is how [`view`](view.md) shows a range. If the range is too long for the smallest zoom, it shows the end of it, and the promise is `false`.
 - In all other cases `false` means that nothing has moved. The bars do not reach back so far, or while they loaded somebody has moved the chart, called `show` again, or chosen another symbol or interval. The chart never moves away from under a trader.

@@ -248,6 +248,16 @@ it.each([6.5, 5, 3, 2, 1, 0.5])('keeps the years when older bars come, %s pixels
   expect(new Set(steps).size).toBeLessThanOrEqual(1);
 });
 
+it.each([3, 2, 1.5, 1])('keeps the years when older bars of a year come, %s pixels a year', (barWidth) => {
+  const all = barsAt(Array.from({ length: 256 }, (_, i) => utc(1771 + i, 0, 1)));
+  const yearsFrom = (first: number) =>
+    timeTicks(all.slice(first), 40, 255 - first, barWidth, '12M', NY, 'en-GB').map(({ label }) => label);
+  const later = (labels: string[], from: number) => labels.filter((label) => Number(label) > from);
+  const shown = later(yearsFrom(9), 1840);
+  expect(shown.length).toBeGreaterThan(1);
+  expect(later(yearsFrom(0), 1840)).toEqual(shown);
+});
+
 it('names a bar in a sentence', () => {
   const time = utc(2026, 2, 9, 19, 55);
   const texts = (locale: string) =>

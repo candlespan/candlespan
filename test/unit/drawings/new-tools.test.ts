@@ -189,6 +189,10 @@ test('an extension counts from the third point on, in the direction of the move'
   });
   expect(words).toMatchObject({ text: '1 (95.0)' });
   expect(texts(at([100, 110, 105], 'both'))[0]![1]).toBe(4);
+  // Its levels have left the picture, and so have their labels, but for those that go on into it.
+  const placeOf = (extend: 'none' | 'right', start: number) =>
+    texts(at([100, 110, 105], extend, [-300, -200, start]))[0]?.[1];
+  expect([placeOf('none', -101), placeOf('right', -101), placeOf('none', -100)]).toEqual([undefined, 4, 4]);
   // A move in one bar has no width, but its levels can still go on.
   expect(linesOf(at([100, 110, 105], 'right', [50, 50, 80]))[2]!.line.map(([x]) => x)).toEqual([80, 81]);
 });

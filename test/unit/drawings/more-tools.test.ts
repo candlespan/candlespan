@@ -173,6 +173,21 @@ test('the texts of the levels of Fibonacci and the one at a line can be grabbed 
   expect(hitsOf(chart, 410, 164)).toEqual([]);
 });
 
+test('Fibonacci and a line with words that have scrolled out at the left leave nothing that is seen or takes a click', () => {
+  const chart = chartWith();
+  const early = [
+    { time: TIMES[10]!, price: 45 },
+    { time: TIMES[20]!, price: 55 },
+  ];
+  chart.api.add({ tool: 'fibonacci', points: early });
+  chart.api.add({ tool: 'trend-line', points: early, inputs: { text: 'Support' } });
+  chart.paint();
+  expect([chart.lines, chart.texts]).toEqual([[], []]);
+  // Where the label of the first level was, 9 px above it.
+  chart.click(20, 75 - 9);
+  expect(chart.api.now.selected).toBeNull();
+});
+
 test('a channel: the line is seen from the second place on, and the third one gives its width', () => {
   const chart = new DrawingChart({ available: [channel] });
   chart.pick('channel');

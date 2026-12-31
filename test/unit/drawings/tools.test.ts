@@ -104,6 +104,22 @@ test('the levels of Fibonacci count back from the end, by the price and not by t
   expect(texts(back)[0]!.slice(1)).toEqual([4, 1000 / 190 - 9]);
 });
 
+test('the labels of Fibonacci go with its levels when they leave the picture, and stay where these are extended', () => {
+  const placeOf = (extend: 'none' | 'right' | 'both', points: readonly [Px, Px]) =>
+    texts(fibonacci.shapes({ ...two, points, inputs: { color, extend, levels: '1' } }))[0]?.[1];
+  const places = (from: number, to: number) =>
+    (['none', 'right', 'both'] as const).map((extend) =>
+      placeOf(extend, [
+        [from, 90],
+        [to, 10],
+      ]),
+    );
+  expect(places(-90, -1)).toEqual([undefined, 4, 4]);
+  expect(places(0, -90)).toEqual([4, 4, 4]);
+  // Right of the pane, where nobody sees them.
+  expect(places(301, 390)).toEqual([305, 305, 4]);
+});
+
 test('own levels, with a point or a comma', () => {
   const shapes = fibonacci.shapes({ ...two, inputs: { color, extend: 'none', levels: ' 0,5  -0.272 1.618' } });
   expect(texts(shapes).map(([text]) => text)).toEqual(['0.5 (150.0)', '-0.272 (211.8)', '1.618 (60.6)']);
@@ -178,6 +194,26 @@ test('a text stands on the line, in the middle of what is seen of it', () => {
     inputs: { color, width: 2, style: 'solid', text: 'Support' },
   });
   expect(texts(shapes)).toEqual([['Support 160.0', 294, 29]]);
+});
+
+test('the words of a line go with it when it leaves the picture, and stay where it is extended', () => {
+  const placeOf = (extend: 'none' | 'right' | 'both', [from, to]: readonly [number, number]) => {
+    const points = [
+      [from, 40],
+      [to, 40],
+    ] as const;
+    const inputs = { color, width: 2, style: 'solid', extend, text: 'Support' } as const;
+    return texts(trendLine.shapes({ ...two, points, inputs }))[0]?.[1];
+  };
+  const places = (points: readonly [number, number]) =>
+    (['none', 'right', 'both'] as const).map((extend) => placeOf(extend, points));
+  expect(places([-90, -1])).toEqual([undefined, 150, 150]);
+  expect(places([-90, 0])).toEqual([0, 150, 150]);
+  expect(places([301, 390])).toEqual([undefined, undefined, 150]);
+  expect(places([390, 300])).toEqual([300, 300, 150]);
+  // Nothing extends one that is upright.
+  expect(places([-1, -1])).toEqual([undefined, undefined, undefined]);
+  expect(places([301, 301])).toEqual([undefined, undefined, undefined]);
 });
 
 test('a vertical line goes from the top to the bottom, with its text beside it', () => {

@@ -43,6 +43,11 @@ export class LaterSource implements ValueSource {
     return this.values.read().unconfirmed;
   }
 
+  /** The next bar can open before the study has answered for the last price of this one. */
+  isOpen(at: number): boolean {
+    return at === this.unconfirmed;
+  }
+
   update(data: Data): void {
     this.last = data.bars.length - 1;
     this.values.update(data);

@@ -160,6 +160,25 @@ test('a study that answers later: the bar that its answer is about', async () =>
   expect(api.valuesOf(item)).toEqual({ time: 2 * MINUTE, closed: true, values: { value: 7 } });
 });
 
+test('a study that follows the price: a value from the middle of a bar is never told as that of the closed bar', async () => {
+  const { study, calls } = fakeLater({ runs: 'price' });
+  const { api, item, frame, listen, heard } = setup('flow', study);
+  /** The value at each bar is its close. */
+  const answer = async () => {
+    const { request, answer } = calls.at(-1)!;
+    answer({ type: 'values', values: { value: request.bars.map(({ close }) => close) }, warmup: 0 });
+    await vi.advanceTimersByTimeAsync(0);
+    return heard.splice(0);
+  };
+  listen();
+  frame(barsOf(1, 2, 75));
+  expect(await answer()).toEqual(['2 open 75']);
+  // The bar ends at 60, and the next one opens before the study has answered for that.
+  expect(frame(barsOf(1, 2, 60, 61))).toEqual([]);
+  expect(api.valuesOf(item)).toMatchObject({ closed: false, values: { value: 75 } });
+  expect(await answer()).toEqual(['2 closed 60', '3 open 61']);
+});
+
 test('a listener that throws is reported, and the others hear of it. One that is ended meanwhile hears nothing', () => {
   const { chart, api, item, frame, listen } = setup();
   let end = () => {};

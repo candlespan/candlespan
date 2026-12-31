@@ -176,14 +176,14 @@ export const module = events({
 
 ## Options
 
-|                    |                                                                                                                                                                 |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source`           | A list or your class. Default: none.                                                                                                                            |
-| `available`        | The kinds, in their order.                                                                                                                                      |
-| `hidden`           | Kinds that are off until the trader switches them on.                                                                                                           |
-| `looks`            | For each kind `label`, `mark` (one letter), `color` (one, or a function of the event) and `text` (a function that gives a short text in place of ours).         |
-| `controls`         | `false`: no button of ours. Open the list with `chart.modules.events.open(button)`, [as our other lists](using-modules.md#open-our-lists-from-your-own-button). |
-| `onPress`, `popup` | See above.                                                                                                                                                      |
+|                    |                                                                                                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `source`           | A list or your class. Default: none.                                                                                                                                                             |
+| `available`        | The kinds, in their order.                                                                                                                                                                       |
+| `hidden`           | Kinds that are off until the trader switches them on.                                                                                                                                            |
+| `looks`            | For each kind `label`, `mark` (one letter), `color` (one, or a function of the event) and `text` (a function that gives a short text in place of ours).                                          |
+| `controls`         | `false`: no button of ours, and no item in the context menu. Open the list with `chart.modules.events.open(button)`, [as our other lists](using-modules.md#open-our-lists-from-your-own-button). |
+| `onPress`, `popup` | See above.                                                                                                                                                                                       |
 
 `chart.modules.events.update({ source })` changes them later. What you do not name stays.
 

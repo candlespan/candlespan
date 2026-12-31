@@ -55,6 +55,16 @@ describe('export', () => {
     );
   });
 
+  test('comments in Chinese: no file has more bytes than the import takes, and all of it can be read again', () => {
+    const source = `${named('平')}// ${'平'.repeat(199_000)}`;
+    const files = exportScripts(
+      stateOf({ scripts: Array.from({ length: 40 }, (_, i) => stored({ id: `script:${i}`, source })) }),
+    );
+    // `LARGEST` in page-files.ts.
+    for (const { text } of files) expect(Buffer.byteLength(text)).toBeLessThanOrEqual(20_000_000);
+    expect(files.flatMap((file) => readScripts(file).scripts)).toHaveLength(40);
+  });
+
   test('half a list is no copy of all: it throws', () => {
     expect(() => exportScripts(stateOf({ status: 'failed' }))).toThrow('the list of scripts is not there');
     expect(() => exportScripts(stateOf({ scripts: [trend], problem: { text: 'a part' } }))).toThrow(

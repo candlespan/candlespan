@@ -53,8 +53,8 @@ test('one that is hidden is seen only while it is selected, and the undo knows i
   expect(chart.saved).toMatchObject({ person: { drawings: { all: [{ key }] } } });
 });
 
-test('all hidden: only in this chart, and a new drawing ends it', () => {
-  const { chart } = withLine();
+test('all hidden: only in this chart, and it stays on when a new one is drawn', () => {
+  const { chart, key } = withLine();
   chart.api.hideAll(true);
   chart.paint();
   expect([chart.lines.length, chart.api.now.allHidden, JSON.stringify(chart.saved).includes('idden')]).toEqual([
@@ -62,9 +62,48 @@ test('all hidden: only in this chart, and a new drawing ends it', () => {
     true,
     false,
   ]);
-  chart.api.add({ tool: 'horizontal-line', points: [{ time: TIMES[90]!, price: 44 }] });
-  chart.paint();
-  expect([chart.lines.length, chart.api.now.allHidden]).toEqual([2, false]);
+  const seen = () => (chart.paint(), chart.lines.length);
+  const added = chart.api.add({ tool: 'horizontal-line', points: [{ time: TIMES[90]!, price: 44 }] });
+  expect([seen(), chart.api.now.allHidden]).toEqual([1, true]);
+  // One from before is seen while it is selected, as any that is hidden.
+  chart.api.select(key);
+  expect(chart.lines.length).toBeLessThan(seen());
+  chart.api.select(null);
+  expect(seen()).toBe(1);
+  // It can be hidden by itself, and by the next "Hide all".
+  chart.api.change(added, { hidden: true });
+  expect(seen()).toBe(0);
+  chart.api.change(added, { hidden: false });
+  chart.api.hideAll(true);
+  expect(seen()).toBe(0);
+  chart.api.hideAll(false);
+  expect(seen()).toBe(2);
+});
+
+test('all locked, and all unlocked, each in one step of the undo', () => {
+  const { chart, key } = withLine();
+  const other = chart.api.add({ tool: 'horizontal-line', points: [{ time: TIMES[90]!, price: 44 }] });
+  const locked = () => chart.api.now.drawings.map(({ drawing }) => drawing.locked);
+  chart.api.change(key, { locked: true });
+  chart.api.lockAll(true);
+  expect(locked()).toEqual([true, true]);
+  chart.api.undo();
+  expect(locked()).toEqual([undefined, true]);
+  chart.api.redo();
+  chart.api.lockAll(false);
+  expect(locked()).toEqual([undefined, undefined]);
+  chart.api.undo();
+  expect(locked()).toEqual([true, true]);
+  chart.api.removeAll();
+  expect(chart.api.now.drawings).toHaveLength(2);
+  // What is new is not locked, and the lock of all says nothing to an empty symbol.
+  chart.api.copy(other);
+  expect(locked()).toEqual([undefined, true, true]);
+  chart.api.lockAll(false);
+  chart.api.removeAll();
+  chart.api.lockAll(true);
+  chart.api.undo();
+  expect(chart.api.now.drawings).toHaveLength(3);
 });
 
 test('what `add` and `copy` return is a drawing that all functions take, also after it has changed', async () => {

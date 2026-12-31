@@ -171,6 +171,30 @@ test('the list: pick, hide, lock, copy, and delete all but the locked one', asyn
   expect(await errors(page)).toEqual([]);
 });
 
+test('"Lock all" of the list locks and unlocks, and a line that is drawn after "Hide all" stays', async ({ page }) => {
+  await drawLine(page);
+  await page.getByRole('button', { name: 'List of drawings' }).click();
+  const [lockAll, hideAll] = ['Lock all', 'Hide all'].map((name) => list(page).getByRole('button', { name }));
+  await lockAll!.click();
+  await expect(lockAll!).toHaveAttribute('aria-pressed', 'true');
+  const lock = list(page).getByRole('button', { name: /^Lock: / });
+  await expect(lock).toHaveAttribute('aria-pressed', 'true');
+  await wait(page);
+  // One that is not locked, and it is not all any more.
+  await lock.click();
+  await expect(lockAll!).toHaveAttribute('aria-pressed', 'false');
+  await wait(page);
+  await hideAll!.click();
+  await expect(hideAll!).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => (await lines(page)).length).toBe(0);
+  await page.keyboard.press('Escape');
+  await drawLine(page);
+  await page.keyboard.press('Escape');
+  await expect(bar(page)).toHaveCount(0);
+  await expect.poll(async () => (await lines(page)).length).toBe(1);
+  expect(await errors(page)).toEqual([]);
+});
+
 test('a press in the list brings a line that is out of the picture back, with its prices', async ({ page }) => {
   await drawLine(page);
   const [before] = await lines(page);

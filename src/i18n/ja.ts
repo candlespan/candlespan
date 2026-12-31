@@ -113,6 +113,7 @@ export const ja: Language = Object.freeze({
     'No drawings': '描画なし',
     'Starts before the bars that are loaded': '読み込み済みの足より前から始まります',
     'Hide all': 'すべて非表示',
+    'Lock all': 'すべてロック',
     'Hide all drawings': 'すべての描画を非表示',
     'Delete all': 'すべて削除',
     'Delete all drawings of this symbol? Locked ones stay.':

@@ -114,6 +114,7 @@ const polish = Object.freeze({
     'No drawings': 'Brak rysunków',
     'Starts before the bars that are loaded': 'Zaczyna się przed wczytanymi świecami',
     'Hide all': 'Ukryj wszystkie',
+    'Lock all': 'Zablokuj wszystkie',
     'Hide all drawings': 'Ukryj wszystkie rysunki',
     'Delete all': 'Usuń wszystkie',
     'Delete all drawings of this symbol? Locked ones stay.':

@@ -101,6 +101,7 @@ export interface DrawingsApi<T extends AnyTool = AnyTool> {
   toBack(drawing: DrawingRef): void;
   remove(drawing: DrawingRef): void;
   removeAll(): void;
+  lockAll(isOn: boolean): void;
   hideAll(isOn: boolean): void;
   edit(drawing: DrawingRef | null): void;
   undo(): void;

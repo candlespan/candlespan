@@ -113,6 +113,7 @@ export const tr: Language = Object.freeze({
     'No drawings': 'Çizim yok',
     'Starts before the bars that are loaded': 'Yüklenen mumlardan önce başlıyor',
     'Hide all': 'Tümünü gizle',
+    'Lock all': 'Tümünü kilitle',
     'Hide all drawings': 'Tüm çizimleri gizle',
     'Delete all': 'Tümünü sil',
     'Delete all drawings of this symbol? Locked ones stay.':

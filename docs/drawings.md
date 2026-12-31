@@ -145,15 +145,16 @@ nothing on a day. While it is selected it is seen in any case, and the list has 
 
 **The bar** stands left of the chart: the tools, then three switches. Tools of one kind share a button, which shows the one that was used last. The narrow arrow beside it opens the list of all of them, and with the keys the right arrow does. "Magnet" can be
 turned off, "Keep the tool on" draws one after the other, and "Hide all" leaves only the
-selected drawing. Below them are the undo and the list. The arrow at the bottom folds
+selected drawing and those that come after it. Below them are the undo and the list. The arrow at the bottom folds
 the bar into a narrow strip, and a press on that brings it back. The keys of the tools
 work with a folded bar too. What a trader has chosen there is saved for all charts of
 that trader. A chart that is narrower than 640 px, as on a phone, has the tools in a menu in the row of buttons below it.
 
 **The list** has all drawings of the symbol, also those that are hidden or out of the
 picture. A press on one selects it and brings it into the plot, with older bars if it needs them. One that is locked can be selected and not moved, and "Delete all" leaves it. One
-that is hidden is only seen while it is selected. "Hide all" is for this chart, is not
-saved, and ends with the next new drawing.
+that is hidden is only seen while it is selected. "Hide all" is for this chart and is not
+saved. It hides what is there, so what you draw after it is seen, until you press it again and all come back. "Lock all" locks
+all drawings of the symbol, or unlocks them if all are locked, in one step of the undo.
 
 **Undo:** Ctrl+Z, on a Mac Cmd+Z, and with Shift the other way. The two buttons for
 it know the last
@@ -265,7 +266,7 @@ export async function showWithLevel(container: HTMLElement, datafeed: Datafeed) 
 ```
 
 `now` is the same object until something changes. `use`, `select`, `add`, `change`,
-`copy`, `toFront`, `toBack`, `remove`, `removeAll`, `hideAll`, `undo`, `redo` and `finish` do what the buttons and the
+`copy`, `toFront`, `toBack`, `remove`, `removeAll`, `lockAll`, `hideAll`, `undo`, `redo` and `finish` do what the buttons and the
 keys do. `add` and `copy` return the drawing, and each of the others takes it, or its `key`. `goTo(drawing)` brings a drawing into the plot, as a press in the list does. `edit` opens our settings of a drawing, also for a page with buttons of its own.
 `list.open()`, `list.close()` and `list.isOpen` are for our list of all drawings.
 `change(drawing, { locked: true })` locks one, `hidden` hides it, and `upTo: '5m'` hides it on longer

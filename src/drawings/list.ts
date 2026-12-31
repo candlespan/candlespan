@@ -178,7 +178,9 @@ export function openList(
   };
 
   let asked: string | null = null; // the symbol that the question is about
+  const isAllLocked = () => drawings.state.drawings.every(({ drawing }) => drawing.locked);
   const hideAll = button(foot);
+  const lockAll = button(foot);
   const deleteAll = button(foot);
   const question = shielded(foot, 'span', { display: 'none', flex: '1 1 100%' }, { role: 'alert' });
   const [yes, no] = [
@@ -191,6 +193,7 @@ export function openList(
     (next ? no : deleteAll).focus({ preventScroll: true });
   };
   press(hideAll, () => drawings.hideAll(!drawings.state.allHidden));
+  press(lockAll, () => drawings.lockAll(!isAllLocked()));
   press(deleteAll, () => ask(true));
   press(no, () => ask(false));
   press(yes, () => {
@@ -229,12 +232,15 @@ export function openList(
     foot.style.display = isEmpty && !allHidden ? 'none' : 'flex';
     const see = (element: HTMLElement, isSeen: boolean) => (element.style.display = isSeen ? 'flex' : 'none');
     see(hideAll, !isAsking);
+    see(lockAll, !isAsking && !isEmpty);
     see(deleteAll, !isAsking && !isEmpty);
     for (const element of [question, yes, no]) {
       see(element, isAsking);
     }
     setText(hideAll, text('Hide all'));
     setState(hideAll, 'aria-pressed', allHidden);
+    setText(lockAll, text('Lock all'));
+    setState(lockAll, 'aria-pressed', isAllLocked());
     setText(deleteAll, text('Delete all'));
     setText(question, isAsking ? text('Delete all drawings of this symbol? Locked ones stay.') : '');
     setText(yes, text('Delete all'));

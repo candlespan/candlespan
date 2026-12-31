@@ -113,6 +113,7 @@ export const zhCN: Language = Object.freeze({
     'No drawings': '暂无画线',
     'Starts before the bars that are loaded': '起点早于已加载的K线',
     'Hide all': '全部隐藏',
+    'Lock all': '全部锁定',
     'Hide all drawings': '隐藏全部画线',
     'Delete all': '全部删除',
     'Delete all drawings of this symbol? Locked ones stay.': '删除该品种的全部画线？已锁定的会保留。',

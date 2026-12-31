@@ -15,6 +15,7 @@ export interface ControllerDependencies {
   repaint(): void; // only the crosshair changed
   showsCrosshair(): boolean;
   hasPriceAxis(): boolean;
+  hasOwnFormat(): boolean; // the page writes the prices
 }
 
 /** Turns input into changes of the view and keeps the crosshair. Nothing moves under what a module lets a pointer hold. */

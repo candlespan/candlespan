@@ -50,6 +50,7 @@ function setup(chosen: ChosenScale = {}) {
     repaint() {},
     showsCrosshair: () => shows.crosshair,
     hasPriceAxis: () => true,
+    hasOwnFormat: () => false,
   });
   return {
     controller,

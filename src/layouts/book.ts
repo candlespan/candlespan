@@ -12,8 +12,12 @@ const BEFORE = 'before';
 const NOTHING = { version: 1, settings: {} };
 
 type ToStore = Omit<Row, 'id' | 'rev'> & { readonly id?: string; readonly rev?: number | undefined };
-/** The id is in the name already. */
-const textOf = ({ id: _, ...row }: ToStore) => JSON.stringify(row);
+/**
+ * The id is in the name already. With 0 as the number the time is called `on` and the number is left out: so a row without one can get it in a
+ * full browser, where it finds no room if it gets longer.
+ */
+const textOf = ({ id: _, at, rev, ...row }: ToStore) =>
+  JSON.stringify(rev === 0 ? { ...row, on: at } : { ...row, at, rev });
 
 function rowIn(id: string, text: string | null): Row | null {
   const stored = parsed(text) as Partial<Row> | null;
@@ -49,9 +53,18 @@ const lighterTexts = LIGHTER.map((lighter) => (name: string, text: string) => {
   return less === row ? text : textOf(less!);
 });
 
+/** As `textOf` had it. */
+const withNumber = (stored: unknown) => {
+  if (!isObject<{ on?: number }>(stored) || !('on' in stored)) {
+    return stored;
+  }
+  const { on, ...row } = stored;
+  return { ...row, at: on, rev: 0 };
+};
+
 const parsed = (text: string | null): unknown => {
   try {
-    return text === null ? null : JSON.parse(text);
+    return text === null ? null : withNumber(JSON.parse(text));
   } catch {
     return null;
   }
@@ -59,16 +72,15 @@ const parsed = (text: string | null): unknown => {
 
 /**
  * An old row of a full browser, when the storage has something later that finds no room. It must not count over that after a reload, so it is no
- * change any more. One that the storage has never answered gets 0 as its number, which is before all that the storage gives, and as its time:
- * that is shorter than any other, so there is room for it.
+ * change any more. One that the storage has never answered gets 0 as its number, which is before all that the storage gives.
  */
 function settled(id: string, text: string): string {
   const row = rowIn(id, text);
   if (!row || !isUnsent(row)) {
     return text;
   }
-  const { value, at, rev, isGiven } = row;
-  return textOf({ value, at: rev === undefined ? 0 : at, rev: rev ?? 0, isGiven });
+  const { value, at, rev = 0, isGiven } = row;
+  return textOf({ value, at, rev, isGiven });
 }
 
 /** Keeps in the page what the browser does not take, and tries it again with each write. */

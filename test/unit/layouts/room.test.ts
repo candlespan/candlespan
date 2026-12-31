@@ -6,8 +6,7 @@ import type { SavedChart } from '../../../src/module-apis.ts';
 import { browserHere, device, heightOf, layoutServer, pageOf, settled, volume } from '../../helpers/layouts-here.ts';
 
 const LONG = 1000;
-/** A real time has 13 digits, which matters for the room that a row takes. */
-const NOW = Date.UTC(2026, 11, 31);
+const NOW = 5;
 /** A layout of some thousand characters. */
 const large = (name: string, mark: string) => ({ version: 1, name, charts: {}, page: mark.repeat(LONG) });
 const rowsIn = (browser: ReturnType<typeof browserHere>) =>
@@ -200,7 +199,7 @@ test('what the server has got is not overwritten after a reload by an older chan
     // The old one stays for a page without a connection, but not as a change.
     expect(rowsIn(browser)[`row/${id}`]).toEqual({
       value: expect.anything(),
-      ...(isNew ? { at: 0, rev: 0 } : { at: NOW, rev: 1 }),
+      ...(isNew ? { on: NOW } : { at: NOW, rev: 1 }),
     });
     expect([heightOf(main), page.store.state.onlyOnThisPage]).toEqual([3, false]);
     // The later one is still what the page goes on from.
@@ -238,7 +237,7 @@ test('an older change that no later one has reached the server with stays in a f
     { id: 'person', rev: 1, value: { version: 1, settings: { notes: { text: 'n'.repeat(LONG) } } }, at: 1 },
     book.row('person'),
   );
-  expect(rowsIn(browser)['row/person']).toEqual({ value: person, at: 0, rev: 0 });
+  expect(rowsIn(browser)['row/person']).toEqual({ value: person, on: NOW });
 });
 
 test('the same for what belongs to the person, once the server has had it', () => {
@@ -309,4 +308,25 @@ test('when the server has lost its data and no tab is open any more, the old row
   expect(await next.store.flush()).toBe(0);
   expect(again.own.saved).toEqual({ ...volume(0.4), person: { drawings } });
   expect(server.rows.size).toBe(2);
+});
+
+test('without a connection a full browser opens the layout of the last change, and keeps its earlier versions', async () => {
+  const browser = browserHere();
+  const server = layoutServer();
+  const page = device(server, browser, server.storage, NOW);
+  await page.store.ready();
+  const main = page.chart('main');
+  main.set(volume(0.4));
+  const id = page.store.state.open!;
+  browser.on.room = 0;
+  main.set({ layout: { notes: { text: 'n'.repeat(5 * LONG) } } } as never);
+  expect(await page.store.flush()).toBe(0);
+  const { all } = browser.tab();
+  const book = new LayoutBook(all, () => NOW);
+  expect([book.row(id), book.unsent]).toMatchObject([{ at: NOW, rev: 0 }, []]);
+  browser.on.room = Infinity;
+  book.put(id, { version: 1, name: 'Mine', charts: {} });
+  expect([book.earlier(id), book.unsent]).toMatchObject([[], [{ id, rev: 0 }]]);
+  // Another page reads it as it was written.
+  expect(new LayoutBook(all, () => NOW).row(id)).toEqual(book.row(id));
 });

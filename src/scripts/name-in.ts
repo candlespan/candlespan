@@ -1,7 +1,7 @@
 import { texts } from './texts.ts';
 
 // The limits: without them a text full of its beginning would take seconds.
-const NAME = /\bname:\s{0,20}(['"`])(.{1,200}?)\1/;
+const NAME = /\bname:\s{0,20}(['"`])((?:[^\\\n\r]|\\.){1,200}?)\1/;
 
 /** One that has never worked has no name yet, but the text says which one it will be. */
 export const nameIn = (source: string): string => NAME.exec(source)?.[2] ?? texts.newScript;

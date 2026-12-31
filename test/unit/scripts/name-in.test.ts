@@ -18,6 +18,9 @@ test.each([
   ["name: 'A'", "Bob's", `name: "Bob's"`],
   ['name: "A"', 'the "big" one', `name: 'the "big" one'`],
   ['name: `A`', 'B', 'name: `B`'],
+  ["name:'A'", 'B', "name:'B'"],
+  ["name: 'Bill\\'s trend', a: 'b'", 'Pace', "name: 'Pace', a: 'b'"],
+  ["name: 'A\\\\', a: 'b'", 'Pace', "name: 'Pace', a: 'b'"],
 ])('%s, %s: in quotes that it does not have', (source, name, after) => {
   expect(renamed(source, name)).toBe(after);
   expect(nameIn(after)).toBe(name);

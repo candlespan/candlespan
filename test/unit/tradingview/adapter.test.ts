@@ -336,6 +336,18 @@ test.each([
   });
 });
 
+test.each([
+  ['1972, in milliseconds', Date.UTC(1972, 0, 3, 14), 1],
+  ['1972, in seconds', Date.UTC(1972, 0, 3, 14), 1000],
+  ['March 1970, in milliseconds', Date.UTC(1970, 2, 2, 14), 1],
+])('the last bar of an old contract is found by its nextTime of %s', async (_name, last, unit) => {
+  for (const before of [undefined, last + 100 * DAY]) {
+    const t = await setup((feed) => (feed.answers = [[[], { noData: true, nextTime: last / unit }], [[bar(last)]]]));
+    await expect(t.getBars(before)).resolves.toEqual([bar(last)]);
+    expect(t.periods()[1]!.to).toBe(last / 1000 + 1);
+  }
+});
+
 test('nextTime wins over noData where noData alone ends history', async () => {
   const t = await setup((feed) => {
     feed.supported = ['1D'];
@@ -346,7 +358,11 @@ test('nextTime wins over noData where noData alone ends history', async () => {
 
 test.each([
   ['the same nextTime', T],
+  ['the same nextTime in seconds', T / 1000 + 86_400],
   ['a nextTime that is not older', T * 2],
+  ['one in seconds that is not older', T / 1000 + 2 * 86_400],
+  // Some datafeeds name the next opening on a closed day.
+  ['one in seconds that is after now', Math.floor(Date.now() / 1000) + 3 * 86_400],
 ])('%s does not loop and every try goes back', async (_name, nextTime) => {
   const t = await setup((feed) => (feed.answers = Array.from({ length: 20 }, () => [[], { nextTime }])));
   await expect(t.getBars(T + DAY)).resolves.toEqual([]);

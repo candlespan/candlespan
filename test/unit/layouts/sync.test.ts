@@ -287,6 +287,8 @@ test('answers that make no sense change nothing, and are told once', async () =>
     [{ id: 'a' }],
     [{ id: 5, rev: 1, at: 1, value: null }],
     [{ id: 'a', rev: 1, at: 1, value: 'b' }],
+    // In nanoseconds, which no Date can hold.
+    [{ id: 'a', rev: 1, at: 1.79e18, value: { version: 1, name: 'A', charts: {} } }],
   ]) {
     const page = device(server, browserHere(), { ...server.storage, load: async () => wrong as any });
     const main = page.chart('main');
@@ -347,8 +349,12 @@ test('earlier versions come from the server, and what was there before a way bac
     await page.after(1000);
   }
   const id = page.store.state.open!;
+  // One in nanoseconds could not be written into the list.
+  const kept = server.earlier.get(id)!;
+  server.earlier.set(id, [{ ...kept[0]!, at: 1.79e18 }, ...kept]);
   const all = await page.store.earlier(id);
   expect(all.map(({ at }) => at / HOUR)).toEqual([5, 0]);
+  server.earlier.set(id, kept);
   page.store.goBack(id, all[1]!.at);
   await page.after(1000);
   expect(heightOf(main)).toBe(0.1);

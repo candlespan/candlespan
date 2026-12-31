@@ -1,6 +1,7 @@
 import { isInterval } from '../interval.ts';
 import { reasonOf } from '../reason-of.ts';
 import { isObject } from '../tell-page.ts';
+import { isTime } from '../time/is-time.ts';
 import type { Alert, AlertBar, Crossing } from './types.ts';
 
 export const CROSSINGS: readonly Crossing[] = ['reaches', 'up', 'down'];
@@ -8,7 +9,6 @@ export const CROSSINGS: readonly Crossing[] = ['reaches', 'up', 'down'];
 export const isText = (value: unknown): value is string => typeof value === 'string' && value.trim() !== '';
 export const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 const isRevision = (value: unknown) => value === undefined || (Number.isSafeInteger(value) && (value as number) >= 0);
-const isTime = (value: unknown) => Number.isInteger(value) && !Number.isNaN(new Date(value as number).getTime());
 
 /** Different names. */
 export const areNames = (value: unknown): value is readonly string[] =>
@@ -46,13 +46,16 @@ export function readAlert(raw: unknown): Alert {
   need(step === undefined || (isNumber(step) && step > 0), '"tickSize" must be a number above 0');
   const then = (isObject(bar) ? { ...bar } : undefined) as AlertBar | undefined;
   need(
-    bar == null || (!!then && isNumber(then.time) && isNumber(then.open) && isInterval(then.interval)),
+    bar == null || (!!then && isTime(then.time) && isNumber(then.open) && isInterval(then.interval)),
     '"bar" must be { time, interval, open }',
   );
   let hit: Alert['fired'] = null;
   if (fired != null) {
     const { time, price: at } = (isObject(fired) ? fired : {}) as Record<string, unknown>;
-    need(isTime(time) && isNumber(at), '"fired" must have a "time" in whole Unix milliseconds and a "price"');
+    need(
+      isTime(time) && Number.isInteger(time) && isNumber(at),
+      '"fired" must have a "time" in whole Unix milliseconds and a "price"',
+    );
     hit = Object.freeze({ time: time as number, price: at as number });
   }
   return Object.freeze({

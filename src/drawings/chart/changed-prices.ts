@@ -1,8 +1,8 @@
 import { isInterval } from '../../interval.ts';
 import type { Layer } from '../../module-types.ts';
 import { pricesSince, type LastBar } from '../../time/adjusted.ts';
+import { isTime } from '../../time/is-time.ts';
 import { isObject } from '../../tell-page.ts';
-import { isTime } from '../stored-list.ts';
 import type { StoredDrawing } from '../types.ts';
 
 export type PricesNow = ReturnType<typeof pricesSince>;

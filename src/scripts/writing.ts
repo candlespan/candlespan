@@ -1,5 +1,6 @@
 import { newKey } from '../new-key.ts';
 import { because, isObject } from '../tell-page.ts';
+import { isTime } from '../time/is-time.ts';
 import { KeptTexts, type KeptTextsAround } from './kept-texts.ts';
 import type { SavingAround } from './saving.ts';
 import { texts } from './texts.ts';
@@ -35,7 +36,7 @@ const SECOND_LOOK = 1000;
 
 const isEarlier = (text: unknown): text is EarlierText => {
   const { version, at: time, source } = Object(text) as Record<keyof EarlierText, unknown>;
-  return Number.isInteger(version) && Number.isFinite(time) && typeof source === 'string';
+  return Number.isInteger(version) && isTime(time) && typeof source === 'string';
 };
 
 /** The texts that are not saved, and one save of a script after the other. What a save does is loaded with the first one. */

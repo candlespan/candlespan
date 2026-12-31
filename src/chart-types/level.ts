@@ -2,6 +2,7 @@ import { intervalMs } from '../interval.ts';
 import type { Layer, LegendRow, ModuleChart } from '../module-types.ts';
 import { isObject } from '../tell-page.ts';
 import { pricesSince, type LastBar } from '../time/adjusted.ts';
+import { isTime } from '../time/is-time.ts';
 import type { ChartTypeDefinition, TypeLayer, TypeSettings } from './define.ts';
 
 /** The price of a type with `level`. It belongs to a symbol, and to the prices of that time. */
@@ -26,7 +27,7 @@ export function readLevel(value: unknown): TypeLevel {
     throw new RangeError('"level" needs a price');
   }
   if (lastBar !== undefined) {
-    if (!isObject(lastBar) || !Number.isFinite(lastBar.time) || !Number.isFinite(lastBar.open)) {
+    if (!isObject(lastBar) || !isTime(lastBar.time) || !Number.isFinite(lastBar.open)) {
       throw new TypeError('"lastBar" of "level" needs a time and an open');
     }
     intervalMs(lastBar.interval);

@@ -165,6 +165,7 @@ test('a saved one that is broken', () => {
     { ...level, price: NaN },
     { ...level, lastBar: null },
     { ...level, lastBar: { ...level.lastBar, time: 'x' } },
+    { ...level, lastBar: { ...level.lastBar, time: 1.79e18 } },
     { ...level, lastBar: { ...level.lastBar, open: null } },
     { ...level, lastBar: { ...level.lastBar, interval: '7x' } },
   ];

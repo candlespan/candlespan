@@ -149,6 +149,16 @@ test('one that is refused holds up no other. It stays in the list with the reaso
   ]);
 });
 
+test('a server that says nothing about a save has not saved it, and the next one is copied all the same', async () => {
+  const server = serverWith();
+  const { storage, load, news } = (await browserWith(a, b)).page(server.storage);
+  server.storage.save.mockResolvedValueOnce(undefined as unknown as StoreAnswer);
+  await load();
+  await vi.waitFor(() => expect(news).toHaveBeenCalled());
+  expect(storage.waiting!()).toEqual({ ids: [a.id], problem: { text: 'The server did not answer' } });
+  expect([...server.rows.keys()]).toEqual([b.id]);
+});
+
 test('deleted before the server has it: only here, and nothing is asked of the server', async () => {
   const server = serverWith();
   server.storage.save.mockImplementation(async () => Promise.reject(new Error('offline')));

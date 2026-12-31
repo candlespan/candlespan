@@ -1,5 +1,5 @@
 import { sameJson } from '../json.ts';
-import { layoutTogether } from '../keeping/together.ts';
+import { isTakenOut, layoutTogether } from '../keeping/together.ts';
 import { isObject } from '../tell-page.ts';
 import { isTime } from '../time/is-time.ts';
 import { asSent, baseOf, isUnsent, LIGHTER, PERSON, rowsTogether, sentOf, type Row } from './row.ts';
@@ -377,7 +377,9 @@ export class LayoutBook {
     // One whose changes are all there has arrived, also when another browser has put something beside them since. Only what is something else by now
     // was changed after that. For a layout that was removed nothing says so.
     const from = there.rev === undefined ? NOTHING : baseOf(there);
-    const within = sent.filter((each) => each !== null && sameJson(layoutTogether(from, each, value), value));
+    const within = sent.filter(
+      (each) => each !== null && sameJson(layoutTogether(from, each, value), value) && isTakenOut(from, each, value),
+    );
     const base = hasArrived
       ? value
       : there.rev === undefined && !within.length

@@ -119,3 +119,19 @@ export function layoutTogether(before: unknown, mine: unknown, theirs: unknown):
     ...(ownValue(mine, 'settings') !== undefined && { settings: settings ?? {} }),
   };
 }
+
+/**
+ * Whether all that `sent` has taken out of lists of `before` is out of `now` too. In `layoutTogether` an entry stays that another one has
+ * changed, so it does not say that.
+ */
+export function isTakenOut(before: unknown, sent: unknown, now: unknown): boolean {
+  const [was, has, there] = [entriesOf(before), entriesOf(sent), entriesOf(now)];
+  if (was && has && there) {
+    const [left, keys] = [has, there].map((all) => new Set(all.map(({ key }) => key))) as [Set<string>, Set<string>];
+    return was.every(({ key }) => left.has(key) || !keys.has(key));
+  }
+  return (
+    !isNamed(before) ||
+    Object.keys(before).every((name) => isTakenOut(ownValue(before, name), ownValue(sent, name), ownValue(now, name)))
+  );
+}

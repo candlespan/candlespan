@@ -145,6 +145,38 @@ test('what was taken back after a lost answer stays taken back, also when anothe
   expect(heightOf(atDesk)).toBe(0.2);
 });
 
+test('a drawing that was deleted and brought back keeps the change of another device, if the request with the deletion was lost', async () => {
+  const drawn = (...all: object[]) => ({ person: { drawings: { all } } }) as never;
+  const [a, b, c] = [{ key: 'a', price: 10 }, { key: 'b' }, { key: 'c' }];
+  const changed = { key: 'a', price: 20 };
+  // `answer`: the server has it, so the deletion was there before the change of the other one.
+  for (const [loses, atPhone, expected] of [
+    ['request', [changed, b], [changed, b]],
+    ['request', [a, b, c], [a, b, c]],
+    ['answer', [b, c], [a, b, c]],
+  ] as const) {
+    const server = layoutServer();
+    const desk = device(server);
+    const atDesk = desk.chart('main');
+    atDesk.set(drawn(a, b));
+    await desk.after(1000);
+    server.on.loses = loses;
+    atDesk.set(drawn(b));
+    await desk.store.flush();
+    server.on.loses = null;
+    const phone = device(server);
+    await phone.store.ready();
+    phone.chart('main').set(drawn(...atPhone));
+    await phone.store.flush();
+    atDesk.set(drawn(a, b));
+    await desk.store.flush();
+    expect([loses, server.rows.get('person')!.value]).toMatchObject([
+      loses,
+      { settings: { drawings: { all: expected } } },
+    ]);
+  }
+});
+
 test('of several that were sent without an answer each one that is among what the server has counts as arrived', () => {
   const of = (name: string, page: number) => ({ version: 1, name, charts: {}, page });
   const removed = null;

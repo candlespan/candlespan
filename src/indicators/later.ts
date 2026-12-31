@@ -1,5 +1,4 @@
-import { isObject } from '../tell-page.ts';
-import type { ShownText } from '../text.ts';
+import { isShownText, type ShownText } from '../text.ts';
 import type { Bar } from '../types.ts';
 import {
   flawOfDefinition,
@@ -76,14 +75,6 @@ export type LaterAnswer =
   | { readonly type: 'problem'; readonly problem: ShownText; readonly again: 'bars' | 'change' | 'press' };
 
 const MOST_LAG = 1000;
-
-export function isShownText(text: ShownText): boolean {
-  if (!isObject(text) || typeof text.text !== 'string') {
-    return false;
-  }
-  const { values = {} } = text;
-  return isObject(values) && Object.values(values).every((value) => ['string', 'number'].includes(typeof value));
-}
 
 function flawOf(study: LaterIndicator): string | null {
   const { runs = 'close', lag = 0, credit } = study;

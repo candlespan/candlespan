@@ -1,7 +1,6 @@
 import type { Clock } from '../../clock.ts';
 import { isObject } from '../../tell-page.ts';
-import type { ShownText } from '../../text.ts';
-import { isShownText } from '../later.ts';
+import { isShownText, type ShownText } from '../../text.ts';
 import { EMPTY, hasChange, readRow, SetProblem, type Edit } from './book.ts';
 import type { SetAnswer, SetBook, SetCall, SetRow, SetStorage } from './stored.ts';
 import { texts } from './texts.ts';

@@ -213,6 +213,12 @@ describe('not saved: the text stays', () => {
       { type: 'failed', problem: { text: 'The server did not answer' } },
       ['"save" failed: it answered neither "done" nor why not'],
     ],
+    [
+      'refused without a text',
+      { refused: 'Sign in' },
+      { type: 'failed', problem: { text: 'The server did not answer' } },
+      ['"save" failed: it answered neither "done" nor why not'],
+    ],
   ])('%s', async (_, answer, result, told) => {
     const { writing, errors, around } = setup({ answer });
     const id = writing.create(sourceOf());

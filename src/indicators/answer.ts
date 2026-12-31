@@ -2,7 +2,7 @@ import { isObject } from '../tell-page.ts';
 import { colorsOf, partsOf, placesOf } from './colors.ts';
 import type { IndicatorDefinition, Values } from './define.ts';
 import { MarkTexts, MOST_LETTERS, TOO_MANY_TEXTS } from './mark-texts.ts';
-import { isShownText, type ShownText } from './later.ts';
+import { isShownText, type ShownText } from '../text.ts';
 
 export type Checked =
   | {

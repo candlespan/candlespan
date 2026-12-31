@@ -153,6 +153,29 @@ test('the page has fixed the drawings: nothing can be picked, moved or deleted',
   expect(() => chart.api.add({ tool: 'trend-line', points: LINE })).toThrow('fixed');
 });
 
+test('the page fixes the drawings in the middle of a line or of a drag: it ends, and nothing is stored', () => {
+  const chart = picked();
+  chart.click(445, 190.5);
+  chart.host.kept.setFixed(['drawings.all']);
+  expect([chart.isTaken, chart.api.now.tool, chart.api.now.points]).toEqual([false, null, 0]);
+  chart.click(545, 138);
+  chart.host.kept.setFixed([]);
+  expect([chart.api.now.drawings, chart.saved, chart.errors]).toEqual([[], {}, []]);
+
+  const { key } = chart.api.add({ tool: 'trend-line', points: LINE });
+  chart.paint();
+  chart.click(495, 164);
+  chart.press(495, 164);
+  chart.drag([520, 100]);
+  const { saved } = chart;
+  chart.host.kept.setFixed(['drawings.all']);
+  chart.drag([530, 90]);
+  chart.release(530, 90);
+  expect([chart.lines, chart.api.now.selected, chart.errors]).toEqual([[], null, []]);
+  chart.host.kept.setFixed([]);
+  expect([chart.saved, chart.api.now.drawings[0]!.drawing.key]).toEqual([saved, key]);
+});
+
 test('another datafeed has another symbol under the same name: a line that was begun there ends', () => {
   const chart = picked();
   chart.click(300, 100);

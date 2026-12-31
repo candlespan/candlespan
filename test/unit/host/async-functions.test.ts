@@ -36,10 +36,11 @@ const press = ({ host }: FakeChart) => host.panes[0]!.layers[0]!.legend!(0)!.act
 const withItem = (run: () => void): Partial<PlainLayer> => ({
   hit: () => ({ distance: 0, items: () => [{ key: 'a', label: 'A', run }] }),
 });
-const pick = ({ host }: FakeChart) => {
+const itemsOf = ({ host }: FakeChart) => {
   const [hit] = host.panes[0]!.layers[0]!.hit!({} as PointerAt, {} as Frame) as readonly Hit[];
-  (hit!.items as Extract<Hit['items'], (...given: never) => unknown>)({} as PointerAt)[0]!.run();
+  return (hit!.items as Extract<Hit['items'], (...given: never) => unknown>)({} as PointerAt);
 };
+const pick = (chart: FakeChart) => itemsOf(chart)[0]!.run();
 
 const places: [string, (chart: ModuleChart, act: () => Promise<void>) => void, (chart: FakeChart) => void][] = [
   ['update', ({ main }, act) => void main.addLayer(row('a', { update: act })), (chart) => chart.frame()],
@@ -47,6 +48,11 @@ const places: [string, (chart: ModuleChart, act: () => Promise<void>) => void, (
   ['watch', ({ watch, main }, act) => (main.addLayer(row('a')), watch(act)), () => {}],
   ['run', ({ main }, act) => void main.addLayer(row('a', button(act))), press],
   ['run of a menu item', ({ main }, act) => void main.addLayer(row('a', withItem(act))), pick],
+  [
+    'items of a hit',
+    ({ main }, act) => void main.addLayer(row('a', { hit: () => ({ distance: 0, items: act as never }) })),
+    (chart) => expect(itemsOf(chart)).toEqual([]),
+  ],
 ];
 
 for (const [place, attach, act] of places) {

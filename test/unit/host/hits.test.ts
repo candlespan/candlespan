@@ -488,4 +488,7 @@ test('items of a hit: asked with its own `this`, none when it throws or has left
   expect([itemsOf({ distance: 0, items: fail }), failures]).toEqual([[], [boom]]);
   has = false;
   expect(itemsOf(hit as Hit)).toEqual([]);
+  // The menu can still be open.
+  for (const { run } of items) run();
+  expect([ran, failures]).toEqual([['a'], [boom]]);
 });

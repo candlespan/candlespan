@@ -1,7 +1,7 @@
 // How wide the prices lie: more measures of volatility.
 import { isCalendarInterval, parseInterval } from '../interval.ts';
 import { simpleAverage } from './averages.ts';
-import { barsOfDay } from './days.ts';
+import { tradedBarsOfDay } from './days.ts';
 import { defineLive } from './define-live.ts';
 import type { About } from './define.ts';
 import { oneLine } from './one-line.ts';
@@ -93,7 +93,7 @@ export const standardDeviation = /* @__PURE__ */ oneLine(
 );
 
 function barsOfYear(about: About, days: number): number {
-  if (!isCalendarInterval(about.interval)) return days * barsOfDay(about);
+  if (!isCalendarInterval(about.interval)) return days * tradedBarsOfDay(about);
   const { count, unit } = parseInterval(about.interval);
   return { D: days, W: 52, M: 12 }[unit as 'D' | 'W' | 'M'] / count;
 }

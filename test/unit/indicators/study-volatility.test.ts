@@ -133,5 +133,10 @@ describe('worked out by hand', () => {
     expect(at('3M')).toBeCloseTo(100 * move * Math.sqrt(4), 9);
     expect(at('1h')).toBeCloseTo(100 * move * Math.sqrt(252 * 24), 9);
     expect(at('30m', { week: { mon: ['09:30-16:00'] } })).toBeCloseTo(100 * move * Math.sqrt(252 * 13), 9);
+    // A break has no bars, and they begin anew behind it: 3 and 3 hours of 2.5 and 3. A short day does not count.
+    const tokyo = { week: { mon: ['09:00-11:30', '12:30-15:30'], tue: ['09:00-11:30'] } };
+    expect(at('30m', tokyo)).toBeCloseTo(100 * move * Math.sqrt(252 * 11), 9);
+    expect(at('1h', tokyo)).toBeCloseTo(100 * move * Math.sqrt(252 * 6), 9);
+    expect(at('1m', { week: { mon: ['00:00-00:31'] } })).toBeCloseTo(100 * move * Math.sqrt(252 * 31), 9);
   });
 });

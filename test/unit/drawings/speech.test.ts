@@ -1,6 +1,6 @@
 // What a screen reader hears of the keys.
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { horizontalLine, regressionChannel, trendLine } from '../../../src/drawings.ts';
+import { horizontalLine, regressionChannel, trendLine, verticalLine } from '../../../src/drawings.ts';
 import { DrawingChart } from '../../helpers/drawings/drawn.ts';
 import { LINE } from '../../helpers/drawings/frames.ts';
 import { readColor } from '../../helpers/read-color.ts';
@@ -42,6 +42,16 @@ test('on the clock of the chart, and one point has one price', () => {
   expect(heard(chart, 500)).toBe('Horizontal line, Dec 25, 2026, 12:00, $50');
   chart.key('Enter');
   expect(heard(chart, 100)).toBe('Horizontal line added, $50');
+});
+
+test('one without prices is said with its time, also after a move', () => {
+  const chart = new DrawingChart({ available: [verticalLine] });
+  chart.pick('vertical-line');
+  chart.key('ArrowLeft');
+  chart.key('Enter');
+  expect(heard(chart, 100)).toBe('Vertical line added, Dec 25, 2026, 02:00');
+  chart.key('ArrowLeft');
+  expect(heard(chart, 500)).toBe('Vertical line, Dec 25, 2026, 01:00');
 });
 
 test('the second one of a kind is said too', () => {

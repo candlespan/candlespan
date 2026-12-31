@@ -3,7 +3,7 @@ import { ofOwnTimes, type AnyTool } from '../tools/define.ts';
 import type { DrawingPoint, StoredDrawing } from '../types.ts';
 import type { ByHand } from './by-hand.ts';
 import type { ChartDrawings } from './chart-drawings.ts';
-import { timeOfPoint, titleOf, type Words } from './words.ts';
+import { timeOfPoint, type Words } from './words.ts';
 
 /** Arrow keys that rest for so long, in ms. A screen reader could not follow each of them. */
 const REST = 500;
@@ -39,6 +39,12 @@ export function createSpeech(
     const isGuess = drawings.scene?.places.indexOf(point.time, point.interval)?.approximate ?? false;
     return { time: timeOfPoint(point, isGuess, timezone ?? 'UTC', language.locale), price: format(point.price) };
   };
+  /** Its first and its last place. A time says something where a price says nothing. */
+  const endsOf = ({ points: all }: StoredDrawing, tool: AnyTool) => {
+    const points = ofOwnTimes(all, tool);
+    const saidOf = (point: DrawingPoint) => placeOf(point)[tool.price === 'none' ? 'time' : 'price'];
+    return { from: saidOf(points[0]!), to: points.length > 1 ? saidOf(points.at(-1)!) : null };
+  };
   return {
     crosshair({ cross, tool }, isStart) {
       if (!cross) {
@@ -59,18 +65,21 @@ export function createSpeech(
       }
       later(SOON, text('Point {number} of {count}: {time}, {price}', values));
     },
-    added({ points: all }, tool) {
-      const points = ofOwnTimes(all, tool);
-      const saidOf = (point: DrawingPoint) => placeOf(point)[tool.price === 'none' ? 'time' : 'price'];
-      const [name, from, to] = [text(tool.name), saidOf(points[0]!), saidOf(points.at(-1)!)];
+    added(drawing, tool) {
+      const { from, to } = endsOf(drawing, tool);
+      const name = text(tool.name);
       later(
         SOON,
-        points.length > 1
+        to !== null
           ? text('{tool} added, {from} to {to}', { tool: name, from, to })
           : text('{tool} added, {price}', { tool: name, price: from }),
       );
     },
-    moved: (drawing, tool) => later(REST, titleOf(drawing, tool, words)),
+    moved(drawing, tool) {
+      const { from, to } = endsOf(drawing, tool);
+      const name = text(tool.name);
+      later(REST, to !== null ? text('{tool}, {from} to {to}', { tool: name, from, to }) : `${name}, ${from}`);
+    },
     removed: (tool) => later(SOON, text('{tool} removed', { tool: text(tool.name) })),
     end: () => clearTimeout(waiting),
   };

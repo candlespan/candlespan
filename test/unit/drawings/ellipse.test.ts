@@ -24,12 +24,14 @@ test.each([
   const radius = Math.max(Math.abs(other[0] - one[0]), Math.abs(other[1] - one[1])) / 2;
   for (const [[x0, y0], [x1, y1]] of lines) {
     expect(shareOf(one, other, [x0, y0])).toBeCloseTo(1, 9);
-    expect((1 - shareOf(one, other, [(x0 + x1) / 2, (y0 + y1) / 2])) * radius).toBeLessThan(0.26);
+    expect((1 - shareOf(one, other, [(x0 + x1) / 2, (y0 + y1) / 2])) * radius).toBeLessThan(
+      radius > 1000 ? 0.12 : 0.063,
+    );
   }
   // It touches all four sides of its box.
   const [xs, ys] = [0, 1].map((side) => lines.map(([start]) => start[side]!)) as [number[], number[]];
   expect([Math.min(...xs), Math.max(...xs)]).toEqual([one[0], other[0]].sort((a, b) => a - b));
-  expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(0.99 * Math.abs(other[1] - one[1]));
+  expect([Math.min(...ys), Math.max(...ys)]).toEqual([one[1], other[1]].sort((a, b) => a - b));
   expect(lines.length).toBeLessThanOrEqual(256);
 });
 
@@ -38,8 +40,8 @@ test('each corner has one above or below it at exactly the same x, and a small o
   expect(edgesOf(fill)[0]).toHaveLength(fill.length + 2);
   // It begins at the left, in the middle.
   expect(fill[0]).toEqual([expect.closeTo(101.3, 9), expect.closeTo(58.9, 9)]);
-  expect(drawn([100, 80], [112, 88]).fill).toHaveLength(16);
-  expect(fill.length).toBeLessThan(50);
+  expect(drawn([100, 80], [112, 88]).fill).toHaveLength(24);
+  expect(fill.length).toBeLessThan(80);
 });
 
 test('its inside is all of the ellipse and nothing more', () => {

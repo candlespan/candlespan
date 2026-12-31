@@ -1,7 +1,10 @@
 import { COLOR, defineDrawing, type Px } from './define.ts';
 
-/** Half of its corners: no line between two of them is farther than a quarter of a pixel from the curve, unless it is much larger than the pane. */
-const halfOf = (radius: number) => Math.min(128, Math.max(8, Math.ceil((Math.PI * Math.sqrt(2 * radius)) / 2)));
+/**
+ * Half of its corners: no line between two of them is farther than a sixteenth of a pixel from the curve, unless it is much larger
+ * than the pane. With a quarter of a pixel the corners can be seen on a dense screen. Even, for one at the very top.
+ */
+const halfOf = (radius: number) => 2 * Math.min(64, Math.max(4, Math.ceil((Math.PI * Math.sqrt(2 * radius)) / 2)));
 
 /** In the box between two corners. */
 export const ellipse = /* @__PURE__ */ defineDrawing({

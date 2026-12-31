@@ -123,6 +123,46 @@ test('so has what a fired alert says on the chart', async ({ page }) => {
   await expect(words).toHaveCSS('outline-style', 'none');
 });
 
+test('an alert that is deleted by key gives the focus to the next one, or to the one before, and the list goes there', async ({
+  page,
+}) => {
+  await mountAlerts(
+    page,
+    Array.from({ length: 20 }, (_, i) => alertAt(80 + i)),
+  );
+  await expect.poll(() => api(page, ({ now }) => now.all.length)).toBe(20);
+  await openList(page);
+  const bins = button(page, /^Delete: /);
+  const names = await bins.evaluateAll((all) => all.map((each) => each.getAttribute('aria-label')!));
+  const isSeen = (name: string) =>
+    button(page, name).evaluate((each) => {
+      const [own, list] = [each, each.closest('[role=list]')!.parentElement!].map((part) =>
+        part.getBoundingClientRect(),
+      );
+      return own!.top >= list!.top - 1 && own!.bottom <= list!.bottom + 1;
+    });
+  const remove = async (name: string, next: string) => {
+    await button(page, name).press('Enter');
+    await expect(button(page, name)).toHaveCount(0);
+    await expect(button(page, next)).toBeFocused();
+    expect([await isSeen(next), await page.evaluate(() => scrollY)]).toEqual([true, 0]);
+  };
+  await remove(names[14]!, names[15]!);
+  await remove(names[19]!, names[18]!);
+  await remove(names[18]!, names[17]!);
+  await remove(names[0]!, names[1]!);
+  // One that somebody else deletes takes the focus from its row, and "Edit" does not become "Delete".
+  await button(page, /^Edit, AAPL 90/).focus();
+  await serve(page, [alertAt(86), alertAt(91), alertAt(92)]);
+  await expect(button(page, /^Edit, AAPL 86/)).toBeFocused();
+  // The highest price stands first.
+  await remove(names[13]!, names[8]!);
+  await remove(names[8]!, names[7]!);
+  await button(page, names[7]!).press('Enter');
+  await expect(page.getByText('No alerts yet')).toBeVisible();
+  await expect(dialog(page).getByRole('heading', { name: 'Alerts' })).toBeFocused();
+});
+
 test('a list from the start has no news', async ({ page }) => {
   await mountAlerts(page, [alertAt(103, { fired: FIRED })]);
   await expect.poll(() => api(page, ({ now }) => now.all.length)).toBe(1);

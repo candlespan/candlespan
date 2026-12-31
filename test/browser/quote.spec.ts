@@ -84,11 +84,14 @@ test('a base that is over is asked for again, and there is no change until then'
   await page.clock.runFor(70_000);
   await expect.poll(() => asked(page)).toHaveLength(2);
   await expect(box(page)).not.toContainText('since');
-  // One that is over at once is not asked for without a pause.
+  // One that is over at once is never shown, and not asked for without a pause.
   await answer(page, 1, { price: 101, day: '2026-12-24', until });
-  await expect(box(page)).toContainText('since Dec 24');
+  await nextFrame(page);
+  await expect(box(page)).toHaveText('Last102.86');
   await page.clock.runFor(55_000);
   expect(await asked(page)).toHaveLength(2);
+  await page.clock.runFor(5_000);
+  await expect.poll(() => asked(page)).toHaveLength(3);
 });
 
 test('a computer that slept past the end of a base: no change until the next one is there', async ({ page }) => {

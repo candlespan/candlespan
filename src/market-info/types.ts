@@ -160,7 +160,8 @@ export interface MarketInfoOptions {
   readonly pinned?: string | HTMLElement | undefined;
   /**
    * Milliseconds until `info` is asked again while the page is visible, with `watch` too. Default 300000. An answer older
-   * than this and 30 s is old, and "open" is not certain any more. 0: never by the clock, and no answer gets old.
+   * than this and 30 s is old, and "open" is not certain any more. 0: never by the clock, and no answer gets old. A
+   * question that has failed is asked again after 30 s in any case.
    */
   readonly again?: number | undefined;
   /** In place of opening a link, for the viewer of an app or a document behind a sign-in. */

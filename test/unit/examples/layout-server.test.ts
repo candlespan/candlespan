@@ -70,6 +70,23 @@ test('of 20 saves over the same one a single one is stored, and the others get t
   expect(answers).toEqual(Array(20).fill([there]));
 });
 
+test('a layout that is too large is refused alone: the trader reads why, and the others are stored', async () => {
+  const { store, errors } = pageOf(browserHere().tab(), undefined, storageOf('ann'));
+  await store.ready();
+  store.create('large');
+  store.setPage('x'.repeat(5_000_000));
+  for (const name of ['one', 'two']) {
+    store.create(name, 'page');
+    store.setPage('x'.repeat(4_000_000)); // together they are above the limit of one
+  }
+  expect(await store.flush()).toBe(1);
+  expect(store.state.problem).toEqual({ text: 'This layout is too large. Delete some of its drawings' });
+  const names = table.load('ann').map(({ value }) => (value as { name: string }).name);
+  expect(names.sort()).toEqual(['one', 'two']); // by their ids, which are random
+  store.destroy();
+  expect(errors).toEqual([]);
+});
+
 test('earlier versions, and a removed layout is gone after 30 days', () => {
   table.save('ann', [first], 0);
   table.save('ann', [{ id: 'a', basedOn: 1, value: layout('B') }], 5 * HOUR);
@@ -104,7 +121,7 @@ test('nobody reaches the layouts of somebody else, and what is no change is refu
   ];
   expect(await Promise.all(wrong.map((body) => patch(body)))).toEqual(wrong.map(() => 400));
   expect(await Promise.all([patch('[]', '/a'), patch('[]', '/%E0'), patch('[]')])).toEqual([404, 400, 200]);
-  await expect(ann.save([{ ...first, value: { ...layout('x'.repeat(6_000_000)) } }], call)).rejects.toThrow();
+  await expect(ann.save([{ ...first, value: { ...layout('x'.repeat(21_000_000)) } }], call)).rejects.toThrow();
   const many = Array.from({ length: 500 }, (_, i) => ({ ...first, id: `n${i}` }));
   expect(((await ann.save(many, call)) as LayoutAnswer[]).at(-1)).toEqual({
     id: 'n499',

@@ -22,6 +22,7 @@
   },
   "type": "module",
   "sideEffects": false,
+  "types": "./dist/layouts.d.ts",
   "exports": {
     ".": {
       "types": "./dist/layouts.d.ts",

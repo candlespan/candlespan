@@ -22,6 +22,7 @@ export interface Package {
   /** Its folder from the root of the repository. */
   readonly folder: string;
   readonly version: string;
+  readonly types?: string;
   readonly exports: Exports;
   readonly peerDependencies?: Readonly<Record<string, string>>;
 }

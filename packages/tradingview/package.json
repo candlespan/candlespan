@@ -21,6 +21,7 @@
   },
   "type": "module",
   "sideEffects": false,
+  "types": "./dist/tradingview.d.ts",
   "exports": {
     ".": {
       "types": "./dist/tradingview.d.ts",

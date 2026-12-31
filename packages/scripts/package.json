@@ -23,6 +23,7 @@
   },
   "type": "module",
   "sideEffects": false,
+  "types": "./dist/scripts.d.ts",
   "exports": {
     ".": {
       "types": "./dist/scripts.d.ts",

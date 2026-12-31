@@ -24,6 +24,7 @@
   },
   "type": "module",
   "sideEffects": false,
+  "types": "./dist/compare.d.ts",
   "exports": {
     ".": {
       "types": "./dist/compare.d.ts",

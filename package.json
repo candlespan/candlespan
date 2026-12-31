@@ -7,6 +7,12 @@
     "candlestick-chart",
     "candlestick",
     "financial-charts",
+    "charts",
+    "trading-chart",
+    "financial-chart",
+    "ohlc",
+    "ohlcv",
+    "kline",
     "stock-chart",
     "charting-library",
     "chart",
@@ -29,6 +35,7 @@
   },
   "type": "module",
   "sideEffects": false,
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

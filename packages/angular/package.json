@@ -9,6 +9,8 @@
     "angular-chart",
     "candlestick-chart",
     "financial-charts",
+    "trading-chart",
+    "financial-chart",
     "stock-chart",
     "typescript"
   ],
@@ -26,6 +28,7 @@
   },
   "type": "module",
   "sideEffects": false,
+  "types": "./dist/angular.d.ts",
   "exports": {
     ".": {
       "types": "./dist/angular.d.ts",

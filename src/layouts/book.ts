@@ -1,12 +1,9 @@
 import { sameJson } from '../json.ts';
 import { layoutTogether } from '../keeping/together.ts';
 import { isObject } from '../tell-page.ts';
-import { asSent, baseOf, rowsTogether, sentOf, type Row } from './row.ts';
+import { asSent, baseOf, isUnsent, LIGHTER, PERSON, rowsTogether, sentOf, type Row } from './row.ts';
 import { earlierTogether, isForgotten, isLayout, withEarlier } from './rules.ts';
 import type { EarlierLayout, LayoutRow, LayoutsHere, TextsHere } from './types.ts';
-
-/** The id of the row with what belongs to the person. */
-export const PERSON = 'person';
 
 const [ROW, EARLIER] = ['row/', 'earlier/'];
 /** The id of the layout in which that goes on what charts had before there were layouts. */
@@ -37,8 +34,13 @@ function textsTogether(name: string, before: string | null, mine: string | null,
   return here && there ? textOf(rowsTogether(rowIn(id, before), here, there)) : mine;
 }
 
-/** Something that nobody has sent yet, or whose answer was lost. */
-const isUnsent = (row: Row) => 'sent' in row || (row.rev === undefined ? row.value !== null : 'base' in row);
+/** Each gives the text without something that a row can do without, or the same text. */
+const lighterTexts = LIGHTER.map((lighter) => (name: string, text: string) => {
+  // Most rows have nothing of it, and are not worth to be read.
+  const row = name.startsWith(ROW) && text.includes('"sent') ? rowIn(name.slice(ROW.length), text) : null;
+  const less = row && lighter(row);
+  return less === row ? text : textOf(less!);
+});
 
 const parsed = (text: string | null): unknown => {
   try {
@@ -92,11 +94,38 @@ class Texts implements TextsHere {
   /** `text` is made from what `read` gives now. */
   write(name: string, text: string | null): void {
     this.missing.set(name, { text, base: this.stored(name) });
-    for (const each of [...this.missing.keys()]) {
-      try {
-        this.here.write(each, this.read(each));
-        this.missing.delete(each);
-      } catch {}
+    // Rows first: an earlier version must not take the room of a change.
+    const isRow = (each: string) => each.startsWith(ROW);
+    for (const each of [...this.missing.keys()].sort((a, b) => Number(isRow(b)) - Number(isRow(a))))
+      if (this.store(each, this.read(each))) this.missing.delete(each);
+  }
+
+  /** In a full browser all rows give up what they can do without, the largest part first, until there is room. False: also then there is none. */
+  private store(name: string, text: string | null): boolean {
+    if (this.takes(name, text)) return true;
+    if (text === null) return false;
+    let own = text;
+    for (const lighter of lighterTexts) {
+      const parts = this.names().flatMap((each) => {
+        const now = each === name ? own : this.stored(each);
+        const less = now && lighter(each, now);
+        return now && less && less !== now ? [{ each, less, gain: now.length - less.length }] : [];
+      });
+      for (const { each, less } of parts.sort((a, b) => b.gain - a.gain)) {
+        if (each === name) own = less;
+        else if (!this.takes(each, less)) return false;
+        if (this.takes(name, own)) return true;
+      }
+    }
+    return false;
+  }
+
+  private takes(name: string, text: string | null): boolean {
+    try {
+      this.here.write(name, text);
+      return true;
+    } catch {
+      return false;
     }
   }
 
@@ -177,7 +206,6 @@ export class LayoutBook {
   put(id: string, value: unknown, keep = false): void {
     const [at, there] = [this.now(), this.row(id)];
     const earlier = withEarlier(this.earlier(id), there, at, keep);
-    if (earlier) this.texts.write(EARLIER + id, JSON.stringify(earlier));
     const { rev } = there ?? {};
     const base = there && baseOf(there);
     this.write(id, {
@@ -188,6 +216,8 @@ export class LayoutBook {
       ...(rev !== undefined && !sameJson(base, value) && { base }),
       ...((keep || there?.keep) && { keep: true }),
     });
+    // After the change, which needs the room more.
+    if (earlier) this.texts.write(EARLIER + id, JSON.stringify(earlier));
     for (const row of this.rows) if (isForgotten(row, at)) this.forget(row.id);
   }
 

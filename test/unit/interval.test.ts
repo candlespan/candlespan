@@ -39,3 +39,8 @@ test('isCalendarInterval is true for D, W and M only', () => {
     expect(isCalendarInterval(no)).toBe(false);
   }
 });
+
+test('a text is read once, for a picture asks for it with each point', () => {
+  expect(parseInterval('7h')).toBe(parseInterval('7h'));
+  expect(parseInterval('7h')).toEqual({ count: 7, unit: 'h' });
+});

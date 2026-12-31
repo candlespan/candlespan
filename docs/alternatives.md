@@ -85,7 +85,7 @@ Vela, by LuxAlgo, and TradeCanvas also bring indicators, drawing tools and menus
 | Name of the maker on your page | Not needed                               | Its logo on the chart, or its name with a link nearby | Not needed             |
 | Drawn with                     | WebGL2, and nothing without it           | WebGL2, or Canvas without it                          | Canvas or WebGL        |
 | Indicators                     | [69](indicators.md)                      | More than 70                                          | 138                    |
-| Drawing tools for traders      | [10](drawings.md)                        | 79                                                    | 76                     |
+| Drawing tools for traders      | [22](drawings.md)                        | 79                                                    | 76                     |
 | Orders on the chart            | No                                       | Not said                                              | Yes                    |
 | Packages for frameworks        | React, Vue, Svelte and Angular           | Not said                                              | React, Vue and Svelte  |
 | A datafeed for TradingView     | Stays, with [an adapter](tradingview.md) | Not said                                              | Stays, with an adapter |

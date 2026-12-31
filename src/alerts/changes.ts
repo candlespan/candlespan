@@ -62,6 +62,9 @@ const fieldsOf = ({ rule, text, paused, channels, bar }: Saved): Saved => ({
   ...(bar && { bar }),
 });
 const sameRule = (a: AlertFields['rule'], b: AlertFields['rule']) => a.price === b.price && a.when === b.when;
+/** After a split the bar of the same time has another open. */
+const sameBar = (a: Saved['bar'], b: Saved['bar']) =>
+  a?.time === b?.time && a?.interval === b?.interval && a?.open === b?.open;
 const sameFields = (a: AlertFields, b: AlertFields) =>
   sameRule(a.rule, b.rule) && a.text === b.text && a.paused === b.paused && sameNames(a.channels, b.channels);
 /** Each list brings new objects, so they are the same by what they say. */
@@ -227,7 +230,7 @@ export function changesOf({ source, clock, list, report, changed }: ChangesParts
     check(item);
     if (item.fired) throw new Error(texts.fired);
     const value = { ...fieldsOf(item), ...changes };
-    if (sameFields(value, item) && value.bar?.time === item.bar?.time) return item;
+    if (sameFields(value, item) && sameBar(value.bar, item.bar)) return item;
     last = null;
     const after = (await send({ kind: 'change', requestId: newKey(), id: item.id, value, basedOn: item.rev }))!;
     // It can be what somebody else has made of it since. An undo would take that back too.

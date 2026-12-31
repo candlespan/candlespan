@@ -118,3 +118,16 @@ test('a tool that is picked while another symbol loads takes no point of the one
   chart.key('Enter');
   expect(chart.api.now.drawings[0]!.drawing).toMatchObject({ symbolId: 'NEXT', points: [{ price: 45.07 }] });
 });
+
+test('nor does one that is picked when the same ticker has turned out to be another symbol, as with another datafeed', () => {
+  const chart = withTool();
+  chart.pick(null);
+  const { info } = chart.state.current;
+  chart.state.set({ ...chart.state.current, info: null, status: 'loading' });
+  chart.state.set({ ...chart.state.current, info: { ...info!, id: 'OTHER' }, status: 'ready' });
+  const press = (key: string, changes = {}) => chart.keys.take({ key, ...changes } as KeyboardEvent);
+  press('˙', { altKey: true, code: 'KeyH' });
+  press('ArrowUp');
+  press('Enter');
+  expect(chart.api.now).toMatchObject({ tool: 'horizontal-line', drawings: [] });
+});

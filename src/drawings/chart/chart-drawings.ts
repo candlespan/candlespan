@@ -153,10 +153,10 @@ export class ChartDrawings {
 
   follow({ symbol, info, interval }: Pick<ChartState, 'symbol' | 'info' | 'interval'>): void {
     this.interval = interval;
-    // Its bars and prices are those of the symbol before, until the next picture.
-    if (symbol !== this.name) this.scene = null;
     const id = info?.id ?? (symbol === this.name ? this.symbolId : null);
     const isOther = symbol !== this.name || id !== this.symbolId;
+    // Its bars and prices are those of the symbol before, until the next picture.
+    if (isOther) this.scene = null;
     this.together(() => {
       const isLeft = this.symbolId !== null && id !== this.symbolId;
       this.name = symbol;

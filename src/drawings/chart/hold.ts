@@ -23,7 +23,9 @@ export function holdDrawing(drawings: ChartDrawings, key: string, handle: Handle
   return {
     move(at) {
       // Where it has no place it stays as the last move has left it.
-      points = dragged(drawing.points, grip, aimOf(at, drawings.hasMagnet), drawings.scene!) ?? points;
+      const { scene } = drawings;
+      if (!scene) return; // the same ticker is another symbol now
+      points = dragged(drawing.points, grip, aimOf(at, drawings.hasMagnet), scene) ?? points;
       drawings.show({ ...drawing, points });
     },
     release() {

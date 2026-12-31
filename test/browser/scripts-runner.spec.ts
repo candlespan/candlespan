@@ -206,6 +206,24 @@ test('the page throws all its elements out: the next run works', async ({ page }
   await expect(page.locator('iframe')).toHaveCount(1);
 });
 
+test('the page moves all its elements into a new body, and the iframe loads anew: the next run works at once', async ({
+  page,
+}) => {
+  await start(page, { quick: true });
+  expect(await ask(page, 'a')).toMatchObject(values);
+  await page.evaluate(() => {
+    const body = document.createElement('body');
+    body.append(...document.body.childNodes);
+    document.body.replaceWith(body);
+  });
+  // The time of the page stands still, so nothing here comes from a limit that has passed.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
+  const answer = await begin(page, 'a');
+  expect(await answer()).toMatchObject(values);
+  expect(await said(page)).toEqual([]);
+  await expect(page.locator('iframe')).toHaveCount(1);
+});
+
 test('destroy: the iframe is gone', async ({ page }) => {
   await start(page);
   await ask(page, 'closes');

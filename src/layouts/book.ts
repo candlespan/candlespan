@@ -242,12 +242,21 @@ export class LayoutBook {
 
   /** Something was changed here that is only on this page, because of that. Also when that one was removed since: the change stays on the screen. */
   isBlocked(id: string): boolean {
-    const value = this.row(id)?.value;
-    if (value && !isNewer(value)) {
-      // The page shows this one now.
-      this.notStored.delete(id);
+    return this.notStored.has(id) && !this.isReadable(id);
+  }
+
+  /** The page shows what is stored. What could not be stored is gone from the screen where this page can read it again. */
+  shown(): void {
+    for (const id of this.notStored) {
+      if (this.isReadable(id)) {
+        this.notStored.delete(id);
+      }
     }
-    return this.notStored.has(id);
+  }
+
+  private isReadable(id: string): boolean {
+    const value = this.row(id)?.value;
+    return !!value && !isNewer(value);
   }
 
   /** What is there now with what has changed from `before` to `mine`. One of a newer version stays, and `mine` counts on this page. */
@@ -268,6 +277,7 @@ export class LayoutBook {
   put(id: string, value: unknown, keep = false): void {
     const [at, there] = [this.now(), this.row(id)];
     const earlier = withEarlier(this.earlier(id), there, at, keep);
+    this.notStored.delete(id);
     const { rev } = there ?? {};
     const base = there && baseOf(there);
     this.write(id, {

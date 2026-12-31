@@ -295,6 +295,31 @@ test('a change that could not be stored still counts when the layout is removed 
   expect(await store.flush()).toBe(0);
 });
 
+test('while something is in use on the page, the change is still on the screen, and still counts', async () => {
+  const browser = browserHere();
+  let free = () => {};
+  const page = { watch: () => () => {}, whenFree: (run: () => void) => void (free = run) };
+  const { store, chart } = pageOf({ ...browser.tab(), page });
+  const main = chart('main');
+  main.set(volume(0.4));
+  const id = store.state.open!;
+  const { write } = browser.tab().all;
+  const own = browser.all.get(`row/${id}`)!;
+  write(`row/${id}`, row(NEWER));
+  free();
+  main.set(volume(0.6));
+  write(`row/${id}`, own);
+  write(`row/${id}`, row(null));
+  free();
+  expect([heightOf(main), await store.flush(), store.state]).toMatchObject([0.6, 1, NOT_SAVED]);
+  // The same one again, and the page takes it.
+  write(`row/${id}`, own);
+  free();
+  write(`row/${id}`, row(null));
+  free();
+  expect([heightOf(main), await store.flush(), store.state]).toMatchObject([0.4, 0, SAVED]);
+});
+
 test('a version that is no number is none of a newer page, whatever it is', () => {
   const browser = browserHere();
   for (const [name, version] of [

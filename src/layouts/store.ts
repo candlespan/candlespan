@@ -426,6 +426,7 @@ export class Layouts implements LayoutStore {
 
   /** The open layout as it is stored now. One that was removed elsewhere stays on the screen, and the next change stores it again. */
   private follow(): void {
+    this.book.shown();
     const [was, next] = [this.known, this.layout(this.openId)];
     this.known = next ?? was;
     for (const [chart, to] of [...this.charts]) {

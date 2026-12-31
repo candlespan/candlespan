@@ -1,3 +1,4 @@
+import type { ContextItem } from '../menu-types.ts';
 import type { Hit, Hold } from '../module-types.ts';
 import type { LayerCalls } from './guard-layer.ts';
 import { guardList } from './guard-list.ts';
@@ -45,9 +46,13 @@ function guardHit(hit: Hit, has: () => boolean, calls: HitCalls): Hit {
     press: press && ((at) => ask(() => press(at))),
     drag: drag && ((at) => guardHold(() => drag(at), has, calls)),
     menu: menu && ((at) => ask(() => menu(at)) === true), // a promise is no answer
-    items: typeof items === 'function' ? (at) => ask(() => items.call(hit, at)) ?? [] : items,
+    items: typeof items === 'function' ? (at) => ask(() => guardItems(items.call(hit, at), calls)) ?? [] : items,
   };
 }
+
+/** The menu calls them later, and what they throw then is a failure of their module too. */
+const guardItems = (items: readonly ContextItem[], calls: HitCalls) =>
+  items?.map((item) => ({ ...item, run: () => void calls.run(() => item.run()) }));
 
 /** What `drag` returns hears of exactly one end, whatever the chart calls, and also when its module leaves. */
 export function guardHold(drag: () => Hold, has: () => boolean, calls: HitCalls): Hold {

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { FormatFailure } from '../../../src/chart/price-format.ts';
-import type { ModuleChart } from '../../../src/module-types.ts';
+import type { Frame, Hit, ModuleChart, PointerAt } from '../../../src/module-types.ts';
 import { element, FakeChart, fakeModule, labels, row } from '../../helpers/fake-module.ts';
 import type { PlainLayer } from '../../helpers/plain-layer.ts';
 
@@ -33,11 +33,20 @@ const button = (run: () => void): Partial<PlainLayer> => ({
 });
 const press = ({ host }: FakeChart) => host.panes[0]!.layers[0]!.legend!(0)!.actions![0]!.run(element('button'));
 
+const withItem = (run: () => void): Partial<PlainLayer> => ({
+  hit: () => ({ distance: 0, items: () => [{ key: 'a', label: 'A', run }] }),
+});
+const pick = ({ host }: FakeChart) => {
+  const [hit] = host.panes[0]!.layers[0]!.hit!({} as PointerAt, {} as Frame) as readonly Hit[];
+  (hit!.items as Extract<Hit['items'], (...given: never) => unknown>)({} as PointerAt)[0]!.run();
+};
+
 const places: [string, (chart: ModuleChart, act: () => Promise<void>) => void, (chart: FakeChart) => void][] = [
   ['update', ({ main }, act) => void main.addLayer(row('a', { update: act })), (chart) => chart.frame()],
   ['draw', ({ main }, act) => void main.addLayer(row('a', { draw: act })), (chart) => chart.frame()],
   ['watch', ({ watch, main }, act) => (main.addLayer(row('a')), watch(act)), () => {}],
   ['run', ({ main }, act) => void main.addLayer(row('a', button(act))), press],
+  ['run of a menu item', ({ main }, act) => void main.addLayer(row('a', withItem(act))), pick],
 ];
 
 for (const [place, attach, act] of places) {

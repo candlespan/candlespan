@@ -446,7 +446,11 @@ test('a hit without a menu has none', () => {
 });
 
 test('items of a hit: asked with its own `this`, none when it throws or has left', () => {
-  const given = [{ key: 'a', label: 'A', run() {} }];
+  const ran: string[] = [];
+  const given = [
+    { key: 'a', label: 'A', run: () => void ran.push('a') },
+    { key: 'b', label: 'B', run: fail },
+  ];
   const hit = {
     distance: 0,
     own: given,
@@ -472,7 +476,14 @@ test('items of a hit: asked with its own `this`, none when it throws or has left
     const { items } = guardHits(own, () => has, calls)[0]!;
     return typeof items === 'function' ? items(at) : items;
   };
-  expect(itemsOf(hit as Hit)).toBe(given);
+  const items = itemsOf(hit as Hit) as typeof given;
+  expect(items).toMatchObject([
+    { key: 'a', label: 'A' },
+    { key: 'b', label: 'B' },
+  ]);
+  for (const { run } of items) run();
+  expect([ran, failures.splice(0)]).toEqual([['a'], [boom]]);
+  expect(itemsOf({ distance: 0, items: () => null } as unknown as Hit)).toEqual([]);
   expect(itemsOf({ distance: 0, items: 'row' })).toBe('row');
   expect([itemsOf({ distance: 0, items: fail }), failures]).toEqual([[], [boom]]);
   has = false;

@@ -125,13 +125,13 @@ export class Here {
     if (!data || !alert.bar || this.firing.has(alert.id)) return false;
     const { bars } = data;
     const { missed: before } = this;
-    if (before?.bars.length !== bars.length || before.bars[0] !== bars[0]) {
+    if (before?.bars !== bars) {
       // The last one was still being watched, so nobody has looked at it.
-      const isLonger =
+      const goesOn =
         before !== null &&
-        before.bars.length < bars.length &&
+        before.bars.length <= bars.length &&
         before.bars.every((bar, i) => bar === bars[i] || i === before.bars.length - 1);
-      this.missed = { bars, of: isLonger ? before.of : new WeakMap() };
+      this.missed = { bars, of: goesOn ? before.of : new WeakMap() };
     }
     const { of } = this.missed!;
     let known = of.get(alert);

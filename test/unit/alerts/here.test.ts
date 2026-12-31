@@ -490,6 +490,21 @@ test('whether a price was missed is looked up in the bars that are there now', a
   expect(reasons()).toEqual([null]);
 });
 
+test('a price that a closed bar gets late was missed, before there is another bar', async () => {
+  const { show, reasons } = watcher(row(100));
+  const bars = [bar(-2, 99), bar(-1, 99), bar(0, 99), bar(1, 99)];
+  await show({ bars });
+  expect(reasons()).toEqual([null]);
+  const corrected = [bars[0]!, bars[1]!, { ...bars[2]!, high: 101 }, bars[3]!];
+  await show({ bars: corrected });
+  expect(reasons()).toEqual(['missed']);
+  // Now it is the last one, which is still being watched.
+  await show({ bars: corrected.slice(0, 3) });
+  expect(reasons()).toEqual([null]);
+  await show({ bars });
+  expect(reasons()).toEqual([null]);
+});
+
 test('with each new bar only that one is looked at, unless one of before has changed', async () => {
   let reads = 0;
   const counted = (minute: number, price: number): Bar => ({
@@ -508,6 +523,8 @@ test('with each new bar only that one is looked at, unless one of before has cha
   expect((await look(...bars))[1]).toBeGreaterThan(40);
   bars[50] = counted(0, 98);
   expect(await look(...bars, counted(1, 98))).toEqual([null, 1]);
+  // A new price in the last one.
+  expect(await look(...bars, counted(1, 97))).toEqual([null, 0]);
   // Its price came late.
   bars[20] = counted(-30, 101);
   expect((await look(...bars, counted(1, 98), counted(2, 98)))[0]).toBe('missed');

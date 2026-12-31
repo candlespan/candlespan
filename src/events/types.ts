@@ -113,6 +113,9 @@ export interface EventsApi<K extends string = Standard> extends SettingsApi<Even
   close(): void;
   /** Asks the source again. */
   reload(): void;
-  /** What is missing stays, and `undefined` is the default. Throws for a wrong one before anything changes. */
+  /**
+   * What is missing stays, and `undefined` is the default. For `available` that is what `events(…)` has got at the start. Throws for a wrong
+   * one before anything changes.
+   */
   update(options: EventOptions<K>): void;
 }

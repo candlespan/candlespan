@@ -11,6 +11,7 @@ import {
 } from '../data/bars.ts';
 import { NO_HOLE } from '../data/gap-repair.ts';
 import { justOpened, StalePage } from '../data/history-source.ts';
+import { samePricesAndVolume } from '../same-bar.ts';
 import type { Bar } from '../types.ts';
 import type { BarFeed } from './bar-feed.ts';
 
@@ -29,10 +30,10 @@ export interface Reload {
 }
 
 /** So many closed periods can still be corrected. */
-const CORRECTABLE = 10;
+export const CORRECTABLE = 10;
 
 /** Copies of the small bars in the newest periods, the oldest one first. */
-function newestPeriods(bars: readonly Bar[], startOf: StartOf, most: number): Bar[][] {
+export function newestPeriods(bars: readonly Bar[], startOf: StartOf, most: number): Bar[][] {
   const periods: Bar[][] = [];
   let start: number | null = null;
   for (let i = bars.length - 1; i >= 0; i--) {
@@ -50,7 +51,7 @@ function newestPeriods(bars: readonly Bar[], startOf: StartOf, most: number): Ba
 }
 
 /** Copies of the small bars in the newest period. */
-export const newestPeriod = (bars: readonly Bar[], startOf: StartOf): Bar[] => newestPeriods(bars, startOf, 1)[0] ?? [];
+const newestPeriod = (bars: readonly Bar[], startOf: StartOf): Bar[] => newestPeriods(bars, startOf, 1)[0] ?? [];
 
 /**
  * Live state of one subscription. It keeps all small bars of the open period and emits the bar built from them,
@@ -70,7 +71,7 @@ export class LiveBuilder implements Handlers {
   // unchecked: no live bar yet, so some may have been missed since the page. broken: some are missing.
   // unproven: like unchecked, but the page lacked the newest one, so the loader counts as disconnected until a live bar.
   private state: 'unchecked' | 'unproven' | 'whole' | 'broken' | 'offline' = 'unchecked';
-  private known: readonly Bar[]; // the three newest small bars from before the last gap
+  private known: readonly Bar[]; // the newest small bars from before the last gap, of which only the last three count
   private waiting: Bar[] = []; // live bars since the gap
   private shortEnd = Infinity; // of the last page, if it lacked the newest small bar from before the gap
   private hole = NO_HOLE; // small bars that no page had yet: the loader sees only the built bar that lacks them
@@ -84,19 +85,21 @@ export class LiveBuilder implements Handlers {
   private patient = true;
 
   /**
+   * `newest` are the periods at the end of the last latest page.
    * `onLate` is called when live bars are too old: of a closed period, or the third in a row in the open one.
    * `jumped` tells whether small bars were missed before one, given the newest one so far.
    */
   constructor(
-    open: readonly Bar[],
+    newest: readonly (readonly Bar[])[],
     startOf: StartOf,
     build: (small: readonly Bar[]) => Bar,
     handlers: Handlers,
     onLate: (closed: boolean) => void,
     jumped: (bar: Bar, last: Bar | undefined) => boolean,
   ) {
-    this.open = [...open];
-    this.known = open.slice(-3);
+    this.known = newest.at(-1) ?? [];
+    this.open = [...this.known];
+    this.closed = newest.slice(0, -1).map((period) => [...period]);
     this.startOf = startOf;
     this.build = build;
     this.handlers = handlers;
@@ -234,7 +237,9 @@ export class LiveBuilder implements Handlers {
       this.ahead = [];
     }
     const openStart = this.open[0] ? this.startOf(this.open[0].time)! : -Infinity;
-    this.closed = newestPeriods(bars, this.startOf, CORRECTABLE + 1).filter(
+    // A page can be shorter than what the chart shows, and nothing is missing in between.
+    const older = whole ? this.closed.flat().filter(({ time }) => time < bars[0]!.time) : [];
+    this.closed = newestPeriods([...older, ...bars], this.startOf, CORRECTABLE + 1).filter(
       ([one]) => this.startOf(one!.time)! < openStart,
     );
     if (whole) {
@@ -312,13 +317,17 @@ export class LiveBuilder implements Handlers {
     const isOld = repeated && last?.time === incoming.time && isLaterState(last, incoming);
     const bar = isOld ? copyBar(last) : incoming;
     const jumped = this.jumped(bar, broken ? this.waiting.at(-1) : last);
+    // It is no correction, so a page that loads can have a later state.
+    const isKnown = repeated || this.isLoaded(bar);
     for (const reload of this.reloads) {
       const there = reload.live.find(({ time }) => time === bar.time);
-      if (repeated && there && !reload.before.has(there)) {
+      const isSince = there !== undefined && !reload.before.has(there);
+      if (repeated && isSince) {
         continue; // news stays news
       }
       reload.live = withBar(reload.live, bar);
-      if (repeated) {
+      // A loaded state that takes news back is news too.
+      if (isKnown && (!isSince || reload.repeated.has(there))) {
         reload.repeated.add(bar);
       }
     }
@@ -336,7 +345,7 @@ export class LiveBuilder implements Handlers {
     }
     this.state = 'whole';
     // Some datafeeds send their last bars again with every update. Nothing is lost then.
-    if (repeated && last && bar.time < last.time) {
+    if (isKnown && last && bar.time < last.time) {
       return;
     }
     const [start, openStart] = [this.startOf(bar.time)!, last ? this.startOf(last.time)! : -Infinity];
@@ -381,6 +390,11 @@ export class LiveBuilder implements Handlers {
     this.handlers.onBar(built);
   }
 
+  /** Also when the news is that it has closed: a newer small bar has said that already. */
+  private isLoaded(bar: Bar): boolean {
+    return [...this.closed, this.open].some((small) => small.some((known) => samePricesAndVolume(bar, known)));
+  }
+
   /**
    * A small bar of a closed period. The loader puts a built bar to its place, and counts it if its prices are others. It
    * drops what is older than the first one that it has got.
@@ -392,10 +406,6 @@ export class LiveBuilder implements Handlers {
       return this.countLate(bar, openStart);
     }
     const small = this.closed[at]!;
-    const known = small.find(({ time }) => time === bar.time);
-    if (known && sameBarAndVolume(known, bar)) {
-      return;
-    }
     const before = this.build(small);
     this.closed[at] = withBar(small, bar);
     // It is on top of the page that loads.

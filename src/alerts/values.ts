@@ -1,5 +1,6 @@
 import { reasonOf } from '../reason-of.ts';
 import { toTick } from '../scale/price-labels.ts';
+import { isSamePrice } from './crossing.ts';
 import { isObject } from '../tell-page.ts';
 import type { SymbolInfo } from '../types.ts';
 import type { NewValue } from './changes.ts';
@@ -16,8 +17,7 @@ const FIELDS = ['rule', 'text', 'paused', 'channels'];
 
 /** The price that this symbol has a step for. */
 export const nearest = (price: number, tickSize: number) => toTick(price, tickSize);
-export const isOnStep = (price: number, tickSize: number) =>
-  Math.abs(nearest(price, tickSize) - price) <= tickSize * 1e-6;
+export const isOnStep = (price: number, tickSize: number) => isSamePrice(price, nearest(price, tickSize), tickSize);
 
 function readRule(
   { price, when }: Pick<PriceRule, 'price' | 'when'>,

@@ -4,7 +4,7 @@ import type { PageLife } from '../page-life.ts';
 import { because } from '../tell-page.ts';
 import type { Bar, ChartState, Datafeed, Interval } from '../types.ts';
 import { Basis, type PastBars } from './basis.ts';
-import { crosses } from './crossing.ts';
+import { crosses, onLevel } from './crossing.ts';
 import { wasMissed } from './missed.ts';
 import type { ChartData } from './seat.ts';
 import { POLL, type SourceList } from './source.ts';
@@ -182,7 +182,7 @@ export class Here {
     if (!data || !standing.length || this.isEnded) return;
     const { clock, page, chart, changed } = parts;
     const { interval } = data;
-    const { id } = data.symbol;
+    const { id, tickSize } = data.symbol;
     const bar = data.bars.at(-1);
     // What is drawn is the price of now, unless nothing is drawn.
     const first = bar && live && !page.hidden ? { time: bar.time, close: bar.close } : null;
@@ -190,6 +190,7 @@ export class Here {
       datafeed,
       symbol,
       id,
+      tickSize,
       interval,
       clock,
       page,
@@ -199,7 +200,10 @@ export class Here {
       report: (error) => chart.reportError(error),
       // Also while the list cannot be read: a record is only stored for an alert that is still the same.
       crossed: (before, now) =>
-        this.standing.filter(({ id, rule }) => !this.firing.has(id) && crosses(rule.when, rule.price, before, now)),
+        this.standing.filter(({ id, rule: { when, price } }) => {
+          const seen = (value: number) => onLevel(value, price, tickSize);
+          return !this.firing.has(id) && crosses(when, price, seen(before), seen(now));
+        }),
       fire: (alerts, fired) => alerts.forEach((each) => void this.fire(each, fired)),
     });
     this.watched = { datafeed, symbol, id, interval, stream };

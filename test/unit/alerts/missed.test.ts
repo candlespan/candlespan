@@ -105,3 +105,35 @@ test('the first loaded bar counts by what it says itself, if the alert is older 
   // It is the bar of then.
   expect(missedIn('up', MINUTE, up)).toBe(false);
 });
+
+test('a float error in the bars neither hides that a price was reached nor makes it up', () => {
+  const [counted, price] = [57 * 0.01, 0.57];
+  const inBars = (when: Crossing, closes: readonly number[], lows = closes, highs = closes) =>
+    wasMissed(
+      { kind: 'price', price, when },
+      { time: 0, interval: '1m', open: 0.6 },
+      {
+        symbol: { id: 'A', name: '', tickSize: 0.01, timezone: 'UTC', intervals: ['1m'] },
+        interval: '1m',
+        complete: false,
+        waited: 0,
+        bars: closes.map((close, i) => ({
+          time: i * MINUTE,
+          open: close,
+          high: highs[i]!,
+          low: lows[i]!,
+          close,
+        })),
+      },
+    );
+  expect(counted).toBeGreaterThan(price);
+  // Down to it, by the low and by the close.
+  expect(inBars('down', [0.6, 0.6, 0.58, 0.58], [0.6, 0.6, counted, 0.58])).toBe(true);
+  expect(inBars('down', [0.56, 0.56, counted, 0.56], [0.56, 0.56, 0.56, 0.56], [0.56, 0.56, 0.58, 0.56])).toBe(true);
+  // It stood there, and left.
+  expect(inBars('down', [counted, counted, 0.56, 0.56])).toBe(false);
+  // Its high is no higher than the price.
+  expect(inBars('down', [price, price, 0.56, 0.56], [price, price, 0.56, 0.56], [price, price, counted, 0.56])).toBe(
+    false,
+  );
+});

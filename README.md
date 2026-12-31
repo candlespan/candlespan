@@ -199,7 +199,7 @@ npm install @candlespan/core @candlespan/indicators # and the others that you us
 
 All packages of Candlespan have the same version. Install and update them in one command, so that
 they fit together. With TypeScript you
-need version 5.4 or newer. The documents and the examples are in `@candlespan/core` too.
+need version 5.4 or newer, and `moduleResolution` has to be `bundler`, or `node16` or `nodenext` in an ES module. The documents and the examples are in `@candlespan/core` too.
 
 | Package                    | What you import                                                                                               | kB for your page, minified and gzipped |                                                                                                                                                                |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |

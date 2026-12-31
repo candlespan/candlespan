@@ -1,5 +1,6 @@
 // How the touches are made: see touch.ts.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { control } from './chart-setup.ts';
 import { indexAt, PLOT, ready, shown } from './input-setup.ts';
 import { tap, toucher } from './touch.ts';
 
@@ -103,6 +104,122 @@ test('a cancelled touch ends the drag', async ({ page, browserName }) => {
   const after = await shown(page);
   expect(after.barWidth).toBe(8);
   expect(after.rightOffset).toBeCloseTo(dragged - 50 / 8, 6);
+});
+
+/** The time at the right edge and the prices, which both move with a pan once the price axis was scaled by hand. */
+async function places(page: Page) {
+  const { rightOffset, manual } = await shown(page);
+  return { rightOffset, min: manual!.min, max: manual!.max };
+}
+
+async function expectPlaces(page: Page, wanted: Awaited<ReturnType<typeof places>>): Promise<void> {
+  const now = await places(page);
+  expect(now.rightOffset).toBeCloseTo(wanted.rightOffset, 6);
+  expect(now.min).toBeCloseTo(wanted.min, 6);
+  expect(now.max).toBeCloseTo(wanted.max, 6);
+}
+
+for (const [name, aside] of [
+  ['straight', 0],
+  ['slanted', 0.25],
+] as const) {
+  test(`a ${name} swipe that scrolls the page leaves the chart as it was`, async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'synthetic PointerEvents do not scroll');
+    await ready(page);
+    await page.evaluate(() => void (document.body.style.minHeight = '3000px'));
+    await control(page, 'scalePrice', 0.5);
+    const before = await places(page);
+    const touch = await toucher(page, browserName);
+    await touch('start', [0, 300, 380]);
+    for (let way = 3; way <= 60; way += 3) await touch('move', [0, 300 + way * aside, 380 - way]);
+    await touch('end', [0, 300 + 60 * aside, 320]);
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    await expectPlaces(page, before);
+  });
+}
+
+/** Chromium takes a real finger that goes up or down before a test can. These events are the same in every browser. */
+const syntheticToucher = (page: Page) => toucher(page, 'synthetic');
+
+test('a cancelled swipe up or down is taken back, also at the end of the data', async ({ page }) => {
+  await ready(page);
+  await control(page, 'scalePrice', 0.5);
+  const touch = await syntheticToucher(page);
+  const swipe = async () => {
+    const before = await places(page);
+    await touch('start', [0, 300, 200]);
+    await touch('move', [0, 304, 190]);
+    await touch('move', [0, 308, 170]);
+    expect((await places(page)).min).not.toBeCloseTo(before.min, 2);
+    await touch('cancel', [0, 308, 170]);
+    await expectPlaces(page, before);
+  };
+  await swipe();
+  // At the oldest bar the time stops, so there is nothing of it to take back.
+  await control(page, 'panBy', 5000, 0);
+  await swipe();
+});
+
+test('a cancelled drag aside keeps the prices too, also past the end of the data', async ({ page }) => {
+  await ready(page);
+  await control(page, 'scalePrice', 0.5);
+  await control(page, 'panBy', 5000, 0);
+  const touch = await syntheticToucher(page);
+  await touch('start', [0, 300, 200]);
+  await touch('move', [0, 350, 180]);
+  const dragged = await places(page);
+  await touch('cancel', [0, 350, 180]);
+  await expectPlaces(page, dragged);
+});
+
+test('a cancelled swipe takes nothing back once something else has moved the chart', async ({ page }) => {
+  await ready(page);
+  await control(page, 'scalePrice', 0.5);
+  const touch = await syntheticToucher(page);
+  await touch('start', [0, 300, 200]);
+  await touch('move', [0, 310, 170]);
+  await control(page, 'toLatest');
+  const latest = await places(page);
+  await touch('cancel', [0, 310, 170]);
+  await expectPlaces(page, latest);
+
+  // What came before that is not taken back by a finger that goes on either.
+  await touch('start', [1, 300, 200]);
+  await touch('move', [1, 310, 170]);
+  await control(page, 'toLatest');
+  const between = await places(page);
+  await touch('move', [1, 312, 160]);
+  await touch('cancel', [1, 312, 160]);
+  await expectPlaces(page, between);
+});
+
+test('a cancelled swipe after a pinch takes back only its own way', async ({ page }) => {
+  await ready(page);
+  await control(page, 'scalePrice', 0.5);
+  const touch = await syntheticToucher(page);
+  await touch('start', [0, 300, 200]);
+  await touch('move', [0, 340, 260]);
+  await touch('start', [1, 440, 260]);
+  await touch('move', [1, 480, 260]);
+  await touch('end', [1, 480, 260]);
+  const pinched = await places(page);
+  await touch('move', [0, 344, 230]);
+  expect((await places(page)).min).not.toBeCloseTo(pinched.min, 2);
+  await touch('cancel', [0, 344, 230]);
+  await expectPlaces(page, pinched);
+});
+
+test('a finger that is cancelled before it moves takes back nothing of the drag before', async ({ page }) => {
+  await ready(page);
+  await control(page, 'scalePrice', 0.5);
+  const touch = await syntheticToucher(page);
+  await touch('start', [0, 300, 200]);
+  await touch('move', [0, 300, 260]);
+  await touch('end', [0, 300, 260]);
+  const dragged = await places(page);
+  await touch('start', [1, 300, 200]);
+  await touch('cancel', [1, 300, 200]);
+  await expectPlaces(page, dragged);
 });
 
 test('a pointercancel takes that finger out of a pinch', async ({ page, browserName }) => {

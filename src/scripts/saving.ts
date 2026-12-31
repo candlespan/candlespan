@@ -2,6 +2,7 @@
 import type { Clock } from '../clock.ts';
 import { newKey } from '../new-key.ts';
 import { because, isObject } from '../tell-page.ts';
+import { isShownText } from '../text.ts';
 import { nameIn } from './name-in.ts';
 import { programFrom } from './program-from.ts';
 import { cut } from './stored.ts';
@@ -105,7 +106,7 @@ async function asks(
     if (answer === 'done') {
       return 'done';
     }
-    if (isObject(answer) && ('newer' in answer || 'refused' in answer)) {
+    if (isObject(answer) && ('newer' in answer || ('refused' in answer && isShownText(answer.refused)))) {
       return answer as StoreAnswer;
     }
     throw new TypeError('it answered neither "done" nor why not');

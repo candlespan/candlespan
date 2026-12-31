@@ -1,6 +1,7 @@
 import type { Owner } from '../module-types.ts';
 import type { InputValues } from './define.ts';
-import { checkedLater, isShownText, type LaterIndicator, type ShownText } from './later.ts';
+import { isShownText, type ShownText } from '../text.ts';
+import { checkedLater, type LaterIndicator } from './later.ts';
 
 /** Indicators that arrive later and can change, for example a list from your server. Stands in `available` like one indicator. */
 export interface IndicatorSource<Id extends string = string> {

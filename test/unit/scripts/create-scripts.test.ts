@@ -580,6 +580,11 @@ test('scripts that wait for a server: the state says which and why, and a functi
   const { scripts, begun, onError } = setup({ storage, unsent: null });
   await begun();
   expect(scripts.state.waiting).toEqual({ ids: [a.id], problem: null });
+  waiting.mockReturnValue({ ids: [b.id], problem: 'Sign in' as never });
+  scripts.reload();
+  await vi.waitFor(() =>
+    expect(scripts.state.waiting).toEqual({ ids: [b.id], problem: { text: 'The server did not answer' } }),
+  );
   waiting.mockReturnValue({ ids: [], problem: null });
   scripts.reload();
   await settled();

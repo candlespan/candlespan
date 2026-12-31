@@ -4,6 +4,7 @@ import type { PartsInChart } from '../indicators/source.ts';
 import type { Owner } from '../module-types.ts';
 import { pageErrors } from '../page-errors.ts';
 import { because } from '../tell-page.ts';
+import { isShownText } from '../text.ts';
 import type { PageOfScripts } from './browser-page.ts';
 import { CrashNote } from './crash-note.ts';
 import type { OpenFrame } from './frame.ts';
@@ -169,7 +170,12 @@ export function createScripts(
   const waitingNow = () => {
     let waiting: ScriptsState['waiting'] = null;
     call(() => (waiting = writing?.storage.waiting?.() ?? null), '"waiting" of "storage"');
-    return (waiting as ScriptsState['waiting'])?.ids.length ? waiting : null;
+    const { ids, problem } = (waiting as ScriptsState['waiting']) ?? { ids: [], problem: null };
+    if (!ids.length) {
+      return null;
+    }
+    // A server has written the reason.
+    return { ids, problem: problem && (isShownText(problem) ? problem : { text: texts.noAnswer }) };
   };
 
   const stateNow = (): ScriptsState => {

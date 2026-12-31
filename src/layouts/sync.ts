@@ -1,5 +1,5 @@
 import type { Clock } from '../clock.ts';
-import type { ShownText } from '../text.ts';
+import { isShownText, type ShownText } from '../text.ts';
 import { sameJson } from '../json.ts';
 import { isTime } from '../time/is-time.ts';
 import { isObject } from '../tell-page.ts';
@@ -39,18 +39,23 @@ const isRow = (row: unknown): row is LayoutRow => {
   );
 };
 
+/** Many servers write null for a field that they leave out. */
+const isRefusal = (answer: object): answer is LayoutsRefused => (answer as Partial<LayoutsRefused>).refused != null;
+
 /** What a page answers is as untrusted as what is stored. */
 function rowsOf(
   answer: readonly LayoutAnswer[] | LayoutsRefused,
   isAnswer: (row: unknown) => boolean,
 ): readonly LayoutAnswer[] {
-  if (isObject(answer) && 'refused' in answer) {
+  if (isObject(answer) && 'refused' in answer && isShownText(answer.refused)) {
     throw new Refused(answer.refused);
   }
   if (Array.isArray(answer) && answer.every(isAnswer)) {
     return answer;
   }
-  throw new TypeError('layouts: the storage has to answer with a list of { id, rev, value, at }');
+  throw new TypeError(
+    'layouts: the storage has to answer with a list of { id, rev, value, at }, or { refused: { text } }',
+  );
 }
 
 /** Keeps the book of this browser and a storage outside of it the same. What is not sent yet is in the book, so nothing is lost with the page. */
@@ -191,7 +196,7 @@ export class LayoutSync {
     const asked = sent.map((row) => this.book.sending(row));
     const answers = rowsOf(
       await this.ask((call) => this.storage.save(sent.map(changeOf), call)),
-      (each) => isRow(each) || isObject((each as { refused?: unknown } | null)?.refused),
+      (each) => isObject(each) && (isRefusal(each) ? isShownText(each.refused) : isRow(each)),
     );
     if (this.isOver) {
       return;
@@ -202,7 +207,7 @@ export class LayoutSync {
       if (!answer) {
         throw new TypeError(`layouts: the storage has no answer for "${id}"`);
       }
-      if ('refused' in answer) {
+      if (isRefusal(answer)) {
         this.refused.set(id, { value, shown: answer.refused });
         this.book.refuse(row);
       } else {

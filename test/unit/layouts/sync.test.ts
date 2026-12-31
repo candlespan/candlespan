@@ -283,6 +283,8 @@ test('answers that make no sense change nothing, and are told once', async () =>
     null,
     'no',
     {},
+    { refused: 'Sign in' },
+    { refused: {} },
     [null],
     [{ id: 'a' }],
     [{ id: 5, rev: 1, at: 1, value: null }],

@@ -39,7 +39,7 @@ export interface FoundScripts {
   readonly left: readonly { readonly name: string; readonly problem: ShownText }[];
 }
 
-/** Of one file: characters as JSON, and scripts. */
+/** Of one file: bytes, and scripts. */
 const MOST_TEXT = 20_000_000;
 const MOST_SCRIPTS = 10_000;
 
@@ -82,9 +82,10 @@ export function exportScripts({ state }: Pick<Scripts, 'state'>, id?: ScriptId):
   const never = (Object.keys(unsaved) as ScriptId[]).filter((id) => !scripts.some((each) => each.id === id));
   const all = [...own.flatMap((each) => ofOne(each.id, each)), ...never.flatMap((id) => ofOne(id))];
   const files: ScriptsJson['scripts'][number][][] = [[]];
+  const utf8 = new TextEncoder();
   let size = 0;
   for (const each of all) {
-    const own = JSON.stringify(each).length + 1;
+    const own = utf8.encode(JSON.stringify(each)).length + 1;
     if (size + own > MOST_TEXT - 100 || files.at(-1)!.length === MOST_SCRIPTS) {
       files.push([]);
       size = 0;

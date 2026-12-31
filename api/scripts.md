@@ -380,6 +380,7 @@ export type ScriptRunAnswer = {
   readonly type: 'problem';
   readonly problem: ShownText;
   readonly line: number | null;
+  readonly ofInputs?: boolean | undefined;
 };
 export { StoredScript } from '@candlespan/scripts'
 export { SymbolInfo } from '@candlespan/core'

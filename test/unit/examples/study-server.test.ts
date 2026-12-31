@@ -114,6 +114,12 @@ test('a mistake of the script comes with its words, and colors with their bars',
     problem: { text: 'x is not defined' },
     again: 'bars',
   });
+  runApart.mockResolvedValueOnce({ type: 'problem', problem: { text: 'Too short' }, line: null, ofInputs: true });
+  expect(await study!.run(request, signal)).toEqual({
+    type: 'problem',
+    problem: { text: 'Too short' },
+    again: 'change',
+  });
   const list = <T>(value: T) => market.bars.slice(0, 50).map(() => value);
   runApart.mockResolvedValueOnce({
     type: 'values',

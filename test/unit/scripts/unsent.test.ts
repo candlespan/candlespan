@@ -1,15 +1,18 @@
 import { expect, test, vi } from 'vitest';
-import type { ScriptId, StoredScript, UnsavedText } from '../../../src/scripts/types.ts';
+import type { ScriptId, ScriptStorage, StoredScript, Trial, UnsavedText } from '../../../src/scripts/types.ts';
 import { ScriptWriting } from '../../../src/scripts/writing.ts';
 import { unsentIn } from '../../../src/storage/unsent.ts';
 import { BrowserTabs } from '../../helpers/scripts/browser-tabs.ts';
 import { RealRunner } from '../../helpers/scripts/real-runner.ts';
+import { barsOf } from '../../helpers/scripts/runs-setup.ts';
 import { stored } from '../../helpers/scripts/stored.ts';
 import { memoryStorage } from '../../helpers/storage/memory-storage.ts';
 import { FakeClock } from '../../helpers/fake-clock.ts';
 
 const settled = () => new Promise((resolve) => setTimeout(resolve));
 const one = stored({ id: 'script:one', source: 'one' });
+const symbol = { id: 'A1', name: 'ACME', tickSize: 0.01, timezone: 'UTC', intervals: [] };
+const trial: Trial = { bars: barsOf(5), complete: false, symbol, interval: '1m' };
 
 /** A browser, in which pages of one trader open and end. */
 function browser({ list = [] as StoredScript[], room = Infinity } = {}) {
@@ -21,6 +24,7 @@ function browser({ list = [] as StoredScript[], room = Infinity } = {}) {
   const begin = () => {
     const [errors, clock, own] = [[] as string[], new FakeClock(), tabs.open()];
     const changed = vi.fn<() => void>();
+    const save = vi.fn<ScriptStorage['save']>(async () => 'done');
     const writing = new ScriptWriting({
       clock,
       runner: new RealRunner(),
@@ -29,7 +33,7 @@ function browser({ list = [] as StoredScript[], room = Infinity } = {}) {
       unsent,
       tabs: own,
       changed,
-      storage: { load: async () => [], save: async () => 'done', remove: async () => 'done' },
+      storage: { load: async () => [], save, remove: async () => 'done' },
       storedOf: (id) => list.find((each) => each.id === id),
       put: (script) => void (list = [...list.filter(({ id }) => id !== script.id), script]),
       drop: (id) => void (list = list.filter((each) => each.id !== id)),
@@ -37,7 +41,7 @@ function browser({ list = [] as StoredScript[], room = Infinity } = {}) {
       report: (error) => void errors.push((error as Error).message),
     });
     writing.takeOver();
-    return { writing, errors, clock, changed, crash: () => tabs.end(own.tab) };
+    return { writing, errors, clock, changed, save, crash: () => tabs.end(own.tab) };
   };
   const page = async () => {
     const begun = begin();
@@ -123,6 +127,23 @@ test('the save went through, and the page ended before it knew: nothing is left 
   setList([{ ...one, versionId: 'v2', source: 'one, more' }]);
   next.writing.listed();
   expect([next.writing.unsaved, texts()]).toEqual([{}, []]);
+});
+
+test('the first save arrived, the page ended before it knew, and another device has saved since: nothing is stored over it', async () => {
+  const { page, setList } = browser();
+  const first = await page();
+  const id = first.writing.create('first');
+  first.writing.write(id, 'first, more');
+  first.crash();
+  const theirs = stored({ id, version: 2, versionId: 'v2', source: 'of the other device' });
+  setList([theirs]);
+  const { writing, save } = await page();
+  expect(await writing.save(id, trial)).toEqual({ type: 'newer', script: theirs });
+  expect(save).not.toHaveBeenCalled();
+  expect(writing.unsaved).toEqual({ [id]: { source: 'first, more', basedOn: null } });
+  // As a copy it can be stored.
+  const copy = writing.create('first, more');
+  expect(await writing.save(copy, trial)).toMatchObject({ type: 'saved', script: { id: copy, basedOn: null } });
 });
 
 test('after a sign out the texts stay for the next sign-in, and a look that is on its way takes nothing', async () => {

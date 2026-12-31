@@ -239,6 +239,28 @@ describe('not saved: the text stays', () => {
   });
 });
 
+test('a text that was made from nothing is not one of the version that is stored now', async () => {
+  const theirs = storedScript();
+  const { writing, save } = setup({ list: [theirs] });
+  // As "Undo" does after the trader has looked at the other version.
+  writing.write(theirs.id, 'mine', null);
+  expect(writing.unsaved).toEqual({ [theirs.id]: { source: 'mine', basedOn: null } });
+  expect(await writing.save(theirs.id, trial)).toEqual({ type: 'newer', script: theirs });
+  expect(save).not.toHaveBeenCalled();
+});
+
+test('what is discarded or written anew right after the press does not change what the text of the press was made from', async () => {
+  for (const next of [[null], [null, 'made from theirs']]) {
+    const theirs = storedScript();
+    const { writing, save } = setup({ list: [theirs] });
+    writing.write(theirs.id, 'mine', null);
+    const saving = writing.save(theirs.id, trial);
+    for (const source of next) writing.write(theirs.id, source);
+    expect(await saving).toEqual({ type: 'newer', script: theirs });
+    expect(save).not.toHaveBeenCalled();
+  }
+});
+
 test('an answer got lost: the next press finds its own text there, and that is saved', async () => {
   const before = storedScript({ id: 'script:one', source: 'before' });
   const mine = { ...before, versionId: 'mine', version: before.version + 1, source: sourceOf() };
@@ -254,6 +276,16 @@ test('an answer got lost: the next press finds its own text there, and that is s
     type: 'saved',
     script: { basedOn: 'mine', version: mine.version + 1 },
   });
+});
+
+test('an answer got lost, and the list has the text by now: what is typed on is made from that version', async () => {
+  const { writing, scripts } = setup();
+  const id = writing.create('mine');
+  const stored = storedScript({ id, source: 'mine' });
+  scripts.set(id, stored);
+  writing.write(id, sourceOf());
+  expect(writing.unsaved).toEqual({ [id]: { source: sourceOf(), basedOn: stored.versionId } });
+  expect(await writing.save(id, trial)).toMatchObject({ type: 'saved', script: { basedOn: stored.versionId } });
 });
 
 test('typing goes on while it is saved: the newer text stays, and is based on what was stored', async () => {
@@ -296,6 +328,36 @@ test('two saves of one script wait for each other', async () => {
   await Promise.all([writing.save(id, trial), writing.save(id, trial)]);
   const [[first], [second]] = save.mock.calls as [[StoredScript], [StoredScript]];
   expect([second.version, second.basedOn]).toEqual([2, first.versionId]);
+});
+
+test('another text is saved while the first save is on its way: it is made from what that has stored', async () => {
+  const { writing, save } = setup();
+  const id = writing.create('first');
+  const first = writing.save(id, trial);
+  writing.write(id, 'second');
+  expect((await Promise.all([first, writing.save(id, trial)])).map(({ type }) => type)).toEqual(['saved', 'saved']);
+  const [[one], [two]] = save.mock.calls as [[StoredScript], [StoredScript]];
+  expect([one.source, two.source, two.basedOn]).toEqual(['first', 'second', one.versionId]);
+  expect(writing.unsaved).toEqual({});
+});
+
+test('a text is saved while its script is deleted: it is a new one, made from nothing', async () => {
+  const before = storedScript({ source: 'a' });
+  const { writing, save, around } = setup({ list: [before] });
+  Object.assign(around.storage, { remove: async () => 'done' });
+  writing.write(before.id, 'ab');
+  const removed = writing.remove(before.id);
+  const saved = writing.save(before.id, trial);
+  expect([(await removed).type, (await saved).type]).toEqual(['removed', 'saved']);
+  expect(save.mock.calls[0]![0]).toMatchObject({ source: 'ab', basedOn: null });
+});
+
+test('a stored script without another text is saved once more, made from itself', async () => {
+  const before = storedScript({ source: 'a' });
+  const { writing, save } = setup({ list: [before] });
+  expect(await writing.save(before.id, trial)).toMatchObject({ type: 'saved' });
+  expect(save.mock.calls[0]![0]).toMatchObject({ source: 'a', basedOn: before.versionId });
+  await expect(writing.save('script:nobody', trial)).rejects.toThrow('there is no text');
 });
 
 test('the stored text again is no text that is not saved, and null goes back to it', () => {

@@ -94,17 +94,26 @@ export class ScriptWriting implements ScriptEditing {
     const before = this.unsaved[id];
     // With a version it was there, and has been deleted somewhere else: the next save says so.
     if (!before && !stored && !madeFrom) throw new RangeError(`scripts: there is no "${id}"`);
-    const basedOn = before ? before.basedOn : (madeFrom ?? stored!.versionId);
+    // null is an answer too: made from nothing, whatever is stored now.
+    // The text of before can be stored by now, as after a save whose answer was lost: this one is made from that version.
+    const isFromStored = before ? before.source === stored?.source : madeFrom === undefined;
+    const basedOn = isFromStored ? stored!.versionId : before ? before.basedOn : (madeFrom ?? null);
     // A save on its way can store another text, and then this one is the newer one.
     if (source === null || (!this.saves.has(id) && this.isStored(id, { source, basedOn }))) this.set(id, null);
     else if (source !== before?.source) this.set(id, { source, basedOn });
   }
 
   save(id: ScriptId, trial: Trial): Promise<SaveResult> {
-    // The text of the press, whatever is typed while an earlier save is on its way.
-    const source = this.unsaved[id]?.source ?? this.around.storedOf(id)?.source;
+    // The text of the press and what it was made from, whatever is typed while an earlier save is on its way.
+    const pressed = this.unsaved[id];
+    const source = pressed?.source ?? this.around.storedOf(id)?.source;
     if (typeof source !== 'string') return Promise.reject(new RangeError(`scripts: there is no text of "${id}"`));
-    return this.inTurn(id, () => this.saveNow(id, source, trial));
+    return this.inTurn(id, (before) => {
+      const stored = this.around.storedOf(id);
+      // Its own null counts: it was made from nothing, and does not know what is stored now.
+      const isOlder = pressed && before !== 'saved' && before !== 'removed';
+      return this.saveNow(id, { source, basedOn: isOlder ? pressed.basedOn : (stored?.versionId ?? null) }, trial);
+    });
   }
 
   async remove(id: ScriptId): Promise<RemoveResult> {
@@ -132,9 +141,10 @@ export class ScriptWriting implements ScriptEditing {
     return first < 0 ? [] : sorted.slice(first);
   }
 
-  /** Saves and deletes of one script wait for each other. */
-  private inTurn<T>(id: ScriptId, work: () => Promise<T>): Promise<T> {
-    const done = (this.saves.get(id) ?? Promise.resolve()).then(work, work).finally(() => {
+  /** Saves and deletes of one script wait for each other. `before`: what has come of the one before it. */
+  private inTurn<T>(id: ScriptId, work: (before?: string) => Promise<T>): Promise<T> {
+    const next = (result: unknown) => work((result as { readonly type?: string } | undefined)?.type);
+    const done = (this.saves.get(id) ?? Promise.resolve()).then(next, next).finally(() => {
       if (this.saves.get(id) !== done) return;
       this.saves.delete(id);
       const now = this.unsaved[id];
@@ -189,9 +199,8 @@ export class ScriptWriting implements ScriptEditing {
     return result;
   }
 
-  private async saveNow(id: ScriptId, source: string, trial: Trial): Promise<SaveResult> {
+  private async saveNow(id: ScriptId, text: UnsavedText, trial: Trial): Promise<SaveResult> {
     const stored = this.around.storedOf(id);
-    const text = { source, basedOn: this.unsaved[id]?.basedOn ?? stored?.versionId ?? null };
     const result = await this.asks<SaveResult>((saving, around) =>
       saving.saveScript({ id, text, stored, trial }, around),
     );
@@ -199,7 +208,7 @@ export class ScriptWriting implements ScriptEditing {
     const { script } = result;
     // What was typed meanwhile goes on from here.
     const now = this.unsaved[id];
-    if (now) this.keep(id, now.source === source ? null : { source: now.source, basedOn: script.versionId });
+    if (now) this.keep(id, now.source === text.source ? null : { source: now.source, basedOn: script.versionId });
     this.around.put(script);
     return result;
   }

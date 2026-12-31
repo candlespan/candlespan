@@ -6,7 +6,7 @@ import { nextFrame } from './chart-setup.ts';
 import { bar, mountDrawings, state } from './drawings-setup.ts';
 import { giveFinger } from './finger-setup.ts';
 import { view } from './hits-setup.ts';
-import { at, move } from './input-setup.ts';
+import { move } from './input-setup.ts';
 import { errors } from './modules-setup.ts';
 import { toucher } from './touch.ts';
 
@@ -88,12 +88,12 @@ test.describe('with a finger', () => {
     await start(page);
     const touch = await toucher(page, browserName);
     const before = await view(page);
-    await touch('start', [0, ...(await at(page, ...WAY[0]!))]);
+    await touch('start', [0, ...WAY[0]!]);
     for (const place of WAY.slice(1)) {
-      await touch('move', [0, ...(await at(page, ...place))]);
+      await touch('move', [0, ...place]);
     }
     await nextFrame(page);
-    await touch('end', [0, ...(await at(page, ...WAY.at(-1)!))]);
+    await touch('end', [0, ...WAY.at(-1)!]);
     expect(await state(page)).toEqual({ tool: null, points: 0 });
     expect(await view(page)).toEqual(before);
     await expectOnWay(page);

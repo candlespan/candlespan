@@ -239,6 +239,39 @@ test('an event with the focus that its source takes back gives it to the next on
   expect(await focused()).toEqual([left.at(-2), true]);
 });
 
+test('a long text of an event is scrolled with the keyboard, and a short one is no stop for it', async ({
+  page,
+  browserName,
+}) => {
+  const lines = (count: number) =>
+    Array.from({ length: count }, (_, i) => `Line ${i} of what the company says.`).join('\n');
+  await mountEvents(page, { source: [news(dayAt(2), { detail: lines(90) }), news(dayAt(4), { detail: lines(2) })] });
+  const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab'; // to buttons too
+  await click(page, await inRow(page, 2));
+  await expect(dialog(page).getByRole('heading', { name: 'A headline' })).toBeFocused();
+  const text = dialog(page).getByRole('region', { name: 'A headline' });
+  await expect(text).toHaveCSS('outline-style', 'none');
+  await page.keyboard.press(tab);
+  await expect(text).toBeFocused();
+  await expect(text).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('End');
+  const left = () => text.evaluate((each) => each.scrollHeight - each.clientHeight - each.scrollTop);
+  await expect.poll(left).toBeLessThan(5);
+  // In a corrected one that is short the focus is not lost, and then it is no stop any more.
+  await api(page, (events, source) => events.update({ source }), [
+    news(dayAt(2), { title: 'Another headline', detail: lines(2) }),
+    news(dayAt(4), { detail: lines(2) }),
+  ]);
+  await expect(dialog(page).getByRole('region', { name: 'Another headline' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await click(page, await inRow(page, 4));
+  await expect(dialog(page).getByRole('heading', { name: 'A headline' })).toBeFocused();
+  await expect(dialog(page)).toContainText('Line 1 of what');
+  await expect(dialog(page).getByRole('region')).toHaveCount(0);
+  await page.keyboard.press(tab);
+  await expect(dialog(page).getByRole('button', { name: 'Close' })).toBeFocused();
+});
+
 test('beside something else that can be pressed the trader is asked which one is meant', async ({ page }) => {
   await mountEvents(page, {}, {}, { line: 103 });
   const { x, y } = await placeOf(page, 4, 103);

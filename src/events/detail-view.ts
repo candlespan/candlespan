@@ -1,12 +1,13 @@
 import { FONT } from '../controls/button.ts';
 import { contentBox } from '../controls/content.ts';
-import { shielded } from '../controls/element.ts';
+import { focusedIn, shielded } from '../controls/element.ts';
+import { drawState } from '../controls/state.ts';
 import type { ModuleChart } from '../module-types.ts';
 import { popupContent } from './content.ts';
 import type { Placed } from './groups.ts';
 import type { AnyOptions } from './options.ts';
 import type { Scene } from './scene.ts';
-import { factsOf, noteOf, timeOf } from './words.ts';
+import { factsOf, noteOf, timeOf, titleOf } from './words.ts';
 
 const MUTED = 'var(--candlespan-muted-foreground)';
 
@@ -35,6 +36,18 @@ export function detailView(chart: ModuleChart, close: () => void): DetailView {
   const own = contentBox(chart, close);
   own.element.style.marginTop = '12px';
   element.append(own.element);
+  // Safari scrolls with keys only what has the focus. A text that is all there needs none.
+  let name = '';
+  const scrolls = () => {
+    if (element.scrollHeight > element.clientHeight) {
+      for (const [key, value] of Object.entries({ tabindex: '0', role: 'region', 'aria-label': name }))
+        element.setAttribute(key, value);
+    } else if (focusedIn(element) !== element)
+      for (const key of ['tabindex', 'role', 'aria-label']) element.removeAttribute(key);
+  };
+  const watchSize = new ResizeObserver(scrolls);
+  for (const each of [element, about, body, own.element]) watchSize.observe(each);
+  drawState(element, {});
   let written = '';
   let filled: { readonly by: AnyOptions['popup']; readonly event: string } | null = null;
   const clear = () => {
@@ -56,6 +69,8 @@ export function detailView(chart: ModuleChart, close: () => void): DetailView {
         timeOf(event, words),
         ...(note === null || !Number.isFinite(placed.time) ? [] : [note]),
       ];
+      name = looks.words(event) ?? titleOf(event, words);
+      if (element.hasAttribute('aria-label')) element.setAttribute('aria-label', name);
       own.element.style.display = popup ? 'block' : 'none';
       body.style.display = popup ? 'none' : 'block';
       const says = JSON.stringify(event);

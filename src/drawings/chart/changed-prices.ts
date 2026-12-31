@@ -2,6 +2,7 @@ import { isInterval } from '../../interval.ts';
 import type { Layer } from '../../module-types.ts';
 import { pricesSince, type LastBar } from '../../time/adjusted.ts';
 import { isObject } from '../../tell-page.ts';
+import { isTime } from '../stored-list.ts';
 import type { StoredDrawing } from '../types.ts';
 
 export type PricesNow = ReturnType<typeof pricesSince>;
@@ -11,7 +12,8 @@ export const WARNING = '#d9730d';
 
 const isBar = (bar: unknown): bar is LastBar =>
   isObject(bar) &&
-  [(bar as LastBar).time, (bar as LastBar).open].every(Number.isFinite) &&
+  isTime((bar as LastBar).time) &&
+  Number.isFinite((bar as LastBar).open) &&
   isInterval((bar as LastBar).interval);
 
 /** Whether the prices are still those of the time when something was drawn. */

@@ -1,5 +1,7 @@
 // A split changes all prices of the past. A drawing stays where it is, and says so.
 import { expect, test, vi } from 'vitest';
+import { ChangedPrices } from '../../../src/drawings/chart/changed-prices.ts';
+import { bar } from '../../helpers/bars.ts';
 import { DrawingChart } from '../../helpers/drawings/drawn.ts';
 import { LINE, TIMES } from '../../helpers/drawings/frames.ts';
 import { readColor } from '../../helpers/read-color.ts';
@@ -90,6 +92,23 @@ test.each([
   chart.host.kept.replace(JSON.parse(JSON.stringify({ person: { drawings: { all: [drawing] } } })))();
   chart.paint();
   expect([says(chart), chart.lines.length > 0, chart.errors]).toEqual([['unknown', 0], true, []]);
+});
+
+test('a bar of then with a time that no date can hold says nothing, also on the clock of New York', () => {
+  const chart = new DrawingChart();
+  const info = { ...chart.state.current.info!, timezone: 'America/New_York' };
+  const prices = new ChangedPrices();
+  prices.update({
+    bars: [bar(TIMES[0]!, 50)],
+    symbol: info,
+    interval: '1h',
+    complete: true,
+    changedFrom: 0,
+    waited: 0,
+  });
+  // Nanoseconds.
+  const lastBar = { time: 1.7e18, open: 50, interval: '1h' } as const;
+  expect(prices.since({ symbolId: 'ACME', lastBar })).toBe('unknown');
 });
 
 test('the drawings of the next symbol are not measured by the bars of the one before', async () => {

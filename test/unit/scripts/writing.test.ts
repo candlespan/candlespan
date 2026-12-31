@@ -410,6 +410,33 @@ test('another text is saved while the first save is on its way: it is made from 
   expect(writing.unsaved).toEqual({});
 });
 
+test('three saves in a row, and the second one is not stored: the third is made from what the first one has stored', async () => {
+  const { writing, save } = setup();
+  const id = writing.create('first');
+  save.mockResolvedValueOnce('done').mockRejectedValueOnce(new Error('no answer'));
+  const saved = ['second', 'third'].reduce(
+    (all, text) => (writing.write(id, text), [...all, writing.save(id, trial)]),
+    [writing.save(id, trial)],
+  );
+  expect((await Promise.all(saved)).map(({ type }) => type)).toEqual(['saved', 'failed', 'saved']);
+  const [[one], , [three]] = save.mock.calls as [[StoredScript], unknown, [StoredScript]];
+  expect(three).toMatchObject({ source: 'third', basedOn: one.versionId });
+  expect(writing.unsaved).toEqual({});
+});
+
+test('three saves in a row, and somebody else has saved after the first one: neither of the others takes the place of that text', async () => {
+  const before = storedScript();
+  const { writing, save } = setup({ list: [before] });
+  const theirs = storedScript({ versionId: 'theirs', version: 5, source: 'theirs' });
+  save.mockResolvedValueOnce('done').mockResolvedValueOnce({ newer: theirs });
+  const saved = ['first', 'second', 'third'].map((text) => {
+    writing.write(before.id, text);
+    return writing.save(before.id, trial);
+  });
+  expect((await Promise.all(saved)).map(({ type }) => type)).toEqual(['saved', 'newer', 'newer']);
+  expect(save).toHaveBeenCalledTimes(2);
+});
+
 test('a text is saved while its script is deleted: it is a new one, made from nothing', async () => {
   const before = storedScript({ source: 'a' });
   const { writing, save, around } = setup({ list: [before] });

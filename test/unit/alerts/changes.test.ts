@@ -185,6 +185,14 @@ test('after the end every open write ends, and its answer changes nothing', asyn
   expect([made.is, requests[0]!.signal.aborted, clock.waiting, list.alerts]).toEqual([texts.otherList, true, 0, []]);
 });
 
+test('a write that was refused at the end in the same moment is never sent', async () => {
+  const { changes, requests, follow, at } = await changesWith({ alerts: [alertAt(1)] });
+  const removed = follow(changes.remove(at('at-1')));
+  changes.end();
+  await settle();
+  expect([removed.is, requests]).toEqual([texts.otherList, []]);
+});
+
 test('what was saved is waited for while the list is behind, and after 30 seconds the trader is not asked to do it again', async () => {
   for (const isLate of [false, true]) {
     const { changes, requests, server, follow, pass, at } = await changesWith({ alerts: [alertAt(1)] });

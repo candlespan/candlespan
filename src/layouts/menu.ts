@@ -48,6 +48,7 @@ export function layoutsMenu(
     return new Intl.DateTimeFormat(state.language.locale, {
       ...(!isToday && { dateStyle: 'medium' }),
       timeStyle: 'short',
+      calendar: 'gregory', // as on the time axis
     }).format(time);
   };
 

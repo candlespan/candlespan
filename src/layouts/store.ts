@@ -283,8 +283,9 @@ export class Layouts implements LayoutStore {
     this.known = this.book.change(this.openId!, withChart(before), withChart(now, opens)) as StoredLayout;
   }
 
+  /** Also while no layout is open: a trader who has set nothing yet has a place too. */
   private moved(chart: string, { symbol, interval, barWidth }: ChartState): void {
-    if (this.openId) this.writeTab(`place/${this.openId}/${chart}`, JSON.stringify({ symbol, interval, barWidth }));
+    this.writeTab(`place/${this.openId}/${chart}`, JSON.stringify({ symbol, interval, barWidth }));
   }
 
   // What comes from another tab or device.
@@ -352,7 +353,7 @@ export class Layouts implements LayoutStore {
     this.known = this.layout(id);
     this.visited = [...this.visited.filter((each) => each !== id), ...(id ? [id] : [])];
     this.writeTab(OPEN, id);
-    if (id) for (const [chart, to] of this.charts) this.moved(chart, to.state());
+    for (const [chart, to] of this.charts) this.moved(chart, to.state());
   }
 
   /** All charts get what this layout has. */

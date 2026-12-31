@@ -19,6 +19,24 @@ test('the first change makes a layout with all charts, and a page that opens lat
   expect(heightOf(next.chart('main'))).toBe(0.4);
 });
 
+test('a trader who has only looked around is at the same place after a reload', () => {
+  const tab = browserHere().tab();
+  const { store, chart } = pageOf(tab);
+  expect(store.last('main')).toBeNull();
+  const main = chart('main');
+  main.go({ symbol: 'ZETA', interval: '1D' });
+  expect(store.state.layouts).toEqual([]);
+  expect(pageOf(tab).store.last('main')).toEqual({ symbol: 'ZETA', interval: '1D' });
+
+  // The first layout takes it over, and what is seen in there does not count without it.
+  main.set(volume(0.4));
+  main.go({ interval: '5m' });
+  expect(pageOf(tab).store.last('main')).toEqual({ symbol: 'ZETA', interval: '5m' });
+  store.remove(store.state.open!);
+  main.go({ interval: '1h' });
+  expect([store.state.open, pageOf(tab).store.last('main')]).toEqual([null, { symbol: 'ZETA', interval: '1h' }]);
+});
+
 test('another layout: its settings and its interval, and the symbol on the screen stays', () => {
   const { store, chart } = pageOf(browserHere().tab());
   const main = chart('main');
@@ -168,9 +186,10 @@ test('what a chart has kept before there were layouts is the start, until there 
   const main = chart('main');
   expect([main.at, heightOf(main)]).toEqual([{ symbol: 'OLD', interval: '4h' }, 0.7]);
   main.set({ layout: { levels: { width: 5 } } });
+  main.go({ symbol: 'ZETA' });
   store.remove(store.state.open!);
   const next = pageOf(browser.tab()).chart('main');
-  expect([next.at.symbol, heightOf(next)]).toEqual(['ACME', undefined]);
+  expect([next.at.symbol, heightOf(next)]).toEqual(['ZETA', undefined]);
 });
 
 test('one of a newer version is in the list and cannot be opened, and junk is not there', () => {

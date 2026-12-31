@@ -178,6 +178,8 @@ export class ChartDrawings {
 
   listChanged(): void {
     this.together(() => {
+      // The page has fixed them in the middle of one, and its last point could not be stored.
+      if (!this.canChange) this.byHand?.end();
       if (this.selected !== null && !this.hasTool(this.selected)) this.select(null);
     });
   }

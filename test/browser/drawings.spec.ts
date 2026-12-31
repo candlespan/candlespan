@@ -162,3 +162,20 @@ test.describe('with a finger', () => {
     expect(await lines(page)).toEqual([]);
   });
 });
+
+test('the page fixes the drawings in the middle of a line: it ends there, and they go on once they are free', async ({
+  page,
+}) => {
+  await mountDrawings(page);
+  const fix = (fixed: string[]) => page.evaluate((fixed) => window.chart.chart.update({ fixed }), fixed);
+  await button(page).click();
+  await click(page, 300, 300);
+  await fix(['drawings.all']);
+  await expect(button(page)).toBeHidden();
+  await click(page, 500, 200);
+  await fix([]);
+  expect([await lines(page), await state(page), await errors(page)]).toEqual([[], { tool: null, points: 0 }, []]);
+  await button(page).click();
+  await drag(page, [300, 300], [500, 200]);
+  expect(await lines(page)).toHaveLength(1);
+});

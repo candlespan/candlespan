@@ -5,6 +5,7 @@ import { intervalMs } from '../interval.ts';
 import type { PageLife } from '../page-life.ts';
 import { because, isObject } from '../tell-page.ts';
 import type { Bar, Datafeed, Interval, SymbolInfo } from '../types.ts';
+import { isSamePrice } from './crossing.ts';
 import { isNumber } from './read.ts';
 import { LIMIT, POLL } from './source.ts';
 import type { Alert, Fired } from './types.ts';
@@ -17,6 +18,7 @@ export interface StreamParts {
   /** As the chart has asked for it. */
   readonly symbol: string;
   readonly id: string;
+  readonly tickSize: number;
   readonly interval: Interval;
   readonly clock: Clock;
   /** Unix milliseconds. Goes on while the device sleeps. */
@@ -57,7 +59,7 @@ const isBar = (bar: unknown): bar is Bar => {
  * with the one before, and a break ends that: no connection, sleep, or bars that never came.
  */
 export function streamOf(parts: StreamParts): Stream {
-  const { datafeed, symbol, id, interval, clock, wall, page, crossed, fire, changed, report } = parts;
+  const { datafeed, symbol, id, tickSize, interval, clock, wall, page, crossed, fire, changed, report } = parts;
   const controller = new AbortController();
   const { signal } = controller;
   let last = parts.first;
@@ -103,11 +105,11 @@ export function streamOf(parts: StreamParts): Stream {
     } catch {
       return true;
     }
-    const isFlat = ({ open, high, low, close }: Bar) =>
-      [open, high, low, close].every((price) => price === before.close);
+    const isSame = (price: number) => isSamePrice(price, before.close, tickSize);
+    const isFlat = ({ open, high, low, close }: Bar) => [open, high, low, close].every(isSame);
     if (bars.length >= PAGE && bars[0]!.time > before.time) return false;
     return bars.every((bar) =>
-      bar.time === before.time ? bar.close === before.close : bar.time < before.time || bar.time >= next || isFlat(bar),
+      bar.time === before.time ? isSame(bar.close) : bar.time < before.time || bar.time >= next || isFlat(bar),
     );
   };
 

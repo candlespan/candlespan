@@ -191,3 +191,14 @@ test('a mistake of the page is reported to the page, and not read by the trader'
   expect(chart.said()).toContain('Not saved');
   expect(chart.errors).toEqual([`alerts: "when" must be one of 'down'`]);
 });
+
+test('the form says that the price is there already, also when it has a float error', async () => {
+  const chart = await chartWith({ source: plainServer([]).source });
+  await chart.show('MSFT', 57 * 0.01);
+  chart.api.create({ symbolId: 'MSFT', price: 0.57 });
+  expect(chart.said()).toContain('Already at this price');
+  const input = chart.input('Price');
+  input.value = '0.58';
+  input.fire('input');
+  expect(chart.said()).not.toContain('Already at this price');
+});

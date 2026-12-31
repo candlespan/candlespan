@@ -81,6 +81,24 @@ test('half of the day of then is loaded', () => {
   ]);
 });
 
+test('an hour that the clock of the exchange shows twice in autumn is two bars', () => {
+  const first = at('2026-11-01T05:00Z');
+  const bars = [100, 50, 50].map((price, i) => ({
+    time: first + i * HOUR,
+    open: price,
+    high: price,
+    low: price,
+    close: price,
+  }));
+  const opens = (open: number, hour: number) => since({ time: first + hour * HOUR, interval: '1h', open }, bars, '1h');
+  expect([opens(100, 0), opens(50, 0), opens(100, 1), opens(50, 1)]).toEqual(['same', 'changed', 'changed', 'same']);
+  const quarters = Array.from({ length: 16 }, (_, i) => {
+    const price = 100 + 10 * i;
+    return { time: first + (i * HOUR) / 4, open: price, high: price, low: price, close: price };
+  });
+  for (const { time, open } of quarters) expect(since({ time, interval: '15m', open }, quarters, '15m')).toBe('same');
+});
+
 test('a week is the same one, whatever day it is stamped with', () => {
   const bars = days('2026-02-02', 12, 7 * DAY);
   for (const day of ['2026-03-08', '2026-03-10'])

@@ -38,8 +38,10 @@ export function pricesSince(
     complete,
   }: { readonly interval: Interval; readonly timezone: string; readonly complete: boolean },
 ): 'same' | 'changed' | 'unknown' {
-  const then = periodOf(lastBar.time, lastBar.interval, timezone);
-  const at = (index: number) => periodOf(bars[index]!.time, interval, timezone);
+  // Only a day needs the clock of the exchange. In autumn that clock shows an hour twice, and these are two bars.
+  const zone = isCalendarInterval(interval) || isCalendarInterval(lastBar.interval) ? timezone : 'UTC';
+  const then = periodOf(lastBar.time, lastBar.interval, zone);
+  const at = (index: number) => periodOf(bars[index]!.time, interval, zone);
   const first = countFirst(bars.length, (index) => at(index).end <= then.start);
   let [low, high] = [Infinity, -Infinity];
   for (let i = first; i < bars.length && at(i).start < then.end; i++) {

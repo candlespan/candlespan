@@ -1,6 +1,6 @@
 // A module takes every press on the plot. What ends that is in point-input-ends.spec.ts.
 import { expect, test } from '@playwright/test';
-import { confirmLive, nextFrame, noWebGl, open, recordTexts } from './chart-setup.ts';
+import { confirmLive, nextFrame, recordTexts } from './chart-setup.ts';
 import { heightOf, view } from './hits-setup.ts';
 import { drag, layout, move, shown, wheel } from './input-setup.ts';
 import { errors } from './modules-setup.ts';
@@ -205,21 +205,6 @@ test('input: false from the start: "input" after the call, and nothing is taken'
   await page.evaluate(() => window.chart.chart.update({ input: undefined }));
   await click(page, 300, y);
   expect(await under(page)).toEqual(['press line']);
-});
-
-test('a chart that cannot draw: the input hears "input" after the call', async ({ page }) => {
-  await noWebGl(page);
-  await open(page);
-  const heard = await page.evaluate(async () => {
-    const taker = window.harness.inputTaker({ atOnce: true });
-    window.chart = window.harness.mount({ chart: { modules: [taker] } });
-    const during = [...taker.heard];
-    await Promise.resolve();
-    taker.cross({ index: 1, value: 1 });
-    taker.end();
-    return [during, taker.heard];
-  });
-  expect(heard).toEqual([[], ['cancel input']]);
 });
 
 test('nothing of this ends it: a reload, a new bar, a theme, a language, another size, an option, another list with it in it', async ({

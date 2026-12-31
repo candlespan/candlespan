@@ -2,7 +2,7 @@
 import { expect, type Page } from '@playwright/test';
 import type { SettingsApi, VolumeSettings } from '../../src/volume.ts';
 import type {} from './angular-page.ts';
-import { nextFrame, noWebGl } from './chart-setup.ts';
+import { nextFrame } from './chart-setup.ts';
 import type {} from './modules-setup.ts';
 import { button, testContent } from './wrapper-content.ts';
 import { testLife } from './wrapper-life.ts';
@@ -266,8 +266,7 @@ function testAll(hasZone: boolean, open: (page: Page) => Promise<void>): void {
     ]);
   });
 
-  test('the state is there from the start, also without WebGL2, and gone with the chart', async ({ page }) => {
-    await noWebGl(page);
+  test('the state is there from the start, and gone with the chart', async ({ page }) => {
     await open(page);
     const result = await page.evaluate(() => {
       const { angular } = window;
@@ -297,9 +296,9 @@ function testAll(hasZone: boolean, open: (page: Page) => Promise<void>): void {
       );
       texts.push(box.querySelector('p')!.textContent);
       angular.act(() => isShown.set(false));
-      return { texts, gone: [last.chart(), last.state()], calls: datafeed.calls, changes };
+      return { texts, gone: [last.chart(), last.state()], changes };
     });
-    expect(result).toEqual({ texts: ['failed true'], gone: [null, null], calls: [], changes: [] });
+    expect(result).toEqual({ texts: ['loading true'], gone: [null, null], changes: [] });
   });
 
   test('an error that comes later in a panel costs only the panel, and one in a handler of an event nothing', async ({

@@ -372,31 +372,6 @@ async function check(
   }
 }
 
-/** A chart that cannot draw never calls onChange, so the page has to read `chart.state`. */
-async function checkWithoutWebGL({ name, directory, path = '/' }: Target): Promise<void> {
-  const server = await serve(directory);
-  const browser = await chromium.launch({ args: [...ARGS, '--disable-gpu', '--disable-software-rasterizer'] });
-  try {
-    const page = await browser.newPage();
-    await fakeBinance(page);
-    await page.goto(server.url + path);
-    const reason = 'WebGL2 is not available in this browser';
-    await expect(page.getByRole('status').first()).toHaveText('Failed');
-    await expect(page.getByRole('alert')).toHaveText(reason);
-    // Another symbol does not help, so the reason stays.
-    await page.getByLabel('Symbol').selectOption('ETHUSDT');
-    await expect(page.locator('[aria-roledescription=chart]')).toContainText(reason);
-    await expect(page.getByRole('status').first()).toHaveText('Failed');
-    await expect(page.getByRole('alert')).toHaveText(reason);
-    console.log(`ok ${name} without WebGL2`);
-  } catch (error) {
-    throw new Error(`${name} without WebGL2: ${(error as Error).message}`, { cause: error });
-  } finally {
-    await browser.close();
-    server.close();
-  }
-}
-
 // The fixture answers all requests, but a preconnect is none and would reach the real server.
 const ARGS = ['--host-resolver-rules=MAP *.binance.vision ~NOTFOUND'];
 const started = Date.now();
@@ -408,18 +383,22 @@ checkSplit();
 console.log(`built in ${Math.round((Date.now() - started) / 1000)} s`);
 
 const browser = await chromium.launch({ args: ARGS });
+const withoutWebGl = await chromium.launch({ args: [...ARGS, '--disable-gpu', '--disable-software-rasterizer'] });
 try {
+  const page = await withoutWebGl.newPage();
+  const context = await page.evaluate(() => document.createElement('canvas').getContext('webgl2'));
+  assert.equal(context, null, 'the browser that should have no WebGL2 has it');
   // Three at a time.
   for (let i = 0; i < TARGETS.length; i += 3) {
     const targets = TARGETS.slice(i, i + 3);
     const results = await Promise.allSettled([
       ...targets.map((each) => check(browser, each)),
-      ...targets.map(checkWithoutWebGL),
+      ...targets.map((each) => check(withoutWebGl, { ...each, name: `${each.name} without WebGL2` })),
     ]);
     const failed = results.flatMap((result) => (result.status === 'rejected' ? [result.reason as Error] : []));
     if (failed.length) throw new AggregateError(failed, failed.map((error) => error.message).join('\n\n'));
   }
 } finally {
-  await browser.close();
+  await Promise.all([browser.close(), withoutWebGl.close()]);
 }
 console.log(`examples passed in ${Math.round((Date.now() - started) / 1000)} s`);

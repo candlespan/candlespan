@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 import type { ChartModule } from '../../src/module-types.ts';
 import type { Bar, ChartState } from '../../src/types.ts';
-import { expectCandles, mount, nextFrame, noWebGl, open } from './chart-setup.ts';
+import { expectCandles, mount, nextFrame, open } from './chart-setup.ts';
 import { errors, rows } from './modules-setup.ts';
 
 for (const own of [false, true]) {
@@ -58,18 +58,6 @@ for (const own of [false, true]) {
     });
   });
 }
-
-test('a price is not rounded either in a chart that cannot draw', async ({ page }) => {
-  await noWebGl(page);
-  await open(page);
-  const texts = await page.evaluate(() => {
-    const module = window.harness.study();
-    window.harness.mount({ chart: { modules: [module] } });
-    const { main, addPane } = module.seen.chart!;
-    return [main.format(1.0847), addPane().format(1.0847)];
-  });
-  expect(texts).toEqual(['1.0847', '1.0847']);
-});
 
 for (const bars of [120, 1000]) {
   test(`a layer shows the state that a reload ends in, also without a new price, ${bars} bars`, async ({ page }) => {

@@ -341,6 +341,7 @@ corner of the pane, and what is outside of the pane is cut off.
 - Labels on the axis lie above each other in the same order. Half of a number can be read as another one, so where labels meet, only the one on top has a text: the later one, or the last price. A value that must be readable in any case belongs into the legend too. With `priceAxis: false` there are no labels, and none in a pane that is lower than 18 pixels.
 - A color is any CSS color except `var(...)`. `opacity`, 0 to 1 and by default 1, goes on top of the alpha of the color. A candle needs an opaque one, or its wick can be seen through the body. A color that cannot be read and another opacity are errors, see [When a module fails](#when-a-module-fails).
 - Pieces of a line in one color that follow each other are painted as one line. Where they cross, a translucent color does not get darker.
+- Your layer needs nothing for a browser without WebGL2. The same painter draws on a [2D canvas](../README.md#browsers) there, with the same rules.
 
 ## In the place of the candles
 
@@ -657,7 +658,7 @@ Nothing else does: another interval, a hidden page, a second finger or a pointer
 that the browser takes away end only what is pressed or dragged, and a new price, a reload or a
 theme not even that.
 
-- **`cancel` comes after `takeInput` has returned**, also when nobody can take the input: with `input: false` of the page, or in a browser without WebGL.
+- **`cancel` comes after `takeInput` has returned**, also when nobody can take the input, with `input: false` of the page.
 - `at.value` has all digits. A price for an order has to be on a tick, see `movableLevel` above.
 - Only the plot of the main pane is yours. A press on an axis or in another pane is for the chart, and so are the wheel, two fingers and the keys.
 - Buttons and elements over the plot let every press through as long as it is on. What stands there to be read can still be read.

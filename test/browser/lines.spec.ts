@@ -139,13 +139,13 @@ test('the page never shines through, wherever lines and translucent shapes are',
 });
 
 for (const failure of ['throws', 'loses the context'] as const) {
-  test(`a draw that ${failure} in the middle of a line shows nothing and leaves the next chart right`, async ({
+  test(`a draw that ${failure} in the middle of a line leaves no half of it, and the next chart right`, async ({
     page,
   }) => {
     await exposeContext(page);
     await open(page);
     const { before, broken, after } = await page.evaluate(async (failure) => {
-      const { createWebGlRenderer, pane, painted } = window.harness;
+      const { createWebGlRenderer, onCanvas, pane, painted } = window.harness;
       const renderer = createWebGlRenderer();
       const gl = (window as unknown as Shared).sharedContext;
       const extension = gl.getExtension('WEBGL_lose_context')!;
@@ -159,7 +159,7 @@ for (const failure of ['throws', 'loses the context'] as const) {
       const before = picture();
 
       const original = gl.drawArraysInstanced;
-      const broken: { message: string; painted: number }[] = [];
+      const broken: { message: string; painted: number; isWhole: boolean }[] = [];
       // At the first, second and third draw call: the rectangle and both steps of the line.
       for (const at of [1, 2, 3]) {
         const restored = new Promise<void>((resolve) => renderer.onRestore(resolve));
@@ -174,16 +174,23 @@ for (const failure of ['throws', 'loses the context'] as const) {
           original.apply(gl, args);
           extension.loseContext();
         };
-        const { painter, show, canvas } = pane(60, 60);
-        painter.rect(0, 0, 60, 60, 'red');
-        painter.line([0, 0, 30, 60, 60, 0], 20, 'rgba(0, 0, 255, 0.9)');
+        const scene = () => {
+          const made = pane(60, 60);
+          made.painter.rect(0, 0, 60, 60, 'red');
+          made.painter.line([0, 0, 30, 60, 60, 0], 20, 'rgba(0, 0, 255, 0.9)');
+          return made;
+        };
+        const { show, canvas } = scene();
+        const whole = scene();
+        whole.show(onCanvas);
         let message = '';
         try {
           show(renderer);
         } catch (error) {
           message = (error as Error).message;
         }
-        broken.push({ message, painted: painted(canvas) });
+        const isWhole = canvas.toDataURL() === whole.canvas.toDataURL();
+        broken.push({ message, painted: painted(canvas), isWhole });
         gl.drawArraysInstanced = original;
         if (failure === 'loses the context') {
           await lost;
@@ -193,8 +200,12 @@ for (const failure of ['throws', 'loses the context'] as const) {
       }
       return { before, broken, after: picture() };
     }, failure);
-    const message = failure === 'throws' ? 'boom' : expect.stringContaining('lost its graphics context');
-    expect(broken).toEqual([1, 2, 3].map(() => ({ message, painted: 0 })));
+    // Without the context the whole picture is drawn on the canvas itself.
+    const expected =
+      failure === 'throws'
+        ? { message: 'boom', painted: 0, isWhole: false }
+        : { message: '', painted: 3600, isWhole: true };
+    expect(broken).toEqual([1, 2, 3].map(() => expected));
     expect(after).toBe(before);
   });
 }

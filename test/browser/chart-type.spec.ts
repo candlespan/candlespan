@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { Layer, ModuleChart } from '../../src/module-types.ts';
 import type { BlocksOptions } from '../helpers/blocks.ts';
-import { colored, control, expectCandles, mount, nextFrame, noWebGl, open, recordTexts } from './chart-setup.ts';
+import { colored, control, expectCandles, mount, nextFrame, open, recordTexts } from './chart-setup.ts';
 import { layout, move, ready } from './input-setup.ts';
 import { errors, picture, rows } from './modules-setup.ts';
 
@@ -429,23 +429,4 @@ test('the name of a derived type stands under the prices, also without a legend,
   await expect(page.locator('[data-part=message]')).toContainText('No data');
   await nextFrame(page);
   expect([await rows(page), await chartType(page)]).toEqual([[], 'blocks']);
-});
-
-test('without WebGL2: state.chartType is the chosen one, and no name', async ({ page }) => {
-  await noWebGl(page);
-  await open(page);
-  const types = await page.evaluate(() => {
-    window.types = window.harness.blocks({ derived: true });
-    window.chart = window.harness.mount({ chart: { modules: [window.types] } });
-    const { chart } = window.chart;
-    const before = chart.state.chartType;
-    window.types.seen.chart!.setType(null);
-    return [before, chart.state.chartType];
-  });
-  expect(types).toEqual(['blocks', 'candles']);
-  await page.evaluate(() =>
-    window.types.seen.chart!.setType({ id: 'b', name: 'B', derived: true, layer: { draw() {} } }),
-  );
-  await nextFrame(page);
-  expect([await rows(page), await chartType(page)]).toEqual([[], 'b']);
 });

@@ -163,12 +163,8 @@ export const ko: Language = Object.freeze({
     chart: '차트',
     '{module}: error': '{module}: 오류',
     '{module}: loading': '{module}: 불러오는 중',
-    'WebGL2 is not available in this browser': '이 브라우저는 WebGL2를 지원하지 않습니다',
     'Cannot draw the chart: {reason}': '차트를 그릴 수 없습니다: {reason}',
     'unknown reason': '알 수 없는 이유',
-    'the browser lost its graphics context. If the chart does not come back, reload the page':
-      '브라우저의 그래픽 컨텍스트가 끊어졌습니다. 차트가 다시 나타나지 않으면 페이지를 새로고침하세요',
-    'the graphics driver rejected the shader': '그래픽 드라이버가 셰이더를 거부했습니다',
     'the chart is too large for this browser': '이 브라우저에서 표시하기에는 차트가 너무 큽니다',
     Trades: '체결',
     Dividends: '배당',

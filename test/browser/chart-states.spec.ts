@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
   colored,
+  confirmLive,
+  control,
   countFrames,
   expectCandles,
   exposeContext,
@@ -8,6 +10,7 @@ import {
   loseContext,
   mount,
   nextFrame,
+  noWebGl,
   open,
   restoreContext,
 } from './chart-setup.ts';
@@ -190,39 +193,16 @@ test('context loss', async ({ page }) => {
 });
 
 test('no WebGL2', async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.assign(window, { noWebGl: true });
-    for (const { prototype } of [HTMLCanvasElement, OffscreenCanvas as unknown as typeof HTMLCanvasElement]) {
-      const original = prototype.getContext;
-      prototype.getContext = function (this: HTMLCanvasElement, ...args: Parameters<typeof original>) {
-        return (window as unknown as { noWebGl: boolean }).noWebGl && args[0] === 'webgl2'
-          ? null
-          : original.apply(this, args);
-      } as typeof original;
-    }
-  });
+  await noWebGl(page);
   await mount(page);
-  await expect(page.locator('[data-part=message]')).toContainText('WebGL2 is not available');
-  await expect(page.getByRole('button', { name: 'Retry' })).toBeHidden();
-  expect(await page.evaluate(() => [window.chart.errors.map((e) => e.code), window.chart.feed.calls])).toEqual([
-    ['webgl-unavailable'],
-    [],
-  ]);
-  const left = await page.evaluate(() => {
-    const { chart, box } = window.chart;
-    chart.update({ symbol: 'MSFT' });
-    chart.destroy();
-    chart.destroy();
-    return box.childNodes.length;
-  });
-  expect(left).toBe(0);
-
-  // The failure is not remembered.
-  await page.evaluate(() => {
-    Object.assign(window, { noWebGl: false });
-    window.chart = window.harness.mount();
-  });
   await expectCandles(page);
+  await confirmLive(page);
+  await control(page, 'setCrosshair', { x: 300, y: 200 });
+  const before = await page.evaluate(() => window.chart.canvas('base').toDataURL());
+  await control(page, 'panBy', 100, 0);
+  expect((await page.evaluate(() => window.chart.canvas('base').toDataURL())) === before).toBe(false);
+  await expectCandles(page);
+  expect(await page.evaluate(() => [window.chart.chart.state.status, window.chart.errors])).toEqual(['ready', []]);
 });
 
 test('destroy', async ({ page }) => {

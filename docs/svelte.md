@@ -1,7 +1,7 @@
 # Svelte
 
 Candlespan is an open source candlestick chart library, and `@candlespan/svelte` is its Svelte
-attachment. It puts a chart of live prices, drawn with WebGL2, into an element of your component. When something changes that its options read, the chart that runs gets it. It needs
+attachment. It puts a chart of live prices into an element of your component, drawn with WebGL2, or on a [2D canvas](../README.md#browsers) in a browser without it. When something changes that its options read, the chart that runs gets it. It needs
 Svelte 5.32 or newer, which your app has already. No other package needs Svelte.
 
 The package is [on npm](https://www.npmjs.com/package/@candlespan/svelte), and its [API](https://candlespan.com/api/svelte/)
@@ -344,4 +344,3 @@ The answers here are about the Svelte code around it.
 
 - **No height.** With `min-height` alone the chart has none, and the console says so. [Height](embedding.md#height) shows what to write, also in a flex column.
 - **An option that the chart refuses**, for example an unknown `timezone` or an empty `symbol`. This is an error of the component. A [`<svelte:boundary>`](https://svelte.dev/docs/svelte/svelte-boundary) around it takes the component away and shows what you have for that. Without one the error is in the console, and the chart stays as it was until the options are good again. An option with a wrong name is refused too, and TypeScript does not find that one inside of a function. If the symbol is not known yet, leave the element out with `{#if symbol}`: without it nobody calls `getOptions`.
-- **No WebGL2.** The chart says "WebGL2 is not available in this browser" then. It needs a [newer browser](../README.md#browsers), or one with hardware acceleration turned on.

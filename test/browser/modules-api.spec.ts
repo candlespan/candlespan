@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { ChartState } from '../../src/types.ts';
 import type { Counter } from '../helpers/counter.ts';
-import { colored, confirmLive, expectCandles, mount, mountReporting, nextFrame, noWebGl, open } from './chart-setup.ts';
+import { colored, confirmLive, expectCandles, mount, mountReporting, nextFrame, open } from './chart-setup.ts';
 import { errors } from './modules-setup.ts';
 
 type Counters = Readonly<Record<string, Counter | undefined>>;
@@ -11,64 +11,58 @@ const shownMessage = (page: Page) => page.locator('[data-part=message] > div').t
 
 const state = (page: Page) => page.evaluate(() => window.chart.chart.state);
 
-for (const webGl of [true, false]) {
-  const where = webGl ? '' : ', without WebGL2 too';
-
-  test(`an API is there right after createChart, and gone with its module${where}`, async ({ page }) => {
-    if (!webGl) await noWebGl(page);
-    await open(page);
-    const result = await page.evaluate(() => {
-      const { harness } = window;
-      const module = harness.counter();
-      const { chart } = harness.mount({ chart: { modules: [harness.study(), module] } });
-      const modules = chart.modules as Counters;
-      const kept = modules.counter!;
-      const results: unknown[] = [Object.keys(modules), kept.add(5), chart.modules === modules];
-      chart.update({ modules: [module] });
-      results.push(modules.counter === kept);
-      const next = harness.counter();
-      chart.update({ modules: [next] });
-      results.push(modules.counter === kept, kept.add(6), modules.counter!.add(7));
-      const last = modules.counter!;
-      chart.destroy();
-      results.push(last.add(8), Object.keys(modules));
-      return { results, calls: [module.seen.calls, next.seen.calls], cleaned: module.seen.cleaned };
-    });
-    expect(result).toEqual({
-      results: [['counter'], 1, true, true, false, undefined, 1, undefined, []],
-      calls: [[5], [7]],
-      cleaned: 1,
-    });
+test('an API is there right after createChart, and gone with its module', async ({ page }) => {
+  await open(page);
+  const result = await page.evaluate(() => {
+    const { harness } = window;
+    const module = harness.counter();
+    const { chart } = harness.mount({ chart: { modules: [harness.study(), module] } });
+    const modules = chart.modules as Counters;
+    const kept = modules.counter!;
+    const results: unknown[] = [Object.keys(modules), kept.add(5), chart.modules === modules];
+    chart.update({ modules: [module] });
+    results.push(modules.counter === kept);
+    const next = harness.counter();
+    chart.update({ modules: [next] });
+    results.push(modules.counter === kept, kept.add(6), modules.counter!.add(7));
+    const last = modules.counter!;
+    chart.destroy();
+    results.push(last.add(8), Object.keys(modules));
+    return { results, calls: [module.seen.calls, next.seen.calls], cleaned: module.seen.cleaned };
   });
-
-  test(`ready waits for the last lazy module${where}`, async ({ page }) => {
-    if (!webGl) await noWebGl(page);
-    await open(page);
-    const result = await page.evaluate(async () => {
-      const { harness } = window;
-      const arrivals: (() => void)[] = [];
-      const lazy = (name: string) => () =>
-        new Promise<ReturnType<typeof harness.counter<string>>>((resolve) => {
-          arrivals.push(() => resolve(harness.counter(name)));
-        });
-      const { chart } = harness.mount({ chart: { modules: [lazy('a'), harness.counter('b'), lazy('c')] } });
-      let apis: Counters | undefined;
-      const ready = chart.ready().then((all) => (apis = all as Counters));
-      const seen: unknown[] = [];
-      for (const arrive of arrivals.reverse()) {
-        seen.push([Object.keys(chart.modules), apis]);
-        arrive();
-        await new Promise((resolve) => setTimeout(resolve));
-      }
-      const { a, b, c } = await ready;
-      seen.push([a!.add(1), b!.add(1), c!.add(1)]);
-      // Without lazy entries there is nothing to wait for.
-      chart.update({ modules: [harness.counter('d')] });
-      return [...seen, Object.keys(await chart.ready())];
-    });
-    expect(result).toEqual([[['b'], undefined], [['b', 'c'], undefined], [1, 1, 1], ['d']]);
+  expect(result).toEqual({
+    results: [['counter'], 1, true, true, false, undefined, 1, undefined, []],
+    calls: [[5], [7]],
+    cleaned: 1,
   });
-}
+});
+
+test('ready waits for the last lazy module', async ({ page }) => {
+  await open(page);
+  const result = await page.evaluate(async () => {
+    const { harness } = window;
+    const arrivals: (() => void)[] = [];
+    const lazy = (name: string) => () =>
+      new Promise<ReturnType<typeof harness.counter<string>>>((resolve) => {
+        arrivals.push(() => resolve(harness.counter(name)));
+      });
+    const { chart } = harness.mount({ chart: { modules: [lazy('a'), harness.counter('b'), lazy('c')] } });
+    let apis: Counters | undefined;
+    const ready = chart.ready().then((all) => (apis = all as Counters));
+    const seen: unknown[] = [];
+    for (const arrive of arrivals.reverse()) {
+      seen.push([Object.keys(chart.modules), apis]);
+      arrive();
+      await new Promise((resolve) => setTimeout(resolve));
+    }
+    const { a, b, c } = await ready;
+    seen.push([a!.add(1), b!.add(1), c!.add(1)]);
+    // Without lazy entries there is nothing to wait for.
+    chart.update({ modules: [harness.counter('d')] });
+    return [...seen, Object.keys(await chart.ready())];
+  });
+  expect(result).toEqual([[['b'], undefined], [['b', 'c'], undefined], [1, 1, 1], ['d']]);
+});
 
 test('an API call changes the picture, and one that throws reaches the page while the module stays', async ({
   page,
@@ -218,16 +212,4 @@ test('state: failed with the text on the chart after a failed load, and without 
   await expect
     .poll(() => page.evaluate(() => window.states.map((each) => each.message)))
     .toEqual([message, null, message]);
-});
-
-test('state: failed with the text on the chart without WebGL2, where onChange is never called', async ({ page }) => {
-  await noWebGl(page);
-  await mountReporting(page, { chart: { symbol: 'MSFT' } });
-  const now = await state(page);
-  expect(now).toMatchObject({ symbol: 'MSFT', info: null, status: 'failed', live: false });
-  expect(now.message).toContain('WebGL2 is not available');
-  expect(await shownMessage(page)).toBe(now.message);
-  await page.evaluate(() => window.chart.chart.destroy());
-  expect(await state(page)).toEqual(now);
-  expect(await page.evaluate(() => window.states)).toEqual([]);
 });

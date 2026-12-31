@@ -1,17 +1,6 @@
 // The language as a module: every text that a trader can read, numbers and dates.
 import { expect, test, type Page } from '@playwright/test';
-import {
-  confirmLive,
-  expectCandles,
-  exposeContext,
-  loseContext,
-  mount,
-  mountReporting,
-  nextFrame,
-  noWebGl,
-  open,
-  recordTexts,
-} from './chart-setup.ts';
+import { confirmLive, expectCandles, mount, mountReporting, nextFrame, open, recordTexts } from './chart-setup.ts';
 import { errors, rows } from './modules-setup.ts';
 
 const root = (page: Page) => page.locator('[role=group]');
@@ -64,7 +53,6 @@ test('language(pl): the mark, the accessible name, lang, numbers and dates', asy
 });
 
 test('switching the language changes the text that is shown, whatever it is', async ({ page }) => {
-  await exposeContext(page);
   const expectBoth = async (polish: string, english: string) => {
     await expect(message(page)).toHaveText(english);
     for (const [on, text] of [
@@ -103,12 +91,15 @@ test('switching the language changes the text that is shown, whatever it is', as
   await speak(page, true);
   expect(await page.getByRole('status').textContent()).toBe('Nieaktualne');
 
-  await loseContext(page);
+  // The browser gives a canvas that is too large a smaller buffer.
+  await page.evaluate(() =>
+    Object.defineProperty(WebGL2RenderingContext.prototype, 'drawingBufferWidth', { get: () => 1 }),
+  );
   await speak(page, false);
   await nextFrame(page);
   await expectBoth(
-    'Nie można narysować wykresu: przeglądarka utraciła kontekst graficzny. Jeśli wykres nie wróci, odśwież stronę',
-    'Cannot draw the chart: the browser lost its graphics context. If the chart does not come back, reload the page',
+    'Nie można narysować wykresu: wykres jest za duży dla tej przeglądarki',
+    'Cannot draw the chart: the chart is too large for this browser',
   );
 });
 
@@ -266,36 +257,4 @@ test('charts with different themes and languages on one page', async ({ page }) 
     [false, true, ',', 'en'],
     [true, false, '.', 'en'],
   ]);
-});
-
-test('without WebGL2: the color of the theme, the text of the language, and no element', async ({ page }) => {
-  await noWebGl(page);
-  await open(page);
-  await page.evaluate(() => {
-    const { mount, theme, language, light, pl, study } = window.harness;
-    const element = Object.assign(document.createElement('input'), { id: 'own' });
-    const modules = [theme(light), language(pl), study('own', { element, own: true })];
-    window.chart = mount({ bare: true, chart: { modules } });
-  });
-  const POLISH = 'Ta przeglądarka nie obsługuje WebGL2';
-  const text = message(page);
-  expect(await text.textContent()).toBe(POLISH);
-  await expect(text).toHaveCSS('color', 'rgb(26, 27, 34)');
-  await expect(root(page)).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  await expect(root(page)).toHaveAttribute('lang', 'pl');
-  await expect(page.locator('#own')).toHaveCount(0);
-  await expect(page.getByRole('button')).toHaveCount(0);
-  const state = () =>
-    page.evaluate(() => {
-      const { message, theme, language } = window.chart.chart.state;
-      return [message, theme.background, language.locale];
-    });
-  expect(await state()).toEqual([POLISH, '#ffffff', 'pl']);
-  // And the default look without them. What developers get stays English.
-  await page.evaluate(() => window.chart.chart.update({ modules: undefined }));
-  const english = 'WebGL2 is not available in this browser';
-  await expect(text).toHaveText(english);
-  await expect(root(page)).toHaveCSS('background-color', 'rgb(16, 17, 20)');
-  expect(await state()).toEqual([english, '#101114', undefined]);
-  expect(await errors(page)).toEqual([`webgl-unavailable ${english}`]);
 });

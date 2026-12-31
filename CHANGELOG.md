@@ -14,6 +14,10 @@ here, with what to write in place of the old one.
 - a tool of your own can stand in a group (`group`), name its points (`pointNames`), give one of them the time of another one
   (`timeFrom`), and have lines without an end (`endless`)
 - a stored drawing whose number of points does not fit its tool is kept and not shown, as one whose tool is missing
+- a browser without WebGL2 gets a whole chart too, drawn on a 2D canvas. Until now it got only a message. The same goes for as long as
+  a browser has lost its graphics context, and for a driver that rejects the shaders: the chart goes on, and there is no `render-failed`
+- a chart that stands still comes back after the end of the graphics process also if WebGL does not
+- deprecated: the error code `webgl-unavailable`. No chart reports it any more, and a later version takes it away
 
 ## 0.1.4
 

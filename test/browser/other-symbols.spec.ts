@@ -1,7 +1,7 @@
 // A module that loads other symbols beside that of the chart: when they ask, whom, and who hears of it.
 import { expect, test } from '@playwright/test';
 import type { ChartState } from '../../src/types.ts';
-import { control, expectCandles, nextFrame, noWebGl, open } from './chart-setup.ts';
+import { control, expectCandles, nextFrame, open } from './chart-setup.ts';
 import { clearLog, errors, expectLive, log, mountOthers } from './other-symbols-setup.ts';
 
 const asked = (symbol: string) => ['resolve', 'bars latest', 'subscribe'].map((call) => `${symbol}: ${call}`);
@@ -334,18 +334,4 @@ test('a hidden chart asks for no page, and for one when it is seen again', async
   expect(await log(page)).toEqual([]);
   await page.evaluate(() => void (window.chart.box.style.display = ''));
   await expect.poll(() => log(page)).toEqual(['AAPL: bars older', 'SPX: bars older']);
-});
-
-test('without WebGL2 nobody is asked, and nothing throws', async ({ page }) => {
-  await noWebGl(page);
-  await mountOthers(page);
-  await nextFrame(page);
-  expect(await log(page)).toEqual([]);
-  expect(
-    await page.evaluate(() => {
-      const { status, bars, live } = window.others.loaded.SPX!;
-      return { status, bars: bars.length, live };
-    }),
-  ).toEqual({ status: 'loading', bars: 0, live: false });
-  expect((await errors(page)).map(({ code }) => code)).toEqual(['webgl-unavailable']);
 });

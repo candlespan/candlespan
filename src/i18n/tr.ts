@@ -164,12 +164,8 @@ export const tr: Language = Object.freeze({
     chart: 'grafik',
     '{module}: error': '{module}: hata',
     '{module}: loading': '{module}: yükleniyor',
-    'WebGL2 is not available in this browser': 'Bu tarayıcıda WebGL2 kullanılamıyor',
     'Cannot draw the chart: {reason}': 'Grafik çizilemiyor: {reason}',
     'unknown reason': 'bilinmeyen neden',
-    'the browser lost its graphics context. If the chart does not come back, reload the page':
-      'tarayıcı grafik bağlamını kaybetti. Grafik geri gelmezse sayfayı yenileyin',
-    'the graphics driver rejected the shader': "ekran kartı sürücüsü shader'ı reddetti",
     'the chart is too large for this browser': 'grafik bu tarayıcı için çok büyük',
     Trades: 'İşlemler',
     Dividends: 'Temettüler',

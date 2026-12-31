@@ -164,12 +164,8 @@ export const es: Language = Object.freeze({
     chart: 'gráfico',
     '{module}: error': '{module}: error',
     '{module}: loading': '{module}: cargando',
-    'WebGL2 is not available in this browser': 'WebGL2 no está disponible en este navegador',
     'Cannot draw the chart: {reason}': 'No se puede dibujar el gráfico: {reason}',
     'unknown reason': 'motivo desconocido',
-    'the browser lost its graphics context. If the chart does not come back, reload the page':
-      'el navegador perdió el contexto gráfico. Si el gráfico no vuelve a aparecer, recargue la página',
-    'the graphics driver rejected the shader': 'el controlador gráfico rechazó el shader',
     'the chart is too large for this browser': 'el gráfico es demasiado grande para este navegador',
     Trades: 'Operaciones',
     Dividends: 'Dividendos',

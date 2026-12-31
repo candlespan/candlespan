@@ -15,7 +15,7 @@ import type { FrameLayout } from './frame-layout.ts';
 import type { HeldScale } from './panes.ts';
 
 /** What a chart starts with: `barWidth` if it is a number, else that of `view`, inside of the limits. */
-export const startingBarWidth = (barWidth: unknown, view: ChartConfig['view']): number =>
+const startingBarWidth = (barWidth: unknown, view: ChartConfig['view']): number =>
   limitBarWidth(typeof barWidth === 'number' && !Number.isNaN(barWidth) ? barWidth : view.barWidth, view);
 
 /**

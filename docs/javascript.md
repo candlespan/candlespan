@@ -2,7 +2,7 @@
 
 Candlespan is an open source candlestick chart library that runs in plain JavaScript. You need no
 TypeScript, no framework and no build step: one HTML file is a page with a live chart, drawn with
-WebGL2. The same code runs with a bundler, and an editor knows the types there.
+WebGL2, or on a 2D canvas in a browser without it. The same code runs with a bundler, and an editor knows the types there.
 
 The package is [on npm](https://www.npmjs.com/package/@candlespan/core), and its [API](https://candlespan.com/api/core/)
 has every name with its type. Your prices come in through a [datafeed](datafeed.md), and
@@ -182,5 +182,5 @@ the [quick start](../README.md#quick-start).
 
 - **Serve the files yourself.** Whoever controls a CDN controls the page on which your customers trade. Copy the `dist/` folder of each package from npm to your server, and write its address in place of that of the CDN.
 - Without a bundler the browser loads the whole file of each entry point. The [sizes in the README](../README.md#packages) count on a bundler.
-- The [browser](../README.md#browsers) needs WebGL2.
+- It runs in [these browsers](../README.md#browsers).
 - A strict [Content Security Policy](embedding.md#a-content-security-policy) has to allow the inline scripts, or you put them into files.

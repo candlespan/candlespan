@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import type { Drawn } from '../../src/chart/pane-frame.ts';
 import type { ChartOptions } from '../../src/types.ts';
 import type { ManyFeed, otherLine } from '../helpers/others.ts';
-import { control, expectCandles, nextFrame, noWebGl, open, recordTexts } from './chart-setup.ts';
+import { control, expectCandles, nextFrame, open, recordTexts } from './chart-setup.ts';
 import { heightOf } from './hits-setup.ts';
 import { at, move } from './input-setup.ts';
 
@@ -298,19 +298,4 @@ test('a symbol of another module: the module does not come', async ({ page }) =>
   await expect
     .poll(() => errors(page))
     .toEqual(['module-failed: Module "thief" failed: other.symbol has to come from loadSymbol']);
-});
-
-test('without WebGL2 the module stays, and nothing throws', async ({ page }) => {
-  await noWebGl(page);
-  await open(page);
-  const codes = await page.evaluate(async () => {
-    const { harness } = window;
-    const { chart, errors } = harness.mount({
-      chart: { datafeed: new harness.ManyFeed(), modules: [harness.otherLine('SPX')] },
-    });
-    await new Promise(requestAnimationFrame);
-    chart.destroy();
-    return errors.map(({ code }) => code);
-  });
-  expect(codes).toEqual(['webgl-unavailable']);
 });

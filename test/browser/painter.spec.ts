@@ -150,7 +150,7 @@ test('later shapes cover earlier ones, whatever their kind', async ({ page }) =>
   expect(pixels).toEqual([red, green, blue, yellow, blue, yellow]);
 });
 
-test('lines come back after a lost context', async ({ page }) => {
+test('lines are there while the context is lost, and after it', async ({ page }) => {
   await exposeContext(page);
   await open(page);
   const before = await page.evaluate(() => {
@@ -160,12 +160,8 @@ test('lines come back after a lost context', async ({ page }) => {
     painter.rect(0, 0, 100, 20, '#f00');
     painter.line([0, 50, 100, 50], 10, '#0f0');
     const read = () => {
-      try {
-        const at = show(renderer);
-        return [at(50, 10), at(50, 50), at(50, 80)];
-      } catch (error) {
-        return (error as Error).message;
-      }
+      const at = show(renderer);
+      return [at(50, 10), at(50, 50), at(50, 80)];
     };
     Object.assign(window, { read });
     return read();
@@ -175,11 +171,7 @@ test('lines come back after a lost context', async ({ page }) => {
   const lost = await read();
   await restoreContext(page);
   const picture = [[255, 0, 0, 255], [0, 255, 0, 255], black];
-  expect({ before, lost, after: await read() }).toEqual({
-    before: picture,
-    lost: expect.stringContaining('lost its graphics context'),
-    after: picture,
-  });
+  expect({ before, lost, after: await read() }).toEqual({ before: picture, lost: picture, after: picture });
 });
 
 test('a line of 10,000 points draws', async ({ page }) => {
@@ -319,28 +311,22 @@ test('whatever one chart draws, the next one is right', async ({ page }) => {
   expect(result).toEqual({ before: result.before, after: result.before, outside: 0, uploaded: [0, 0], error: 0 });
 });
 
-test('a line shader that does not link is an error for lines, and candles go on', async ({ page }) => {
+test('a line shader that does not link: lines are drawn without it', async ({ page }) => {
   await breakShader(page, 'in vec4 ends');
   await open(page);
-  const result = await page.evaluate(() => {
+  const pixels = await page.evaluate(() => {
     const { createWebGlRenderer, pane } = window.harness;
     const renderer = createWebGlRenderer();
-    const { painter, show, canvas } = pane(20, 20);
+    const { painter, show } = pane(20, 20);
     painter.rect(0, 0, 20, 20, '#f00');
     const alone = show(renderer)(10, 10);
     painter.line([0, 10, 20, 10], 2, '#0f0');
-    canvas.width = 20; // empties it
-    let message = '';
-    try {
-      show(renderer);
-    } catch (error) {
-      message = (error as Error).message;
-    }
-    return { alone, message, painted: window.harness.painted(canvas) };
+    const at = show(renderer);
+    return [alone, at(10, 10), at(10, 2)];
   });
-  expect(result).toEqual({
-    alone: [255, 0, 0, 255],
-    message: 'the graphics driver rejected the shader',
-    painted: 0,
-  });
+  expect(pixels).toEqual([
+    [255, 0, 0, 255],
+    [0, 255, 0, 255],
+    [255, 0, 0, 255],
+  ]);
 });

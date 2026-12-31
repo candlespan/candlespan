@@ -13,7 +13,7 @@ We make Candlespan, so read this page with that in mind. What it says about the 
 ## Which one fits
 
 **Take Lightweight Charts** when you want to show prices, and the rest of the page is yours. It
-is smaller, has been in use for years, and has wrappers for iOS and Android. Its charts need no WebGL.
+is smaller, has been in use for years, and has wrappers for iOS and Android.
 
 **Take Advanced Charts** when you are a company with a public website, its license fits you, and your
 traders want as many tools as possible. It has far more drawing tools and chart types than Candlespan.
@@ -33,7 +33,7 @@ December 2026, and 0.2 may change them.
 | Name of the maker on your page            | Not needed                                                          | A notice and a link to TradingView, on a page that users can reach | The TradingView logo on the chart                                              |
 | How you get it                            | npm                                                                 | npm                                                                | You ask for access to a private repository. It must not go into a public one   |
 | A page with candles, minified and gzipped | 62 kB                                                               | 53 kB                                                              | 670 kB for the whole library. Its page does not say whether that is compressed |
-| Drawn with                                | WebGL2, and nothing without it                                      | Canvas                                                             | Not said                                                                       |
+| Drawn with                                | WebGL2, and Canvas without it                                       | Canvas                                                             | Not said                                                                       |
 | Chart types                               | [7](chart-types.md)                                                 | 6, and more as plugins                                             | 17                                                                             |
 | Indicators                                | [69](indicators.md), and your page loads only those that you import | Examples to copy                                                   | More than 110                                                                  |
 | Your own indicators                       | Yes                                                                 | Yes, you calculate the values                                      | Yes, in JavaScript                                                             |
@@ -83,15 +83,14 @@ Vela, by LuxAlgo, and TradeCanvas also bring indicators, drawing tools and menus
 | ------------------------------ | ---------------------------------------- | ----------------------------------------------------- | ---------------------- |
 | License                        | Apache 2.0                               | Apache 2.0, and its NOTICE asks for a visible name    | MIT                    |
 | Name of the maker on your page | Not needed                               | Its logo on the chart, or its name with a link nearby | Not needed             |
-| Drawn with                     | WebGL2, and nothing without it           | WebGL2, or Canvas without it                          | Canvas or WebGL        |
+| Drawn with                     | WebGL2, and Canvas without it            | WebGL2, or Canvas without it                          | Canvas or WebGL        |
 | Indicators                     | [69](indicators.md)                      | More than 70                                          | 138                    |
 | Drawing tools for traders      | [22](drawings.md)                        | 79                                                    | 76                     |
 | Orders on the chart            | No                                       | Not said                                              | Yes                    |
 | Packages for frameworks        | React, Vue, Svelte and Angular           | Not said                                              | React, Vue and Svelte  |
 | A datafeed for TradingView     | Stays, with [an adapter](tradingview.md) | Not said                                              | Stays, with an adapter |
 
-**Take one of them** when your traders need many drawing tools, when the chart has to work without WebGL2, or, with
-TradeCanvas, when they place orders on the chart.
+**Take one of them** when your traders need many drawing tools, or, with TradeCanvas, when they place orders on the chart.
 
 **Take Candlespan** when you use Angular, when a page should load only [the modules that it imports](using-modules.md), or when
 traders must see that [a connection is lost](datafeed.md) and get the missing bars later. The others may do some of that too: we have

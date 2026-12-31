@@ -5,7 +5,7 @@ import type { ModuleChart, ModuleEntry } from '../../src/module-types.ts';
 import type { Chart, ChartOptions } from '../../src/types.ts';
 import { randomJunk } from '../helpers/random-saved.ts';
 import { numbers } from '../helpers/numbers.ts';
-import { noWebGl, open } from './chart-setup.ts';
+import { open } from './chart-setup.ts';
 import { errors } from './modules-setup.ts';
 
 interface Size {
@@ -224,23 +224,6 @@ test('junk in saved: the chart is ready, and onError says what is not used', asy
     return [...codes].sort();
   }, junk);
   expect(seen).toEqual(['invalid-data']);
-});
-
-test('without WebGL2: saved gives back the text, also after a set, open replaces it, and onSave is never called', async ({
-  page,
-}) => {
-  await noWebGl(page);
-  await prepare(page);
-  const seen = await page.evaluate(() => {
-    const chart = window.start([window.sized()], { saved: { layout: { size: { size: 4 } } } });
-    const { settings } = window.sizes.size!;
-    const texts = [settings.now.size, chart.saved];
-    settings.set({ size: 9 });
-    texts.push(chart.saved);
-    chart.open({ layout: { size: { size: 6 } } });
-    return [...texts, settings.now.size, chart.saved, window.calls.length];
-  });
-  expect(seen).toEqual([4, layout({ size: 4 }), layout({ size: 4 }), 6, layout({ size: 6 }), 0]);
 });
 
 test('a module that sets a last value in its cleanup: onSave has it before destroy returns', async ({ page }) => {

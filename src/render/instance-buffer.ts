@@ -23,7 +23,7 @@ export abstract class InstanceBuffer {
     this.#count = 0;
   }
 
-  protected get floats(): Float32Array {
+  get floats(): Float32Array {
     return this.#floats;
   }
 

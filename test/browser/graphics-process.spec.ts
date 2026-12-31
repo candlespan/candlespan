@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { colored, confirmLive, expectCandles, exposeContext, mount } from './chart-setup.ts';
+import { colored, confirmLive, expectCandles, exposeContext, firstHistory, mount, noWebGl } from './chart-setup.ts';
 
 // WEBGL_lose_context, which the other tests use, takes only the WebGL context away. When the graphics process itself
 // ends, as after a reset of the driver, Chromium copies nothing any more from the canvas that the context belongs to.
@@ -49,3 +49,51 @@ test('all charts come back after the browser has lost its graphics process, also
     await browser.close();
   }
 });
+
+for (const [name, hasWebGl] of [
+  ['does not come back', true],
+  ['was never there', false],
+] as const) {
+  test(`a chart that stands still comes back after the end of the graphics process, WebGL ${name}`, async ({
+    playwright,
+    browserName,
+    channel,
+    baseURL,
+  }) => {
+    test.skip(browserName !== 'chromium', 'only Chromium can end it on request');
+    const browser = await playwright.chromium.launch({ channel });
+    try {
+      const page = await browser.newPage({ baseURL });
+      if (!hasWebGl) await noWebGl(page);
+      // Without it the browser never restores the context.
+      await page.addInitScript(() => {
+        const { preventDefault } = Event.prototype;
+        Event.prototype.preventDefault = function () {
+          if (this.type !== 'webglcontextlost') preventDefault.call(this);
+        };
+      });
+      await mount(page);
+      await expect.poll(() => page.evaluate(() => window.chart.chart.state.live)).toBe(true);
+      await firstHistory(page);
+      const seen = () =>
+        page.evaluate(() => ({
+          candles: window.harness.count(window.chart.canvas('base'), '#00ff00'),
+          labels: window.harness.painted(window.chart.canvas('overlay')),
+        }));
+      const before = await seen();
+      expect(before.candles).toBeGreaterThan(0);
+      await page.evaluate(() => {
+        Object.assign(window, { emptied: 0 });
+        for (const layer of ['base', 'overlay'] as const)
+          window.chart
+            .canvas(layer)
+            .addEventListener('contextlost', () => void (window as unknown as { emptied: number }).emptied++);
+      });
+      await (await browser.newBrowserCDPSession()).send('Browser.crashGpuProcess');
+      await page.waitForFunction(() => (window as unknown as { emptied: number }).emptied === 2);
+      await expect.poll(seen).toEqual(before);
+    } finally {
+      await browser.close();
+    }
+  });
+}

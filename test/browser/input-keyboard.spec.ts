@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { confirmLive, control, mount, nextFrame, noWebGl, open, recordTexts } from './chart-setup.ts';
+import { confirmLive, control, mount, nextFrame, open, recordTexts } from './chart-setup.ts';
 import { at, indexAt, move, PLOT, ready, shown } from './input-setup.ts';
 
 const root = (page: Page) => page.locator('[role=group]');
@@ -243,14 +243,6 @@ test('a press on Retry released outside the chart does not hide the next outline
   await page.keyboard.press('Tab');
   await expect(root(page)).toBeFocused();
   await expect(ring(page)).toBeVisible();
-});
-
-test('a chart without a focus ring keeps the outline of the browser', async ({ page }) => {
-  await noWebGl(page);
-  await open(page);
-  await page.evaluate(() => void (window.chart = window.harness.mount()));
-  await expect(root(page)).toBeVisible();
-  expect(await root(page).evaluate((root) => root.style.outline)).toBe('');
 });
 
 test('a focused chart does not announce every price, says of what time its own is, and catches up on blur', async ({

@@ -1,7 +1,7 @@
 # Angular
 
 Candlespan is an open source candlestick chart library, and `@candlespan/angular` is its Angular
-component, `<candlespan-chart>`. It draws live prices with WebGL2. Its one input
+component, `<candlespan-chart>`. It draws live prices with WebGL2, or on a [2D canvas](../README.md#browsers) in a browser without it. Its one input
 has the options of the chart, and changed options change the chart that runs. It needs Angular 20, 21
 or 22, with zone.js or without. No other package needs Angular.
 
@@ -367,4 +367,3 @@ The answers here are about the Angular code around it.
 
 - **No height.** With `min-height` alone the chart has none, and the console says so. [Height](embedding.md#height) shows what to write, also in a flex column.
 - **An option that the chart refuses**, for example an unknown `timezone` or an empty `symbol`. The error reaches the `ErrorHandler` of your app. The chart stays as it was until the options are good again. If the symbol is not known yet, leave the chart out with `@if (symbol())`.
-- **No WebGL2.** The chart says "WebGL2 is not available in this browser" then. It needs a [newer browser](../README.md#browsers), or one with hardware acceleration turned on.

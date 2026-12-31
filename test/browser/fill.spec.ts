@@ -223,7 +223,7 @@ test('later shapes cover earlier ones, whatever their kind, and an opaque color 
   expect(exact).toEqual([18, 171, 52, 255]);
 });
 
-test('after a lost context the same picture', async ({ page }) => {
+test('while the context is lost and after it the same picture', async ({ page }) => {
   await exposeContext(page);
   await open(page);
   const before = await page.evaluate(() => {
@@ -233,12 +233,8 @@ test('after a lost context the same picture', async ({ page }) => {
     painter.rect(0, 0, 100, 20, '#f00');
     painter.fill([0, 40, 100, 40], [0, 60, 100, 60], '#0f0');
     const read = () => {
-      try {
-        const at = show(renderer);
-        return [at(50, 10), at(50, 50), at(50, 80)];
-      } catch (error) {
-        return (error as Error).message;
-      }
+      const at = show(renderer);
+      return [at(50, 10), at(50, 50), at(50, 80)];
     };
     Object.assign(window, { read });
     return read();
@@ -248,11 +244,7 @@ test('after a lost context the same picture', async ({ page }) => {
   const lost = await read();
   await restoreContext(page);
   const picture = [[255, 0, 0, 255], [0, 255, 0, 255], black];
-  expect({ before, lost, after: await read() }).toEqual({
-    before: picture,
-    lost: expect.stringContaining('lost its graphics context'),
-    after: picture,
-  });
+  expect({ before, lost, after: await read() }).toEqual({ before: picture, lost: picture, after: picture });
 });
 
 test('a page without fill compiles two programs, the first fill the third, a second fill none', async ({ page }) => {
@@ -278,34 +270,31 @@ test('a page without fill compiles two programs, the first fill the third, a sec
   expect(programs).toEqual([2, 3, 3]);
 });
 
-test('a shader of the strips that does not link is an error for strips, and candles and lines go on', async ({
-  page,
-}) => {
+test('a shader of the strips that does not link: areas are drawn without it', async ({ page }) => {
   await breakShader(page, 'in vec4 begin');
   await open(page);
-  const result = await page.evaluate(() => {
+  const pictures = await page.evaluate(() => {
     const { createWebGlRenderer, pane } = window.harness;
     const renderer = createWebGlRenderer();
-    const draw = (fills: boolean) => {
-      const { painter, show, canvas } = pane(20, 20);
+    return [false, true, false].map((fills) => {
+      const { painter, show } = pane(20, 20);
       painter.rect(0, 0, 20, 20, '#f00');
       painter.line([0, 10, 20, 10], 2, '#0f0');
-      if (fills) painter.fill([0, 0, 20, 0], [0, 10, 20, 10], '#00f');
-      try {
-        const at = show(renderer);
-        return [at(10, 2), at(10, 10)];
-      } catch (error) {
-        return { message: (error as Error).message, painted: window.harness.painted(canvas) };
-      }
-    };
-    return [draw(false), draw(true), draw(true), draw(false)];
+      if (fills) painter.fill([0, 0, 20, 0], [0, 8, 20, 8], '#00f');
+      const at = show(renderer);
+      return [at(10, 2), at(10, 10), at(10, 15)];
+    });
   });
-  const picture = [
+  const [red, green, blue] = [
     [255, 0, 0, 255],
     [0, 255, 0, 255],
+    [0, 0, 255, 255],
   ];
-  const failure = { message: 'the graphics driver rejected the shader', painted: 0 };
-  expect(result).toEqual([picture, failure, failure, picture]);
+  expect(pictures).toEqual([
+    [red, green, red],
+    [blue, green, red],
+    [red, green, red],
+  ]);
 });
 
 test('whatever a module passes, the next chart is right', async ({ page }) => {

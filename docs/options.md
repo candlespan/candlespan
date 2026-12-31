@@ -110,8 +110,7 @@ after the last zoom. Prices and dragging do not change it. Store it beside the s
 and the interval, and give all three to the next chart.
 
 `chart.state` is this state at any time: `'loading'` right after `createChart`,
-and the last one after `destroy()`. Without WebGL2 `status` is `'failed'` from the start,
-and everything else follows `update` and is told as in any other chart.
+and the last one after `destroy()`.
 
 `status` and `live` are about the data: a frame that cannot be drawn
 (`render-failed`) does not change them.
@@ -173,7 +172,7 @@ With `legend: false` the chart itself does not say these prices any more.
 - A `TypeError` or `RangeError` for a bad list of `modules` or a bad value under [Look and input](#look-and-input), such as one out of its range.
 
 `update` throws the same errors for what you pass to it, `undefined` for a
-required option and for `saved` and `barWidth` too, and then changes nothing, also without WebGL2. These do not
+required option and for `saved` and `barWidth` too, and then changes nothing. These do not
 reach `onError`.
 
 What a trader sees with each, and what to do about it, is in
@@ -187,8 +186,8 @@ a `switch`.
 | `datafeed`             | A datafeed call threw, rejected, or did not answer within 60 seconds.                                                                                                                                                                                                                                             |
 | `invalid-data`         | Bars or symbol info failed the [checks](datafeed.md#rules), the newest page of history [ends too early](datafeed.md#gaps), or live bars keep being rejected. Or `saved` has something that is no object, and the chart goes on without that. While there are no bars the chart says "The data could not be read". |
 | `interval-unavailable` | The symbol does not list this interval. The message has those that it lists.                                                                                                                                                                                                                                      |
-| `webgl-unavailable`    | The browser has no WebGL2. The chart shows a message.                                                                                                                                                                                                                                                             |
-| `render-failed`        | A frame could not be drawn, for example because the browser lost the WebGL context or a `format` of yours threw. The chart is cleared, so no old price stays on screen, and is drawn again once that works, which is not reported.                                                                                |
+| `webgl-unavailable`    | Deprecated: no chart reports it any more. Without WebGL2 it is [drawn on a 2D canvas](../README.md#browsers).                                                                                                                                                                                                     |
+| `render-failed`        | A frame could not be drawn, for example because a `format` of yours threw. The chart is cleared, so no old price stays on screen, and is drawn again once that works, which is not reported.                                                                                                                      |
 | `module-failed`        | A module threw or could not be loaded. It is gone, and the chart goes on without it. The legend says so as long as the module is in the list.                                                                                                                                                                     |
 | `module-error`         | A module reported a problem and goes on, for example a failed symbol search or an indicator that threw.                                                                                                                                                                                                           |
 | `save-failed`          | `onSave` threw, so the last change of the trader is not stored.                                                                                                                                                                                                                                                   |

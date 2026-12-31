@@ -163,12 +163,8 @@ export const ja: Language = Object.freeze({
     chart: 'チャート',
     '{module}: error': '{module}：エラー',
     '{module}: loading': '{module}：読み込み中',
-    'WebGL2 is not available in this browser': 'このブラウザではWebGL2を利用できません',
     'Cannot draw the chart: {reason}': 'チャートを描画できません：{reason}',
     'unknown reason': '原因不明',
-    'the browser lost its graphics context. If the chart does not come back, reload the page':
-      'ブラウザのグラフィックスコンテキストが失われました。チャートが復帰しない場合は、ページを再読み込みしてください',
-    'the graphics driver rejected the shader': 'グラフィックスドライバーがシェーダーを拒否しました',
     'the chart is too large for this browser': 'チャートがこのブラウザで扱えるサイズを超えています',
     // For `@candlespan/events`.
     Trades: '約定',

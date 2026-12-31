@@ -164,12 +164,8 @@ const polish = Object.freeze({
     chart: 'wykres',
     '{module}: error': '{module}: błąd',
     '{module}: loading': '{module}: ładowanie',
-    'WebGL2 is not available in this browser': 'Ta przeglądarka nie obsługuje WebGL2',
     'Cannot draw the chart: {reason}': 'Nie można narysować wykresu: {reason}',
     'unknown reason': 'nieznana przyczyna',
-    'the browser lost its graphics context. If the chart does not come back, reload the page':
-      'przeglądarka utraciła kontekst graficzny. Jeśli wykres nie wróci, odśwież stronę',
-    'the graphics driver rejected the shader': 'sterownik karty graficznej odrzucił shader',
     'the chart is too large for this browser': 'wykres jest za duży dla tej przeglądarki',
     ...events,
     ...alerts,

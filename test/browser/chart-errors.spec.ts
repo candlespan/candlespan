@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
+  breakShader,
   colored,
   confirmLive,
   control,
@@ -8,7 +9,6 @@ import {
   loseContext,
   mount,
   nextFrame,
-  noWebGl,
   open,
   restoreContext,
 } from './chart-setup.ts';
@@ -147,61 +147,56 @@ const shown = (page: Page) =>
     errors: window.chart.errors.map((error) => error.code),
   }));
 
-const contextLost =
-  'Cannot draw the chart: the browser lost its graphics context. If the chart does not come back, reload the page';
-
-test('a lost context says so once, and a restore brings the chart back', async ({ page }) => {
+test('while the context is lost the chart goes on without it, and after the restore with it', async ({ page }) => {
   await exposeContext(page);
   await mount(page);
   await expectCandles(page);
   await confirmLive(page);
   await nextFrame(page);
   const before = await shown(page);
-
-  // Short, and nothing changes meanwhile: the picture is still right.
-  await loseContext(page);
-  expect(await shown(page)).toEqual(before);
-  await restoreContext(page);
-  await nextFrame(page);
-  expect(await shown(page)).toEqual(before);
-
-  for (const errors of [['render-failed'], ['render-failed', 'render-failed']]) {
+  const withWebGl = await picture(page);
+  // Without WebGL the picture is the same, so only the calls tell which of the two has drawn it.
+  await page.evaluate(() => {
+    const { sharedContext: gl } = window as unknown as { sharedContext: WebGL2RenderingContext };
+    const { clear } = gl;
+    const counted = Object.assign(window, { clears: 0 });
+    gl.clear = (mask) => {
+      counted.clears++;
+      clear.call(gl, mask);
+    };
+  });
+  const clears = () => page.evaluate(() => (window as unknown as { clears: number }).clears);
+  for (let i = 0; i < 2; i++) {
     await loseContext(page);
-    for (let i = 0; i < 5; i++) {
-      await confirmLive(page);
-      await nextFrame(page);
-    }
-    expect(await shown(page)).toEqual({ painted: [false, false], legend: '', message: contextLost, errors });
-    await restoreContext(page);
-    await expectCandles(page);
+    // Whatever is still there would not be a new picture.
+    await page.evaluate(() => void window.chart.canvas('base').width++);
+    await confirmLive(page);
     await nextFrame(page);
-    expect(await shown(page)).toEqual({ ...before, errors });
+    expect(await shown(page)).toEqual(before);
+    expect(await colored(page, '#00ff00')).toBeGreaterThan(0);
+    const without = await clears();
+    await restoreContext(page);
+    await nextFrame(page);
+    expect(await clears()).toBeGreaterThan(without);
+    expect(await shown(page)).toEqual(before);
+    expect((await picture(page)) === withWebGl).toBe(true);
   }
 });
 
-test('a chart that is created while the context is lost appears after the restore', async ({ page }) => {
-  await exposeContext(page);
+test('a chart that is created while the context is lost is drawn at once', async ({ page }) => {
   await page.addInitScript(() => {
     for (const { prototype } of [HTMLCanvasElement, OffscreenCanvas as unknown as typeof HTMLCanvasElement]) {
       const original = prototype.getContext;
       prototype.getContext = function (this: HTMLCanvasElement, ...args: Parameters<typeof original>) {
-        if (args[0] !== 'webgl2') return original.apply(this, args);
-        const context = original.apply(this, args) as WebGL2RenderingContext;
-        const extension = context.getExtension('WEBGL_lose_context')!;
-        Object.assign(window, { restore: () => extension.restoreContext() });
-        extension.loseContext();
+        const context = original.apply(this, args);
+        if (args[0] === 'webgl2') (context as WebGL2RenderingContext).getExtension('WEBGL_lose_context')!.loseContext();
         return context;
       } as typeof original;
     }
   });
   await mount(page);
-  await expect.poll(() => shown(page)).toMatchObject({ message: contextLost, errors: ['render-failed'] });
-  // The event that allows a restore can come later than the loss, and before it a restore does nothing.
-  await expect(async () => {
-    await page.evaluate(() => (window as unknown as { restore(): void }).restore());
-    await expect.poll(() => colored(page, '#00ff00'), { timeout: 1000 }).toBeGreaterThan(0);
-  }).toPass({ timeout: 15_000 });
-  expect(await shown(page)).toMatchObject({ message: '', errors: ['render-failed'] });
+  await expectCandles(page);
+  expect(await shown(page)).toMatchObject({ painted: [true, true], message: '', errors: [] });
 });
 
 test('another symbol takes the message of a failed draw back, also in a chart that is hidden', async ({ page }) => {
@@ -252,33 +247,21 @@ test('after a draw that failed in the overlay the next move of the crosshair bri
   expect(await shown(page)).toMatchObject({ painted: [true, true], message: '' });
 });
 
-test('a shader that does not link is an error and not a chart without candles', async ({ page }) => {
-  await page.addInitScript(() => {
-    const original = WebGL2RenderingContext.prototype.shaderSource;
-    WebGL2RenderingContext.prototype.shaderSource = function (shader, source) {
-      original.call(this, shader, source.replace('void main', 'broken main'));
-    };
-  });
+test('a driver that rejects the shaders: the chart is drawn without them', async ({ page }) => {
+  await breakShader(page, 'void main');
   await mount(page);
-  await page.waitForFunction(() => window.chart.feed.handlers.length);
-  await nextFrame(page);
-  expect(await shown(page)).toEqual({
-    painted: [false, false],
-    legend: '',
-    message: 'Cannot draw the chart: the graphics driver rejected the shader',
-    errors: ['render-failed'],
-  });
+  await expectCandles(page);
+  expect(await shown(page)).toMatchObject({ painted: [true, true], message: '', errors: [] });
 });
 
-test('without WebGL2 onError can already use the chart', async ({ page }) => {
-  await noWebGl(page);
+test('onError can already use the chart, also for an error that is there at once', async ({ page }) => {
   await open(page);
   const result = await page.evaluate(async () => {
     const { createChart, FakeDatafeed } = window.harness;
     const box = document.body.appendChild(document.createElement('div'));
     const codes: string[] = [];
     const create = (onError: (error: Error) => void) =>
-      createChart(box, { symbol: 'A', interval: '1D', datafeed: new FakeDatafeed(), onError });
+      createChart(box, { symbol: 'A', interval: '1D', datafeed: new FakeDatafeed(), saved: 'junk' as never, onError });
     const chart = create((error) => {
       chart.destroy();
       codes.push((error as InstanceType<typeof window.harness.ChartError>).code);
@@ -287,30 +270,25 @@ test('without WebGL2 onError can already use the chart', async ({ page }) => {
     await new Promise((resolve) => setTimeout(resolve, 50));
     return { codes, left: box.childNodes.length };
   });
-  expect(result).toEqual({ codes: ['webgl-unavailable'], left: 0 });
+  expect(result).toEqual({ codes: ['invalid-data'], left: 0 });
 });
 
-for (const webgl of [true, false]) {
-  test(`createChart without an element throws and asks for no prices, ${webgl ? 'with' : 'without'} WebGL2`, async ({
-    page,
-  }) => {
-    if (!webgl) await noWebGl(page);
-    await open(page);
-    const result = await page.evaluate(async () => {
-      const { createChart, FakeDatafeed } = window.harness;
-      const datafeed = new FakeDatafeed();
-      let thrown: unknown;
-      try {
-        createChart(document.getElementById('chrat')!, { symbol: 'A', interval: '1D', datafeed, onError() {} });
-      } catch (error) {
-        thrown = error;
-      }
-      await new Promise((resolve) => setTimeout(resolve, 50));
-      return { thrown: String(thrown), calls: datafeed.calls };
-    });
-    expect(result).toEqual({ thrown: 'TypeError: createChart needs an element to put the chart in', calls: [] });
+test('createChart without an element throws and asks for no prices', async ({ page }) => {
+  await open(page);
+  const result = await page.evaluate(async () => {
+    const { createChart, FakeDatafeed } = window.harness;
+    const datafeed = new FakeDatafeed();
+    let thrown: unknown;
+    try {
+      createChart(document.getElementById('chrat')!, { symbol: 'A', interval: '1D', datafeed, onError() {} });
+    } catch (error) {
+      thrown = error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    return { thrown: String(thrown), calls: datafeed.calls };
   });
-}
+  expect(result).toEqual({ thrown: 'TypeError: createChart needs an element to put the chart in', calls: [] });
+});
 
 test('createChart says what it needs, and does not fail somewhere inside', async ({ page }) => {
   await open(page);

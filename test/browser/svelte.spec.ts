@@ -5,7 +5,7 @@ import type { Chart, ChartState, SavedChart } from '../../src/index.ts';
 import type { AttachedChart } from '../../src/svelte.ts';
 import type { SettingsApi, VolumeSettings } from '../../src/volume.ts';
 import { SERVER_HTML } from '../helpers/svelte-html.ts';
-import { countFrames, nextFrame, noWebGl } from './chart-setup.ts';
+import { countFrames, nextFrame } from './chart-setup.ts';
 import { button, testContent } from './wrapper-content.ts';
 import { testLife } from './wrapper-life.ts';
 import { testModules } from './wrapper-modules.ts';
@@ -289,14 +289,6 @@ test('the chart is there in onMount, and gone when the page has left', async ({ 
   await page.evaluate(() => window.svelte.unmount(window.ownPage));
   expect(await page.evaluate(() => window.ownPage.seen)).toEqual(['mounted AAPL', 'gone undefined']);
   expect(await page.evaluate(() => [window.app.ref.current, window.app.box.innerHTML])).toEqual([null, '']);
-});
-
-test('without WebGL2 the state says so from the start, and nothing is asked for', async ({ page }) => {
-  await noWebGl(page);
-  await mountOwn(page);
-  await expect(page.locator('p')).toContainText('0 failed');
-  expect(await calls(page)).toEqual([]);
-  expect(await page.evaluate(() => window.app.ref.current !== null)).toBe(true);
 });
 
 test('what a server has rendered is taken over: no mismatch, one chart, one load', async ({ page }) => {

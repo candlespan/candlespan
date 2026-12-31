@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { ModuleChart, ModuleEntry, OptionsOver } from '../../src/module-types.ts';
 import type { Theme } from '../../src/types.ts';
-import { colored, mount, nextFrame, noWebGl, open, recordTexts } from './chart-setup.ts';
+import { colored, mount, nextFrame, open, recordTexts } from './chart-setup.ts';
 import { errors, rows } from './modules-setup.ts';
 import type { MountOptions } from './page.ts';
 
@@ -199,29 +199,6 @@ test("'exchange' over a time zone of the page, on a narrow chart too", async ({ 
   await mountOver(page, { width: 390, info: NEW_YORK, chart: { timezone: 'UTC' } });
   await setOver(page, { timezone: 'exchange' });
   expect(await spokenNotes(page, 'New York')).toBe(1);
-});
-
-test('without WebGL2: a module still hears of the page, and does no harm', async ({ page }) => {
-  await noWebGl(page);
-  await open(page);
-  const heard = await page.evaluate(() => {
-    const heard: unknown[] = [];
-    const module: ModuleEntry = {
-      name: 'over',
-      attach(chart) {
-        chart.setOptions({ grid: false, up: '#00c8ff', timezone: 'UTC' });
-        chart.watchOptions(({ grid, timezone }) => void heard.push([grid, timezone]));
-      },
-    };
-    window.chart = window.harness.mount({ bare: true, chart: { modules: [module] } });
-    window.chart.chart.update({ timezone: 'Europe/Warsaw', grid: false });
-    return heard;
-  });
-  expect(heard).toEqual([
-    [true, undefined],
-    [false, 'Europe/Warsaw'],
-  ]);
-  expect(await errors(page)).toEqual([expect.stringContaining('webgl')]);
 });
 
 test('a listener that destroys the chart, or gives it another symbol', async ({ page }) => {

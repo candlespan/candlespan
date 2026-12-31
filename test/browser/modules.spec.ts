@@ -10,7 +10,6 @@ import {
   loseContext,
   mount,
   nextFrame,
-  noWebGl,
   open,
   recordTexts,
   restoreContext,
@@ -372,10 +371,9 @@ test('a lost WebGL context with panes and lines', async ({ page }) => {
   await loseContext(page);
   await confirmLive(page);
   await nextFrame(page);
-  // No value may stay next to an empty chart.
-  expect(await rows(page)).toEqual([]);
-  await expect(page.locator('[data-part=message]')).toContainText('Cannot draw the chart');
-  expect((await errors(page)).length).toBe(1);
+  expect(await rows(page)).toEqual(before[1]);
+  expect(await colored(page, YELLOW)).toBeGreaterThan(200);
+  expect(await errors(page)).toEqual([]);
   await restoreContext(page);
   await expectCandles(page);
   await nextFrame(page);
@@ -430,77 +428,4 @@ test('destroy removes elements, listeners and panes', async ({ page }) => {
     };
   });
   expect(result).toEqual({ shown: true, children: 0, connected: false, listeners: 0, cleaned: 1, quiet: true });
-});
-
-test('no WebGL: modules are attached, nothing of theirs is shown, destroy cleans them up', async ({ page }) => {
-  await noWebGl(page);
-  await open(page);
-  const result = await page.evaluate(async () => {
-    const { harness } = window;
-    const element = document.createElement('input');
-    const [a, b] = [harness.study('a', { own: true, element }), harness.study('b')];
-    const bad = harness.study('bad', {
-      attach: () => {
-        throw new Error('boom');
-      },
-    });
-    const { box, chart, errors, feed } = harness.mount({ chart: { modules: [a, bad] } });
-    const early = errors.length; // createChart has only just returned
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    a.seen.chart!.update({ symbol: 'MSFT' });
-    a.seen.chart!.redraw();
-    const text = box.textContent;
-    const attached = [a.seen.attached, a.seen.draws, element.isConnected];
-    const [state] = a.seen.states;
-    chart.update({ modules: [b] });
-    const changed = [a.seen.cleaned, b.seen.attached];
-    chart.destroy();
-    chart.destroy();
-    const codes = errors.map(({ code }) => code);
-    return {
-      early,
-      text,
-      attached,
-      changed,
-      codes,
-      cleaned: b.seen.cleaned,
-      left: box.childNodes.length,
-      calls: feed.calls,
-      state: [state!.symbol, state!.info, state!.status, state!.live],
-      themes: a.seen.states.map(({ theme }) => theme.background),
-    };
-  });
-  expect(result).toEqual({
-    early: 0,
-    text: expect.stringMatching(/^bad: error.*WebGL2 is not available/),
-    attached: [1, 0, false],
-    changed: [1, 1],
-    codes: ['webgl-unavailable', 'module-failed'],
-    cleaned: 1,
-    left: 0,
-    calls: [],
-    // The one of the harness comes with the list.
-    themes: ['#101114', '#000000'],
-    state: ['AAPL', null, 'failed', false],
-  });
-});
-
-test('no WebGL: a failure goes to the newest onError', async ({ page }) => {
-  await noWebGl(page);
-  await open(page);
-  const told = await page.evaluate(async () => {
-    const { harness } = window;
-    const told: string[] = [];
-    const { chart } = harness.mount({ chart: { onError: ({ code }) => told.push(`old ${code}`) } });
-    await Promise.resolve();
-    chart.update({ onError: ({ code }) => told.push(`new ${code}`) });
-    const bad = harness.study('bad', {
-      attach: () => {
-        throw new Error('boom');
-      },
-    });
-    chart.update({ modules: [bad] });
-    return told;
-  });
-  expect(told).toEqual(['old webgl-unavailable', 'new module-failed']);
 });

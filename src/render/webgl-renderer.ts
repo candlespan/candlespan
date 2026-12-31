@@ -1,4 +1,4 @@
-import { ChartError } from '../types.ts';
+import { drawOnCanvas } from './draw-on-canvas.ts';
 import type { Renderer } from './renderer.ts';
 
 // The alpha of a pixel that a shader returns is how much stays of what is under it, so 0 is opaque.
@@ -128,6 +128,7 @@ function createShape(gl: WebGL2RenderingContext, vertex: string, fragment: strin
   };
 }
 
+/** Where the browser has no WebGL2, a driver rejects a shader or the context is lost, a frame is drawn on the canvas itself. */
 export function createWebGlRenderer(): Renderer {
   // Firefox reads an OffscreenCanvas back into memory for each copy, but from version 140 on it copies an element on the
   // graphics card. Chromium blocks WebGL on elements when its graphics process ends twice in a short time.
@@ -135,7 +136,7 @@ export function createWebGlRenderer(): Renderer {
   const canvas = element ? document.createElement('canvas') : new OffscreenCanvas(1, 1);
   // Its alpha is the mask of a line, and 1 everywhere else.
   const gl = canvas.getContext('webgl2', { antialias: false, depth: false }) as WebGL2RenderingContext | null;
-  if (!gl) throw new ChartError('webgl-unavailable', 'WebGL2 is not available in this browser');
+  if (!gl) return { draw: drawOnCanvas, onRestore: () => () => {} };
 
   function init(gl: WebGL2RenderingContext) {
     // One buffer for everything: every batch is uploaded right before it is drawn.
@@ -156,12 +157,6 @@ export function createWebGlRenderer(): Renderer {
 
   const hasFullBuffer = () => gl.drawingBufferWidth === canvas.width && gl.drawingBufferHeight === canvas.height;
 
-  function checkContext(): void {
-    if (gl!.isContextLost()) {
-      throw new Error('the browser lost its graphics context. If the chart does not come back, reload the page');
-    }
-  }
-
   /** Sets everything about blending, so a draw that fails halfway leaves nothing behind for the next chart. */
   function blend(alphaEquation: GLenum, from: GLenum, to: GLenum, alphaFrom: GLenum, alphaTo: GLenum): void {
     gl!.blendEquationSeparate(gl!.FUNC_ADD, alphaEquation);
@@ -180,13 +175,13 @@ export function createWebGlRenderer(): Renderer {
 
   return {
     draw(target, width, height, background, list) {
-      checkContext();
+      const withoutWebGl = () => drawOnCanvas(target, width, height, background, list);
+      if (gl.isContextLost()) return withoutWebGl();
       const { line, strip } = list.buffers;
       if (strip.count) shapes.strip ??= createShape(gl, stripVertex, stripFragment, strip.stride);
       // Without lines a chart does not need their shader, and the same goes for areas.
-      if (!shapes.rect.linked || (line.count && !shapes.line.linked) || (strip.count && !shapes.strip!.linked)) {
-        throw new Error('the graphics driver rejected the shader');
-      }
+      if (!shapes.rect.linked || (line.count && !shapes.line.linked) || (strip.count && !shapes.strip!.linked))
+        return withoutWebGl();
       // Resizing reallocates the drawing buffer, so the shared canvas only grows.
       if (canvas.width < width) canvas.width = width;
       if (canvas.height < height) canvas.height = height;
@@ -195,9 +190,12 @@ export function createWebGlRenderer(): Renderer {
       if (!hasFullBuffer()) {
         canvas.width = width;
         canvas.height = height;
-        // The size is not in the text, because that is translated.
-        if (!hasFullBuffer())
+        if (!hasFullBuffer()) {
+          // A lost context has no buffer at all.
+          if (gl.isContextLost()) return withoutWebGl();
+          // The size is not in the text, because that is translated.
           throw new Error('the chart is too large for this browser', { cause: `${width} x ${height} pixels` });
+        }
       }
       const bottom = canvas.height - height;
       gl.viewport(0, bottom, width, height);
@@ -235,9 +233,9 @@ export function createWebGlRenderer(): Renderer {
         blend(gl.FUNC_ADD, gl.ONE_MINUS_DST_ALPHA, gl.DST_ALPHA, gl.ONE, gl.ZERO);
         paint();
       }
-      // Lost on the way, it would leave the old picture on the target.
-      checkContext();
       target.drawImage(canvas, 0, 0, width, height, 0, 0, width, height);
+      // Lost on the way, it has copied nothing.
+      if (gl.isContextLost()) withoutWebGl();
     },
     onRestore(callback) {
       restoreCallbacks.add(callback);

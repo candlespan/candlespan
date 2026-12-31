@@ -108,6 +108,17 @@ test('one end cannot be changed on another interval while nobody knows the other
   expect(c.api.active[0]).toMatchObject({ from: m, to: 2 * m, interval: '1m' });
 });
 
+test('on another interval its inputs change, and it is hidden and shown again, without its ends', () => {
+  const c = chartOf({ initial: [{ id: 'fixed', from: 0, to: 5 * m, interval: '5m' }] });
+  // While it is hidden nobody knows which minutes it has.
+  for (const changes of [{ hidden: true }, { inputs: { rows: 30 } }, { hidden: false }]) {
+    c.api.change(c.api.active[0]!, changes);
+    c.frame([at(0, 1, 1, 1)]);
+  }
+  expect(c.api.active[0]).toMatchObject({ from: 0, to: 5 * m, interval: '5m', inputs: { rows: 30 } });
+  expect(c.api.active[0]).not.toHaveProperty('hidden');
+});
+
 test('undo brings back where a range was, by whomever it was moved, and nothing on another symbol', () => {
   const { c, api } = gestures(fixed);
   const { undo } = api;

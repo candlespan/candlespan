@@ -258,6 +258,18 @@ test('what charts have kept before there were layouts is read once for each, how
   expect(reads).toEqual(['third']);
 });
 
+test('what an open tab of the old page still writes comes along, until there is a layout', () => {
+  let kept: SavedChart = { ...volume(0.3), person: { chartSettings: { grid: true } } };
+  const { store, chart } = pageOf(browserHere(() => ({ saved: kept, last: null })).tab());
+  store.last('main');
+  kept = { ...volume(0.8), person: { chartSettings: { grid: true } } };
+  const main = chart('main');
+  expect(heightOf(main)).toBe(0.8);
+  kept = { ...kept, person: { chartSettings: { grid: false } } };
+  main.set({ layout: { levels: { width: 5 } } });
+  expect(chart('second').own.saved.person).toEqual({ chartSettings: { grid: false } });
+});
+
 const drawn = (...keys: string[]) => ({ person: { drawings: { all: keys.map((key) => ({ key })) } } }) as SavedChart;
 const drawnIn = ({ own }: { own: { saved: SavedChart } }) =>
   (own.saved.person as any).drawings.all.map(({ key }: { key: string }) => key).sort();

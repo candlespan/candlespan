@@ -57,7 +57,7 @@ export function flawOfNothing(plots: Indicator['plots'], values: Values, warmup:
 
 /** The values of an indicator that calculates in the frame that shows them. */
 export class ValuesNow {
-  history = 0; // the warmup of these inputs, once it was asked for, or more while the newest value is missing. Until then 0: no bar may go
+  history = 0; // the warmup of these inputs, once it was asked for, or more while the newest value is missing. Until then 0
   failed = false;
   private warmup = 0;
   private saidNothing = false; // that it has no value anywhere, which `report` has heard
@@ -104,6 +104,16 @@ export class ValuesNow {
     return Math.max(history, others?.back(from, warmup + 1, MOST_WARMUPS * warmup) ?? 0);
   }
 
+  /** Whether it can be a sum from the first bar on. Nobody reads the values of a hidden one, so its warmup is asked for here. */
+  needsAll(): boolean {
+    const { indicator, inputs, data } = this;
+    try {
+      return !data || !warmupOf(indicator, inputs, aboutOf(data));
+    } catch {
+      return true; // `read` reports it, once somebody wants to see the values
+    }
+  }
+
   /** Of the other symbols that it is calculated with. */
   get symbols(): readonly string[] {
     return this.others?.names ?? [];
@@ -143,7 +153,7 @@ export class ValuesNow {
     // Another symbol has a new price, and this one does not ask for that.
     if (isSame && !this.others?.hasNews) return;
     this.values = undefined;
-    // Nobody reads the values of a hidden one, and with each new price it would keep all bars.
+    // Nobody reads the values of a hidden one, so with each new price it would lose what it knows.
     if (!isSameAbout) this.history = this.warmup = 0;
     this.kept.changed(sameIn(before, data));
   }

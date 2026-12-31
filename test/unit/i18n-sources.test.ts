@@ -145,6 +145,7 @@ const DYNAMIC = [
   'drawings/chart/speech.ts: text(tool.name)',
   'drawings/chart/speech.ts: text(tool.name)',
   'drawings/chart/speech.ts: text(tool.name)',
+  'drawings/chart/speech.ts: text(tool.name)',
   'drawings/chart/words.ts: text(tool.name)',
   'drawings/chart/words.ts: text(tool.name)',
   'drawings/tools/define.ts: text(english: string, values?: Record<string, string | number>)',

@@ -128,8 +128,10 @@ export class Layouts implements LayoutStore {
 
   last(chart: string): LastView | null {
     const place = this.placeOf(chart) ?? (this.isEmpty ? (this.here.before?.(chart).last ?? null) : null);
-    const always = this.known?.always;
-    return place && isSymbol(always) ? { ...place, symbol: always } : place;
+    const { always, charts = {} } = this.known ?? {};
+    // As `show` does it. The chart is not there yet, so what is stored has to say whether it shares its symbol.
+    const isOnItsOwn = Object.keys(charts).length > 1 && charts[chart]?.settings?.linked?.symbol === false;
+    return place && isSymbol(always) && !isOnItsOwn ? { ...place, symbol: always } : place;
   }
 
   join(chart: string, to: ChartWithLayouts): JoinedChart {

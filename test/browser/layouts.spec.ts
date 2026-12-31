@@ -168,6 +168,23 @@ test('two linked charts: one symbol for both, and each one its own settings', as
   expect(await page.evaluate(() => (window.charts[1]!.chart.modules as any).volume.now.height)).not.toBe(0.4);
 });
 
+test('after a reload a chart that does not share its symbol has its own, and "Always open with" is for the others', async ({
+  page,
+}) => {
+  await visit(page, ['one', 'two']);
+  await page.evaluate(() => {
+    const { chart } = window.charts[1]!;
+    (chart.modules as any).linked.set({ symbol: false });
+    chart.update({ symbol: 'ZETA' });
+    window.layoutStore.setAlways(window.layoutStore.state.open!, 'GOLD');
+  });
+  // The second time shows what the first one has written down.
+  for (let i = 0; i < 2; i++) {
+    await visit(page, ['one', 'two']);
+    expect(await page.evaluate(() => window.charts.map(({ chart }) => chart.state.symbol))).toEqual(['GOLD', 'ZETA']);
+  }
+});
+
 test('on a server: what one device changes arrives on the other, also what was changed without a connection', async ({
   page,
 }) => {

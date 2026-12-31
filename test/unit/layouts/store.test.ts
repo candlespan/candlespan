@@ -81,6 +81,30 @@ test('of several charts only one that is out of the link comes back with a symbo
   expect([main.at.symbol, alone.at.symbol]).toEqual(['ZETA', 'GOLD']);
 });
 
+test('after a reload "Always open with" is for the charts that share their symbol, and one on its own keeps what it had', () => {
+  const tab = browserHere().tab();
+  const { store, chart } = pageOf(tab);
+  const [main, alone] = [chart('main'), chart('alone', 'GOLD', '1D', false)];
+  main.set({ layout: { linked: { symbol: true } } });
+  alone.set({ layout: { linked: { symbol: false } } });
+  store.setAlways(store.state.open!, 'OIL');
+
+  const next = pageOf(tab);
+  expect([next.store.last('main')!.symbol, next.store.last('alone')!.symbol]).toEqual(['OIL', 'GOLD']);
+  // The place that is written down now is the one that comes back later.
+  next.chart('main');
+  next.chart('alone', 'ACME', '1D', false).go({ interval: '1h' });
+  expect(pageOf(tab).store.last('alone')).toEqual({ symbol: 'GOLD', interval: '1h' });
+});
+
+test('the only chart of a layout has nobody to share with, so "Always open with" counts', () => {
+  const tab = browserHere().tab();
+  const { store, chart } = pageOf(tab);
+  chart('main', 'GOLD', '1h', false).set({ layout: { linked: { symbol: false } } });
+  store.setAlways(store.state.open!, 'OIL');
+  expect(pageOf(tab).store.last('main')!.symbol).toBe('OIL');
+});
+
 test('an empty one is as the page has set up the charts, and looking around writes nothing for others', () => {
   const browser = browserHere();
   const { store, chart } = pageOf(browser.tab());

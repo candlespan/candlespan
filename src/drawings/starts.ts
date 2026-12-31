@@ -34,6 +34,6 @@ export const isSameStart = (one: DrawingStart, other: DrawingStart): boolean => 
 export const isLonger = (one: Interval | null | undefined, other: Interval | null | undefined): boolean =>
   isInterval(one) && isInterval(other) && intervalMs(one) > intervalMs(other);
 
-/** A drawing "up to 5m" is away on 1h, and one "from 1h" on 5m. */
+/** A drawing "up to 5m" is away on 1h, and one "from 1h" on 5m. Two limits that leave nothing, as a version without `from` can store them, are none. */
 export const isAwayOn = ({ from, upTo }: Pick<StoredDrawing, 'from' | 'upTo'>, interval: Interval): boolean =>
-  isLonger(interval, upTo) || isLonger(from, interval);
+  !isLonger(from, upTo) && (isLonger(interval, upTo) || isLonger(from, interval));

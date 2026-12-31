@@ -13,6 +13,7 @@ import { timeOfPoint } from './chart/words.ts';
 import { goToDrawing } from './go-to.ts';
 import { HIDDEN, LOCK, SHOWN, UNLOCKED } from './icons.ts';
 import { openPanel } from './panel.ts';
+import { isLonger } from './starts.ts';
 import { ofOwnTimes, timeOf, type AnyTool } from './tools/define.ts';
 import type { ShownDrawing } from './types.ts';
 import { undoInside } from './undo-key.ts';
@@ -156,8 +157,9 @@ export function openList(
         // Several can be of one tool.
         const which = [titled, prices || times].filter(Boolean).join(' ');
         const [from, upTo] = [drawing.from, drawing.upTo].map((each) => (isInterval(each) ? text(each) : null));
-        const limits =
-          from && upTo
+        const limits = isLonger(drawing.from, drawing.upTo)
+          ? ''
+          : from && upTo
             ? text('Only from {from} to {to}', { from, to: upTo })
             : from
               ? text('Only from {interval}', { interval: from })

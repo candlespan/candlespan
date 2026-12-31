@@ -244,6 +244,21 @@ test('"from 1h" is away on a shorter interval, and the two limits must leave one
   expect(chart.api.now.drawings.find(({ drawing }) => drawing.key === key)!.drawing).not.toHaveProperty('from');
 });
 
+test('stored limits that leave no interval are none, and stay stored', () => {
+  const { chart, key } = withLine();
+  // As a version stores them that does not know `from`.
+  const line = { ...stored(chart), from: '1D', upTo: '1h' };
+  const saved = { person: { drawings: { all: [line] } } };
+  chart.host.kept.replace(saved as never)();
+  for (const interval of ['5m', '4h', '1W'] as const) {
+    chart.state.set({ ...chart.state.current, interval });
+    chart.paint();
+    expect(chart.lines.length).toBeGreaterThan(0);
+  }
+  chart.api.change(key, { locked: true });
+  expect(stored(chart)).toMatchObject({ from: '1D', upTo: '1h' });
+});
+
 test('as default: new ones begin with the look and the limit of a drawing, and without its words', () => {
   const { chart, key } = withLine();
   chart.api.change(key, { inputs: { color: '#0d9488', width: 4, text: 'Support' }, upTo: '1h' });

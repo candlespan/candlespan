@@ -44,6 +44,9 @@ const PATIENCE = 3;
 /** Milliseconds until the first try after a failed one. Each time twice as long. */
 const AGAIN = 1000;
 
+/** What it waits for. One that was moved while its record could not be stored waits anew. */
+const waitOf = ({ id, rule, bar }: Alert) => `${rule.when} ${rule.price} ${bar?.time} ${id}`;
+
 /** Watches the prices for alerts that no server has. */
 export class Here {
   private readonly parts: HereParts;
@@ -60,7 +63,7 @@ export class Here {
     readonly bars: readonly Bar[];
     readonly of: WeakMap<Alert, { readonly count: number; readonly was: boolean }>;
   } | null = null;
-  /** Of alerts whose record is being written, with what ends the wait for the next try. */
+  /** By `waitOf`: alerts whose record is being written, with what ends the wait for the next try. */
   private readonly firing = new Map<string, () => void>();
   private readonly unsaved = new Map<string, Alert & { readonly fired: Fired }>();
   private isEnded = false;
@@ -103,7 +106,7 @@ export class Here {
     if (alert.fired || alert.paused) {
       return null;
     }
-    if (this.unsaved.has(alert.id)) {
+    if (this.unsaved.has(waitOf(alert))) {
       return 'unsaved';
     }
     if (alert.symbolId !== this.symbolId) {
@@ -132,7 +135,7 @@ export class Here {
 
   private isMissed(alert: Alert): boolean {
     const { data } = this;
-    if (!data || !alert.bar || this.firing.has(alert.id)) {
+    if (!data || !alert.bar || this.firing.has(waitOf(alert))) {
       return false;
     }
     const { bars } = data;
@@ -219,9 +222,10 @@ export class Here {
       report: (error) => chart.reportError(error),
       // Also while the list cannot be read: a record is only stored for an alert that is still the same.
       crossed: (before, now) =>
-        this.standing.filter(({ id, rule: { when, price } }) => {
+        this.standing.filter((each) => {
+          const { when, price } = each.rule;
           const seen = (value: number) => onLevel(value, price, tickSize);
-          return !this.firing.has(id) && crosses(when, price, seen(before), seen(now));
+          return !this.firing.has(waitOf(each)) && crosses(when, price, seen(before), seen(now));
         }),
       fire: (alerts, fired) => alerts.forEach((each) => void this.fire(each, fired)),
     });
@@ -231,10 +235,11 @@ export class Here {
   /** Tries until it is stored or somebody was faster: the price that was seen does not come again. */
   private async fire(item: Alert, fired: Fired, failures = 0): Promise<void> {
     const { source, list, chart, clock, changed } = this.parts;
-    if (!failures && this.firing.has(item.id)) {
+    const wait = waitOf(item);
+    if (!failures && this.firing.has(wait)) {
       return;
     }
-    this.firing.set(item.id, () => {});
+    this.firing.set(wait, () => {});
     let answer: AlertList | null;
     try {
       answer = await source.fire(item, fired);
@@ -246,17 +251,17 @@ export class Here {
         chart.reportError(because('An alert has fired and could not be stored', cause));
       }
       this.firing.set(
-        item.id,
+        wait,
         clock.after(Math.min(POLL, AGAIN * 2 ** failures), () => void this.fire(item, fired, failures + 1)),
       );
       if (failures + 1 < PATIENCE) {
         return;
       }
-      this.unsaved.set(item.id, { ...item, fired });
+      this.unsaved.set(wait, { ...item, fired });
       return changed();
     }
-    this.firing.delete(item.id);
-    this.unsaved.delete(item.id);
+    this.firing.delete(wait);
+    this.unsaved.delete(wait);
     if (this.isEnded) {
       return;
     }

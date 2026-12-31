@@ -5,6 +5,7 @@ import { isPlace, noPlace, type ControlPlace } from './controls/place.ts';
 import { CALL_LIMIT, inTime } from './data/time-limit.ts';
 import { withChanges } from './known-options.ts';
 import type { ChartModule } from './module-types.ts';
+import { readDate } from './time/hours.ts';
 import type { ChartState, Readout, SymbolInfo } from './types.ts';
 
 export type { ChartModule } from './module-types.ts';
@@ -33,14 +34,12 @@ export interface QuoteApi {
 /** An `until` that is over already must not ask without a pause, and neither must a failure. */
 const LEAST_WAIT = 60_000;
 
-function checkBase(base: QuoteBase | null): (QuoteBase & { date: Date; until: number }) | null {
+function checkBase(base: QuoteBase | null): (QuoteBase & { date: number; until: number }) | null {
   if (base === null) return null;
   const { price, day, until } = base ?? {};
-  const date = new Date(`${day}T00:00:00Z`);
+  const date = readDate(day);
   if (!Number.isFinite(price)) throw new TypeError(`"since" has to give a price, not ${String(price)}`);
-  if (!/^\d{4}-\d\d-\d\d$/.test(day) || Number.isNaN(date.getTime())) {
-    throw new TypeError(`"since" has to give a day such as "2026-12-23", not ${String(day)}`);
-  }
+  if (date === null) throw new TypeError(`"since" has to give a day such as "2026-12-23", not ${String(day)}`);
   if (until !== undefined && !Number.isFinite(until))
     throw new TypeError(`"until" has to be a time, not ${String(until)}`);
   return { price, day, until: until ?? Infinity, date };
@@ -115,7 +114,11 @@ export function quote(options: QuoteOptions = {}): ChartModule<'quote', QuoteApi
         const amount = `${sign}${main.format(Math.abs(difference))}`;
         setText(change, share && isNarrow ? `${sign}${share}` : `${amount}${share && ` (${sign}${share})`}`);
         change.style.color = difference > 0 ? state.theme.up : difference < 0 ? state.theme.down : '';
-        const written = base.date.toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+        const written = new Date(base.date).toLocaleDateString(locale, {
+          day: 'numeric',
+          month: 'short',
+          timeZone: 'UTC',
+        });
         setText(day, text('since {day}', { day: written }));
       };
 

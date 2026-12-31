@@ -5,6 +5,7 @@ import { watchNarrow } from '../controls/narrow.ts';
 import { isPlace, noPlace, type ControlPlace } from '../controls/place.ts';
 import { pageOpener, type Surface } from '../controls/surface.ts';
 import { parseInterval } from '../interval.ts';
+import { switched } from '../keyed.ts';
 import { withChanges } from '../known-options.ts';
 import type { ChartModule, SettingsApi } from '../module-types.ts';
 import { settingsApi } from '../settings-api.ts';
@@ -185,13 +186,7 @@ export function intervalMenu(
           phone: true,
           stays: true,
           pick,
-          star(key) {
-            const { favorites } = settings.now;
-            const others = favorites.filter((each) => each.key !== key);
-            settings.set({
-              favorites: others.length < favorites.length ? others : [...favorites, { key: key as Interval }],
-            });
-          },
+          star: (key) => settings.set({ favorites: switched(settings.now.favorites, key as Interval) }),
           toggled(open) {
             isOpen = open;
             draw();

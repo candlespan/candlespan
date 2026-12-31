@@ -1,5 +1,6 @@
 import { focusLater } from '../controls/surface.ts';
 import { parseInterval } from '../interval.ts';
+import { textIn } from '../keyed.ts';
 import type { ChartModule } from '../module-types.ts';
 import { percentText } from '../scale/relative.ts';
 import type { ChartState } from '../types.ts';
@@ -32,9 +33,18 @@ export interface DrawingSettings {
   keep: boolean;
   /** The bar of tools is only a narrow strip. */
   folded: boolean;
+  /** The tools with a star, each by its `id`. */
+  favorites: readonly { readonly key: string }[];
 }
 
 const isOn = (value: unknown): boolean => value === true;
+/** Without the entries that a newer version may have stored. */
+function readFavorites(value: unknown): DrawingSettings['favorites'] {
+  if (!Array.isArray(value)) {
+    throw new TypeError('needs a list such as [{ key: "trend-line" }]');
+  }
+  return value.filter((entry: unknown) => textIn(entry, 'key') !== '');
+}
 const readMagnet = (value: unknown): boolean => value !== false;
 
 /** Lets a trader draw on the chart. The drawings are saved with what a trader has set, for all charts of that trader. Throws for a wrong option. */
@@ -54,6 +64,7 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
       magnet: { default: true, read: readMagnet, home: 'person' },
       keep: { default: false, read: isOn, home: 'person' },
       folded: { default: false, read: isOn, home: 'person' },
+      favorites: { default: [], read: readFavorites, home: 'person' },
     },
     attach(chart) {
       const { settings, main, reportError } = chart;
@@ -98,7 +109,8 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
         own,
         panels,
         () => state,
-        () => show(),
+        // A list closes with the chart too.
+        () => charts.has(own) && show(),
         () => {
           own.byHand?.finish();
           if (own.chosen) {

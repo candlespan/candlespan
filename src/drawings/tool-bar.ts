@@ -41,8 +41,11 @@ export interface ToolBar {
   close(): void;
 }
 
-/** One stop for Tab, with the arrow keys inside: up and down to the buttons, and to the right into the list of one. */
-export function createToolBar(): ToolBar {
+/**
+ * One stop for Tab, with the arrow keys inside: up and down to the buttons, and to the right into the list of one.
+ * `toggled`: after a list has opened or closed.
+ */
+export function createToolBar(toggled: (isOpen: boolean) => void): ToolBar {
   const [size, arrowWidth] = hasTouch() ? ['44px', '24px'] : ['34px', '14px'];
   const column = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' };
   const element = shielded(
@@ -89,16 +92,19 @@ export function createToolBar(): ToolBar {
     const { arrow } = withList!;
     const menu = openGroupList(element, arrow, item.more!, {
       pick: (id) => made.get(key)!.item.more?.pick(id),
+      star: (id) => made.get(key)!.item.more?.star(id),
       close(hadFocus) {
         open = undefined;
         setState(arrow, 'aria-expanded', false);
         if (hadFocus) {
           opener.focus({ preventScroll: true });
         }
+        toggled(false);
       },
     });
     open = { key, menu };
     setState(arrow, 'aria-expanded', true);
+    toggled(true);
   };
   // The list itself only hears of a press outside of the bar.
   element.addEventListener('pointerdown', ({ target }) => {

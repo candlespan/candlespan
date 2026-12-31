@@ -161,7 +161,7 @@ With "Show from" and "Show up to" a drawing is only seen on some intervals, such
 nothing on a day, or a line of the week that would only be in the way on one minute. While it is selected it is seen in any case, and the list has it always.
 "Use as default" gives its colors, its width and its two limits to every new one of the same tool.
 
-**The bar** stands left of the chart: the tools, then three switches. Tools of one kind share a button, which shows the one that was used last. The narrow arrow beside it opens the list of all of them, and with the keys the right arrow does. "Magnet" can be
+**The bar** stands left of the chart: the tools, then three switches. Tools of one kind share a button, which shows the one that was used last. The narrow arrow beside it opens the list of all of them, and with the keys the right arrow does. A tool with a star in that list has a button of its own at the top of the bar, and on a phone it stands at the top of the menu. "Magnet" can be
 turned off, "Keep the tool on" draws one after the other, and "Hide all" leaves only the
 selected drawing and those that come after it. Below them are the undo and the list. The arrow at the bottom folds
 the bar into a narrow strip, and a press on that brings it back. The keys of the tools

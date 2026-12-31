@@ -8,6 +8,8 @@ import type { ScriptFile, ScriptReport } from './preview-messages.ts';
 export function scriptPreview(): Plugin {
   return {
     name: 'script-preview',
+    // An editor can empty a file before it writes it. On Linux the watcher tells only of the first, and the page would keep the empty text.
+    config: () => ({ server: { watch: { awaitWriteFinish: { stabilityThreshold: 50, pollInterval: 10 } } } }),
     configureServer({ config, middlewares, watcher, ws }) {
       const folder = join(config.root, 'scripts');
       const isScript = (path: string) => dirname(path) === folder && path.endsWith('.ts');

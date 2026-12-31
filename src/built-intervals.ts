@@ -4,6 +4,7 @@ import { calendarOf } from './building/calendar-of.ts';
 import { divides, sessionStarts } from './building/session-starts.ts';
 import { symbolsInUse } from './building/symbols-in-use.ts';
 import { warnOnce } from './building/warn-once.ts';
+import { BUILT_FROM, type BuildingDatafeed } from './data/built-from.ts';
 import { openSubscription } from './data/subscription.ts';
 import { checkSymbol, copySymbol } from './data/symbol.ts';
 import { ANSWER_LIMIT, inTime, type LimitedDatafeed } from './data/time-limit.ts';
@@ -49,9 +50,15 @@ export function builtIntervals(datafeed: Datafeed, from: BuiltFrom): Datafeed {
   const feedFor = ({ symbol, interval }: { symbol: SymbolInfo; interval: Interval }) =>
     symbols.of(symbol).feeds.get(interval) ?? own;
 
-  const built: LimitedDatafeed = {
+  const built: LimitedDatafeed & BuildingDatafeed = {
     // One answer can take many requests, and each of them has the usual limit.
     [ANSWER_LIMIT]: 600_000,
+    [BUILT_FROM]({ symbol, interval }) {
+      const { source } = feedFor({ symbol, interval });
+      // The other datafeed can build some of its own.
+      const theirs = { symbol: symbols.of(symbol).theirs, interval: source ?? interval };
+      return (datafeed as BuildingDatafeed)[BUILT_FROM]?.(theirs) ?? source;
+    },
     async resolveSymbol(name, signal) {
       const theirs = await inTime(datafeed, (each) => datafeed.resolveSymbol(name, each), signal);
       if (checkSymbol(theirs)) return theirs; // the chart says what is wrong with it

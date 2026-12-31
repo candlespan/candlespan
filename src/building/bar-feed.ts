@@ -1,4 +1,7 @@
-import type { Datafeed } from '../types.ts';
+import type { Datafeed, Interval } from '../types.ts';
 
 /** The part of a datafeed that delivers bars. */
-export type BarFeed = Pick<Datafeed, 'getBars' | 'subscribeBars'>;
+export interface BarFeed extends Pick<Datafeed, 'getBars' | 'subscribeBars'> {
+  /** The interval that they are built from. */
+  readonly source?: Interval;
+}

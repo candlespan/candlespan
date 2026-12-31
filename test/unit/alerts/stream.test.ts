@@ -151,6 +151,10 @@ test('an older bar counts for nothing, and a wrong one ends what was seen', asyn
   expect(prices()).toEqual([]);
   await send(bar(5, 99));
   expect(prices()).toEqual([99]);
+  // Also one that is older than what the chart shows.
+  const shown = await setup({ first: { time: 5 * MINUTE, close: 99 } });
+  await shown.send(bar(4, 101));
+  expect(shown.prices()).toEqual([]);
 });
 
 test('a page in the background goes on watching', async () => {
@@ -199,6 +203,8 @@ test('after bars that never came nothing is inferred, but a quiet market is no g
     [[bar(-1, 50), bar(0, 99, 98), bar(9, 101)], [101]],
     // It went up in between and came back.
     [[bar(0, 99), { ...bar(4, 99), high: 100 }, bar(9, 101)], []],
+    // The bar of before is missing, and that proves nothing against it.
+    [[bar(-1, 98), bar(9, 101)], [101]],
     // All that there is: the symbol trades rarely.
     [[bar(9, 101)], [101]],
     [Array.from({ length: 10 }, (_, i) => bar(i, i === 9 ? 101 : 99)), [101]],

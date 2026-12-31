@@ -213,6 +213,23 @@ test('a change that was saved and then made another one, or removed, by somebody
   }
 });
 
+test('a change that the phone has written over before its answer came cannot be undone', async () => {
+  for (const [price, canUndo] of [
+    [2, true],
+    [3, false],
+  ] as const) {
+    const { changes, requests, server, follow, at } = await changesWith({ alerts: [alertAt(1, { rev: 1 })] });
+    follow(changes.change(at('at-1'), to(2)));
+    await settle();
+    server.alerts = [alertAt(price, { id: 'at-1', rev: 3 })];
+    await requests[0]!.answer();
+    expect(changes.canUndo).toBe(canUndo);
+    follow(changes.undo());
+    await settle();
+    expect(requests).toHaveLength(canUndo ? 2 : 1);
+  }
+});
+
 test('a new alert at a step of the server is not taken for another one that is on its way', async () => {
   const { changes, requests, server, follow, pass, at } = await changesWith();
   const [one, two] = [follow(changes.add({ ...NEW, ...to(103.02) })), follow(changes.add({ ...NEW, ...to(104) }))];

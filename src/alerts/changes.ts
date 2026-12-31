@@ -227,7 +227,8 @@ export function changesOf({ source, clock, list, report, changed }: ChangesParts
     if (sameFields(value, item) && value.bar?.time === item.bar?.time) return item;
     last = null;
     const after = (await send({ kind: 'change', requestId: newKey(), id: item.id, value, basedOn: item.rev }))!;
-    last = { before: item, after };
+    // It can be what somebody else has made of it since. An undo would take that back too.
+    last = sameFields(after, value) ? { before: item, after } : null;
     changed();
     return after;
   };

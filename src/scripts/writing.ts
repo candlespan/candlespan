@@ -185,7 +185,11 @@ export class ScriptWriting implements ScriptEditing {
       return { type: 'failed', problem: { text: texts.noEditor } };
     }
     signal.throwIfAborted();
-    if (isObject(result) && 'type' in result && result.type === 'newer') this.around.reload();
+    if (isObject(result) && 'type' in result && result.type === 'newer') {
+      // Whoever has another text of it can open it before the next list comes.
+      if (result.script && this.unsaved[result.script.id]) this.around.put(result.script);
+      this.around.reload();
+    }
     return result;
   }
 

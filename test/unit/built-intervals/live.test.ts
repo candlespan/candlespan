@@ -95,6 +95,16 @@ test.each([
   expect(t.take()).toEqual([built(15, 10, 16, 10, 10), built(15, 10, 17, 10, 10)]);
 });
 
+test('an older small bar that repeats a loaded one while a page loads does not win over what the page has corrected', async () => {
+  const t = await setup().chart(upTo(6));
+  t.source.onBar(at(6));
+  const page = deferred();
+  const load = t.load(page.promise);
+  t.source.onBar(at(5));
+  page.resolve([...upTo(4), { ...at(5), high: 30 }, at(6)]);
+  expect(await load).toEqual([built(0, 10, 30, 10, 10)]);
+});
+
 test('who leaves while it waits for a newer page gets no bars, and nothing is asked again', async () => {
   const t = await setup().chart(upTo(4));
   t.source.onBar(at(8));

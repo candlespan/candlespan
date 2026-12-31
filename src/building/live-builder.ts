@@ -225,11 +225,13 @@ export class LiveBuilder implements Handlers {
     const bar = isOld ? copyBar(last) : incoming;
     const broken = this.state === 'broken';
     const jumped = this.jumped(bar, broken ? this.waiting.at(-1) : last);
+    // It is no correction, so a page that loads can have a later state.
+    const isKnown = repeated || (last !== undefined && bar.time < last.time && this.isLoaded(bar));
     for (const reload of this.reloads) {
       const there = reload.live.find(({ time }) => time === bar.time);
-      if (repeated && there && !reload.before.has(there)) continue; // news stays news
+      if (isKnown && there && !reload.before.has(there)) continue; // news stays news
       reload.live = withBar(reload.live, bar);
-      if (repeated) reload.repeated.add(bar);
+      if (isKnown) reload.repeated.add(bar);
     }
     if (jumped) {
       this.reloads.clear(); // a page requested before now may miss them too
@@ -243,7 +245,7 @@ export class LiveBuilder implements Handlers {
     if ((this.state === 'unchecked' || unproven) && bar.time !== last?.time) return this.askForRepair(bar);
     this.state = 'whole';
     // Some datafeeds send their last bars again with every update. Nothing is lost then.
-    if (last && bar.time < last.time && (repeated || this.isLoaded(bar))) return;
+    if (isKnown && last && bar.time < last.time) return;
     const [start, openStart] = [this.startOf(bar.time)!, last ? this.startOf(last.time)! : -Infinity];
     this.late = last && bar.time < last.time ? this.late + 1 : 0;
     if (start < openStart) return this.takeLate(bar, start, openStart);

@@ -16,6 +16,8 @@ export const fibonacciExtension = /* @__PURE__ */ defineDrawing({
   shapes({ points: [a, b, c], prices: [from, to, start], inputs: { color, extend, levels }, y, format }) {
     // A line without a width would not go on to the right.
     const right = c[0] + Math.max(1, Math.abs(b[0] - a[0]));
+    // Not for levels that have left the picture at the left. At the right the labels go along.
+    const isSeen = extend !== 'none' || right >= 0;
     return [
       { line: [a, b], color, dashed: true },
       { line: [b, c], color, dashed: true },
@@ -31,11 +33,15 @@ export const fibonacciExtension = /* @__PURE__ */ defineDrawing({
             extend: extend === 'none' ? undefined : extend,
             color,
           } as const,
-          {
-            text: `${level} (${format(price)})`,
-            at: [extend === 'both' ? 4 : Math.max(4, c[0] + 4), height - 9],
-            color,
-          } as const,
+          ...(isSeen
+            ? [
+                {
+                  text: `${level} (${format(price)})`,
+                  at: [extend === 'both' ? 4 : Math.max(4, c[0] + 4), height - 9],
+                  color,
+                } as const,
+              ]
+            : []),
         ];
       }),
     ];

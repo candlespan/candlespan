@@ -14,21 +14,24 @@ interface Line {
   readonly width: number;
 }
 
-/** On the line, in the middle of what the pane shows of it. */
-function middleOf([[x0, y0], [x1, y1]]: Line['points'], extend: Line['inputs']['extend'], right: number): Px {
-  const inPane = (x: number) => Math.max(0, Math.min(right, x));
-  const [from, to] = [
-    extend === 'both' ? 0 : inPane(Math.min(x0, x1)),
-    extend === 'none' ? inPane(Math.max(x0, x1)) : right,
-  ];
-  const x = x0 === x1 ? x0 : (from + to) / 2;
-  return [x, x0 === x1 ? (y0 + y1) / 2 : y0 + ((x - x0) / (x1 - x0)) * (y1 - y0)];
+/** On the line, in the middle of what the pane shows of it. Null: nothing. */
+function middleOf([[x0, y0], [x1, y1]]: Line['points'], extend: Line['inputs']['extend'], width: number): Px | null {
+  // Nothing extends one that is upright.
+  const isUpright = x0 === x1;
+  const from = extend === 'both' && !isUpright ? 0 : Math.max(0, Math.min(x0, x1));
+  const to = extend === 'none' || isUpright ? Math.min(width, Math.max(x0, x1)) : width;
+  if (from > to) return null;
+  const x = (from + to) / 2;
+  return [x, isUpright ? (y0 + y1) / 2 : y0 + ((x - x0) / (x1 - x0)) * (y1 - y0)];
 }
 
-const shapes = ({ points, inputs: { color, width, style, extend, text }, width: right }: Line): readonly Shape[] => [
-  { line: points, extend: extend === 'none' ? undefined : extend, color, width, dashed: style === 'dashed' },
-  ...(text ? [{ text, at: middleOf(points, extend, right), align: 'center', color } as const] : []),
-];
+const shapes = ({ points, inputs: { color, width, style, extend, text }, width: right }: Line): readonly Shape[] => {
+  const at = text ? middleOf(points, extend, right) : null;
+  return [
+    { line: points, extend: extend === 'none' ? undefined : extend, color, width, dashed: style === 'dashed' },
+    ...(at ? [{ text, at, align: 'center', color } as const] : []),
+  ];
+};
 
 export const trendLine = /* @__PURE__ */ defineDrawing({
   id: 'trend-line',

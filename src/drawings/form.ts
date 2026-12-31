@@ -114,7 +114,8 @@ export function openForm(
       setState(input, 'aria-invalid', problem !== null);
     };
     const done = () => {
-      if (!isTyped || isClosed) return;
+      // What is typed ends with the form, and that can go because its drawing has.
+      if (!isTyped || isClosed || !drawings.find(key)) return;
       const problem = live ? null : take(input.value);
       // Then it stays as it was typed.
       isTyped = problem !== null;

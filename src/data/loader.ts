@@ -311,8 +311,8 @@ export class Loader implements BarLoader {
         repair.outdated = true;
         all.broken();
       }
-      // The bars from before a break prove nothing about it.
-      if (recovers || jumped || isFirst) repair.reach = bar.time;
+      // The bars from before a break prove nothing about it. Nor does the last one from before it, which many servers send once more.
+      if (recovers || jumped || isFirst || repair.reach === repair.known) repair.reach = bar.time;
       this.put(bar);
       if (!signal.aborted && this.list === all.bars) this.update();
       return;

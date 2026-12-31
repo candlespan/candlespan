@@ -7,12 +7,14 @@ here, with what to write in place of the old one.
 
 ## 0.1.5
 
-- 12 new [drawing tools](https://candlespan.com/docs/drawings/): long and short position, Fibonacci extension, pitchfork, horizontal ray,
-  arrow, triangle, callout, XABCD pattern, head and shoulders, and two Elliott waves
+- 14 new [drawing tools](https://candlespan.com/docs/drawings/): long and short position, Fibonacci extension, pitchfork, horizontal ray,
+  arrow, triangle, ellipse, a path with as many points as you like, callout, XABCD pattern, head and shoulders, and two Elliott waves
 - the bar beside the chart has one button for each group of tools, with a list beside it. The menu in a narrow chart has the groups too
 - a page gets only the drawing tools that it imports. Until now it got all of them
 - a tool of your own can stand in a group (`group`), name its points (`pointNames`), give one of them the time of another one
-  (`timeFrom`), and have lines without an end (`endless`)
+  (`timeFrom`), have lines without an end (`endless`), and take as many points as somebody sets (`maxPoints`)
+- `chart.modules.drawings.finish()` ends a drawing with the points that it has, as the new button "Finish" does
+- dashes and dots of a drawing run on around its corners, in place of a new start at each one
 - a stored drawing whose number of points does not fit its tool is kept and not shown, as one whose tool is missing
 - a browser without WebGL2 gets a whole chart too, drawn on a 2D canvas. Until now it got only a message. The same goes for as long as
   a browser has lost its graphics context, and for a driver that rejects the shaders: the chart goes on, and there is no `render-failed`

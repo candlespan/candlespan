@@ -91,6 +91,8 @@ A bar with the tools stands left of the chart. Your page loads only the tools th
 | `regressionChannel`  | The straight line of least squares through the closes from one bar to another, and a line on both sides of it, 2 standard deviations away or as many as the trader wants. It follows its bars: a new or a corrected price moves it. It can go on to the right. |
 | `rectangle`          | Between two corners, with its inside below the candles.                                                                                                                                                                                                        |
 | `triangle`           | Between three corners, with its inside below the candles.                                                                                                                                                                                                      |
+| `ellipse`            | In the box between two corners. The curve goes through the middle of each side, and it can be taken at all four corners.                                                                                                                                       |
+| `path`               | A line from point to point, from 2 up to 100 of them. A double click or the button "Finish" ends it.                                                                                                                                                           |
 | `fibonacci`          | How far a move has gone back: 0, 0.236, 0.382, 0.5, 0.618, 0.786 and 1, or levels of the trader's own, each with its price. Draw it from where the move began to where it ended.                                                                               |
 | `fibonacciExtension` | How far the next move could go. The first two points are a move, and the third one is where the way back ended: 0, 0.618, 1, 1.272, 1.618 and 2.618 of the move from there, or levels of the trader's own.                                                     |
 | `pitchfork`          | A line from the first point through the middle between the other two, and one beside it through each of these. They go on beyond the picture.                                                                                                                  |
@@ -110,6 +112,7 @@ the two bars count, and not how high somebody clicks. On a logarithmic scale the
 After a tool is picked:
 
 - **mouse:** click where the line begins and where it ends, or press, drag and release. Shift keeps the line level. A tool with one point needs one click, and one with more points a click for each. For a position the name of the point that comes next stands at the top of the chart.
+- **a path** has as many points as you like. A double click sets the last one, and so does a second tap or a second Enter at the same place. From the second point on there is also a button "Finish" at the top of the chart, which ends the path at the last point that is set.
 - **finger:** tap the two places. For an exact place slide anywhere: the crosshair goes the same way, and the next tap sets the point there. Two fingers move the chart, so a line can be longer than the picture.
 - **keys:** the arrows move the crosshair by a bar or a price step, with Shift by ten, and Enter sets a point. A screen reader hears where the crosshair has come to rest, each point and what was drawn. Alt+T picks the trend line, Alt+H the horizontal line, Alt+V the vertical one, Alt+Shift+R the rectangle and Alt+F Fibonacci.
 - **Escape**, or the same tool again, ends it.
@@ -127,8 +130,8 @@ the top of the chart has its color, its width, solid or dashed, whether it goes 
 beyond its ends, buttons to lock, copy and delete it, and a menu with its settings, "Bring to front",
 "Send to back" and "Hide". `Delete`
 and `Backspace` delete it too, and the arrow keys move the drawing. A drag on a line that
-is not selected moves the chart. A rectangle can be taken at all four corners, and its
-inside only selects it.
+is not selected moves the chart. A rectangle and an ellipse can be taken at all four corners, and their
+inside only selects them.
 
 **The settings** have the exact price, date and time of each point, on the clock of the
 time axis. A time goes to its bar. The lines have a text there, and Fibonacci its levels.
@@ -179,7 +182,7 @@ was drawn after a reload, with older bars and in another interval.
 
 A dotted line says that one of its ends is only about right: it is in the
 future, or it was set on a shorter interval and the chart shows days or longer. A drawing with a
-slope, such as a trend line, a channel, a pitchfork or a pattern, that starts before the bars that are loaded loads some more, at
+slope, such as a trend line, a channel, a pitchfork, an ellipse, a path or a pattern, that starts before the bars that are loaded loads some more, at
 most five pages. It is not drawn as long as one of its bars is missing, because its
 slope is not known, and a note at the left edge counts those. Horizontal and vertical lines, rectangles, Fibonacci
 levels, positions and texts need no bar at their start.
@@ -258,7 +261,7 @@ export async function showWithLevel(container: HTMLElement, datafeed: Datafeed) 
 ```
 
 `now` is the same object until something changes. `use`, `select`, `add`, `change`,
-`copy`, `toFront`, `toBack`, `remove`, `removeAll`, `hideAll`, `undo` and `redo` do what the buttons and the
+`copy`, `toFront`, `toBack`, `remove`, `removeAll`, `hideAll`, `undo`, `redo` and `finish` do what the buttons and the
 keys do. `add` and `copy` return the drawing, and each of the others takes it, or its `key`. `goTo(drawing)` brings a drawing into the plot, as a press in the list does. `edit` opens our settings of a drawing, also for a page with buttons of its own.
 `list.open()`, `list.close()` and `list.isOpen` are for our list of all drawings.
 `change(drawing, { locked: true })` locks one, `hidden` hides it, and `upTo: '5m'` hides it on longer
@@ -294,7 +297,7 @@ export const zone = defineDrawing({
 });
 ```
 
-A shape is a `line`, a `fill` with three or four corners, or a `text`. Fills lie
+A shape is a `line`, a `fill` with three or more corners that bulges nowhere inwards, or a `text`. Fills lie
 below the candles. `points` has the places of the points, `prices` their prices,
 `bars` the numbers of their bars, to count them, `barAt(number)` the prices of such a bar (the same function until a bar changes, so a `WeakMap` can keep for it what you have counted), `y(price)` the place of any other price,
 and `width` and `height` are those of the pane. `format(price)` writes a price, `percent(4.5)`
@@ -305,11 +308,12 @@ with the time of the first point and the price of the second one is `[0, 1]`. `o
 settings once it is drawn, for a tool that begins with words, and `price: 'none'` is for one whose
 prices say nothing. If such a tool stands at prices that it has worked out, `pointsAt` says where, and its points are seen and dragged there.
 
-Four more fields are for some tools only:
+Five more fields are for some tools only:
 
 | Field        |                                                                                                                                                                                                                                |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `group`      | Tools with the same one share a button in the bar. Ours are in `'Lines'`, `'Fibonacci'`, `'Shapes'`, `'Patterns'`, `'Positions and measure'` and `'Notes'`. Without it, or alone in its group, a tool has a button of its own. |
+| `maxPoints`  | `points: 2, maxPoints: 100`: from 2 to 100 points, as many as somebody sets. `points` in `shapes` then is a list of at least two. The settings have no fields for the points.                                                  |
 | `pointNames` | `['Entry', 'Target', 'Stop']`: what its points are called while it is drawn and in its settings.                                                                                                                               |
 | `timeFrom`   | `{ 2: 1 }`: the third point always has the time of the second one, so nobody is asked for it.                                                                                                                                  |
 | `endless`    | `true` for lines that go on beyond the points without an input `extend`. Then older bars are loaded for them too.                                                                                                              |

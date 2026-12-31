@@ -1,15 +1,14 @@
 import { expect, test } from 'vitest';
-import { ellipse, rectangle, type FillShape, type LineShape, type Px } from '../../../src/drawings.ts';
+import { ellipse, rectangle, type FillShape, type Px } from '../../../src/drawings.ts';
 import { isInside } from '../../../src/drawings/chart/geometry.ts';
 import { pane } from '../../helpers/drawings/pane.ts';
 
 const color = '#8b5cf6';
 function drawn(one: Px, other: Px) {
   const shapes = ellipse.shapes({ ...pane, points: [one, other], prices: [110, 190], bars: [1, 2], inputs: { color } });
-  return {
-    fills: shapes.filter((shape): shape is FillShape => 'fill' in shape),
-    lines: shapes.filter((shape): shape is LineShape => 'line' in shape).map(({ line }) => line),
-  };
+  expect(shapes).toEqual([{ fill: expect.any(Array), color }]);
+  const { fill } = shapes[0] as FillShape;
+  return { fill, lines: fill.map((corner, i) => [corner, fill[(i + 1) % fill.length]!] as const) };
 }
 /** 1 on the curve in the box of two corners, less inside. */
 const shareOf = ([x0, y0]: Px, [x1, y1]: Px, [x, y]: Px) =>
@@ -20,9 +19,8 @@ test.each([
   ['wide', [20, 90], [280, 50]],
   ['from right to left, high', [180, 10], [150, 900]],
   ['much larger than the pane', [-1500, -1200], [1500, 1300]],
-] as [string, Px, Px][])('%s: one closed line that stays at the curve', (_, one, other) => {
+] as [string, Px, Px][])('%s: its edge stays at the curve', (_, one, other) => {
   const { lines } = drawn(one, other);
-  lines.forEach(([start], i) => expect(start).toEqual(lines.at(i - 1)![1]));
   const radius = Math.max(Math.abs(other[0] - one[0]), Math.abs(other[1] - one[1])) / 2;
   for (const [[x0, y0], [x1, y1]] of lines) {
     expect(shareOf(one, other, [x0, y0])).toBeCloseTo(1, 9);
@@ -35,13 +33,12 @@ test.each([
   expect(lines.length).toBeLessThanOrEqual(256);
 });
 
-test('its inside is all of the ellipse and nothing more, without a line in it', () => {
+test('its inside is all of the ellipse and nothing more', () => {
   const [one, other] = [
     [20, 90],
     [280, 50],
   ] as const;
-  const { fills } = drawn(one, other);
-  expect(fills.every(({ outline }) => outline === false)).toBe(true);
+  const { fill } = drawn(one, other);
   for (let x = 21; x < 280; x += 7) {
     for (let y = 48; y < 93; y += 1.5) {
       const share = shareOf(one, other, [x, y]);
@@ -49,7 +46,7 @@ test('its inside is all of the ellipse and nothing more, without a line in it', 
       if (Math.abs(share - 1) < 0.02) {
         continue;
       }
-      expect([x, y, fills.some(({ fill }) => isInside(fill, x, y))]).toEqual([x, y, share < 1]);
+      expect([x, y, isInside(fill, x, y)]).toEqual([x, y, share < 1]);
     }
   }
 });
@@ -60,9 +57,9 @@ test('one without a width or a height is a line', () => {
     [90, 50],
     [50, 50],
   ] as const) {
-    const { lines, fills } = drawn([50, 50], other);
-    expect([...lines, ...fills.map(({ fill }) => fill)].flat(2).every(Number.isFinite)).toBe(true);
-    expect(Math.max(...lines.flat().map(([x]) => x))).toBe(other[0]);
+    const { fill } = drawn([50, 50], other);
+    expect(fill.flat().every(Number.isFinite)).toBe(true);
+    expect(Math.max(...fill.map(([x]) => x))).toBe(other[0]);
   }
 });
 

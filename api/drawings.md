@@ -3,7 +3,7 @@
 ## @candlespan/drawings
 
 ```ts
-export type AnyTool = DrawingTool<any, any, any>;
+export type AnyTool = DrawingTool<any, any, any, any>;
 export { ChartModule } from '@candlespan/core'
 export interface DrawingChanges<Point = DrawingPoint> {
   readonly points?: readonly Point[] | undefined;
@@ -59,13 +59,14 @@ export interface DrawingSettings {
 }
 export type DrawingStart = Pick<StoredDrawing, 'inputs' | 'upTo'>;
 export type DrawingStarts = Readonly<Record<string, DrawingStart>>;
-export interface DrawingTool<Id extends string = string, D extends DrawingInputs = DrawingInputs, N extends number = number> {
+export interface DrawingTool<Id extends string = string, D extends DrawingInputs = DrawingInputs, N extends number = number, M extends number | undefined = undefined> {
   readonly id: Id;
   readonly name: string;
   readonly group?: string | undefined;
   readonly icon?: string | undefined;
   readonly key?: string | undefined;
   readonly points: N;
+  readonly maxPoints?: M | undefined;
   readonly time?: 'slope' | 'ends' | 'none' | undefined;
   readonly endless?: boolean | undefined;
   readonly timeFrom?: Readonly<Record<number, number>> | undefined;
@@ -74,8 +75,8 @@ export interface DrawingTool<Id extends string = string, D extends DrawingInputs
   readonly opensForm?: boolean | undefined;
   readonly handles?: readonly Handle[] | undefined;
   readonly inputs: D;
-  pointsAt?(drawing: ToDraw<D, N>): Several<N, Px>;
-  shapes(drawing: ToDraw<D, N>): readonly Shape[];
+  pointsAt?(drawing: ToDraw<D, N, M>): ForPoints<N, M, Px>;
+  shapes(drawing: ToDraw<D, N, M>): readonly Shape[];
 }
 export interface DrawingsApi<T extends AnyTool = AnyTool> {
   readonly now: DrawingsNow<T>;
@@ -86,6 +87,7 @@ export interface DrawingsApi<T extends AnyTool = AnyTool> {
   };
   watch(listener: () => void): () => void;
   use(tool: T['id'] | null): void;
+  finish(): void;
   select(drawing: DrawingRef | null): void;
   goTo(drawing: DrawingRef): Promise<boolean>;
   add(drawing: NewDrawing<T>): StoredDrawing;
@@ -121,11 +123,12 @@ export interface DrawingsNow<T extends AnyTool = AnyTool> {
 }
 export type DrawingsOptions<T extends AnyTool = AnyTool> = DrawingsLiveOptions<T>;
 export interface FillShape {
-  readonly fill: readonly [Px, Px, Px] | readonly [Px, Px, Px, Px];
+  readonly fill: readonly [Px, Px, Px, ...Px[]];
   readonly color: string;
   readonly opacity?: number | undefined;
   readonly outline?: boolean | undefined;
 }
+export type ForPoints<N extends number, M extends number | undefined, T> = [M] extends [number] ? readonly [...Several<N, T>, ...T[]] : Several<N, T>;
 export type Handle = readonly [time: number, price: number];
 export interface LineShape {
   readonly line: readonly [Px, Px];
@@ -134,9 +137,9 @@ export interface LineShape {
   readonly width?: number | undefined;
   readonly dashed?: boolean | undefined;
 }
-export type NewDrawing<T extends AnyTool = AnyTool> = T extends DrawingTool<infer Id, infer D, infer N> ? {
+export type NewDrawing<T extends AnyTool = AnyTool> = T extends DrawingTool<infer Id, infer D, infer N, infer M> ? {
   readonly tool: Id;
-  readonly points: Several<N, NewPoint>;
+  readonly points: ForPoints<N, M, NewPoint>;
   readonly inputs?: Partial<DrawingInputValuesOf<D>> | undefined;
 } : never;
 export type NewPoint = Omit<DrawingPoint, 'interval'> & Partial<Pick<DrawingPoint, 'interval'>>;
@@ -166,10 +169,10 @@ export interface TextShape {
   readonly align?: 'left' | 'center' | 'right' | undefined;
   readonly size?: number | undefined;
 }
-export interface ToDraw<D extends DrawingInputs, N extends number> {
-  readonly points: Several<N, Px>;
-  readonly prices: Several<N, number>;
-  readonly bars: Several<N, number | null>;
+export interface ToDraw<D extends DrawingInputs, N extends number, M extends number | undefined = undefined> {
+  readonly points: ForPoints<N, M, Px>;
+  readonly prices: ForPoints<N, M, number>;
+  readonly bars: ForPoints<N, M, number | null>;
   barAt(number: number): {
     readonly open: number;
     readonly high: number;
@@ -217,7 +220,7 @@ export const arrow: DrawingTool<"arrow", {
     };
     readonly default: 'solid';
   };
-}, 2>;
+}, 2, undefined>;
 export const callout: DrawingTool<"callout", {
   readonly text: {
     readonly type: 'text';
@@ -235,7 +238,7 @@ export const callout: DrawingTool<"callout", {
     readonly options: readonly ['12', '14', '18', '24', '32'];
     readonly default: '14';
   };
-}, 2>;
+}, 2, undefined>;
 export const channel: DrawingTool<"channel", {
   readonly color: {
     readonly type: 'color';
@@ -280,8 +283,8 @@ export const channel: DrawingTool<"channel", {
     };
     readonly default: 'none';
   };
-}, 3>;
-export function defineDrawing<const Id extends string, const D extends DrawingInputs, const N extends 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10>(tool: DrawingTool<Id, D, N>): DrawingTool<Id, D, N>;
+}, 3, undefined>;
+export function defineDrawing<const Id extends string, const D extends DrawingInputs, const N extends 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10, const M extends number | undefined = undefined>(tool: DrawingTool<Id, D, N, M>): DrawingTool<Id, D, N, M>;
 export function drawings<const T extends AnyTool>(options: DrawingsOptions<T>): ChartModule<'drawings', DrawingsApi<T>, DrawingSettings>;
 export const elliottCorrection: DrawingTool<"elliott-correction", {
   color: {
@@ -311,7 +314,7 @@ export const elliottCorrection: DrawingTool<"elliott-correction", {
     };
     readonly default: 'solid';
   };
-}, 4>;
+}, 4, undefined>;
 export const elliottImpulse: DrawingTool<"elliott-impulse", {
   color: {
     readonly type: 'color';
@@ -340,7 +343,14 @@ export const elliottImpulse: DrawingTool<"elliott-impulse", {
     };
     readonly default: 'solid';
   };
-}, 6>;
+}, 6, undefined>;
+export const ellipse: DrawingTool<"ellipse", {
+  readonly color: {
+    readonly type: 'color';
+    readonly label: 'Color';
+    readonly default: '#8b5cf6';
+  };
+}, 2, undefined>;
 export const fibonacci: DrawingTool<"fibonacci", {
   readonly color: {
     readonly type: 'color';
@@ -368,7 +378,7 @@ export const fibonacci: DrawingTool<"fibonacci", {
     readonly label: "Levels";
     readonly default: "0 0.236 0.382 0.5 0.618 0.786 1";
   };
-}, 2>;
+}, 2, undefined>;
 export const fibonacciExtension: DrawingTool<"fibonacci-extension", {
   readonly color: {
     readonly type: 'color';
@@ -396,7 +406,7 @@ export const fibonacciExtension: DrawingTool<"fibonacci-extension", {
     readonly label: "Levels";
     readonly default: "0 0.618 1 1.272 1.618 2.618";
   };
-}, 3>;
+}, 3, undefined>;
 export const headAndShoulders: DrawingTool<"head-and-shoulders", {
   color: {
     readonly type: 'color';
@@ -425,7 +435,7 @@ export const headAndShoulders: DrawingTool<"head-and-shoulders", {
     };
     readonly default: 'solid';
   };
-}, 7>;
+}, 7, undefined>;
 export const horizontalLine: DrawingTool<"horizontal-line", {
   readonly text: {
     readonly type: 'text';
@@ -459,7 +469,7 @@ export const horizontalLine: DrawingTool<"horizontal-line", {
     };
     readonly default: 'solid';
   };
-}, 1>;
+}, 1, undefined>;
 export const horizontalRay: DrawingTool<"horizontal-ray", {
   readonly text: {
     readonly type: 'text';
@@ -493,7 +503,7 @@ export const horizontalRay: DrawingTool<"horizontal-ray", {
     };
     readonly default: 'solid';
   };
-}, 1>;
+}, 1, undefined>;
 export const longPosition: DrawingTool<"long-position", {
   readonly target: {
     readonly type: 'color';
@@ -505,15 +515,44 @@ export const longPosition: DrawingTool<"long-position", {
     readonly label: 'Stop';
     readonly default: '#dd4254';
   };
-}, 3>;
+}, 3, undefined>;
 export const measure: DrawingTool<"measure", {
   readonly color: {
     readonly type: 'color';
     readonly label: 'Color';
     readonly default: '#8b5cf6';
   };
-}, 2>;
+}, 2, undefined>;
 export function numbersIn(text: string): readonly number[] | null;
+export const path: DrawingTool<"path", {
+  readonly color: {
+    readonly type: 'color';
+    readonly label: 'Color';
+    readonly default: '#8b5cf6';
+  };
+  readonly width: {
+    readonly type: 'integer';
+    readonly label: 'Line width';
+    readonly default: 2;
+    readonly min: 1;
+    readonly max: 10;
+    readonly unit: 'px';
+  };
+  readonly style: {
+    readonly type: 'choice';
+    readonly label: 'Line style';
+    readonly options: readonly ['solid', 'dashed'];
+    readonly labels: {
+      readonly solid: 'Solid';
+      readonly dashed: 'Dashed';
+    };
+    readonly icons: {
+      readonly solid: 'M3 12h18';
+      readonly dashed: 'M3 12h4M10 12h4M17 12h4';
+    };
+    readonly default: 'solid';
+  };
+}, 2, 100>;
 export const pitchfork: DrawingTool<"pitchfork", {
   readonly color: {
     readonly type: 'color';
@@ -542,7 +581,7 @@ export const pitchfork: DrawingTool<"pitchfork", {
     };
     readonly default: 'solid';
   };
-}, 3>;
+}, 3, undefined>;
 export const ray: DrawingTool<"ray", {
   readonly text: {
     readonly type: 'text';
@@ -592,14 +631,14 @@ export const ray: DrawingTool<"ray", {
     };
     readonly default: "right";
   };
-}, 2>;
+}, 2, undefined>;
 export const rectangle: DrawingTool<"rectangle", {
   readonly color: {
     readonly type: 'color';
     readonly label: 'Color';
     readonly default: '#8b5cf6';
   };
-}, 2>;
+}, 2, undefined>;
 export const regressionChannel: DrawingTool<"regression-channel", {
   readonly color: {
     readonly type: 'color';
@@ -650,7 +689,7 @@ export const regressionChannel: DrawingTool<"regression-channel", {
     readonly default: '2';
     readonly max: 1;
   };
-}, 2>;
+}, 2, undefined>;
 export const shortPosition: DrawingTool<"short-position", {
   readonly target: {
     readonly type: 'color';
@@ -662,7 +701,7 @@ export const shortPosition: DrawingTool<"short-position", {
     readonly label: 'Stop';
     readonly default: '#dd4254';
   };
-}, 3>;
+}, 3, undefined>;
 export const text: DrawingTool<"text", {
   readonly text: {
     readonly type: 'text';
@@ -680,7 +719,7 @@ export const text: DrawingTool<"text", {
     readonly options: readonly ['12', '14', '18', '24', '32'];
     readonly default: '14';
   };
-}, 1>;
+}, 1, undefined>;
 export const trendLine: DrawingTool<"trend-line", {
   text: {
     readonly type: 'text';
@@ -730,14 +769,14 @@ export const trendLine: DrawingTool<"trend-line", {
     };
     readonly default: 'none';
   };
-}, 2>;
+}, 2, undefined>;
 export const triangle: DrawingTool<"triangle", {
   readonly color: {
     readonly type: 'color';
     readonly label: 'Color';
     readonly default: '#8b5cf6';
   };
-}, 3>;
+}, 3, undefined>;
 export const verticalLine: DrawingTool<"vertical-line", {
   readonly text: {
     readonly type: 'text';
@@ -771,7 +810,7 @@ export const verticalLine: DrawingTool<"vertical-line", {
     };
     readonly default: 'solid';
   };
-}, 1>;
+}, 1, undefined>;
 export const xabcd: DrawingTool<"xabcd", {
   color: {
     readonly type: 'color';
@@ -800,7 +839,7 @@ export const xabcd: DrawingTool<"xabcd", {
     };
     readonly default: 'solid';
   };
-}, 5>;
+}, 5, undefined>;
 // Not exported by @candlespan/drawings, but part of the types above:
 interface LastBar {
   readonly time: number;

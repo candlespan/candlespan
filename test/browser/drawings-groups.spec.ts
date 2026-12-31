@@ -23,7 +23,7 @@ test('a pick in the list turns the tool on, and then the button of the group is 
   await expect(tool(page, 'Triangle')).toHaveCount(0);
   await tool(page, 'Shapes').click();
   await expect(tool(page, 'Shapes')).toHaveAttribute('aria-expanded', 'true');
-  await expect(list(page).getByRole('menuitemradio')).toHaveText(['Rectangle', 'Triangle']);
+  await expect(list(page).getByRole('menuitemradio')).toHaveText(['Rectangle', 'Triangle', 'Ellipse', 'Path']);
   await item(page, 'Triangle').click();
   await expect(list(page)).toHaveCount(0);
   expect((await state(page)).tool).toBe('triangle');

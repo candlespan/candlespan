@@ -16,8 +16,8 @@ export interface LineShape {
 
 /** Below the candles, with an outline that can be grabbed above them. A press inside only selects. */
 export interface FillShape {
-  /** Its corners in their order, bulging nowhere inwards. */
-  readonly fill: readonly [Px, Px, Px] | readonly [Px, Px, Px, Px];
+  /** Its corners in their order, three or more, bulging nowhere inwards. */
+  readonly fill: readonly [Px, Px, Px, ...Px[]];
   readonly color: string;
   /** 0 to 1, default 0.15. */
   readonly opacity?: number | undefined;

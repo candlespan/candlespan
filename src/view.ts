@@ -34,7 +34,8 @@ export interface ViewApi {
     readonly now: ShownTimes | null;
     /**
      * Shows these times from edge to edge. It loads older bars for them. False: the bars do not reach back so far, which the chart then
-     * says, the zoom does not go so far, or somebody has moved the chart meanwhile.
+     * says, the zoom does not go so far, or somebody has moved the chart meanwhile. False at once while the "status" of the chart is
+     * 'failed'. If it loads later, it still shows them.
      */
     set(times: WantedTimes): Promise<boolean>;
     /** Calls `listener` at once, and after each frame that shows others. Returns what ends it. */

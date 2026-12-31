@@ -70,6 +70,7 @@ export interface TimeTravel {
   /**
    * Brings `from`, and what `rest` says by then, into the plot. It waits for the symbol, loads what is older, and says on the chart
    * what takes long or cannot be reached. Then it shows the first bar there is. False: not all of it, or somebody has moved the chart.
+   * False at once while there can be no picture, because loading has failed. If it works later, the chart still goes there.
    */
   go(
     from: DayOrTime,
@@ -84,7 +85,8 @@ export function timeTravel({ main, text, notice, watch, show }: ModuleChart, pla
   let series: (Pick<Data, 'complete'> & { readonly first: number }) | undefined;
   let pages = 0; // that have come since the newest call
   let current: object | undefined; // the newest call
-  let ready = () => {}; // whoever waits for the symbol
+  let ready = () => {}; // whoever waits for the symbol and its bars
+  let giveUp = () => {}; // answers the newest call
   let of: string | undefined;
   const timers = new Set<ReturnType<typeof setTimeout>>();
   const after = (ms: number, run: () => void) => {
@@ -94,8 +96,11 @@ export function timeTravel({ main, text, notice, watch, show }: ModuleChart, pla
     }, ms);
     timers.add(timer);
   };
+  /** Before that, and while loading has failed, a frame without bars would end the search. */
+  const canShow = () => !!state.info && state.status !== 'failed';
   const stop = () => {
     current = undefined;
+    giveUp();
     notice(null);
   };
 
@@ -118,75 +123,88 @@ export function timeTravel({ main, text, notice, watch, show }: ModuleChart, pla
       series = undefined;
     }
     of = now;
-    if (next.info) {
+    if (canShow()) {
       ready();
     }
+    if (next.status === 'failed') {
+      giveUp();
+    }
   });
+
+  const travel: TimeTravel['go'] = async (from, rest = () => ({})) => {
+    const call = (current = {});
+    const isOld = () => call !== current;
+    pages = 0;
+    while (!canShow() && !isOld()) {
+      const before = ready;
+      await new Promise<void>((resolve) => {
+        ready = () => {
+          before();
+          resolve();
+        };
+      });
+    }
+    if (isOld()) {
+      return false;
+    }
+    const { interval } = state;
+    const time = barTimeOf(from, state);
+    const date = dateOf(from, state);
+    let isWaiting = true;
+    after(PATIENCE, () => isWaiting && !isOld() && notice(text('Loading back to {date}', { date })));
+    const more = rest(state);
+    const isShown = await show(places, { ...more, from: time, pages: PAGES });
+    isWaiting = false;
+    if (isOld()) {
+      return false;
+    }
+    const tooEarly = !isShown && !!series && series.first > time;
+    const showFirst = () => {
+      const { first } = series!;
+      return show(places, { ...more, from: first, to: more.to === undefined ? undefined : Math.max(first, more.to) });
+    };
+    // A day begins before its first bar.
+    if (tooEarly && series!.complete && startOf(series!.first, interval) <= barTimeOf(from, state, true)) {
+      notice(null);
+      return showFirst();
+    }
+    const hasNone = tooEarly && series!.complete;
+    const isFar = tooEarly && pages >= PAGES;
+    notice(
+      hasNone
+        ? text('No prices before {date}', { date: dateOf(series!.first, state) })
+        : isFar
+          ? text('{date} is too far back for {interval}', { date, interval: text(interval) })
+          : null,
+    );
+    after(READ, () => isOld() || notice(null));
+    if (hasNone) {
+      await showFirst();
+    }
+    return isShown;
+  };
 
   return {
     get oldest() {
       return series && { time: series.first, isComplete: series.complete };
     },
     stop,
-    async go(from, rest = () => ({})) {
-      const call = (current = {});
-      const isOld = () => call !== current;
-      pages = 0;
-      notice(null);
-      while (!state.info && !isOld()) {
-        const before = ready;
-        await new Promise<void>((resolve) => {
-          ready = () => {
-            before();
-            resolve();
-          };
-        });
-      }
-      if (isOld()) {
-        return false;
-      }
-      const { interval } = state;
-      const time = barTimeOf(from, state);
-      const date = dateOf(from, state);
-      let isWaiting = true;
-      after(PATIENCE, () => isWaiting && !isOld() && notice(text('Loading back to {date}', { date })));
-      const more = rest(state);
-      const isShown = await show(places, { ...more, from: time, pages: PAGES });
-      isWaiting = false;
-      if (isOld()) {
-        return false;
-      }
-      const tooEarly = !isShown && !!series && series.first > time;
-      const showFirst = () => {
-        const { first } = series!;
-        return show(places, { ...more, from: first, to: more.to === undefined ? undefined : Math.max(first, more.to) });
-      };
-      // A day begins before its first bar.
-      if (tooEarly && series!.complete && startOf(series!.first, interval) <= barTimeOf(from, state, true)) {
-        notice(null);
-        return showFirst();
-      }
-      const hasNone = tooEarly && series!.complete;
-      const isFar = tooEarly && pages >= PAGES;
-      notice(
-        hasNone
-          ? text('No prices before {date}', { date: dateOf(series!.first, state) })
-          : isFar
-            ? text('{date} is too far back for {interval}', { date, interval: text(interval) })
-            : null,
-      );
-      after(READ, () => isOld() || notice(null));
-      if (hasNone) {
-        await showFirst();
-      }
-      return isShown;
-    },
+    go: (from, rest) =>
+      new Promise((resolve, reject) => {
+        stop();
+        giveUp = () => resolve(false);
+        travel(from, rest).then(resolve, reject);
+        if (state.status === 'failed') {
+          giveUp();
+        }
+      }),
     end() {
       current = undefined;
       for (const timer of timers) {
         clearTimeout(timer);
       }
       ready();
+      giveUp();
     },
   };
 }

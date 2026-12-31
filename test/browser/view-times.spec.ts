@@ -1,7 +1,8 @@
 // The times between the edges of the plot, by code. The views that a range gives are in test/unit/places.
 import { expect, test, type Page } from '@playwright/test';
-import type { WantedTimes } from '../../src/view.ts';
-import { nextFrame } from './chart-setup.ts';
+import type { AnyModule } from '../../src/module-types.ts';
+import type { ViewApi, WantedTimes } from '../../src/view.ts';
+import { expectCandles, nextFrame, open } from './chart-setup.ts';
 import { drag } from './input-setup.ts';
 import { errors } from './modules-setup.ts';
 import { dayOf, mountView } from './view-setup.ts';
@@ -60,6 +61,43 @@ test('a listener hears of a pan, a zoom, a new bar, and of another symbol before
   expect(dayOf((await heard()).at(-1)!.to)).toBe('2026-09-27');
   await page.evaluate(() => void window.chart.chart.update({ symbol: 'OTHER' }));
   expect((await heard())[0]).toBeNull();
+});
+
+test('a module that leaves while the older bars load moves nothing any more', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    const { harness } = window;
+    const datafeed = new harness.ManyFeed();
+    const older = new Promise((resolve) => Object.assign(window, { answer: resolve, log: datafeed.log }));
+    datafeed.answers = (call) => (call.endsWith('older') ? older : undefined);
+    window.chart = harness.mount({
+      chart: { symbol: 'AAPL', interval: '1D', datafeed, modules: [harness.view() as AnyModule] },
+    });
+  });
+  await expectCandles(page);
+  const seen = await page.evaluate(async () => {
+    const { chart } = window.chart;
+    const { log, answer } = window as unknown as { log: string[]; answer(): void };
+    const { view } = chart.modules as unknown as { view: ViewApi };
+    const { now } = view.times;
+    const frames = async () => {
+      for (let i = 0; i < 5; i++) await new Promise(requestAnimationFrame);
+    };
+    // Two pages back.
+    const isShown = view.times.set({ from: now!.from - 400 * 86_400_000 });
+    await frames();
+    chart.update({ modules: [] });
+    answer();
+    await frames();
+    const again = window.harness.view();
+    chart.update({ modules: [again as AnyModule] });
+    await frames();
+    const after = (chart.modules as unknown as { view: ViewApi }).view.times.now;
+    return { isShown: await isShown, now, after, pages: log.filter((call) => call.endsWith('older')).length };
+  });
+  expect(seen).toMatchObject({ isShown: false, pages: 1 });
+  expect(seen.after).toEqual(seen.now);
+  expect(await errors(page)).toEqual([]);
 });
 
 test('a wrong range throws at once', async ({ page }) => {

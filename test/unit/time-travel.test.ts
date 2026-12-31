@@ -104,3 +104,18 @@ test('a trader who moves the chart meanwhile keeps the place', async () => {
   chart.viewState.place({ barWidth: 8, rightOffset: -10 });
   expect([await isShown, chart.said, chart.viewState.shown.rightOffset]).toEqual([false, null, -10]);
 });
+
+test.each([
+  ['west of UTC', 'America/New_York', '2026-03-09T00:00Z', 'Mar 8, 2026'],
+  ['east of UTC', 'Asia/Tokyo', '2026-03-08T15:00Z', 'Mar 9, 2026'],
+])('the chart says where the prices begin with the day of the exchange, %s', async (_, timezone, first, day) => {
+  const hours = Array.from({ length: 200 }, (_, i) => Date.parse(first) + i * HOUR);
+  const chart = charted(hours, '1h', timezone);
+  expect([await chart.travel.go('2026-01-01'), chart.said]).toEqual([false, `No prices before ${day}`]);
+});
+
+test('a daily bar has its own date everywhere', async () => {
+  const days = Array.from({ length: 200 }, (_, i) => Date.UTC(2026, 2, 9 + i));
+  const chart = charted(days, '1D');
+  expect([await chart.travel.go('2026-01-01'), chart.said]).toEqual([false, 'No prices before Mar 9, 2026']);
+});

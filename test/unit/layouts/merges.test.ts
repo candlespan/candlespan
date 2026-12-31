@@ -1,5 +1,6 @@
 // Two devices, or a device and the answers that it never got: nothing that a trader has set goes away silently.
 import { expect, test } from 'vitest';
+import { LayoutBook } from '../../../src/layouts/book.ts';
 import { applyLayouts } from '../../../src/layouts/rules.ts';
 import type { LayoutRow, StoredLayout } from '../../../src/layouts/types.ts';
 import type { SavedChart } from '../../../src/module-apis.ts';
@@ -56,6 +57,55 @@ test('the colors of a person on two devices: what only one of them has changed c
     settings: { chartSettings: { grid: true, zone: 'Asia/Tokyo' } },
   });
   expect(main.own.saved.person).toEqual({ chartSettings: { grid: true, zone: 'Asia/Tokyo' } });
+});
+
+test('the first setting of a person whose answer was lost, and that another new device has put something beside: a change of it stays', async () => {
+  const server = layoutServer();
+  const desk = device(server);
+  await settled();
+  const main = desk.chart('main');
+  server.on.loses = 'answer';
+  main.set({ person: { chartSettings: { zone: 'UTC' } } });
+  await desk.after(1000);
+  server.on.loses = null;
+  const phone = device(server);
+  await phone.store.ready();
+  phone.chart('main').set({ person: { chartSettings: { zone: 'UTC', grid: false } } });
+  await phone.store.flush();
+  main.set({ person: { chartSettings: { zone: 'Asia/Tokyo' } } });
+  await desk.after(5000);
+  const both = { chartSettings: { zone: 'Asia/Tokyo', grid: false } };
+  expect(main.own.saved.person).toEqual(both);
+  expect(server.rows.get('person')!.value).toEqual({ version: 1, settings: both });
+});
+
+test.each([
+  ['asked for after both', 2],
+  ['asked for between them', 1],
+  ['asked for before both', 0],
+])('the first settings of a person, sent twice without an answer, and another new device beside: %s', (_, after) => {
+  const person = (chartSettings: object) => ({ version: 1, settings: { chartSettings } });
+  const taken = (sent: readonly object[], now: object, there: object) => {
+    const book = new LayoutBook(browserHere().tab().all, () => 1);
+    const states = sent.map((each) => {
+      book.put('person', person(each));
+      book.sending(book.row('person')!);
+      return book.rows;
+    });
+    book.put('person', person(now));
+    book.takeAll([{ id: 'person', at: 2, rev: 2, value: person(there) }], states[after - 1] ?? []);
+    expect(book.row('person')).toMatchObject({ base: person(there) });
+    return book.row('person')!.value;
+  };
+  // What the other one has changed since counts, and what was changed here after the last one that was sent.
+  const [utc, tokyo] = [{ zone: 'UTC' }, { zone: 'Asia/Tokyo' }];
+  expect(taken([utc, { ...utc, grid: false }], { ...tokyo, grid: false }, { ...utc, grid: true })).toEqual(
+    person({ ...tokyo, grid: true }),
+  );
+  // Only the first one has arrived: the second one is a change of here too.
+  expect(taken([utc, tokyo], { ...tokyo, seconds: true }, { ...utc, grid: false })).toEqual(
+    person({ ...tokyo, seconds: true, grid: false }),
+  );
 });
 
 test('the drawings of before there were layouts come to those that the server has, once', async () => {

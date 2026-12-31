@@ -194,6 +194,7 @@ export const fr: Language = Object.freeze({
     Previous: 'Précédents',
     Next: 'Suivants',
     'New events do not arrive': "Les nouveaux événements n'arrivent pas",
+    'Upcoming events unavailable': 'Événements à venir indisponibles',
     'This event is gone': "Cet événement n'existe plus",
     Upcoming: 'À venir',
     'No bar yet': 'Pas encore de bougie',

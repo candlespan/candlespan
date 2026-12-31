@@ -193,6 +193,7 @@ export const zhCN: Language = Object.freeze({
     Previous: '上一页',
     Next: '下一页',
     'New events do not arrive': '无法接收新事件',
+    'Upcoming events unavailable': '即将到来的事件不可用',
     'This event is gone': '该事件已不存在',
     Upcoming: '即将到来',
     'No bar yet': '尚无K线',

@@ -194,6 +194,7 @@ export const ja: Language = Object.freeze({
     Previous: '前へ',
     Next: '次へ',
     'New events do not arrive': '新しいイベントを受信できません',
+    'Upcoming events unavailable': '今後のイベントを利用できません',
     'This event is gone': 'このイベントはもうありません',
     Upcoming: '今後の予定',
     'No bar yet': '足がまだありません',

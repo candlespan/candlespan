@@ -95,7 +95,8 @@ export function changingField(parts: FieldParts, events: TextPaneEvents): TextPa
 
   return {
     show(next) {
-      source = next;
+      // A text area has no other line ends, and Monaco would count them as two characters.
+      source = { ...next, text: next.text.replaceAll('\r\n', '\n') };
       marks = [];
       begin(current());
     },

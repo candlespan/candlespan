@@ -41,8 +41,9 @@ export const OF_A_BAR: readonly HelpItem[] = [
   about: aboutOf(comment!),
 }));
 
-/** What brings a function into a text that does not import it yet. */
-export function importOf(source: string, name: string): Edit | null {
+/** What brings a function into a text that does not import it yet. `at` counts in the field, whose lines end with \n alone. */
+export function importOf(text: string, name: string): Edit | null {
+  const source = text.replaceAll('\r\n', '\n');
   // The limits: without them a text full of blank lines or of its beginning would take seconds.
   const found =
     /^[\t ]{0,99}import\s{0,99}\{([^}]{0,2000})\}\s{0,99}from\s{0,99}['"]@candlespan\/scripts\/sdk['"]/m.exec(source);

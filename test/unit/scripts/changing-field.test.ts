@@ -61,6 +61,17 @@ test('Monaco comes once nobody types, with the text, the cursor and the focus', 
   expect(changes).toEqual(['one, typed', 'one, typed on']);
 });
 
+test('a text with the line ends of Windows: both fields get it with those that they count', () => {
+  const { clock, log, field, large } = setup();
+  field.show({ textId: 2, text: 'one\r\ntwo\r\n', label: 'Two', cursor: 0 });
+  large().opened();
+  clock.advance(0);
+  expect(log.slice(0, 2)).toEqual([
+    ['plain', 'one\ntwo\n', 0],
+    ['large', 'one\ntwo\n', 3],
+  ]);
+});
+
 test('nobody has typed: it comes at once, and hears all that follows', () => {
   const { clock, log, field, large } = setup();
   large().opened();

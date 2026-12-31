@@ -194,6 +194,7 @@ export const tr: Language = Object.freeze({
     Previous: 'Önceki',
     Next: 'Sonraki',
     'New events do not arrive': 'Yeni olaylar gelmiyor',
+    'Upcoming events unavailable': 'Yaklaşan olaylar kullanılamıyor',
     'This event is gone': 'Bu olay artık yok',
     Upcoming: 'Yaklaşan',
     'No bar yet': 'Henüz mum yok',

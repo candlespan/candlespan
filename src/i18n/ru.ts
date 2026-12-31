@@ -194,6 +194,7 @@ export const ru: Language = Object.freeze({
     Previous: 'Предыдущие',
     Next: 'Следующие',
     'New events do not arrive': 'Новые события не поступают',
+    'Upcoming events unavailable': 'Предстоящие события недоступны',
     'This event is gone': 'Этого события больше нет',
     Upcoming: 'Предстоящие',
     'No bar yet': 'Бара еще нет',

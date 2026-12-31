@@ -43,7 +43,7 @@ export function attachEvents(
   let state!: ChartState;
   let hasLeft = false;
   const model = new EventModel();
-  const feeds: Feeds = new Feeds({ chart, clock, changed: () => show() });
+  const feeds: Feeds = new Feeds({ chart, clock, today, changed: () => show() });
   const visible = visibility(chart.settings, options.available);
   const looks = createLooks(chart, () => options.looks, canPaint);
 
@@ -61,14 +61,14 @@ export function attachEvents(
 
   const scene = (): Scene => {
     const { index } = layer.follow();
-    const { state: known, isLost } = feeds.now;
+    const { state: known, isLost, isWithoutComing } = feeds.now;
     return {
       index,
       bars: layer.bars,
       available: options.available,
       hidden: visible.now.hidden,
       isFixed: !canHide(),
-      feed: { state: state.status === 'loading' ? 'waiting' : known, isLost },
+      feed: { state: state.status === 'loading' ? 'waiting' : known, isLost, isWithoutComing },
       symbol: state.info?.name ?? state.symbol,
       now: today(),
       words: words(),

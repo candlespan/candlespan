@@ -9,12 +9,21 @@ import type { ChartEvent } from './types.ts';
 
 export interface FeedsParts {
   readonly chart: Pick<ModuleChart, 'datafeed' | 'scope' | 'reportError'>;
+  /** For waiting. It does not know the date. */
   readonly clock: Clock;
+  /** Unix milliseconds. */
+  readonly today: () => number;
   /** What it knows is another one. */
   changed(): void;
 }
 
-const NOTHING: FeedState = Object.freeze({ events: Object.freeze([]), state: 'here', isLost: false, isSlow: false });
+const NOTHING: FeedState = Object.freeze({
+  events: Object.freeze([]),
+  state: 'here',
+  isLost: false,
+  isSlow: false,
+  isWithoutComing: false,
+});
 
 const sameKinds = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((kind) => b.includes(kind));
@@ -80,7 +89,7 @@ export class Feeds {
     this.seen = { datafeed: this.parts.chart.datafeed(), given: this.given };
     this.isTold = false;
     if (!this.feed || to < from) return;
-    const { needed, asked } = rangesOf(this.data!, from, to);
+    const { needed, asked } = rangesOf(this.data!, from, to, this.parts.today());
     this.feed.feed.want(needed, asked);
   }
 

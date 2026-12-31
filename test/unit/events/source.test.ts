@@ -63,7 +63,7 @@ function setup({
   });
   /** As a frame wants it, and with what comes after the frame. */
   const want = async (range = RANGE, more = 0) => {
-    feed.want({ from: range.from + more, to: range.to - more }, range);
+    feed.want([{ from: range.from + more, to: range.to - more }], [range]);
     clock.advance(0);
     await settle();
   };
@@ -84,12 +84,31 @@ function setup({
 
 test('it watches first and then asks, and never while a frame is drawn', async () => {
   const { feed, log, clock, asked } = setup();
-  feed.want(RANGE, RANGE);
+  feed.want([RANGE], [RANGE]);
   expect(log).toEqual([]);
   clock.advance(0);
   await settle();
   expect(log).toEqual(['watch', 'ask']);
   expect(asked[0]!.request).toEqual({ symbolId: 'AAPL', available: KINDS, ...RANGE });
+});
+
+test('before the first question nothing is lost, slow or missing, and the page hears of a wrong one that is told', () => {
+  const { feed, clock, tell, errors } = setup();
+  clock.advance(0);
+  tell({ removed: [7] });
+  expect(feed).toMatchObject({ state: 'waiting', events: [], isLost: false, isSlow: false, isWithoutComing: false });
+  expect(errors).toEqual([
+    '"tell" of the source got something that cannot be shown for "AAPL": an id is a text, got 7',
+  ]);
+});
+
+test('a source is not asked any more when the chart has left it in the same moment', async () => {
+  const { feed, log, clock } = setup();
+  feed.want([RANGE], [RANGE]);
+  clock.advance(0);
+  feed.end();
+  await settle();
+  expect(log).toEqual(['watch', 'stop']);
 });
 
 test('the first moment of a range counts, and the end does not', async () => {
@@ -255,7 +274,7 @@ test('after the end nothing counts, all is stopped once, and nobody hears of a l
 
 test('it can end in the middle of the call that begins to watch, and is stopped all the same', () => {
   const { log, clock, feed } = setup({ during: (feed) => feed.end() });
-  feed.want(RANGE, RANGE);
+  feed.want([RANGE], [RANGE]);
   clock.advance(1000);
   expect(log).toEqual(['watch', 'stop']);
 });
@@ -284,7 +303,7 @@ test('a source without `watch`, and one that throws at once', async () => {
     report,
     changed() {},
   });
-  feed.want(RANGE, RANGE);
+  feed.want([RANGE], [RANGE]);
   clock.advance(0);
   await settle();
   expect(feed).toMatchObject({ state: 'failed', isLost: true });
@@ -355,7 +374,7 @@ test('moved away and back before the next question: what was asked is asked agai
   await want();
   await asked[0]!.answer([trade(1000)]);
   // Back in the same moment: nothing was forgotten.
-  feed.want({ from: 5000, to: 6000 }, { from: 5000, to: 6000 });
+  feed.want([{ from: 5000, to: 6000 }], [{ from: 5000, to: 6000 }]);
   await want();
   clock.advance(200);
   await settle();
@@ -398,9 +417,190 @@ test('Retry before the first frame watches and asks nothing, and one that waits 
   expect(asked.map(({ request }) => request.from)).toEqual([1000, 5000]);
 });
 
+test('two ranges are one question: nothing is shown before both are here, and what is told counts for both', async () => {
+  const { feed, asked, clock, ids, tell } = setup();
+  const both = [RANGE, { from: 8000, to: 9000 }];
+  const begin = async () => {
+    clock.advance(0);
+    await settle();
+  };
+  feed.want(both, both);
+  await begin();
+  expect(asked.map(({ request: { from, to } }) => ({ from, to }))).toEqual(both);
+  // Without a date it is in both answers.
+  const undated = { symbolId: 'AAPL', id: 'q', kind: 'earnings', time: null, period: 'Q3' };
+  await asked[1]!.answer([undated, news(8000), news(9000)]);
+  expect(feed).toMatchObject({ state: 'waiting', events: [] });
+  await asked[0]!.answer([undated, trade(1000), trade(5000)]);
+  expect(ids()).toEqual(['news-8000', 'q', 'trade-1000']);
+  // Corrected to a date in the other range, to one between them, and gone.
+  tell({ changed: [trade(8500, { id: 'trade-1000' })] });
+  expect(ids()).toEqual(['news-8000', 'q', 'trade-1000']);
+  tell({ changed: [trade(5000, { id: 'trade-1000' })], removed: ['news-8000'] });
+  expect(ids()).toEqual(['q']);
+  // One range that is not known is enough to ask again, but not for what comes: that is known.
+  feed.want(both, both);
+  await begin();
+  expect(asked).toHaveLength(2);
+  feed.want([RANGE, { from: 8000, to: 9001 }], both);
+  clock.advance(100);
+  await begin();
+  expect(asked).toHaveLength(3);
+});
+
+test('without the dates in sight there is nothing to show, and the other request ends', async () => {
+  const { feed, asked, clock, errors } = setup();
+  feed.want([RANGE], [RANGE, { from: 8000, to: 9000 }]);
+  clock.advance(0);
+  await settle();
+  await asked[0]!.fail(new Error('down'));
+  await asked[1]!.answer([trade(8000)]);
+  expect(feed).toMatchObject({ state: 'failed', events: [], isWithoutComing: false });
+  expect([asked[1]!.signal.aborted, errors]).toEqual([true, ['"getEvents" of the source failed for "AAPL": down']]);
+});
+
+test('without the days that come what is in sight is shown, the page is told, and Retry asks for both', async () => {
+  const both = [RANGE, { from: 8000, to: 9000 }];
+  const why = '"getEvents" of the source failed for the coming days of "AAPL": ';
+  type Asked = ReturnType<typeof setup>['asked'];
+  for (const [end, cause] of [
+    [async ([seen, coming]: Asked) => (await coming!.fail(new Error('down')), seen!.answer([trade(1000)])), 'down'],
+    [async ([seen, coming]: Asked) => (await seen!.answer([trade(1000)]), coming!.fail(new Error('down'))), 'down'],
+    [
+      async ([seen, coming]: Asked) => (
+        await seen!.answer([trade(1000)]),
+        coming!.answer([trade(8000, { price: NaN })])
+      ),
+      'its answer[0]: "price" must be a number',
+    ],
+    [([seen]: Asked) => seen!.answer([trade(1000)]), 'no answer within 30 seconds'],
+  ] as const) {
+    const { feed, asked, clock, errors, ids, tell, changed } = setup();
+    const begin = async () => {
+      feed.want(both, both);
+      clock.advance(0);
+      await settle();
+    };
+    await begin();
+    await end(asked);
+    changed.mockClear();
+    clock.advance(30_000);
+    await settle();
+    expect(feed).toMatchObject({ state: 'here', isWithoutComing: true, isSlow: false });
+    expect([ids(), errors, asked[1]!.signal.aborted, clock.waiting]).toEqual([['trade-1000'], [why + cause], true, 0]);
+    // Once more after a second, and at the end.
+    expect(changed).toHaveBeenCalledTimes(cause.startsWith('no answer') ? 2 : 0);
+    tell({ changed: [trade(8500)] });
+    expect(ids()).toEqual(['trade-1000', 'trade-8500']);
+    // No frame asks again.
+    await begin();
+    expect(asked).toHaveLength(2);
+    feed.retry();
+    expect(feed.isWithoutComing).toBe(false);
+    await settle();
+    await asked[2]!.answer([trade(1000)]);
+    await asked[3]!.answer([trade(8000)]);
+    expect([ids(), feed.isWithoutComing, asked.length]).toEqual([['trade-1000', 'trade-8000'], false, 4]);
+  }
+});
+
+test('what comes is asked for once while the dates in sight change, and what is told of it counts', async () => {
+  const coming = { from: 8000, to: 9000 };
+  const { feed, asked, clock, ids, tell, lose } = setup();
+  const look = async (from: number) => {
+    const both = [{ from, to: from + 100 }, coming];
+    feed.want(both, both);
+    clock.advance(100);
+    await settle();
+    return asked.splice(0);
+  };
+  const undated = { symbolId: 'AAPL', id: 'q', kind: 'earnings', time: null, period: 'Q3' };
+  let requests = await look(1000);
+  await requests[0]!.answer([trade(1000), undated]);
+  await requests[1]!.answer([undated, trade(8000), trade(8001), trade(8002)]);
+  tell({ changed: [trade(8003)], removed: ['trade-8000'] });
+
+  requests = await look(2000);
+  expect(requests.map(({ request }) => request.from)).toEqual([2000]);
+  // While its request is on its way. One leaves for a date that nobody has asked for.
+  tell({ changed: [trade(8004), trade(5000, { id: 'trade-8001' })] });
+  // The earnings have a date by now, which is far away.
+  await requests[0]!.answer([trade(2000)]);
+  expect(ids()).toEqual(['trade-2000', 'trade-8002', 'trade-8003', 'trade-8004']);
+
+  // Between two questions, when nothing is asked.
+  feed.want([{ from: 3000, to: 3100 }], [{ from: 3000, to: 3100 }, coming]);
+  clock.advance(0);
+  await settle();
+  const early = asked.splice(0);
+  feed.want([{ from: 4000, to: 4100 }], [{ from: 4000, to: 4100 }, coming]);
+  clock.advance(0);
+  tell({ changed: [trade(8005)], removed: ['trade-8002'] });
+  clock.advance(100);
+  await settle();
+  requests = asked.splice(0);
+  expect([...early, ...requests].map(({ request }) => request.from)).toEqual([3000, 4000]);
+  await requests[0]!.answer([]);
+  expect(ids()).toEqual(['trade-8003', 'trade-8004', 'trade-8005']);
+
+  // From now on nobody tells of a change, so it is asked for each time.
+  lose();
+  for (const from of [5000, 6000]) {
+    requests = await look(from);
+    expect(requests.map(({ request }) => request.from)).toEqual([from, 8000]);
+    for (const each of requests) await each.answer([]);
+    expect(ids()).toEqual([]);
+  }
+});
+
+test('a source without `watch` tells of no change, so what comes is asked for each time', async () => {
+  const { feed, asked, clock, ids } = setup({ watch: false });
+  for (const [from, coming] of [
+    [1000, [trade(8000)]],
+    [2000, []],
+  ] as const) {
+    const both = [
+      { from, to: from + 100 },
+      { from: 8000, to: 9000 },
+    ];
+    feed.want(both, both);
+    clock.advance(100);
+    await settle();
+    const requests = asked.splice(0);
+    expect(requests.map(({ request }) => request.from)).toEqual([from, 8000]);
+    await requests[0]!.answer([]);
+    await requests[1]!.answer(coming);
+    expect(ids()).toEqual(coming.map(({ id }) => id));
+  }
+});
+
+test('Retry asks also for what comes, and what failed is asked for with the next dates', async () => {
+  const { feed, asked, clock } = setup();
+  const look = async (from: number) => {
+    const both = [
+      { from, to: from + 100 },
+      { from: 8000, to: 9000 },
+    ];
+    feed.want(both, both);
+    clock.advance(100);
+    await settle();
+  };
+  const froms = () => asked.map(({ request }) => request.from);
+  await look(1000);
+  await asked[0]!.answer([]);
+  await asked[1]!.fail(new Error('down'));
+  await look(2000);
+  expect(froms()).toEqual([1000, 8000, 2000, 8000]);
+  await asked[2]!.answer([]);
+  await asked[3]!.answer([]);
+  feed.retry();
+  await settle();
+  expect(froms().slice(4)).toEqual([2000, 8000]);
+});
+
 test('ended before it began, it neither watches nor asks', async () => {
   const { feed, log, clock } = setup();
-  feed.want(RANGE, RANGE);
+  feed.want([RANGE], [RANGE]);
   feed.end();
   clock.advance(60_000);
   await settle();

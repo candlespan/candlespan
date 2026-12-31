@@ -57,7 +57,14 @@ export class DomElement {
     this.attributes.delete(name);
   }
   matches(selector: string): boolean {
-    return selector.split(', ').some((each) => each === this.tag || (each === '[tabindex]' && this.tabIndex >= 0));
+    return selector
+      .split(', ')
+      .some(
+        (each) =>
+          each === this.tag ||
+          (each === '[tabindex]' && this.tabIndex >= 0) ||
+          (each === '[popover]' && this.attributes.has('popover')),
+      );
   }
   contains(other: DomElement | null): boolean {
     for (let each = other; each; each = each.parentNode) if (each === this) return true;

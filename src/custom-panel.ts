@@ -4,6 +4,7 @@ import { contentBox } from './controls/content.ts';
 import { focusedIn, setText, shielded } from './controls/element.ts';
 import { CROSS } from './controls/icons.ts';
 import { markOpen } from './controls/open-mark.ts';
+import { isOwnEscape } from './controls/own-escape.ts';
 import { pageButton } from './controls/page-button.ts';
 import { isElement } from './controls/place.ts';
 import type { ChartModule } from './module-types.ts';
@@ -103,8 +104,7 @@ export function customPanel<const Name extends string>({
       Object.assign(cross.style, { position: 'absolute', top: '8px', right: '8px' });
       cross.addEventListener('click', () => close());
       panel.addEventListener('keydown', (event) => {
-        // Not that of an input method, nor what the content has taken.
-        if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return;
+        if (!isOwnEscape(panel, event)) return;
         // Not for the page: the same Escape could close the dialog that the chart is in.
         event.preventDefault();
         event.stopPropagation();

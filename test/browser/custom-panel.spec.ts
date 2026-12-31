@@ -198,3 +198,24 @@ test('the chart is destroyed while it is open', async ({ page }) => {
   expect(await told(page)).toEqual(['news cleaned', 'news first cleanup']);
   await expect(page.locator('[data-part=panel]')).toHaveCount(0);
 });
+
+test('Escape in a dialog or a popover of the content closes that alone, and the next one the panel', async ({
+  page,
+}) => {
+  await mountContent(page, { panel: { open: true } });
+  for (const kind of ['dialog', 'popover'] as const) {
+    await page.evaluate((kind) => {
+      const inner = window.current.element.appendChild(document.createElement(kind === 'dialog' ? 'dialog' : 'div'));
+      inner.append(Object.assign(document.createElement('input'), { id: kind }));
+      if (inner instanceof HTMLDialogElement) return inner.showModal();
+      inner.popover = 'auto';
+      inner.showPopover();
+    }, kind);
+    await page.locator(`#${kind}`).press('Escape');
+    await expect(page.locator(`#${kind}`)).toBeHidden();
+    expect(await isOpen(page, 'news')).toBe(true);
+  }
+  await page.locator('#news-one').press('Escape');
+  await expectClosed(page, 'panel');
+  expect(await errors(page)).toEqual([]);
+});

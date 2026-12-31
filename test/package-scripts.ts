@@ -15,6 +15,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { setTimeout } from 'node:timers/promises';
 import { chromium, expect } from '@playwright/test';
 import { packed } from './helpers/packed.ts';
 
@@ -107,6 +108,9 @@ async function tryPreview(): Promise<void> {
 
     // A file that is saved in the IDE is on the chart soon, without a reload.
     await page.evaluate(() => void (document.body.dataset.same = 'page'));
+    // Some IDEs empty it first.
+    writeFileSync(script, '');
+    await setTimeout(10);
     writeFileSync(script, good.replace("name: 'Trend'", "name: 'Other'"));
     await expect(row).toContainText('Other 10 40', { timeout: 10_000 });
     writeFileSync(script, good.replace('calm(bar.close)', 'none'));

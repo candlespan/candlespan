@@ -485,8 +485,8 @@ test('the plus at the crosshair is there only with its option, and only where on
     true,
   ]);
   // Out of sight it is about nothing that a trader can see. The nearest step can be outside from the start.
-  const drawAt = async (y: number, crosshair: unknown = null) => {
-    chart.places.get('alert-plus')!({ width: 600, height: 400, y: () => y } as never, crosshair as never);
+  const drawAt = async (y: number, crosshair: unknown = null, height = 400) => {
+    chart.places.get('alert-plus')!({ width: 600, height, y: () => y } as never, crosshair as never);
     await Promise.resolve();
     return own!.textContent.includes('Add alert');
   };
@@ -499,6 +499,15 @@ test('the plus at the crosshair is there only with its option, and only where on
     await drawAt(start, { y: 200, value: 100.004 });
     own!.all('button')[0]!.fire('click');
     expect([await drawAt(start), await drawAt(200), await drawAt(further)]).toEqual([true, true, false]);
+  }
+  // A chart that gets lower, and a price that has no place, as one below 0 on a logarithm.
+  for (const [y, height] of [
+    [250, 200],
+    [NaN, 400],
+  ] as const) {
+    await drawAt(350, { y: 350, value: 100.004 });
+    own!.all('button')[0]!.fire('click');
+    expect([await drawAt(y, null, 400 + y), await drawAt(y, null, height)]).toEqual([y === 250, false]);
   }
   at(100.004);
   own!.all('button')[0]!.fire('click');

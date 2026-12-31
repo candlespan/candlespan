@@ -43,7 +43,8 @@ export function plusAtCrosshair(
   plus.setAttribute('aria-haspopup', 'menu');
   /** What the plus stands for in the last picture, and what its menu is about until it closes. */
   let now: number | null = null;
-  let held: { readonly value: number; readonly y: number; readonly menu: OpenMenu } | null = null;
+  let held: { readonly value: number; readonly above: number; readonly below: number; readonly menu: OpenMenu } | null =
+    null;
   let drawn!: Frame; // the last picture
   let isLow = false;
 
@@ -56,8 +57,9 @@ export function plusAtCrosshair(
     isLow = y > frame.height / 2;
     if (held) {
       // The scale can change while the chart is moved. The nearest step can be a little outside from the start.
-      const { menu } = held;
-      const isGone = y < Math.min(0, held.y) || y > Math.max(frame.height, held.y);
+      const { above, below, menu } = held;
+      // Also without a place, as a price below 0 on a logarithm.
+      const isGone = !(-y <= above && y - frame.height <= below);
       // Not in the frame itself: closing runs code of the page.
       if (isGone) queueMicrotask(() => held?.menu === menu && menu.close());
     }
@@ -93,7 +95,8 @@ export function plusAtCrosshair(
         },
       },
     );
-    held = { value: price, y: drawn.y(price), menu };
+    const y = drawn.y(price);
+    held = { value: price, above: Math.max(0, -y), below: Math.max(0, y - drawn.height), menu };
     setState(plus, 'aria-expanded', true);
   });
   const removeElement = chart.main.addElement(element, place);

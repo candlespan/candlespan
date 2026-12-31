@@ -7,7 +7,8 @@ import { TIMES } from '../../../helpers/drawings/frames.ts';
 import { stubPage } from '../../../helpers/stub-page.ts';
 import { at } from '../../../helpers/studies-chart.ts';
 
-beforeEach(() => void vi.useFakeTimers());
+// In the year of the bars, which their dates leave out then.
+beforeEach(() => void vi.useFakeTimers({ now: TIMES.at(-1)! }));
 afterEach(() => void vi.useRealTimers());
 
 /** Bar 89 is at x 445, and bars 45 to 99 are in view. */

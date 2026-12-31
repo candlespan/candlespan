@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   volumeStudies,
   type VolumeStudiesApi,
@@ -136,6 +136,9 @@ describe('a trader picks its first bar', () => {
 describe('on the chart', () => {
   const from = TIMES[89]!;
   const initial = [{ id: 'anchoredVwap', from }] as const;
+  // In the year of the bars, which their dates leave out then.
+  beforeEach(() => void vi.setSystemTime(TIMES.at(-1)!));
+  afterEach(() => void vi.useRealTimers());
 
   test('its row has the value under the crosshair, and nothing before its start', () => {
     const { texts } = chartWith({ initial });

@@ -74,7 +74,6 @@ test('a count opens each execution by itself, and Back goes to the same one', as
 });
 
 test('"Events" lists what is in sight, what waits for a bar, what comes and what has no date', async ({ page }) => {
-  const soon = new Date(Date.now() + 10 * DAY).toISOString().slice(0, 10);
   const pending = {
     symbolId: 'AAPL',
     id: 'pending',
@@ -84,7 +83,8 @@ test('"Events" lists what is in sight, what waits for a bar, what comes and what
   } as const;
   await mountEvents(page, {
     source: [
-      news(soon, { title: 'Soon' }),
+      // For the page it is still the last week of 2026.
+      news('2027-01-08', { title: 'Soon' }),
       pending,
       news('2026-05-02', { title: 'Weekend' }),
       news(dayAt(2), { title: 'Now' }),

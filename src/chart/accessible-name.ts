@@ -7,6 +7,7 @@ export interface Named {
   name: string;
   interval: Interval;
   price?: { text: string; time: number } | undefined; // as the chart writes it, and when it did. None without a bar
+  timezone?: string; // of the clock of the chart
   language?: Language;
   stale?: string; // the text for a price that is not live
 }
@@ -40,8 +41,8 @@ export class AccessibleName {
 
   show(named: Named): void {
     this.latest = named;
-    const { name, interval, price, language, stale } = named;
-    const rest = JSON.stringify([name, interval, stale, language?.locale]);
+    const { name, interval, price, timezone, language, stale } = named;
+    const rest = JSON.stringify([name, interval, stale, timezone, language?.locale]);
     if (this.holds && price && this.priced === rest) return;
     this.priced = price ? rest : '';
     this.write();
@@ -62,11 +63,11 @@ export class AccessibleName {
 
   private write(): void {
     if (!this.latest) return;
-    const { name, interval, price, language, stale } = this.latest;
+    const { name, interval, price, timezone, language, stale } = this.latest;
     let text = price?.text;
     // Not with a price that is not live: the time would make it look like a new one.
     if (price?.text && !stale && this.holds) {
-      const time = new Date(price.time).toLocaleTimeString(language?.locale);
+      const time = new Date(price.time).toLocaleTimeString(language?.locale, { timeZone: timezone });
       text = translate(language, '{price} at {time}', { price: price.text, time });
     }
     const label = [name, translate(language, interval), text, stale].filter(Boolean).join(', ');

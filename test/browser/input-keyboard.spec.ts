@@ -250,7 +250,7 @@ test('a focused chart does not announce every price, says of what time its own i
 }) => {
   await page.addInitScript(() => {
     Object.assign(window, { time: '10:00:07' });
-    Date.now = () => Date.parse(`2027-01-04T${(window as unknown as { time: string }).time}`);
+    Date.now = () => Date.parse(`2027-01-04T${(window as unknown as { time: string }).time}Z`);
   });
   await ready(page);
   await confirmLive(page);

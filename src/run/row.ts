@@ -26,11 +26,11 @@ interface Plot {
 export class Rows {
   private readonly plots: Plot[];
   private readonly names: ReadonlySet<string>;
+  // Not a parameter property: Node runs this file as it is, for examples/study-server.ts.
+  private readonly count: number;
 
-  constructor(
-    definition: { readonly plots: object; readonly inputs?: unknown },
-    private readonly count: number,
-  ) {
+  constructor(definition: { readonly plots: object; readonly inputs?: unknown }, count: number) {
+    this.count = count;
     this.names = new Set(
       Object.entries(Object(definition.inputs)).flatMap(([name, input]) =>
         Object(input).type === 'color' ? name : [],

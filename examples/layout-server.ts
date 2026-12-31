@@ -1,15 +1,10 @@
 // The layouts of traders on a server of yours, to read and to copy: `node examples/layout-server.ts`. The page has its other half in
 // docs/layouts.md. The database is the one that comes with Node, so take yours, and keep the transaction in `save`.
-// In a folder of yours the last import is from '@candlespan/layouts'.
+// In a folder of yours the last two imports are one from '@candlespan/layouts'.
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
-import {
-  applyLayouts,
-  type EarlierLayout,
-  type LayoutAnswer,
-  type LayoutChange,
-  type LayoutRow,
-} from '../src/layouts.ts';
+import type { EarlierLayout, LayoutAnswer, LayoutChange, LayoutRow } from '../src/layouts.ts';
+import { applyLayouts } from '../src/layouts/rules.ts';
 
 /** Bytes. All drawings of a trader are in one of the rows. */
 const LARGEST = 5_000_000;

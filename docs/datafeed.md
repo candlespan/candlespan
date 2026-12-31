@@ -298,8 +298,16 @@ export function withClosedBars(datafeed: Datafeed): Datafeed {
     subscribeBars(request, handlers) {
       const ended = new AbortController();
       let newest = Infinity;
+      let isUp = true; // until your feed says something else
       const stop = datafeed.subscribeBars(request, {
-        ...handlers,
+        onDisconnect() {
+          isUp = false;
+          handlers.onDisconnect();
+        },
+        onReconnect() {
+          isUp = true;
+          handlers.onReconnect();
+        },
         onBar(bar) {
           handlers.onBar(bar);
           const isNext = bar.time > newest;
@@ -312,7 +320,8 @@ export function withClosedBars(datafeed: Datafeed): Datafeed {
           const last = (await datafeed.getBars({ ...request, before, limit: 1 }, ended.signal)).at(-1);
           if (last && !ended.signal.aborted) handlers.onBar({ ...last, closed: true });
         } catch {
-          if (ended.signal.aborted) return;
+          // While your feed is down the chart must not look live. It asks for what it has missed after the `onReconnect` of the feed.
+          if (ended.signal.aborted || !isUp) return;
           // The chart asks for what it has missed, and again until there is an answer.
           handlers.onDisconnect();
           handlers.onReconnect();

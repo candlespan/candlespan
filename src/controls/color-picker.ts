@@ -3,6 +3,7 @@ import { button, hasTouch } from './button.ts';
 import { readHex, toHex, toHsv } from './color-picker/hsv.ts';
 import { shadow, shielded } from './element.ts';
 import { field, forFingers } from './field.ts';
+import { isOfInputMethod } from './input-method.ts';
 import { innerCorner } from './popup.ts';
 import { smallDialog, type SmallDialog } from './small-dialog.ts';
 import { setState } from './state.ts';
@@ -236,7 +237,7 @@ export function openColorPicker(
   };
   code.addEventListener('change', finish);
   code.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter') return;
+    if (event.key !== 'Enter' || isOfInputMethod(event)) return;
     // Or it would submit a form of the page.
     event.preventDefault();
     if (finish()) close();

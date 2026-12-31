@@ -1,6 +1,7 @@
 import { button, iconButton, nameButton } from '../controls/button.ts';
 import { focusedIn, setText, shielded } from '../controls/element.ts';
 import { CROSS, LEFT } from '../controls/icons.ts';
+import { isOfInputMethod } from '../controls/input-method.ts';
 import { createPressGuard } from '../controls/meant.ts';
 import { createModal } from '../controls/modal.ts';
 import { markOpen } from '../controls/open-mark.ts';
@@ -202,7 +203,7 @@ export function eventsDialog({ chart, scene, popup, hide, retry, pick, toggled }
     if (!list.focus(id)) title.focus({ preventScroll: true });
   });
   dialog.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return;
+    if (event.key !== 'Escape' || isOfInputMethod(event) || event.defaultPrevented) return;
     // Not for the page: the same Escape could close the dialog that the chart is in.
     event.preventDefault();
     event.stopPropagation();

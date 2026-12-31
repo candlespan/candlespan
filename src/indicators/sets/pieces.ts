@@ -2,6 +2,7 @@ import { button, BUTTON_RADIUS, hasTouch, iconButton } from '../../controls/butt
 import { focusedIn, setText, shielded } from '../../controls/element.ts';
 import { field, forFingers } from '../../controls/field.ts';
 import { icon } from '../../controls/icons.ts';
+import { isOfInputMethod } from '../../controls/input-method.ts';
 import { itemStyle, markItem } from '../../controls/popup.ts';
 import { setState } from '../../controls/state.ts';
 
@@ -177,7 +178,7 @@ export function createPieces(meant: (event: MouseEvent) => boolean): Pieces {
     input.value = start;
     input.addEventListener('focus', () => input.select(), { once: true });
     input.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter' || event.isComposing) return;
+      if (event.key !== 'Enter' || isOfInputMethod(event)) return;
       // It would submit a form of the page around the chart.
       event.preventDefault();
       if (!event.repeat) runs.get(key)?.();

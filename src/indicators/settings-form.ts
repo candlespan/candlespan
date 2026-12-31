@@ -1,6 +1,7 @@
 import { button, hasTouch, iconButton, nameButton } from '../controls/button.ts';
 import { focusedIn, setText, shielded } from '../controls/element.ts';
 import { CROSS } from '../controls/icons.ts';
+import { isOfInputMethod } from '../controls/input-method.ts';
 import { fadeIn, popup } from '../controls/popup.ts';
 import type { ModuleChart } from '../module-types.ts';
 import type { Language } from '../types.ts';
@@ -188,7 +189,7 @@ export function openSettings(
     const { key, repeat, target } = event;
     // It would submit a form of the page around the chart, and a held one would press one button after the other.
     if (key === 'Enter' && (repeat || (target as HTMLElement).matches('input[type=text]'))) event.preventDefault();
-    if (key !== 'Escape') return;
+    if (key !== 'Escape' || isOfInputMethod(event)) return;
     // Not for the page: the same Escape could close the dialog that the chart is in.
     event.preventDefault();
     event.stopPropagation();

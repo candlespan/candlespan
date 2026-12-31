@@ -1,6 +1,7 @@
 import { hasTouch, iconButton, nameButton } from '../controls/button.ts';
 import { focusedIn, setText, shielded } from '../controls/element.ts';
 import { CROSS } from '../controls/icons.ts';
+import { isOfInputMethod } from '../controls/input-method.ts';
 import { fadeIn, popup } from '../controls/popup.ts';
 import type { ModuleChart } from '../module-types.ts';
 
@@ -77,7 +78,7 @@ export function openPanel(
   };
   cross.addEventListener('click', close);
   dialog.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
+    if (event.key !== 'Escape' || isOfInputMethod(event)) return;
     // Not for the page: the same Escape could close the dialog that the chart is in.
     event.preventDefault();
     event.stopPropagation();

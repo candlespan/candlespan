@@ -168,7 +168,8 @@ export function changesOf({ source, clock, list, report, changed }: ChangesParts
         clock.after(LIMIT, () => lose(new Error(`no answer within ${LIMIT / 1000} seconds`))),
       );
       void Promise.resolve()
-        .then(() => source.save!(change, controller.signal))
+        // Who has asked for it can have signed out in the same moment, and was told that it is not done.
+        .then(() => (isEnded ? undefined : source.save!(change, controller.signal)))
         .then((answer: unknown) => {
           if (isOver()) return;
           const refused = isObject(answer) ? (answer as { refused?: { text?: unknown } }).refused : undefined;

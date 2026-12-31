@@ -1,12 +1,11 @@
+import { letterOf } from '../controls/letter.ts';
 import type { ChartDrawings } from './chart/chart-drawings.ts';
 
 /** Ctrl or Cmd with Z, and with Shift too for the other way, or Ctrl+Y as on Windows. False: it was another key, or there is nothing to do. */
-export function takeUndo(
-  drawings: Pick<ChartDrawings, 'state' | 'go'>,
-  { key, ctrlKey, metaKey, altKey, shiftKey }: KeyboardEvent,
-): boolean {
+export function takeUndo(drawings: Pick<ChartDrawings, 'state' | 'go'>, event: KeyboardEvent): boolean {
+  const { ctrlKey, metaKey, altKey, shiftKey } = event;
   if (!(ctrlKey || metaKey) || altKey) return false;
-  const letter = key.toLowerCase();
+  const letter = letterOf(event);
   const way = letter === 'z' ? (shiftKey ? 'redo' : 'undo') : letter === 'y' && ctrlKey && !shiftKey ? 'redo' : null;
   if (!way || !drawings.state[way === 'undo' ? 'canUndo' : 'canRedo']) return false;
   drawings.go(way);

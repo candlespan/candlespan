@@ -1,5 +1,6 @@
 import { hasTouch } from '../../controls/button.ts';
 import { shielded } from '../../controls/element.ts';
+import { letterOf } from '../../controls/letter.ts';
 import type { TextPane, TextPaneEvents } from './text-pane.ts';
 
 /** As Monaco has them, so that only colors change when that takes its place. On a phone 16 px keep iOS from zooming in. */
@@ -81,7 +82,7 @@ export function plainField(
       event.preventDefault();
   });
   element.addEventListener('keydown', (event) => {
-    if (event.key.toLowerCase() !== 's' || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+    if (letterOf(event) !== 's' || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
     event.preventDefault();
     if (!event.repeat) save(textId, element.value);
   });

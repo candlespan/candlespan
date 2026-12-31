@@ -27,6 +27,11 @@ test.each([
 });
 
 test.each([
+  ["name: 'Bill\\'s trend'", "Bill's trend"],
+  ['name: "a \\\\ b"', 'a \\ b'],
+])('%s has the name that the script says', (source, name) => expect(nameIn(source)).toBe(name));
+
+test.each([
   ['no name in the text', 'script({ name: title })', 'B'],
   ['no name', "name: 'A'", ''],
   ['both quotes', "name: 'A'", `'"`],

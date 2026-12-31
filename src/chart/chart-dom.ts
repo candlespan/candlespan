@@ -136,7 +136,10 @@ export function createChartDom(container: HTMLElement, onResize: () => void): Ch
     if (watched !== root.ownerDocument) return void follow();
     const { width, height } = entry!.contentRect;
     const device = entry!.devicePixelContentBoxSize?.[0];
-    const dpr = view.devicePixelRatio;
+    // `zoom` in the CSS of the page comes on top. shortcut: Safari, which has no device-pixel box, reports only a change of the size, so
+    // there another zoom of a chart that stands counts from the next one on.
+    const zoom = (root as { currentCSSZoom?: number }).currentCSSZoom ?? 1;
+    const dpr = view.devicePixelRatio * zoom;
     // Everything is drawn at `dpr`, so the box may only add the snapping to whole pixels. Under device emulation
     // Chromium and Firefox report it at the host's density, and only a part of the picture would fit.
     const exact =

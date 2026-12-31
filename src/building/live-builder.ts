@@ -62,6 +62,7 @@ export class LiveBuilder implements Handlers {
 
   private open: Bar[]; // small bars of the open period
   private closed: Bar[][] = []; // those of the periods before it, as far as none is missing
+  private ahead: Bar[] = []; // those after it, from a page that was ahead of the live bars
   // unchecked: no live bar yet, so some may have been missed since the page. broken: some are missing.
   // unproven: like unchecked, but the page lacked the newest one, so the loader counts as disconnected until a live bar.
   private state: 'unchecked' | 'unproven' | 'whole' | 'broken' | 'offline' = 'unchecked';
@@ -178,13 +179,26 @@ export class LiveBuilder implements Handlers {
     this.shortEnd = reached < newest(this.known) ? reached : Infinity;
     const bars = mergeBars(page, [...kept, ...onTop]);
     const whole = this.state === 'whole';
-    // It needs nothing from the page, which may hold a next period while live bars of the open one still arrive.
-    if (!whole) this.open = newestPeriod(bars, this.startOf);
+    const last = this.open.at(-1);
+    let isNews = false;
+    if (whole && last) {
+      // The page may hold a next period while live bars of the open one still arrive, so the open one stays the same.
+      const own = this.startOf(last.time);
+      const small = bars.filter((bar) => this.startOf(bar.time) === own);
+      const before = this.build(this.open);
+      if (small.length) this.open = small.map(copyBar);
+      this.ahead = bars.filter((bar) => this.startOf(bar.time)! > own!).map(copyBar);
+      isNews = !sameBarAndVolume(before, this.build(this.open)) && reload.live.some((bar) => !reload.before.has(bar));
+    } else this.open = newestPeriod(bars, this.startOf);
     const openStart = this.open[0] ? this.startOf(this.open[0].time)! : -Infinity;
     this.closed = newestPeriods(bars, this.startOf, CORRECTABLE + 1).filter(
       ([one]) => this.startOf(one!.time)! < openStart,
     );
-    if (whole) return bars;
+    if (whole) {
+      // The loader puts what it has got since the request over the page, and that lacked what only the page has.
+      if (isNews && this.rejected < MAX_REJECTED) this.emit();
+      return bars;
+    }
     this.known = bars.slice(-3).map(copyBar);
     this.patient = !lacksLive(reload, page, reached);
     // Without a live bar nothing has told yet whether the page is too old. The next one does.
@@ -251,7 +265,8 @@ export class LiveBuilder implements Handlers {
       return this.askForRepair(bar);
     }
     if (last && start > openStart) this.closed = [...this.closed, this.open].slice(-CORRECTABLE);
-    this.open = withBar(start > openStart ? [] : this.open, bar);
+    const known = start > openStart ? this.ahead.filter(({ time }) => this.startOf(time) === start) : this.open;
+    this.open = withBar(known, bar);
     this.known = newestThree(this.known, [bar]);
     // The newest small bar gives the price. It stands still while only earlier ones arrive.
     if (this.late >= MAX_REJECTED) {

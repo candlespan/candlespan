@@ -13,10 +13,13 @@ export class BrowserTabs {
       tab,
       hold: () => void held.add(tab),
       letGo: () => void held.delete(tab),
-      async oneAtATime(work) {
-        // As in a browser, which grants it later.
+      async oneAtATime(before, work) {
+        // As in a browser, which grants it later, and says who is there later still.
         await null;
-        work((each) => !held.has(each));
+        const known = before();
+        const there = new Set(held);
+        await null;
+        work((each) => !there.has(each), known);
       },
     };
   };

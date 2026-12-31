@@ -94,6 +94,18 @@ test('the text of a tab that is still open stays there', async () => {
   expect(next.writing.unsaved[id]?.source).toBe('of the other tab');
 });
 
+test('a text that begins while another tab looks for what others have left stays in its own', async () => {
+  for (const moments of [0, 1, 2, 3, 4]) {
+    const { page, begin, texts } = browser();
+    const open = await page();
+    const next = begin();
+    for (let i = 0; i < moments; i++) await null;
+    open.writing.create('of the other tab');
+    await settled();
+    expect([moments, next.writing.unsaved, texts().length]).toEqual([moments, {}, 1]);
+  }
+});
+
 test('an example that nobody has changed is not kept, and a changed one is', async () => {
   const { page, texts, tabs } = browser();
   const { writing } = await page();

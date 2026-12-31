@@ -41,6 +41,17 @@ export function listView(
   const keep = (part: HTMLElement, id: string, name: string) => part.setAttribute('data-focus', `${id} ${name}`);
   const found = (key: string) =>
     [...element.querySelectorAll<HTMLElement>('[data-focus]')].find((each) => each.getAttribute('data-focus') === key);
+  /** The same button of the next alert that is still there, or of the one before. `keys`: all that there were. */
+  const besides = (key: string, keys: readonly string[]) => {
+    const [at, name] = [keys.indexOf(key), key.slice(key.lastIndexOf(' '))];
+    const near = [...keys.slice(at), ...keys.slice(0, at).reverse()].find((each) => each.endsWith(name) && found(each));
+    return near === undefined ? undefined : found(near);
+  };
+  /** Scrolls the list as far as it has to, and never the page. */
+  const scrollTo = (part: HTMLElement) => {
+    const [around, own] = [element.getBoundingClientRect(), part.getBoundingClientRect()];
+    element.scrollTop += Math.min(0, own.top - around.top) + Math.max(0, own.bottom - around.bottom);
+  };
 
   const press = (part: HTMLElement, run: () => void) =>
     part.addEventListener('click', (event) => meant(event) && run());
@@ -158,6 +169,8 @@ export function listView(
     written = key;
     const active = focusedIn(element);
     const focused = active && element.contains(active) ? active.getAttribute('data-focus') : null;
+    const parts = focused ? [...element.querySelectorAll('[data-focus]')] : [];
+    const keys = parts.map((each) => each.getAttribute('data-focus')!);
     element.replaceChildren();
     for (const section of ['active', 'paused', 'fired'] as const) {
       const alerts = sections[section];
@@ -181,7 +194,11 @@ export function listView(
     if (!now.all.length && now.status === 'ready')
       shielded(element, 'div', { display: 'block', padding: '6px 10px', color: MUTED }).textContent =
         text('No alerts yet');
-    if (focused) (found(focused) ?? element.querySelector<HTMLElement>('[data-focus]'))?.focus({ preventScroll: true });
+    if (!focused) return;
+    const same = found(focused);
+    const next = same ?? besides(focused, keys) ?? element.querySelector<HTMLElement>('[data-focus]');
+    if (next && !same) scrollTo(next);
+    next?.focus({ preventScroll: true });
   };
   return {
     element,

@@ -237,3 +237,38 @@ test('a width that is no width costs the tool and not the page: a dash of -2 px 
   );
   expect(painted((painter) => paintStroke(painter, thin!, 'red', true))[0]!.points.length).toBeLessThan(6 * 250);
 });
+
+test('dashes run on around a corner, and begin anew where a line does', () => {
+  const look = { color: 'red', width: 2, dashed: true };
+  const corners: readonly Px[] = [
+    [10, 10],
+    [60, 10],
+    [60, 40],
+    [100, 40],
+  ];
+  const joined = corners.slice(1).map((corner, i): LineShape => ({ line: [corners[i]!, corner], ...look }));
+  const skipped = (...shapes: LineShape[]) => strokesOf(shapes, size).map((stroke) => stroke.skipped);
+  expect(skipped(...joined)).toEqual([0, 50, 80]);
+  // Also when the first ones are out of the picture.
+  const moved = joined.map(({ line, ...rest }): LineShape => ({
+    ...rest,
+    line: line.map(([x, y]) => [x - 80, y]) as [Px, Px],
+  }));
+  expect(skipped(...moved)).toEqual([98]);
+  const [first, second, third] = joined as [LineShape, LineShape, LineShape];
+  expect(skipped(first, { ...second, color: 'blue' }, third)).toEqual([0, 0, 0]);
+  expect(skipped(first, { ...second, width: 3 })).toEqual([0, 0]);
+  expect(skipped(first, { ...second, dashed: false })).toEqual([0, 0]);
+  expect(skipped(first, third)).toEqual([0, 0]);
+  expect(skipped({ ...first, extend: 'left' }, second)[1]).toBe(0);
+  expect(
+    skipped(first, {
+      ...third,
+      line: [
+        [60, 10],
+        [90, 10],
+      ],
+      extend: 'right',
+    })[1],
+  ).toBe(0);
+});

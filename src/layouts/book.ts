@@ -374,12 +374,19 @@ export class LayoutBook {
     // The oldest first: what was sent before this was asked, and then what has been since.
     const sent = [...(asked ? sentOf(asked) : []), ...sentOf(there)];
     const hasArrived = sent.some((each) => sameJson(each, value));
-    const base = hasArrived ? value : there.rev === undefined ? sent[0] : baseOf(there);
+    // One whose changes are all there has arrived, also when another browser has put something beside them since. Only what is something else by now
+    // was changed after that. For a layout that was removed nothing says so.
+    const from = there.rev === undefined ? NOTHING : baseOf(there);
+    const within = sent.filter((each) => each !== null && sameJson(layoutTogether(from, each, value), value));
+    const base = hasArrived
+      ? value
+      : there.rev === undefined && !within.length
+        ? sent[0]
+        : within.reduce((known, each) => layoutTogether(from, each, known), from);
     // Only this id is the same in every browser. For what both have the storage counts, or a phone from last year would bring back its time zone.
     const isOfOthers = id === PERSON && there.rev === undefined && !hasArrived;
-    // Unless something that was sent is there, beside what another browser has put there since: then only the changes after it are of here,
-    // and for those that were sent too the storage counts again.
-    const within = isOfOthers ? sent.filter((each) => sameJson(layoutTogether(NOTHING, each, value), value)) : [];
+    // Then, if something that was sent is there beside what another browser has put there, only the changes after it are of here, and for those
+    // that were sent too the storage counts again.
     const together = !isOfOthers
       ? layoutTogether(base, there.value, value)
       : within.length

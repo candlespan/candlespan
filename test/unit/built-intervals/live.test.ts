@@ -120,3 +120,23 @@ test('the page is told whether a late small bar is of a closed bar or makes the 
   for (const minute of [1, 2, 3]) open.source.onBar(at(minute, 20 + minute));
   expect(warned()).toEqual([expect.stringContaining('so the price of the 15m bar stands still')]);
 });
+
+test('a third correction in a row, which waits for a new price, is in the closed bar when the next one begins', async () => {
+  const t = await setup().chart(upTo(14));
+  t.source.onBar(at(14));
+  for (const minute of [1, 2, 3]) t.source.onBar(at(minute, 20 + minute));
+  t.take();
+  t.source.onBar(at(15));
+  expect(t.take()).toEqual([built(0, 10, 23, 10, 10), built(15, 10, 10, 10, 10)]);
+  t.source.onBar(at(30));
+  expect(t.take()).toEqual([built(30, 10, 10, 10, 10)]);
+});
+
+test('after five corrections in a row the price stands still, and the next bar asks for a repair alone', async () => {
+  const t = await setup().chart(upTo(14));
+  t.source.onBar(at(14));
+  for (const minute of [1, 2, 3, 4, 5]) t.source.onBar(at(minute, 20 + minute));
+  t.take();
+  t.source.onBar(at(15));
+  expect(t.take()).toEqual(ASKED);
+});

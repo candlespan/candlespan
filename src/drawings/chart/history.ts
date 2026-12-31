@@ -33,6 +33,7 @@ export class History {
   private done: readonly (readonly Part[])[] = [];
   private undone: readonly (readonly Part[])[] = [];
   private last: object | undefined; // the gesture of the newest step
+  private before = this.undone; // what could be done again when that began
 
   get canUndo(): boolean {
     return this.done.length > 0;
@@ -57,7 +58,8 @@ export class History {
     this.done = isSame
       ? [...this.done.slice(0, -1), ...(isBack ? [] : [[{ ...before, after: step[0]!.after }]])]
       : [...this.done, step].slice(-MOST);
-    this.undone = [];
+    if (!isSame) this.before = this.undone;
+    this.undone = isBack ? this.before : [];
     // Or its next change would be added to the step before it.
     this.last = isBack ? undefined : gesture;
   }

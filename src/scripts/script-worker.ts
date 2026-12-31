@@ -80,19 +80,19 @@ function read(message: unknown): FromWorker | null {
     }
     if (is === 'more') return { is, run, bars: bars as number };
     if (is !== 'problem' || !isObject(problem)) return null;
-    const { text, values: words, line } = problem as Problem;
-    return { is, run, problem: { text, values: words, line }, forGood: forGood === true };
+    const { text, values: words, line, ofInputs } = problem as Problem;
+    return { is, run, problem: { text, values: words, line, ofInputs }, forGood: forGood === true };
   } catch {
     return null;
   }
 }
 
-const answerOf = ({ text, values, line, column }: Problem): ScriptAnswer => ({
+const answerOf = ({ text, values, line, column, ofInputs }: Problem): ScriptAnswer => ({
   type: 'problem',
   problem: { text, values },
   line,
   column,
-  again: 'bars',
+  again: ofInputs ? 'change' : 'bars',
 });
 
 /** One version of a script in its Worker: one run at a time, in their order. */

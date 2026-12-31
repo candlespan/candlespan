@@ -111,6 +111,13 @@ test('values with known 3, a problem with a line, a problem without one', async 
   ]);
 });
 
+test('a rule between inputs is broken: only other inputs lead to the next run, and until then the form says it', async () => {
+  const { says, add } = setup();
+  const { end } = add();
+  says.problem(1, { text: 'Fast has to be below Slow', line: null, ofInputs: true });
+  expect(await end()).toMatchObject({ problem: { text: 'Fast has to be below Slow' }, again: 'change' });
+});
+
 test('how much of history is there, and what was measured before, go with the order. The answer has what was measured, or that more is needed', async () => {
   const { says, add } = setup();
   const runs = [add({ complete: false }), add({ complete: false, last: true, warmup: 300 })];

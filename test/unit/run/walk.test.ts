@@ -251,14 +251,16 @@ describe('a rule between inputs', () => {
     run(scriptOf(`validate(inputs) { ${rule} }, start() { return (bar) => ({ value: 1 }) }`), bars.slice(0, 1));
 
   test('a text is the reason, and nothing else is one', () => {
-    const problem = { text: '{problem}', values: { problem: 'length 5 is too short' }, line: null };
+    const problem = { text: '{problem}', values: { problem: 'length 5 is too short' }, line: null, ofInputs: true };
     expect(validated('return `length ${inputs.length} is too short`')).toEqual({ problem });
     for (const other of ['return null', 'return true', 'return 5', "return ''", ''])
       expect(validated(other)).toHaveProperty('values');
   });
 
   test('it changes no input, and its mistakes have a line', () => {
-    expect(validated("'use strict'\n inputs.length = 6")).toMatchObject({ problem: { line: 3 } });
+    const mistake = validated("'use strict'\n inputs.length = 6");
+    expect(mistake).toMatchObject({ problem: { line: 3 } });
+    expect(mistake).not.toHaveProperty('problem.ofInputs');
     expect(validated('const average = _script.sma(3)')).toMatchObject({ problem: { text: RUN_TEXTS.once } });
   });
 });

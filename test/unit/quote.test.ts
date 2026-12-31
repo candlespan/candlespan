@@ -60,3 +60,16 @@ test('a base that is over already is never shown', async () => {
   expect(text()).not.toMatch(/%|since/);
   expect(chart.errors).toEqual([]);
 });
+
+test.each(['2026-02-30', '2026-13-01', 'Dec 23', undefined])('%s is no day: no change, and an error', async (day) => {
+  const { chart, text } = await setup({ price: 100, day: day! });
+  expect(text()).toContain('110');
+  expect(text()).not.toMatch(/%|since/);
+  expect(String(chart.errors[0]!.cause ?? chart.errors[0])).toContain('a day such as "2026-12-23", not ' + day);
+});
+
+test('the last day of February is one', async () => {
+  const { chart, text } = await setup({ price: 100, day: '2028-02-29' });
+  expect(text()).toContain('since Feb 29');
+  expect(chart.errors).toEqual([]);
+});

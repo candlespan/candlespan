@@ -107,13 +107,16 @@ test('a source is asked for the dates in sight, tells a fill that is new, and ca
   const atPrice = () => painted(page, { x: fill.x, y: fill.y - 7 }, PINK, 7);
   await expect.poll(inRow).toBeGreaterThan(15);
   expect(await atPrice()).toBe(0);
-  const [request] = await shared<{ from: number; to: number }[]>('(it) => it.requests');
+  // The made-up bars end long ago, so what comes from now on is a request of its own.
+  const [request, coming] = await shared<{ from: number; to: number }[]>('(it) => it.requests');
   expect(request!.from).toBeLessThan(at(6));
-  expect(request!.to).toBeGreaterThan(at(0) + 30 * DAY);
+  expect(request!.to).toBeGreaterThan(at(0));
+  expect(coming!.from).toBeGreaterThan(request!.to);
+  expect(coming!.to).toBeGreaterThan((await page.evaluate(() => Date.now())) + 30 * DAY);
 
   await shared('(it) => it.tellFill()');
   expect(await atPrice()).toBeGreaterThan(40);
-  expect(await shared('(it) => it.requests.length')).toBe(1);
+  expect(await shared('(it) => it.requests.length')).toBe(2);
 
   await shared('(it) => void (it.isDown = true)');
   await api(page, (events) => events.reload());

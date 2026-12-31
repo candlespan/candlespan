@@ -124,7 +124,13 @@ export function eventsDialog({ chart, scene, popup, hide, retry, pick, toggled }
     switches.show(placed || members ? null : now);
 
     const problem =
-      feed.state === 'failed' ? text('Events unavailable') : feed.isLost ? text('New events do not arrive') : null;
+      feed.state === 'failed'
+        ? text('Events unavailable')
+        : feed.isLost
+          ? text('New events do not arrive')
+          : feed.isWithoutComing
+            ? text('Upcoming events unavailable')
+            : null;
     const said =
       problem ?? (feed.state === 'waiting' ? text('Loading events') : isGone ? text('This event is gone') : '');
     setText(status, said);

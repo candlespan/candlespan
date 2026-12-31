@@ -193,6 +193,7 @@ export const ko: Language = Object.freeze({
     Previous: '이전',
     Next: '다음',
     'New events do not arrive': '새 이벤트가 들어오지 않습니다',
+    'Upcoming events unavailable': '예정된 이벤트를 사용할 수 없음',
     'This event is gone': '이 이벤트는 더 이상 없습니다',
     Upcoming: '예정',
     'No bar yet': '아직 봉 없음',

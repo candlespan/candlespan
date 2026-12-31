@@ -194,6 +194,7 @@ export const ptBR: Language = Object.freeze({
     Previous: 'Anteriores',
     Next: 'Próximos',
     'New events do not arrive': 'Os novos eventos não estão chegando',
+    'Upcoming events unavailable': 'Próximos eventos não disponíveis',
     'This event is gone': 'Este evento não existe mais',
     Upcoming: 'Em breve',
     'No bar yet': 'Ainda sem candle',

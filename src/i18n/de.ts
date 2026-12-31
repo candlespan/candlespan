@@ -193,6 +193,7 @@ export const de: Language = Object.freeze({
     Previous: 'Vorherige',
     Next: 'Nächste',
     'New events do not arrive': 'Neue Ereignisse kommen nicht an',
+    'Upcoming events unavailable': 'Bevorstehende Ereignisse nicht verfügbar',
     'This event is gone': 'Dieses Ereignis gibt es nicht mehr',
     Upcoming: 'Bevorstehend',
     'No bar yet': 'Noch keine Kerze',

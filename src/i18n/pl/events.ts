@@ -27,6 +27,7 @@ export const events = {
   Previous: 'Poprzednie',
   Next: 'Następne',
   'New events do not arrive': 'Nowe zdarzenia nie docierają',
+  'Upcoming events unavailable': 'Nadchodzące zdarzenia są niedostępne',
   'This event is gone': 'Tego zdarzenia już nie ma',
   Upcoming: 'Nadchodzące',
   'No bar yet': 'Jeszcze bez świecy',

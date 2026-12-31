@@ -1,15 +1,19 @@
 import { getEventListeners } from 'node:events';
 import { expect, test, vi } from 'vitest';
+import { entriesOf } from '../../../src/events/entries.ts';
 import { Feeds } from '../../../src/events/feeds.ts';
+import { EventModel } from '../../../src/events/model.ts';
 import { rangesOf } from '../../../src/events/range.ts';
 import type { ChartEvent, EventRequest, EventSource } from '../../../src/events/types.ts';
 import type { ChartState, Datafeed, Interval } from '../../../src/types.ts';
 import { bar } from '../../helpers/bars.ts';
 import { FakeClock } from '../../helpers/fake-clock.ts';
-import { trade } from '../../helpers/some-events.ts';
+import { news, trade } from '../../helpers/some-events.ts';
 
 const DAY = 86_400_000;
 const KINDS = ['trade', 'news'];
+/** In the last bar. */
+const NOW = 199.5 * DAY;
 const settle = async () => {
   for (let i = 0; i < 6; i++) {
     await Promise.resolve();
@@ -18,8 +22,20 @@ const settle = async () => {
 const infoOf = (id: string) => ({ id, name: id, tickSize: 0.01, timezone: 'UTC', intervals: ['1D' as const] });
 const bars = Array.from({ length: 200 }, (_, i) => bar(i * DAY));
 
+/** A source that gives of `all` what it is asked for. */
+function asked(all: readonly ChartEvent[]) {
+  const requests: EventRequest[] = [];
+  const source: EventSource = {
+    getEvents(request) {
+      requests.push(request);
+      return all.filter(({ time }) => Number(time) >= request.from && Number(time) < request.to);
+    },
+  };
+  return { source, requests };
+}
+
 /** A chart that shows one symbol after the other, and what its sources are asked. */
-function setup() {
+function setup(now = NOW) {
   const changed = vi.fn<() => void>();
   const clock = new FakeClock();
   const errors: string[] = [];
@@ -30,7 +46,7 @@ function setup() {
     scope: () => ({ signal: controller.signal }),
     reportError: (error: unknown) => void errors.push((error as Error).message),
   };
-  const feeds = new Feeds({ chart, clock, changed });
+  const feeds = new Feeds({ chart, clock, today: () => now, changed });
   const log: string[] = [];
   const sourceOf = (name: string, answer: readonly ChartEvent[] = []) => {
     const requests: EventRequest[] = [];
@@ -207,24 +223,116 @@ test('two charts that share a source end by themselves', async () => {
 
 test('the dates that are asked for', () => {
   const symbol = infoOf('A');
-  const days = (from: number, to: number) => {
-    const { needed, asked } = rangesOf({ bars, symbol, interval: '1D' }, from, to);
-    return [needed.from, needed.to, asked.from, asked.to].map((time) => time / DAY);
+  const days = (from: number, to: number, now = NOW) => {
+    const { needed, asked } = rangesOf({ bars, symbol, interval: '1D' }, from, to, now);
+    return [needed, asked].map((ranges) => ranges.map(({ from, to }) => [from / DAY, to / DAY]));
   };
   // With the bar before it, because what came after that one stands at the first one. And a screen more, with a day to spare.
-  expect(days(100, 109)).toEqual([99, 110, 88, 122]);
-  expect(days(0, 9)).toEqual([0, 10, -1, 22]);
-  // The last bar ends on day 200, and the next 30 days are for the list.
-  expect(days(190, 199)).toEqual([189, 230, 178, 232]);
+  // The last bar ends on day 200, and the next 30 days are for the list, also for who looks back.
+  const coming = [200, 230];
+  expect(days(100, 109)).toEqual([
+    [[99, 110], coming],
+    [
+      [88, 122],
+      [199, 232],
+    ],
+  ]);
+  expect(days(0, 9)).toEqual([
+    [[0, 10], coming],
+    [
+      [-1, 22],
+      [199, 232],
+    ],
+  ]);
+  expect(days(190, 199)).toEqual([[[189, 230], coming], [[178, 232]]]);
+  // What is next to each other is one range.
+  expect(days(176, 185)[1]).toEqual([
+    [164, 198],
+    [199, 232],
+  ]);
+  expect(days(177, 186)[1]).toEqual([[165, 232]]);
+  // Two and a half days after the last bar the 30 days of the list still count from now.
+  expect(days(190, 199, 202.5 * DAY)).toEqual([
+    [
+      [189, 232.5],
+      [200, 232.5],
+    ],
+    [[178, 234]],
+  ]);
+  expect(days(100, 109, 202.5 * DAY)[1]).toEqual([
+    [88, 122],
+    [199, 234],
+  ]);
+  // Thirty days after the last bar one can still come. Later nobody asks for the time between.
+  expect(days(190, 199, 230 * DAY)[1]).toEqual([[178, 262]]);
+  expect(days(190, 199, 230.5 * DAY)).toEqual([
+    [
+      [189, 200],
+      [230.5, 260.5],
+    ],
+    [
+      [178, 202],
+      [229, 262],
+    ],
+  ]);
   // Whole days at the exchange.
   const hours = Array.from({ length: 24 }, (_, i) => bar(Date.parse('2026-03-06T00:00Z') + i * 3_600_000));
-  const { asked } = rangesOf(
+  const {
+    asked: [asked],
+  } = rangesOf(
     { bars: hours, symbol: { ...symbol, timezone: 'America/New_York' }, interval: '1h' },
     6,
     10,
+    Date.parse('2026-03-06T23:30Z'),
   );
-  expect(new Date(asked.from).toISOString()).toBe('2026-03-04T05:00:00.000Z');
-  expect(new Date(asked.to).toISOString()).toBe('2026-03-08T05:00:00.000Z');
+  expect(new Date(asked!.from).toISOString()).toBe('2026-03-04T05:00:00.000Z');
+  expect(new Date(asked!.to).toISOString()).toBe('2026-04-07T04:00:00.000Z');
+});
+
+test('what is coming stays in the list for who looks back, and nobody is asked for what is between', async () => {
+  const { feeds, load, frame, sourceOf } = setup();
+  const tomorrow = news(200 * DAY);
+  const { source, requests } = sourceOf('it', [news(55 * DAY), news(120 * DAY), tomorrow]);
+  const days = () => requests.splice(0).map(({ from, to }) => [from / DAY, to / DAY]);
+  const model = new EventModel();
+  model.setBars({ bars, symbol: infoOf('AAPL'), interval: '1D', complete: true });
+  model.setKinds(KINDS, []);
+  const listed = (from: number, to: number) => {
+    model.setEvents(feeds.now.events);
+    return entriesOf(model.index, { from, to }, NOW).map(({ section, placed }) => [section, placed.event.id]);
+  };
+  const upcoming = ['upcoming', tomorrow.id];
+  feeds.setSource(source, KINDS, true);
+  await load('AAPL');
+  expect([days(), listed(180, 199)]).toEqual([[[158, 232]], [upcoming]]);
+  await frame(50, 59);
+  // The days that come are known already.
+  expect(days()).toEqual([[38, 72]]);
+  expect(feeds.now.events).toHaveLength(2);
+  expect(listed(50, 59)).toEqual([['view', `news-${55 * DAY}`], upcoming]);
+  // All of it is known, and at the newest bars it is one request again.
+  await frame(48, 57);
+  expect(days()).toEqual([]);
+  await frame(180, 199);
+  expect([days(), listed(180, 199)]).toEqual([[[158, 232]], [upcoming]]);
+});
+
+test('of a symbol that is gone the list has no years of events that wait for a bar', async () => {
+  const now = NOW + 5 * 365 * DAY;
+  const all = Array.from({ length: 2100 }, (_, day) => news(day * DAY));
+  const { feeds, load } = setup(now);
+  const { source, requests } = asked(all);
+  feeds.setSource(source, KINDS, true);
+  await load('AAPL');
+  expect(Math.max(...requests.map(({ from, to }) => to - from))).toBeLessThan(100 * DAY);
+  const model = new EventModel();
+  model.setBars({ bars, symbol: infoOf('AAPL'), interval: '1D', complete: true });
+  model.setKinds(KINDS, []);
+  model.setEvents(feeds.now.events);
+  const count = (section: string) =>
+    entriesOf(model.index, { from: 180, to: 199 }, now).filter((each) => each.section === section).length;
+  // At the two edges a day to spare is asked for.
+  expect([count('view'), count('waiting'), count('upcoming')]).toEqual([20, 4, 30]);
 });
 
 test('Try again asks the source again, and with a list the page is only drawn again', async () => {
@@ -322,7 +430,7 @@ test('a frame without a bar in sight asks nothing', async () => {
   feeds.setSource(source, KINDS, true);
   await frame(5, 4);
   expect(requests).toEqual([]);
-  await frame(5, 5);
+  await frame(199, 199);
   expect(requests).toHaveLength(1);
 });
 

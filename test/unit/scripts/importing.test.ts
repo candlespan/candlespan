@@ -15,7 +15,13 @@ const found = (...sources: string[]) => ({ scripts: sources.map((source) => ({ n
 
 function setup(
   sources: string[],
-  { answers = [] as string[], lost = [] as string[], trial = {} as Trial | null, list = [] as StoredScript[] } = {},
+  {
+    answers = [] as string[],
+    lost = [] as string[],
+    trial = {} as Trial | null,
+    list = [] as StoredScript[],
+    hasWatch = true, // else no list comes after an answer that was lost
+  } = {},
 ) {
   const unsaved = new Map<ScriptId, string>();
   let created = 0;
@@ -25,7 +31,7 @@ function setup(
     if (answers.includes(source)) return { type: 'failed', problem: { text: `no to ${source}` } };
     unsaved.delete(id);
     const script = stored({ id, source, versionId: `${source}1`, ...(source === 'wrong' && { program: null }) });
-    state.scripts = [...state.scripts, script];
+    if (hasWatch || !lost.includes(source)) state.scripts = [...state.scripts, script];
     if (lost.includes(source)) return { type: 'failed', problem: { text: 'no answer' } };
     return {
       type: 'saved',
@@ -47,7 +53,7 @@ function setup(
         unsaved.set(id, source);
         return id;
       },
-      write: (id) => void unsaved.delete(id),
+      write: (id, source) => void (source === null ? unsaved.delete(id) : unsaved.set(id, source)),
       save,
       remove,
     },
@@ -93,6 +99,18 @@ test('the answer to one that was stored got lost: the next press does not store 
   expect([save.mock.calls.length, state.scripts.length]).toEqual([3, 3]);
   await importing.undo();
   expect(state.scripts).toEqual([]);
+});
+
+test('its answer got lost, and no list has come since: the next press asks about the same script', async () => {
+  const lost = ['a'];
+  const other = stored({ id: 'script:other', source: 'other' });
+  const { importing, save, state } = setup(['a'], { lost, hasWatch: false, list: [other] });
+  await importing.start();
+  lost.pop();
+  await importing.start();
+  const [first, second] = save.mock.calls.map(([id]) => id);
+  expect([second, importing.done]).toEqual([first, 1]);
+  expect(state.scripts).toMatchObject([other, { id: first, source: 'a' }]);
 });
 
 test('its answer got lost, and it was changed since: that one stays as it is, and the text of the file is stored', async () => {

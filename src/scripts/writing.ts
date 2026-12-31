@@ -95,8 +95,8 @@ export class ScriptWriting implements ScriptEditing {
     const stored = this.around.storedOf(id);
     if (stored?.author !== undefined) throw new Error(`scripts: "${id}" belongs to ${stored.author}`);
     const before = this.unsaved[id];
-    // With a version it was there, and has been deleted somewhere else: the next save says so.
-    if (!before && !stored && !madeFrom) throw new RangeError(`scripts: there is no "${id}"`);
+    // With a version it was there, and has been deleted somewhere else: the next save says so. With null it begins anew.
+    if (!before && !stored && madeFrom === undefined) throw new RangeError(`scripts: there is no "${id}"`);
     // null is an answer too: made from nothing, whatever is stored now.
     // The text of before can be stored by now, as after a save whose answer was lost: this one is made from that version.
     const isFromStored = before ? before.source === stored?.source : madeFrom === undefined;

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { bar } from '../../helpers/bars.ts';
-import { deferred, flush, live, loaded, stale, tick } from '../../helpers/loader-setup.ts';
+import { deferred, flush, live, loaded, setup, stale, tick } from '../../helpers/loader-setup.ts';
 
 // Minutes. The live bars are right all the time, but the history lags behind them, or some of them never came.
 
@@ -394,4 +394,131 @@ test('a reconnect during a repair: the first live bar after it tells whether the
   await tick(10);
   expect(t.times()).toEqual(times(1, 8));
   expect(t.states.at(-1)).toEqual(live);
+});
+
+// A new listing: the first page is empty, and nothing but the history can tell whether the first live bar is the first one.
+
+const both = [at(0, 100), at(1, 110)];
+const asked = (t: Awaited<ReturnType<typeof loaded>>) => t.feed.calls.filter((call) => call.startsWith('bars'));
+
+test('a new listing that has traded before its first live bar gets the bar before it', async () => {
+  const older = deferred();
+  const t = await loaded([], older.promise);
+  t.feed.emit(at(1, 110));
+  expect([t.times(), t.states.at(-1), t.loader.complete]).toEqual([[M], live, false]);
+  older.resolve([at(0, 100)]);
+  await tick(3600);
+  expect([t.loader.bars, t.states.at(-1)]).toEqual([both, live]);
+  expect([asked(t), t.errors, vi.getTimerCount()]).toEqual([['bars latest', `bars before ${M}`], [], 0]);
+});
+
+test('the same when the first live bar comes long after the subscription, and more bars come before the answer', async () => {
+  const older = deferred();
+  const t = await loaded([], [], older.promise);
+  await tick(70);
+  expect(t.states.at(-1)).toEqual({ kind: 'empty' });
+  t.feed.emit(at(1, 110));
+  t.feed.emit(at(2, 120));
+  older.resolve([at(0, 100)]);
+  await tick(3600);
+  expect([t.loader.bars, t.states.at(-1)]).toEqual([[...both, at(2, 120)], live]);
+  expect([asked(t).slice(2), t.errors]).toEqual([[`bars before ${M}`], []]);
+});
+
+test('the same when the first live bar comes while the chart subscribes', async () => {
+  const t = setup([], [at(0, 100)]);
+  const subscribeBars = t.feed.subscribeBars.bind(t.feed);
+  t.feed.subscribeBars = (request, handlers) => {
+    handlers.onBar(at(1, 110));
+    return subscribeBars(request, handlers);
+  };
+  t.loader.load('AAPL', '1m');
+  await tick(1);
+  expect([t.loader.bars, t.states.at(-1), asked(t).length]).toEqual([both, live, 2]);
+});
+
+test('a new listing whose history is still empty is live all the time, and asked for once', async () => {
+  const t = await loaded([]);
+  for (const minute of [1, 2, 3]) {
+    t.feed.emit(at(minute));
+    await tick(20);
+    t.loader.needOlder();
+  }
+  expect([t.states, t.loader.complete]).toEqual([[{ kind: 'loading' }, { kind: 'empty' }, live], true]);
+  expect([asked(t), t.errors, vi.getTimerCount()]).toEqual([['bars latest', `bars before ${M}`], [], 0]);
+});
+
+test('a new listing whose history lacks only the open bar is live all the time', async () => {
+  const t = await loaded([]);
+  t.feed.getBars = async () => [at(0, 100)];
+  t.feed.emit(at(1, 110));
+  await tick(3600);
+  expect([t.loader.bars, t.errors]).toEqual([both, []]);
+  expect(t.states).toEqual([{ kind: 'loading' }, { kind: 'empty' }, live]);
+});
+
+test('a history that fails for the bars before the first live one is asked again, and the chart stays live', async () => {
+  const t = await loaded([], new Error('down'), [at(0, 100)]);
+  t.feed.emit(at(1, 110));
+  await tick(1);
+  expect([t.loader.bars, t.errors.length]).toEqual([both, 1]);
+  expect(t.states).toEqual([{ kind: 'loading' }, { kind: 'empty' }, live]);
+});
+
+test('a history that is some seconds late for a new listing: not live until the bars between are there', async () => {
+  const t = await loaded([], [at(0)], range(0, 2), range(0, 4));
+  t.feed.emit(at(4));
+  await flush();
+  expect([t.times(), t.states.at(-1)]).toEqual([[0, 4 * M], stale]);
+  await tick(1);
+  expect([t.times(), t.states.at(-1), t.errors]).toEqual([times(0, 4), live, []]);
+});
+
+test('bars of a new listing that the history never has: an error says so, and the chart is live after 7 s', async () => {
+  const t = await loaded([]);
+  t.feed.getBars = async () => [at(0)];
+  t.feed.emit(at(4));
+  await tick(6.999);
+  expect(t.states.at(-1)).toEqual(stale);
+  await tick(0.001);
+  expect([t.times(), t.states.at(-1)]).toEqual([[0, 4 * M], live]);
+  await tick(3600);
+  expect(t.errors.map(({ message }) => message)).toEqual([
+    expect.stringContaining('may be missing after 1970-01-01T00:00'),
+  ]);
+});
+
+test('a new listing whose connection is lost before the answer: the repair goes back to the hole', async () => {
+  const older = deferred();
+  const t = await loaded([], older.promise, range(0, 4));
+  t.feed.emit(at(4));
+  t.feed.disconnect();
+  older.resolve([at(0)]);
+  await tick(60);
+  expect([t.times(), t.states.at(-1), asked(t).length]).toEqual([[0, 4 * M], stale, 2]);
+  t.feed.reconnect();
+  await flush();
+  expect([t.times(), t.states.at(-1), t.errors]).toEqual([times(0, 4), live, []]);
+});
+
+test('the first live bar while an empty newest page is on its way: the bars before it are asked for after that page', async () => {
+  const page = deferred();
+  const t = await loaded([], page.promise, [at(0, 100)]);
+  await tick(1); // the first look into a quiet market
+  t.feed.emit(at(1, 110));
+  page.resolve([]);
+  await tick(3600);
+  expect([t.loader.bars, t.states.at(-1), t.errors]).toEqual([both, live, []]);
+  expect(asked(t)).toEqual(['bars latest', 'bars latest', `bars before ${M}`]);
+});
+
+test('a chart that is destroyed when the bars before the first live one come asks for nothing more', async () => {
+  const older = deferred();
+  const t = await loaded([], older.promise);
+  t.feed.emit(at(4));
+  await flush();
+  t.onBars.mockImplementation(() => t.loader.destroy());
+  older.resolve([at(0)]);
+  await tick(60);
+  expect([asked(t).length, t.errors, vi.getTimerCount()]).toEqual([2, [], 0]);
 });

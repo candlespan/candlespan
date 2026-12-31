@@ -75,7 +75,7 @@ History:
 - `getBars` returns the newest bars older than `before` (`before` itself is not included), oldest first. Other bars are cut off. A page with newer bars and no older one is `invalid-data`, because `before` was ignored.
 - Without `before`, it returns the latest bars, including the open one, as they are now: see [Gaps](#gaps).
 - `limit` is 1000, or 100 for the newest page when the chart fills a [gap](#gaps). It may return fewer bars. If you cap the answer, keep the newest bars, not the oldest.
-- **An empty array means there is no older history.** The chart stops asking. If a request fails, reject instead. If your data has a hole, return the bars from before it.
+- **An empty array means there is no older history.** The chart stops asking. Only after an empty first page it asks once more, for bars before the first live one. If a request fails, reject instead. If your data has a hole, return the bars from before it.
 - The chart can ask for the same bars again, also for those that came live: above [`view.maxBars`](options.md#look-and-input) it lets the oldest ones go.
 - Every price and time is a finite number, `high` is not below `low`, `closed` is `true`, `false` or missing, and times are strictly ascending. A page that breaks this is rejected as a whole, also for one bar of 1000: see [A server with bad bars](#a-server-with-bad-bars). The chart does not check that a price is above 0, or that `open` and `close` lie between `high` and `low`. [Check timestamps in a CSV file](https://candlespan.com/examples/csv-candlestick-chart/) shows such mistakes with their line.
 - A `volume` that is no finite number, such as `null` or `"100"`, counts as none, also in a live bar. The bar itself stays, and nothing reports it.

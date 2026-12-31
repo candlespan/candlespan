@@ -118,9 +118,14 @@ export class Loader implements BarLoader {
   }
 
   needOlder(): void {
+    this.askOlder();
+  }
+
+  /** `isNew`: the oldest bar came live, and no page has ended right before it. */
+  private askOlder(isNew = false): void {
     if (this.destroyed || this.older || this.repair || this.historyEnded || !this.list.length) return;
     const older = (this.older = new AbortController());
-    void this.loadOlder(older.signal);
+    void this.loadOlder(older.signal, isNew);
   }
 
   dropOldest(count: number): void {
@@ -197,24 +202,30 @@ export class Loader implements BarLoader {
     this.subscribe(signal);
   }
 
-  private async loadOlder(signal: AbortSignal): Promise<void> {
+  private async loadOlder(signal: AbortSignal, isNew: boolean): Promise<void> {
     let page: Bar[];
+    const load = this.controller.signal;
     this.all.askOlder();
     try {
       page = await this.history!.page(signal, this.list[0]!.time);
     } catch (error) {
       if (signal.aborted) return;
-      this.timers.schedule('older', () => void this.loadOlder(signal));
+      this.timers.schedule('older', () => void this.loadOlder(signal, isNew));
       this.events.onError(error as ChartError);
       return;
     }
     if (signal.aborted) return;
     this.timers.reset('older');
     this.older = null;
+    const first = this.list[0]!.time;
     if (!page.length) this.historyEnded = true;
     else this.all.prepend(page);
+    const hole = isNew && page.length ? this.all.lacks(page.at(-1)!.time, first) : null;
     this.list = this.all.bars;
     this.events.onBars(0);
+    // The history may be some seconds late. Without a connection the next repair goes back to the hole.
+    if (hole && !load.aborted && !this.disconnected && this.rejected < MAX_REJECTED)
+      this.startRepair(false, barUpTo(this.all.bars, first), false, page.at(-1)!.time);
   }
 
   private subscribe(signal: AbortSignal): void {
@@ -314,9 +325,14 @@ export class Loader implements BarLoader {
     // In a quiet market nearly every bar looks like one after a gap, and some histories never have the open one.
     if (newer && (this.checkGap || jumped)) return this.startRepair(false, bar, this.lagging && !justOpened(bar));
     this.checkGap = false;
+    // The first page was empty, but this need not be the first bar of all: others may have traded since.
+    if (!last) this.historyEnded = false;
     this.put(bar);
     // During subscribeBars there is no subscription yet; subscribe() reports the state afterwards.
     if (!signal.aborted && this.unsubscribe !== null) this.update();
+    if (last || signal.aborted) return;
+    // After the call of the datafeed, which may still be in `subscribeBars`, or go on with a reconnect.
+    void Promise.resolve().then(() => signal.aborted || this.askOlder(true));
   }
 
   /** Over the last bar or after it, so that all bars before the last one stay. */
@@ -385,13 +401,14 @@ export class Loader implements BarLoader {
    * Starts over if a repair is already running. A recovery waits like a retry, and longer each time: a stream that
    * keeps changing between good and bad bars must not ask for history all the time.
    * `arrived` is the live bar that made it necessary. `atOnce` takes also a page that lacks it.
+   * `last` is the time of the last bar from before the gap.
    */
-  private startRepair(recovery = false, arrived?: Bar, atOnce = false): void {
+  private startRepair(recovery = false, arrived?: Bar, atOnce = false, last = this.all.bars.at(-1)?.time): void {
     const { repair: running, older, all } = this;
     const controller = new AbortController();
     // What the one before it had is not lost.
     const reach = running?.reach === undefined ? arrived?.time : all.bars.at(-1)!.time;
-    const known = running ? running.known : all.bars.at(-1)?.time;
+    const known = running ? running.known : last;
     const repair: Repair = {
       controller,
       known,
@@ -487,6 +504,10 @@ export class Loader implements BarLoader {
     // A page that is taken at once is one of a history that lacks each open bar, which was told when it did so first.
     const news = repair.atOnce ? null : hole;
     if ((short || news) && !load.aborted) this.events.onError(tooEarly(short, news));
+    // Before the first live bar others may have traded, as in `onBar`.
+    if (load.aborted || known !== undefined || gap.bars.length || !all.bars.length) return;
+    this.historyEnded = false;
+    this.askOlder(true);
   }
 
   /** All that is known. */

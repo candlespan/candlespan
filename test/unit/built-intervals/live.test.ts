@@ -134,6 +134,113 @@ test('what a short page has corrected counts more than the last seen state, whic
   expect(warned()).toEqual([expect.stringContaining('so the open 15m bar has its last seen state until a later load')]);
 });
 
+test.each([
+  ['repeat loaded ones', {}],
+  ['only say that loaded ones have closed', { closed: true }],
+])('older small bars that %s count neither in the open bar nor in a closed one', async (_, closed) => {
+  const t = await setup().chart(upTo(20));
+  t.source.onBar(at(20));
+  t.take();
+  for (let minute = 10; minute < 20; minute++) {
+    t.source.onBar({ ...at(minute), ...closed });
+  }
+  expect([t.take(), warned()]).toEqual([[], []]);
+  // So the next corrections are the first ones.
+  for (const minute of [16, 17]) {
+    t.source.onBar(at(minute, minute));
+  }
+  expect(t.take()).toEqual([built(15, 10, 16, 10, 10), built(15, 10, 17, 10, 10)]);
+});
+
+test('an older small bar that repeats a loaded one while a page loads does not win over what the page has corrected', async () => {
+  const t = await setup().chart(upTo(6));
+  t.source.onBar(at(6));
+  const page = deferred();
+  const load = t.load(page.promise);
+  t.source.onBar(at(5));
+  page.resolve([...upTo(4), { ...at(5), high: 30 }, at(6)]);
+  expect(await load).toEqual([built(0, 10, 30, 10, 10)]);
+});
+
+test('the newest small bar that a datafeed sends again while a page loads does not win over a later state on the page', async () => {
+  const t = await setup().chart(upTo(6));
+  const page = deferred();
+  const load = t.load(page.promise);
+  t.source.onBar(at(6));
+  page.resolve([...upTo(5), { ...at(6), high: 30 }]);
+  expect(await load).toEqual([built(0, 10, 30, 10, 10)]);
+});
+
+test('a small bar that comes again and then closes while a page loads does not win over what the page has corrected', async () => {
+  const t = await setup().chart(upTo(6));
+  t.source.onBar(at(6));
+  const page = deferred();
+  const load = t.load(page.promise);
+  for (const again of [at(5), { ...at(5), closed: true }]) {
+    t.source.onBar(again);
+  }
+  page.resolve([...upTo(4), { ...at(5), high: 30, closed: true }, at(6)]);
+  expect(await load).toEqual([built(0, 10, 30, 10, 10)]);
+});
+
+test('a correction that is taken back while a page loads is not on the chart', async () => {
+  const t = await setup().chart(upTo(20));
+  t.source.onBar(at(20));
+  const page = deferred();
+  const load = t.load(page.promise);
+  const corrected = { ...at(10), high: 99 };
+  t.source.onBar(corrected);
+  t.source.onBar(at(10));
+  page.resolve([...upTo(9), corrected, ...upTo(20).slice(11)]); // from between the two
+  expect(await load).toEqual([built(0, 10, 10, 10, 10), built(15, 10, 10, 10, 10)]);
+});
+
+test('a correction in the open bar that is taken back is not on the chart', async () => {
+  const t = await setup().chart(upTo(6));
+  t.source.onBar(at(6));
+  t.source.onBar(at(5, 30));
+  t.source.onBar(at(5));
+  expect(t.take().at(-1)).toEqual(built(0, 10, 10, 10, 10));
+});
+
+test('after a page of the open bar alone the bars before it are repeated and corrected as before', async () => {
+  const t = await setup().chart(upTo(14));
+  for (const minute of [14, 15]) {
+    t.source.onBar(at(minute));
+  }
+  await t.load([at(15)]);
+  t.take();
+  for (const minute of [10, 11, 12]) {
+    t.source.onBar(at(minute));
+  }
+  expect([t.take(), warned()]).toEqual([[], []]);
+  t.source.onBar(at(13, 99));
+  expect(t.take()).toEqual([built(0, 10, 99, 10, 10)]);
+});
+
+test('a datafeed can repeat the small bars of the ten bars before the open one', async () => {
+  const t = await setup().chart(upTo(150));
+  t.source.onBar(at(150));
+  t.take();
+  for (const minute of [0, 149]) {
+    t.source.onBar(at(minute));
+  }
+  expect([t.take(), warned()]).toEqual([[], []]);
+});
+
+test.each([
+  ['an empty', []],
+  ['a broken', [{ ...at(0), high: NaN }]],
+])('the first trade after %s page and a long silence is on the page that loads meanwhile', async (_, first) => {
+  const t = await setup().chart(first);
+  await vi.advanceTimersByTimeAsync(301_000);
+  const page = deferred();
+  const load = t.load(page.promise);
+  t.source.onBar(at(5));
+  page.resolve([]);
+  expect(await load).toEqual([built(0, 10, 10, 10, 10)]);
+});
+
 test('who leaves while it waits for a newer page gets no bars, and nothing is asked again', async () => {
   const t = await setup().chart(upTo(4));
   t.source.onBar(at(8));

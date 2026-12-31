@@ -5,12 +5,12 @@ import type { Bar, Interval, SymbolInfo } from '../types.ts';
 import type { BarFeed } from './bar-feed.ts';
 import { buildBars } from './build-bars.ts';
 import type { SessionCalendar } from './calendar.ts';
-import { LiveBuilder, newestPeriod } from './live-builder.ts';
+import { CORRECTABLE, LiveBuilder, newestPeriods } from './live-builder.ts';
 import { periodStart } from './periods.ts';
 import { wholePeriods } from './whole-periods.ts';
 
 interface Chart {
-  open: readonly Bar[]; // small bars of the newest period in the last latest page
+  newest: readonly (readonly Bar[])[]; // small bars of the newest periods in the last latest page
   live: Set<LiveBuilder>;
 }
 
@@ -27,7 +27,7 @@ export function buildFeed(
 
   const chartOf = (symbol: SymbolInfo, target: Interval) => {
     const byInterval = charts.get(symbol) ?? new Map<Interval, Chart>();
-    const chart = byInterval.get(target) ?? { open: [], live: new Set() };
+    const chart = byInterval.get(target) ?? { newest: [], live: new Set() };
     charts.set(symbol, byInterval.set(target, chart));
     return chart;
   };
@@ -84,7 +84,7 @@ export function buildFeed(
               );
             }
             if (latest) {
-              chart.open = newestPeriod(bars, startOf);
+              chart.newest = newestPeriods(bars, startOf, CORRECTABLE + 1);
             }
             return buildBars(bars, target, calendar);
           }
@@ -113,7 +113,7 @@ export function buildFeed(
             : `candlespan: "${symbol.id}" sent only ${source} bars older than the newest one, so the price of the ${target} bar stands still`,
         );
       const live = new LiveBuilder(
-        chart.open,
+        chart.newest,
         startsOf(symbol, target),
         build,
         handlers,

@@ -256,9 +256,10 @@ export class ChartView implements Chart<ModuleEntry> {
       (group) => !same(look[group], this.page[group]),
     );
     if (!changed.size && !looksDifferent) return;
+    const could = canScale(this.options);
     this.page = { ...options, ...look };
     this.options = layered(this.page, this.host.over);
-    this.configure(changed);
+    this.configure(changed, could);
     if (changed.has('symbol')) this.main.load('symbol');
     else if (changed.has('interval')) this.main.load('interval');
     // Its new state also repaints.
@@ -315,8 +316,8 @@ export class ChartView implements Chart<ModuleEntry> {
     ]);
   }
 
-  /** For what has a state of its own. Everything else is read again in the next frame. */
-  private configure(changed: ReadonlySet<keyof ChartOptions>): void {
+  /** For what has a state of its own. Everything else is read again in the next frame. `could`: a trader could scale until now. */
+  private configure(changed: ReadonlySet<keyof ChartOptions>, could: boolean): void {
     const { view, input } = this.options;
     if (changed.has('view')) {
       this.viewState.configure(view);
@@ -324,8 +325,7 @@ export class ChartView implements Chart<ModuleEntry> {
     }
     if (changed.has('priceAxis')) this.picture.formatChanged();
     // Nobody could reset it any more, and the price would leave the picture. One that the page fixes later stays.
-    if ((changed.has('priceAxis') || changed.has('input')) && !canScale(this.options))
-      this.viewState.manualRange = null;
+    if (could && !canScale(this.options)) this.viewState.manualRange = null;
     if (changed.has('input')) {
       this.pointing.end('input', !input);
       if (this.destroyed) return; // by a module that has heard of it

@@ -5,6 +5,7 @@ import { buildFeed } from '../building/built-feed.ts';
 import { sessionStarts } from '../building/session-starts.ts';
 import type { ForeignSymbol } from './foreign-types.ts';
 import { intervalSources } from './intervals.ts';
+import { toInterval } from './resolution.ts';
 import { parseSession } from './session.ts';
 
 /** Every interval a symbol can be shown in, in the order the datafeed lists them, with the feed that delivers it. */
@@ -20,7 +21,8 @@ export function offeredFeeds(
   const feeds = new Map<Interval, BarFeed>();
   const left: Interval[] = [];
   const starts = calendar ? sessionStarts(calendar) : [];
-  for (const [interval, source] of intervalSources(symbol, resolutions, starts)) {
+  const sources = intervalSources(symbol, resolutions, starts);
+  for (const [interval, source] of sources) {
     if (!source) {
       feeds.set(interval, served);
       continue;
@@ -39,6 +41,11 @@ export function offeredFeeds(
   if (left.length)
     warn(
       `candlespan: "${id}" lists ${left.join(', ')} and does not serve them. They are not offered, unless "builtIntervals: true" builds them from smaller bars`,
+    );
+  const lost = new Set(resolutions.map(toInterval).filter((interval) => interval && !sources.has(interval)));
+  if (lost.size)
+    warn(
+      `candlespan: "${id}" lists ${[...lost].join(', ')} and does not serve them. They are not offered, and cannot be built from the bars it serves`,
     );
   return feeds;
 }

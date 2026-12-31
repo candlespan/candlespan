@@ -42,6 +42,24 @@ test('builds nothing by default: only what the datafeed serves is offered, and t
   log.mockRestore();
 });
 
+test.each([false, true])(
+  'the console names once what nothing can build either, builtIntervals: %s',
+  async (builtIntervals) => {
+    const { feed } = setup(['60', '240', '240', 'D', '3D', 'odd'], {
+      session: '0915-1530',
+      timezone: 'Asia/Kolkata',
+      intraday_multipliers: ['60'],
+    });
+    const datafeed = fromTradingViewDatafeed(feed, { builtIntervals });
+    for (let i = 0; i < 2; i++) expect((await datafeed.resolveSymbol('AAPL', signal)).intervals).toEqual(['1h', '1D']);
+    expect(vi.mocked(console.warn).mock.calls).toEqual([
+      [
+        'candlespan: "AAPL" lists 4h, 3D and does not serve them. They are not offered, and cannot be built from the bars it serves',
+      ],
+    ]);
+  },
+);
+
 test('offers built intervals and asks the datafeed for the smaller bars', async () => {
   const t = setup(['1', '15', '60', 'D', 'W'], {});
   const symbol = await t.resolve();

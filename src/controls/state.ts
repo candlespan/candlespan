@@ -17,12 +17,12 @@ const property = (name: string | undefined, missing = 'transparent') => (name ? 
  */
 export function drawState(control: HTMLElement, rest: Rest): void {
   const isButton = control.matches('button');
-  let [hovered, focused] = [false, false];
+  let [hovered, focused, isThick] = [false, false, false];
   const draw = () => {
     const is = (attribute: string) => control.getAttribute(attribute) === 'true';
     const wrong = is('aria-invalid');
-    const active =
-      isButton && !rest.main && ((hovered && !is('aria-disabled')) || is('aria-expanded') || is('aria-pressed'));
+    const isPressed = is('aria-pressed');
+    const active = isButton && !rest.main && ((hovered && !is('aria-disabled')) || is('aria-expanded') || isPressed);
     Object.assign(control.style, {
       background: property(active ? 'accent' : rest.fill),
       color: property(active ? 'accent-foreground' : rest.color, 'inherit'),
@@ -31,6 +31,10 @@ export function drawState(control: HTMLElement, rest: Rest): void {
       // No shadow, which forced colors leave out.
       outline: focused ? `3px solid var(--candlespan-${wrong ? 'destructive-halo' : 'halo'})` : 'none',
     });
+    // Forced colors leave out the background, and show every border in the same color.
+    const wasThick = isThick;
+    isThick = isPressed && matchMedia('(forced-colors: active)').matches;
+    if (isThick !== wasThick) control.style.borderWidth = isThick ? '3px' : '1px';
   };
   const on = (type: string, change: () => void) =>
     control.addEventListener(type, () => {

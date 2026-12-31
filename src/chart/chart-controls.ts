@@ -9,7 +9,7 @@ export interface ChartControls {
   resetPrice(): void;
   setCrosshair(point: { x: number; y: number } | null): void;
   moveCrosshair(bars: number): void; // the chart follows it. Without one it begins at the last bar in sight
-  hasCrosshair(): boolean;
+  hasCrosshair(): boolean; // not one whose place is outside of the plot, as after a turn of the phone
   showsCrosshair(): boolean; // false if the page has turned it off
   plotWidth(): number; // without the value axis, 0 before the first frame
   lastBarX(): number | null; // null while the last bar is out of sight

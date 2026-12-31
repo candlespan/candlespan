@@ -52,3 +52,19 @@ test('a gesture goes on in a new step after a change of somebody else in the mid
   expect(history.go('undo', [drawing(3)])).toEqual([{ key: 'a', at: 0, after: drawing(7) }]);
   expect(history.go('undo', [drawing(7)])).toBeNull();
 });
+
+test('a gesture that is back where it began is no step, and what comes after it is not added to the step before', () => {
+  const history = new History();
+  const gesture = {};
+  const change = (from: number, to: number, gesture?: object) =>
+    history.add([{ key: 'a', at: 0, before: drawing(from), after: drawing(to) }], gesture);
+  change(1, 2, gesture);
+  change(2, 1, gesture);
+  expect(history.canUndo).toBe(false);
+  change(1, 2);
+  change(2, 3, gesture);
+  change(3, 2, gesture);
+  change(2, 5, gesture);
+  expect(history.go('undo', [drawing(5)])).toEqual([{ key: 'a', at: 0, after: drawing(2) }]);
+  expect(history.go('undo', [drawing(2)])).toEqual([{ key: 'a', at: 0, after: drawing(1) }]);
+});

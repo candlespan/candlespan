@@ -1,5 +1,6 @@
 import { newKey } from '../../new-key.ts';
 import type { ModuleChart } from '../../module-types.ts';
+import { sameJson } from '../../json.ts';
 import type { LastBar } from '../../time/adjusted.ts';
 import { placesOf } from '../../time/places.ts';
 import type { ChartState, Interval } from '../../types.ts';
@@ -432,6 +433,8 @@ export class ChartDrawings {
       all = put(all, [part]);
       return part;
     });
+    // An undo of it would seem to do nothing, and what was undone before would be lost.
+    if (to === undefined && step.every(({ before, after }) => sameJson(before, after))) return;
     this.together(() => {
       this.say(null);
       this.store.set(all);

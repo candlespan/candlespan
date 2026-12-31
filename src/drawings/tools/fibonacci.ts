@@ -16,6 +16,8 @@ export const fibonacci = /* @__PURE__ */ defineDrawing({
   },
   shapes({ points: [start, end], prices: [from, to], inputs: { color, extend, levels }, y, format }) {
     const [left, right] = [Math.min(start[0], end[0]), Math.max(start[0], end[0])];
+    // Not for levels that have left the picture at the left. At the right the labels go along.
+    const isSeen = extend !== 'none' || right >= 0;
     return [
       { line: [start, end], color, dashed: true },
       ...numbersIn(levels)!.flatMap((level) => {
@@ -30,11 +32,15 @@ export const fibonacci = /* @__PURE__ */ defineDrawing({
             extend: extend === 'none' ? undefined : extend,
             color,
           } as const,
-          {
-            text: `${level} (${format(price)})`,
-            at: [extend === 'both' ? 4 : Math.max(4, left + 4), height - 9],
-            color,
-          } as const,
+          ...(isSeen
+            ? [
+                {
+                  text: `${level} (${format(price)})`,
+                  at: [extend === 'both' ? 4 : Math.max(4, left + 4), height - 9],
+                  color,
+                } as const,
+              ]
+            : []),
         ];
       }),
     ];

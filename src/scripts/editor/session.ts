@@ -257,6 +257,8 @@ export class EditorSession {
     this.leaving = id;
     const result = await around.scripts.remove(id).finally(() => (this.leaving = null));
     if (result.type !== 'removed') {
+      // It stays, and another version can have come while it was leaving.
+      this.refresh();
       if (this.id === id) this.outcome = { type: 'not deleted', why: result };
       return around.changed();
     }

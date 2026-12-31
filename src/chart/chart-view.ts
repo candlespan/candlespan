@@ -178,6 +178,7 @@ export class ChartView implements Chart<ModuleEntry> {
       repaint: () => this.picture.repaint(),
       showsCrosshair: () => this.options.crosshair !== false,
       hasPriceAxis: () => this.options.priceAxis !== false,
+      hasOwnFormat: () => !!this.options.priceAxis && !!this.options.priceAxis.format,
     });
     this.scope = new SymbolScope(this.options.symbol);
     this.main = new MainSymbol({

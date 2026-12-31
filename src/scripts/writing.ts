@@ -42,8 +42,8 @@ const isEarlier = (text: unknown): text is EarlierText => {
 export class ScriptWriting implements ScriptEditing {
   unsaved: Readonly<Record<ScriptId, UnsavedText>> = {};
   private readonly saves = new Map<ScriptId, Promise<unknown>>();
-  /** How many saves and deletes of a script have worked. */
-  private readonly worked = new Map<ScriptId, number>();
+  /** What the last save or delete of here that has worked has left of a script. Another object each time. */
+  private readonly left = new Map<ScriptId, { readonly versionId: string | null }>();
   private readonly end = new AbortController();
   private readonly kept: KeptTexts;
   /** What nobody has changed yet of the examples. */
@@ -107,16 +107,11 @@ export class ScriptWriting implements ScriptEditing {
 
   save(id: ScriptId, trial: Trial): Promise<SaveResult> {
     // The text of the press and what it was made from, whatever is typed while an earlier save is on its way.
-    const pressed = this.unsaved[id];
-    const source = pressed?.source ?? this.around.storedOf(id)?.source;
+    const stored = this.around.storedOf(id);
+    // Its own null counts: it was made from nothing, and does not know what is stored now.
+    const { source, basedOn } = this.unsaved[id] ?? { source: stored?.source, basedOn: stored?.versionId ?? null };
     if (typeof source !== 'string') return Promise.reject(new RangeError(`scripts: there is no text of "${id}"`));
-    const worked = this.worked.get(id);
-    return this.inTurn(id, () => {
-      const stored = this.around.storedOf(id);
-      // Its own null counts: it was made from nothing, and does not know what is stored now.
-      const isOlder = pressed && this.worked.get(id) === worked;
-      return this.saveNow(id, { source, basedOn: isOlder ? pressed.basedOn : (stored?.versionId ?? null) }, trial);
-    });
+    return this.inTurn(id, basedOn, (madeFrom) => this.saveNow(id, { source, basedOn: madeFrom }, trial));
   }
 
   async remove(id: ScriptId): Promise<RemoveResult> {
@@ -125,7 +120,7 @@ export class ScriptWriting implements ScriptEditing {
     if (stored?.author !== undefined) throw new Error(`scripts: "${id}" belongs to ${stored.author}`);
     if (!stored && !this.unsaved[id]) throw new RangeError(`scripts: there is no "${id}"`);
     if (stored && !storage.remove) throw new Error('scripts: "storage" has no "remove"');
-    return this.inTurn(id, () => this.removeNow(id));
+    return this.inTurn(id, stored?.versionId ?? null, (madeFrom) => this.removeNow(id, madeFrom));
   }
 
   async earlier(id: ScriptId, signal: AbortSignal): Promise<readonly EarlierText[]> {
@@ -144,9 +139,17 @@ export class ScriptWriting implements ScriptEditing {
     return first < 0 ? [] : sorted.slice(first);
   }
 
-  /** Saves and deletes of one script wait for each other. */
-  private inTurn<T>(id: ScriptId, work: () => Promise<T>): Promise<T> {
-    const done = (this.saves.get(id) ?? Promise.resolve()).then(work, work).finally(() => {
+  /**
+   * Saves and deletes of one script wait for each other. `seen`: the version of the press. `work` gets that one, or what one of here has
+   * left since then. Never what a list has brought meanwhile, because nobody has seen that at the press.
+   */
+  private inTurn<T>(id: ScriptId, seen: string | null, work: (madeFrom: string | null) => Promise<T>): Promise<T> {
+    const before = this.left.get(id);
+    const next = () => {
+      const left = this.left.get(id);
+      return work(left === before ? seen : left!.versionId);
+    };
+    const done = (this.saves.get(id) ?? Promise.resolve()).then(next, next).finally(() => {
       if (this.saves.get(id) !== done) return;
       this.saves.delete(id);
       const now = this.unsaved[id];
@@ -161,14 +164,15 @@ export class ScriptWriting implements ScriptEditing {
     this.kept.end();
   }
 
-  private async removeNow(id: ScriptId): Promise<RemoveResult> {
+  private async removeNow(id: ScriptId, madeFrom: string | null): Promise<RemoveResult> {
     const stored = this.around.storedOf(id);
+    if (stored && stored.versionId !== madeFrom) return { type: 'newer', script: stored };
     const wrong = stored && (await this.asks((saving, around) => saving.removeScript(stored, around)));
     if (wrong) return wrong;
     // Of this moment: somebody can have typed while the storage was asked.
     const unsaved = this.unsaved[id];
     this.keep(id, null);
-    this.count(id);
+    this.left.set(id, { versionId: null });
     if (stored) this.around.drop(id);
     else this.around.changed();
     const undo = async (): Promise<{ type: 'back' } | NotStored> => {
@@ -180,7 +184,7 @@ export class ScriptWriting implements ScriptEditing {
       else this.around.changed();
       return { type: 'back' };
     };
-    return { type: 'removed', undo: () => this.inTurn(id, undo) };
+    return { type: 'removed', undo: () => this.inTurn(id, null, undo) };
   }
 
   /** One question to the storage, in words of `saving.ts`, which is loaded with the first one. */
@@ -208,17 +212,13 @@ export class ScriptWriting implements ScriptEditing {
       saving.saveScript({ id, text, stored, trial }, around),
     );
     if (result.type !== 'saved') return result;
-    this.count(id);
     const { script } = result;
+    this.left.set(id, script);
     // What was typed meanwhile goes on from here.
     const now = this.unsaved[id];
     if (now) this.keep(id, now.source === text.source ? null : { source: now.source, basedOn: script.versionId });
     this.around.put(script);
     return result;
-  }
-
-  private count(id: ScriptId): void {
-    this.worked.set(id, (this.worked.get(id) ?? 0) + 1);
   }
 
   private isStored(id: ScriptId, { source, basedOn }: UnsavedText): boolean {

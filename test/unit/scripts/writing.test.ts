@@ -355,6 +355,56 @@ test('three saves in a row, and the second one is not stored: the third is made 
   expect(writing.unsaved).toEqual({});
 });
 
+describe('somebody else has saved it, and the list brings that after the press', () => {
+  const before = storedScript({ source: 'a' });
+  const theirs = storedScript({ versionId: 'theirs', version: 9, source: 'theirs' });
+
+  test('a script without another text is not saved over it', async () => {
+    const { writing, save, scripts } = setup({ list: [before] });
+    const saved = writing.save(before.id, trial);
+    scripts.set(before.id, theirs);
+    expect(await saved).toEqual({ type: 'newer', script: theirs });
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  test('three saves in a row, and it comes with the second one: the third is not saved over it either', async () => {
+    const { writing, save, scripts } = setup({ list: [before] });
+    save.mockResolvedValueOnce('done').mockImplementationOnce(async () => {
+      scripts.set(before.id, theirs);
+      return { newer: theirs };
+    });
+    const saved = ['first', 'second', 'third'].map((text) => {
+      writing.write(before.id, text);
+      return writing.save(before.id, trial);
+    });
+    expect((await Promise.all(saved)).map(({ type }) => type)).toEqual(['saved', 'newer', 'newer']);
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(writing.unsaved[before.id]!.source).toBe('third');
+  });
+
+  test('it is not deleted, right away or after a save that waits', async () => {
+    const remove = vi.fn<NonNullable<ScriptStorage['remove']>>(async () => 'done');
+    const { writing, save, scripts, around } = setup({ list: [before] });
+    Object.assign(around.storage, { remove });
+    const removed = writing.remove(before.id);
+    scripts.set(before.id, theirs);
+    expect(await removed).toEqual({ type: 'newer', script: theirs });
+
+    scripts.set(before.id, before);
+    save.mockImplementationOnce(async () => {
+      scripts.set(before.id, theirs);
+      return { newer: theirs };
+    });
+    writing.write(before.id, 'mine');
+    const both = await Promise.all([writing.save(before.id, trial), writing.remove(before.id)]);
+    expect(both.map(({ type }) => type)).toEqual(['newer', 'newer']);
+    expect([remove.mock.calls, writing.unsaved[before.id]!.source]).toEqual([[], 'mine']);
+    // Seen now.
+    expect((await writing.remove(before.id)).type).toBe('removed');
+    expect(remove.mock.calls).toEqual([[before.id, 'theirs']]);
+  });
+});
+
 test('a text is saved while its script is deleted: it is a new one, made from nothing', async () => {
   const before = storedScript({ source: 'a' });
   const { writing, save, around } = setup({ list: [before] });

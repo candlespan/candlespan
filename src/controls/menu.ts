@@ -158,7 +158,7 @@ export function openMenu(
   let whole = content;
   const showFound = () => {
     const items = matching(whole.items, search?.words ?? '');
-    search?.show(items.length);
+    search?.show(items.length, whole.search);
     list.setContent(search ? { ...whole, items } : whole);
   };
   const search =

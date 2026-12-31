@@ -14,8 +14,8 @@ export interface MenuSearch {
 export interface SearchField {
   /** What stands in it. */
   readonly words: string;
-  /** What it left: says that there is nothing. */
-  show(count: number): void;
+  /** What it left: says that there is nothing. `texts` when they are others now, as in another language. */
+  show(count: number, texts: MenuSearch | undefined): void;
   hasFocus(): boolean;
   focus(): void;
 }
@@ -52,7 +52,7 @@ export function matching(items: readonly MenuItem[], words: string): readonly Me
 export function searchIn(
   popup: HTMLElement,
   list: HTMLElement,
-  { label, nothing }: MenuSearch,
+  texts: MenuSearch,
   on: { typed(): void; pick(): void },
 ): SearchField {
   const box = shielded(null, 'div', {
@@ -67,7 +67,7 @@ export function searchIn(
   const input = field(
     box,
     { fontSize, paddingLeft: '33px' },
-    { 'aria-label': label, autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done' },
+    { 'aria-label': texts.label, autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done' },
   );
   const middle = {
     position: 'absolute',
@@ -84,7 +84,7 @@ export function searchIn(
     { ...middle, left: '34px', fontSize, whiteSpace: 'nowrap' },
     { 'aria-hidden': 'true' },
   );
-  hint.textContent = label;
+  hint.textContent = texts.label;
   // Always there: a live region that appears together with its text is not announced.
   const status = shielded(
     popup,
@@ -122,8 +122,11 @@ export function searchIn(
     get words() {
       return input.value;
     },
-    show(count) {
-      setText(status, count ? '' : nothing);
+    show(count, now = texts) {
+      texts = now;
+      input.setAttribute('aria-label', now.label);
+      setText(hint, now.label);
+      setText(status, count ? '' : now.nothing);
       status.style.padding = count ? '0' : '6px 10px';
     },
     hasFocus: () => focusedIn(input) === input,

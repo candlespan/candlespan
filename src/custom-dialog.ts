@@ -44,8 +44,8 @@ interface OpenDialog {
   readonly isAsking: boolean;
   tryClose(): Promise<boolean>;
 }
-/** The upper open dialog of each chart, by the element that all of its dialogs are in. */
-const openIn = new WeakMap<ParentNode, OpenDialog>();
+/** The open dialogs of each chart, the upper one last, by the element that all of them are in. */
+const openIn = new WeakMap<ParentNode, readonly OpenDialog[]>();
 
 function withOptions(name: string, current: Partial<Options>, changes: Partial<Options>) {
   const wrong = (reason: string) => new TypeError(`customDialog "${name}": ${reason}`);
@@ -73,7 +73,6 @@ export function customDialog<const Name extends string>({
       let home: ParentNode | null = null; // while it is open
       let hasLeft = false;
       let asking: Promise<boolean> | undefined;
-      let below: OpenDialog | undefined; // that asks with this one
 
       const { dialog, shade, card, layOut: place } = createModal();
       const title = shielded(card, 'div', {
@@ -114,8 +113,10 @@ export function customDialog<const Name extends string>({
       const end = () => {
         if (!isOpen) return;
         isOpen = false;
-        if (home && openIn.get(home) === self) below ? openIn.set(home, below) : openIn.delete(home);
-        below = undefined;
+        asking = undefined;
+        // Not always the upper one: a dialog can close while its question is still open.
+        const others = home && openIn.get(home)!.filter((each) => each !== self);
+        if (others) openIn.set(home!, others);
         hidden.disconnect();
         for (const type of ['resize', 'scroll']) view?.removeEventListener(type, layOut);
         // The browser gives the focus back to what had it.
@@ -143,13 +144,16 @@ export function customDialog<const Name extends string>({
         if (asking) return asking;
         let answer!: (may: boolean) => void;
         // Before it is asked: `beforeClose` can call `close()`, or open another dialog.
-        asking = new Promise((resolve) => (answer = resolve));
+        const own = (asking = new Promise((resolve) => (answer = resolve)));
         void mayClose().then((may) => {
-          asking = undefined;
-          if (may) end();
+          // The page can have hidden the chart meanwhile. Then the answer is not about a dialog that is open again.
+          if (asking === own) {
+            asking = undefined;
+            if (may) end();
+          }
           answer(may);
         });
-        return asking;
+        return own;
       };
       const self: OpenDialog = {
         get isAsking() {
@@ -166,10 +170,7 @@ export function customDialog<const Name extends string>({
         window.dispatchEvent(new Event(COVERED));
         isOpen = true;
         home = dialog.parentNode;
-        if (home) {
-          below = openIn.get(home);
-          openIn.set(home, self);
-        }
+        if (home) openIn.set(home, [...(openIn.get(home) ?? []), self]);
         layOut();
         if (!box.isFilled) box.fill(settings.content);
         // The content can have closed it already.
@@ -187,7 +188,7 @@ export function customDialog<const Name extends string>({
       };
       const open = () => {
         if (isOpen) return;
-        const other = dialog.parentNode && openIn.get(dialog.parentNode);
+        const other = dialog.parentNode && openIn.get(dialog.parentNode)?.at(-1);
         if (other && !other.isAsking) void other.tryClose().then((may) => may && open());
         else begin();
       };

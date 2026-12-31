@@ -178,6 +178,53 @@ test('the question of beforeClose can be another dialog, which opens over the fi
   expect(await errors(page)).toEqual([]);
 });
 
+for (const way of ['the page hides the chart', 'the answer comes first'])
+  test(`the first dialog closes before its question, for ${way}: each opens again`, async ({ page }) => {
+    await mountContent(page);
+    await page.evaluate(() => {
+      const { deposit, second } = window.apis;
+      const beforeClose = () => {
+        second.open();
+        return new Promise<boolean>((resolve) => Object.assign(window, { answer: resolve }));
+      };
+      deposit.update({ beforeClose });
+      deposit.open();
+      deposit.close();
+    });
+    await expect(page.getByRole('dialog', { name: 'Second' })).toBeVisible();
+    await page.evaluate((hides) => {
+      if (hides) window.chart.box.style.display = 'none';
+      else (window as unknown as { answer(may: boolean): void }).answer(true);
+    }, way === 'the page hides the chart');
+    await expect.poll(() => isOpen(page, 'deposit')).toBe(false);
+    await page.evaluate(() => {
+      window.apis.second.close();
+      window.chart.box.style.display = '';
+      window.apis.deposit.update({ beforeClose: undefined });
+    });
+    for (const [name, title] of [
+      ['deposit', 'Deposit'],
+      ['second', 'Second'],
+    ] as const) {
+      // Later, and with an end: a page that hangs in it never answers.
+      await page.evaluate((name) => void setTimeout(() => window.apis[name].open()), name);
+      const answer = page.evaluate(() => new Promise((resolve) => setTimeout(() => resolve('it goes on'))));
+      const hangs = new Promise((resolve) => setTimeout(() => resolve('it hangs'), 5000));
+      expect(await Promise.race([answer, hangs])).toBe('it goes on');
+      await expect(page.getByRole('dialog', { name: title })).toBeVisible();
+    }
+    expect(await isOpen(page, 'deposit')).toBe(false);
+    // An answer that comes now is about nothing that is open.
+    await page.evaluate(async () => {
+      window.apis.deposit.open();
+      await new Promise((resolve) => setTimeout(resolve));
+      (window as unknown as { answer(may: boolean): void }).answer(true);
+      await new Promise((resolve) => setTimeout(resolve));
+    });
+    expect(await isOpen(page, 'deposit')).toBe(true);
+    expect(await errors(page)).toEqual([]);
+  });
+
 test('Escape in something of the content that closes by itself leaves the dialog open', async ({ page }) => {
   await mountContent(page);
   await page.evaluate(() => {

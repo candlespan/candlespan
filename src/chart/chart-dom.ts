@@ -47,6 +47,14 @@ export interface ChartDom {
   destroy(): void;
 }
 
+/** The CSS `zoom` of an element with that of everything around it. Not every WebKit has `currentCSSZoom`. */
+function zoomOf(element: Element): number {
+  const { currentCSSZoom } = element as { currentCSSZoom?: number };
+  if (currentCSSZoom !== undefined) return currentCSSZoom;
+  const around = element.parentElement ?? (element.getRootNode() as Partial<ShadowRoot>).host;
+  return (Number(getComputedStyle(element).zoom) || 1) * (around ? zoomOf(around) : 1);
+}
+
 const write = (style: CSSStyleDeclaration, values: Readonly<Record<string, string>>) => {
   for (const [name, value] of Object.entries(values)) style.setProperty(`--candlespan-${name}`, value);
 };
@@ -136,7 +144,9 @@ export function createChartDom(container: HTMLElement, onResize: () => void): Ch
     if (watched !== root.ownerDocument) return void follow();
     const { width, height } = entry!.contentRect;
     const device = entry!.devicePixelContentBoxSize?.[0];
-    const dpr = view.devicePixelRatio;
+    // `zoom` in the CSS of the page comes on top. shortcut: Safari, which has no device-pixel box, reports only a change of the size, so
+    // there another zoom of a chart that stands counts from the next one on.
+    const dpr = view.devicePixelRatio * zoomOf(root);
     // Everything is drawn at `dpr`, so the box may only add the snapping to whole pixels. Under device emulation
     // Chromium and Firefox report it at the host's density, and only a part of the picture would fit.
     const exact =

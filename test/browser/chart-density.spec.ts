@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectCandles, mount, open } from './chart-setup.ts';
+import { expectCandles, mount, nextFrame, open } from './chart-setup.ts';
 
 const buffers = (page: Page) =>
   page.evaluate(() =>
@@ -41,6 +41,54 @@ for (const ratio of [1.25, 1.5, 2]) {
     });
   });
 }
+
+// `zoom` of the page's CSS is not in devicePixelRatio, and only a part of the pixels would be drawn.
+for (const ratio of [1, 2]) {
+  test.describe(`in a page with zoom at density ${ratio}`, () => {
+    test.use({ deviceScaleFactor: ratio });
+
+    for (const zoom of [0.5, 1.5])
+      test(`the canvas has the pixels of the screen at zoom ${zoom}`, async ({ page }) => {
+        await open(page);
+        await page.evaluate((zoom) => {
+          document.body.style.zoom = String(zoom);
+          window.chart = window.harness.mount();
+        }, zoom);
+        await expectCandles(page);
+        const scale = ratio * zoom;
+        await expect.poll(() => buffers(page)).toEqual(Array(2).fill([800 * scale, 500 * scale]));
+      });
+  });
+}
+
+test('the pointer hits the same bar and price, and drags as far, in a page with zoom', async ({ page }) => {
+  const seen = async (zoom: number) => {
+    await open(page);
+    await page.evaluate((zoom) => {
+      document.body.style.zoom = String(zoom);
+      window.chart = window.harness.mount();
+    }, zoom);
+    await expectCandles(page);
+    const { x, y } = (await page.locator('canvas[data-layer=base]').boundingBox())!;
+    const at = (left: number, top: number) => [x + left * zoom, y + top * zoom] as const;
+    const legend = async () => {
+      await nextFrame(page);
+      return page.locator('[data-part=legend]').textContent();
+    };
+    const last = await legend();
+    await page.mouse.move(...at(300, 200));
+    const hovered = await legend();
+    await page.mouse.down();
+    await page.mouse.move(...at(350, 200), { steps: 5 });
+    await page.mouse.move(...at(420, 200), { steps: 5 });
+    await page.mouse.up();
+    await page.mouse.move(...at(300, 200));
+    return [last, hovered, await legend()];
+  };
+  const plain = await seen(1);
+  expect(new Set(plain).size).toBe(3);
+  expect(await seen(1.5)).toEqual(plain);
+});
 
 // A box that stays at the host's density does not change with the ratio, so the observer alone would not notice.
 test.describe('at density 2', () => {

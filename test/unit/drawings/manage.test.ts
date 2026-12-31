@@ -1,6 +1,6 @@
 // Lock, hide, copy and delete all.
 import { expect, test, vi } from 'vitest';
-import { horizontalLine, trendLine } from '../../../src/drawings.ts';
+import { drawings, horizontalLine, trendLine, type StoredDrawing } from '../../../src/drawings.ts';
 import { DrawingChart } from '../../helpers/drawings/drawn.ts';
 import { LINE, TIMES } from '../../helpers/drawings/frames.ts';
 import { readColor } from '../../helpers/read-color.ts';
@@ -80,6 +80,29 @@ test('all hidden: only in this chart, and it stays on when a new one is drawn', 
   expect(seen()).toBe(2);
 });
 
+test('the undo of "Lock all" is refused once another chart has changed one that it has locked', () => {
+  const module = drawings({ available: [trendLine, horizontalLine], controls: false });
+  const [one, two] = [new DrawingChart({}, module), new DrawingChart({}, module)];
+  const [a, b] = [0, 1].map(() => one.api.add({ tool: 'trend-line', points: LINE })) as [StoredDrawing, StoredDrawing];
+  one.api.change(a, { locked: true });
+  one.api.lockAll(true);
+  two.api.change(b, { inputs: { width: 5 } });
+  one.api.undo();
+  expect(one.api.now).toMatchObject({ canRedo: false, selected: null });
+  expect(two.api.now.drawings.map(({ drawing }) => drawing.locked)).toEqual([true, true]);
+});
+
+test('a drawing whose tool is missing is not locked: nobody sees it', () => {
+  const { chart, key } = withLine();
+  chart.api.add({ tool: 'horizontal-line', points: [{ time: TIMES[90]!, price: 44 }] });
+  chart.api.update({ available: [horizontalLine] });
+  chart.api.lockAll(true);
+  chart.api.update({ available: [trendLine, horizontalLine] });
+  const locked = chart.api.now.drawings.filter(({ drawing }) => drawing.locked);
+  expect(locked.map(({ drawing }) => drawing.key)).not.toContain(key);
+  expect(locked).toHaveLength(1);
+});
+
 test('all locked, and all unlocked, each in one step of the undo', () => {
   const { chart, key } = withLine();
   const other = chart.api.add({ tool: 'horizontal-line', points: [{ time: TIMES[90]!, price: 44 }] });
@@ -96,6 +119,11 @@ test('all locked, and all unlocked, each in one step of the undo', () => {
   expect(locked()).toEqual([true, true]);
   chart.api.removeAll();
   expect(chart.api.now.drawings).toHaveLength(2);
+  // One that is as it should be is no part of the step.
+  chart.api.change(other, { inputs: { width: 5 } });
+  chart.api.lockAll(true);
+  chart.api.undo();
+  expect(chart.api.now.drawings.find(({ drawing }) => drawing.key === other.key)!.drawing.inputs.width).toBe(2);
   // What is new is not locked, and the lock of all says nothing to an empty symbol.
   chart.api.copy(other);
   expect(locked()).toEqual([undefined, true, true]);

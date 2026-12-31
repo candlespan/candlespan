@@ -375,10 +375,9 @@ export class ChartDrawings {
 
   /** In one step of the undo. Not those that nobody sees because their tool is missing. */
   lockAll(isOn: boolean): void {
-    const all = this.ofSymbol().filter((drawing) => this.toolOf(drawing));
-    if (all.length) {
-      this.commit(all.map(({ locked: _, ...rest }) => [rest.key, { ...rest, ...(isOn && { locked: true }) }]));
-    }
+    // Only those that change: another chart can have changed the others since, and then an undo would be refused.
+    const all = this.ofSymbol().filter((drawing) => this.toolOf(drawing) && Boolean(drawing.locked) !== isOn);
+    this.commit(all.map(({ locked: _, ...rest }) => [rest.key, { ...rest, ...(isOn && { locked: true }) }]));
   }
 
   /** Those that are there now. */

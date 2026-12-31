@@ -4,7 +4,7 @@ import type { Drawn } from '../../src/chart/pane-frame.ts';
 import type { DrawingsApi } from '../../src/drawings.ts';
 import { nextFrame } from './chart-setup.ts';
 import { bar, button, fromMenu, lines, mountDrawings } from './drawings-setup.ts';
-import { drag } from './input-setup.ts';
+import { at, drag } from './input-setup.ts';
 import { errors } from './modules-setup.ts';
 import type { MountOptions } from './page.ts';
 
@@ -193,6 +193,24 @@ test('"Lock all" of the list locks and unlocks, and a line that is drawn after "
   await page.getByRole('button', { name: 'List of drawings' }).click();
   await expect(list(page).getByRole('listitem')).toHaveCount(2);
   await expect(hideAll!).toHaveAttribute('aria-pressed', 'true');
+  // It is seen without being selected: a press on it selects it.
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => (window.chart.chart.modules as unknown as { drawings: DrawingsApi }).drawings.select(null));
+  await expect(bar(page)).toHaveCount(0);
+  await page.mouse.click(...(await at(page, 400, 300)));
+  await expect(bar(page)).toBeVisible();
+  expect(await errors(page)).toEqual([]);
+});
+
+test('an undo that takes the last line away leaves the focus in the list', async ({ page }) => {
+  await drawLine(page);
+  await page.getByRole('button', { name: 'List of drawings' }).click();
+  await list(page).getByRole('button', { name: 'Lock all' }).focus();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(list(page)).toContainText('No drawings');
+  await expect(list(page)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(list(page)).toHaveCount(0);
   expect(await errors(page)).toEqual([]);
 });
 

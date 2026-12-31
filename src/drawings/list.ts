@@ -228,6 +228,8 @@ export function openList(
     });
     arrange(list, elements);
     const isEmpty = !items.length;
+    const gone = !isEmpty ? [] : allHidden ? [lockAll, deleteAll] : [foot];
+    hasLostFocus ||= gone.some((element) => element.contains(focusedIn(element)));
     none.style.display = isEmpty ? 'block' : 'none';
     foot.style.display = isEmpty && !allHidden ? 'none' : 'flex';
     const see = (element: HTMLElement, isSeen: boolean) => (element.style.display = isSeen ? 'flex' : 'none');

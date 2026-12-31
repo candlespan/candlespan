@@ -227,6 +227,37 @@ test('two tabs change the same script: the second one is asked, and loses nothin
   await expect(page.locator('#scripts li')).toHaveCount(5);
 });
 
+test('the script that somebody else has saved is gone since then: that is said, and there is none to open', async ({
+  page,
+  context,
+}) => {
+  const errors: Error[] = [];
+  page.on('pageerror', (error) => errors.push(error));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  await page.getByRole('button', { name: 'New script', exact: true }).click();
+  await press(page, 'Add to chart');
+  await expect(row(page, 'Trend')).toHaveCount(1, SLOW);
+  const other = await context.newPage();
+  await other.setViewportSize({ width: 390, height: 844 });
+  await open(other);
+  await other.getByRole('button', { name: 'Edit Trend', exact: true }).click();
+  const [mine, theirs] = [page, other].map((each) => panel(each).getByRole('textbox'));
+  const text = (await mine!.inputValue()).replace("'Trend'", "'Mine'");
+  await mine!.fill(text);
+  await theirs!.fill(text.replace("'Mine'", "'Theirs'"));
+  await press(other, 'Save');
+  await expect(page.locator('#scripts')).toContainText('Theirs', SLOW);
+  await press(page, 'Save');
+  await expect(panel(page).getByRole('status')).toHaveText('Theirs was saved somewhere else');
+  await press(other, 'Delete');
+  await expect(panel(page).getByRole('status')).toHaveText('This script was deleted somewhere else');
+  await expect(panel(page).getByRole('button', { name: 'Open that one' })).toBeHidden();
+  await press(page, 'Keep mine as a copy');
+  await expect(mine!).toHaveValue(text);
+  expect(errors).toEqual([]);
+});
+
 test('a text that is not saved is there after a reload, and nobody is asked', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page);

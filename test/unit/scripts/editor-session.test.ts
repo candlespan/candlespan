@@ -213,6 +213,19 @@ test('somebody else has saved it: their version is opened, and "Undo" brings bac
   });
 });
 
+test('somebody else has saved it and deleted it since then: there is nothing to open, and the text stays', async () => {
+  const one = storedScript({ id: 'script:one', source: 'one' });
+  const theirs = { ...one, versionId: 'b', source: 'theirs' };
+  const { session, writing, gone } = setup({ list: [one], answer: { newer: theirs } });
+  session.open(one.id);
+  session.write(session.textId, EXAMPLE);
+  await session.save();
+  gone(one.id);
+  session.openTheirs();
+  expect([session.text, session.aside]).toEqual([EXAMPLE, null]);
+  expect(writing.unsaved).toEqual({ [one.id]: { source: EXAMPLE, basedOn: one.versionId } });
+});
+
 test('a script of the broker is opened as a copy, which leaves nothing behind if it was only read', () => {
   const theirs = storedScript({ id: 'script:theirs', source: 'theirs', author: 'ACME Broker' });
   const { session, writing } = setup({ list: [theirs] });

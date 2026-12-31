@@ -98,7 +98,8 @@ export function openEditor(
       copiedFrom,
       hasError,
       working,
-      outcome,
+      // What somebody else has saved can be gone since then.
+      outcome: outcome?.type === 'newer' && !stored ? { ...outcome, script: null } : outcome,
       importing,
       canRemove,
       hasEarlier: hasHistory && stored !== undefined,

@@ -206,6 +206,14 @@ export function openDatePicker(
   /** The cell that has `at`: the last one that begins by then. */
   const current = () => cells.filter(({ from }) => PlainDate.compare(from, at) <= 0).at(-1)!.element;
 
+  /** The same, in sight. In a low chart that scrolls the dialog, and never the page. */
+  const shown = () => {
+    const cell = current();
+    const { offsetTop: top, offsetHeight: height } = cell;
+    dialog.scrollTop = Math.min(top, Math.max(dialog.scrollTop, top + height - dialog.clientHeight));
+    return cell;
+  };
+
   const go = (day: Temporal.PlainDate, nextLevel = level, withFocus = false) => {
     at = clamped(day, bounds);
     level = nextLevel;
@@ -218,11 +226,7 @@ export function openDatePicker(
     }
     const cell = current();
     for (const { element } of cells) element.tabIndex = element === cell ? 0 : -1;
-    if (!withFocus) return;
-    // The dialog, in a low chart, and never the page.
-    const { offsetTop: top, offsetHeight: height } = cell;
-    dialog.scrollTop = Math.min(top, Math.max(dialog.scrollTop, top + height - dialog.clientHeight));
-    cell.focus({ preventScroll: true });
+    if (withFocus) shown().focus({ preventScroll: true });
   };
 
   press(up, () => go(at, UP[level]));
@@ -241,5 +245,5 @@ export function openDatePicker(
 
   go(at);
   opened(false);
-  return show(current);
+  return show(shown);
 }

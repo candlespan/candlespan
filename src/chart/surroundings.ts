@@ -266,6 +266,11 @@ export class Surroundings {
       if (run.length === 1) return first;
       const capsule = this.capsules.get(first) ?? createCapsule({ 'data-part': 'capsule' });
       this.capsules.set(first, capsule);
+      // One that is wider than the chart breaks as the row does. In the dock `more` or a push shows the rest.
+      Object.assign(
+        capsule.style,
+        inRow ? { flex: '0 1 auto', flexWrap: 'wrap' } : { flex: 'none', flexWrap: 'nowrap' },
+      );
       arrange(capsule, run);
       return capsule;
     });

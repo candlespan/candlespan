@@ -42,9 +42,11 @@ export function isDay(text: unknown): text is string {
 /** Whether the bar at this place is over at that time. */
 export function hasEnded(bars: readonly Pick<Bar, 'time'>[], at: number, time: number, interval: Interval): boolean {
   const { count, unit } = parseInterval(interval);
+  const end = () => endOf(bars[at]!.time, interval);
   // Only the exchange knows over which weekend or holiday it has counted two days, so such a bar ends when the next one begins.
-  const untilNext = unit === 'D' && count > 1;
-  return ((untilNext ? bars[at + 1]?.time : undefined) ?? endOf(bars[at]!.time, interval)) <= time;
+  if (unit === 'D' && count > 1) return (bars[at + 1]?.time ?? end()) <= time;
+  // The last bar of a session can be shorter than its interval, as the one at 20:00 of 5h that ends at midnight.
+  return end() <= time || (!isCalendarInterval(interval) && (bars[at + 1]?.time ?? Infinity) <= time);
 }
 
 /** The last bar that had ended when this day began at the exchange, -1 if none had. */

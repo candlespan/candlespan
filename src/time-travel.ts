@@ -145,10 +145,14 @@ export function timeTravel({ main, text, notice, watch, show }: ModuleChart, pla
       isWaiting = false;
       if (isOld()) return false;
       const tooEarly = !isShown && !!series && series.first > time;
+      const showFirst = () => {
+        const { first } = series!;
+        return show(places, { ...more, from: first, to: more.to === undefined ? undefined : Math.max(first, more.to) });
+      };
       // A day begins before its first bar.
       if (tooEarly && series!.complete && startOf(series!.first, interval) <= barTimeOf(from, state, true)) {
         notice(null);
-        return show(places, { ...more, from: series!.first });
+        return showFirst();
       }
       const hasNone = tooEarly && series!.complete;
       const isFar = tooEarly && pages >= PAGES;
@@ -160,7 +164,7 @@ export function timeTravel({ main, text, notice, watch, show }: ModuleChart, pla
             : null,
       );
       after(READ, () => isOld() || notice(null));
-      if (hasNone) await show(places, { ...more, from: series!.first });
+      if (hasNone) await showFirst();
       return isShown;
     },
     end() {

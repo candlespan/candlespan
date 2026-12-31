@@ -36,6 +36,7 @@ function charted(times: readonly number[], interval: Interval, timezone = 'Ameri
     loading: Promise.resolve(),
     /** The first bar in the plot. */
     first: () => iso(times[visibleRange(viewState.shown, WIDTH, times.length)!.from]!),
+    last: () => iso(times[visibleRange(viewState.shown, WIDTH, times.length)!.to]!),
   };
   const state = { symbol: 'A', interval, info: { timezone }, language: { locale: 'en-US' } } as unknown as ChartState;
   const travel = timeTravel(
@@ -71,7 +72,7 @@ test('the day of the very first bar can be reached, and the day before cannot', 
 test('a range from the day of the very first bar is whole', async () => {
   const chart = charted(stock, '30m');
   expect(await showTimes(chart.travel, { from: '2026-03-09', to: '2026-03-10' })).toBe(true);
-  expect([chart.said, chart.first()]).toEqual([null, '2026-03-09T13:30']);
+  expect([chart.said, chart.first(), chart.last()]).toEqual([null, '2026-03-09T13:30', '2026-03-10T19:30']);
 });
 
 test('a moment before the very first bar cannot be reached, on its day too', async () => {
@@ -84,6 +85,16 @@ test('a day of the first month, whose bar has the date of its first trading day'
   const chart = charted(months, '1M');
   expect([await chart.travel.go('2024-01-01'), chart.said]).toEqual([true, null]);
   expect([await chart.travel.go('2023-12-31'), chart.said]).toEqual([false, 'No prices before Jan 2, 2024']);
+});
+
+test('a range that ends before the very first bar shows that bar', async () => {
+  const months = Array.from({ length: 130 }, (_, i) => Date.UTC(2024, i, i ? 1 : 2));
+  const within = charted(months, '1M');
+  expect(await showTimes(within.travel, { from: '2024-01-01', to: '2024-01-01' })).toBe(true);
+  expect([within.said, within.first()]).toEqual([null, '2024-01-02T00:00']);
+  const before = charted(months, '1M');
+  expect(await showTimes(before.travel, { from: '2023-11-01', to: '2023-12-01' })).toBe(false);
+  expect([before.said, before.first()]).toEqual(['No prices before Jan 2, 2024', '2024-01-02T00:00']);
 });
 
 test('the text about a long way back goes when the first day is there', async () => {

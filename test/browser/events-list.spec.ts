@@ -355,13 +355,26 @@ test('all of it in Polish', async ({ page }) => {
   await expect(dialog(page).getByRole('list', { name: 'Na ekranie' })).toContainText('Kupno: 3 akcje po 102,50');
 });
 
-test('`controls: false` takes away only the button, and the page opens the list', async ({ page }) => {
+test('`controls: false` takes away the button and the item in the context menu, and the page opens the list', async ({
+  page,
+}) => {
+  const inMenu = async () => {
+    await click(page, { x: 300, y: 40 }, { button: 'right' });
+    await expect(page.getByRole('menuitem', { name: /^Copy price/ })).toBeVisible();
+    const count = await page.getByRole('menuitem', { name: 'Events', exact: true }).count();
+    await page.keyboard.press('Escape');
+    return count;
+  };
   await mountEvents(page, { source: [news(dayAt(2))], controls: false });
   await expect(button(page)).toHaveCount(0);
+  expect(await inMenu()).toBe(0);
   await api(page, (events) => events.open());
   await expect(rows(page)).toHaveCount(1);
   await api(page, (events) => events.close());
   await expect(dialog(page)).toBeHidden();
   await api(page, (events) => events.update({ controls: true }));
   await expect(button(page)).toBeVisible();
+  expect(await inMenu()).toBe(1);
+  await api(page, (events) => events.update({ controls: false }));
+  expect(await inMenu()).toBe(0);
 });

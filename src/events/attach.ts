@@ -197,7 +197,7 @@ export function attachEvents(
   main.addLayer(layer);
   chart.addMenu({
     items: ({ area }) =>
-      area === 'plot'
+      area === 'plot' && options.controls
         ? { about: 'view', items: [{ key: 'events', label: text('Events'), icon: FLAG, run: () => dialog.openList() }] }
         : null,
   });

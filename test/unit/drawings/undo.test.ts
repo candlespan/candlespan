@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
-import { drawings, trendLine } from '../../../src/drawings.ts';
+import { drawings, trendLine, verticalLine } from '../../../src/drawings.ts';
 import { DrawingChart } from '../../helpers/drawings/drawn.ts';
-import { LINE } from '../../helpers/drawings/frames.ts';
+import { LINE, TIMES } from '../../helpers/drawings/frames.ts';
 import { readColor } from '../../helpers/read-color.ts';
 
 // The real one reads the pixel of a canvas.
@@ -43,6 +43,26 @@ test('a deleted line comes back to its place, and a new change ends the way forw
   expect(drawingsOf(chart).map(({ key }) => key)).toEqual([three, two, one]);
   chart.api.change(one, { inputs: { width: 3 } });
   expect(can(chart)).toEqual([true, false]);
+});
+
+test.each<[string, (chart: DrawingChart, key: string) => void]>([
+  ['an arrow key that it cannot follow', (chart) => chart.key('ArrowUp')],
+  ['a drag that it cannot follow', (chart) => chart.pull([455, 150], [455, 100])],
+  ['a drag that ends where it began', (chart) => chart.pull([455, 150], [495, 150], [455, 150])],
+  ['the same width', ({ api }, key) => api.change(key, { inputs: { width: 2 } })],
+  ['no lock and no limit', ({ api }, key) => api.change(key, { locked: false, upTo: null })],
+  ['the prices of now', ({ api }, key) => api.keepPrices(key)],
+])('%s changes nothing: it is no step, and leaves the way forward', (_, change) => {
+  const chart = new DrawingChart({ available: [verticalLine] });
+  const { key } = chart.api.add({ tool: 'vertical-line', points: [{ time: TIMES[90]!, price: 50 }] });
+  chart.api.change(key, { inputs: { width: 4 } });
+  chart.api.undo();
+  chart.paint();
+  const { saved } = chart;
+  change(chart, key);
+  expect([can(chart), chart.saved === saved]).toEqual([[true, true], true]);
+  chart.api.redo();
+  expect(drawingsOf(chart)[0]!.inputs.width).toBe(4);
 });
 
 test('`change` changes only what is named, and throws for what does not fit', () => {

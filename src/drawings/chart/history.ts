@@ -44,7 +44,7 @@ export class History {
 
   /**
    * Changes of one drawing with the same `gesture`, as the colors on the way through a color field, are one step. Not over a change
-   * that somebody else has made between them, or an undo would take that back too.
+   * that somebody else has made between them, or an undo would take that back too. One that is back where it began is no step.
    */
   add(step: readonly Part[], gesture?: object): void {
     const [before] = this.done.at(-1) ?? [];
@@ -53,11 +53,13 @@ export class History {
       gesture === this.last &&
       before?.key === step[0]!.key &&
       sameJson(before.after, step[0]!.before);
+    const isBack = isSame && sameJson(before.before, step[0]!.after);
     this.done = isSame
-      ? [...this.done.slice(0, -1), [{ ...before, after: step[0]!.after }]]
+      ? [...this.done.slice(0, -1), ...(isBack ? [] : [[{ ...before, after: step[0]!.after }]])]
       : [...this.done, step].slice(-MOST);
     this.undone = [];
-    this.last = gesture;
+    // Or its next change would be added to the step before it.
+    this.last = isBack ? undefined : gesture;
   }
 
   /** One step back or forward, without what somebody else has changed since. Null: nothing is left of it, and it is dropped. */

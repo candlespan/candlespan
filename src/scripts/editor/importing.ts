@@ -22,6 +22,7 @@ export class Importing {
   readonly left: FoundScripts['left'];
   /** Whose text is shown. */
   picked: Found | null;
+  /** Until the last script on its way has its answer, also after `stop`: else a second start would store that one twice. */
   isRunning = false;
   /** On its way into the storage, also after `stop`. */
   now: Found | null = null;
@@ -29,6 +30,7 @@ export class Importing {
   problem: ShownText | null = null;
   /** So many were changed after the import, so "Undo" has left them. */
   kept = 0;
+  private isStopped = false;
   /** What "Undo" deletes. */
   private stored: readonly {
     readonly found: Found;
@@ -71,18 +73,19 @@ export class Importing {
   }
 
   stop(): void {
-    this.isRunning = false;
+    this.isStopped = true;
   }
 
   async start(): Promise<void> {
     const { scripts, trial, changed } = this.around;
     if (this.isRunning) return;
     this.isRunning = true;
+    this.isStopped = false;
     this.problem = null;
     this.kept = 0;
     const failed: Found[] = [];
     let inARow = 0;
-    while (this.rest.length && this.isRunning && inARow < ENOUGH) {
+    while (this.rest.length && !this.isStopped && inARow < ENOUGH) {
       changed();
       const [found, ...others] = this.rest as [Found, ...Found[]];
       const there = scripts.state.scripts.find(
@@ -125,11 +128,12 @@ export class Importing {
     const { scripts, changed } = this.around;
     if (this.isRunning) return;
     this.isRunning = true;
+    this.isStopped = false;
     this.problem = null;
     this.kept = 0;
     const back: Found[] = [];
     for (const each of this.stored) {
-      if (!this.isRunning) break;
+      if (this.isStopped) break;
       changed();
       const now = scripts.state.scripts.find(({ id }) => id === each.id);
       const isChanged =

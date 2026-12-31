@@ -133,3 +133,16 @@ test('nor does one that is picked when the same ticker has turned out to be anot
   press('Enter');
   expect(chart.api.now).toMatchObject({ tool: 'horizontal-line', drawings: [] });
 });
+
+test('with the keys a line goes to the next bar also where bars are narrow, and Enter twice at one place is still one point', () => {
+  const chart = new DrawingChart({ available: [trendLine] });
+  chart.paint({ barWidth: 3 });
+  chart.pick('trend-line');
+  chart.key('ArrowLeft');
+  chart.key('Enter');
+  chart.key('Enter');
+  expect(chart.api.now).toMatchObject({ tool: 'trend-line', points: 1 });
+  chart.key('ArrowLeft');
+  chart.key('Enter');
+  expect(chart.api.now.drawings[0]!.drawing.points.map(({ time }) => TIMES.indexOf(time))).toEqual([98, 97]);
+});

@@ -115,9 +115,9 @@ export class ByHand {
       return;
     }
     if (cross) {
-      this.set(cross);
+      this.set(cross, undefined, true);
     } else if (this.draft.next) {
-      this.set(this.draft.next);
+      this.set(this.draft.next, undefined, true);
     }
   }
 
@@ -300,7 +300,8 @@ export class ByHand {
     return this.canFinish && scene !== null && farFrom(this.draft.set.at(-1)!, at, scene) < FINGER / 2;
   }
 
-  private set(at: NonNullable<Draft['next']>, frame?: Frame): void {
+  /** `isExact`: with the keys, which never miss a place by a few pixels. */
+  private set(at: NonNullable<Draft['next']>, frame?: Frame, isExact = false): void {
     const scene = this.on.scene(frame);
     const { set } = this.draft;
     const last = set.at(-1);
@@ -309,7 +310,10 @@ export class ByHand {
       return;
     }
     // Also the second click of a double click, or a second Enter.
-    if (last && isSamePlace(last, point, scene)) {
+    const isSame = isExact
+      ? last?.time === point.time && last.price === point.price
+      : last && isSamePlace(last, point, scene);
+    if (isSame) {
       return this.finish();
     }
     const points = [...set, point];

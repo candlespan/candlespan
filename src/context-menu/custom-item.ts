@@ -73,7 +73,7 @@ export function customMenuItem<const Name extends string>({
       };
       addMenu({
         items(place) {
-          const { label, icon, where = ({ area }) => area === 'plot' } = settings;
+          const { label, icon, where = ({ area, price }) => area === 'plot' && price !== null } = settings;
           const pressed = settings;
           return where(place)
             ? { items: [{ key: name, label: text(label), icon, run: () => void press(pressed, place) }] }

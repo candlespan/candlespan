@@ -45,6 +45,8 @@ test('it stands in the plot of the prices, or where the page says', () => {
     undefined,
     undefined,
   ]);
+  // While a symbol loads, or after that has failed.
+  expect(itemAt({ price: null })).toBeUndefined();
   api.update({ where: ({ area }: MenuPlace) => area === 'time-axis', label: 'New' });
   expect([itemAt(), itemAt({ area: 'time-axis' })?.label]).toEqual([undefined, 'New']);
   api.update({ where: undefined });

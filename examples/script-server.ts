@@ -122,6 +122,7 @@ export function scriptServer(
       .catch((cause: unknown) => {
         // An address or a body that nobody can read is not a fault of the server.
         if (cause instanceof SyntaxError || cause instanceof URIError) return 400;
+        if ((cause as NodeJS.ErrnoException).code === 'ERR_INVALID_URL') return 400;
         console.error(cause);
         return 500;
       })

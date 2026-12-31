@@ -93,17 +93,35 @@ export function changesOf({ source, clock, list, report, changed }: ChangesParts
         ? own
         : undefined;
     }
-    const { symbolId, rule } = change.value;
+    const { symbolId, rule, tickSize = 0 } = change.value;
     const isNew = (each: Alert) => !known.has(each.id) && !open.has(each.id) && each.symbolId === symbolId;
-    const isOfAnother = (each: Alert) =>
-      [...open.values()].some(
-        ({ change: other }) => other !== change && other.kind === 'create' && sameRule(other.value.rule, each.rule),
-      );
-    // A server that has saved it can have moved it to a step of its own.
+    // Itself too: an alert that says the same as this one is found first.
+    const added = [...open.values()].flatMap(({ change: each }) =>
+      each.kind === 'create' && each.value.symbolId === symbolId ? [each.value] : [],
+    );
+    const awayOf = (each: Alert) => Math.abs(each.rule.price - rule.price);
+    // A server that has saved it can have moved it to a step of its own, which nobody here knows: at most one percent away, or one step
+    // of the symbol. The rest is as it was sent. Another device can have made one meanwhile too, so the nearest one counts. Rounded,
+    // because 0.07 - 0.06 is above 0.01.
+    const isMoved = (each: Alert) =>
+      isNew(each) &&
+      !added.some((other) => sameRule(other.rule, each.rule)) &&
+      sameFields({ ...each, rule: { ...each.rule, price: rule.price } }, change.value) &&
+      Math.round((awayOf(each) / Math.max(tickSize, Math.abs(rule.price) / 100)) * 1e6) <= 1e6;
     return (
       own ??
-      list.alerts.find((each) => isNew(each) && sameRule(each.rule, rule)) ??
-      (savedAt === null ? undefined : list.alerts.find((each) => isNew(each) && !isOfAnother(each)))
+      list.alerts.find((each) => isNew(each) && sameFields(each, change.value)) ??
+      (savedAt === null ? undefined : list.alerts.filter(isMoved).sort((a, b) => awayOf(a) - awayOf(b))[0]) ??
+      // A server can have changed the text too, but it pauses nothing and tells the trader in no other way. And one that says what another
+      // new one says is that one.
+      list.alerts.find(
+        (each) =>
+          isNew(each) &&
+          sameRule(each.rule, rule) &&
+          each.paused === change.value.paused &&
+          sameNames(each.channels, change.value.channels) &&
+          !added.some((other) => sameFields(each, other)),
+      )
     );
   };
 

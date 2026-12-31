@@ -16,7 +16,7 @@ beforeEach(() => void (page = stubPage()));
 afterEach(() => vi.unstubAllGlobals());
 
 const text: ModuleChart['text'] = (english, values) => translate({}, english, values);
-const time = Date.UTC(2026, 11, 23, 12);
+const time = new Date(2026, 11, 23, 12).getTime(); // the same day in every timezone
 const stateIn = (locale: string) =>
   ({ symbol: 'A', info: { id: 'A' }, live: true, theme: dark, language: { locale } }) as unknown as ChartState;
 

@@ -258,6 +258,13 @@ it.each([3, 2, 1.5, 1])('keeps the years when older bars of a year come, %s pixe
   expect(later(yearsFrom(0), 1840)).toEqual(shown);
 });
 
+it('keeps the years when older bars of a year come, where only one has a label', () => {
+  const all = barsAt(Array.from({ length: 177 }, (_, i) => utc(1850 + i, 0, 1)));
+  const yearsFrom = (first: number) =>
+    timeTicks(all.slice(first), 115 - first, 176 - first, 1, '12M', NY, 'en-GB').map(({ label }) => label);
+  expect([yearsFrom(10), yearsFrom(0)]).toEqual([['2016'], ['2016']]);
+});
+
 it('names a bar in a sentence', () => {
   const time = utc(2026, 2, 9, 19, 55);
   const texts = (locale: string) =>

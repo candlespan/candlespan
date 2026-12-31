@@ -27,7 +27,7 @@ const MONTH = YEAR - 1;
 const DAY = PERIODS.length - 1;
 // Where years stand close together, those that divide by more of these go first: 2020 before 2022, and that before 2021.
 // If all were the same, the first loaded bar would decide, and the labels would jump with each older page.
-const ROUND = [2, 4, 8, 16, 32, 64];
+const ROUND = [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024];
 
 /** The largest unit that starts between two zoned times. */
 function weightOf(previous: number, time: number): number {

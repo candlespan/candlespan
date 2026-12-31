@@ -110,6 +110,15 @@ test('at the limit there is room again once a layout is deleted, and "Undo" of t
   expect(save('n0', 3, layout('Undone'))).toEqual({ id: 'n0', ...full });
   expect(save('n1', 1, null)).toMatchObject({ rev: 2 });
   expect(save('n0', 3, layout('Undone'))).toMatchObject({ rev: 4 });
+  // Together, whichever comes first.
+  const both = [
+    { id: 'both', basedOn: 0, value: layout('Both') },
+    { id: 'n2', basedOn: 1, value: null },
+  ];
+  expect(table.save('ann', both, 0)).toMatchObject([
+    { id: 'both', rev: 1 },
+    { id: 'n2', rev: 2 },
+  ]);
 });
 
 test('nobody reaches the layouts of somebody else, and what is no change is refused', async () => {

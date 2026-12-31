@@ -30,7 +30,7 @@ export function layoutTable(file = ':memory:') {
   function store(owner: string, changes: readonly LayoutChange[], now: number): LayoutAnswer[] {
     const before = new Map(load(owner).map((row) => [row.id, row]));
     const user = { rows: new Map(before), earlier: new Map(changes.map(({ id }) => [id, earlier(owner, id)])) };
-    const answers = changes.map((change): LayoutAnswer => {
+    const answer = (change: LayoutChange): LayoutAnswer => {
       const isNew = change.value !== null && !user.rows.get(change.id)?.value;
       if (isNew && [...user.rows.values()].filter(({ value }) => value).length >= MOST_LAYOUTS)
         return { id: change.id, refused: { text: 'You have too many layouts. Delete one first' } };
@@ -38,7 +38,11 @@ export function layoutTable(file = ':memory:') {
       if (Buffer.byteLength(JSON.stringify(change.value)) > LARGEST)
         return { id: change.id, refused: { text: 'This layout is too large. Delete some of its drawings' } };
       return applyLayouts(user, [change], now)[0]!;
-    });
+    };
+    const answers = new Map<LayoutChange, LayoutAnswer>();
+    // The removed ones first, for they make room for the new ones.
+    for (const change of changes) if (change.value === null) answers.set(change, answer(change));
+    for (const change of changes) if (change.value !== null) answers.set(change, answer(change));
     for (const [id, row] of user.rows) {
       if (row === before.get(id)) continue;
       db.prepare('insert or replace into layouts values (?, ?, ?, ?, ?)').run(
@@ -60,7 +64,7 @@ export function layoutTable(file = ':memory:') {
       for (const table of ['layouts', 'earlier'])
         db.prepare(`delete from ${table} where owner = ? and id = ?`).run(owner, id);
     }
-    return answers;
+    return changes.map((change) => answers.get(change)!);
   }
 
   return {

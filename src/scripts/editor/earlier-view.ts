@@ -73,7 +73,9 @@ export function earlierView(text: ModuleChart['text'], events: EarlierEvents): E
       const now = `${earlier.id} ${locale} ${found?.map(({ version }) => version)}`;
       if (now !== drawn) {
         drawn = now;
-        const format = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
+        // The calendar of the time axis.
+        const look = { dateStyle: 'medium', timeStyle: 'short', calendar: 'gregory' } as const;
+        const format = new Intl.DateTimeFormat(locale, look);
         list.replaceChildren();
         buttons = (found ?? []).map(({ version, at: time }) => {
           const part = shielded(

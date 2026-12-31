@@ -119,11 +119,9 @@ export function quote(options: QuoteOptions = {}): ChartModule<'quote', QuoteApi
         const amount = `${sign}${main.format(Math.abs(difference))}`;
         setText(change, share && isNarrow ? `${sign}${share}` : `${amount}${share && ` (${sign}${share})`}`);
         change.style.color = difference > 0 ? state.theme.up : difference < 0 ? state.theme.down : '';
-        const written = new Date(base.date).toLocaleDateString(locale, {
-          day: 'numeric',
-          month: 'short',
-          timeZone: 'UTC',
-        });
+        // As on the time axis.
+        const look = { day: 'numeric', month: 'short', timeZone: 'UTC', calendar: 'gregory' } as const;
+        const written = new Date(base.date).toLocaleDateString(locale, look);
         setText(day, text('since {day}', { day: written }));
       };
 

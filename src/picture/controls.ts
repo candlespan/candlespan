@@ -36,31 +36,34 @@ export function pictureControls(chart: ModuleChart, { copy, save }: PictureActio
   chart.addElement('over', spoken);
   let place: ControlPlace | false = false;
   let isDone = false;
+  let hasLeft = false;
   let later = () => {};
 
-  const run = (action: () => Promise<void>, done: string, failed: string) => {
+  /** Together, so that no check mark stands beside an error. */
+  const tell = (hasWorked: boolean, failure: string | null) => {
     later();
-    notice(null);
+    isDone = hasWorked;
+    notice(failure);
+    draw();
+  };
+  const run = (action: () => Promise<void>, done: string, failed: string) => {
+    tell(false, null);
     spoken.textContent = '';
-    const after = (milliseconds: number) => {
-      later = clock.after(milliseconds, () => {
-        isDone = false;
-        notice(null);
-        draw();
-      });
+    const finish = (failure: string | null, milliseconds: number) => {
+      // The module can have gone while the picture was made.
+      if (hasLeft) return;
+      tell(!failure, failure);
+      later = clock.after(milliseconds, () => tell(false, null));
     };
     // In the task of the press: a browser lets a page copy only then.
     void action().then(
       () => {
         spoken.textContent = done;
-        isDone = true;
-        draw();
-        after(SHORT);
+        finish(null, SHORT);
       },
       (error: unknown) => {
-        notice(failed);
         reportError(error);
-        after(LONG);
+        finish(failed, LONG);
       },
     );
   };
@@ -99,6 +102,7 @@ export function pictureControls(chart: ModuleChart, { copy, save }: PictureActio
       draw();
     },
     end() {
+      hasLeft = true;
       later();
       menu.show(null, false);
     },

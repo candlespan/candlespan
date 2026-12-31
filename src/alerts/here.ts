@@ -229,7 +229,8 @@ export class Here {
     if (!answer) list.read();
     else list.take(answer, list.begin());
     changed();
-    if (!answer) return;
+    // Who hears of the change can have signed out.
+    if (!answer || this.isEnded) return;
     const now = list.alerts.find(({ id }) => id === item.id);
     this.parts.fired(now?.fired ? now : { ...item, fired });
   }

@@ -431,6 +431,14 @@ test('it is told also when a newer list does not have it any more', async () => 
   }
 });
 
+test('it is not told after a sign out by who has heard of the new list', async () => {
+  const { show, send, told, here, list, changed } = watcher(row(100));
+  await show();
+  changed.mockImplementation(() => list.alerts[0]!.fired && here.end());
+  await send(bar(0, 101));
+  expect([list.alerts[0]!.fired?.price, told]).toEqual([101, []]);
+});
+
 test('one that another tab has changed is read again, tells nothing, and fires at its new price', async () => {
   const { show, send, told, store, list, changed } = watcher(row(100));
   await show();

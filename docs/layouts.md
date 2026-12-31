@@ -84,8 +84,9 @@ export const ready = store.ready(); // wait for it before `createChart`, so a ne
 - What two devices change is put together value by value. Of two changes of one value the one that arrives last counts.
 - The page asks again when it is seen again. With `watch` it also hears of a change at once, for example from your socket.
 - Without a connection the button has a sign, and the menu says "Not saved. Trying again".
-  An answer `{ id, refused: { text } }` shows your reason, and nothing is sent again until the layout changes.
-- Before a trader signs out, `await store.flush()`: it gives how many layouts could not be sent. They wait in this browser, so do not call `removeLocalData` then.
+  An answer `{ id, refused: { text } }` shows your reason. This layout is sent again when it changes,
+  and after the page has asked your server again: when it is seen again, or when `watch` has told of something new.
+- Before a trader signs out, `await store.flush()`: it gives how many layouts could not be sent. What belongs to the person, such as the colors, counts as one of them. They wait in this browser, so do not call `removeLocalData` then.
 - What your storage throws goes to `onError` of `layoutStore`, once until it works again, as a [`ChartError`](options.md#errors). Default: `console.error`.
 
 Your server has two duties. **It checks who has signed in**, and never goes by the id in the address.

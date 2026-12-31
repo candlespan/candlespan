@@ -1,6 +1,7 @@
 import type { Layer } from '../module-types.ts';
+import { sessionsIn } from '../time/sessions.ts';
 import { indexOf, type EventIndex } from './groups.ts';
-import { placeIn, sessionsIn } from './periods.ts';
+import { placeIn } from './periods.ts';
 import type { ChartEvent } from './types.ts';
 
 export type ChartData = Pick<Parameters<NonNullable<Layer['update']>>[0], 'bars' | 'symbol' | 'interval' | 'complete'>;

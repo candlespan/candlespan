@@ -44,7 +44,7 @@ settings: `now`, `from`, `set` and `update`.
 - What your page changes in `onChange` stays in that chart. Otherwise two charts could keep changing each other for ever.
 - A chart that comes in, or that shares more than before, takes what the others have. So a phone can show one chart at a time: destroy one, create the next.
 - A chart whose symbol does not have the shared interval says so, and the others stay.
-- The crosshair of another chart stands on the first bar that shares time with the bar pointed at. If one of the two charts has bars of a day or longer, the trading day counts. If there is no such bar, there is no line. [Match a five-second candle to a minute](https://candlespan.com/examples/several-charts/).
+- The crosshair of another chart stands on the first bar that shares time with the bar pointed at. If one of the two charts has bars of a day or longer, the trading day counts: that of the `hours` of the symbol, and without them the date at the exchange. If there is no such bar, there is no line. [Match a five-second candle to a minute](https://candlespan.com/examples/several-charts/).
 
 ## The active chart
 

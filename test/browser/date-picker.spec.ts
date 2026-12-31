@@ -137,15 +137,19 @@ test('in Polish: the week begins on Monday, and another language closes it', asy
 });
 
 test('in a low chart it scrolls to the day that has the focus, and the page stays', async ({ page }) => {
-  await mountScales(page, { initial: AT });
+  await setToday(page, '2026-03-31');
+  await mountScales(page, { initial: { ...AT, since: '2026-03-30' } });
   await resize(page, 800, 260);
-  await openCalendar(page);
+  const isSeen = () =>
+    dialog(page).evaluate((box) => {
+      const [around, own] = [box.getBoundingClientRect(), document.activeElement!.getBoundingClientRect()];
+      return own.top >= around.top && own.bottom <= around.bottom + 1;
+    });
+  await openCalendar(page, 'From the start of Mar 30, 2026');
+  await expect(cell(page, 'Monday, March 30, 2026')).toBeFocused();
+  expect([await isSeen(), await page.evaluate(() => scrollY)]).toEqual([true, 0]);
   for (const key of ['ArrowDown', 'Home', 'PageUp', 'PageUp', 'ArrowDown', 'ArrowDown']) await page.keyboard.press(key);
-  const inside = await dialog(page).evaluate((box) => {
-    const [around, own] = [box.getBoundingClientRect(), document.activeElement!.getBoundingClientRect()];
-    return own.top >= around.top && own.bottom <= around.bottom + 1;
-  });
-  expect([inside, await isInside(page, 'dialog'), await page.evaluate(() => scrollY)]).toEqual([true, true, 0]);
+  expect([await isSeen(), await isInside(page, 'dialog'), await page.evaluate(() => scrollY)]).toEqual([true, true, 0]);
 });
 
 test.describe('with a finger', () => {

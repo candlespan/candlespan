@@ -1,6 +1,6 @@
 {
   "name": "@candlespan/toolbar",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Controls around Candlespan charts: intervals, symbol search, last price, dates, settings, and a list for what does not fit.",
   "keywords": [
     "candlespan",
@@ -57,6 +57,6 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.4"
+    "@candlespan/core": "0.1.5"
   }
 }

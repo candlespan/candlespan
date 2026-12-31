@@ -92,6 +92,36 @@ test('a day out of the calendar, over the form', async ({ page }) => {
   expect(await errors(page)).toEqual([]);
 });
 
+test('each button of the list says which drawing it is about, also among several of one tool', async ({ page }) => {
+  await mountDrawings(page, {}, true);
+  await page.evaluate(() => {
+    const { drawings } = window.chart.chart.modules as unknown as { drawings: DrawingsApi };
+    const [from, to] = [Date.UTC(2026, 1, 2), Date.UTC(2026, 1, 20)];
+    const line = (price: number, text?: string) => ({
+      tool: 'trend-line',
+      points: [
+        { time: from, price },
+        { time: to, price: price + 1 },
+      ],
+      ...(text && { inputs: { text } }),
+    });
+    for (const each of [line(100), line(102, 'Support')]) drawings.add(each);
+    drawings.add({ tool: 'vertical-line', points: [{ time: from, price: 100 }] });
+    drawings.list.open();
+  });
+  const names = await list(page)
+    .getByRole('listitem')
+    .evaluateAll((rows) =>
+      rows.map((row) => [...row.querySelectorAll('button[aria-label]')].map((each) => each.getAttribute('aria-label'))),
+    );
+  const of = (which: string) => ['Hide', 'Lock', 'Delete'].map((what) => `${what}: ${which}`);
+  expect(names).toEqual([
+    of('Vertical line Feb 2'),
+    of('Trend line: Support 102.00 – 103.00'),
+    of('Trend line 100.00 – 101.00'),
+  ]);
+});
+
 test('the list: pick, hide, lock, copy, and delete all but the locked one', async ({ page }) => {
   await drawLine(page);
   await inBar(page, 'Lock').click();
@@ -108,15 +138,18 @@ test('the list: pick, hide, lock, copy, and delete all but the locked one', asyn
   await page.getByRole('button', { name: 'List of drawings' }).click();
   const rows = list(page).getByRole('listitem');
   await expect(rows).toHaveCount(2);
-  await expect(rows.first().getByRole('button', { name: 'Hide' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(rows.first().getByRole('button', { name: /^Hide: / })).toHaveAttribute('aria-pressed', 'true');
   await rows
     .first()
     .getByRole('button', { name: /^Trend line/ })
     .click();
   await expect(bar(page)).toBeVisible();
   await wait(page);
-  await rows.first().getByRole('button', { name: 'Hide' }).click();
-  await expect(rows.first().getByRole('button', { name: 'Hide' })).toHaveAttribute('aria-pressed', 'false');
+  await rows
+    .first()
+    .getByRole('button', { name: /^Hide: / })
+    .click();
+  await expect(rows.first().getByRole('button', { name: /^Hide: / })).toHaveAttribute('aria-pressed', 'false');
   await wait(page);
   await list(page).getByRole('button', { name: 'Delete all' }).click();
   await expect(list(page).getByRole('alert')).toContainText('Locked ones stay');
@@ -125,9 +158,9 @@ test('the list: pick, hide, lock, copy, and delete all but the locked one', asyn
   await list(page).getByRole('button', { name: 'Delete all' }).click();
   await expect(rows).toHaveCount(1);
   await expect(list(page)).toBeFocused();
-  await expect(rows.getByRole('button', { name: 'Lock' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(rows.getByRole('button', { name: /^Lock: / })).toHaveAttribute('aria-pressed', 'true');
   await wait(page);
-  await rows.getByRole('button', { name: 'Delete' }).click();
+  await rows.getByRole('button', { name: /^Delete: / }).click();
   await expect(list(page)).toContainText('No drawings');
   // The focus is still in the list.
   await expect(list(page)).toBeFocused();

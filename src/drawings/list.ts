@@ -144,8 +144,11 @@ export function openList(
                 .map(({ price }) => main.format(price))
                 .join(' – ');
         const own = typeof drawing.inputs.text === 'string' ? drawing.inputs.text : '';
-        setText(title, own ? `${name}: ${own}` : name);
+        const titled = own ? `${name}: ${own}` : name;
+        setText(title, titled);
         const times = timeOf(tool) === 'none' ? '' : places(item, tool);
+        // Several can be of one tool.
+        const which = [titled, prices || times].filter(Boolean).join(' ');
         const { upTo } = drawing;
         const note = isChanged
           ? text('Prices have changed')
@@ -160,10 +163,10 @@ export function openList(
         picker.title = text('Show on the chart');
         setState(picker, 'aria-pressed', drawings.state.selected === key);
         for (const { name, toggle, set } of icons) {
-          nameButton(toggle, name === 'hidden' ? text('Hide') : text('Lock'));
+          nameButton(toggle, `${name === 'hidden' ? text('Hide') : text('Lock')}: ${which}`);
           set(drawing[name] ?? false);
         }
-        nameButton(bin, text('Delete'));
+        nameButton(bin, `${text('Delete')}: ${which}`);
       },
     };
   };

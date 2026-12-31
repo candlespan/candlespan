@@ -151,6 +151,10 @@ export function createPanel(text: ModuleChart['text'], phone: boolean, events: P
 
   // The menus open below it.
   const head = line({ position: 'relative', padding: '8px 44px 8px 12px', borderBottom: BORDER }, panel);
+  // They end inside of the panel, which cuts off the rest.
+  const measure = () =>
+    head.style.setProperty('--candlespan-height', `${panel.clientHeight - head.offsetTop - head.offsetHeight}px`);
+  head.addEventListener('click', measure, { capture: true });
   panel.append(body);
   const files = importView(text, events.import);
   const texts = earlierView(text, {

@@ -93,7 +93,7 @@ export function appDatafeed(send: (message: object) => void) {
   const waiting = new Map<number, (answer: { result?: unknown; error?: string }) => void>();
   const live = new Map<number, LiveHandlers>();
   let isUp = false; // until the app says so
-  let lastId = 0;
+  let lastId = Date.now(); // no id of an earlier page: the app may still send to those
 
   const ask = (type: string, about: object, signal: AbortSignal) =>
     new Promise<unknown>((resolve, reject) => {
@@ -137,6 +137,8 @@ Send `isUp: true` once your live connection is open: until then the chart says "
 Send `false` when the connection is lost or the app goes to the background, and `true` when
 the app is back in front with its connection. Then the chart loads what it has missed. Also
 send it when the page has loaded again, because the page has forgotten it.
+
+End all subscriptions in the app when the page loads: the page before cannot do it any more. An `id` needs 64 bits in the app.
 
 ## Tests of your page
 

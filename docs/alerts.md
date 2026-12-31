@@ -14,12 +14,11 @@ const source: AlertSource = {
     return { alerts: await answer.json() };
   },
   async save(change, signal) {
-    const { kind, id } = change;
-    const answer = await fetch(kind === 'create' ? '/my/alerts' : `/my/alerts/${id}`, {
+    const answer = await fetch('/my/alerts', {
       signal,
-      method: { create: 'POST', change: 'PUT', remove: 'DELETE' }[kind],
+      method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      ...(kind !== 'remove' && { body: JSON.stringify(change.value) }),
+      body: JSON.stringify(change),
     });
     if (!answer.ok) throw new Error(`Not saved: HTTP ${answer.status}`);
   },
@@ -34,7 +33,8 @@ export function show(container: HTMLElement, datafeed: Datafeed) {
 `{ id, symbolId, rule: { kind: 'price', price: 103, when: 'reaches' } }`, and `symbolId` is the `id` that your
 datafeed gives. `when` is `'reaches'` for both directions, `'up'` or `'down'`.
 
-`save` writes one change. When it resolves, the list is read again and shows it. It can also resolve with
+`save` writes one change: `{ kind: 'create', requestId, id, value }`, `'change'` with `basedOn` too, or `'remove'` without a `value`.
+[Below](#what-you-give-and-what-your-traders-get) is what your server does with `basedOn` and `requestId`. When it resolves, the list is read again and shows it. It can also resolve with
 the new list, which spares that request, or with `{ refused: { text: 'You can have 50 alerts' } }`, and the trader reads
 your sentence. When it rejects, or does not answer within 30 seconds, nobody knows whether it was saved. The
 next list shows it, and the chart never sends the change again by itself. A list that does not show yet what `save` has saved is read again

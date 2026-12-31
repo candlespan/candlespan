@@ -100,22 +100,45 @@ test('update: a switch, only an icon, off, the other end of the row. The other b
   await expect(deposit(page)).toHaveAttribute('title', 'Pay in');
   await expect(deposit(page)).toHaveText('');
   const { width, height } = (await deposit(page).boundingBox())!;
-  expect([width, height]).toEqual([32, 32]);
+  // A circle of its own, no more in the capsule with the words.
+  expect([width, height]).toEqual([36, 36]);
   await update({ disabled: true });
   await deposit(page).click({ force: true });
   expect(await presses(page)).toBe(0);
   const help = page.getByRole('button', { name: 'Help' });
-  const [before, x] = [(await help.boundingBox())!, (await deposit(page).boundingBox())!.x];
+  const [before, x] = [await help.boundingBox(), (await deposit(page).boundingBox())!.x];
   await page.evaluate(() => window.buttons.first.update({ place: 'top', disabled: undefined }));
   expect((await deposit(page).boundingBox())!.x).toBeLessThan(x);
-  // It has a capsule of its own now, which is 2 px larger on each side.
-  const { x: left, y, height: high } = (await help.boundingBox())!;
-  expect([left - before.x, y - before.y, high - before.height]).toEqual([2, -2, 4]);
+  expect(await help.boundingBox()).toEqual(before);
   await deposit(page).click();
   expect(await presses(page)).toBe(1);
   await page.evaluate(() => window.buttons.second.focus());
   await expect(help).toBeFocused();
 });
+
+for (const change of [{ look: 'primary' }, { icon: ICON, iconOnly: true }] as const)
+  test(`a button that gets ${Object.keys(change).join(' and ')} stands where a new one would, and keeps the focus`, async ({
+    page,
+  }) => {
+    /** Of both buttons, and of the capsules around them. */
+    const places = () =>
+      page.getByRole('button', { name: /^(Pay in|Help)$/ }).evaluateAll((all) =>
+        all.map((button) =>
+          [button, button.parentElement!].map((each) => {
+            const { x, y, width, height } = each.getBoundingClientRect();
+            return [x, y, width, height];
+          }),
+        ),
+      );
+    await mount(page, change);
+    const wanted = await places();
+    expect(wanted).toHaveLength(2);
+    await mount(page);
+    await deposit(page).focus();
+    await page.evaluate((change) => window.buttons.first.update(change), change);
+    await expect(deposit(page)).toBeFocused();
+    expect(await places()).toEqual(wanted);
+  });
 
 test('primary: the colors of the theme, and it keeps them under the mouse. In the dock it is 48 px high', async ({
   page,

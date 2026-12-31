@@ -1,6 +1,7 @@
 import type { ModuleChart } from '../module-types.ts';
 import { actionButton, type ButtonLook } from './action-button.ts';
 import { setKind } from './capsule.ts';
+import { focusedIn } from './element.ts';
 import { foldable, type Folded } from './folded.ts';
 import { isPlace, noPlace, type ControlPlace } from './place.ts';
 import { setState } from './state.ts';
@@ -94,15 +95,20 @@ export function pageButton(
       now = settings ?? now;
       const isPrimary = now?.look === 'primary';
       foldable(element, isPrimary ? null : folded);
+      const { kind } = element.dataset;
       setKind(element, isPrimary ? undefined : now?.iconOnly ? 'icon' : 'word');
       if (settings) show({ ...settings, label: text(settings.label), busy });
       if (open !== undefined) setState(element, 'aria-expanded', open);
-      if (settings?.place === place) return;
+      // One of another kind goes out of its capsule, or into the one beside it.
+      if (settings?.place === place && element.dataset.kind === kind) return;
+      const hadFocus = focusedIn(element) === element;
       const before = remove;
       place = settings?.place;
       remove = () => {};
       before();
-      if (settings) remove = addElement(settings.place, element);
+      if (!settings) return;
+      remove = addElement(settings.place, element);
+      if (hadFocus) element.focus({ preventScroll: true });
     },
   };
 }

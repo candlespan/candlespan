@@ -64,6 +64,20 @@ test('an answer after 30 seconds is not even asked about', async () => {
   expect([server.reads, errors.length]).toEqual([2, 1]);
 });
 
+test('after 30 seconds the signal stops the request, and the list says how the write ended', async () => {
+  const { changes, requests, follow, pass, at, server, holdLists } = await changesWith({ alerts: [alertAt(1)] });
+  const moved = follow(changes.change(at('at-1'), to(2)));
+  await settle();
+  // As `fetch` does it, long before a list can answer.
+  requests[0]!.signal.addEventListener('abort', () => void requests[0]!.fail());
+  server.alerts = [alertAt(2, { id: 'at-1' })];
+  const go = holdLists();
+  await pass(30_000);
+  expect([moved.is, changes.open.size]).toEqual(['open', 1]);
+  await go();
+  expect([moved.is, changes.open.size]).toEqual([at('at-1'), 0]);
+});
+
 test('a refusal without words is a mistake of the server, and how it ended is asked for', async () => {
   for (const refused of [{}, null, { text: '' }, 'no']) {
     const { changes, requests, follow, server, at, errors } = await changesWith();

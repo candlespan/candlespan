@@ -134,7 +134,7 @@ is not selected moves the chart. A rectangle and an ellipse can be taken at all 
 inside only selects them.
 
 **The settings** have the exact price, date and time of each point, on the clock of the
-time axis. A time goes to its bar. The lines have a text there, and Fibonacci its levels.
+time axis, but not of a path, which can have 100 of them. A time goes to its bar. The lines have a text there, and Fibonacci its levels.
 With "Show on" a drawing is only seen up to an interval, such as a line for 5 minutes that says
 nothing on a day. While it is selected it is seen in any case, and the list has it always.
 "Use as default" gives its colors, its width and its "Show on" to every new one of the same tool.

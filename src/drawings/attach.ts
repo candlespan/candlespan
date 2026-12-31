@@ -99,6 +99,12 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
         panels,
         () => state,
         () => show(),
+        () => {
+          own.byHand?.finish();
+          if (own.chosen) {
+            speech.added(...own.chosen);
+          }
+        },
       );
       const show = () => {
         panels.show();
@@ -132,9 +138,8 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
           };
         },
         selected() {
-          const drawing = own.find(own.state.selected ?? '');
-          const tool = drawing && own.toolOf(drawing);
-          return tool ? { title: titleOf(drawing, tool, words), items: items(drawing.key) } : null;
+          const { chosen } = own;
+          return chosen && { title: titleOf(...chosen, words), items: items(chosen[0].key) };
         },
       });
       main.addLayer(layer.below);

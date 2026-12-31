@@ -42,6 +42,7 @@ export function createControls(
   panels: Panels,
   state: () => Pick<ChartState, 'theme'>,
   changed: () => void,
+  finishDrawing: () => void,
 ): (options: Required<DrawingsLiveOptions>) => void {
   const { addElement, text, settings } = chart;
   let buttons: readonly {
@@ -267,7 +268,7 @@ export function createControls(
     menu.show(isMenu ? menuOf(available) : null, place);
     showButtons(inRow ? rowOf(isMenu ? [] : available) : [], place, `${place} ${isMenu}`);
     if (canChange && drawings.byHand?.canFinish) {
-      (finish ??= createFinish(chart, drawings, guard)).show();
+      (finish ??= createFinish(chart, drawings, guard, finishDrawing)).show();
     } else {
       finish?.hide();
     }

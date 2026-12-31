@@ -108,6 +108,20 @@ test('a finger ends it on the mark of the last point, which is 24 px wide', () =
   expect(chart.api.now.drawings[0]!.drawing.points).toHaveLength(3);
 });
 
+test('a finger is on the mark where it touches, and not where its bar is', () => {
+  const chart = withSteps();
+  chart.click(355, 150, true);
+  chart.click(405, 75, true);
+  // 14 px beside the mark, on the bar that is 10 px beside it.
+  chart.click(419, 75, true);
+  expect(chart.api.now.points).toBe(3);
+  chart.api.undo();
+  // 11 px from the mark, and what it would set is 13 px away.
+  chart.click(411, 84, true);
+  expect(chart.api.now).toMatchObject({ tool: null, points: 0 });
+  expect(pointsOf(chart)).toEqual(SET.slice(0, 2));
+});
+
 test('with the keys: a second Enter at the same place ends it, and a screen reader hears no "of 4"', () => {
   const chart = withSteps();
   const heard = () => {

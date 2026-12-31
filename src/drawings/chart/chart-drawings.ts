@@ -125,6 +125,13 @@ export class ChartDrawings {
     return found && points && !takes(found, points.length) ? undefined : found;
   }
 
+  /** The selected one with its tool. */
+  get chosen(): readonly [StoredDrawing, AnyTool] | null {
+    const drawing = this.find(this.state.selected ?? '');
+    const tool = drawing && this.toolOf(drawing);
+    return tool ? [drawing, tool] : null;
+  }
+
   /** Without one it is nowhere to be seen. */
   private hasTool(key: string): boolean {
     const drawing = this.find(key);

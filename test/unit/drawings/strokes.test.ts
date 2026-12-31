@@ -264,6 +264,8 @@ test('dashes run on around a corner, and begin anew where a line does', () => {
   expect(skipped(first, { ...second, dashed: false })).toEqual([0, 0]);
   expect(skipped(first, third)).toEqual([0, 0]);
   expect(skipped({ ...first, extend: 'left' }, second)[1]).toBe(0);
+  // One without a place, as a level below 0 on a logarithm, takes only itself away.
+  expect(skipped({ ...first, line: [[10, NaN], first.line[1]] }, second, third)).toEqual([0, 30]);
   expect(
     skipped(first, {
       ...third,

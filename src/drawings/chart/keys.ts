@@ -1,5 +1,4 @@
 import type { AnyTool } from '../tools/define.ts';
-import type { StoredDrawing } from '../types.ts';
 import type { ChartDrawings } from './chart-drawings.ts';
 import type { Speech } from './speech.ts';
 
@@ -21,11 +20,6 @@ export function drawingKeys(
   speech: Speech,
 ): (event: KeyboardEvent) => boolean {
   let gesture = {}; // a key that is held is one step of the undo
-  const selected = (): readonly [StoredDrawing, AnyTool] | null => {
-    const drawing = drawings.find(drawings.state.selected ?? '');
-    const tool = drawing && drawings.toolOf(drawing);
-    return tool ? [drawing, tool] : null;
-  };
   return (event) => {
     const { byHand } = drawings;
     const points = byHand?.draft.set.length ?? 0;
@@ -51,7 +45,7 @@ export function drawingKeys(
         return false;
       } else if (!event.repeat) {
         byHand.setAtCross();
-        const added = drawings.byHand === byHand ? null : selected();
+        const added = drawings.byHand === byHand ? null : drawings.chosen;
         if (added) {
           speech.added(...added);
         } else if (byHand.draft.set.length > points) {
@@ -60,7 +54,7 @@ export function drawingKeys(
       }
       return true;
     }
-    const before = selected();
+    const before = drawings.chosen;
     if (!before || !drawings.canChange) {
       return false;
     }
@@ -74,7 +68,7 @@ export function drawingKeys(
         gesture = {};
       }
       drawings.nudge(key, bars * times, steps! * times, gesture);
-      speech.moved(...(selected() ?? before));
+      speech.moved(...(drawings.chosen ?? before));
       return true;
     }
     // A Mac has no Delete key on most keyboards.

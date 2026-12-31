@@ -47,15 +47,17 @@ export function pointsOf(
   return { points, handles: held ? points.length : set.length };
 }
 
-export function isSamePlace(
-  one: DrawingPoint,
-  other: DrawingPoint,
+/** How far a point is from a place on the screen, in CSS pixels. */
+export function farFrom(
+  { time, interval, price }: DrawingPoint,
+  { x, y }: { readonly x: number; readonly y: number },
   { frame, places }: Scene,
-  within = SAME_PLACE,
-): boolean {
-  const [a, b] = [one, other].map(({ time, interval, price }) => {
-    const place = places.indexOf(time, interval);
-    return place && { x: frame.x(place.index), y: frame.y(price) };
-  });
-  return Boolean(a && b && Math.hypot(a.x - b.x, a.y - b.y) < within);
+): number {
+  const place = places.indexOf(time, interval);
+  return place ? Math.hypot(frame.x(place.index) - x, frame.y(price) - y) : Infinity;
+}
+
+export function isSamePlace(one: DrawingPoint, { time, interval, price }: DrawingPoint, scene: Scene): boolean {
+  const place = scene.places.indexOf(time, interval);
+  return place !== null && farFrom(one, { x: scene.frame.x(place.index), y: scene.frame.y(price) }, scene) < SAME_PLACE;
 }

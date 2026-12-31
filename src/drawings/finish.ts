@@ -12,6 +12,7 @@ export function createFinish(
   { main, text, focus }: Pick<ModuleChart, 'main' | 'text' | 'focus'>,
   drawings: ChartDrawings,
   { meant }: Pick<ReturnType<typeof createPressGuard>, 'meant'>,
+  press: () => void,
 ): { show(): void; hide(): void } {
   const element = button(
     null,
@@ -26,7 +27,7 @@ export function createFinish(
     if (!meant(event)) {
       return;
     }
-    drawings.byHand?.finish();
+    press();
     // The button is gone, and the focus was in it.
     focus();
   });

@@ -102,6 +102,8 @@ test('with the keys: Enter on the button ends it, the undo takes a point back, a
   await page.keyboard.press('Enter');
   expect(await count(page)).toEqual([2]);
   await expect(chart(page)).toBeFocused();
+  // As after a second Enter in the chart.
+  await expect(page.locator('[data-part=drawings-spoken]')).toHaveText(/^Path added, \S+ to \S+$/);
   expect(await errors(page)).toEqual([]);
 });
 

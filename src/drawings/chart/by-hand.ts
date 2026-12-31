@@ -2,7 +2,7 @@ import type { Frame, Hold, ModuleChart, PointerAt, TakenInput } from '../../modu
 import { pointInput } from '../../point-input.ts';
 import { takes, type AnyTool } from '../tools/define.ts';
 import type { DrawingPoint } from '../types.ts';
-import { EMPTY, isSamePlace, pointOf, type Draft } from './draft.ts';
+import { EMPTY, farFrom, isSamePlace, pointOf, type Draft } from './draft.ts';
 import { inPane, type Scene } from './dragged.ts';
 import { aimOf } from './magnet.ts';
 import { priceStep, toTick } from './points.ts';
@@ -136,9 +136,11 @@ export class ByHand {
   private press(at: PointerAt, frame: Frame): void {
     const aimed = at.touch && this.isAimed ? this.cross : null;
     this.letGo();
-    // The mark of the last point, where a press ends it.
-    const within = at.touch && !aimed && this.canFinish ? FINGER / 2 : undefined;
-    this.set(aimed ?? aimOf(at, this.on.magnet()), frame, within);
+    if (at.touch && !aimed && this.isOnLast(at, frame)) {
+      this.finish();
+    } else {
+      this.set(aimed ?? aimOf(at, this.on.magnet()), frame);
+    }
     // A finger is nowhere once it is up.
     if (at.touch) {
       this.follow(null);
@@ -242,7 +244,13 @@ export class ByHand {
     this.say();
   }
 
-  private set(at: NonNullable<Draft['next']>, frame?: Frame, within?: number): void {
+  /** Whether a finger is on the mark of the last point, where a tap ends the drawing. The bar that it would go to can be farther away, or nearer. */
+  private isOnLast(at: PointerAt, frame: Frame): boolean {
+    const scene = this.on.scene(frame);
+    return this.canFinish && scene !== null && farFrom(this.draft.set.at(-1)!, at, scene) < FINGER / 2;
+  }
+
+  private set(at: NonNullable<Draft['next']>, frame?: Frame): void {
     const scene = this.on.scene(frame);
     const { set } = this.draft;
     const last = set.at(-1);
@@ -251,7 +259,7 @@ export class ByHand {
       return;
     }
     // Also the second click of a double click, or a second Enter.
-    if (last && isSamePlace(last, point, scene, within)) {
+    if (last && isSamePlace(last, point, scene)) {
       return this.finish();
     }
     const points = [...set, point];

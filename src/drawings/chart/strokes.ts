@@ -42,9 +42,11 @@ export function strokesOf(
       before.width === width &&
       before.dashed === dashed;
     const gone = isNext ? before!.length : 0;
-    before = extend ? undefined : { end: [x1, y1], color, width, dashed, length: gone + Math.hypot(dx, dy) };
+    const length = Math.hypot(dx, dy);
     // An end without a place, as a price of 0 on a logarithm.
-    if (!Number.isFinite(Math.hypot(dx, dy))) {
+    const isThere = Number.isFinite(length);
+    before = extend || !isThere ? undefined : { end: [x1, y1], color, width, dashed, length: gone + length };
+    if (!isThere) {
       return [];
     }
     // The side is one of the screen. The points can have been set from right to left.
@@ -59,7 +61,7 @@ export function strokesOf(
     const [from, to] = part;
     return {
       line: [x0 + from * dx, y0 + from * dy, x0 + to * dx, y0 + to * dy],
-      skipped: gone + from * Math.hypot(dx, dy),
+      skipped: gone + from * length,
       color,
       width,
       dashed,

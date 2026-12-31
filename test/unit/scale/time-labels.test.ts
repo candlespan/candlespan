@@ -215,7 +215,6 @@ describe('time labels while panning', () => {
     ['1D', daily, '1D', 30],
     ['1D zoomed out', daily, '1D', 0.5],
     ['1M', monthly, '1M', 20],
-    // Two years need more room than one has, so which of them get a label depends on the first bar.
     ['1M zoomed out', monthly, '1M', 5],
     ['1h from 09:30', hourly, '1h', 30],
     ['1h from 09:30 zoomed out', hourly, '1h', 8],
@@ -234,6 +233,19 @@ describe('time labels while panning', () => {
       expect((all[i]!.index - all[i - 1]!.index) * barWidth).toBeGreaterThanOrEqual(80);
     }
   });
+});
+
+it.each([6.5, 5, 3, 2, 1, 0.5])('keeps the years when older bars come, %s pixels a month', (barWidth) => {
+  // 7 months: the first page of the history begins in an odd year, and the older one in an even year.
+  const all = barsAt(Array.from({ length: 607 }, (_, i) => utc(1976, 5 + i, 1)));
+  const yearsFrom = (first: number, from: number) =>
+    timeTicks(all.slice(first), from - first, 606 - first, barWidth, '1M', NY, 'en-GB').map(({ label }) => label);
+  const shown = yearsFrom(200, 300);
+  expect(shown.length).toBeGreaterThan(0);
+  expect(yearsFrom(0, 300)).toEqual(shown);
+  expect(yearsFrom(187, 300)).toEqual(shown);
+  const steps = shown.slice(1).map((year, i) => Number(year) - Number(shown[i]));
+  expect(new Set(steps).size).toBeLessThanOrEqual(1);
 });
 
 it('names a bar in a sentence', () => {

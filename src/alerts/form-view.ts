@@ -9,7 +9,7 @@ import { readPrice, typedPrice } from '../controls/price-text.ts';
 import { setState } from '../controls/state.ts';
 import { toggle, type Toggle } from '../controls/toggle.ts';
 import { ownValue } from '../json.ts';
-import { decimalsOf } from '../scale/price-labels.ts';
+import { decimalsOf, writtenDecimals } from '../scale/price-labels.ts';
 import { symbolName, tickOf, type Board } from './board.ts';
 import { PLUS } from '../controls/icons.ts';
 import { MINUS } from './icons.ts';
@@ -102,7 +102,7 @@ export function formView({ guard, save, done }: FormParts): FormView {
   const tickSize = () => (draft && tickOf(draft.item ?? draft, board)) ?? 0.01;
   const write = (value: number) => {
     // An alert between two steps keeps its digits until somebody types another price.
-    typed = typedPrice(value, Math.max(decimalsOf(tickSize()), decimalsOf(value)), board.words.locale);
+    typed = typedPrice(value, Math.max(decimalsOf(tickSize()), writtenDecimals(value)), board.words.locale);
   };
   /** The price that is typed, or why it cannot be saved. */
   const read = (): { price: number } | { reason: string } => {

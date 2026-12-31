@@ -24,8 +24,10 @@ test('a price has all of its digits, and none of the float error', () => {
       [103.125, 0.01],
       [0.1 + 0.2, 0.01],
       [103.5, undefined],
+      [65432.123456, 0.01],
+      [1234567.891, undefined],
     ].map(([price, step]) => priceText(price!, step, words)),
-  ).toEqual(['103.00', '103.125', '0.30', '103.5']);
+  ).toEqual(['103.00', '103.125', '0.30', '103.5', '65,432.123456', '1,234,567.891']);
 });
 
 test('a trader reads which way the price has to go', () => {

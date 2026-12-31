@@ -9,6 +9,15 @@ export function decimalsOf(tickSize: number): number {
   return decimals;
 }
 
+/** All decimals that a price has, but not its float error. `decimalsOf` lets go of what is small beside a high price. */
+export function writtenDecimals(price: number): number {
+  const written = Math.abs(Number(price.toPrecision(15)));
+  const [digits, power] = written.toExponential().split('e') as [string, string];
+  const all = Math.max(0, (digits.split('.')[1]?.length ?? 0) - Number(power));
+  // The average of three fills has no end.
+  return all > 8 ? decimalsOf(written) : all;
+}
+
 /** The nearest price on a tick, without float error. */
 export const toTick = (price: number, tickSize: number): number =>
   Number((Math.round(price / tickSize) * tickSize).toFixed(decimalsOf(tickSize)));

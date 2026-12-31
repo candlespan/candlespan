@@ -1,5 +1,5 @@
 import type { ModuleChart } from '../module-types.ts';
-import { decimalsOf, formatNumber, formatPrice, MAX_DECIMALS } from '../scale/price-labels.ts';
+import { decimalsOf, formatNumber, formatPrice, MAX_DECIMALS, writtenDecimals } from '../scale/price-labels.ts';
 import { formatTime, zoneName } from '../scale/time-labels.ts';
 import { priceOnChart, whenOf, type Counts, type Placed } from './groups.ts';
 import type { Looks } from './looks.ts';
@@ -15,9 +15,7 @@ export interface Words {
 
 /** All of its digits, and at least those of a price of this symbol: 102.5 is 102.50, and a fill at 102.505 stays that. */
 export function priceText(price: number, { tickSize, locale }: Pick<Words, 'tickSize' | 'locale'>): string {
-  // Without the float error, which has no meaning.
-  const own = decimalsOf(Math.abs(Number(price.toPrecision(15))));
-  return formatNumber(price, Math.min(MAX_DECIMALS, Math.max(own, decimalsOf(tickSize))), locale);
+  return formatNumber(price, Math.min(MAX_DECIMALS, Math.max(writtenDecimals(price), decimalsOf(tickSize))), locale);
 }
 
 const numberText = (value: number, { locale }: Words) => formatPrice(value, undefined, locale);

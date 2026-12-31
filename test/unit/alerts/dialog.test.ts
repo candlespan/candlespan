@@ -72,6 +72,14 @@ test('another price leaves the message of the trader as it is', async () => {
   expect(server.saved[0]).toMatchObject({ value: { rule: { price: 101 }, text: 'Sell half\nCall Ann' } });
 });
 
+test('an alert at a high price between two steps keeps all of its digits, so it can be saved again', async () => {
+  const { source } = plainServer([alertAt(65432.123456)]);
+  const chart = await chartWith({ source });
+  chart.api.edit(chart.api.now.all[0]!);
+  expect(chart.input('Price').value).toBe('65432.123456');
+  expect(chart.said()).not.toContain('The nearest price');
+});
+
 test('a step of the symbol that is another one by now is told in words of a trader', async () => {
   const { server, source } = plainServer([alertAt(100, { tickSize: 0.01 })]);
   const chart = await chartWith({ source }, { tickSize: 0.05 });

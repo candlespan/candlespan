@@ -19,6 +19,7 @@ export interface PickInput {
   readonly complete: boolean;
   readonly interval: Interval;
   readonly timezone: string; // of the exchange, never that of the time axis
+  readonly fromSunday?: boolean; // see `weekFromSunday`
 }
 
 /** What has become of a picked day in a frame. The next frame gives it back. */

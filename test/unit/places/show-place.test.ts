@@ -54,6 +54,7 @@ function charted({
   log = false,
   interval = '1m',
   times = Array.from({ length: 120 }, (_, i) => i * 10),
+  fromSunday = false,
 }: {
   missing?: number;
   options?: Partial<ChartOptions>;
@@ -61,6 +62,7 @@ function charted({
   log?: boolean;
   interval?: Interval;
   times?: readonly number[];
+  fromSunday?: boolean;
 } = {}) {
   const config = { ...resolveConfig(options as ChartOptions) };
   const viewState = new ViewState({ ...config.view, barWidth: 8, rightBars: 5 });
@@ -84,7 +86,7 @@ function charted({
       const scale = log ? { ...PRICES, logarithm } : PRICES;
       const axis = new PriceAxis(viewState.manualRange ?? range, 100, scale.logarithm);
       const layout = { width, view: viewState.shown, panes: [{ axis }], scale } as unknown as FrameLayout;
-      return chart.place.settle(layout, { bars, interval, complete, tickSize: 0.01, future });
+      return chart.place.settle(layout, { bars, interval, complete, tickSize: 0.01, future, fromSunday });
     },
     load(count: number) {
       chart.bars = all.slice(all.length - chart.bars.length - count);
@@ -384,6 +386,18 @@ test.each<[name: string, Interval, times: readonly number[], from: string, first
     expect([iso(chart.seen()[0]), asked.answer]).toEqual([first, true]);
   },
 );
+
+test('a Sunday is in the week that begins with it, also when the first day of trading was the Monday', () => {
+  const monday = utc('2026-03-02T00:00');
+  const times = daysFrom('2026-01-04', 30, 7).map((time) => (time === monday - DAY ? monday : time));
+  const firstOf = (fromSunday: boolean) => {
+    const chart = charted({ interval: '1W', times, fromSunday });
+    void chart.ask({ from: monday - DAY, fills: true });
+    chart.frame();
+    return iso(chart.seen()[0]);
+  };
+  expect([firstOf(true), firstOf(false)]).toEqual(['2026-03-02T00:00', '2026-02-22T00:00']);
+});
 
 test('a range ends with the last bar that had begun', async () => {
   const chart = charted({ interval: '1D', times: weekdays });

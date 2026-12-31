@@ -4,7 +4,7 @@ import type { Drawn } from '../../src/chart/pane-frame.ts';
 import type { AnyModule } from '../../src/module-types.ts';
 import type { NavigationApi } from '../../src/navigation.ts';
 import { generateBars } from '../helpers/bars.ts';
-import { nextFrame, open } from './chart-setup.ts';
+import { nextFrame, open, recordTexts } from './chart-setup.ts';
 import { drag } from './input-setup.ts';
 import { errors } from './modules-setup.ts';
 
@@ -156,4 +156,42 @@ test.describe('on a phone', () => {
     await back(page).tap();
     await expect(back(page)).toHaveCount(0);
   });
+});
+
+test('weeks that begin on Sunday: a Sunday is marked at its own week, and percent since it counts from the one before', async ({
+  page,
+}) => {
+  await recordTexts(page);
+  await open(page);
+  const SUNDAY = Date.UTC(2026, 2, 8);
+  await page.evaluate(
+    (bars) => {
+      const { harness } = window;
+      const day = ['10:00-15:00'];
+      window.chart = harness.mount({
+        pages: [bars],
+        info: { intervals: ['1W'], hours: { week: { sun: day, mon: day, tue: day, wed: day, thu: day } } },
+        chart: {
+          interval: '1W',
+          modules: [
+            harness.navigation() as AnyModule,
+            harness.scales.priceScale({ initial: { labels: 'percent', since: '2026-03-08' } }) as AnyModule,
+          ],
+        },
+      });
+    },
+    generateBars(100, { start: SUNDAY - 80 * 7 * DAY, step: 7 * DAY }),
+  );
+  await expect(legend(page)).toContainText('% since the close of the week of Mar 1, 2026');
+  expect(await goTo(page, '2026-03-08')).toBe(true);
+  await nextFrame(page);
+  const { mark, bar } = await page.evaluate((time) => {
+    const { drawn } = (window.chart.chart as unknown as { picture: { drawn: Drawn } }).picture;
+    const { bars, x } = drawn.frames[0]!;
+    const { texts } = window as unknown as { texts: { text: string; x: number }[] };
+    const mark = texts.filter(({ text }) => text === 'Mar 8, 2026').at(-1)!.x;
+    return { mark, bar: x(bars.findIndex((each) => each.time === time)) };
+  }, SUNDAY);
+  // The text begins 6 px beside the line.
+  expect(Math.abs(mark - 6 - bar)).toBeLessThan(2);
 });

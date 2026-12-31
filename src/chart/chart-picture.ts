@@ -9,6 +9,7 @@ import { axisFont, drawOverlay } from '../render/overlay.ts';
 import { cssColor } from '../render/rgba.ts';
 import { LINEAR } from '../scale/scale-in-use.ts';
 import { barAt } from '../scale/view.ts';
+import { weekFromSunday } from '../time/hours.ts';
 import { ChartError } from '../types.ts';
 import { AccessibleName } from './accessible-name.ts';
 import { BaseLayer } from './base-layer.ts';
@@ -296,6 +297,7 @@ export class ChartPicture implements Drawable {
 
     const chosen = withoutModules ? LINEAR : this.chart.others.scale(scenery.scale, panes);
     const exchange = symbol?.timezone ?? 'UTC';
+    const fromSunday = weekFromSunday(symbol?.hours);
     const look = {
       bars,
       interval,
@@ -304,7 +306,13 @@ export class ChartPicture implements Drawable {
       tickSize: symbol?.tickSize ?? 1,
       symbolName: symbol?.name ?? options.symbol,
       chosen,
-      picked: this.older.pick(chosen, { bars, complete, interval, timezone: exchange }),
+      picked: this.older.pick(chosen, {
+        bars,
+        complete,
+        interval,
+        timezone: exchange,
+        fromSunday,
+      }),
       timezone: options.timezone ?? exchange,
       stale: state.kind === 'ready' && !state.live,
       config: options,
@@ -416,7 +424,8 @@ export class ChartPicture implements Drawable {
     const isNew = !same(this.shown, before);
     const wanted = this.chart.places();
     const wantsOlder =
-      !!bars.length && !!wanted?.settle(layout, { bars, interval, complete, tickSize: look.tickSize, future: ahead });
+      !!bars.length &&
+      !!wanted?.settle(layout, { bars, interval, complete, tickSize: look.tickSize, future: ahead, fromSunday });
     if (!bars.length && state.kind !== 'loading') {
       wanted?.end();
     }

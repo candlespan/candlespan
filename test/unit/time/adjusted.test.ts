@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { pricesSince, type LastBar } from '../../../src/time/adjusted.ts';
-import type { Bar, Interval } from '../../../src/types.ts';
+import type { Bar, Interval, TradingHours } from '../../../src/types.ts';
 import { generateBars } from '../../helpers/bars.ts';
 
 const [HOUR, DAY] = [3_600_000, 86_400_000];
@@ -24,7 +24,8 @@ const since = (
   interval: Interval = '1D',
   complete = false,
   timezone = 'America/New_York',
-) => pricesSince({ ...then, ...lastBar }, bars, { interval, timezone, complete });
+  hours?: TradingHours,
+) => pricesSince({ ...then, ...lastBar }, bars, { interval, complete, symbol: { timezone, hours } });
 
 test('up to 3 % outside of the bar of then', () => {
   expect([100, 107.1, 107.2, 95.1, 95].map((open) => since({ open }))).toEqual([
@@ -107,6 +108,17 @@ test('a week is the same one, whatever day it is stamped with', () => {
   for (const day of ['2026-03-08', '2026-03-10']) {
     expect(since({ time: at(day), interval: '1W' }, bars, '1W')).toBe('same');
   }
+});
+
+test('a week that begins on Sunday: its days are the ones from that Sunday on', () => {
+  // 6 December 2026 is a Sunday. That one alone has the prices of then.
+  const bars = days('2026-11-29', 15).map((bar, i) => (i === 7 ? bar : { ...bar, open: 50, high: 50, low: 50 }));
+  const week = { time: at('2026-12-06'), interval: '1W' } as const;
+  const on = (...trading: string[]) =>
+    since(week, bars, '1D', false, 'Asia/Jerusalem', {
+      week: Object.fromEntries(trading.map((day) => [day, ['10:00-15:00']])),
+    });
+  expect([on('sun', 'mon', 'tue', 'wed', 'thu'), on('mon', 'tue', 'wed', 'thu', 'fri')]).toEqual(['same', 'changed']);
 });
 
 test('prices below 0', () => {

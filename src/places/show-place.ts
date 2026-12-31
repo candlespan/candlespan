@@ -86,7 +86,11 @@ export class ShowPlace implements Places {
     return false;
   }
 
-  private moveTimes(asked: Asked, layout: FrameLayout, { bars, interval, complete, future }: DrawnData): boolean {
+  private moveTimes(
+    asked: Asked,
+    layout: FrameLayout,
+    { bars, interval, complete, future, fromSunday }: DrawnData,
+  ): boolean {
     const { viewState, redraw } = this.chart;
     const limits = this.chart.limits();
     const { place } = asked;
@@ -117,7 +121,7 @@ export class ShowPlace implements Places {
         return index;
       };
       const begun = indexOf(times[0]);
-      const isOver = begun < last && hasEnded(bars, begun, times[0], interval);
+      const isOver = begun < last && hasEnded(bars, begun, times[0], interval, fromSunday);
       // The view can never leave the last bar.
       const from = Math.min(last, isOver ? begun + 1 : begun);
       const { fills } = place;

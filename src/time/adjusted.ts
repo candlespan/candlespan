@@ -1,7 +1,8 @@
 import { intervalMs, isCalendarInterval } from '../interval.ts';
 import { toZoned } from '../scale/time-zone.ts';
-import type { Bar, Interval } from '../types.ts';
+import type { Bar, Interval, SymbolInfo } from '../types.ts';
 import { countFirst } from './count.ts';
+import { weekFromSunday } from './hours.ts';
 import { endOf, startOf } from './periods.ts';
 
 /** A bar as it was when something was put on the chart at a price. */
@@ -19,9 +20,10 @@ export function periodOf(
   time: number,
   interval: Interval,
   timezone: string,
+  fromSunday: boolean,
 ): { readonly start: number; readonly end: number } {
   if (isCalendarInterval(interval)) {
-    return { start: startOf(time, interval), end: endOf(time, interval) };
+    return { start: startOf(time, interval, fromSunday), end: endOf(time, interval, fromSunday) };
   }
   const start = toZoned(time, timezone);
   return { start, end: start + intervalMs(interval) };
@@ -36,14 +38,19 @@ export function pricesSince(
   bars: readonly Bar[],
   {
     interval,
-    timezone,
     complete,
-  }: { readonly interval: Interval; readonly timezone: string; readonly complete: boolean },
+    symbol: { timezone, hours },
+  }: {
+    readonly interval: Interval;
+    readonly complete: boolean;
+    readonly symbol: Pick<SymbolInfo, 'timezone' | 'hours'>;
+  },
 ): 'same' | 'changed' | 'unknown' {
   // Only a day needs the clock of the exchange. In autumn that clock shows an hour twice, and these are two bars.
   const zone = isCalendarInterval(interval) || isCalendarInterval(lastBar.interval) ? timezone : 'UTC';
-  const then = periodOf(lastBar.time, lastBar.interval, zone);
-  const at = (index: number) => periodOf(bars[index]!.time, interval, zone);
+  const fromSunday = weekFromSunday(hours);
+  const then = periodOf(lastBar.time, lastBar.interval, zone, fromSunday);
+  const at = (index: number) => periodOf(bars[index]!.time, interval, zone, fromSunday);
   const first = countFirst(bars.length, (index) => at(index).end <= then.start);
   let [low, high] = [Infinity, -Infinity];
   for (let i = first; i < bars.length && at(i).start < then.end; i++) {

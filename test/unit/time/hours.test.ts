@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { checkHours, readHours } from '../../../src/time/hours.ts';
+import { checkHours, readHours, weekFromSunday } from '../../../src/time/hours.ts';
 import type { TradingHours } from '../../../src/types.ts';
 
 const HOUR = 3_600_000;
@@ -71,4 +71,22 @@ test('how long the exceptions are known', () => {
   expect(after('2027-01-01')).toBe('2027-01-02');
   expect(after('2027-01-10')).toBe('2027-01-11');
   expect(after('2027-01-11')).toBe('2028-01-01');
+});
+
+test('a week begins on Sunday where that is a trading day and Saturday is none', () => {
+  const day = ['10:00-15:00'];
+  const night = ['18:00-17:00']; // of a Monday it begins on Sunday
+  expect(weekFromSunday({ week: { sun: day, mon: day, tue: day, wed: day, thu: day } })).toBe(true);
+  expect(weekFromSunday({ week: { sun: day, mon: day, sat: [] } })).toBe(true);
+  const others: (TradingHours | undefined)[] = [
+    undefined,
+    '24/7',
+    { week: { mon: night, tue: night, wed: night, thu: night, fri: night } },
+    { week: { sun: [], mon: day } },
+    { week: { sun: day, mon: day, sat: day } },
+    {} as TradingHours, // of a page without types
+  ];
+  for (const hours of others) {
+    expect(weekFromSunday(hours), JSON.stringify(hours)).toBe(false);
+  }
 });

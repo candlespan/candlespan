@@ -51,6 +51,15 @@ export function readDate(date: unknown): number | null {
   return !Number.isNaN(day) && new Date(day).toISOString().startsWith(date) ? day : null;
 }
 
+/**
+ * Whether its weeks begin on Sunday: that is a trading day and Saturday is none. An evening that belongs to Monday is no trading
+ * day. Without hours nobody can tell, because the weeks of futures and currencies can have the date of a Sunday too.
+ */
+export function weekFromSunday(hours: TradingHours | undefined): boolean {
+  const { sun, sat } = (hours as Partial<Exclude<TradingHours, '24/7'>> | undefined)?.week ?? {};
+  return !!sun?.length && !sat?.length;
+}
+
 /** What is wrong with the sessions of one day, or null. */
 export function flawOfDay(name: string, sessions: unknown): string | null {
   if (!Array.isArray(sessions)) {

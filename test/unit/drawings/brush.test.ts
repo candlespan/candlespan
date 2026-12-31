@@ -1,6 +1,6 @@
 // A line by hand: one drag, points between bars, and no steps in its prices.
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { penAt, simpler } from '../../../src/drawings/chart/freehand.ts';
+import { drawnOn, penAt, simpler } from '../../../src/drawings/chart/freehand.ts';
 import { pointBetween, shifted, standsAt } from '../../../src/drawings/chart/points.ts';
 import { brush, defineDrawing, trendLine, type DrawingPoint } from '../../../src/drawings.ts';
 import { DrawingChart } from '../../helpers/drawings/drawn.ts';
@@ -75,6 +75,7 @@ test('a press without a way draws nothing, and the tool stays on', () => {
   const chart = chartWith();
   for (const touch of [false, true]) {
     chart.click(350, 150, touch);
+    expect(chart.api.now).toMatchObject({ tool: 'brush', points: 0 });
   }
   chart.pull([350, 150], [351, 150]);
   expect(chart.api.now).toMatchObject({ tool: 'brush', points: 0, drawings: [] });
@@ -126,6 +127,10 @@ test('it moves as a whole, without steps, and its ends are marked but cannot be 
   const before = placesOf(chart);
   const marks = () => chart.lines.filter(({ points: [x0, y0, x1, y1] }) => x0 === x1 && y0 === y1);
   expect(marks().map(({ width }) => width)).toEqual([7, 7]);
+  expectAt(
+    marks().map(({ points }) => points.slice(0, 2)),
+    [before[0]!, before.at(-1)!],
+  );
   // At its end, by 3 bars and 0.4 px, where a tick is 0.15 px.
   chart.pull([441, 90], [471, 90.7]);
   const moved = placesOf(chart);
@@ -173,6 +178,32 @@ test('points that change nothing in the look are left out, and corners stay', ()
   expect(simpler(corner, 3, scene).length).toBeLessThanOrEqual(3);
 });
 
+test('a pen that goes on for long is made simpler on its way, and one that rests adds nothing', () => {
+  const scene = sceneOf();
+  let points: readonly DrawingPoint[] = [];
+  let most = 0;
+  for (let i = 0; i < 2500; i++) {
+    points = drawnOn(points, { x: 300 + 200 * Math.sin(i / 7), y: 150 + 100 * Math.cos(i / 11) }, scene);
+    most = Math.max(most, points.length);
+  }
+  expect(most).toBe(1000);
+  expect(drawnOn(points, { x: 300 + 200 * Math.sin(2499 / 7) + 1, y: 150 + 100 * Math.cos(2499 / 11) }, scene)).toBe(
+    points,
+  );
+});
+
+test('it begins where the pen goes down, not where the keys have been', () => {
+  const chart = chartWith();
+  chart.key('ArrowLeft');
+  chart.key('Enter');
+  expect(chart.cross).toBeTruthy();
+  chart.press(350, 150);
+  chart.drag(...CORNERS);
+  expect(chart.cross).toBeUndefined();
+  chart.release(441, 90);
+  expectAt(placesOf(chart), [[350, 150], ...CORNERS]);
+});
+
 test('the pen stays in the pane, and at the first bar', () => {
   const scene = sceneOf({ times: TIMES.slice(0, 20) });
   // Bar 0 stands at 355 there.
@@ -194,7 +225,8 @@ test('on a shorter interval it stands on the way to the next period, on a longer
   });
   expect(standsAt(point, quarters.places, quarters.series)?.index).toBe(98);
   const days = sceneOf({ interval: '1D', times: [0, 1, 2].map((day) => TIMES[0]! + 24 * day * HOUR) });
-  expect(standsAt(point, days.places, days.series)?.index).toBe(1);
+  // Also in the last hour of a day.
+  expect(standsAt({ ...point, time: TIMES[47]! }, days.places, days.series)?.index).toBe(1);
   // A day on hours.
   const { places, series } = sceneOf();
   expect(standsAt({ ...point, interval: '1D' }, places, series)?.index).toBe(36);
@@ -209,6 +241,9 @@ test('over a weekend it goes to the last bar before it', () => {
   const friday = { time: TIMES[0]! + 96 * HOUR, price: 50, interval: '1D' } as const;
   const placeAt = (part: number) => standsAt({ ...friday, part }, places, series)!.index;
   expect([0, 0.5, 0.999].map(placeAt)).toEqual([32, 35.5, 38.993]);
+  // On its own interval the next bar is that of Monday.
+  const last = { time: times[39]!, price: 50, interval: '1h', part: 0.5 } as const;
+  expect(standsAt(last, places, series)!.index).toBe(39.5);
 });
 
 test('a move on a shorter interval keeps the look, one on a longer interval keeps the part', () => {

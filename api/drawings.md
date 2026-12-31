@@ -48,6 +48,7 @@ export interface DrawingPoint {
   readonly time: number;
   readonly price: number;
   readonly interval: Interval;
+  readonly part?: number | undefined;
 }
 export type DrawingRef = string | Pick<StoredDrawing, 'key'>;
 export interface DrawingSettings {
@@ -67,6 +68,7 @@ export interface DrawingTool<Id extends string = string, D extends DrawingInputs
   readonly key?: string | undefined;
   readonly points: N;
   readonly maxPoints?: M | undefined;
+  readonly freehand?: boolean | undefined;
   readonly time?: 'slope' | 'ends' | 'none' | undefined;
   readonly endless?: boolean | undefined;
   readonly timeFrom?: Readonly<Record<number, number>> | undefined;
@@ -221,6 +223,35 @@ export const arrow: DrawingTool<"arrow", {
     readonly default: 'solid';
   };
 }, 2, undefined>;
+export const brush: DrawingTool<"brush", {
+  readonly color: {
+    readonly type: 'color';
+    readonly label: 'Color';
+    readonly default: '#8b5cf6';
+  };
+  readonly width: {
+    readonly type: 'integer';
+    readonly label: 'Line width';
+    readonly default: 2;
+    readonly min: 1;
+    readonly max: 10;
+    readonly unit: 'px';
+  };
+  readonly style: {
+    readonly type: 'choice';
+    readonly label: 'Line style';
+    readonly options: readonly ['solid', 'dashed'];
+    readonly labels: {
+      readonly solid: 'Solid';
+      readonly dashed: 'Dashed';
+    };
+    readonly icons: {
+      readonly solid: 'M3 12h18';
+      readonly dashed: 'M3 12h4M10 12h4M17 12h4';
+    };
+    readonly default: 'solid';
+  };
+}, 2, 200>;
 export const callout: DrawingTool<"callout", {
   readonly text: {
     readonly type: 'text';

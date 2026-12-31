@@ -192,3 +192,27 @@ test('what is a day', () => {
   ];
   for (const other of others) expect(isDay(other), String(other)).toBe(false);
 });
+
+// 8 March 2026 is a Sunday.
+test('a week that begins on Sunday', () => {
+  const week = (date: string) => [startOf, endOf].map((of) => dateOf(of(midnight(date), '1W', true)));
+  for (const date of ['2026-03-08', '2026-03-09', '2026-03-14'])
+    expect(week(date)).toEqual(['2026-03-08', '2026-03-15']);
+  expect(week('2026-03-07')).toEqual(['2026-03-01', '2026-03-08']);
+  expect(week('1969-12-28')).toEqual(['1969-12-28', '1970-01-04']);
+  expect(dateOf(endOf(midnight('2026-03-08'), '2W', true))).toBe('2026-03-22');
+  // Nothing else has another start.
+  expect(dateOf(startOf(midnight('2026-03-08'), '1D', true))).toBe('2026-03-08');
+  expect(dateOf(endOf(midnight('2026-03-08'), '1M', true))).toBe('2026-04-01');
+});
+
+test('percent since the Sunday that a week begins with counts from the week before it', () => {
+  const weekly = days('2026-03-01', '2026-03-08', '2026-03-15');
+  const since = (fromSunday?: boolean) =>
+    ['2026-03-07', '2026-03-08', '2026-03-09', '2026-03-15'].map((day) =>
+      lastBefore(weekly, day, '1W', NY, fromSunday),
+    );
+  expect(since(true)).toEqual([-1, 0, 0, 1]);
+  // As futures have them: the evening of Sunday belongs to Monday.
+  expect(since()).toEqual([-1, -1, 0, 0]);
+});

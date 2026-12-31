@@ -29,6 +29,12 @@ test('the clock of the exchange', () => {
   expect(pickedDay('2026-03-12', { ...daily, bars, interval: '5m', timezone: 'Asia/Tokyo' })).toBeNull();
 });
 
+test('a week that begins on Sunday', () => {
+  const weekly = { ...daily, bars: at('2026-03-01', '2026-03-08'), interval: '1W' } as const;
+  expect(pickedDay('2026-03-08', { ...weekly, fromSunday: true })).toBe(0);
+  expect(pickedDay('2026-03-08', weekly)).toBeNull();
+});
+
 test('five pages for a day, and what a reload has to reach', () => {
   const older = new OlderBars();
   const chosen = { labels: percent, since: '2026-03-01' } as const;

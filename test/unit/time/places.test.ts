@@ -46,7 +46,7 @@ test('before the first bar there is none, and no bars have none', () => {
 
 test('with the whole history, a period that the first bar lies in has its place there', () => {
   const inWhole = (interval: Interval, bars: { time: number }[], time: string, from: Interval, timezone = 'UTC') =>
-    placesOf(bars, interval, timezone, true).indexOf(at(time), from);
+    placesOf(bars, interval, timezone, { complete: true }).indexOf(at(time), from);
   // The day of the first hour, its week and its month.
   expect(inWhole('1h', HOURS, '2026-12-21T00:00', '1D')).toEqual({ index: 0, approximate: true });
   expect(inWhole('1D', DAYS, '2026-12-14T00:00', '1W')).toEqual({ index: 0, approximate: false });
@@ -214,4 +214,27 @@ describe('after the last bar, with a week or more loaded', () => {
     expect(text(placesOf(few, '1h', 'America/New_York').timeOf(14))).toBe('2026-12-18T21:30');
     expect(text(placesOf(bars, '1h', 'America/New_York').timeOf(bars.length))).toBe('2026-12-21T14:30');
   });
+});
+
+test('weeks that begin on Sunday have their Sunday in them, and all others are as before', () => {
+  const weeks = barsOf('2026-12-06T00:00', '2026-12-13T00:00', '2026-12-20T00:00');
+  const sunday = at('2026-12-13T00:00');
+  const on = (interval: Interval, bars: { time: number }[], from: Interval, fromSunday = false) =>
+    placesOf(bars, interval, 'UTC', { fromSunday }).indexOf(sunday, from);
+  expect(on('1W', weeks, '1D', true)).toEqual({ index: 1, approximate: false });
+  expect(on('1W', weeks, '1D')).toEqual({ index: 0, approximate: false });
+  // A point of that week on days, where Friday and Saturday are closed.
+  const days = barsOf('2026-12-10T00:00', '2026-12-13T00:00', '2026-12-14T00:00', '2026-12-15T00:00');
+  expect(on('1D', days, '1W', true)).toEqual({ index: 1, approximate: false });
+  expect(on('1D', days, '1W')).toEqual({ index: 2, approximate: false });
+  // The days after the week of the last bar are in the next one.
+  const next = (day: string) =>
+    placesOf(weeks, '1W', 'UTC', { complete: true, fromSunday: true }).indexOf(at(`${day}T00:00`), '1D');
+  expect([next('2026-12-26'), next('2026-12-27')]).toEqual([
+    { index: 2, approximate: false },
+    { index: 3, approximate: true },
+  ]);
+  // The week before the first one had ended when that began, also with the whole history.
+  const whole = placesOf(weeks, '1W', 'UTC', { complete: true, fromSunday: true });
+  expect(whole.indexOf(at('2026-11-29T00:00'), '1W')).toBeNull();
 });

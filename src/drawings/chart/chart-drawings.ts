@@ -387,8 +387,8 @@ export class ChartDrawings {
       scene: (frame) => {
         const { scene } = this;
         if (!scene || !frame) return scene;
-        const { interval, timezone, complete } = scene.series;
-        return { ...scene, frame, places: placesOf(frame.bars, interval, timezone, complete) };
+        const { series } = scene;
+        return { ...scene, frame, places: placesOf(frame.bars, series.interval, series.timezone, series) };
       },
       magnet: () => this.hasMagnet,
       changed: () => this.redraw(),

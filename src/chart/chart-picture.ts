@@ -9,6 +9,7 @@ import { axisFont, drawOverlay } from '../render/overlay.ts';
 import { cssColor } from '../render/rgba.ts';
 import { LINEAR } from '../scale/scale-in-use.ts';
 import { barAt } from '../scale/view.ts';
+import { weekFromSunday } from '../time/hours.ts';
 import { ChartError } from '../types.ts';
 import { AccessibleName } from './accessible-name.ts';
 import { BaseLayer } from './base-layer.ts';
@@ -277,7 +278,13 @@ export class ChartPicture implements Drawable {
       tickSize: symbol?.tickSize ?? 1,
       symbolName: symbol?.name ?? options.symbol,
       chosen,
-      picked: this.older.pick(chosen, { bars, complete, interval, timezone: exchange }),
+      picked: this.older.pick(chosen, {
+        bars,
+        complete,
+        interval,
+        timezone: exchange,
+        fromSunday: weekFromSunday(symbol?.hours),
+      }),
       timezone: options.timezone ?? exchange,
       stale: state.kind === 'ready' && !state.live,
       config: options,

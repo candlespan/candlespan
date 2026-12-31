@@ -7,20 +7,22 @@ const DAY = 86_400_000;
 
 /**
  * When the period of a bar begins. A week begins on Monday, also when it is stamped with another day of it, and one that is
- * stamped Saturday or Sunday is the week after. A month begins on its first day. Every other bar begins at its time.
+ * stamped Saturday or Sunday is the week after. `fromSunday`, see `weekFromSunday`: it begins on Sunday, and a Saturday is its last day.
+ * A month begins on its first day. Every other bar begins at its time.
  */
-export function startOf(time: number, interval: Interval): number {
+export function startOf(time: number, interval: Interval, fromSunday = false): number {
   const { unit } = parseInterval(interval);
   // Day 0 was a Thursday. Its Monday is day -3, and the Saturday that counts for that week already is day -5.
+  if (unit === 'W' && fromSunday) return (Math.floor((time / DAY + 4) / 7) * 7 - 4) * DAY;
   if (unit === 'W') return (Math.floor((time / DAY + 5) / 7) * 7 - 3) * DAY;
   if (unit === 'M') return monthOf(time, 0);
   return time;
 }
 
 /** When it ends, exclusive. For D, W and M that is midnight in UTC, which stands for midnight at the exchange, like the times of these bars. */
-export function endOf(time: number, interval: Interval): number {
+export function endOf(time: number, interval: Interval, fromSunday = false): number {
   const { count, unit } = parseInterval(interval);
-  return unit === 'M' ? monthOf(time, count) : startOf(time, interval) + intervalMs(interval);
+  return unit === 'M' ? monthOf(time, count) : startOf(time, interval, fromSunday) + intervalMs(interval);
 }
 
 /** Whether it still runs at the moment `now`. Never for a bar that says it is closed. */
@@ -45,6 +47,7 @@ export function lastBefore(
   day: string,
   interval: Interval,
   timezone: string,
+  fromSunday = false,
 ): number {
   const { count, unit } = parseInterval(interval);
   const midnight = Date.parse(day);
@@ -52,7 +55,7 @@ export function lastBefore(
   // Only the exchange knows over which weekend or holiday it has counted two days, so such a bar ends when the next one begins.
   const untilNext = unit === 'D' && count > 1;
   const hasEnded = (at: number) =>
-    ((untilNext ? bars[at + 1]?.time : undefined) ?? endOf(bars[at]!.time, interval)) <= start;
+    ((untilNext ? bars[at + 1]?.time : undefined) ?? endOf(bars[at]!.time, interval, fromSunday)) <= start;
   return countFirst(bars.length, hasEnded) - 1;
 }
 

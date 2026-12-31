@@ -18,6 +18,8 @@ export interface Series {
   readonly tickSize: number;
   /** No older bars are left to load. */
   readonly complete: boolean;
+  /** Its weeks begin on Sunday. */
+  readonly fromSunday: boolean;
 }
 
 export { toTick };

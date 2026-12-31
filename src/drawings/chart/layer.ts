@@ -1,6 +1,7 @@
 import type { ReadColor } from '../../controls/contrast.ts';
 import type { ContextItem, Frame, Hit, Layer, ModuleChart, Painter, PointerAt } from '../../module-types.ts';
 import { reasonOf } from '../../reason-of.ts';
+import { weekFromSunday } from '../../time/hours.ts';
 import { placesOf, type Places } from '../../time/places.ts';
 import { handlesOf, type AnyTool, type DrawingInputValues, type Px, type TextShape } from '../tools/define.ts';
 import type { StoredDrawing } from '../types.ts';
@@ -108,12 +109,12 @@ export class DrawingLayer implements Layer {
     const {
       bars,
       complete,
-      symbol: { id, timezone, tickSize },
+      symbol: { id, timezone, tickSize, hours },
       interval,
     } = data;
     this.drawings.barsChanged(data);
-    this.series = { interval, timezone, tickSize, complete };
-    this.places = placesOf(bars, interval, timezone, complete);
+    this.series = { interval, timezone, tickSize, complete, fromSunday: weekFromSunday(hours) };
+    this.places = placesOf(bars, interval, timezone, this.series);
     const of = `${id} ${interval}`;
     if (of !== this.pages.of) this.pages = { of, first: NaN, count: 0 };
   }

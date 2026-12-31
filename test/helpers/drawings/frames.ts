@@ -66,8 +66,8 @@ export const frameOf = (options?: FrameOptions): Frame => drawnOf(options).frame
 export function sceneOf(options: FrameOptions = {}): Scene {
   const { interval = '1h', timezone = 'UTC', complete = false } = options;
   const frame = frameOf(options);
-  const series: Series = { interval, timezone, tickSize: 0.01, complete };
-  return { frame, series, places: placesOf(frame.bars, interval, timezone, complete) };
+  const series: Series = { interval, timezone, tickSize: 0.01, complete, fromSunday: false };
+  return { frame, series, places: placesOf(frame.bars, interval, timezone, series) };
 }
 
 /** The line from bar 89 at 47.30 to bar 99 at 50.80. */

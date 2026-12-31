@@ -57,3 +57,4 @@ If it is on another site, such as a CDN, its server has to send
 `Access-Control-Allow-Origin`. Without that a browser lets nobody read a picture that has the logo
 in it. `take()`, `copy()` and `save()` reject then and say so. A trader who presses our
 button still gets the picture, without the logo, and `onError` hears why.
+The same happens when a [Content Security Policy](embedding.md#a-content-security-policy) of your page does not allow the address in `img-src`.

@@ -68,8 +68,12 @@ policy for Trusted Types. It works with this Content Security Policy (CSP):
 ```
 
 `connect-src` is for your datafeed: `https:` for its history, and `wss:` for a WebSocket with live
-bars, which `https:` does not cover. `worker-src`, `img-src` and `font-src` are not
-needed. The browser ignores a `style` attribute in your HTML then, so the height of
+bars, which `https:` does not cover. `worker-src` and `font-src` are not needed. Two parts need one more:
+
+- `img-src` for [your logo](picture.md#your-logo) in a picture, with its address, or `data:` if it is one.
+- `frame-src 'self'` for the [sandbox](sandbox.md) of scripts, and for the large editor.
+
+With such a policy the browser ignores a `style` attribute in your HTML, so the height of
 the chart belongs into a CSS file. Test it with a build: the development server of
 Vite needs inline styles.
 

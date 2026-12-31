@@ -40,3 +40,11 @@ test('an old record is no news after the last one was deleted either, nor one fr
 test('next to alerts that wait, one that nobody saw waiting is news too', () => {
   expect(told([alertAt(1)], [alertAt(1), alertAt(2, at(5))])).toEqual([[], ['at-2']]);
 });
+
+test('of several at once the last one that has fired is told last, whatever the order of the list', () => {
+  const [one, two, three] = [alertAt(1), alertAt(2), alertAt(3)];
+  expect(told([one, two, three], [alertAt(1, at(9)), alertAt(2, at(5)), alertAt(3, at(7))])).toEqual([
+    [],
+    ['at-2', 'at-3', 'at-1'],
+  ]);
+});

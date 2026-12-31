@@ -11,9 +11,10 @@ export function firedSince(): (alerts: readonly Alert[]) => readonly Alert[] {
   let newest: number | null = null;
   return (alerts) => {
     const before = newest;
-    const news = alerts.filter(
-      ({ id, fired }) => fired && !told.has(id) && before !== null && (waited.has(id) || fired.time > before),
-    );
+    const news = alerts
+      .filter(({ id, fired }) => fired && !told.has(id) && before !== null && (waited.has(id) || fired.time > before))
+      // The card has the last ones that it was told.
+      .sort((a, b) => a.fired!.time - b.fired!.time);
     newest = Math.max(before ?? -Infinity, ...alerts.map(({ fired }) => fired?.time ?? -Infinity));
     for (const { id, fired } of alerts) (fired ? told : waited).add(id);
     return news;

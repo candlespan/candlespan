@@ -406,6 +406,26 @@ describe('deleting', () => {
     expect([removed.type, scripts.size]).toEqual(['removed', 0]);
   });
 
+  test('a sign out right after the press: nothing is deleted, and "Undo" brings nothing back', async () => {
+    const remove = vi.fn<NonNullable<ScriptStorage['remove']>>(async () => 'done');
+    const save = vi.fn<ScriptStorage['save']>(async () => 'done');
+    const early = setup({ list: [before], storage: withRemove(remove) });
+    const removing = early.writing.remove(before.id);
+    // Its turn has come, and what a delete does is being loaded.
+    await Promise.resolve();
+    early.writing.destroy();
+    await expect(removing).rejects.toThrow('used after destroy()');
+    expect(remove).not.toHaveBeenCalled();
+
+    const late = setup({ list: [before], storage: withRemove(remove, save) });
+    const removed = await late.writing.remove(before.id);
+    const back = removed.type === 'removed' && removed.undo();
+    await Promise.resolve();
+    late.writing.destroy();
+    await expect(back).rejects.toThrow('used after destroy()');
+    expect(save).not.toHaveBeenCalled();
+  });
+
   test('gone already: deleted. Another version there: nothing is, and the list is asked for again', async () => {
     const gone = setup({ list: [before], storage: withRemove(async () => ({ newer: null })) });
     expect((await gone.writing.remove(before.id)).type).toBe('removed');

@@ -185,10 +185,12 @@ export class ScriptWriting implements ScriptEditing {
     ask: (saving: typeof import('./saving.ts'), around: SavingAround) => Promise<T | NotStored>,
   ): Promise<T | NotStored> {
     const { signal } = this.end;
-    signal.throwIfAborted();
     let result: T | NotStored;
     try {
-      result = await ask(await import('./saving.ts'), { ...this.around, signal });
+      const saving = await import('./saving.ts');
+      // The trader can have signed out while it was loaded, or before the turn of this one.
+      signal.throwIfAborted();
+      result = await ask(saving, { ...this.around, signal });
     } catch (cause) {
       signal.throwIfAborted();
       this.around.report(because('saving could not be loaded', cause));

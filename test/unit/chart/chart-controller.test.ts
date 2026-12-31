@@ -80,6 +80,10 @@ test('there is no crosshair while its place is outside of the plot, as after a t
     [width - 1, height - 1, true],
     [width, 50, false],
     [300, height, false],
+    [0, 0, true],
+    // A finger can leave the chart on its way up.
+    [-1, 50, false],
+    [300, -1, false],
   ] as const) {
     controller.setCrosshair({ x, y });
     expect(controller.hasCrosshair()).toBe(isSeen);

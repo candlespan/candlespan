@@ -74,7 +74,9 @@ export class WatchedValues {
       if (round !== this.round) return;
       const { key, told } = watcher;
       const newest = this.read(key, 0);
-      const hasNext = told && newest && newest.time > told.time;
+      // For example after a call that has failed. The bar that was open can end meanwhile, and the next values say so.
+      if (!newest) continue;
+      const hasNext = told && newest.time > told.time;
       const known = hasNext ? [...watcher.open, told] : watcher.open;
       const before: IndicatorValues[] = [];
       for (let back = 1; known.length; back++) {
@@ -87,7 +89,7 @@ export class WatchedValues {
       watcher.open = before.filter(({ closed }) => !closed);
       // Many feeds never say that a bar has closed. The next one says it, and an alert waits for that.
       const news = before.filter((each) => !known.some((one) => isSame(each, one)));
-      if (newest && !(told && isSame(newest, told))) news.push(newest);
+      if (!(told && isSame(newest, told))) news.push(newest);
       // The listener can end it, or take the chart to another symbol.
       for (const each of news) if (round === this.round && this.watchers.has(watcher)) this.call(watcher, each);
     }

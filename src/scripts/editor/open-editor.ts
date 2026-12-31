@@ -14,7 +14,7 @@ import { changingField } from './changing-field.ts';
 import { EarlierTexts } from './earlier.ts';
 import type { Help } from './functions-view.ts';
 import type { PaneColors } from './messages.ts';
-import { Importing } from './importing.ts';
+import type { Importing } from './importing.ts';
 import { actionsOf, EXPORT_ALL, IMPORT, listOf, NEW, RELOAD, SAMPLE, type Action } from './menus.ts';
 import { monacoFrame } from './monaco-frame.ts';
 import { download, pickFile } from './page-files.ts';
@@ -151,7 +151,7 @@ export function openEditor(
       return focusText();
     }
     endViews();
-    importing = imported = new Importing(found, { scripts, trial: () => trial, changed: () => showState() });
+    importing = imported = session.import(found);
     showState();
   };
   /** Nothing but the text stands in the panel then. */

@@ -23,6 +23,8 @@ export class Importing {
   /** Whose text is shown. */
   picked: Found | null;
   isRunning = false;
+  /** On its way into the storage, also after `stop`. */
+  now: Found | null = null;
   /** Why the rest is not stored, or why "Undo" could not delete it. */
   problem: ShownText | null = null;
   /** So many were changed after the import, so "Undo" has left them. */
@@ -85,6 +87,7 @@ export class Importing {
         this.problem = { text: 'The chart has no prices yet to try it with' };
         break;
       }
+      this.now = found;
       const id = scripts.create(found.source);
       const result = await scripts.save(id, bars);
       this.rest = others;
@@ -132,6 +135,7 @@ export class Importing {
   }
 
   private end(rest: readonly Found[]): void {
+    this.now = null;
     this.rest = rest;
     this.picked = [...rest, ...this.there].find((each) => each === this.picked) ?? rest[0] ?? null;
     this.isRunning = false;

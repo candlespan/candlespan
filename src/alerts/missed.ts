@@ -3,6 +3,7 @@ import { fromZoned } from '../scale/time-zone.ts';
 import { periodOf, type LastBar } from '../time/adjusted.ts';
 import { countFirst } from '../time/count.ts';
 import { startOf } from '../time/periods.ts';
+import { onLevel } from './crossing.ts';
 import type { ChartData } from './seat.ts';
 import type { PriceRule } from './types.ts';
 
@@ -25,11 +26,13 @@ function firstAfter(then: LastBar, { bars, interval, symbol: { timezone } }: Cha
  * Downwards it is the same, the other way round.
  */
 export function wasMissed({ price, when }: PriceRule, then: LastBar, data: ChartData, known = 0): boolean {
-  const { bars } = data;
+  const { bars, symbol } = data;
+  const seen = (value: number) => onLevel(value, price, symbol.tickSize);
   for (let i = Math.max(0, known - 1, firstAfter(then, data)); i < bars.length - 1; i++) {
-    const { open, high, low, close } = bars[i]!;
+    const bar = bars[i]!;
+    const [open, high, low, close] = [seen(bar.open), seen(bar.high), seen(bar.low), seen(bar.close)];
     // Before the first one nobody knows a price, but it can prove a crossing by itself.
-    const before = bars[i - 1]?.close ?? open;
+    const before = i ? seen(bars[i - 1]!.close) : open;
     if (when !== 'down' && high >= price && (before < price || open < price || (low < price && close >= price)))
       return true;
     if (when !== 'up' && low <= price && (before > price || open > price || (high > price && close <= price)))

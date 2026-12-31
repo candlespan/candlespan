@@ -81,3 +81,9 @@ test('another direction at the same price is a change of the price rule too', ()
   // Without a symbol on the chart nobody can check the step.
   expect(() => readChanges(item, { rule: { ...item.rule, when: 'up' } }, undefined, ALL)).toThrow(texts.otherSymbol);
 });
+
+test('a large price that is counted in ticks stands on a step', () => {
+  const large = { id: 'AAPL', tickSize: 0.01 };
+  expect(readNew({ symbolId: 'AAPL', price: 100_000_000_017 * 0.01 }, large, ALL).rule.price).toBe(1_000_000_000.17);
+  expect(() => readNew({ symbolId: 'AAPL', price: 1_000_000_000.575 }, large, ALL)).toThrow('is between two steps');
+});

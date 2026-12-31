@@ -12,6 +12,7 @@ import { symbolName, tickOf, type Board } from './board.ts';
 import { PLUS } from '../controls/icons.ts';
 import { MINUS } from './icons.ts';
 import type { Alert, AlertFields, Crossing } from './types.ts';
+import { isSamePrice } from './crossing.ts';
 import { isOnStep, nearest } from './values.ts';
 import { coverageText, crossingText, priceText } from './words.ts';
 
@@ -142,7 +143,8 @@ export function formView({ guard, save, done }: FormParts): FormView {
       text: typed,
       isWrong: 'reason' in found,
     });
-    const isThere = 'price' in found && found.price === last && symbol?.id === draft.symbolId;
+    const isThere =
+      'price' in found && last !== null && isSamePrice(last, found.price, tickSize()) && symbol?.id === draft.symbolId;
     const hint = 'reason' in found ? found.reason : isThere ? text('Already at this price. Waits for a return') : '';
     setText(reason, hint);
     Object.assign(reason.style, {

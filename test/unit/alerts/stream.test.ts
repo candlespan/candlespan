@@ -70,6 +70,7 @@ async function setup({
     },
     symbol: 'aapl',
     id: 'AAPL',
+    tickSize: 1,
     interval: '1m',
     clock,
     page,
@@ -197,6 +198,8 @@ test('after bars that never came nothing is inferred, but a quiet market is no g
     [[bar(0, 98), bar(9, 101)], []],
     // The bar of before had another range, and what came before it is no matter.
     [[bar(-1, 50), bar(0, 99, 98), bar(9, 101)], [101]],
+    // Only a float error is between them.
+    [[bar(0, 99 + 1e-13), bar(4, 99 - 1e-13), bar(9, 101)], [101]],
     // It went up in between and came back.
     [[bar(0, 99), { ...bar(4, 99), high: 100 }, bar(9, 101)], []],
     // All that there is: the symbol trades rarely.

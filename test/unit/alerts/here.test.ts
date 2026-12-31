@@ -553,3 +553,25 @@ test('after the end nothing is stored again, told or shown', async () => {
     expect(now.feed.handlers).toHaveLength(1);
   }
 });
+
+/** A datafeed that counts in ticks says 57 * 0.01, which is 0.5700000000000001. */
+const COUNTED = 57 * 0.01;
+const lowRow = (open: number) => row(0.57, { bar: { time: bar(-1, 0).time, interval: '1m', open } });
+
+test('a price that is only a float error above the alert has arrived at it', async () => {
+  const { send, show, told } = watcher(lowRow(0.59));
+  await show({ bars: [bar(-2, 0.59), bar(-1, 0.59), bar(0, 0.59)] });
+  await send(bar(0, 0.58));
+  expect(told).toEqual([]);
+  await send(bar(0, COUNTED));
+  expect(told.length).toBe(1);
+});
+
+test('a price that stood on the alert but for a float error does not cross it when it leaves', async () => {
+  const { send, show, told } = watcher(lowRow(COUNTED));
+  await show({ bars: [bar(-2, COUNTED), bar(-1, COUNTED), bar(0, COUNTED)] });
+  await send(bar(0, 0.56));
+  expect(told).toEqual([]);
+  await send(bar(0, COUNTED));
+  expect(told.length).toBe(1);
+});

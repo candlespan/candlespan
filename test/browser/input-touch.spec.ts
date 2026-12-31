@@ -181,6 +181,33 @@ test('a cancelled swipe up or down is taken back, also at the end of the data', 
   await swipe();
 });
 
+test('a cancelled swipe at the lowest prices of a logarithm, where the prices stop, is taken back', async ({
+  page,
+}) => {
+  await ready(page);
+  await page.evaluate(() => window.chart.chart.update({ modules: [window.harness.logScale()] }));
+  await control(page, 'scalePrice', 3);
+  await control(page, 'panBy', 0, -100_000);
+  const before = await places(page);
+  const touch = await syntheticToucher(page);
+  await touch('start', [0, 300, 200]);
+  await touch('move', [0, 304, 190]);
+  await touch('move', [0, 308, 170]);
+  await touch('cancel', [0, 308, 170]);
+  await expectPlaces(page, before);
+});
+
+test('a cancelled swipe leaves prices that fit again by now', async ({ page }) => {
+  await ready(page);
+  await control(page, 'scalePrice', 0.5);
+  const touch = await syntheticToucher(page);
+  await touch('start', [0, 300, 200]);
+  await touch('move', [0, 304, 170]);
+  await control(page, 'resetPrice');
+  await touch('cancel', [0, 304, 170]);
+  expect((await shown(page)).manual).toBeNull();
+});
+
 test('a cancelled drag aside keeps the prices too, also past the end of the data', async ({ page }) => {
   await ready(page);
   await control(page, 'scalePrice', 0.5);

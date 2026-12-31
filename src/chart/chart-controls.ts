@@ -6,6 +6,7 @@ export interface ChartControls {
   panBy(dx: number, dy: number): number; // returns the part of dx applied, the data ends stop the rest
   zoomBy(x: number, factor: number): void; // factor > 1 widens the bars
   scalePrice(factor: number): void; // factor > 1 shows a wider price range
+  keepPrices(): () => void; // brings back the price range of now: a pan can stop at the end of a scale
   resetPrice(): void;
   setCrosshair(point: { x: number; y: number } | null): void;
   moveCrosshair(bars: number): void; // the chart follows it. Without one it begins at the last bar in sight

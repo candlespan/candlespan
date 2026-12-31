@@ -66,6 +66,7 @@ export function attachPointerInput(
   // What the drag ran past the end of the data, so that the bar is under the pointer again on the way back.
   let owed = 0;
   let panned: Point = { x: 0, y: 0 }; // how far the drag has moved the chart
+  let backPrices = () => {}; // to the price range from before that
   let seen = 0; // the view changes as of the drag's last pan: after any other, nothing is owed or taken back
   let hover: Point | null = null; // where the cursor is
   let gesture: Gesture | undefined; // while a pointer is pressed, whose that is
@@ -93,6 +94,12 @@ export function attachPointerInput(
     updateCursor();
   };
   refresh();
+
+  const beginPan = () => {
+    owed = 0;
+    panned = { x: 0, y: 0 };
+    backPrices = controls.keepPrices();
+  };
 
   const release = (id: number) => {
     if (!pressed.delete(id)) return;
@@ -149,8 +156,7 @@ export function attachPointerInput(
       origin = panArea(origin);
       moved = true;
     }
-    owed = 0;
-    panned = { x: 0, y: 0 };
+    beginPan();
     pressed.set(event.pointerId, point);
     if (pressed.size === 1) {
       gesture = owners?.gesture;
@@ -194,10 +200,7 @@ export function attachPointerInput(
       controls.scalePrice(Math.exp((point.y - before.y) / 200));
       return;
     }
-    if (controls.viewChanges() !== seen) {
-      owed = 0;
-      panned = { x: 0, y: 0 };
-    }
+    if (controls.viewChanges() !== seen) beginPan();
     const wanted = owed + point.x - before.x;
     const dy = point.y - before.y;
     const applied = pan(wanted, dy);
@@ -261,7 +264,10 @@ export function attachPointerInput(
   /** The browser scrolls the page with a swipe up or down, and tells it only some pixels after the chart has begun to pan. */
   const cancelled = (event: PointerEvent) => {
     const isUpright = Math.abs(panned.y) > Math.abs(panned.x + owed);
-    if (pressed.has(event.pointerId) && isUpright && controls.viewChanges() === seen) pan(-panned.x, -panned.y);
+    if (pressed.has(event.pointerId) && isUpright && controls.viewChanges() === seen) {
+      pan(-panned.x, 0);
+      backPrices();
+    }
     lost(event);
   };
 

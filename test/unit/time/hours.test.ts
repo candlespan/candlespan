@@ -20,6 +20,15 @@ test.each([
   ['25:00-26:00', 25, 26],
 ])('the session %s', (text, start, end) => expect(monday(text)).toEqual([start, end]));
 
+// 09:05 as a part of an hour is no whole number of milliseconds, and a bar would not fit to it.
+test('every minute of a day is a whole one', () => {
+  for (let minute = 1; minute < 1440; minute++) {
+    const clock = new Date(minute * 60_000).toISOString().slice(11, 16);
+    const { week } = readHours({ week: { mon: [`00:00-${clock}`], tue: [`${clock}-24:00`] } });
+    expect([week.get(1)![0]!.end, week.get(2)![0]!.start], clock).toEqual([minute * 60_000, minute * 60_000]);
+  }
+});
+
 const session = (text: unknown, name = 'week.mon') =>
   `${name} has ${JSON.stringify(text)}, expected a session like "09:30-16:00"`;
 

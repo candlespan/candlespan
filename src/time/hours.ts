@@ -2,7 +2,7 @@ import { isObject } from '../tell-page.ts';
 import type { TradingHours } from '../types.ts';
 
 const DAY = 86_400_000;
-const HOUR = 3_600_000;
+const MINUTE = 60_000;
 
 export const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 
@@ -29,8 +29,8 @@ function readSession(text: unknown): Hours | null {
   const [, startHour, startMinute, endHour, endMinute] =
     (typeof text === 'string' && /^(\d\d):([0-5]\d)-(\d\d):([0-5]\d)$/.exec(text)) || [];
   if (startHour === undefined) return null;
-  const start = (Number(startHour) + Number(startMinute) / 60) * HOUR;
-  const end = (Number(endHour) + Number(endMinute) / 60) * HOUR;
+  const start = (Number(startHour) * 60 + Number(startMinute)) * MINUTE;
+  const end = (Number(endHour) * 60 + Number(endMinute)) * MINUTE;
   if (start >= 2 * DAY || end > 2 * DAY || (start >= DAY && end <= start) || end - start > DAY) return null;
   if (end === 0 && start === 0) return { start, end: DAY };
   return { start: end > start ? start : start - DAY, end };

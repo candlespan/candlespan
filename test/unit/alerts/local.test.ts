@@ -21,9 +21,9 @@ const create = (id: string, price = 100): AlertChange => ({
 const FIRED = { time: 5, price: 101 };
 
 /** Two tabs with one database. */
-function setup() {
+function setup(clock = () => 0) {
   const table = memoryTable();
-  const [one, two] = [alertsIn('ann', 'demo', table), alertsIn('ann', 'demo', table)];
+  const [one, two] = [alertsIn('ann', 'demo', table, clock), alertsIn('ann', 'demo', table, clock)];
   const first = async () => (await one.getAlerts(signal)).alerts[0] as Alert;
   return { table, one, two, first };
 }
@@ -114,6 +114,25 @@ test('a change keeps what it does not name, and one that has fired stays as it i
   expect(await first()).toMatchObject({ rev: 2, symbolId: 'AAPL', rule: { price: 105 }, bar: { open: 99 } });
   await one.fire(await first(), FIRED);
   expect(await one.save(change(3, 110), signal)).toEqual({ refused: { text: texts.changed } });
+});
+
+test('the number of a change is the time, and always higher than the one before, also when the clock goes back', async () => {
+  let time = 1000;
+  const { table, one, two } = setup(() => time);
+  // As version 0.1.4 has stored it.
+  await table.change(async (rows) => rows.put(['alerts', 'demo'], { rev: 7, alerts: [] }));
+  const revs: unknown[] = [];
+  for (const [id, now] of [
+    ['a', 1000],
+    ['b', 1000],
+    ['c', 500],
+    ['d', 2000],
+  ] as const) {
+    time = now;
+    const answer = await (id === 'b' ? two : one).save(create(id), signal);
+    revs.push(answer && 'rev' in answer && [answer.rev, answer.alerts.at(-1)!.rev]);
+  }
+  expect(revs).toEqual([1000, 1001, 1002, 2000].map((rev) => [rev, rev]));
 });
 
 test('a full or closed browser says so, and nothing is written over that cannot be read', async () => {

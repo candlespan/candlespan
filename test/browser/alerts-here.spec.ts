@@ -142,6 +142,20 @@ test('two tabs see the same price: one alert, one record, one of them tells', as
   expect((await now(page)).told.length + (await now(other)).told.length).toBe(1);
 });
 
+test('the data are cleared in another tab: a new alert counts at once in all of them', async ({ page, context }) => {
+  await visit(page);
+  await trade(page, 99);
+  for (const price of [150, 151, 152]) await add(page, price);
+  const other = await visit(await context.newPage());
+  await expect.poll(async () => (await now(other)).fired).toHaveLength(3);
+  await other.evaluate(() => window.harness.removeLocalData('ann'));
+  // Resolves when it is saved, and that took most of a minute.
+  await add(page, 100);
+  for (const each of [page, other]) await expect.poll(async () => (await now(each)).fired).toEqual([null]);
+  await trade(page, 101);
+  await expect.poll(async () => (await now(page)).told).toEqual([101]);
+});
+
 test('after a reload the record is there, nothing is told again, and what was crossed meanwhile is not made up', async ({
   page,
 }) => {

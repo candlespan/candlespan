@@ -124,6 +124,33 @@ test('two charts of one browser with the same alert tell of it once', async () =
   expect(onFire).toHaveBeenCalledTimes(1);
 });
 
+test('after the data were cleared a new alert counts at once, in the tab that adds it and in the other one', async () => {
+  const table = memoryTable();
+  let time = NOW;
+  const onFire = vi.fn<() => void>();
+  const [one, two] = [
+    await chartWith({ source: alertsIn('ann', 'demo', table, () => time), onFire }),
+    await chartWith({ source: alertsIn('ann', 'demo', table, () => time), onFire }),
+  ];
+  for (const price of [150, 151, 152]) await one.api.add({ symbolId: 'AAPL', price });
+  two.api.reload();
+  await two.pass(0);
+  expect(two.api.now.all).toHaveLength(3);
+  time += MINUTE;
+  await table.change(async (rows) => rows.remove(['alerts', 'demo']));
+  void one.api.add({ symbolId: 'AAPL', price: 100 });
+  await settle();
+  two.api.reload();
+  for (const each of [one, two]) {
+    await each.pass(0);
+    await each.pass(0);
+    expect(each.api.now).toMatchObject({ all: [{ rule: { price: 100 } }], pending: [] });
+    expect(each.errors).toEqual([]);
+  }
+  await one.send(bar(0, 101));
+  expect(onFire).toHaveBeenCalledTimes(1);
+});
+
 test('a price that was reached while another symbol was shown fires nothing', async () => {
   const onFire = vi.fn<() => void>();
   const chart = await chartWith({ source: alertsIn('ann', 'demo', memoryTable()), onFire });

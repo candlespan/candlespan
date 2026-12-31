@@ -5,7 +5,8 @@ import type { SavedChart, SavedModules } from '../module-apis.ts';
 import { newKey } from '../new-key.ts';
 import { isObject } from '../tell-page.ts';
 import type { ChartState, Interval, LastView } from '../types.ts';
-import { LayoutBook, PERSON } from './book.ts';
+import { LayoutBook } from './book.ts';
+import { PERSON } from './row.ts';
 import { isLayout, isSymbol } from './rules.ts';
 import { LayoutSync } from './sync.ts';
 import type {

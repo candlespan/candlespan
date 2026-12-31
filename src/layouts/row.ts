@@ -1,6 +1,9 @@
 import { sameJson } from '../json.ts';
 import { layoutTogether } from '../keeping/together.ts';
 
+/** The id of the row with what belongs to the person. */
+export const PERSON = 'person';
+
 /** What is stored under an id. `value`: null for a layout that was removed. */
 export interface Row {
   readonly id: string;
@@ -41,6 +44,27 @@ export function asSent(all: readonly unknown[]): Pick<Row, 'sent' | 'sentBefore'
   if (each.length > REMEMBERED) sentBefore.splice(1, each.length - REMEMBERED);
   return { ...(each.length && { sent: each.at(-1) }), ...(sentBefore.length && { sentBefore }) };
 }
+
+/** Something that nobody has sent yet, or whose answer was lost. */
+export const isUnsent = (row: Omit<Row, 'id'>) =>
+  'sent' in row || (row.rev === undefined ? row.value !== null : 'base' in row);
+
+/**
+ * What a row can do without in a full browser, the least first. It says what of a lost request has arrived, and most often the storage says that
+ * again. `value` and `base` are the change of the trader, and stay. The same row: there is nothing to leave out.
+ */
+export const LIGHTER: readonly ((row: Row) => Row)[] = [
+  (row) => {
+    const { sentBefore, ...rest } = row;
+    // What is a change since the storage had it says the base, and for a row without a number the first state that was sent.
+    return sentBefore ? { ...rest, sent: row.rev === undefined ? sentOf(row)[0] : row.sent } : row;
+  },
+  (row) => {
+    const { sent: _, sentBefore: __, ...rest } = row;
+    // Of the person the storage would count over a change here, if nothing said that it comes from here.
+    return 'sent' in row && isUnsent(rest) && (row.rev !== undefined || row.id !== PERSON) ? rest : row;
+  },
+];
 
 /** Two states of a row in one browser that were both made from `before`. Of two changes of one value `mine` counts. */
 export function rowsTogether(before: Row | null, mine: Row, theirs: Row): Row {

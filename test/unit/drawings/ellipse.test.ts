@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { ellipse, rectangle, type FillShape, type Px } from '../../../src/drawings.ts';
-import { isInside } from '../../../src/drawings/chart/geometry.ts';
+import { edgesOf, isInside } from '../../../src/drawings/chart/geometry.ts';
 import { pane } from '../../helpers/drawings/pane.ts';
 
 const color = '#8b5cf6';
@@ -31,6 +31,15 @@ test.each([
   expect([Math.min(...xs), Math.max(...xs)]).toEqual([one[0], other[0]].sort((a, b) => a - b));
   expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(0.99 * Math.abs(other[1] - one[1]));
   expect(lines.length).toBeLessThanOrEqual(256);
+});
+
+test('each corner has one above or below it at exactly the same x, and a small one has few', () => {
+  const { fill } = drawn([101.3, 77.7], [188.9, 40.1]);
+  expect(edgesOf(fill)[0]).toHaveLength(fill.length + 2);
+  // It begins at the left, in the middle.
+  expect(fill[0]).toEqual([expect.closeTo(101.3, 9), expect.closeTo(58.9, 9)]);
+  expect(drawn([100, 80], [112, 88]).fill).toHaveLength(16);
+  expect(fill.length).toBeLessThan(50);
 });
 
 test('its inside is all of the ellipse and nothing more', () => {

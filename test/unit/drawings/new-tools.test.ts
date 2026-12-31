@@ -333,6 +333,10 @@ test('a path joins its points, from 2 to 100 of them', () => {
     { line: [a, b], ...joined },
     { line: [b, c], ...joined },
   ]);
+  const solid = { ...look, style: 'solid' } as const;
+  expect(path.shapes({ ...pane, points: [a!, b!], prices: [110, 120], bars: [1, 2], inputs: solid })).toEqual([
+    { line: [a, b], ...joined, dashed: false },
+  ]);
   expect([path.points, path.maxPoints, path.id, timeOf(path)]).toEqual([2, 100, 'path', 'slope']);
 });
 

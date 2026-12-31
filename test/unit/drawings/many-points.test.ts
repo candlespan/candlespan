@@ -61,6 +61,14 @@ test('a click adds a point, and the one at the last point ends it', () => {
   expect(chart.api.now.drawings).toEqual([]);
 });
 
+test('a mouse is exact: 8 px beside the last point is another one', () => {
+  const chart = withSteps();
+  chart.click(355, 150);
+  chart.click(405, 75);
+  chart.click(405, 83);
+  expect(chart.api.now).toMatchObject({ tool: 'acme/steps', points: 3 });
+});
+
 test('it ends with its last possible point too', () => {
   const chart = withSteps();
   three(chart);

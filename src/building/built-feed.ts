@@ -57,7 +57,8 @@ export function buildFeed(
       for (let behind = 0; ; behind++) {
         const reloads = latest ? [...chart.live].map((live) => ({ live, reload: live.startReload() })) : [];
         try {
-          let bars: readonly Bar[] = await wholePeriods(feed, source, request, startOf, signal, opens);
+          const unsure = Math.min(...reloads.map(({ live }) => live.unsure));
+          let bars: readonly Bar[] = await wholePeriods(feed, source, request, startOf, signal, opens, unsure);
           if (checkBars(bars) !== null) return bars as Bar[];
           if (behind === MAX_BEHIND || !reloads.some(({ live, reload }) => live.isBehind(reload, bars))) {
             const short = reloads.some(({ live, reload }) => live.isShort(reload, bars));

@@ -5,6 +5,7 @@ import { colorField } from './color-field.ts';
 import { setText, shielded } from './element.ts';
 import { field, forFingers } from './field.ts';
 import { inPercent, PRICES, type Field } from './inputs.ts';
+import { readPrice, type PriceReason } from './price-text.ts';
 import { setState } from './state.ts';
 import { toggle } from './toggle.ts';
 import { writeNumber } from './write-number.ts';
@@ -15,6 +16,8 @@ type InputValue = Field['default'];
 interface Control {
   readonly element: HTMLInputElement | HTMLButtonElement;
   read(): InputValue;
+  /** Both numbers that the text can be, where nobody knows which one is meant. */
+  doubt?(locale: string | undefined): PriceReason | undefined;
   show(value: InputValue, locale: string | undefined): void;
   speak?(text: ModuleChart['text']): void;
 }
@@ -25,6 +28,8 @@ export interface SettingsField<Input extends Field = Field> {
   readonly input: Input;
   readonly control: Control['element'];
   read(): InputValue; // NaN for a text that is no number
+  /** Why `read` may be another number than the trader means, such as 1.5 for "1,500", or null. Not to be taken then. */
+  doubt(text: ModuleChart['text'], locale: string | undefined): string | null;
   show(value: InputValue, locale: string | undefined): void;
   speak(text: ModuleChart['text']): void;
   explain(reason: string | undefined): void;
@@ -71,6 +76,11 @@ function numberField(
       }
       // NaN for what is no number. The keyboard of a phone may have a comma and no point.
       return value.trim() ? Number(value.replace(',', '.')) / (isShare ? 100 : 1) : NaN;
+    },
+    doubt(locale) {
+      // A whole number has a reason of its own.
+      const found = input.type !== 'integer' && readPrice(element.value.replace(/[%+]/g, ''), locale);
+      return found && 'reason' in found && found.reason.values ? found.reason : undefined;
     },
     show: (value, locale) =>
       void (element.value = isShare
@@ -159,7 +169,7 @@ export function settingsField<Input extends Field>(
   });
   const caption = shielded(line, 'span', { overflowWrap: 'anywhere' });
   const place = shielded(line, 'span', { display: 'block', position: 'relative' });
-  const { element, read, show, speak } = controlOf(place, { 'aria-describedby': id }, input, changed);
+  const { element, read, doubt, show, speak } = controlOf(place, { 'aria-describedby': id }, input, changed);
   // Always there: a live region that appears together with its text is not announced.
   const reason = shielded(
     box,
@@ -178,6 +188,10 @@ export function settingsField<Input extends Field>(
     input,
     control: element,
     read,
+    doubt(text, locale) {
+      const reason = doubt?.(locale);
+      return reason ? text(reason.text, reason.values) : null;
+    },
     show,
     speak(text) {
       setText(caption, text(input.label));

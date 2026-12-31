@@ -120,6 +120,12 @@ export function openSettings(
       }
     }
     let { '': rule, ...reasons } = check(values);
+    for (const field of fields) {
+      const doubt = typed.has(field.name) ? field.doubt(text, locale) : null;
+      if (doubt !== null) {
+        reasons[field.name] = doubt;
+      }
+    }
     for (const name of Object.keys(reasons)) {
       values[name] = before[name]!;
     }

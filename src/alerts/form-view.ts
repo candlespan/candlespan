@@ -2,6 +2,7 @@ import { button, FONT, hasTouch } from '../controls/button.ts';
 import { choice } from '../controls/choice.ts';
 import { setText, shielded } from '../controls/element.ts';
 import { field, forFingers } from '../controls/field.ts';
+import { isOfInputMethod } from '../controls/input-method.ts';
 import type { createPressGuard } from '../controls/meant.ts';
 import { PriceField } from '../controls/price-field.ts';
 import { readPrice, typedPrice } from '../controls/price-text.ts';
@@ -192,7 +193,7 @@ export function formView({ guard, save, done }: FormParts): FormView {
   cancel.addEventListener('click', (event) => guard.meant(event) && done());
   submit.addEventListener('click', (event) => guard.meant(event) && confirm());
   words.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' || event.isComposing || event.repeat) return;
+    if (event.key !== 'Enter' || isOfInputMethod(event) || event.repeat) return;
     // It would submit a form of the page around the chart.
     event.preventDefault();
     confirm();

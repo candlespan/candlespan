@@ -2,6 +2,7 @@ import { hasTouch } from './button.ts';
 import { focusedIn, setText, shielded } from './element.ts';
 import { field } from './field.ts';
 import { icon, MAGNIFIER } from './icons.ts';
+import { isOfInputMethod } from './input-method.ts';
 import type { MenuItem } from './menu.ts';
 import { EDGE } from './popup.ts';
 
@@ -98,12 +99,13 @@ export function searchIn(
     list.scrollTop = 0;
   });
   input.addEventListener('keydown', (event) => {
-    const { key, isComposing, repeat } = event;
+    const { key, repeat } = event;
+    const isComposed = isOfInputMethod(event);
     // Those of the list, which closes with Escape and Tab.
-    if (!isComposing && ['ArrowDown', 'ArrowUp', 'Escape', 'Tab'].includes(key)) return;
+    if (!isComposed && ['ArrowDown', 'ArrowUp', 'Escape', 'Tab'].includes(key)) return;
     // A letter is none for the list, the chart or the page.
     event.stopPropagation();
-    if (key !== 'Enter' || isComposing) return;
+    if (key !== 'Enter' || isComposed) return;
     // The form around the chart must not be sent.
     event.preventDefault();
     // The key that opened the menu may still be down.

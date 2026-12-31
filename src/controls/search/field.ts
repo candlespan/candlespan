@@ -3,6 +3,7 @@ import { BUTTON_HEIGHT, BUTTON_RADIUS } from '../button.ts';
 import { focusedIn, shielded } from '../element.ts';
 import { field } from '../field.ts';
 import { DOWN, icon, MAGNIFIER } from '../icons.ts';
+import { isOfInputMethod } from '../input-method.ts';
 import { CHANGED, type Rest } from '../state.ts';
 import { Latest } from './latest.ts';
 import { MatchList, type Entry } from './match-list.ts';
@@ -321,8 +322,7 @@ export class SearchField {
   }
 
   private onKey(event: KeyboardEvent): void {
-    // The keys of an input method. Safari ends the composition before it tells of the Enter that did it.
-    if (event.isComposing || event.keyCode === 229) return;
+    if (isOfInputMethod(event)) return;
     const { list } = this;
     this.entered = false;
     if (event.key === 'Enter') {

@@ -1,5 +1,6 @@
 import type { Clock } from '../clock.ts';
 import type { ScriptId, ScriptStorage, StoreAnswer, StoredScript, WaitingScripts } from '../scripts/types.ts';
+import { isObject } from '../tell-page.ts';
 import type { LocalScripts } from './scripts.ts';
 import type { LocalTable } from './table.ts';
 import { texts } from './texts.ts';
@@ -52,6 +53,7 @@ export function copying({ here, table, there, clock }: Copying): ScriptStorage {
     const answer = await Promise.race([Promise.resolve().then(() => there.save({ ...script, basedOn: null })), silent])
       .catch((): StoreAnswer => ({ refused: { text: texts.silent } }))
       .finally(() => stop());
+    if (answer !== 'done' && !isObject(answer)) return { refused: { text: texts.silent } };
     // Another tab was faster, or an answer was lost.
     if (answer !== 'done' && !('newer' in answer && answer.newer)) return answer;
     waiting.delete(script.id);

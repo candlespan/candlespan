@@ -51,7 +51,8 @@ test('a horizontal line goes from one side to the other, with its price at the r
 });
 
 test('a rectangle has its points at two corners', () => {
-  expect(rectangle.shapes({ ...two, inputs: { color } })).toEqual([
+  const inputs = { text: '', color, extend: 'none', middle: 'none' } as const;
+  expect(rectangle.shapes({ ...two, inputs })).toEqual([
     {
       fill: [
         [10, 90],

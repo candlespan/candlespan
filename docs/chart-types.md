@@ -95,7 +95,7 @@ The chart keeps the type with everything else that a trader sets. Store what
 `onSave` gives and give it back as `saved`, see [Save what a trader sets](saving.md).
 
 - What was picked stays as long as the chart, also when the module is replaced. `initial` counts for a chart whose trader has not picked anything, and it is not stored.
-- One that is not in `available` any more goes to `onError`, and the chart starts with the first type. What is stored stays until the trader picks another one. When a later list has it, it is there.
+- If it is not in `available` any more, the chart starts with the first type. `onError` hears nothing of it: that is no mistake of your page. What is stored stays until the trader picks another one. When a later list has it, it is there.
 - `onChange` is for something of yours that shows the type. If it throws, `onError` gets that, and the type stays on the chart.
 
 ## A type of your own

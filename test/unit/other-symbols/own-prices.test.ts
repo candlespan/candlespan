@@ -50,6 +50,11 @@ class Dragged implements Hit {
     this.heard.push(`press ${at.value}`);
   }
 
+  items(at: PointerAt) {
+    this.heard.push(`items ${at.value}`);
+    return [{ key: 'one', label: this.#title, run() {} }];
+  }
+
   drag(at: PointerAt) {
     const { heard } = this;
     heard.push(`drag ${at.value}`);
@@ -69,11 +74,13 @@ test('whatever a hit hears of a pointer is in its prices', () => {
   expect([own.distance, own.title, own.menu, own.cursor]).toEqual([3, 'one', undefined, undefined]);
   own.press!(pointer(100));
   expect(own.title).toBe('pressed');
+  const items = own.items as Dragged['items'];
+  expect(items(pointer(90)).map(({ label }) => label)).toEqual(['pressed']);
   const hold = own.drag!(pointer(80));
   hold.move(pointer(60));
   hold.release(pointer(40));
   hold.cancel('escape');
-  expect(given.heard).toEqual(['press 50', 'drag 40', 'move 30', 'release 20', 'cancel escape']);
+  expect(given.heard).toEqual(['press 50', 'items 45', 'drag 40', 'move 30', 'release 20', 'cancel escape']);
 });
 
 test('a frozen one, and one that returns nothing it should', async () => {

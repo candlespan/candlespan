@@ -35,6 +35,10 @@ export class LaterSource implements ValueSource {
     return this.values.history;
   }
 
+  needsAll(): boolean {
+    return this.history === 0;
+  }
+
   get newest(): number {
     return this.values.read().newest;
   }

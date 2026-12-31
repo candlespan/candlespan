@@ -54,6 +54,15 @@ test('an own pane is there with its title and a dash before any answer, and is t
   expect(chart.fake.host.panes[1]).toBe(pane);
 });
 
+test('it keeps all bars until an answer has said how many it needs', async () => {
+  const { chart, begin, end } = setup();
+  const needs = () => chart.fake.host.panes[1]!.layers[0]!.needsBefore!(0);
+  begin();
+  expect(needs()).toBe(true);
+  await end((call) => call.answer());
+  expect(needs()).toBe(false);
+});
+
 test('a credit stands behind the title, and not in the names of the buttons', () => {
   const credit = { text: 'study by {author}', values: { author: 'Anna' } };
   const { flow } = setup(['flow'], { credit }, { actions: (_, title) => [{ icon: 'remove', label: title, run() {} }] });

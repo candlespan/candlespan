@@ -20,6 +20,8 @@ export interface ValueSource {
   readonly history: number;
   /** The same with the first visible bar at `from`, where that makes a difference. */
   historyAt?(from: number): number;
+  /** Whether all bars have to stay. */
+  needsAll(): boolean;
   /** Its row has no title and no values then. */
   readonly failed: boolean;
   /** The place of the last bar that it has values for, also none. -1 without any. */
@@ -110,7 +112,7 @@ export class IndicatorLayer implements Layer {
 
   /** Without a warmup it can be a sum from the first bar on, as OBV: another first bar would change all of its values. */
   needsBefore(): boolean {
-    return this.values.history === 0;
+    return this.values.needsAll();
   }
 
   /** The same item with other inputs, or hidden. */

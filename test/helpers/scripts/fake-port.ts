@@ -1,4 +1,4 @@
-import type { FromWorker, RunOrder } from '../../../src/scripts/messages.ts';
+import type { FromWorker, Problem, RunOrder } from '../../../src/scripts/messages.ts';
 
 /** What a port needs here. A message arrives at once, so no test waits for a real task. */
 class FakePort {
@@ -50,11 +50,7 @@ export class FakeWorker {
     this.say({ is: 'values', run, values, warmup } satisfies FromWorker);
   }
 
-  problem(
-    run: number,
-    problem: { text: string; values?: Record<string, string | number>; line: number | null },
-    forGood?: boolean,
-  ): void {
+  problem(run: number, problem: Problem, forGood?: boolean): void {
     this.say({ is: 'problem', run, problem, ...(forGood && { forGood }) } satisfies FromWorker);
   }
 }

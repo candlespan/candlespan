@@ -16,6 +16,8 @@ export interface Problem {
   readonly text: string;
   readonly values?: Readonly<Record<string, string | number>> | undefined;
   readonly line: number | null;
+  /** What `validate` of the script says: only other inputs solve it. */
+  readonly ofInputs?: boolean | undefined;
   /** Only of a source that cannot be compiled. */
   readonly column?: number | undefined;
 }

@@ -83,7 +83,7 @@ export function walk(
     // Everything but a text is none, also the `true` of `fast < slow || 'Fast has to be below Slow'`.
     const reason = definition.validate?.(inputs);
     if (reason && typeof reason === 'string')
-      return { problem: { text: '{problem}', values: { problem: reason.slice(0, 200) }, line: null } };
+      return { problem: { text: '{problem}', values: { problem: reason.slice(0, 200) }, line: null, ofInputs: true } };
     const rule = definition.start(inputs, Object.freeze({ ...start.market }));
     if (typeof rule !== 'function') return rules.stop({ text: RUN_TEXTS.rule });
     rules.started();

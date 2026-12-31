@@ -98,6 +98,29 @@ test('a choice and a switch of a script are in its settings, and change what it 
   await expect(own).toHaveText(/\d\.\d\d(, late)?$/, SLOW);
 });
 
+test('a rule between inputs of a script is broken: its settings say it, until the inputs fit again', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 844 });
+  await page.getByRole('button', { name: 'New script' }).click();
+  const source = await field(page).inputValue();
+  const rule = "validate: ({ fast, slow }) => (fast < slow ? null : 'Fast has to be below Slow'),";
+  await field(page).fill(source.replace('  start({', `  ${rule}\n  start({`));
+  await press(page, 'Add to chart');
+  await expect(row(page, 'Trend')).toHaveText(/\d\.\d\d(, late)?$/, SLOW);
+  await panel(page).getByRole('button', { name: 'Close' }).click();
+  await overRow(page, 'Trend');
+  await row(page, 'Trend')
+    .getByRole('button', { name: /^Settings of / })
+    .click();
+  const form = page.getByRole('dialog', { name: 'Trend' });
+  await inputOf(page, 'Fast').fill('50');
+  await expect(form.getByText('Fast has to be below Slow')).toBeVisible(SLOW);
+  await inputOf(page, 'Fast').fill('5');
+  await expect(form.getByText('Fast has to be below Slow')).toHaveCount(0);
+  await expect(row(page, 'Trend')).toHaveText(/\d\.\d\d(, late)?$/, SLOW);
+});
+
 test('another name: in the text, in the list and in the row of the chart', async ({ page }) => {
   await page.getByRole('button', { name: 'Edit Two averages' }).click();
   await press(page, 'More');

@@ -54,10 +54,33 @@ test.each([
   expect(importLine(code)).toBe(line);
 });
 
+test.each([
+  ['/*\n// import( */ import("x")', 2],
+  ['/*/\n// import( */ import("x")', 2],
+  ['/*\n// import( */ import\n("x")', 2],
+  ['`\n// import( ${import("x")}`', 2],
+  ['`\n// import( `; import("x")', 2],
+  ['"a\\\n// import( " + import("x")', 2],
+  ["'a\\\r\n// import( ' + import('x')", 2],
+  ['"a\u2028// import( " + import("x")', 2],
+  ['/*\n// import( */\nimport("x")', 3],
+])('nor does an import() in front of the end of that text or comment hide the one behind it: %j', (code, line) => {
+  expect(importLine(code)).toBe(line);
+});
+
+test.each([
+  '// import(a) `b` */ ${c} import(d)\n/* e */ `f`',
+  '/* a */ `b`\n// import("x"), import("y")',
+  '/*\n// import( */ const a = 5',
+])('a comment with the word in it twice, or with code behind it, still passes: %j', (code) => {
+  expect(importLine(code)).toBeNull();
+});
+
 test('250,000 characters of "import( " in one comment, and in 20,000 of them: null within 1 s', () => {
   const start = performance.now();
   expect(importLine(`// ${'import( '.repeat(31_250)}`)).toBeNull();
   expect(importLine('// import( \n'.repeat(20_000))).toBeNull();
+  expect(importLine(`/*${'\n// import( */ '.repeat(17_000)}`)).toBeNull();
   // Only tells it from minutes.
   expect(performance.now() - start).toBeLessThan(1000);
 });

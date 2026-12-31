@@ -238,6 +238,14 @@ test('withClosedBars: a bar that has ended gets its last state from the history,
       await soon();
       feed.emit({ ...later, close: 9 });
       await soon();
+      // The connection is lost while the history is asked, and that fails too: only the feed knows when it is back.
+      heard.push('|');
+      feed.pages = [new Error('down')];
+      feed.emit({ ...later, time: later.time + 60_000, close: 10 });
+      feed.disconnect();
+      await soon();
+      heard.push('|');
+      feed.reconnect();
       end();
       return {
         asked,
@@ -250,6 +258,7 @@ test('withClosedBars: a bar that has ended gets its last state from the history,
     await serve(page, other('withClosedBars')),
   );
   expect(result.asked).toBe(1); // the subscription, and nothing while the same bar goes on
-  expect(result.calls).toEqual(['bars before next', 'bars before later', 'unsubscribe']);
-  expect(result.heard).toEqual(['3 5', '3 6', '4 8', '3 7 true', '5 9', 'lost', 'back']);
+  expect(result.calls.slice(0, 2)).toEqual(['bars before next', 'bars before later']);
+  expect(result.calls.at(-1)).toBe('unsubscribe');
+  expect(result.heard.join(', ')).toBe('3 5, 3 6, 4 8, 3 7 true, 5 9, lost, back, |, -1 10, lost, |, back');
 });

@@ -59,7 +59,7 @@ test('a tool that is picked with a key, or from code, is on the button of its gr
       if (what === 'use') {
         drawings.use('arrow');
       } else {
-        drawings.update({ available: drawingTools.filter(({ id }) => !['arrow', 'rectangle'].includes(id)) });
+        drawings.update({ available: drawingTools.filter(({ id }) => !['arrow', 'callout'].includes(id)) });
       }
     }, what);
   await change('use');
@@ -68,8 +68,8 @@ test('a tool that is picked with a key, or from code, is on the button of its gr
   await change('update');
   await expect(tool(page, 'Trend line')).toBeVisible();
   await expect(tool(page, 'Arrow')).toHaveCount(0);
-  await expect(tool(page, 'Triangle')).toBeVisible();
-  await expect(tool(page, 'Shapes')).toHaveCount(0);
+  await expect(tool(page, 'Text')).toBeVisible();
+  await expect(tool(page, 'Notes')).toHaveCount(0);
   expect(await errors(page)).toEqual([]);
 });
 

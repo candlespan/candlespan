@@ -337,6 +337,22 @@ test('a subscription that nobody could end is refused', async () => {
   ]);
 });
 
+test('a subscription that has failed says nothing about the next one, whatever it still calls', async () => {
+  let isBroken = true;
+  const { feed, pass, send, prices } = await setup({
+    subscribed() {
+      if (isBroken) throw new Error('the socket is not open yet');
+    },
+  });
+  isBroken = false;
+  await pass(15_000);
+  expect(feed.handlers).toHaveLength(2);
+  await send(bar(0, 99));
+  feed.handlers[0]!.onDisconnect();
+  await send(bar(0, 101));
+  expect(prices()).toEqual([101]);
+});
+
 test('an end that throws is told to the page', async () => {
   const { errors, stream } = await setup({
     end: () => {

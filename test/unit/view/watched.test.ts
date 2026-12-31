@@ -66,3 +66,13 @@ test('a listener that ends another one while it is told', () => {
   show({ value: 1 });
   expect(listener).toHaveBeenCalledTimes(1);
 });
+
+test('after the end what was there last can be read, and nobody is told anything', () => {
+  const { watched, show } = setup();
+  show({ value: 1 });
+  watched.end();
+  const listener = vi.fn();
+  watched.watch(listener)();
+  show({ value: 2 });
+  expect([listener.mock.calls, watched.now]).toEqual([[], { value: 2 }]);
+});

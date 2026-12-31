@@ -1,6 +1,7 @@
 // How the touches are made: see touch.ts.
 import { expect, test, type Page } from '@playwright/test';
 import { control } from './chart-setup.ts';
+import { resize } from './finger-setup.ts';
 import { indexAt, PLOT, ready, shown } from './input-setup.ts';
 import { tap, toucher } from './touch.ts';
 
@@ -90,6 +91,26 @@ test('a tap shows the crosshair and the next one hides it', async ({ page, brows
   await tap(touch, 400, 200);
   expect((await shown(page)).crosshair).not.toBeNull();
 });
+
+for (const [name, x, y, width, height] of [
+  ['turned', 600, 200, 380, 500],
+  ['made lower', 300, 400, 800, 300],
+] as const) {
+  test(`the first tap after the chart was ${name} shows the crosshair`, async ({ page, browserName }) => {
+    await ready(page);
+    const touch = await toucher(page, browserName);
+    await tap(touch, x, y);
+    expect((await shown(page)).crosshair).not.toBeNull();
+    // The place of that tap is outside of the plot now.
+    await resize(page, width, height);
+    await tap(touch, 150, 150);
+    const { crosshair } = await shown(page);
+    expect(crosshair!.x).toBeCloseTo(150, 0);
+    expect(crosshair!.y).toBeCloseTo(150, 0);
+    await tap(touch, 250, 200);
+    expect((await shown(page)).crosshair).toBeNull();
+  });
+}
 
 test('a cancelled touch ends the drag', async ({ page, browserName }) => {
   await ready(page);

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type { Bar } from '../../../src/types.ts';
 import { ASKED, at, built, setup, upTo } from '../../helpers/built-setup.ts';
 import { deferred } from '../../helpers/loader-setup.ts';
 
@@ -88,6 +89,117 @@ test('after rejected small bars a page that lacks the live one is asked for agai
   t.feed.pages.push([...upTo(4), at(5, 30), at(6)]);
   await vi.advanceTimersByTimeAsync(1000);
   expect(await page).toEqual([built(0, 10, 30, 10, 10)]);
+});
+
+test('a page after a gap goes back to the small bars that the page of the gap before it lacked', async () => {
+  const t = await setup().chart(upTo(20));
+  const gap = () => {
+    t.source.onDisconnect();
+    t.source.onReconnect();
+  };
+  const asked = () => t.feed.calls.splice(0);
+  t.source.onBar(at(20));
+  gap();
+  t.source.onBar(at(31));
+  // The history is late for 7 seconds and more, so nobody knows what traded until 10:31.
+  const late = t.load(upTo(25));
+  for (let i = 0; i < 3; i++) {
+    t.feed.pages.push(upTo(25));
+  }
+  await vi.advanceTimersByTimeAsync(7000);
+  await late;
+  gap();
+  t.source.onBar(at(46));
+  asked();
+  const load = t.load([at(44), at(45), at(46)]);
+  t.feed.pages.push([...upTo(28).slice(15), at(29, 50), ...upTo(43).slice(30)], upTo(14));
+  const page = await load;
+  expect(asked()).toEqual(['bars latest', `bars before ${at(44).time}`, `bars before ${at(15).time}`]);
+  // One bar before it too: with other prices the oldest bar of a page would look like the start of another history.
+  expect(page.map(({ time, high }) => [(time - at(0).time) / 60_000, high])).toEqual([
+    [0, 10],
+    [15, 50],
+    [30, 10],
+    [45, 10],
+  ]);
+  gap();
+  t.source.onBar(at(47));
+  await t.load([at(45), at(46), at(47)]);
+  expect(asked()).toEqual(['bars latest']);
+});
+
+/** The minutes of 10:15 to 10:22 and the live 10:29. The history never had those between them. */
+async function withHole() {
+  const t = await setup().chart(upTo(20));
+  const gap = () => {
+    t.source.onDisconnect();
+    t.source.onReconnect();
+  };
+  t.source.onBar(at(20));
+  gap();
+  t.source.onBar(at(29));
+  const late = t.load(upTo(22));
+  for (let i = 0; i < 3; i++) {
+    t.feed.pages.push(upTo(22));
+  }
+  await vi.advanceTimersByTimeAsync(7000);
+  await late;
+  /** What is asked for after a gap in the next bars. Each page is a request. */
+  const loadLater = async (...pages: Bar[][]) => {
+    t.source.onBar(at(30));
+    gap();
+    t.source.onBar(at(46));
+    t.feed.calls.length = 0;
+    const load = t.load(pages[0]!);
+    t.feed.pages.push(...pages.slice(1));
+    return { bars: await load, asked: t.feed.calls };
+  };
+  return { ...t, loadLater };
+}
+const newest = [at(44), at(45), at(46)];
+
+test.each([
+  ['goes back to them when a load before it was still too early to have them all', 25, 3],
+  ['does not go back when a load before it had all of them', 29, 1],
+])('minutes that a late history lacked: the page after the next gap %s', async (_, end, requests) => {
+  const t = await withHole();
+  await t.load(upTo(end));
+  const { asked } = await t.loadLater(newest, upTo(43).slice(15), upTo(14));
+  expect(asked).toHaveLength(requests);
+});
+
+test('the last small bar once more after a reconnect is not where the minutes end that a late history lacked', async () => {
+  const t = await setup().chart(upTo(20));
+  const gap = () => {
+    t.source.onDisconnect();
+    t.source.onReconnect();
+  };
+  t.source.onBar(at(20));
+  gap();
+  t.source.onBar(at(20));
+  t.source.onBar(at(29));
+  const late = t.load(upTo(19));
+  for (let i = 0; i < 3; i++) {
+    t.feed.pages.push(upTo(19));
+  }
+  await vi.advanceTimersByTimeAsync(7000);
+  await late;
+  await t.load(upTo(25)); // still without those from 10:26 to 10:28
+  t.source.onBar(at(30));
+  gap();
+  t.source.onBar(at(46));
+  t.feed.calls.length = 0;
+  const load = t.load([at(44), at(45), at(46)]);
+  t.feed.pages.push(upTo(43).slice(15), upTo(14));
+  await load;
+  expect(t.feed.calls).toHaveLength(3);
+});
+
+test('a server with one bar in an answer: the page has what 20 requests bring, although the missing minutes are older', async () => {
+  const { loadLater } = await withHole();
+  const { bars, asked } = await loadLater(...Array.from({ length: 21 }, (_, i) => [at(46 - i)]));
+  expect(asked).toHaveLength(20);
+  expect(bars).toEqual([built(30, 10, 10, 10, 10), built(45, 10, 10, 10, 10)]);
 });
 
 // A server that sends its last small bar once more after a reconnect, although its history has more by then.

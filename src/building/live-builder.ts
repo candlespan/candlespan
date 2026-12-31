@@ -9,6 +9,7 @@ import {
   sameBar,
   sameBarAndVolume,
 } from '../data/bars.ts';
+import { NO_HOLE } from '../data/gap-repair.ts';
 import { justOpened, StalePage } from '../data/history-source.ts';
 import type { Bar } from '../types.ts';
 import type { BarFeed } from './bar-feed.ts';
@@ -72,6 +73,7 @@ export class LiveBuilder implements Handlers {
   private known: readonly Bar[]; // the three newest small bars from before the last gap
   private waiting: Bar[] = []; // live bars since the gap
   private shortEnd = Infinity; // of the last page, if it lacked the newest small bar from before the gap
+  private hole = NO_HOLE; // small bars that no page had yet: the loader sees only the built bar that lacks them
   private readonly reloads = new Set<Reload>(); // those that started after the last gap
   private late = 0; // small bars in a row that are older than the newest one
   private readonly repeats = repeatCheck(sameBarAndVolume);
@@ -133,6 +135,13 @@ export class LiveBuilder implements Handlers {
     this.reloads.clear();
   }
 
+  /** The next page has to begin before the period of this small bar. The loader goes back to its last bar without that. */
+  get unsure(): number {
+    const { after } = this.hole;
+    const isOpen = after < Infinity && this.open[0] && this.startOf(after) === this.startOf(this.open[0].time);
+    return isOpen ? Infinity : after;
+  }
+
   startReload(): Reload {
     // A whole period has all its small bars, so a page only has to reach the first of them.
     const whole = this.state === 'whole';
@@ -179,6 +188,15 @@ export class LiveBuilder implements Handlers {
     const behind = newest([...reload.before]) > end;
     // Older periods are not in the page, and a single small bar would start an incomplete one.
     const first = page.length ? this.startOf(page[0]!.time)! : -Infinity;
+    // It went back as far as it can.
+    if (reached >= this.hole.to) {
+      this.hole = NO_HOLE;
+    }
+    if (short || lacksLive(reload, page, reached)) {
+      // Many servers send the last bar from before the gap once more, and the hole ends at the next one.
+      const to = reload.live.find(({ time }) => time > reload.known)?.time ?? reload.known;
+      this.hole = { after: Math.min(this.hole.after, reached), to: Math.max(this.hole.to, to) };
+    }
     const inPage = new Map(page.map((bar) => [bar.time, bar]));
     const wins = (bar: Bar) => {
       const loaded = inPage.get(bar.time);

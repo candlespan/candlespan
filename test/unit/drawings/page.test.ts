@@ -1,7 +1,15 @@
 // What a page hears of the drawings and does with them.
 import { expect, test, vi } from 'vitest';
 import { layersOf } from '../../../src/chart/panes.ts';
-import { drawings, horizontalLine, measure, trendLine, verticalLine } from '../../../src/drawings.ts';
+import {
+  drawings,
+  horizontalLine,
+  measure,
+  regressionChannel,
+  trendLine,
+  verticalLine,
+} from '../../../src/drawings.ts';
+import type { NewPoint } from '../../../src/drawings/types.ts';
 import type { Frame, Hit, PointerAt } from '../../../src/module-types.ts';
 import { DrawingChart } from '../../helpers/drawings/drawn.ts';
 import { LINE, TIMES } from '../../helpers/drawings/frames.ts';
@@ -108,6 +116,38 @@ test('a copy of a level stands below it at the same time, one of a vertical line
   expect(pointsOf(chart)).toEqual([[90, 54.2]]);
   api.copy(api.add({ tool: 'vertical-line', points: [{ time: TIMES[90]!, price: 50 }] }));
   expect(pointsOf(chart)).toEqual([[91, 50]]);
+});
+
+test('a copy of what has no price stands at another bar, also where one bar is wide', () => {
+  const chart = new DrawingChart({ available: [trendLine, verticalLine, regressionChannel] });
+  const [from, to] = [90, 95].map((index) => ({ time: TIMES[index]!, price: 50 })) as [NewPoint, NewPoint];
+  for (const barWidth of [10, 25, 60]) {
+    chart.paint({ barWidth });
+    chart.api.copy(chart.api.add({ tool: 'vertical-line', points: [from] }));
+    expect(pointsOf(chart)).toEqual([[91, 50]]);
+    chart.api.copy(chart.api.add({ tool: 'regression-channel', points: [from, to] }));
+    expect(pointsOf(chart)).toEqual([
+      [91, 50],
+      [96, 50],
+    ]);
+  }
+  // One with a price is below it, and needs no other bar.
+  const { key } = chart.api.add({ tool: 'trend-line', points: LINE });
+  chart.api.copy(key);
+  expect(pointsOf(chart)).toEqual([
+    [89, 46.5],
+    [99, 50],
+  ]);
+  // Where bars are narrow one of them could not be told from the other.
+  chart.paint({ barWidth: 4 });
+  chart.api.copy(chart.api.add({ tool: 'vertical-line', points: [from] }));
+  expect(pointsOf(chart)).toEqual([[93, 50]]);
+});
+
+test('a copy of a line that lies before all bars has its points: nobody can tell what is beside them', () => {
+  const { api } = withLevels().chart;
+  const points = LINE.map((point) => ({ ...point, time: point.time - 1e12 }));
+  expect(api.copy(api.add({ tool: 'trend-line', points })).points).toEqual(points);
 });
 
 test('arrows that would take a point out of what is loaded move nothing, and with Ctrl they are not for a drawing', () => {

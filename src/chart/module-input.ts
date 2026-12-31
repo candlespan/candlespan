@@ -42,7 +42,8 @@ export class ModuleInput {
   readonly list: HitListPlace;
   readonly hits: HitGesture;
   readonly chart: ModuleInputDependencies;
-  readonly parts = new Map<MenuPart | MenuRules, PartOwner>(); // of the menus, in the order in which they came
+  /** Of the menus, in the order in which they came. Two modules can have added the same object. */
+  readonly parts = new Set<readonly [MenuPart | MenuRules, PartOwner]>();
   private menus: OwnMenus | null = null;
   private unguard = () => {};
 
@@ -117,10 +118,11 @@ export class ModuleInput {
 
   /** One that opens the menus takes the place of the one before. */
   addMenu(part: MenuPart | MenuRules, module: PartOwner, controls: ChartController): () => void {
-    this.parts.set(part, module);
+    const added = [part, module] as const;
+    this.parts.add(added);
     if (OURS in part && part[OURS] === 'menus') (this.menus = part as OwnMenus).start(this, controls);
     return () => {
-      this.parts.delete(part);
+      this.parts.delete(added);
       if (this.menus === part) this.menus = null;
     };
   }

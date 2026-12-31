@@ -1,6 +1,7 @@
 // Our menu at a right click, a resting finger and the menu key: what it has, where it stands, and what closes it.
 import { expect, test, type Page } from '@playwright/test';
 import type { ContextMenuOptions } from '../../src/context-menu.ts';
+import type { ModuleChart } from '../../src/module-types.ts';
 import { expectCandles, nextFrame, open } from './chart-setup.ts';
 import { giveFinger } from './finger-setup.ts';
 import { chartHasFocus } from './hit-list-setup.ts';
@@ -317,4 +318,23 @@ test('a page leaves an item out, or takes the whole menu over', async ({ page })
     ['EMA 20', ['settings', 'hide', 'remove']],
     [null, ['copy-price', 'alert', 'latest', 'auto-scale']],
   ]);
+});
+
+test('two modules add the same items: when one leaves, those of the other one stay', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    const { harness } = window;
+    const part = { items: () => ({ items: [{ key: 'ours', label: 'Ours', run() {} }] }) };
+    const [first, second] = ['first', 'second'].map((name) => ({
+      name,
+      attach: ({ addMenu }: ModuleChart) => void addMenu(part),
+    }));
+    const menus = harness.contextMenu();
+    window.chart = harness.mount({ chart: { modules: [first!, second!, menus] } });
+    window.chart.chart.update({ modules: [first!, menus] });
+  });
+  await expectCandles(page);
+  await rightClick(page, 200, 380);
+  await expect(item(page, 'Ours')).toHaveCount(1);
+  expect(await errors(page)).toEqual([]);
 });

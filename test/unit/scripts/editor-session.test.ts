@@ -395,6 +395,29 @@ test('deleted in another tab: the text stays here, is asked about with the next 
   expect(writing.unsaved).toEqual({ [session.id!]: { source: EXAMPLE, basedOn: null } });
 });
 
+test('an example is picked whose text a script had before it was changed: the example is shown, and the change is kept', () => {
+  const one = storedScript({ id: 'script:one', source: EXAMPLE });
+  const { session, writing } = setup({ list: [one] });
+  session.open(one.id);
+  session.write(session.textId, `${EXAMPLE}// mine`);
+  session.openText(EXAMPLE);
+  expect([session.id === one.id, session.text]).toEqual([false, EXAMPLE]);
+  expect(writing.unsaved[one.id]?.source).toBe(`${EXAMPLE}// mine`);
+});
+
+test('a file has the text that a script had before it was changed: the text of the file is shown', () => {
+  const [one, two] = [
+    storedScript({ id: 'script:one', source: 'one' }),
+    storedScript({ id: 'script:two', source: 'two' }),
+  ];
+  const { session } = setup({ list: [one, two] });
+  session.open(one.id);
+  session.write(session.textId, 'one, not ready');
+  session.open(two.id);
+  session.openText('one', true);
+  expect([session.text, session.isForeign]).toEqual(['one', true]);
+});
+
 test('a text from a file is a new script that is not saved, or the one that has it already', () => {
   const one = storedScript({ id: 'script:one', source: 'one' });
   const { session, writing, save } = setup({ list: [one] });

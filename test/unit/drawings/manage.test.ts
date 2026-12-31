@@ -215,3 +215,28 @@ test('one goes behind the others of its symbol and to their front, the undo take
   expect(order()).toEqual([third, second, first]);
   expect(() => chart.api.toBack('nope')).toThrow('there is no drawing "nope"');
 });
+
+test('the same ticker turns out to be another symbol under a held drawing: it stays as it was', () => {
+  const { chart } = withLine();
+  const { info } = chart.state.current;
+  chart.click(495, 164);
+  chart.press(495, 164);
+  expect(chart.drag([500, 160])).toBe(false);
+  chart.state.set({ ...chart.state.current, info: { ...info!, id: 'OTHER' } });
+  chart.drag([520, 100]);
+  chart.release(520, 100);
+  chart.state.set({ ...chart.state.current, info });
+  expect(placesOf(chart)).toEqual([
+    [89, 47.3],
+    [99, 50.8],
+  ]);
+});
+
+test('nor does a mouse find one of them before the first picture of the other symbol', () => {
+  const { chart } = withLine();
+  const { info } = chart.state.current;
+  chart.state.set({ ...chart.state.current, info: { ...info!, id: 'OTHER' } });
+  chart.press(495, 164); // on the line of before, which still stands there
+  expect(chart.errors).toEqual([]);
+  expect(chart.api.now.selected).toBeNull();
+});

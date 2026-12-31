@@ -140,11 +140,13 @@ export class DrawingLayer implements Layer {
   }
 
   hit(at: PointerAt): readonly Hit[] {
+    const { scene } = this.drawings;
+    if (!scene) return []; // the picture is still that of the symbol before
     return [...this.picture].reverse().flatMap((each) => {
       const found = grabbed(each.at.strokes, each.isSelected ? each.at.handles : [], at);
       if (found && found.handle !== null) return this.hitOf(each, found);
       // It covers what lies below it, such as an order, which must not be taken for the drawing.
-      const { fontFamily } = this.drawings.scene!.frame.theme;
+      const { fontFamily } = scene.frame.theme;
       if (each.at.texts.some((text) => this.isOnText(text, fontFamily, at.x, at.y)))
         return this.hitOf(each, { distance: 0, handle: null });
       if (found) return this.hitOf(each, found);

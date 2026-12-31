@@ -42,6 +42,8 @@ const isEarlier = (text: unknown): text is EarlierText => {
 export class ScriptWriting implements ScriptEditing {
   unsaved: Readonly<Record<ScriptId, UnsavedText>> = {};
   private readonly saves = new Map<ScriptId, Promise<unknown>>();
+  /** What the last save or delete of here that has worked has left of a script. Another object each time. */
+  private readonly left = new Map<ScriptId, { readonly versionId: string | null }>();
   private readonly end = new AbortController();
   private readonly kept: KeptTexts;
   /** What nobody has changed yet of the examples. */
@@ -111,11 +113,12 @@ export class ScriptWriting implements ScriptEditing {
     const pressed = this.unsaved[id];
     const source = pressed?.source ?? this.around.storedOf(id)?.source;
     if (typeof source !== 'string') return Promise.reject(new RangeError(`scripts: there is no text of "${id}"`));
-    return this.inTurn(id, (before) => {
-      const stored = this.around.storedOf(id);
+    const before = this.left.get(id);
+    return this.inTurn(id, () => {
+      const left = this.left.get(id);
       // Its own null counts: it was made from nothing, and does not know what is stored now.
-      const isOlder = pressed && before !== 'saved' && before !== 'removed';
-      return this.saveNow(id, { source, basedOn: isOlder ? pressed.basedOn : (stored?.versionId ?? null) }, trial);
+      const own = pressed ? pressed.basedOn : (this.around.storedOf(id)?.versionId ?? null);
+      return this.saveNow(id, { source, basedOn: left === before ? own : left!.versionId }, trial);
     });
   }
 
@@ -154,12 +157,12 @@ export class ScriptWriting implements ScriptEditing {
     return first < 0 ? [] : sorted.slice(first);
   }
 
-  /** Saves and deletes of one script wait for each other. `before`: what has come of the one before it. */
-  private inTurn<T>(id: ScriptId, work: (before?: string) => Promise<T>): Promise<T> {
-    const next = (result: unknown) => {
+  /** Saves and deletes of one script wait for each other. */
+  private inTurn<T>(id: ScriptId, work: () => Promise<T>): Promise<T> {
+    const next = () => {
       // The trader can have signed out before its turn.
       this.end.signal.throwIfAborted();
-      return work((result as { readonly type?: string } | undefined)?.type);
+      return work();
     };
     const done = (this.saves.get(id) ?? Promise.resolve()).then(next, next).finally(() => {
       if (this.saves.get(id) !== done) return;
@@ -183,6 +186,7 @@ export class ScriptWriting implements ScriptEditing {
     // Of this moment: somebody can have typed while the storage was asked.
     const unsaved = this.unsaved[id];
     this.keep(id, null);
+    this.left.set(id, { versionId: null });
     if (stored) this.around.drop(id);
     else this.around.changed();
     const undo = async (): Promise<{ type: 'back' } | NotStored> => {
@@ -233,6 +237,7 @@ export class ScriptWriting implements ScriptEditing {
     );
     if (result.type !== 'saved') return result;
     const { script } = result;
+    this.left.set(id, script);
     // What was typed meanwhile goes on from here.
     const now = this.unsaved[id];
     if (now) this.keep(id, now.source === text.source ? null : { source: now.source, basedOn: script.versionId });

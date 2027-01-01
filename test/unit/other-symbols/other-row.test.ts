@@ -76,6 +76,7 @@ function said({ symbol, ...changes }: Changes = {}): string | null {
   return `${row.always ? '!' : ''}${[row.label, ...row.values.map(({ text }) => text)].join(' ')}${row.note ? ` | ${row.note.kind}: ${row.note.text}` : ''}`;
 }
 
+const late = { ...ready.info, delayed: 900_000 };
 const later = { percent: null, without: 'begun later' } as const;
 
 test.each<[string, Changes]>([
@@ -95,6 +96,8 @@ test.each<[string, Changes]>([
   ['S&P 500 +20.00% 6.00 2026-03-10', { quote: { price: 6, from: at(10), newest: null } }],
   ['S&P 500 +20.00% 6.00 newest 7.00, 2026-03-15', { quote: { price: 6, from: null, newest: bar(at(15), 7) } }],
   ['!S&P 500 +20.00% 6.00 | error: Not live', { symbol: { live: false } }],
+  ['!S&P 500 +20.00% 6.00 | quiet: Delayed by 15 mins', { symbol: { info: late } }],
+  ['!S&P 500 +20.00% 6.00 | error: Not live · Delayed by 15 mins', { symbol: { info: late, live: false } }],
   ['S&P 500 +20.00% 6.00 USD', { currency: 'EUR' }],
   ['!S&P 500 No index 6.00', { percent: null, without: 'other', wanted: 'index' }],
   // In a pane of its own.

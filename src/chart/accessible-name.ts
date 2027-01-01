@@ -10,6 +10,7 @@ export interface Named {
   timezone?: string; // of the clock of the chart
   language?: Language;
   stale?: string; // the text for a price that is not live
+  delayed?: string; // and for one that comes late
 }
 
 /**
@@ -41,8 +42,8 @@ export class AccessibleName {
 
   show(named: Named): void {
     this.latest = named;
-    const { name, interval, price, timezone, language, stale } = named;
-    const rest = JSON.stringify([name, interval, stale, timezone, language?.locale]);
+    const { name, interval, price, timezone, language, stale, delayed } = named;
+    const rest = JSON.stringify([name, interval, stale, delayed, timezone, language?.locale]);
     if (this.holds && price && this.priced === rest) {
       return;
     }
@@ -67,14 +68,14 @@ export class AccessibleName {
     if (!this.latest) {
       return;
     }
-    const { name, interval, price, timezone, language, stale } = this.latest;
+    const { name, interval, price, timezone, language, stale, delayed } = this.latest;
     let text = price?.text;
-    // Not with a price that is not live: the time would make it look like a new one.
-    if (price?.text && !stale && this.holds) {
+    // Not with a price that is not live or comes late: the time would make it look like a new one.
+    if (price?.text && !stale && !delayed && this.holds) {
       const time = new Date(price.time).toLocaleTimeString(language?.locale, { timeZone: timezone });
       text = translate(language, '{price} at {time}', { price: price.text, time });
     }
-    const label = [name, translate(language, interval), text, stale].filter(Boolean).join(', ');
+    const label = [name, translate(language, interval), text, stale, delayed].filter(Boolean).join(', ');
     if (this.root.getAttribute('aria-label') !== label) {
       this.root.setAttribute('aria-label', label);
     }

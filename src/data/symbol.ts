@@ -1,5 +1,6 @@
 import { plain } from '../json.ts';
 import { ChartError, type Interval, type SymbolInfo, type TradingHours } from '../types.ts';
+import { readDelayed } from './delayed.ts';
 
 /** Returns null for usable symbol info, otherwise the reason. */
 export function checkSymbol(info: SymbolInfo): string | null {
@@ -34,11 +35,24 @@ export const notOffered = ({ id, intervals }: SymbolInfo, interval: Interval) =>
   new ChartError('interval-unavailable', `"${interval}" is not in the intervals of "${id}": ${intervals.join(', ')}`);
 
 /** For the chart, its modules and the page. The datafeed gets its own object back, and may write into that. */
-export function copySymbol({ id, name, tickSize, timezone, intervals, currency, hours }: SymbolInfo): SymbolInfo {
+export function copySymbol({
+  id,
+  name,
+  tickSize,
+  timezone,
+  intervals,
+  currency,
+  delayed,
+  hours,
+}: SymbolInfo): SymbolInfo {
   const copy: SymbolInfo = { id, name, tickSize, timezone, intervals: Object.freeze([...intervals]) };
   // Only a word in a row, so a wrong one is no reason to show no prices.
   if (typeof currency === 'string' && currency !== '') {
     copy.currency = currency;
+  }
+  const late = readDelayed(delayed);
+  if (late) {
+    copy.delayed = late;
   }
   const copied = copyHours(hours);
   if (copied) {

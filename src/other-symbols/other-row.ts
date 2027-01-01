@@ -1,3 +1,4 @@
+import { delayedText } from '../data/delayed.ts';
 import type { LegendRow, OtherSymbol } from '../module-types.ts';
 import { translate } from '../text.ts';
 import type { Match } from '../time/match.ts';
@@ -58,7 +59,7 @@ const error = (text: string): Note => ({ text, kind: 'error' });
 
 /** What is wrong with a symbol or still on its way. Nothing while all is as it should be. */
 export function notesOf(
-  { status, message, live }: Pick<OtherSymbol, 'status' | 'message' | 'live'>,
+  { info, status, message, live }: Pick<OtherSymbol, 'info' | 'status' | 'message' | 'live'>,
   missing: OtherSymbol['missing'],
   language: Language,
 ): readonly Note[] {
@@ -74,7 +75,12 @@ export function notesOf(
   }
   const waits =
     missing === 'failed' ? error(translate(language, 'Older prices are missing. Trying again')) : missing && loading;
-  return [...(waits ? [waits] : []), ...(live ? [] : [error(translate(language, 'Not live'))])];
+  const late = delayedText(info, language);
+  return [
+    ...(waits ? [waits] : []),
+    ...(live ? [] : [error(translate(language, 'Not live'))]),
+    ...(late ? [quiet(late)] : []),
+  ];
 }
 
 /** Null: there is nothing to say, and nobody wants to see it. */

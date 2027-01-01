@@ -29,3 +29,10 @@ test('another time zone is read out at once, while a new price alone waits', () 
   expect(show({ price: priceAt('103,00', '17:31:00') })).toBe('Acme, 1h, 102,50 at 02:30:05');
   expect(show({ price: priceAt('103,00', '17:31:00'), timezone: 'UTC' })).toBe('Acme, 1h, 103,00 at 17:31:00');
 });
+
+test('a delayed price is read out without the time of now, and a delay that ends at once', () => {
+  const { show } = focusedChart();
+  const price = priceAt('102,50', '17:30:05');
+  expect(show({ price, delayed: 'Delayed by 15 min' })).toBe('Acme, 1h, 102,50, Delayed by 15 min');
+  expect(show({ price })).toBe('Acme, 1h, 102,50 at 02:30:05');
+});

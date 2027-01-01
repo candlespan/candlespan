@@ -1,4 +1,5 @@
 import { LEFT, PADDING } from '../controls/legend-view.ts';
+import { delayedText } from '../data/delayed.ts';
 import type { LoaderState } from '../data/loader.ts';
 import { translate } from '../text.ts';
 import type { Bar, Language, SymbolInfo } from '../types.ts';
@@ -58,7 +59,7 @@ export function quotesOf(
   const quote = { ...about, format, bar, selected: bar !== last, language, time, fits };
   return {
     legend: quoteText(quote, options.legend),
-    name: { ...about, timezone, language, stale, price },
+    name: { ...about, timezone, language, stale, delayed: delayedText(symbol, language), price },
     quote,
     read: bar && last && isRead ? barReadout(quote, { symbol: options.symbol, bar, last, live }) : null,
   };

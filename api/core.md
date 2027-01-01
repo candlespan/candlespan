@@ -617,6 +617,7 @@ export interface SymbolInfo {
   timezone: string;
   intervals: readonly Interval[];
   currency?: string | undefined;
+  delayed?: number | boolean | 'end-of-day' | undefined;
   hours?: TradingHours | undefined;
 }
 export interface TakenInput {

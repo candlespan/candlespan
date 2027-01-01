@@ -1,6 +1,7 @@
 // Which instrument the datafeed is asked for, when several have the same short name.
 import { expect, test, vi } from 'vitest';
 import { fromTradingViewDatafeed, type ForeignSymbol } from '../../../src/tradingview.ts';
+import type { SymbolInfo } from '../../../src/types.ts';
 import { FakeForeignDatafeed } from '../../helpers/fake-foreign-datafeed.ts';
 
 const signal = new AbortController().signal;
@@ -53,16 +54,15 @@ test('the id is the ticker, else the full name, else the short name', async () =
   expect(await id({ full_name: '' })).toBe('AAPL');
 });
 
-test.each<[Partial<ForeignSymbol>, number]>([
-  [{ data_status: 'delayed_streaming', delay: 900 }, 1],
-  [{ data_status: 'endofday' }, 1],
-  [{ delay: 900 }, 1],
-  [{ delay: -1 }, 1],
-  [{ data_status: 'streaming', delay: 0 }, 0],
-  [{}, 0],
-])('prices that the datafeed calls delayed are told of once per symbol: %j', async (fields, warnings) => {
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  await twoCharts(() => fields);
-  expect(warn.mock.calls).toEqual(Array(warnings).fill([expect.stringContaining('"AAPL" are delayed')]));
-  warn.mockRestore();
+test.each<[Partial<ForeignSymbol>, SymbolInfo['delayed']]>([
+  [{ data_status: 'delayed_streaming', delay: 900 }, 900_000],
+  [{ data_status: 'delayed_streaming' }, true],
+  [{ data_status: 'endofday' }, 'end-of-day'],
+  [{ delay: 900 }, 900_000],
+  [{ delay: -1 }, 'end-of-day'],
+  [{ data_status: 'streaming', delay: 0 }, false],
+  [{}, false],
+])('the chart learns that the prices are delayed: %j', async (fields, delayed) => {
+  const { first } = await twoCharts(() => fields);
+  expect(first.symbol.delayed).toBe(delayed);
 });

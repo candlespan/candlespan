@@ -2,6 +2,7 @@ import { systemClock } from './clock.ts';
 import { element, setText } from './controls/element.ts';
 import { watchNarrow } from './controls/narrow.ts';
 import { isPlace, noPlace, type ControlPlace } from './controls/place.ts';
+import { delayedText } from './data/delayed.ts';
 import { CALL_LIMIT, inTime } from './data/time-limit.ts';
 import { withChanges } from './known-options.ts';
 import type { ChartModule } from './module-types.ts';
@@ -121,7 +122,9 @@ export function quote(options: QuoteOptions = {}): ChartModule<'quote', QuoteApi
         }
         setText(name, last ? text('Last') : '');
         setText(price, last?.text ?? '');
-        setText(stale, readout && !readout.live ? text('Not live') : '');
+        const isStale = readout && !readout.live;
+        const late = last ? delayedText(state.info, state.language) : '';
+        setText(stale, [isStale ? text('Not live') : '', late].filter(Boolean).join(' · '));
         const difference = last && base ? last.price - base.price : null;
         if (difference === null || !base) {
           return [change, day].forEach((part) => setText(part, ''));

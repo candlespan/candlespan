@@ -39,23 +39,32 @@ export function picture(options: PictureOptions = {}): ChartModule<'picture', Pi
       let state!: ChartState;
 
       /** `flawed`: what becomes of a logo that cannot be used. */
-      const take = async (flawed: (error: unknown) => void): Promise<Blob> => {
+      const take = async (flawed: (error: unknown) => void): Promise<{ blob: Blob; name: string }> => {
         const wanted = current.caption;
         const logo = wanted?.logo ? loadLogo(wanted.logo).catch((error: unknown) => (flawed(error), null)) : null;
+        logo?.catch(() => {}); // it can fail before somebody waits for it
         // What the page has just changed is in the next frame.
-        const [image] = await Promise.all([logo, inside && nextFrame(inside.picture)]);
+        await (inside && nextFrame(inside.picture));
         if (!inside) {
           throw new Error('picture: there is no chart to be seen');
         }
-        const caption = wanted && { text: captionOf(state, Date.now()), by: wanted.text ?? '', logo: image };
-        const canvas = compose(inside.dom, caption);
+        // All of one moment: the chart can show something else before the logo and the PNG are there.
+        const [about, now] = [state, Date.now()];
+        const { canvas, write } = compose(inside.dom, !!wanted);
+        if (wanted) {
+          write({ text: captionOf(about, now), by: wanted.text ?? '', logo: await logo });
+        }
         return new Promise((done, fail) =>
           canvas.toBlob(
-            (blob) => (blob ? done(blob) : fail(new Error('picture: the browser made no PNG of it'))),
+            (blob) =>
+              blob
+                ? done({ blob, name: fileName(about, now) })
+                : fail(new Error('picture: the browser made no PNG of it')),
             'image/png',
           ),
         );
       };
+      const blobOf = (taken: ReturnType<typeof take>) => taken.then(({ blob }) => blob);
       const copy = async (taken: Promise<Blob>) => {
         if (!canCopy()) {
           taken.catch(() => {});
@@ -64,9 +73,10 @@ export function picture(options: PictureOptions = {}): ChartModule<'picture', Pi
         // With the promise and not with its result: Safari forgets the press while the picture is made.
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': taken })]);
       };
-      const save = async (taken: Promise<Blob>) => {
-        const url = URL.createObjectURL(await taken);
-        const link = Object.assign(document.createElement('a'), { href: url, download: fileName(state, Date.now()) });
+      const save = async (taken: ReturnType<typeof take>) => {
+        const { blob, name } = await taken;
+        const url = URL.createObjectURL(blob);
+        const link = Object.assign(document.createElement('a'), { href: url, download: name });
         link.click();
         systemClock.after(60_000, () => URL.revokeObjectURL(url));
       };
@@ -79,7 +89,7 @@ export function picture(options: PictureOptions = {}): ChartModule<'picture', Pi
 
       const controls = pictureControls(
         chart,
-        { copy: () => copy(lenient()), save: () => save(lenient()) },
+        { copy: () => copy(blobOf(lenient())), save: () => save(lenient()) },
         systemClock,
       );
       lookInside(chart, (given) => void (inside = given));
@@ -89,8 +99,8 @@ export function picture(options: PictureOptions = {}): ChartModule<'picture', Pi
       });
       return {
         api: {
-          take: strict,
-          copy: () => copy(strict()),
+          take: () => blobOf(strict()),
+          copy: () => copy(blobOf(strict())),
           save: () => save(strict()),
           update(changes) {
             current = withOptions(current.options, changes);

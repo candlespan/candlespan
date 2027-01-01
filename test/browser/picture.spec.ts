@@ -190,6 +190,47 @@ test('the caption is a line below, with a logo that the page may read', async ({
   ).toBe(seen);
 });
 
+test('another symbol while the logo loads: the picture and its name are of the moment of the press', async ({
+  page,
+}) => {
+  let send = () => {};
+  const asked = new Promise<void>((resolve) => {
+    void page.route('https://logos.example/**', (route) => {
+      send = () =>
+        void route.fulfill({
+          headers: { 'access-control-allow-origin': '*' },
+          contentType: 'image/svg+xml',
+          body: '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>',
+        });
+      resolve();
+    });
+  });
+  await mountPicture(page);
+  const pixels = (picture?: string) =>
+    page.evaluate(async (picture) => {
+      const blob = picture ? await (await fetch(picture)).blob() : await window.picture.take();
+      const image = await createImageBitmap(blob);
+      const context = new OffscreenCanvas(image.width, 400).getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      const { data } = context.getImageData(0, 0, image.width, 400);
+      return [...new Uint8Array(await crypto.subtle.digest('SHA-256', data))].join();
+    }, picture);
+  const before = await pixels();
+  await page.evaluate(() => window.picture.update({ caption: { logo: 'https://logos.example/broker.svg' } }));
+  const waiting = page.waitForEvent('download');
+  await page.evaluate(() => void window.picture.save());
+  await asked;
+  await nextFrame(page);
+  await nextFrame(page);
+  await page.evaluate(() => window.chart.chart.update({ symbol: 'ZETA' }));
+  await expect(page.locator('[data-part=legend]')).toContainText('ZETA');
+  send();
+  const download = await waiting;
+  expect(download.suggestedFilename()).toMatch(/^AAPL-1D-/);
+  const file = await readFile(await download.path());
+  expect(await pixels(`data:image/png;base64,${file.toString('base64')}`)).toBe(before);
+});
+
 test('a logo that its server lets nobody read is told to the page, and a trader gets the picture without it', async ({
   page,
 }) => {

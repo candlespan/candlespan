@@ -24,6 +24,16 @@ test.each([
   expect(readDrawings([{ ...GOOD, key: 'b', ...broken }, GOOD])).toEqual([GOOD]);
 });
 
+test('of the favorites those without a name are left out, and one of a tool that nobody has here stays', () => {
+  const { read, default: none } = drawings({ available: [trendLine] }).settings!.favorites;
+  expect(none).toEqual([]);
+  expect(read([{ key: 'trend-line' }, { key: 'acme/zone' }, { key: 5 }, null, 'ray', { key: '' }])).toEqual([
+    { key: 'trend-line' },
+    { key: 'acme/zone' },
+  ]);
+  expect(() => read('trend-line')).toThrow('needs a list such as [{ key: "trend-line" }]');
+});
+
 test.each([1, -1])(
   'one near the end of what a date can hold (%s) can be written on every clock, or is left out',
   (way) => {

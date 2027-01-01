@@ -161,6 +161,7 @@ const DYNAMIC = [
   'drawings/controls.ts: text(name)',
   'drawings/controls.ts: text(name)',
   'drawings/controls.ts: text(name)',
+  'drawings/controls.ts: text(name)',
   'drawings/controls.ts: text(on.name)',
   // A text in the plot, which its module has translated.
   'drawings/chart/layer.ts: text(x, y, text, { color: this.clear',

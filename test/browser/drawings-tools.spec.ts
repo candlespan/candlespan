@@ -34,7 +34,7 @@ test('the menu has the groups as headings', async ({ page }) => {
   const groups = await menu
     .getByRole('group')
     .evaluateAll((all) =>
-      all.map((group) => [group.firstElementChild!.textContent, group.querySelectorAll('button').length]),
+      all.map((group) => [group.firstElementChild!.textContent, group.querySelectorAll('[role=menuitemradio]').length]),
     );
   expect(groups).toEqual([
     ['Lines', 9],

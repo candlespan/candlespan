@@ -16,6 +16,15 @@ export function isKeyed(value: unknown): value is readonly Keyed[] {
   return keys.size === value.length && [...keys].every((key) => typeof key === 'string');
 }
 
+/** With an entry for `key`, or without the one that is there: a press on a star. */
+export const switched = <Key extends string>(
+  all: readonly { readonly key: Key }[],
+  key: Key,
+): readonly { readonly key: Key }[] => {
+  const others = all.filter((each) => each.key !== key);
+  return others.length < all.length ? others : [...all, { key }];
+};
+
 export interface WithId {
   readonly id: string;
   readonly key?: string | undefined;

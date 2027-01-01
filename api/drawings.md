@@ -58,6 +58,9 @@ export interface DrawingSettings {
   magnet: boolean;
   keep: boolean;
   folded: boolean;
+  favorites: readonly {
+    readonly key: string;
+  }[];
 }
 export type DrawingStart = Pick<StoredDrawing, 'inputs' | 'from' | 'upTo'>;
 export type DrawingStarts = Readonly<Record<string, DrawingStart>>;

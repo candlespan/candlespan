@@ -1,6 +1,6 @@
 {
   "name": "@candlespan/angular",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Angular candlestick chart component for live financial charts and stock charts, drawn with WebGL. No price causes change detection.",
   "keywords": [
     "candlespan",
@@ -40,6 +40,6 @@
   ],
   "peerDependencies": {
     "@angular/core": "^20.0.0 || ^21.0.0 || ^22.0.0",
-    "@candlespan/core": "0.1.5"
+    "@candlespan/core": "0.1.6"
   }
 }

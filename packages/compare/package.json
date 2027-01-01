@@ -1,6 +1,6 @@
 {
   "name": "@candlespan/compare",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Compare symbols on a Candlespan candlestick chart: in percent, as an index or in panes of their own.",
   "keywords": [
     "candlespan",
@@ -35,6 +35,6 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.5"
+    "@candlespan/core": "0.1.6"
   }
 }

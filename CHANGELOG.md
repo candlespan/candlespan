@@ -5,6 +5,46 @@ They follow [semver](https://semver.org): before 1.0 the second number goes up w
 change, as from 0.1 to 0.2, and the third one for what only fixes or adds. Each such change is listed
 here, with what to write in place of the old one.
 
+## 0.1.6
+
+Three things of your page can behave in another way:
+
+- `controls: false` of the settings and of the events also takes their item out of the context menu. Your own button calls their `open(button)`
+- `view.times.set` throws for times that end before they begin. Until now it took them without a word
+- code that calls `shapes` of a drawing tool by itself, such as a test of your own tool, has to pass `number` too. A tool that only the
+  chart calls needs no change
+
+New:
+
+- 12 more [drawing tools](https://candlespan.com/docs/drawings/): ellipse, path, curve, brush, time range, cyclic lines, channel, fan and
+  time zones of Fibonacci, price label, and an arrow up and down. A rectangle can go on to the right as a zone, with words and a middle line
+- drawings: a tool with a star has a button of its own in the bar, "Lock all" locks all of them, "Show from" hides one on shorter
+  intervals, and "Hide all" stays on when a new one is drawn
+- a tool of your own can have as many points as the trader likes (`maxPoints`), be drawn by hand (`freehand`), fill more than four corners,
+  and write numbers in the language of the chart (`number`)
+- upcoming events stay in the list for a trader who looks far back. A source on your server gets a second request for them then
+
+Fixed:
+
+- saved layouts: a tab with the old version of your page never writes over what the new one has stored, and its menu says so. What was
+  taken back after a lost answer stays taken back, an old change in a full browser does not count over a later one, and two new tabs make
+  one first layout together
+- saved layouts: "Earlier versions" that come late do not open over another layout, where they could bring back the wrong one
+- alerts of the browser: one that was moved while the browser could not store it fires at its new price, and after the data were cleared a
+  new one counts at once. A new alert is not mistaken for another one that a phone has made at the same time
+- a time that no date can hold, or a refusal of your server without a text, no longer breaks layouts, alerts or the script editor
+- built intervals and reconnects: late history is noticed, and live bars that come later than the history keep the chart live. A datafeed
+  that ignores `before` is an error
+- a TradingView server that stops right before the last bar of a session is asked for the rest
+- scripts of traders: an `import()` cannot hide behind the end of a comment, and a change back to the text of the example is kept after a
+  reload
+- "1,500" in a field for a number asks which number it is, and was 1.5 until now. The wide digits of a Japanese keyboard are read
+- `view.times.set` and `goTo` answer `false` at once while the symbol cannot be loaded. Until now their promise never ended
+- the picture of the chart, its caption and the name of its file are of one moment, also when the logo is slow or the symbol changes
+- the open list "More" follows its buttons, so one that is disabled meanwhile cannot be pressed
+- times: places in the future stay right after a change of the clocks, weeks can begin on Sunday, and the first of January has its own year
+- smaller fixes in drawings, compare, the settings and the guides
+
 ## 0.1.5
 
 - 12 new [drawing tools](https://candlespan.com/docs/drawings/): long and short position, Fibonacci extension, pitchfork, horizontal ray,

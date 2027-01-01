@@ -1,6 +1,6 @@
 {
   "name": "@candlespan/core",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Open source WebGL candlestick chart library: fast financial charts and stock charts for trading platforms, in TypeScript.",
   "keywords": [
     "candlespan",

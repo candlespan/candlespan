@@ -1,6 +1,6 @@
 {
   "name": "@candlespan/market-info",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Market status and trading hours for Candlespan charts: open, closed or halted, and rows of your own.",
   "keywords": [
     "candlespan",
@@ -35,6 +35,6 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.5"
+    "@candlespan/core": "0.1.6"
   }
 }

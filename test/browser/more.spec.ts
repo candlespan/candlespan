@@ -129,6 +129,22 @@ test.describe('on a phone', () => {
     await expect(more(page)).toBeFocused();
   });
 
+  test('a button that is disabled while the list is open cannot be pressed in it', async ({ page }) => {
+    await mount(page);
+    const disable = (disabled: boolean) =>
+      page.evaluate((disabled) => (window.chart.chart.modules as any).help.update({ disabled }), disabled);
+    await more(page).tap();
+    await disable(true);
+    await expect(item(page, 'Help')).toBeDisabled();
+    await item(page, 'Help').tap({ force: true });
+    const pressed = () => page.evaluate(() => (window as unknown as { pressed: string[] }).pressed);
+    expect(await pressed()).toEqual([]);
+    await disable(false);
+    await item(page, 'Help').tap();
+    expect(await pressed()).toEqual(['Help']);
+    expect(await errors(page)).toEqual([]);
+  });
+
   test('a second press on "More" closes what stands in its place', async ({ page }) => {
     await mount(page);
     for (const [name, role] of [

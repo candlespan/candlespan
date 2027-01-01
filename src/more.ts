@@ -5,7 +5,7 @@ import { DOTS, icon } from './controls/icons.ts';
 import { openMenu, type MenuItem, type OpenMenu } from './controls/menu.ts';
 import type { MenuOpener } from './controls/menu-button.ts';
 import { fromButton } from './controls/popup.ts';
-import { setState } from './controls/state.ts';
+import { CHANGED, setState } from './controls/state.ts';
 import type { ChartModule } from './module-types.ts';
 
 export type { ChartModule } from './module-types.ts';
@@ -43,6 +43,7 @@ export function more(): ChartModule<'more'> {
             choice: pressed === undefined ? undefined : { is: 'toggle', on: pressed },
           };
         });
+      const draw = () => open?.setContent({ name: text('More'), items: items() });
       const at: MenuOpener = {
         host: root,
         place: (width) => fromButton(width, opener),
@@ -50,6 +51,7 @@ export function more(): ChartModule<'more'> {
         back: { label: '', open: () => show() },
       };
       const show = () => {
+        const hears = new AbortController();
         open = openMenu(
           root,
           { ...at.place(WIDTH), zIndex: '2' },
@@ -58,6 +60,7 @@ export function more(): ChartModule<'more'> {
             pick: (key) => folded[Number(key)]?.press({ ...at, back: { label: text('Back'), open: show } }),
             close(hadFocus) {
               open = undefined;
+              hears.abort();
               setState(opener, 'aria-expanded', false);
               if (hadFocus) {
                 at.focus();
@@ -65,6 +68,10 @@ export function more(): ChartModule<'more'> {
             },
           },
         );
+        // One that is disabled now must not be pressed in the list either.
+        for (const { element } of taken) {
+          element.addEventListener(CHANGED, draw, { signal: hears.signal });
+        }
         setState(opener, 'aria-expanded', true);
       };
       opener.addEventListener('click', () => {
@@ -170,7 +177,7 @@ export function more(): ChartModule<'more'> {
       watch(() => {
         nameButton(opener, text('More'));
         // What they say can be another text now, once their modules have heard of it too.
-        queueMicrotask(() => open?.setContent({ name: text('More'), items: items() }));
+        queueMicrotask(draw);
       });
       return () => {
         open?.close();

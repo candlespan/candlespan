@@ -62,7 +62,6 @@ What your datafeed and its server have to do:
 Limits:
 
 - These datafeeds have no disconnect signal, so while a connection is dead the chart shows its last price as a live one. When live bars come back after a [longer pause](datafeed.md#rules), it says "Not live" while it fills the [gap](datafeed.md#gaps). What was missed in a short pause, such as 5 seconds, stays missing. So call the reset callback each time your connection is back.
-- Delayed prices look like live ones. The chart cannot say that a symbol is delayed or has only prices of the end of the day (`data_status`, `delay`), so tell your traders next to the chart. The console says it once per symbol.
 - A slow clock is noticed only by a bar that has opened between its time and the end of the first window. On `1s` that window reaches 1000 seconds ahead, and 100 when the chart fills a [gap](datafeed.md#gaps). If nothing has traded in it, or in one of the next windows, for example over a weekend, the page ends too early and no error says so. The same happens until the next live bar when a server stops at its own limit just at the time of the slow clock. A clock that is further behind than 20 more requests reach is an error: about 10 hours on `1s`, 27 days on `1m`, and less when the server stops at a limit.
 - A `subscribeBars` that throws is reported and [called again](datafeed.md#rules). One that is `async` and rejects is not: the chart stays "Not live" until it loads again, and only the console has the reason.
 - Some servers answer from the start of a window and stop at their own limit. So when an answer ends before its window does, the adapter asks for the rest, from the last bar on, until nothing newer comes. If 20 more requests are not enough, the page fails. Where nothing has traded at the end of a window, for example at night, this costs one request. The newest page of days, weeks and months costs it too, unless its last bar has begun just now: the next one can begin earlier than its date.
@@ -74,6 +73,7 @@ Limits:
 - A datafeed that ignores `from` and `to` shows only its first page, and no error says so: a right answer at the start of history can look the same.
 - Bars before 1970 need a datafeed that honors `countBack`.
 - Of the prices only `minmov` and `pricescale` are read, not `fractional`, `minmove2` or a variable tick size. Write such prices with [`priceAxis.format`](options.md#look-and-input).
+- **Delayed prices:** the chart says by how much they are late. It reads `delay` and `data_status` once for each symbol.
 - **Trading hours** come from `session`, `corrections` and `session_holidays`, for market info and for a VWAP that begins with the session. Without `session_holidays` nobody has told the holidays, and `corrections` alone are not taken for them. Hours that the chart cannot say, such as a session that starts and ends on the evening before, are left out as a whole.
 - A wrapper around the adapter must pass the same `SymbolInfo` object to `getBars` and `subscribeBars`. With a copy, a built interval fails to subscribe. Make the wrapper with a spread, `{ ...adapter, getBars }`: any other one has only 60 seconds for a whole page.
 

@@ -51,11 +51,6 @@ export function fromTradingViewDatafeed(
       if (!id) {
         throw new Error(`Symbol "${name}" has neither ticker nor name`);
       }
-      if (symbol.delay || symbol.data_status === 'delayed_streaming' || symbol.data_status === 'endofday') {
-        warn(
-          `candlespan: prices of "${id}" are delayed or of the end of the day, but the chart cannot say so and shows them as live`,
-        );
-      }
       const resolutions = symbol.supported_resolutions ?? config?.supported_resolutions ?? [];
       const feeds = offeredFeeds(id, symbol, resolutions, served, builtIntervals, warn);
       const info: SymbolInfo = {
@@ -64,6 +59,7 @@ export function fromTradingViewDatafeed(
         tickSize: symbol.minmov / symbol.pricescale,
         timezone: symbol.timezone,
         intervals: [...feeds.keys()],
+        delayed: delayOf(symbol),
       };
       const hours = tradingHours(symbol);
       if (hours) {
@@ -82,4 +78,12 @@ export function fromTradingViewDatafeed(
     },
   };
   return datafeed;
+}
+
+/** Their `delay` is in seconds, and -1 stands for prices of the end of the day. */
+function delayOf({ data_status: status, delay }: ForeignSymbol): SymbolInfo['delayed'] {
+  if (status === 'endofday' || delay === -1) {
+    return 'end-of-day';
+  }
+  return delay ? delay * 1000 : status === 'delayed_streaming';
 }

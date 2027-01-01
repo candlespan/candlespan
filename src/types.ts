@@ -439,6 +439,11 @@ export interface SymbolInfo {
   intervals: readonly Interval[];
   /** ISO 4217, for a word in the row of a compared symbol. Nothing is converted. */
   currency?: string | undefined;
+  /**
+   * That the prices come late: by how many milliseconds, `true` if nobody knows, or `'end-of-day'`. The chart says it next to them.
+   * `live` still tells of the connection alone.
+   */
+  delayed?: number | boolean | 'end-of-day' | undefined;
   /** When it has bars. The chart itself does without them, a module can show them. */
   hours?: TradingHours | undefined;
 }

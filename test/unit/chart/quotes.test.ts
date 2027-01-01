@@ -59,6 +59,11 @@ test('nothing is read out for nobody, and an old price says that it is one', () 
   expect([old.name.stale, old.read!.live]).toEqual(['Not live', false]);
 });
 
+test('a delay stands in the name, and the prices are live all the same', () => {
+  const late = quotesOf(chart({ symbol: { ...symbol, delayed: 900_000 } }), null);
+  expect([late.name.delayed, late.name.stale, late.read!.live]).toEqual(['Delayed by 15 min', '', true]);
+});
+
 test('whether a text fits is measured in bold with every digit alike, and the font stays', () => {
   const measureText = vi.fn((text: string) => ({ width: 10 * text.length }) as TextMetrics);
   const overlay = { font: '11px serif', measureText };

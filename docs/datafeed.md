@@ -58,6 +58,11 @@ Prices that are finer than `tickSize` are rounded in the legend, on the axis and
 under the crosshair. So `tickSize` has to fit the finest bar: history that is
 adjusted for splits can be finer than the prices of today.
 
+**If your prices are delayed, say so with `delayed`:** the milliseconds that they are behind, `true` when you do not
+know how many, or `'end-of-day'`. The chart then says "Delayed by 15 min" next to them, and so do the
+[quote](quote.md), a [compared symbol](compare.md) and the `notices` of [`onReadout`](#the-last-price-for-your-page).
+`live` still tells of the connection alone. [Alerts](alerts.md) judge the prices when they come, so they fire as late.
+
 The [volume module](volume.md) draws the `volume` of a `Bar`. `closed: true` says
 that nothing of this bar changes any more. Without it a bar counts as closed when
 the next one has begun. The chart draws nothing by it. It is for a study that is

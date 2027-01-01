@@ -26,18 +26,21 @@ export const legendRowsOf = (all: readonly PaneRows[], legend: ChartConfig['lege
   all.map((pane) => ({ ...pane, rows: pane.rows.filter(({ always }) => always || (legend && legend.modules)) }));
 
 /**
- * That the shapes are no prices of the bars, whose numbers stand next to it, what the scale is, and whose clock it is.
+ * That the prices come late, that the shapes are no prices of the bars, whose numbers stand next to it, what the scale is,
+ * and whose clock it is.
  * `change`: in percent, of the bar in the legend. It stands behind the words that say since when.
  */
 export function notesOf(
   type: ChartType | undefined,
   scale: ScaleInUse,
   zone: string | null,
+  late: string,
   about: ScaleAbout,
   change?: string,
 ): Note[] {
   const ofScale = scaleNote(scale, about);
   const notes = [
+    late ? { label: late } : null,
     type?.derived ? { label: translate(about.language, type.name) } : null,
     ofScale && { ...ofScale, value: change },
     zone === null ? null : { label: zone },

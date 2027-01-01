@@ -1,6 +1,7 @@
 import { BarSnapshot } from '../bar-snapshot.ts';
 import { focusedIn } from '../controls/element.ts';
 import type { LegendLook, PaneRows } from '../controls/legend-view.ts';
+import { delayedText } from '../data/delayed.ts';
 import { ModuleFailure } from '../host/attached-module.ts';
 import type { CrosshairAt, Layer } from '../module-types.ts';
 import { isThrown, reasonOf } from '../reason-of.ts';
@@ -376,7 +377,8 @@ export class ChartPicture implements Drawable {
     const isShown = () => withoutModules || this.chart.scenery().panes[0]!.type === type;
     // The scale is the drawn one, also when a module sets it again in every frame. The page can have written its date.
     const zone = zoneNote(scenery.page.timezone, options.timezone, symbol?.timezone);
-    const notes = layout.visible ? notesOf(isShown() ? type : undefined, layout.scale, zone, look, change) : [];
+    const late = delayedText(symbol, language);
+    const notes = layout.visible ? notesOf(isShown() ? type : undefined, layout.scale, zone, late, look, change) : [];
 
     // One that changed the symbol has emptied the chart, set its texts and asked for a frame, but the rest of this one
     // still drew the old bars. A reload keeps its bars, and so its picture.

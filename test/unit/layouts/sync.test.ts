@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { LayoutBook } from '../../../src/layouts/book.ts';
 import { applyLayouts } from '../../../src/layouts/rules.ts';
 import type { LayoutRow, LayoutStorage } from '../../../src/layouts/types.ts';
 import {
@@ -120,6 +121,89 @@ test('an answer that was lost: what the trader has taken back meanwhile stays ta
     0.2,
     'saved',
   ]);
+});
+
+test('what was taken back after a lost answer stays taken back, also when another device has changed something else since', async () => {
+  const server = layoutServer();
+  const desk = device(server);
+  const atDesk = desk.chart('main');
+  atDesk.set(volume(0.2));
+  await desk.after(1000);
+  const phone = device(server);
+  await phone.store.ready();
+  const onPhone = phone.chart('main');
+  server.on.loses = 'answer';
+  atDesk.set(volume(0.4));
+  await desk.store.flush();
+  atDesk.set(volume(0.2));
+  server.on.loses = null;
+  await phone.store.flush();
+  onPhone.set({ layout: { levels: { width: 5 } } });
+  await phone.store.flush();
+  await desk.after(30_000);
+  expect(stored(server)).toEqual([{ volume: { height: 0.2 }, levels: { width: 5 } }]);
+  expect(heightOf(atDesk)).toBe(0.2);
+});
+
+test('a drawing that was deleted and brought back keeps the change of another device, if the request with the deletion was lost', async () => {
+  const drawn = (...all: object[]) => ({ person: { drawings: { all } } }) as never;
+  const [a, b, c] = [{ key: 'a', price: 10 }, { key: 'b' }, { key: 'c' }];
+  const changed = { key: 'a', price: 20 };
+  // `answer`: the server has it, so the deletion was there before the change of the other one. `rest`: what the deletion leaves.
+  for (const [loses, before, rest, atPhone, expected] of [
+    ['request', [a, b], [b], [changed, b], [changed, b]],
+    ['request', [a, b], [b], [a, b, c], [a, b, c]],
+    ['answer', [a, b], [b], [b, c], [a, b, c]],
+    // Two were deleted, and the other device has deleted one of them itself.
+    ['request', [a, b, c], [c], [changed, c], [changed, c]],
+    // Two were deleted, and the other device has brought one of them back.
+    ['answer', [a, b, c], [c], [changed, c], [changed, b, c]],
+  ] as const) {
+    const server = layoutServer();
+    const desk = device(server);
+    const atDesk = desk.chart('main');
+    atDesk.set(drawn(...before));
+    await desk.after(1000);
+    server.on.loses = loses;
+    atDesk.set(drawn(...rest));
+    await desk.store.flush();
+    server.on.loses = null;
+    const phone = device(server);
+    await phone.store.ready();
+    phone.chart('main').set(drawn(...atPhone));
+    await phone.store.flush();
+    atDesk.set(drawn(...before));
+    await desk.store.flush();
+    expect([loses, server.rows.get('person')!.value]).toMatchObject([
+      loses,
+      { settings: { drawings: { all: expected } } },
+    ]);
+  }
+});
+
+test('of several that were sent without an answer each one that is among what the server has counts as arrived', () => {
+  const of = (name: string, page: number) => ({ version: 1, name, charts: {}, page });
+  const removed = null;
+  for (const [sent, now, there, expected] of [
+    // Renamed, and back again. The first request has arrived, the second one has not.
+    [[of('B', 1), of('A', 1)], of('A', 1), of('B', 2), of('A', 2)],
+    // None of them has: the name is from another device.
+    [[of('B', 1)], of('A', 1), of('C', 2), of('C', 2)],
+    // Two changes, each with a request of its own.
+    [[of('B', 1), of('B', 3)], of('A', 1), of('B', 3), of('A', 1)],
+    // Removed and brought back. Whether that request has arrived nobody knows, and what another device has changed stays.
+    [[removed], of('A', 1), of('B', 2), of('B', 2)],
+  ] as const) {
+    const book = new LayoutBook(browserHere().tab().all, () => 1);
+    book.take({ id: 'a', rev: 1, value: of('A', 1), at: 1 }, null);
+    for (const each of sent) {
+      book.put('a', each);
+      book.sending(book.row('a')!);
+    }
+    book.put('a', now);
+    book.takeAll([{ id: 'a', rev: 3, value: there, at: 2 }], book.rows);
+    expect([sent, book.row('a')!.value]).toEqual([sent, expected]);
+  }
 });
 
 test('a save that never ends: after 15 s it counts as lost', async () => {

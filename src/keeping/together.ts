@@ -119,3 +119,24 @@ export function layoutTogether(before: unknown, mine: unknown, theirs: unknown):
     ...(ownValue(mine, 'settings') !== undefined && { settings: settings ?? {} }),
   };
 }
+
+/**
+ * `before` without the entries of its lists that `sent` has taken out and `now` still has. In `layoutTogether` an entry stays that another
+ * one has changed, so there it would look as if the removal had arrived.
+ */
+export function withoutKept(before: unknown, sent: unknown, now: unknown): unknown {
+  const [was, has, there] = [entriesOf(before), entriesOf(sent), entriesOf(now)];
+  if (was && has && there) {
+    const [left, kept] = [has, there].map((all) => new Set(all.map(({ key }) => key))) as [Set<string>, Set<string>];
+    const rest = was.filter(({ key }) => left.has(key) || !kept.has(key));
+    return rest.length < was.length ? rest : before;
+  }
+  return isNamed(before)
+    ? Object.fromEntries(
+        Object.keys(before).map((name) => [
+          name,
+          withoutKept(ownValue(before, name), ownValue(sent, name), ownValue(now, name)),
+        ]),
+      )
+    : before;
+}

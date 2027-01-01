@@ -1,5 +1,5 @@
 import { sameJson } from '../json.ts';
-import { layoutTogether } from '../keeping/together.ts';
+import { layoutTogether, withoutKept } from '../keeping/together.ts';
 import { isObject } from '../tell-page.ts';
 import { isTime } from '../time/is-time.ts';
 import { asSent, baseOf, isUnsent, LIGHTER, PERSON, rowsTogether, sentOf, type Row } from './row.ts';
@@ -374,16 +374,28 @@ export class LayoutBook {
     // The oldest first: what was sent before this was asked, and then what has been since.
     const sent = [...(asked ? sentOf(asked) : []), ...sentOf(there)];
     const hasArrived = sent.some((each) => sameJson(each, value));
-    const base = hasArrived ? value : there.rev === undefined ? sent[0] : baseOf(there);
+    // One whose changes are all there has arrived, also when another browser has put something beside them since. Only what is something else by now
+    // was changed after that. For a layout that was removed nothing says so.
+    const from = there.rev === undefined ? NOTHING : baseOf(there);
+    // Unless one is what the storage has: then the very next number belongs to a request of another browser, so none of here has arrived.
+    const isNext = there.rev !== undefined && rev === there.rev + 1;
+    const within = (isNext ? [] : sent).flatMap((each) => {
+      const before = withoutKept(from, each, value);
+      return each !== null && sameJson(layoutTogether(before, each, value), value) ? { each, before } : [];
+    });
+    const base = hasArrived
+      ? value
+      : there.rev === undefined && !within.length
+        ? sent[0]
+        : within.reduce((known, { each, before }) => layoutTogether(before, each, known), from);
     // Only this id is the same in every browser. For what both have the storage counts, or a phone from last year would bring back its time zone.
     const isOfOthers = id === PERSON && there.rev === undefined && !hasArrived;
-    // Unless something that was sent is there, beside what another browser has put there since: then only the changes after it are of here,
-    // and for those that were sent too the storage counts again.
-    const within = isOfOthers ? sent.filter((each) => sameJson(layoutTogether(NOTHING, each, value), value)) : [];
+    // Then, if something that was sent is there beside what another browser has put there, only the changes after it are of here, and for those
+    // that were sent too the storage counts again.
     const together = !isOfOthers
       ? layoutTogether(base, there.value, value)
       : within.length
-        ? layoutTogether(sent.at(-1), there.value, layoutTogether(within.at(-1), value, sent.at(-1)))
+        ? layoutTogether(sent.at(-1), there.value, layoutTogether(within.at(-1)!.each, value, sent.at(-1)))
         : layoutTogether(NOTHING, value, there.value);
     const isSame = sameJson(together, value);
     this.write(id, {

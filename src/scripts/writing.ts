@@ -293,6 +293,7 @@ export class ScriptWriting implements ScriptEditing {
       return result;
     }
     const { script } = result;
+    this.examples.delete(id); // what is stored counts now, and the text of the example is a change of it
     this.left.set(id, script);
     // What was typed meanwhile goes on from here.
     const now = this.unsaved[id];

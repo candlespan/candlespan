@@ -59,6 +59,7 @@ export function openList(
     padding: '8px 14px 12px',
     position: 'sticky',
     bottom: '0',
+    background: 'var(--candlespan-popover)', // the rows go below it
   });
   const rows = new Map<string, Row>();
 

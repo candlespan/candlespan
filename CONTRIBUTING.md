@@ -89,13 +89,14 @@ Tests check many of these.
 
 Only the maintainer can.
 
-1. Open a pull request with what `npm run raise -- 0.1.4` writes, and with the part `## 0.1.4` in `CHANGELOG.md`. Merge it.
-2. In Actions, Release, press "Run workflow". It runs CI again, publishes all packages to npm, makes the tag and the release on GitHub,
-   and opens a pull request in [candlespan-docs](https://github.com/candlespan/candlespan-docs). That one merges itself when its checks are
-   green, and then the website goes online.
+Open a pull request with what `npm run raise -- 0.1.4` writes, and with the part `## 0.1.4` in `CHANGELOG.md`. **Its merge is the
+release**: the workflow Release starts by itself when the version on `main` has changed. It runs CI again, publishes all packages to npm,
+makes the tag and the release on GitHub, and opens a pull request in [candlespan-docs](https://github.com/candlespan/candlespan-docs).
+That one merges itself when its checks are green, and then the website goes online.
 
 If a job fails, choose "Re-run failed jobs": what is on npm already is left out. If the checks of the website fail, for example because a
-new guide is missing in its `pages.ts`, push the fix to the branch of that pull request.
+new guide is missing in its `pages.ts`, push the fix to the branch of that pull request. If the release needs a fix in this
+repository first, merge the fix and press "Run workflow" in Actions, Release.
 
 ## License of what you send
 

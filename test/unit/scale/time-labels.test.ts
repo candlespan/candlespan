@@ -69,6 +69,12 @@ describe('time labels', () => {
     expect(labels(bars, '1D', 100, NY, 2)).toEqual(['5']);
   });
 
+  it('has the year at the first bar of all if bars of months begin with a January', () => {
+    const months = (first: number) => barsAt([0, 3, 6, 9, 12].map((i) => utc(2005, first + i, 1)));
+    expect(labels(months(0), '3M', 100)).toEqual(['2005', 'Apr', 'Jul', 'Oct', '2006']);
+    expect(labels(months(3), '3M', 100)).toEqual(['Apr', 'Jul', 'Oct', '2006', 'Apr']);
+  });
+
   it('places the heavier label first', () => {
     const days = [29, 30, 31].map((d) => utc(2026, 11, d));
     days.push(utc(2027, 0, 4));

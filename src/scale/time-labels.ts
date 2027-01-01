@@ -115,7 +115,9 @@ export function timeTicks(
     let previous = first > 0 ? toZoned(bars.at(first - 1)!.time, zone) : undefined;
     for (let i = 0; i < count; i++) {
       const time = (times[i] = toZoned(bars.at(first + i)!.time, zone));
-      weights[i] = previous === undefined ? base : Math.max(base, weightOf(previous, time));
+      // The first bar of all begins its year if it is a January.
+      const begins = previous ?? (base === MONTH && new Date(time).getUTCMonth() === 0 ? time - 1 : undefined);
+      weights[i] = begins === undefined ? base : Math.max(base, weightOf(begins, time));
       previous = time;
     }
     let cutBefore = first === 0;

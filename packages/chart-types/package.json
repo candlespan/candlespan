@@ -1,6 +1,6 @@
 {
   "name": "@candlespan/chart-types",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Bars, lines, areas, Heikin Ashi and other chart types for Candlespan charts, and logarithmic, percent and index scales.",
   "keywords": [
     "candlespan",
@@ -38,6 +38,6 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.6"
+    "@candlespan/core": "0.1.7"
   }
 }

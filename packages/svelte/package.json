@@ -1,6 +1,6 @@
 {
   "name": "@candlespan/svelte",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Candlespan charts as a Svelte attachment: candlestick charts for trading and finance. No price goes through Svelte.",
   "keywords": [
     "candlespan",
@@ -39,7 +39,7 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.6",
+    "@candlespan/core": "0.1.7",
     "svelte": "^5.32.0"
   }
 }

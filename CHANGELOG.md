@@ -5,6 +5,26 @@ They follow [semver](https://semver.org): before 1.0 the second number goes up w
 change, as from 0.1 to 0.2, and the third one for what only fixes or adds. Each such change is listed
 here, with what to write in place of the old one.
 
+## 0.1.7
+
+A chart with the TradingView adapter now says by itself that prices are delayed, where `delay` or `data_status` of the symbol say so. The
+warning in the console is gone. If your page has such a note of its own, traders see both.
+
+New:
+
+- delayed prices are marked: a [datafeed](https://candlespan.com/docs/datafeed/) says with `delayed` of a symbol how many milliseconds its
+  prices are behind, `true` when it does not know, or `'end-of-day'`. "Delayed by 15 min" then stands in the legend, in the module `quote`,
+  in the row of a compared symbol, in the name for a screen reader, and in `notices` of `onReadout`. `live` still tells of the connection
+  alone, and [alerts](https://candlespan.com/docs/alerts/) on delayed prices fire as late as these come
+
+Guides:
+
+- [TradingView-style datafeeds](https://candlespan.com/docs/tradingview/): how your page passes on that the connection is lost, so that an
+  old price does not look live
+- [plain JavaScript](https://candlespan.com/docs/javascript/): the sample with bars of your own says "Not live". If you have copied it, call
+  `onDisconnect` in `subscribeBars` as it does now, or the last close looks like the price of now
+- [layouts](https://candlespan.com/docs/layouts/): why the module has to be there from the start
+
 ## 0.1.6
 
 Three things of your page can behave in another way:

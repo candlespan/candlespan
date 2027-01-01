@@ -206,15 +206,20 @@ test('another symbol while the logo loads: the picture and its name are of the m
     });
   });
   await mountPicture(page);
+  // Without the line of the caption, which only the second picture has.
+  const { height } = (await chart(page).boundingBox())!;
   const pixels = (picture?: string) =>
-    page.evaluate(async (picture) => {
-      const blob = picture ? await (await fetch(picture)).blob() : await window.picture.take();
-      const image = await createImageBitmap(blob);
-      const context = new OffscreenCanvas(image.width, 400).getContext('2d')!;
-      context.drawImage(image, 0, 0);
-      const { data } = context.getImageData(0, 0, image.width, 400);
-      return [...new Uint8Array(await crypto.subtle.digest('SHA-256', data))].join();
-    }, picture);
+    page.evaluate(
+      async ([height, picture]) => {
+        const blob = picture ? await (await fetch(picture)).blob() : await window.picture.take();
+        const image = await createImageBitmap(blob);
+        const context = new OffscreenCanvas(image.width, height).getContext('2d')!;
+        context.drawImage(image, 0, 0);
+        const { data } = context.getImageData(0, 0, image.width, height);
+        return [...new Uint8Array(await crypto.subtle.digest('SHA-256', data))].join();
+      },
+      [height, picture] as const,
+    );
   const before = await pixels();
   await page.evaluate(() => window.picture.update({ caption: { logo: 'https://logos.example/broker.svg' } }));
   const waiting = page.waitForEvent('download');
@@ -222,7 +227,11 @@ test('another symbol while the logo loads: the picture and its name are of the m
   await asked;
   await nextFrame(page);
   await nextFrame(page);
-  await page.evaluate(() => window.chart.chart.update({ symbol: 'ZETA' }));
+  await page.evaluate(() => {
+    const { chart, feed } = window.chart;
+    feed.info = { ...feed.info, id: 'ZETA', name: 'ZETA' };
+    chart.update({ symbol: 'ZETA' });
+  });
   await expect(page.locator('[data-part=legend]')).toContainText('ZETA');
   send();
   const download = await waiting;

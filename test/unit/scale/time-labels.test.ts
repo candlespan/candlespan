@@ -286,6 +286,13 @@ it('names a bar in a sentence', () => {
   expect(texts('pl')).toEqual(['9 mar 2026', '9 mar 2026', 'mar 2026', '9 mar 2026, 15:55', '9 mar 2026, 15:55']);
 });
 
+it('the first of January as a daily bar has the year of its date, in every time zone', () => {
+  vi.useFakeTimers({ now: utc(2026, 5, 15) });
+  const at = (time: number) => formatTime(time, '1D', NY, 'en-US', 'needed');
+  expect([at(utc(2026, 0, 1)), at(utc(2026, 0, 2)), at(utc(2027, 0, 1))]).toEqual(['Jan 1', 'Jan 2', 'Jan 1, 2027']);
+  vi.useRealTimers();
+});
+
 it('has the year only when it is needed', () => {
   vi.useFakeTimers({ now: Date.UTC(2026, 11, 31, 23, 30) });
   const at = (time: number, zone = 'UTC') => formatTime(time, '1m', zone, 'en-US', 'needed');

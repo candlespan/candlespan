@@ -23,7 +23,6 @@ export function chartPart(
   page: () => { readonly scheme: Scheme; readonly theme: Theme },
   text: ModuleChart['text'],
 ): Part {
-  const { timezone } = settings.now;
   const isOnlyHere = () => COLORS.some((key) => settings.from[key] === 'layout');
   const colors = () => PAIRS[page().scheme];
   const { grid, legend, ...pairs } = fields;
@@ -38,7 +37,10 @@ export function chartPart(
         type: 'choice',
         label: 'Time zone',
         default: 'exchange',
-        options: zonesWith(timezone),
+        // The one of now can be another spelling than in the list of the browser: Asia/Kolkata and Asia/Calcutta.
+        get options() {
+          return zonesWith(settings.now.timezone);
+        },
         labels: { exchange: 'Exchange', local: 'This computer' },
       },
     },

@@ -33,7 +33,8 @@ export default defineConfig({
     { name: 'webkit', use: devices['Desktop Safari'] },
   ],
   webServer: [
-    { command: 'vite --port 5179 --strictPort', url: `${url}/test/browser/page.html`, timeout: 30_000 },
+    // Ready with its sandbox: the server builds that at the first request, and the first test with a script would have to wait for it.
+    { command: 'vite --port 5179 --strictPort', url: `${url}/sandbox.html`, timeout: 30_000 },
     {
       command: 'vite --config test/react18.vite.config.ts --port 5180 --strictPort',
       url: `${react18}/test/browser/react.html`,

@@ -15,7 +15,7 @@ import { menuItems } from './menu-items.ts';
 import { addMissingNote, addSpokenText } from './notes.ts';
 import { withOptions } from './options.ts';
 import { createPanels } from './panels.ts';
-import { readStarts, type DrawingStarts } from './starts.ts';
+import { isLonger, readStarts, type DrawingStarts } from './starts.ts';
 import { isPoint, readDrawings } from './stored-list.ts';
 import { checkInputs, takes, type AnyTool } from './tools/define.ts';
 import type { DrawingPoint, DrawingRef, DrawingsApi, DrawingsOptions, NewDrawing, StoredDrawing } from './types.ts';
@@ -228,16 +228,24 @@ export function drawings(options: DrawingsOptions): ChartModule<'drawings', Draw
             inputs: checkInputs(tool, inputs as Readonly<Record<string, unknown>>),
           });
         },
-        change(drawing, { points, inputs, locked, hidden, upTo }) {
-          const { key, tool: id, points: stored } = wanted(drawing);
+        change(drawing, { points, inputs, locked, hidden, from, upTo }) {
+          const { key, tool: id, points: stored, ...before } = wanted(drawing);
           const tool = toolOf(id, stored);
           if (inputs) {
             checkInputs(tool, inputs);
           }
-          if (upTo) {
-            parseInterval(upTo);
+          for (const limit of [from, upTo]) {
+            if (limit) {
+              parseInterval(limit);
+            }
           }
-          own.change(key, { points: points && pointsFor(tool, points), inputs, locked, hidden, upTo });
+          if (
+            (from || upTo) &&
+            isLonger(from === undefined ? before.from : from, upTo === undefined ? before.upTo : upTo)
+          ) {
+            throw new RangeError('drawings: "from" is longer than "upTo", so it would be seen on no interval');
+          }
+          own.change(key, { points: points && pointsFor(tool, points), inputs, locked, hidden, from, upTo });
         },
         keepPrices: (drawing) => own.keepPrices(wanted(drawing).key),
         useAsDefault(drawing) {

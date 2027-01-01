@@ -18,6 +18,7 @@ import type { ChartDrawings } from './chart/chart-drawings.ts';
 import { clockOf, pointAtClock, type ClockTime } from './chart/clock.ts';
 import { toTick } from './chart/points.ts';
 import { openPanel } from './panel.ts';
+import { isLonger } from './starts.ts';
 import { numbersIn, timeOf, type AnyTool, type DrawingInput } from './tools/define.ts';
 import type { DrawingPoint } from './types.ts';
 import { undoInside } from './undo-key.ts';
@@ -363,30 +364,32 @@ export function openForm(
     });
   };
 
-  /** On which intervals it is seen. */
-  const addLimit = () => {
-    const { row } = addRow(body, text('Show on'));
+  /** The first or the last interval on which it is seen. */
+  const addLimit = (which: 'from' | 'upTo') => {
+    const { row } = addRow(body, which === 'from' ? text('Show from') : text('Show up to'));
     const place = shielded(row, 'span', { display: 'block', position: 'relative' });
-    const own = choice(place, {}, (interval) => drawings.change(key, { upTo: (interval || null) as Interval | null }));
+    const own = choice(place, {}, (picked) => {
+      const interval = (picked || null) as Interval | null;
+      const changes = which === 'from' ? { from: interval } : { upTo: interval };
+      const { from, upTo } = { ...now(), ...changes };
+      // The other one goes along, or it would be seen on no interval.
+      drawings.change(key, isLonger(from, upTo) ? { from: interval, upTo: interval } : changes);
+    });
     lines.push({
       element: own.element,
       show(isLocked) {
-        const { upTo: stored } = now();
-        const upTo = isInterval(stored) ? stored : '';
+        const { [which]: stored } = now();
+        const limit = isInterval(stored) ? stored : '';
         // Also one that this symbol does not have.
-        const all = [...new Set([...(state().info?.intervals ?? []), ...(upTo ? [upTo] : [])])].sort(
+        const all = [...new Set([...(state().info?.intervals ?? []), ...(limit ? [limit] : [])])].sort(
           (a, b) => intervalMs(a) - intervalMs(b),
         );
-        const options = all.map((each) => ({
-          key: each as string,
-          label: text('Up to {interval}', { interval: text(each) }),
-        }));
         own.show({
-          name: text('Show on'),
-          options: [{ key: '', label: text('All intervals') }, ...options],
+          name: which === 'from' ? text('Show from') : text('Show up to'),
+          options: [{ key: '', label: text('No limit') }, ...all.map((each) => ({ key: each, label: text(each) }))],
           search: { label: text('Search'), nothing: text('Nothing found') },
         });
-        own.value = upTo;
+        own.value = limit;
         own.lock(isLocked);
       },
     });
@@ -417,7 +420,8 @@ export function openForm(
     }
   }
   const points = lines.length;
-  addLimit();
+  addLimit('from');
+  addLimit('upTo');
   addDefault();
   shielded(body, 'div', { display: 'block', height: '10px' });
 

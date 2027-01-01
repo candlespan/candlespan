@@ -150,7 +150,7 @@ export class ChartDrawings {
         (!isSelected &&
           ((this.isAllHidden && !this.sinceHidden.has(stored.key)) ||
             stored.hidden ||
-            (this.interval && isAwayOn(stored.upTo, this.interval))))
+            (this.interval && isAwayOn(stored, this.interval))))
       ) {
         return [];
       }
@@ -240,10 +240,12 @@ export class ChartDrawings {
 
   /** What a new one of this tool begins with. A limit that would hide it at once is left out. */
   startOf(tool: AnyTool): DrawingStart {
-    const { inputs = {}, upTo } = this.store.starts[tool.id] ?? {};
+    const { inputs = {}, from, upTo } = this.store.starts[tool.id] ?? {};
+    const isRight = (limit: Omit<DrawingStart, 'inputs'>) => !(this.interval && isAwayOn(limit, this.interval));
     return {
       inputs: inputsOf(tool, inputs),
-      ...(upTo && !(this.interval && isAwayOn(upTo, this.interval)) && { upTo }),
+      ...(from && isRight({ from }) && { from }),
+      ...(upTo && isRight({ upTo }) && { upTo }),
     };
   }
 
@@ -269,7 +271,7 @@ export class ChartDrawings {
   add(
     tool: AnyTool,
     points: readonly DrawingPoint[],
-    { inputs, upTo }: DrawingStart = { inputs: checkInputs(tool, {}) },
+    { inputs, from, upTo }: DrawingStart = { inputs: checkInputs(tool, {}) },
     lastBar: LastBar | null = this.prices.lastBar(this.symbolId) ?? null,
   ): StoredDrawing {
     if (this.symbolId === null) {
@@ -281,6 +283,7 @@ export class ChartDrawings {
       tool: tool.id,
       points: withTimes(points, tool),
       inputs,
+      ...(from && { from }),
       ...(upTo && { upTo }),
       ...(lastBar && { lastBar }),
     };
@@ -317,18 +320,20 @@ export class ChartDrawings {
     if (!drawing) {
       return;
     }
-    const { locked, hidden, upTo, ...before } = drawing;
+    const { locked, hidden, from, upTo, ...before } = drawing;
     const {
       points = before.points,
       inputs,
       locked: isLocked = locked,
       hidden: isHidden = hidden,
-      upTo: limit = upTo,
+      from: least = from,
+      upTo: most = upTo,
     } = changes;
     const rest = {
       ...(isLocked && { locked: true }),
       ...(isHidden && { hidden: true }),
-      ...(limit && { upTo: limit }),
+      ...(least && { from: least }),
+      ...(most && { upTo: most }),
     };
     const tool = this.toolOf({ ...drawing, points });
     const after = {

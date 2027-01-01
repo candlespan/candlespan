@@ -152,7 +152,7 @@ const DYNAMIC = [
   'drawings/form.ts: text(input.label)',
   // An interval, which a page can write in its own way.
   'drawings/form.ts: text(each)',
-  'drawings/list.ts: text(upTo)',
+  'drawings/list.ts: text(each)',
   // Of the page: the text of a mark.
   "indicators/draw-marks.ts: text(x, y, text, { color, align: 'center' })",
   // Why a typed price is none.

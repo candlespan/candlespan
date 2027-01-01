@@ -27,7 +27,9 @@ export interface StoredDrawing {
   readonly locked?: boolean | undefined;
   /** It is only seen while it is selected. */
   readonly hidden?: boolean | undefined;
-  /** On a longer interval it is only seen while it is selected. Missing: seen on every one. */
+  /** On a shorter interval it is only seen while it is selected. Missing: seen on each of them. */
+  readonly from?: Interval | undefined;
+  /** The same for a longer one. */
   readonly upTo?: Interval | undefined;
   /** The last bar of the chart when it was drawn. By it the chart finds out that a split has changed the prices since. */
   readonly lastBar?: LastBar | undefined;
@@ -95,7 +97,9 @@ export interface DrawingChanges<Point = DrawingPoint> {
   readonly inputs?: DrawingInputValues | undefined;
   readonly locked?: boolean | undefined;
   readonly hidden?: boolean | undefined;
-  /** `null`: on every interval again. */
+  /** `null`: on every shorter interval again. */
+  readonly from?: Interval | null | undefined;
+  /** `null`: on every longer one again. */
   readonly upTo?: Interval | null | undefined;
 }
 
@@ -126,7 +130,7 @@ export interface DrawingsApi<T extends AnyTool = AnyTool> {
   change(drawing: DrawingRef, changes: DrawingChanges<NewPoint>): void;
   /** The prices of now count as right for it, so `prices` is 'same' again. Throws for a drawing that is not there. */
   keepPrices(drawing: DrawingRef): void;
-  /** New ones of its tool begin with its look and its `upTo`, not with its words. Not those that `add` makes. */
+  /** New ones of its tool begin with its look, its `from` and its `upTo`, not with its words. Not those that `add` makes. */
   useAsDefault(drawing: DrawingRef): void;
   /** A little beside it, and selected. Throws for a drawing that is not there. */
   copy(drawing: DrawingRef): StoredDrawing;

@@ -215,6 +215,50 @@ test('"up to 1h" is away on a longer interval, but for the one that is selected,
   expect(() => chart.api.change(key, { upTo: 'soon' as never })).toThrow('Invalid interval: "soon"');
 });
 
+test('"from 1h" is away on a shorter interval, and the two limits must leave one', () => {
+  const { chart, key } = withLine();
+  const seenOn = (interval: '1h' | '5m' | '4h' | '1D') => {
+    chart.state.set({ ...chart.state.current, interval });
+    chart.paint();
+    return chart.lines.length > 0;
+  };
+  chart.api.change(key, { from: '1h', upTo: '4h' });
+  expect((['5m', '1h', '4h', '1D'] as const).map(seenOn)).toEqual([false, true, true, false]);
+  expect(() => chart.api.change(key, { from: '1D' })).toThrow('"from" is longer than "upTo"');
+  expect(() => chart.api.change(key, { upTo: '5m' })).toThrow('"from" is longer than "upTo"');
+  expect(() => chart.api.change(key, { from: 'soon' as never })).toThrow('Invalid interval: "soon"');
+  chart.api.change(key, { from: '1D', upTo: null });
+  expect((['4h', '1D'] as const).map(seenOn)).toEqual([false, true]);
+  chart.api.useAsDefault(key);
+  expect(chart.saved).toMatchObject({ person: { drawings: { starts: { 'trend-line': { from: '1D' } } } } });
+  const draw = () => {
+    chart.pick('trend-line');
+    chart.pull([200, 200], [300, 100]);
+    return stored(chart).from;
+  };
+  expect(draw()).toBe('1D');
+  // It would vanish at once.
+  seenOn('1h');
+  expect(draw()).toBeUndefined();
+  chart.api.change(key, { from: null });
+  expect(chart.api.now.drawings.find(({ drawing }) => drawing.key === key)!.drawing).not.toHaveProperty('from');
+});
+
+test('stored limits that leave no interval are none, and stay stored', () => {
+  const { chart, key } = withLine();
+  // As a version stores them that does not know `from`.
+  const line = { ...stored(chart), from: '1D', upTo: '1h' };
+  const saved = { person: { drawings: { all: [line] } } };
+  chart.host.kept.replace(saved as never)();
+  for (const interval of ['5m', '4h', '1W'] as const) {
+    chart.state.set({ ...chart.state.current, interval });
+    chart.paint();
+    expect(chart.lines.length).toBeGreaterThan(0);
+  }
+  chart.api.change(key, { locked: true });
+  expect(stored(chart)).toMatchObject({ from: '1D', upTo: '1h' });
+});
+
 test('as default: new ones begin with the look and the limit of a drawing, and without its words', () => {
   const { chart, key } = withLine();
   chart.api.change(key, { inputs: { color: '#0d9488', width: 4, text: 'Support' }, upTo: '1h' });

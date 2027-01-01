@@ -145,9 +145,9 @@ test('a type changes no number', async ({ page }) => {
     const tag = await page.evaluate(() => (window as unknown as { texts: { text: string }[] }).texts.at(-1)!.text);
     const before = { ...(await read()), tag };
     const { panes } = await layout(page);
-    const overlays = [await page.evaluate(() => window.chart.canvas('overlay').toDataURL())];
+    const overlays = [await page.evaluate(() => window.harness.pixelsOf(window.chart.canvas('overlay')))];
     await control(page, 'setCrosshair', { x: 300, y: 100 });
-    overlays.push(await page.evaluate(() => window.chart.canvas('overlay').toDataURL()));
+    overlays.push(await page.evaluate(() => window.harness.pixelsOf(window.chart.canvas('overlay'))));
     return { seen: { before, under: await read() }, panes, overlays };
   };
   const candles = await numbers(null);

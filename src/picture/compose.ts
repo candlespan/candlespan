@@ -14,18 +14,29 @@ const LINE = 36;
 const EDGE = 12;
 const LOGO = 20;
 
-/** What stands on the chart now, in its pixels, and the caption below it. */
-export function compose({ root, base, overlay, size }: InsideChart['dom'], caption: Caption | null): HTMLCanvasElement {
+/**
+ * What stands on the chart now, in its pixels. `write` puts a caption into the line below it, also later: its colors are of now.
+ * Without `hasLine` there is no room for one.
+ */
+export function compose(
+  { root, base, overlay, size }: InsideChart['dom'],
+  hasLine: boolean,
+): { readonly canvas: HTMLCanvasElement; write(caption: Caption): void } {
   const { width, height, pixelWidth, pixelHeight } = size;
   const page = root.ownerDocument.defaultView; // null once that window was closed
   if (!page || !pixelWidth || !pixelHeight) {
     throw new Error('picture: the chart has no size or no window, so there is nothing to see');
   }
-  const [scale, line] = [pixelWidth / width, caption ? Math.round((LINE * pixelWidth) / width) : 0];
+  const [scale, line] = [pixelWidth / width, hasLine ? Math.round((LINE * pixelWidth) / width) : 0];
   const canvas = root.ownerDocument.createElement('canvas');
   Object.assign(canvas, { width: pixelWidth, height: pixelHeight + line });
   const context = canvas.getContext('2d')!;
   const style = page.getComputedStyle(root);
+  const look = {
+    color: style.color,
+    fontFamily: style.fontFamily,
+    border: style.getPropertyValue('--candlespan-border'),
+  };
   context.fillStyle = style.backgroundColor;
   context.fillRect(0, 0, canvas.width, canvas.height);
   for (const { canvas: layer } of [base, overlay]) {
@@ -45,25 +56,27 @@ export function compose({ root, base, overlay, size }: InsideChart['dom'], capti
   drawSeen(context, root, shown);
   context.restore();
 
-  if (caption) {
-    context.setTransform(scale, 0, 0, scale, 0, 0);
-    write(context, style, caption, width, height);
-  }
-  return canvas;
+  return {
+    canvas,
+    write(caption) {
+      context.setTransform(scale, 0, 0, scale, 0, 0);
+      writeLine(context, look, caption, width, height);
+    },
+  };
 }
 
-function write(
+function writeLine(
   context: CanvasRenderingContext2D,
-  style: CSSStyleDeclaration,
+  look: { readonly color: string; readonly fontFamily: string; readonly border: string },
   { text, by, logo }: Caption,
   width: number,
   top: number,
 ): void {
   const middle = top + LINE / 2;
-  context.fillStyle = style.getPropertyValue('--candlespan-border');
+  context.fillStyle = look.border;
   context.fillRect(0, top, width, 1);
-  Object.assign(context, { fillStyle: style.color, textBaseline: 'middle' });
-  const font = (weight: number) => (context.font = `${weight} 12px ${style.fontFamily}`);
+  Object.assign(context, { fillStyle: look.color, textBaseline: 'middle' });
+  const font = (weight: number) => (context.font = `${weight} 12px ${look.fontFamily}`);
   let right = width - EDGE;
   if (by) {
     font(600);

@@ -94,6 +94,8 @@ test('JavaScript: the page with bars of its own shows them and their volume', as
   await openPlain(page, ownBars!.code);
   await expect(legend(page)).toContainText(/Close\s*110\.00/, soon);
   await expect(page.locator('[data-part=legend-row]')).toContainText('1.5K');
+  // They are old, and nobody may take the last one for the price of now.
+  await expect(page.locator('[data-part=stale]')).toHaveText('Not live');
 });
 
 test('JavaScript: with the datafeed that the package brings, the first page shows real prices', async ({ page }) => {

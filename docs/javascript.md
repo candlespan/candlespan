@@ -106,8 +106,11 @@ began, in milliseconds since 1970 in UTC. For a day that is midnight:
       }),
       // All bars at once, and nothing older.
       getBars: async ({ before }) => (before === undefined ? bars : []),
-      // No live prices.
-      subscribeBars: () => () => {},
+      // No live prices, so the chart says "Not live". Without this call the last close would look like the price of now.
+      subscribeBars(request, { onDisconnect }) {
+        onDisconnect();
+        return () => {};
+      },
     };
 
     createChart(document.getElementById('chart'), { symbol: 'ACME', interval: '1D', datafeed, modules: [volume()] });

@@ -37,7 +37,7 @@ December 2026, and 0.2 may change them.
 | Chart types                               | [7](chart-types.md)                                                 | 6, and more as plugins                                             | 17                                                                             |
 | Indicators                                | [69](indicators.md), and your page loads only those that you import | Examples to copy                                                   | More than 110                                                                  |
 | Your own indicators                       | Yes                                                                 | Yes, you calculate the values                                      | Yes, in JavaScript                                                             |
-| Drawing tools for traders                 | [25](drawings.md), and two that count [volume](volume-studies.md)   | A plugin for lines at a price. More as examples to copy            | More than 80                                                                   |
+| Drawing tools for traders                 | [31](drawings.md), and two that count [volume](volume-studies.md)   | A plugin for lines at a price. More as examples to copy            | More than 80                                                                   |
 | Price alerts on the chart                 | [Yes](alerts.md)                                                    | Examples to copy                                                   | No                                                                             |
 | Logarithm, percent, index                 | [Yes](scales.md)                                                    | Yes                                                                | Yes                                                                            |
 | Price axes                                | One                                                                 | Two                                                                | Up to eight                                                                    |
@@ -85,7 +85,7 @@ Vela, by LuxAlgo, and TradeCanvas also bring indicators, drawing tools and menus
 | Name of the maker on your page | Not needed                               | Its logo on the chart, or its name with a link nearby | Not needed             |
 | Drawn with                     | WebGL2, and Canvas without it            | WebGL2, or Canvas without it                          | Canvas or WebGL        |
 | Indicators                     | [69](indicators.md)                      | More than 70                                          | 138                    |
-| Drawing tools for traders      | [25](drawings.md)                        | 79                                                    | 76                     |
+| Drawing tools for traders      | [31](drawings.md)                        | 79                                                    | 76                     |
 | Orders on the chart            | No                                       | Not said                                              | Yes                    |
 | Packages for frameworks        | React, Vue, Svelte and Angular           | Not said                                              | React, Vue and Svelte  |
 | A datafeed for TradingView     | Stays, with [an adapter](tradingview.md) | Not said                                              | Stays, with an adapter |

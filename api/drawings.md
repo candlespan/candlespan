@@ -226,6 +226,30 @@ export const arrow: DrawingTool<"arrow", {
     readonly default: 'solid';
   };
 }, 2, undefined>;
+export const arrowDown: DrawingTool<"arrow-down", {
+  readonly text: {
+    readonly type: 'text';
+    readonly label: 'Text';
+    readonly default: '';
+  };
+  readonly color: {
+    readonly type: 'color';
+    readonly label: 'Color';
+    readonly default: '#8b5cf6';
+  };
+}, 1, undefined>;
+export const arrowUp: DrawingTool<"arrow-up", {
+  readonly text: {
+    readonly type: 'text';
+    readonly label: 'Text';
+    readonly default: '';
+  };
+  readonly color: {
+    readonly type: 'color';
+    readonly label: 'Color';
+    readonly default: '#8b5cf6';
+  };
+}, 1, undefined>;
 export const brush: DrawingTool<"brush", {
   readonly color: {
     readonly type: 'color';
@@ -318,6 +342,35 @@ export const channel: DrawingTool<"channel", {
     readonly default: 'none';
   };
 }, 3, undefined>;
+export const cyclicLines: DrawingTool<"cyclic-lines", {
+  readonly color: {
+    readonly type: 'color';
+    readonly label: 'Color';
+    readonly default: '#8b5cf6';
+  };
+  readonly width: {
+    readonly type: 'integer';
+    readonly label: 'Line width';
+    readonly default: 2;
+    readonly min: 1;
+    readonly max: 10;
+    readonly unit: 'px';
+  };
+  readonly style: {
+    readonly type: 'choice';
+    readonly label: 'Line style';
+    readonly options: readonly ['solid', 'dashed'];
+    readonly labels: {
+      readonly solid: 'Solid';
+      readonly dashed: 'Dashed';
+    };
+    readonly icons: {
+      readonly solid: 'M3 12h18';
+      readonly dashed: 'M3 12h4M10 12h4M17 12h4';
+    };
+    readonly default: 'solid';
+  };
+}, 2, undefined>;
 export function defineDrawing<const Id extends string, const D extends DrawingInputs, const N extends 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10, const M extends number | undefined = undefined>(tool: DrawingTool<Id, D, N, M>): DrawingTool<Id, D, N, M>;
 export function drawings<const T extends AnyTool>(options: DrawingsOptions<T>): ChartModule<'drawings', DrawingsApi<T>, DrawingSettings>;
 export const elliottCorrection: DrawingTool<"elliott-correction", {
@@ -441,6 +494,18 @@ export const fibonacciExtension: DrawingTool<"fibonacci-extension", {
     readonly default: "0 0.618 1 1.272 1.618 2.618";
   };
 }, 3, undefined>;
+export const fibonacciTimeZones: DrawingTool<"fibonacci-time-zones", {
+  readonly color: {
+    readonly type: 'color';
+    readonly label: 'Color';
+    readonly default: '#8b5cf6';
+  };
+  readonly levels: {
+    readonly type: "numbers";
+    readonly label: "Levels";
+    readonly default: "0 1 2 3 5 8 13 21 34 55 89 144";
+  };
+}, 2, undefined>;
 export const headAndShoulders: DrawingTool<"head-and-shoulders", {
   color: {
     readonly type: 'color';
@@ -616,6 +681,24 @@ export const pitchfork: DrawingTool<"pitchfork", {
     readonly default: 'solid';
   };
 }, 3, undefined>;
+export const priceLabel: DrawingTool<"price-label", {
+  readonly text: {
+    readonly type: 'text';
+    readonly label: 'Text';
+    readonly default: '';
+  };
+  readonly color: {
+    readonly type: 'color';
+    readonly label: 'Color';
+    readonly default: '#8b5cf6';
+  };
+  readonly size: {
+    readonly type: 'choice';
+    readonly label: 'Size';
+    readonly options: readonly ['12', '14', '18', '24', '32'];
+    readonly default: '14';
+  };
+}, 1, undefined>;
 export const ray: DrawingTool<"ray", {
   readonly text: {
     readonly type: 'text';
@@ -667,10 +750,47 @@ export const ray: DrawingTool<"ray", {
   };
 }, 2, undefined>;
 export const rectangle: DrawingTool<"rectangle", {
+  readonly text: {
+    readonly type: 'text';
+    readonly label: 'Text';
+    readonly default: '';
+  };
   readonly color: {
     readonly type: 'color';
     readonly label: 'Color';
     readonly default: '#8b5cf6';
+  };
+  readonly extend: {
+    readonly type: 'choice';
+    readonly label: 'Extend';
+    readonly options: readonly ['none', 'right', 'both'];
+    readonly labels: {
+      readonly none: 'Not extended';
+      readonly right: 'Right';
+      readonly both: 'Both sides';
+    };
+    readonly icons: {
+      readonly none: 'M6.5 12h11M2.5 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17.5 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0';
+      readonly right: 'M6.5 12H21M17 8l4 4-4 4M2.5 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0';
+      readonly both: 'M3 12h18M17 8l4 4-4 4M7 8l-4 4 4 4';
+    };
+    readonly default: 'none';
+  };
+  readonly middle: {
+    readonly type: "choice";
+    readonly label: "Middle line";
+    readonly options: readonly ["none", "solid", "dashed"];
+    readonly labels: {
+      readonly none: "None";
+      readonly solid: "Solid";
+      readonly dashed: "Dashed";
+    };
+    readonly icons: {
+      readonly none: "M4 6h16v12H4z";
+      readonly solid: "M4 6h16v12H4zM4 12h16";
+      readonly dashed: "M4 6h16v12H4zM4 12h3M10.5 12h3M17 12h3";
+    };
+    readonly default: "none";
   };
 }, 2, undefined>;
 export const regressionChannel: DrawingTool<"regression-channel", {
@@ -754,6 +874,18 @@ export const text: DrawingTool<"text", {
     readonly default: '14';
   };
 }, 1, undefined>;
+export const timeRange: DrawingTool<"time-range", {
+  readonly text: {
+    readonly type: 'text';
+    readonly label: 'Text';
+    readonly default: '';
+  };
+  readonly color: {
+    readonly type: 'color';
+    readonly label: 'Color';
+    readonly default: '#8b5cf6';
+  };
+}, 2, undefined>;
 export const trendLine: DrawingTool<"trend-line", {
   text: {
     readonly type: 'text';

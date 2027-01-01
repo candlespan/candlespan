@@ -23,7 +23,14 @@ test('a pick in the list turns the tool on, and then the button of the group is 
   await expect(tool(page, 'Triangle')).toHaveCount(0);
   await tool(page, 'Shapes').click();
   await expect(tool(page, 'Shapes')).toHaveAttribute('aria-expanded', 'true');
-  await expect(list(page).getByRole('menuitemradio')).toHaveText(['Rectangle', 'Triangle', 'Ellipse', 'Path', 'Brush']);
+  await expect(list(page).getByRole('menuitemradio')).toHaveText([
+    'Rectangle',
+    'Triangle',
+    'Ellipse',
+    'Time range',
+    'Path',
+    'Brush',
+  ]);
   await item(page, 'Triangle').click();
   await expect(list(page)).toHaveCount(0);
   expect((await state(page)).tool).toBe('triangle');
@@ -59,7 +66,9 @@ test('a tool that is picked with a key, or from code, is on the button of its gr
       if (what === 'use') {
         drawings.use('arrow');
       } else {
-        drawings.update({ available: drawingTools.filter(({ id }) => !['arrow', 'callout'].includes(id)) });
+        drawings.update({
+          available: drawingTools.filter(({ id, group }) => id !== 'arrow' && (id === 'text' || group !== 'Notes')),
+        });
       }
     }, what);
   await change('use');
@@ -106,7 +115,13 @@ test('what closes a list: its arrow, another button, another arrow, the chart, a
   await expect(list(page)).toHaveCount(0);
   await lines.click();
   await tool(page, 'Notes').click();
-  await expect(list(page).getByRole('menuitemradio')).toHaveText(['Text', 'Callout']);
+  await expect(list(page).getByRole('menuitemradio')).toHaveText([
+    'Text',
+    'Callout',
+    'Price label',
+    'Arrow up',
+    'Arrow down',
+  ]);
   await page.mouse.click(...(await at(page, 400, 200)));
   await expect(list(page)).toHaveCount(0);
   await lines.click();
@@ -138,7 +153,7 @@ test('each list lies in the chart, over the plot, also on a low one whose bar ha
       const items = list(page).getByRole('menuitemradio');
       await items.last().click();
       await expect(list(page)).toHaveCount(0);
-      expect((await state(page)).tool).toBe(name === 'Lines' ? 'regression-channel' : 'callout');
+      expect((await state(page)).tool).toBe(name === 'Lines' ? 'cyclic-lines' : 'arrow-down');
     }
   }
   expect(await errors(page)).toEqual([]);
@@ -160,7 +175,7 @@ test('an open list stays in the chart when that gets lower, and when the list ge
     window.chart.box.style.height = '300px';
     drawings.update({ available: [...drawingTools, ...more] });
   });
-  await expect(list(page).getByRole('menuitemradio')).toHaveCount(5);
+  await expect(list(page).getByRole('menuitemradio')).toHaveCount(8);
   await expect.poll(async () => (await boxOf(chart)).height).toBeGreaterThan(290);
   await expect.poll(beyond).toBeLessThanOrEqual(0);
   expect(await errors(page)).toEqual([]);

@@ -61,7 +61,7 @@ What your datafeed and its server have to do:
 
 Limits:
 
-- These datafeeds have no disconnect signal, so while a connection is dead the chart shows its last price as a live one. When live bars come back after a [longer pause](datafeed.md#rules), it says "Not live" while it fills the [gap](datafeed.md#gaps). What was missed in a short pause, such as 5 seconds, stays missing. So call the reset callback each time your connection is back.
+- These datafeeds have no disconnect signal, so while a connection is dead the chart shows its last price as a live one. When live bars come back after a [longer pause](datafeed.md#rules), it says "Not live" while it fills the [gap](datafeed.md#gaps). What was missed in a short pause, such as 5 seconds, stays missing. Your page [can pass on its connection](#when-your-connection-is-lost). Or call the reset callback each time your connection is back: then the gap is filled, but until then the old price looks live.
 - A slow clock is noticed only by a bar that has opened between its time and the end of the first window. On `1s` that window reaches 1000 seconds ahead, and 100 when the chart fills a [gap](datafeed.md#gaps). If nothing has traded in it, or in one of the next windows, for example over a weekend, the page ends too early and no error says so. The same happens until the next live bar when a server stops at its own limit just at the time of the slow clock. A clock that is further behind than 20 more requests reach is an error: about 10 hours on `1s`, 27 days on `1m`, and less when the server stops at a limit.
 - A `subscribeBars` that throws is reported and [called again](datafeed.md#rules). One that is `async` and rejects is not: the chart stays "Not live" until it loads again, and only the console has the reason.
 - Some servers answer from the start of a window and stop at their own limit. So when an answer ends before its window does, the adapter asks for the rest, from the last bar on, until nothing newer comes. If 20 more requests are not enough, the page fails. Where nothing has traded at the end of a window, for example at night, this costs one request. The newest page of days, weeks and months costs it too, unless its last bar has begun just now: the next one can begin earlier than its date.
@@ -76,6 +76,37 @@ Limits:
 - **Delayed prices:** the chart says by how much they are late. It reads `delay` and `data_status` once for each symbol.
 - **Trading hours** come from `session`, `corrections` and `session_holidays`, for market info and for a VWAP that begins with the session. Without `session_holidays` nobody has told the holidays, and `corrections` alone are not taken for them. Hours that the chart cannot say, such as a session that starts and ends on the evening before, are left out as a whole.
 - A wrapper around the adapter must pass the same `SymbolInfo` object to `getBars` and `subscribeBars`. With a copy, a built interval fails to subscribe. Make the wrapper with a spread, `{ ...adapter, getBars }`: any other one has only 60 seconds for a whole page.
+
+## When your connection is lost
+
+If your page knows when the connection of the datafeed is lost, pass it on. The chart then says "Not live" at once, and fills
+the [gap](datafeed.md#gaps) when it is back. `connection` stands for what your page has, here with the events `lost` and `back`:
+
+```ts
+import type { Datafeed } from '@candlespan/core';
+import { fromTradingViewDatafeed, type ForeignDatafeed } from '@candlespan/tradingview';
+
+export function withConnection(existing: ForeignDatafeed, connection: EventTarget & { isLost: boolean }): Datafeed {
+  const adapter = fromTradingViewDatafeed(existing);
+  return {
+    ...adapter,
+    subscribeBars(request, handlers) {
+      const unsubscribe = adapter.subscribeBars(request, handlers);
+      const listening = new AbortController();
+      const { signal } = listening;
+      connection.addEventListener('lost', () => handlers.onDisconnect(), { signal });
+      connection.addEventListener('back', () => handlers.onReconnect(), { signal });
+      if (connection.isLost) handlers.onDisconnect();
+      return () => {
+        listening.abort();
+        unsubscribe();
+      };
+    },
+  };
+}
+```
+
+Send `back` when the datafeed receives live bars again, and not before: the chart asks for what it has missed right then.
 
 ## Your widget settings
 

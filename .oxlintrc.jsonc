@@ -15,6 +15,8 @@
     // Which file runs first depends on who imports it.
     "import/no-cycle": "error",
 
+    // A second statement that is added later is in the `if` or the loop too. `npx oxlint --fix` writes the braces.
+    "curly": "error",
     // `done ||= true` and `isOn ? add(it) : remove(it)` are fine as statements.
     "no-unused-expressions": ["error", { "allowShortCircuit": true, "allowTernary": true }],
 

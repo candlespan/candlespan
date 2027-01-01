@@ -34,28 +34,44 @@ const wrong = (reason: string) => new TypeError(`events: ${reason}`);
 
 /** Different names. For what is stored too. */
 export function readNames(value: unknown, name: string): readonly string[] {
-  if (!Array.isArray(value) || value.some((each) => typeof each !== 'string' || !each.trim()))
+  if (!Array.isArray(value) || value.some((each) => typeof each !== 'string' || !each.trim())) {
     throw wrong(`"${name}" must be a list of kinds`);
-  if (new Set(value).size !== value.length) throw wrong(`"${name}" has a kind twice`);
+  }
+  if (new Set(value).size !== value.length) {
+    throw wrong(`"${name}" has a kind twice`);
+  }
   return Object.freeze([...(value as string[])]);
 }
 
 function readLooks(looks: unknown): Options['looks'] {
-  if (!isObject(looks)) throw wrong('"looks" must be an object');
+  if (!isObject(looks)) {
+    throw wrong('"looks" must be an object');
+  }
   return Object.fromEntries(
     Object.entries(looks).map(([kind, look]: [string, unknown]) => {
-      if (look === undefined) return [kind, undefined];
-      if (!isObject(look)) throw wrong(`"looks.${kind}" must be an object`);
+      if (look === undefined) {
+        return [kind, undefined];
+      }
+      if (!isObject(look)) {
+        throw wrong(`"looks.${kind}" must be an object`);
+      }
       const { label, mark, color, text, ...others } = look as Look;
       const [unknown] = Object.keys(others);
-      if (unknown !== undefined) throw wrong(`"looks.${kind}" has no "${unknown}"`);
-      if (label !== undefined && (typeof label !== 'string' || !label.trim()))
+      if (unknown !== undefined) {
+        throw wrong(`"looks.${kind}" has no "${unknown}"`);
+      }
+      if (label !== undefined && (typeof label !== 'string' || !label.trim())) {
         throw wrong(`"looks.${kind}.label" must be a text`);
-      if (mark !== undefined && (typeof mark !== 'string' || !mark.trim() || [...mark].length !== 1))
+      }
+      if (mark !== undefined && (typeof mark !== 'string' || !mark.trim() || [...mark].length !== 1)) {
         throw wrong(`"looks.${kind}.mark" must be one letter`);
-      if (color !== undefined && typeof color !== 'string' && typeof color !== 'function')
+      }
+      if (color !== undefined && typeof color !== 'string' && typeof color !== 'function') {
         throw wrong(`"looks.${kind}.color" must be a color or a function`);
-      if (text !== undefined && typeof text !== 'function') throw wrong(`"looks.${kind}.text" must be a function`);
+      }
+      if (text !== undefined && typeof text !== 'function') {
+        throw wrong(`"looks.${kind}.text" must be a function`);
+      }
       return [kind, { label, mark, color, text }];
     }),
   );
@@ -69,16 +85,23 @@ export function readOptions(
 ): { given: Partial<AnyOptions>; options: Options } {
   const given = withChanges<AnyOptions>('events', KNOWN, current, changes);
   const { available = usual, source = [], controls = true, hidden = [], looks = {}, onPress, popup } = given;
-  if (typeof controls !== 'boolean') throw wrong('"controls" must be true or false');
+  if (typeof controls !== 'boolean') {
+    throw wrong('"controls" must be true or false');
+  }
   for (const [name, value] of Object.entries({ onPress, popup })) {
-    if (value !== undefined && typeof value !== 'function') throw wrong(`"${name}" must be a function`);
+    if (value !== undefined && typeof value !== 'function') {
+      throw wrong(`"${name}" must be a function`);
+    }
   }
   let events: Options['source'];
   if (isObject(source) && !Array.isArray(source)) {
     const { getEvents, watch } = source as Partial<EventSource>;
-    if (typeof getEvents !== 'function')
+    if (typeof getEvents !== 'function') {
       throw wrong('"source" must be a list of events, or an object with "getEvents"');
-    if (watch !== undefined && typeof watch !== 'function') throw wrong('"source.watch" must be a function');
+    }
+    if (watch !== undefined && typeof watch !== 'function') {
+      throw wrong('"source.watch" must be a function');
+    }
     events = source as EventSource;
   } else {
     try {
@@ -98,7 +121,8 @@ export function readOptions(
 /** Only with a page: a server has nothing that reads a color. */
 export function checkColors({ looks }: Pick<Options, 'looks'>): void {
   for (const [kind, look] of Object.entries(looks)) {
-    if (typeof look?.color === 'string' && !canPaint(look.color))
+    if (typeof look?.color === 'string' && !canPaint(look.color)) {
       throw wrong(`"looks.${kind}.color" is no color: "${look.color}"`);
+    }
   }
 }

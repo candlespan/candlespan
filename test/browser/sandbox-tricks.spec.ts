@@ -37,7 +37,9 @@ test('not sealed: 20 of them work, 21 in Firefox, and the comparison catches eac
   await openSandbox(page, NOT_SEALED);
   // Closed by the engine, by the policy or by the way we build the text and the bars.
   const closed = ['the thrower of arguments.callee', 'a template text', 'the bars', 'a function of the library'];
-  if (browserName !== 'firefox') closed.push('the getter of error.stack');
+  if (browserName !== 'firefox') {
+    closed.push('the getter of error.stack');
+  }
   expect(await second(page)).toEqual(each((name) => (closed.includes(name) ? 0 : CAUGHT)));
 });
 
@@ -47,11 +49,15 @@ test('an honest script is never stopped by the comparison', async ({ page }) => 
     const { start, run, bars } = window.sandboxHost;
     const started = await start(`const { script, sma, ema } = require('@candlespan/scripts/sdk')
       exports.default = script({ plots: { quick: {}, calm: {} }, start() { const quick = sma(5), calm = ema(20); return ({ close }) => ({ quick: quick(close), calm: calm(close) }) } })`);
-    if (!('ready' in started)) throw new Error(JSON.stringify(started));
+    if (!('ready' in started)) {
+      throw new Error(JSON.stringify(started));
+    }
     const said: string[] = [];
     const ask = async (list: ReturnType<typeof bars>, from: number) => {
       const ran = await run(started.worker, list, { from });
-      if (!('values' in ran)) said.push(JSON.stringify(ran));
+      if (!('values' in ran)) {
+        said.push(JSON.stringify(ran));
+      }
     };
     let list = bars(505).slice(0, 500);
     await ask(list, 0);

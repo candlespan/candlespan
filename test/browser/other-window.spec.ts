@@ -206,7 +206,9 @@ test('a chart whose window is gone while its legend is faded can still get other
     const before = feed.calls.length;
     feed.info = { ...feed.info, name: 'Tesla' };
     feed.pages = [window.harness.generateBars(120, { step: 86_400_000 })];
-    for (const symbol of ['MSFT', 'TSLA']) chart.update({ symbol });
+    for (const symbol of ['MSFT', 'TSLA']) {
+      chart.update({ symbol });
+    }
     document.body.append(window.chart.box);
     return feed.calls.slice(before).filter((call) => call.startsWith('resolve'));
   });

@@ -86,7 +86,9 @@ export function choice(place: HTMLElement, attributes: Record<string, string>, p
         open = undefined;
         isOver.abort();
         setState(element, 'aria-expanded', false);
-        if (hadFocus) element.focus({ preventScroll: true });
+        if (hadFocus) {
+          element.focus({ preventScroll: true });
+        }
       },
     });
     overAll(open.element, element, () => open?.close(), isOver.signal);
@@ -94,13 +96,17 @@ export function choice(place: HTMLElement, attributes: Record<string, string>, p
   };
 
   element.addEventListener('click', () => {
-    if (!open) return openIt();
+    if (!open) {
+      return openIt();
+    }
     open.close();
     // In Safari the press has taken it from the list and has given it to nobody.
     element.focus({ preventScroll: true });
   });
   element.addEventListener('keydown', (event) => {
-    if (open || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
+    if (open || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) {
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     openIt();
@@ -112,17 +118,23 @@ export function choice(place: HTMLElement, attributes: Record<string, string>, p
       return value;
     },
     set value(next) {
-      if (next === value) return;
+      if (next === value) {
+        return;
+      }
       value = next;
       draw();
     },
     show(next) {
-      if (JSON.stringify(next) === JSON.stringify(content)) return;
+      if (JSON.stringify(next) === JSON.stringify(content)) {
+        return;
+      }
       content = next;
       draw();
     },
     lock(isLocked) {
-      if (isLocked) open?.close();
+      if (isLocked) {
+        open?.close();
+      }
       element.disabled = isLocked;
       setState(element, 'aria-disabled', isLocked);
     },

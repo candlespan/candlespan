@@ -92,17 +92,21 @@ test('a plain object in `available` is checked and frozen as by defineChartType'
 const NO_ID = 'needs the id of a chart type';
 
 test('readChoice: an object with an id goes through, with fields that nobody knows', () => {
-  for (const choice of [{ id: 'line', level: 5 }, { id: 'gone' }]) expect(readChoice(choice)).toBe(choice);
-  for (const choice of ['line', {}, { id: 5 }, [], null, undefined])
+  for (const choice of [{ id: 'line', level: 5 }, { id: 'gone' }]) {
+    expect(readChoice(choice)).toBe(choice);
+  }
+  for (const choice of ['line', {}, { id: 5 }, [], null, undefined]) {
     expect(() => readChoice(choice)).toThrow(new TypeError(NO_ID));
+  }
 });
 
 const start = (initial: unknown, types: readonly ChartTypeDefinition[] = available) =>
   startingChoice(types, initial as ChartTypeOptions['initial']);
 
 test('the start: an id, a choice, or the first type', () => {
-  for (const initial of ['line', { id: 'line' }, { id: 'line', level: 5 }])
+  for (const initial of ['line', { id: 'line' }, { id: 'line', level: 5 }]) {
     expect(start(initial)).toEqual({ choice: { id: 'line' }, flaw: null });
+  }
   expect(start(undefined)).toEqual({ choice: { id: 'candles' }, flaw: null });
   expect(start(undefined, [line, candles]).choice).toEqual({ id: 'line' });
 });
@@ -110,13 +114,16 @@ test('the start: an id, a choice, or the first type', () => {
 test('the start: what does not fit has a reason', () => {
   // This one can be on offer later.
   const flaw = new RangeError('chartType: "acme/dots" is not available, so the chart starts with "candles"');
-  for (const initial of ['acme/dots', { id: 'acme/dots' }])
+  for (const initial of ['acme/dots', { id: 'acme/dots' }]) {
     expect(start(initial)).toEqual({ choice: { id: 'acme/dots' }, flaw });
+  }
   const because = (reason: string) => ({
     choice: { id: 'candles' },
     flaw: new Error(`chartType: "initial" cannot be used: ${reason}`),
   });
-  for (const initial of [{}, 5, { id: 5 }, () => ({ id: 'line' })]) expect(start(initial)).toEqual(because(NO_ID));
+  for (const initial of [{}, 5, { id: 5 }, () => ({ id: 'line' })]) {
+    expect(start(initial)).toEqual(because(NO_ID));
+  }
   // Such as a draft of a state library, whose fields can no longer be read.
   const unreadable = {
     get id(): never {

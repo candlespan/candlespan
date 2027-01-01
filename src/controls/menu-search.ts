@@ -30,15 +30,21 @@ const plain = (text: string) =>
  */
 export function matching(items: readonly MenuItem[], words: string): readonly MenuItem[] {
   const wanted = plain(words).split(/\s+/).filter(Boolean);
-  if (!wanted.length) return items;
+  if (!wanted.length) {
+    return items;
+  }
   let group: MenuItem | undefined; // its first item
   const left = items.flatMap((item) => {
-    if (item.heading !== undefined || item.line) group = item;
+    if (item.heading !== undefined || item.line) {
+      group = item;
+    }
     const text = plain([item.label, item.note, item.words, group?.heading].join(' '));
     return wanted.every((word) => text.includes(word)) ? [{ item, group }] : [];
   });
   const named = left.findIndex(({ item }) => plain(item.label) === wanted.join(' '));
-  if (named > 0) left.unshift(...left.splice(named, 1));
+  if (named > 0) {
+    left.unshift(...left.splice(named, 1));
+  }
   return left.map(({ item, group }, i) => {
     const first = left[i - 1]?.group === group ? undefined : group;
     return { ...item, heading: first?.heading, line: first?.line && i > 0 };
@@ -102,17 +108,25 @@ export function searchIn(
     const { key, repeat } = event;
     const isComposed = isOfInputMethod(event);
     // Those of the list, which closes with Escape and Tab.
-    if (!isComposed && ['ArrowDown', 'ArrowUp', 'Escape', 'Tab'].includes(key)) return;
+    if (!isComposed && ['ArrowDown', 'ArrowUp', 'Escape', 'Tab'].includes(key)) {
+      return;
+    }
     // A letter is none for the list, the chart or the page.
     event.stopPropagation();
-    if (key !== 'Enter' || isComposed) return;
+    if (key !== 'Enter' || isComposed) {
+      return;
+    }
     // The form around the chart must not be sent.
     event.preventDefault();
     // The key that opened the menu may still be down.
-    if (!repeat) on.pick();
+    if (!repeat) {
+      on.pick();
+    }
   });
   list.addEventListener('keydown', (event) => {
-    if (!/^(\S|Backspace)$/u.test(event.key) || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (!/^(\S|Backspace)$/u.test(event.key) || event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
     event.stopPropagation();
     // The browser writes the letter into what has the focus by then.
     input.focus({ preventScroll: true });

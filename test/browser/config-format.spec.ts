@@ -173,13 +173,17 @@ test('a format that fails again after it worked, or for another symbol, is repor
       const broken = { why: 'rates are not loaded yet' };
       Object.assign(window, { broken });
       const format = (price: number) => {
-        if (broken.why) throw new Error(broken.why);
+        if (broken.why) {
+          throw new Error(broken.why);
+        }
         return `${price}`;
       };
       window.chart?.box.remove();
       const module = study('main', {
         attach: (chart) => {
-          if (!asks) return;
+          if (!asks) {
+            return;
+          }
           chart.main.format(1);
           chart.watch(() => chart.main.format(2));
         },
@@ -204,7 +208,9 @@ test('a format that fails again after it worked, or for another symbol, is repor
       // Still the same failure.
       await setReason(why);
       await expectReports();
-      if (why === 'another reason') break;
+      if (why === 'another reason') {
+        break;
+      }
       await setReason('');
       await expect(message(page)).toHaveText('');
     }
@@ -297,7 +303,9 @@ test('a format that starts to throw before the chart is focused is no error of t
     const broken = { now: false };
     Object.assign(window, { broken });
     const format = (price: number) => {
-      if (broken.now) throw new Error('boom');
+      if (broken.now) {
+        throw new Error('boom');
+      }
       return `${price}`;
     };
     window.chart.chart.update({ priceAxis: { format } });
@@ -324,12 +332,16 @@ test('a format that changes the symbol in any of its calls leaves no old price',
     /** Changes the symbol in this call, and returns how many calls there were and what the chart shows. */
     const run = async (wanted: number) => {
       const { chart, feed, box, canvas, errors } = mount();
-      while (chart.state.status !== 'ready') await frame();
+      while (chart.state.status !== 'ready') {
+        await frame();
+      }
       feed.pages = [new Promise(() => {})];
       feed.info = { ...feed.info, name: 'MSFT' };
       let calls = 0;
       const format = (price: number) => {
-        if (++calls === wanted) chart.update({ symbol: 'MSFT' });
+        if (++calls === wanted) {
+          chart.update({ symbol: 'MSFT' });
+        }
         return `${price}`;
       };
       chart.update({ priceAxis: { format } });
@@ -348,7 +360,9 @@ test('a format that changes the symbol in any of its calls leaves no old price',
     const { calls } = await run(Infinity);
     const seen = new Set<string>();
     for (let i = 1; i <= calls; i++) {
-      for (const shown of (await run(i)).shown) seen.add(shown);
+      for (const shown of (await run(i)).shown) {
+        seen.add(shown);
+      }
     }
     return { calls, seen: [...seen] };
   });
@@ -369,7 +383,9 @@ test('a long price of the page never loses digits and leaves the candles half of
   // The two tags cover some of the plot, and no tick is cut.
   const drawn = (await texts(page)).filter(({ text }) => text.endsWith('long'));
   expect(drawn).toHaveLength(2);
-  for (const { x } of drawn) expect(x).toBeLessThan(400);
+  for (const { x } of drawn) {
+    expect(x).toBeLessThan(400);
+  }
   expect((await shown(page)).crosshair).not.toBeNull();
 });
 
@@ -422,7 +438,9 @@ for (const wrong of ['tick', 'crosshair'] as const) {
     await ready(page);
     await page.evaluate((wrong) => {
       const format = (_: number, kind: 'tick' | 'crosshair') => {
-        if (kind === wrong) throw new Error('boom');
+        if (kind === wrong) {
+          throw new Error('boom');
+        }
         return kind;
       };
       window.chart.chart.update({ timeAxis: { format } });

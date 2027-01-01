@@ -30,16 +30,25 @@ const isTime = (time: unknown) => typeof time === 'number' && !Number.isNaN(new 
 
 /** Why nobody can know which bars it has. Null: it is all right. */
 export function flawOf({ id, ...entry }: Pick<KeyedIndicator, 'id'>): Error | null {
-  if (!isPicked(id)) return null;
+  if (!isPicked(id)) {
+    return null;
+  }
   const { from, to, symbolId, interval } = entry as PlaceFields;
   for (const [name, time] of Object.entries({ from, ...(id === 'fixed' && { to }) })) {
-    if (!isTime(time)) return new TypeError(`"${id}" needs "${name}", when a bar opened, got ${String(time)}`);
+    if (!isTime(time)) {
+      return new TypeError(`"${id}" needs "${name}", when a bar opened, got ${String(time)}`);
+    }
   }
-  if (id === 'fixed' && from! > to!) return new RangeError('"from" is later than "to"');
-  if (symbolId !== undefined && typeof symbolId !== 'string')
+  if (id === 'fixed' && from! > to!) {
+    return new RangeError('"from" is later than "to"');
+  }
+  if (symbolId !== undefined && typeof symbolId !== 'string') {
     return new TypeError(`"symbolId" must be a text, got ${typeof symbolId}`);
+  }
   try {
-    if (interval !== undefined) parseInterval(interval);
+    if (interval !== undefined) {
+      parseInterval(interval);
+    }
   } catch (cause) {
     return cause as Error;
   }
@@ -71,10 +80,16 @@ export class Studies {
   get items(): readonly ActiveItem[] {
     const { info, symbol } = this.state();
     return this.list.entries.filter((item): item is ActiveItem => {
-      if (isWaiting(item)) return false;
-      if (!isPicked(item.entry.id)) return true;
+      if (isWaiting(item)) {
+        return false;
+      }
+      if (!isPicked(item.entry.id)) {
+        return true;
+      }
       const { symbolId, symbol: name } = item.entry as PlaceFields;
-      if (flawOf(item.entry)) return false;
+      if (flawOf(item.entry)) {
+        return false;
+      }
       return symbolId !== undefined ? symbolId === info?.id : name === undefined || name === symbol;
     });
   }
@@ -115,7 +130,9 @@ export class Studies {
   /** Does nothing if it has gone or has other bars since, for example in another tab. */
   move({ key, entry }: ActiveItem, times: PickedTimes): void {
     const now = this.store.now.find((each) => each.key === key);
-    if (now && sameJson(placeIn(now), placeIn(entry))) this.place(key, this.here(times));
+    if (now && sameJson(placeIn(now), placeIn(entry))) {
+      this.place(key, this.here(times));
+    }
   }
 
   /** `shown`: the bars that it has on the chart, null while it shows none. */
@@ -133,16 +150,26 @@ export class Studies {
     const isNeeded = isMoved && (from === undefined || (entry.id === 'fixed' && to === undefined));
     const before = this.placeNow(entry, isNeeded, shown);
     const place = isMoved ? this.checkedPlace(entry.id, { from: from ?? before.from, to: to ?? before.to }) : null;
-    if (inputs !== undefined) this.list.change(key, inputs as InputValues);
-    if (hidden !== undefined) this.list.hide(key, hidden);
-    if (place) this.place(key, place);
+    if (inputs !== undefined) {
+      this.list.change(key, inputs as InputValues);
+    }
+    if (hidden !== undefined) {
+      this.list.hide(key, hidden);
+    }
+    if (place) {
+      this.place(key, place);
+    }
   }
 
   /** On another interval than that on which it was picked its ends are other bars: the last hour ends with another one than its first minute. */
   private placeNow(entry: KeyedIndicator & PlaceFields, isNeeded: boolean, shown: PickedTimes | null): PlaceFields {
     const { interval } = this.state();
-    if (!isNeeded || (entry.interval ?? interval) === interval) return entry;
-    if (shown) return shown;
+    if (!isNeeded || (entry.interval ?? interval) === interval) {
+      return entry;
+    }
+    if (shown) {
+      return shown;
+    }
     throw new RangeError(
       `volumeStudies: it was picked on ${entry.interval}, so on ${interval} it needs "from" and "to"`,
     );
@@ -151,11 +178,15 @@ export class Studies {
   private place(key: string, place: PlaceFields): void {
     const item = this.list.entries.find((each) => each.key === key)!;
     const before = placeIn(item.entry);
-    if (sameJson(before, { ...before, ...place })) return;
+    if (sameJson(before, { ...before, ...place })) {
+      return;
+    }
     const put = () =>
       this.list.put(
         this.store.now.map((each) => {
-          if (each.key !== key) return each;
+          if (each.key !== key) {
+            return each;
+          }
           const { symbol, ...entry } = each as KeyedIndicator & PlaceFields;
           return { ...entry, ...place };
         }),
@@ -165,7 +196,9 @@ export class Studies {
 
   /** Undefined if it has gone. In another layout one of another kind can have its key. */
   find(item: ActiveStudy): ActiveItem | undefined {
-    if (typeof item?.key !== 'string') throw new TypeError('volumeStudies: this is no item of "active"');
+    if (typeof item?.key !== 'string') {
+      throw new TypeError('volumeStudies: this is no item of "active"');
+    }
     // Another module can call out of the news of another layout, before this one has heard of it.
     this.list.show();
     return this.items.find(({ key, entry }) => key === item.key && entry.id === item.id);
@@ -173,7 +206,9 @@ export class Studies {
 
   wanted(item: ActiveStudy): ActiveItem {
     const found = this.find(item);
-    if (found) return found;
+    if (found) {
+      return found;
+    }
     throw new RangeError('This study is not on the chart any more');
   }
 
@@ -196,10 +231,16 @@ export class Studies {
     const wrong = (['from', 'to', 'symbolId', 'interval'] as const).find(
       (name) => has(name) && !fields.some((each) => each === name),
     );
-    if (wrong) throw new TypeError(`volumeStudies: "${id}" has no "${wrong}"`);
-    if (!isPicked(id)) return {};
+    if (wrong) {
+      throw new TypeError(`volumeStudies: "${id}" has no "${wrong}"`);
+    }
+    if (!isPicked(id)) {
+      return {};
+    }
     const flaw = flawOf({ id, ...place } as KeyedIndicator);
-    if (flaw) throw because('volumeStudies', flaw);
+    if (flaw) {
+      throw because('volumeStudies', flaw);
+    }
     const { symbol, ...here } = this.here({ from: from!, ...(id === 'fixed' && { to: to! }) });
     return {
       ...here,
@@ -219,7 +260,9 @@ const placeIn = ({ id, from, to, symbolId, symbol, interval }: KeyedIndicator & 
 });
 
 function checkedHidden(hidden: unknown): boolean {
-  if (hidden === undefined || typeof hidden === 'boolean') return hidden === true;
+  if (hidden === undefined || typeof hidden === 'boolean') {
+    return hidden === true;
+  }
   throw new TypeError(`volumeStudies: "hidden" must be a boolean, got ${typeof hidden}`);
 }
 

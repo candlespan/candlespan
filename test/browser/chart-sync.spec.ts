@@ -108,7 +108,9 @@ test('a failed draw leaves no old price behind', async ({ page }) => {
   await page.addInitScript(() => {
     const original = CanvasRenderingContext2D.prototype.drawImage as (...args: unknown[]) => void;
     CanvasRenderingContext2D.prototype.drawImage = function (this: CanvasRenderingContext2D, ...args: unknown[]) {
-      if ((window as unknown as { breakDraw?: boolean }).breakDraw) throw new Error('boom');
+      if ((window as unknown as { breakDraw?: boolean }).breakDraw) {
+        throw new Error('boom');
+      }
       original.apply(this, args);
     };
   });
@@ -167,7 +169,9 @@ test('a container that is narrow for a moment keeps the right gap', async ({ pag
   await nextFrame(page);
   const picture = () => page.evaluate(() => window.chart.canvas('base').toDataURL());
   const before = await picture();
-  for (const width of [400, 70, 0, 70, 400, 800]) await resize(page, width);
+  for (const width of [400, 70, 0, 70, 400, 800]) {
+    await resize(page, width);
+  }
   expect(await picture()).toBe(before);
 });
 
@@ -181,7 +185,9 @@ test('a chart that is shown again is drawn before the first paint', async ({ pag
       new Promise<number>((resolve) => {
         // Created after the chart's observer, so it runs after it, still before the paint.
         const observer = new ResizeObserver(([entry]) => {
-          if (!entry!.contentRect.width) return;
+          if (!entry!.contentRect.width) {
+            return;
+          }
           observer.disconnect();
           resolve(window.harness.painted(window.chart.canvas('base')));
         });
@@ -197,7 +203,9 @@ test('a symbol update removes the draw failure while still loading', async ({ pa
     const original = CanvasRenderingContext2D.prototype.drawImage as (...args: unknown[]) => void;
     Object.assign(window, { breakDraw: true });
     CanvasRenderingContext2D.prototype.drawImage = function (this: CanvasRenderingContext2D, ...args: unknown[]) {
-      if ((window as unknown as { breakDraw: boolean }).breakDraw) throw new Error('boom');
+      if ((window as unknown as { breakDraw: boolean }).breakDraw) {
+        throw new Error('boom');
+      }
       original.apply(this, args);
     };
   });

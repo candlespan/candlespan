@@ -19,7 +19,9 @@ test('a late color is paler, and can still be read', () => {
       expect(contrastOf(late)).toBeGreaterThanOrEqual(4.5);
       expect(contrastOf(late)).toBeLessThan(Math.max(6, contrastOf(color)));
     }
-    for (const each of [colors.quiet, colors.error]) expect(contrastOf(each)).toBeGreaterThanOrEqual(4.5);
+    for (const each of [colors.quiet, colors.error]) {
+      expect(contrastOf(each)).toBeGreaterThanOrEqual(4.5);
+    }
   }
 });
 

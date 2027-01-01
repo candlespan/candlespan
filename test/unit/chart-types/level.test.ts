@@ -61,7 +61,9 @@ function mount(
 
 test('the price of this symbol: the type gets it, and is asked again only when it changes', () => {
   const { update, row, asked } = mount();
-  for (let i = 0; i < 50; i++) update(days);
+  for (let i = 0; i < 50; i++) {
+    update(days);
+  }
   expect([row(), asked()]).toEqual(['Baseline 100.00', [null, 100]]);
 });
 
@@ -163,10 +165,13 @@ test('a saved one that is broken', () => {
     { ...level, price: NaN },
     { ...level, lastBar: null },
     { ...level, lastBar: { ...level.lastBar, time: 'x' } },
+    { ...level, lastBar: { ...level.lastBar, time: 1.79e18 } },
     { ...level, lastBar: { ...level.lastBar, open: null } },
     { ...level, lastBar: { ...level.lastBar, interval: '7x' } },
   ];
-  for (const each of wrong) expect(() => readLevel(each)).toThrow();
+  for (const each of wrong) {
+    expect(() => readLevel(each)).toThrow();
+  }
 });
 
 test('a type that has no range and one that asks for older bars', () => {

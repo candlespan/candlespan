@@ -23,11 +23,13 @@ function slow(bars: readonly Bar[], step: number, limit: number, percent = 70) {
   for (let a = low; a <= high; a += size) {
     const b = Math.min(high, a + size - 1);
     let volume = 0;
-    for (let k = a; k <= b; k++)
+    for (let k = a; k <= b; k++) {
       for (const bar of bars) {
-        if (tick(bar.low) <= k && k <= tick(bar.high))
+        if (tick(bar.low) <= k && k <= tick(bar.high)) {
           volume += (bar.volume ?? 0) / (tick(bar.high) - tick(bar.low) + 1);
+        }
       }
+    }
     rows.push({ low: a * step, high: b * step, volume, distance: Math.abs(a + b - low - high) });
   }
   const total = bars.reduce((n, b) => n + (b.volume ?? 0), 0);
@@ -38,8 +40,11 @@ function slow(bars: readonly Bar[], step: number, limit: number, percent = 70) {
   let j = i;
   let sum = point.volume;
   while (sum + tolerance < (total * percent) / 100) {
-    if (!i || (j + 1 < rows.length && rows[j + 1]!.volume > rows[i - 1]!.volume + tolerance)) sum += rows[++j]!.volume;
-    else sum += rows[--i]!.volume;
+    if (!i || (j + 1 < rows.length && rows[j + 1]!.volume > rows[i - 1]!.volume + tolerance)) {
+      sum += rows[++j]!.volume;
+    } else {
+      sum += rows[--i]!.volume;
+    }
   }
   const full = total && bars.every((b) => b.volume !== undefined);
   return { rows, point: full ? point.low : null, area: full ? [rows[i]!.low, rows[j]!.high] : null };
@@ -72,8 +77,11 @@ test('Compare rows, peak, area and every VWAP prefix with independent counts', (
       const prefix = bars.slice(from, j + 1);
       const weight = prefix.reduce((n, b) => n + b.volume!, 0);
       const expected = prefix.reduce((n, b) => n + (b.high + b.low + b.close) * b.volume!, 0) / (3 * weight);
-      if (weight) expect(values[j]! / step).toBeCloseTo(expected / step, 9);
-      else expect(values[j]).toBeNaN();
+      if (weight) {
+        expect(values[j]! / step).toBeCloseTo(expected / step, 9);
+      } else {
+        expect(values[j]).toBeNaN();
+      }
     }
   }
 });

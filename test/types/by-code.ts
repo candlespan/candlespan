@@ -42,8 +42,12 @@ modules.view.prices.set({ isAuto: true });
 // @ts-expect-error it has two ends
 modules.view.prices.set({ low: 1 });
 // What `now` gives fits into `set`.
-if (modules.view.times.now) void modules.view.times.set(modules.view.times.now);
-if (modules.view.prices.now) modules.view.prices.set(modules.view.prices.now);
+if (modules.view.times.now) {
+  void modules.view.times.set(modules.view.times.now);
+}
+if (modules.view.prices.now) {
+  modules.view.prices.set(modules.view.prices.now);
+}
 modules.view.bars.watch((now, changedFrom) => void now?.bars.slice(changedFrom));
 // @ts-expect-error the page only reads them
 modules.view.bars.set([]);

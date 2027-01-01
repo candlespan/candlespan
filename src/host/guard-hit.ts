@@ -25,7 +25,9 @@ function guardHit(hit: Hit, has: () => boolean, calls: HitCalls): Hit {
   /** Undefined when it throws, or may not be called any more. */
   const ask = <T>(run: () => T): T | undefined => {
     let given: T | undefined;
-    if (has()) calls.run(() => (given = run()));
+    if (has()) {
+      calls.run(() => (given = run()));
+    }
     return given;
   };
   return {
@@ -89,19 +91,27 @@ export function guardHold(drag: () => Hold, has: () => boolean, calls: HitCalls)
   const cancel = (reason: string) => void calls.run(() => leave(reason));
   /** The picture still has a layer that was taken back since the last frame. */
   const checkLayer = () => {
-    if (!has()) cancel('picture');
+    if (!has()) {
+      cancel('picture');
+    }
   };
   if (has()) {
     calls.open.add(leave);
     // Two calls: an async `drag` is refused at once, and what it throws later is still followed.
-    if (calls.run(() => (given = drag()))) calls.run(() => void (hold = checkHold(given)));
-    if (ended !== null) cancel(ended);
+    if (calls.run(() => (given = drag()))) {
+      calls.run(() => void (hold = checkHold(given)));
+    }
+    if (ended !== null) {
+      cancel(ended);
+    }
   }
   return {
     move(at) {
       checkLayer();
       const held = hold;
-      if (held) calls.run(() => held.move(at));
+      if (held) {
+        calls.run(() => held.move(at));
+      }
     },
     release(at) {
       checkLayer();
@@ -112,6 +122,8 @@ export function guardHold(drag: () => Hold, has: () => boolean, calls: HitCalls)
 }
 
 function checkHold(hold: Hold | null | undefined): Hold {
-  if ([hold?.move, hold?.release, hold?.cancel].every((each) => typeof each === 'function')) return hold!;
+  if ([hold?.move, hold?.release, hold?.cancel].every((each) => typeof each === 'function')) {
+    return hold!;
+  }
   throw new TypeError('What drag returns has to have the functions move, release and cancel');
 }

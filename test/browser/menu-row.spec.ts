@@ -36,8 +36,9 @@ test('480 px: the text, 479 px: only the icon, and the name stays', async ({ pag
   const isWide = async () => {
     await expect(caption(page)).toBeVisible();
     await expect(button).toHaveAttribute('title', 'Chart type: Line');
-    for (const each of [button, scaleButton(page)])
+    for (const each of [button, scaleButton(page)]) {
       await expect(each.locator('svg').filter({ visible: true })).toHaveCount(2);
+    }
   };
   const isNarrow = async () => {
     await expect(caption(page)).toBeHidden();
@@ -222,7 +223,9 @@ test('no error reaches the page', async ({ page }) => {
     // To the other side of 480 px and back, in steps of all sizes.
     for (let i = 0; i < 20; i++) {
       box.style.width = `${i % 2 ? 470 + i / 2 : 490 - i / 2}px`;
-      for (let frame = 0; frame < 3; frame++) await new Promise(requestAnimationFrame);
+      for (let frame = 0; frame < 3; frame++) {
+        await new Promise(requestAnimationFrame);
+      }
       heights.add(row.getBoundingClientRect().height);
     }
     return { failures, heights: heights.size };
@@ -269,7 +272,9 @@ test('close, destroy and a chart that is gone leave no listener and no observer'
     Object.assign(window, {
       held,
       addEventListener(type: string, listener: EventListener, options?: boolean) {
-        if (type === 'pointerdown') held.add(listener);
+        if (type === 'pointerdown') {
+          held.add(listener);
+        }
         add(type, listener, options);
       },
       removeEventListener(type: string, listener: EventListener, options?: boolean) {
@@ -308,19 +313,28 @@ test('close, destroy and a chart that is gone leave no listener and no observer'
   for (const end of ['update', 'destroy', 'focus'] as const) {
     await mountMenus(page);
     expect(await held()).toBe(before);
-    if (end !== 'focus') await openWith(page, scaleButton(page));
+    if (end !== 'focus') {
+      await openWith(page, scaleButton(page));
+    }
     await page.evaluate((end) => {
       const { chart, box } = window.chart;
-      if (end === 'update') chart.update({ modules: [] });
-      if (end === 'destroy') chart.destroy();
+      if (end === 'update') {
+        chart.update({ modules: [] });
+      }
+      if (end === 'destroy') {
+        chart.destroy();
+      }
       // A page that does it as soon as a list has the focus.
-      if (end === 'focus')
+      if (end === 'focus') {
         box.addEventListener(
           'focusin',
           ({ target }) => (target as Element).closest('[role=menu]') && chart.update({ modules: [] }),
         );
+      }
     }, end);
-    if (end === 'focus') await openWith(page, scaleButton(page));
+    if (end === 'focus') {
+      await openWith(page, scaleButton(page));
+    }
     await expect(menu(page)).toHaveCount(0);
     await page.mouse.click(300, 300);
     await nextFrame(page);

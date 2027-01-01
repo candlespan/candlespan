@@ -38,8 +38,9 @@ function attempt<T>(run: () => T): T | undefined {
 
 export function savedIn(user: string, chart: string, browser: BrowserStorage = ofWindow): SavedHere {
   const own = keysOf(user);
-  if (typeof chart !== 'string' || !chart)
+  if (typeof chart !== 'string' || !chart) {
     throw new TypeError('localSaved: "chart" has to be a text that is not empty');
+  }
   const keys = { layout: `${own}chart/${chart}`, person: `${own}person` };
   const homes = ['layout', 'person'] as const;
   const place = `${own}place/${chart}`;
@@ -49,7 +50,9 @@ export function savedIn(user: string, chart: string, browser: BrowserStorage = o
     get saved() {
       const parts = homes.flatMap((home) => {
         const text = attempt(() => browser.local().getItem(keys[home])) ?? null;
-        if (text === null) return [];
+        if (text === null) {
+          return [];
+        }
         const stored = parsed(text);
         // What is no text of ours goes on as it is: the chart says that it is not used, and starts.
         return [[home, ownValue(stored, 'version') === VERSION ? ownValue(stored, 'settings') : text]];
@@ -62,8 +65,9 @@ export function savedIn(user: string, chart: string, browser: BrowserStorage = o
         const texts = homes.map((home) => browser.local().getItem(keys[home]));
         const files = texts.map(parsed);
         isNewer = files.some((file) => Number(ownValue(file, 'version')) > VERSION);
-        if (isNewer)
+        if (isNewer) {
           throw new Error('The settings in this browser are of a newer version of this page, and stay as they are');
+        }
         const fitting = files.map((file) => (ownValue(file, 'version') === VERSION ? (file as object) : {}));
         const theirs = homes
           .map((home, i) => [home, ownValue(fitting[i], 'settings')] as const)
@@ -73,7 +77,9 @@ export function savedIn(user: string, chart: string, browser: BrowserStorage = o
         try {
           homes.forEach((home, i) => {
             const settings = next[home] ?? {};
-            if (sameJson(settings, stored[home] ?? {})) return;
+            if (sameJson(settings, stored[home] ?? {})) {
+              return;
+            }
             browser.local().setItem(keys[home], JSON.stringify({ ...fitting[i], version: VERSION, settings }));
           });
         } catch (cause) {
@@ -88,16 +94,22 @@ export function savedIn(user: string, chart: string, browser: BrowserStorage = o
     get last() {
       for (const storage of [browser.session, browser.local]) {
         const found = placeIn(attempt(() => storage().getItem(place)) ?? null);
-        if (found) return found;
+        if (found) {
+          return found;
+        }
       }
       return null;
     },
     moved({ symbol, interval, barWidth }) {
       const text = JSON.stringify({ symbol, interval, barWidth });
       const store = (storage: () => PlainStorage) => attempt(() => (storage().setItem(place, text), true)) ?? false;
-      if (!isMissing && attempt(() => browser.session().getItem(place)) === text) return;
+      if (!isMissing && attempt(() => browser.session().getItem(place)) === text) {
+        return;
+      }
       // Without room for the new one, the old one of this tab would hide it.
-      if (!store(browser.session)) attempt(() => browser.session().removeItem(place));
+      if (!store(browser.session)) {
+        attempt(() => browser.session().removeItem(place));
+      }
       isMissing = !store(browser.local);
     },
   };

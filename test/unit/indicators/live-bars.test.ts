@@ -20,16 +20,19 @@ function* steps(): Generator<{ bars: readonly Bar[]; complete: boolean }> {
   for (let to = 365; to < 385; to++) {
     const open = whole[to]!;
     const closed = whole.slice(from, to);
-    if (to === 375) from = 0;
+    if (to === 375) {
+      from = 0;
+    }
     for (const close of [open.open, open.low + pick(0, 9) / 100, open.close]) {
       const [high, low] = [Math.max(open.open, close), Math.min(open.open, close)];
       yield { bars: [...closed, { ...open, close, high, low, volume: pick(0, 900) }], complete: from === 0 };
     }
-    if (pick(0, 3) === 0)
+    if (pick(0, 3) === 0) {
       yield {
         bars: [...closed.slice(0, -1), { ...closed.at(-1)!, close: closed.at(-1)!.low }, open],
         complete: from === 0,
       };
+    }
     yield { bars: [...closed, { ...open, closed: true }], complete: from === 0 };
   }
 }
@@ -72,7 +75,9 @@ test.each(all.map((indicator) => [indicator.name, indicator] as const))(
       fresh.update(data);
       const now = live.read()!;
       expect(now).toEqual(fresh.read());
-      if (Object.values(now).some((list) => !Number.isNaN(list.at(-1)))) shown++;
+      if (Object.values(now).some((list) => !Number.isNaN(list.at(-1)))) {
+        shown++;
+      }
     }
     expect(shown).toBeGreaterThan(20);
   },

@@ -58,7 +58,9 @@ test('after three failed requests the new price is there, not live, and the next
 }) => {
   await open(page);
   await press(page, 'Three requests fail');
-  for (const name of ['Disconnect', 'Advance two minutes', 'Reconnect']) await press(page, name);
+  for (const name of ['Disconnect', 'Advance two minutes', 'Reconnect']) {
+    await press(page, name);
+  }
   const failed = log(page).filter({ hasText: 'That request fails.' });
   await expect(failed).toHaveCount(1);
   await expect(inChart(page)).toHaveText(['102, old', 'missing', 'missing', 'missing']);
@@ -79,12 +81,16 @@ test('an answer that nobody lets go arrives after 20 seconds, and a reset ends t
 }) => {
   await open(page);
   const steps = ['Disconnect', 'Advance two minutes', 'Reconnect'];
-  for (const name of steps) await press(page, name);
+  for (const name of steps) {
+    await press(page, name);
+  }
   await page.clock.runFor(20_000);
   await expect(inChart(page)).toHaveText(['103', '101', '104', '105']);
 
   await press(page, 'Reset');
-  for (const name of steps) await press(page, name);
+  for (const name of steps) {
+    await press(page, name);
+  }
   await press(page, 'Reset');
   await expect(log(page).first()).toHaveText('The chart ends its subscription.');
   await expect(inChart(page)).toHaveText(['102', '–', '–', '–']);

@@ -29,21 +29,33 @@ export function readInfo(raw: unknown, isAnyLink: boolean, flaw: (reason: string
   const read: Record<string, unknown> = {};
   const textIn = (from: object, name: string, path = name): string | undefined => {
     const value = (from as Record<string, unknown>)[name] ?? undefined;
-    if (value === undefined || (typeof value === 'string' && value.trim())) return value;
+    if (value === undefined || (typeof value === 'string' && value.trim())) {
+      return value;
+    }
     flaw(`"${path}" is no text`);
     return undefined;
   };
-  for (const name of TEXTS) if (name in given) read[name] = textIn(given, name);
+  for (const name of TEXTS) {
+    if (name in given) {
+      read[name] = textIn(given, name);
+    }
+  }
   if ('hours' in given) {
     const { hours } = given;
     const reason = hours === null ? null : checkMarketHours(hours);
-    if (reason) flaw(`"hours": ${reason}`);
+    if (reason) {
+      flaw(`"hours": ${reason}`);
+    }
     read.hours = reason ? null : hours ? plain(hours) : undefined;
   }
-  if ('status' in given) read.status = readStatus(given.status, textIn, flaw);
+  if ('status' in given) {
+    read.status = readStatus(given.status, textIn, flaw);
+  }
   if ('groups' in given) {
     const { groups } = given;
-    if (groups != null && !Array.isArray(groups)) flaw('"groups" is no list');
+    if (groups != null && !Array.isArray(groups)) {
+      flaw('"groups" is no list');
+    }
     read.groups = Array.isArray(groups) ? groups.flatMap((group, i) => readGroup(group, `groups[${i}]`)) : undefined;
   }
   return read;
@@ -54,7 +66,9 @@ export function readInfo(raw: unknown, isAnyLink: boolean, flaw: (reason: string
       return [];
     }
     const { rows } = group as FactGroup;
-    if (rows != null && !Array.isArray(rows)) flaw(`"${path}.rows" is no list`);
+    if (rows != null && !Array.isArray(rows)) {
+      flaw(`"${path}.rows" is no list`);
+    }
     return [
       {
         title: textIn(group, 'title', `${path}.title`),
@@ -73,9 +87,15 @@ export function readInfo(raw: unknown, isAnyLink: boolean, flaw: (reason: string
     const { value, replaces } = row as Fact;
     const link = textIn(row, 'link', `${path}.link`);
     const isLink = link === undefined || isAnyLink || isWebLink(link);
-    if (!isLink) flaw(`"${path}.link" must begin with https: or http:, got "${link}"`);
-    if (replaces != null && !OURS.includes(replaces)) flaw(`"${path}.replaces" is no row of ours`);
-    if (!isValue(value)) flaw(`"${path}.value" is no text, number, date or null`);
+    if (!isLink) {
+      flaw(`"${path}.link" must begin with https: or http:, got "${link}"`);
+    }
+    if (replaces != null && !OURS.includes(replaces)) {
+      flaw(`"${path}.replaces" is no row of ours`);
+    }
+    if (!isValue(value)) {
+      flaw(`"${path}.value" is no text, number, date or null`);
+    }
     return [
       {
         label,
@@ -90,9 +110,15 @@ export function readInfo(raw: unknown, isAnyLink: boolean, flaw: (reason: string
 }
 
 function isValue(value: unknown): value is Fact['value'] {
-  if (value === null || typeof value === 'string') return true;
-  if (typeof value === 'number') return Number.isFinite(value);
-  if (!isObject(value)) return false;
+  if (value === null || typeof value === 'string') {
+    return true;
+  }
+  if (typeof value === 'number') {
+    return Number.isFinite(value);
+  }
+  if (!isObject(value)) {
+    return false;
+  }
   return value instanceof Date ? !Number.isNaN(value.getTime()) : 'day' in value && readDate(value.day) !== null;
 }
 
@@ -102,12 +128,16 @@ function readStatus(
   textIn: (from: object, name: string, path: string) => string | undefined,
   flaw: (reason: string) => void,
 ): MarketStatus | null | undefined {
-  if (status === undefined || status === null) return status;
+  if (status === undefined || status === null) {
+    return status;
+  }
   const { state, until, closes, back } = (isObject(status) ? status : {}) as Record<string, unknown>;
   const isTime = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
   const moment = (value: unknown, name: string) => {
     // One that no calendar has cannot be written.
-    if (value == null || (isTime(value) && !Number.isNaN(new Date(value).getTime()))) return value ?? undefined;
+    if (value == null || (isTime(value) && !Number.isNaN(new Date(value).getTime()))) {
+      return value ?? undefined;
+    }
     flaw(`"status.${name}" is no time in milliseconds`);
     return undefined;
   };

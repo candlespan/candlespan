@@ -26,7 +26,9 @@ function setup(bars: Record<string, Bar[] | undefined>) {
   const others = new OtherBars({ loadSymbol, datafeed: () => datafeed } as never, () => 'AAPL');
   const calculate = async (own: Data, ...symbols: string[]) => {
     others.begin();
-    for (const symbol of symbols) others.at(otherSymbols, symbol, own);
+    for (const symbol of symbols) {
+      others.at(otherSymbols, symbol, own);
+    }
     others.settle(false);
     await settled();
   };
@@ -103,6 +105,7 @@ test('one that is taken off the chart loads nothing any more, also in the middle
 
 test('a symbol has to be a text', () => {
   const { others } = setup({});
-  for (const symbol of [5, null, ''])
+  for (const symbol of [5, null, '']) {
     expect(() => others.at(otherSymbols, symbol as never, data(0))).toThrow('barsOf needs a symbol');
+  }
 });

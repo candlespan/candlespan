@@ -13,7 +13,9 @@ test('contrast goes from 1 to 21, in both directions', () => {
 });
 
 test('a color that is clear enough stays as it was given', () => {
-  for (const theme of [dark, light]) expect(chartColors(theme, readColor).clear(BLUE, 3)).toBe(BLUE);
+  for (const theme of [dark, light]) {
+    expect(chartColors(theme, readColor).clear(BLUE, 3)).toBe(BLUE);
+  }
 });
 
 test('a faint one goes toward the text until its contrast is 3', () => {

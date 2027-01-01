@@ -48,7 +48,9 @@ function begin({
   }));
   const chart = new IndicatorChart();
   const { host } = chart.fake;
-  if (saved) host.kept.replace(saved)();
+  if (saved) {
+    host.kept.replace(saved)();
+  }
   Object.defineProperty(chart.fake.whole.saving, 'now', { get: () => host.kept.saved });
   const sets = indicatorSets({ storage: { load, save }, available: page });
   host.set([

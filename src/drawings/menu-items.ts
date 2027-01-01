@@ -11,7 +11,9 @@ export function menuItems(
   edit: (() => void) | undefined,
 ): readonly ContextItem[] {
   const drawing = drawings.find(key);
-  if (!drawing || !drawings.canChange) return [];
+  if (!drawing || !drawings.canChange) {
+    return [];
+  }
   const { locked = false } = drawing;
   return [
     ...(edit ? [{ key: 'settings', label: text('Settings'), icon: SETTINGS, box: 16 as const, run: edit }] : []),
@@ -33,5 +35,7 @@ export function menuItems(
 export function hideDrawing(drawings: ChartDrawings, key: string): void {
   drawings.change(key, { hidden: true });
   // Or it would still be seen.
-  if (drawings.state.selected === key) drawings.select(null);
+  if (drawings.state.selected === key) {
+    drawings.select(null);
+  }
 }

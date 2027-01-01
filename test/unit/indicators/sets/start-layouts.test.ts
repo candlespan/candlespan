@@ -41,7 +41,9 @@ function begin(
   }: { theirs?: LayoutRow; wait?: number; setsAfter?: number; fails?: boolean } = {},
 ) {
   const remote = layoutServer();
-  if (theirs) remote.rows.set(theirs.id, theirs);
+  if (theirs) {
+    remote.rows.set(theirs.id, theirs);
+  }
   remote.on.wait = () =>
     new Promise((resolve, reject) => void setTimeout(() => (fails ? reject(new Error('500')) : resolve(null)), wait));
   const store = new Layouts(
@@ -61,7 +63,9 @@ function begin(
       { before: order === 'before' ? [keeps] : [], after: order === 'after' ? [keeps] : [] },
     );
     // As a page that loads the file of the layouts when the chart is there.
-    if (order === 'late') setTimeout(() => own.host.set([...own.all, keeps]), 300);
+    if (order === 'late') {
+      setTimeout(() => own.host.set([...own.all, keeps]), 300);
+    }
     return own;
   };
   const stored = (id = store.state.open!) => {

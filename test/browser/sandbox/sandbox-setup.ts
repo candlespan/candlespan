@@ -10,7 +10,9 @@ export async function openSandbox(page: Page, url = SEALED): Promise<void> {
   await page.goto('/test/browser/sandbox/host.html');
   await page.waitForFunction(() => Boolean(window.sandboxHost));
   const opened = await page.evaluate((url) => window.sandboxHost.open(url), url);
-  if (opened !== 'hello') throw new Error(opened);
+  if (opened !== 'hello') {
+    throw new Error(opened);
+  }
 }
 
 type Values = Record<string, (number | null)[]>;
@@ -35,20 +37,30 @@ export function runAll(
           const [name, code] = next;
           const said: (Values | string)[] = (results[name] = []);
           const started = await start(code);
-          if ('unreadable' in started)
+          if ('unreadable' in started) {
             said.push(
               started.unreadable?.text === '{problem}' ? 'unreadable' : (started.unreadable?.text ?? 'unreadable'),
             );
-          if ('unsafe' in started) said.push(`unsafe: ${started.unsafe}`);
-          if (!('ready' in started)) continue;
+          }
+          if ('unsafe' in started) {
+            said.push(`unsafe: ${started.unsafe}`);
+          }
+          if (!('ready' in started)) {
+            continue;
+          }
           const list = made(typeof bars === 'number' ? bars : Math.max(1, bars[name]!));
           for (let i = 0; i < runs; i++) {
             // As the page asks again for bars that the Worker has: with all of them it would compare nothing.
             const ran = await run(started.worker, list, { from: i ? list.length - 1 : 0 });
-            if ('values' in ran) said.push(ran.values);
-            else said.push('problem' in ran ? String(ran.problem.values?.problem ?? ran.problem.text) : 'ended');
+            if ('values' in ran) {
+              said.push(ran.values);
+            } else {
+              said.push('problem' in ran ? String(ran.problem.values?.problem ?? ran.problem.text) : 'ended');
+            }
             // One that is told apart for good is ended by the page.
-            if ('problem' in ran && ran.problem.text === 'gives other values each time') break;
+            if ('problem' in ran && ran.problem.text === 'gives other values each time') {
+              break;
+            }
           }
           await end(started.worker);
         }

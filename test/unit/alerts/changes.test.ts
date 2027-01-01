@@ -100,7 +100,9 @@ test('a lost answer is unknown until a list shows how it ended, and is never sen
     await pass(29_000);
     expect([made.is, changes.open.size, requests.length]).toEqual(['open', 1, 1]);
     server.isDown = false;
-    if (isSaved) server.alerts = [alertAt(103)];
+    if (isSaved) {
+      server.alerts = [alertAt(103)];
+    }
     await pass(15_000);
     expect([made.is, changes.open.size, requests.length]).toEqual([isSaved ? at('at-103') : texts.unsure, 0, 1]);
     expect(errors[0]).toBe('"save" of the source failed, and its list shows whether it was saved: cut');
@@ -198,11 +200,19 @@ test('what was saved is waited for while the list is behind, and after 30 second
     const { changes, requests, server, follow, pass, at } = await changesWith({ alerts: [alertAt(1)] });
     const [made, moved] = [follow(changes.add(NEW)), follow(changes.change(at('at-1'), to(2)))];
     await settle();
-    for (const each of requests) await each.answer();
-    for (const milliseconds of [1000, 2000, 4000]) await pass(milliseconds);
+    for (const each of requests) {
+      await each.answer();
+    }
+    for (const milliseconds of [1000, 2000, 4000]) {
+      await pass(milliseconds);
+    }
     expect([made.is, moved.is, changes.open.size]).toEqual(['open', 'open', 2]);
-    if (!isLate) server.alerts = [alertAt(2, { id: 'at-1' }), alertAt(103)];
-    for (const milliseconds of [8000, 15_000, 15_000]) await pass(milliseconds);
+    if (!isLate) {
+      server.alerts = [alertAt(2, { id: 'at-1' }), alertAt(103)];
+    }
+    for (const milliseconds of [8000, 15_000, 15_000]) {
+      await pass(milliseconds);
+    }
     expect([made.is, moved.is]).toEqual(isLate ? [texts.unshown, texts.unshown] : [at('at-103'), at('at-1')]);
   }
 });
@@ -243,11 +253,129 @@ test('a new alert at a step of the server is not taken for another one that is o
   const [one, two] = [follow(changes.add({ ...NEW, ...to(103.02) })), follow(changes.add({ ...NEW, ...to(104) }))];
   await settle();
   server.alerts = [alertAt(104)];
-  for (const each of requests) await each.answer();
+  for (const each of requests) {
+    await each.answer();
+  }
   expect([one.is, two.is]).toEqual(['open', at('at-104')]);
   server.alerts = [alertAt(104), alertAt(103)];
   await pass(1000);
   expect(one.is).toEqual(at('at-103'));
+});
+
+test('one that another device has made meanwhile is not taken for the new alert of a server with its own steps', async () => {
+  const own = alertAt(103, { text: 'mine' });
+  const value = { ...NEW, ...to(103.02), text: 'mine' };
+  for (const other of [
+    alertAt(150, { text: 'mine' }),
+    alertAt(105, { text: 'mine' }),
+    alertAt(101, { text: 'mine' }),
+    alertAt(103.1, { text: 'mine', when: 'up' }),
+    alertAt(103.1, { text: 'of the phone' }),
+    alertAt(103.1, { text: 'mine', paused: true }),
+    alertAt(103.1, { text: 'mine', channels: ['push'] }),
+  ]) {
+    const { changes, requests, server, follow, pass, at } = await changesWith();
+    const made = follow(changes.add(value));
+    await settle();
+    server.alerts = [other];
+    await requests[0]!.answer();
+    expect([other, made.is]).toEqual([other, 'open']);
+    server.alerts = [other, own];
+    await pass(1000);
+    expect([other, made.is]).toEqual([other, at('at-103')]);
+  }
+});
+
+test('of several new alerts at the same price the one that says the same is it, also when the answer is lost', async () => {
+  const [phone, moved, own] = [
+    alertAt(103, { id: 'phone', text: 'phone' }),
+    alertAt(103.01, { id: 'moved', text: 'mine' }),
+    alertAt(103, { id: 'own', text: 'mine' }),
+  ];
+  for (const [alerts, isLost, id] of [
+    [[phone, moved, own], false, 'own'],
+    [[phone, moved, own], true, 'own'],
+    [[phone, moved], false, 'moved'],
+    // A server can have changed the text.
+    [[phone], false, 'phone'],
+    [[phone], true, 'phone'],
+  ] as const) {
+    const { changes, requests, server, follow } = await changesWith();
+    const made = follow(changes.add({ ...NEW, text: 'mine' }));
+    await settle();
+    server.alerts = [...alerts];
+    await (isLost ? requests[0]!.fail() : requests[0]!.answer());
+    expect([alerts.length, isLost, made.is]).toMatchObject([alerts.length, isLost, { id }]);
+  }
+});
+
+test('a new alert gets neither a paused one at the same price, which would never fire, nor one that tells the trader in another way', async () => {
+  for (const other of [{ paused: true }, { channels: ['push'] }]) {
+    for (const isLost of [false, true]) {
+      const { changes, requests, server, follow } = await changesWith();
+      const made = follow(changes.add({ ...NEW, channels: ['mail'] }));
+      await settle();
+      server.alerts = [alertAt(103, { id: 'phone', channels: ['mail'], ...other })];
+      await (isLost ? requests[0]!.fail() : requests[0]!.answer());
+      expect([other, made.is]).toEqual([other, isLost ? texts.unsure : 'open']);
+    }
+  }
+});
+
+test('of two new alerts at one price the one that was lost does not get the other one', async () => {
+  const { changes, requests, server, follow, at, pass } = await changesWith();
+  const [entry, stop] = ['entry', 'stop'].map((text) => follow(changes.add({ ...NEW, text })));
+  await settle();
+  server.alerts = [alertAt(103, { text: 'stop' })];
+  await requests[0]!.fail();
+  await requests[1]!.answer();
+  await pass(60_000);
+  expect(entry!.is).toBeTypeOf('string');
+  expect(stop!.is).toEqual(at('at-103'));
+});
+
+test('a new alert of another symbol that says the same does not keep one from its own', async () => {
+  for (const [price, text] of [
+    [103, 'cut'],
+    [103.01, 'mine'],
+  ] as const) {
+    const { changes, requests, server, follow, at } = await changesWith();
+    const made = follow(changes.add({ ...NEW, text: 'mine' }));
+    void follow(changes.add({ ...NEW, ...to(price), text, symbolId: 'MSFT' }));
+    await settle();
+    server.alerts = [alertAt(price, { text })];
+    await requests[0]!.answer();
+    expect(made.is).toEqual(at(`at-${price}`));
+  }
+});
+
+test('of two new alerts near the price that was sent the nearest one is it', async () => {
+  const { changes, requests, server, follow, at } = await changesWith();
+  const made = follow(changes.add({ ...NEW, ...to(103.02) }));
+  await settle();
+  server.alerts = [alertAt(103.5), alertAt(103), alertAt(102.5)];
+  await requests[0]!.answer();
+  expect(made.is).toEqual(at('at-103'));
+});
+
+test('a new alert of a server with its own steps can be one percent away, or one step of the symbol', async () => {
+  for (const [price, moved, tickSize, isFound] of [
+    [100, 101, 0.01, true],
+    [100, 101.01, 0.01, false],
+    [-100, -99, 0.01, true],
+    [0.05, 0.06, 0.01, true],
+    [0.06, 0.07, 0.01, true],
+    [0.05, 0.07, 0.01, false],
+    [0, 0.01, 0.01, true],
+    [0, 0.01, undefined, false],
+  ] as const) {
+    const { changes, requests, server, follow, at } = await changesWith();
+    const made = follow(changes.add({ ...NEW, ...to(price), tickSize }));
+    await settle();
+    server.alerts = [alertAt(moved)];
+    await requests[0]!.answer();
+    expect([price, moved, made.is]).toEqual([price, moved, isFound ? at(`at-${moved}`) : 'open']);
+  }
 });
 
 test('an undo that was refused can be tried again, but not one that could make a second alert', async () => {
@@ -259,8 +387,11 @@ test('an undo that was refused can be tried again, but not one that could make a
     await requests[0]!.answer();
     const undone = follow(changes.undo());
     await settle();
-    if (isLost) await requests[1]!.fail();
-    else await requests[1]!.answer({ refused: { text: 'Busy. Try it again' } });
+    if (isLost) {
+      await requests[1]!.fail();
+    } else {
+      await requests[1]!.answer({ refused: { text: 'Busy. Try it again' } });
+    }
     expect([undone.is, changes.canUndo]).toEqual(isLost ? [texts.unsure, false] : ['Busy. Try it again', true]);
   }
 });
@@ -282,8 +413,9 @@ test('two alerts are the same only if they say the same', () => {
     { rule: { kind: 'price', price: 2, when: 'reaches' } },
     { rule: { kind: 'price', price: 1, when: 'up' } },
   ];
-  for (const other of others)
+  for (const other of others) {
     expect([other, sameAlert(at(), at(other)), sameAlert(at(other), at())]).toEqual([other, false, false]);
+  }
 });
 
 test('a write whose answer is lost is done only if the list says all of it', async () => {
@@ -298,7 +430,9 @@ test('a write whose answer is lost is done only if the list says all of it', asy
       const moved = follow(changes.change(at('at-1'), wanted));
       await settle();
       expect(requests[0]!.change).toMatchObject({ value: wanted });
-      if (isSaved) server.alerts = [{ ...alertAt(1), ...wanted }];
+      if (isSaved) {
+        server.alerts = [{ ...alertAt(1), ...wanted }];
+      }
       await requests[0]!.fail();
       expect([wanted, moved.is]).toEqual([wanted, isSaved ? at('at-1') : texts.notSaved]);
     }

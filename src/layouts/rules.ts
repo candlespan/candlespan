@@ -17,6 +17,14 @@ export const isLayout = (value: unknown): value is StoredLayout => {
 /** Whether `always` of a stored layout is one: another page or a server can have written anything there. */
 export const isSymbol = (value: unknown): value is string => typeof value === 'string' && value !== '';
 
+/** Of a layout or of what belongs to the person: a later version of this page has stored it. Nothing is written over it. */
+export const isNewer = (value: unknown) => {
+  const version = (value as { version?: unknown } | null)?.version;
+  return typeof version === 'number' && version > 1;
+};
+/** What the trader reads then. */
+export const NEWER = { text: 'Needs a newer version of this page' };
+
 /** The earlier versions after a change now, the newest first. Null: they stay as they are. `keep`: what is there goes to them in any case. */
 export function withEarlier(
   all: readonly EarlierLayout[],
@@ -24,7 +32,9 @@ export function withEarlier(
   now: number,
   keep?: boolean,
 ): readonly EarlierLayout[] | null {
-  if (!there || !isLayout(there.value) || (!keep && now - there.at < PAUSE)) return null;
+  if (!there || !isLayout(there.value) || (!keep && now - there.at < PAUSE)) {
+    return null;
+  }
   return [{ at: there.at, value: there.value }, ...all.filter(({ at }) => at !== there.at)].slice(0, KEPT);
 }
 
@@ -51,18 +61,26 @@ export function applyLayouts(
   now = Date.now(),
 ): LayoutAnswer[] {
   for (const [id, row] of rows) {
-    if (!isForgotten(row, now)) continue;
+    if (!isForgotten(row, now)) {
+      continue;
+    }
     rows.delete(id);
     earlier?.delete(id);
   }
   return changes.map(({ id, basedOn, value, keep }) => {
     const there = rows.get(id);
     // The same once more: the answer to it was lost.
-    if (there && sameJson(there.value, value)) return there;
+    if (there && sameJson(there.value, value)) {
+      return there;
+    }
     // Nothing is stored. The page puts the two together and sends it again.
-    if (basedOn !== (there?.rev ?? 0)) return there ?? { id, rev: 0, value: null, at: now };
+    if (basedOn !== (there?.rev ?? 0)) {
+      return there ?? { id, rev: 0, value: null, at: now };
+    }
     const kept = withEarlier(earlier?.get(id) ?? [], there, now, keep);
-    if (kept) earlier?.set(id, kept);
+    if (kept) {
+      earlier?.set(id, kept);
+    }
     const row = { id, rev: (there?.rev ?? 0) + 1, value, at: now };
     rows.set(id, row);
     return row;

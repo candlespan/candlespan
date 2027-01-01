@@ -9,6 +9,7 @@ import { dateButton, type Days } from './navigation/date-button.ts';
 import { places } from './places.ts';
 import { toZoned } from './scale/time-zone.ts';
 import { countFirst } from './time/count.ts';
+import { weekFromSunday } from './time/hours.ts';
 import { hasEnded } from './time/periods.ts';
 import { barTimeOf, checkTime, dateOf, dayOf, timeTravel } from './time-travel.ts';
 import type { ChartState } from './types.ts';
@@ -47,10 +48,15 @@ const GAP = 8;
 function withOptions(current: Partial<NavigationOptions>, changes: Partial<NavigationOptions>) {
   const options = withChanges<NavigationOptions>('navigation', ['controls', 'place', 'latest'], current, changes);
   const { controls = true, place = 'end', latest = true } = options;
-  if (typeof controls !== 'boolean')
+  if (typeof controls !== 'boolean') {
     throw new TypeError(`navigation: "controls" must be a boolean, got ${typeof controls}`);
-  if (!isPlace(place)) throw new TypeError(`navigation: ${noPlace(place)}`);
-  if (typeof latest !== 'boolean') throw new TypeError(`navigation: "latest" must be a boolean, got ${typeof latest}`);
+  }
+  if (!isPlace(place)) {
+    throw new TypeError(`navigation: ${noPlace(place)}`);
+  }
+  if (typeof latest !== 'boolean') {
+    throw new TypeError(`navigation: "latest" must be a boolean, got ${typeof latest}`);
+  }
   return { options, controls, place, latest };
 }
 
@@ -74,9 +80,14 @@ export function navigation(options: NavigationOptions = {}): ChartModule<'naviga
       main.addLayer({
         draw(painter, { bars, to, x, height, theme }) {
           lastSeen = bars[to]?.time;
-          if (!mark) return;
-          const index = countFirst(bars.length, (i) => hasEnded(bars, i, mark!.time, state.interval));
-          if (index === bars.length) return;
+          if (!mark) {
+            return;
+          }
+          const fromSunday = weekFromSunday(state.info?.hours);
+          const index = countFirst(bars.length, (i) => hasEnded(bars, i, mark!.time, state.interval, fromSunday));
+          if (index === bars.length) {
+            return;
+          }
           const at = x(index);
           painter.line([at, 0, at, height], 1, theme.crosshair);
           painter.text(at + 6, height - 14, mark.text, { color: theme.text, background: theme.background });
@@ -87,11 +98,15 @@ export function navigation(options: NavigationOptions = {}): ChartModule<'naviga
         checkTime('goTo', day);
         mark = null;
         const isShown = await travel.go(day);
-        if (!isShown) return false;
+        if (!isShown) {
+          return false;
+        }
         const own = (mark = { time: barTimeOf(day, state), text: dateOf(day, state) });
         clearTimeout(timer);
         timer = setTimeout(() => {
-          if (mark !== own) return;
+          if (mark !== own) {
+            return;
+          }
           mark = null;
           redraw();
         }, SEEN);
@@ -105,7 +120,9 @@ export function navigation(options: NavigationOptions = {}): ChartModule<'naviga
 
       const days = (): Days | null => {
         const { oldest } = travel;
-        if (!state.info || !oldest) return null;
+        if (!state.info || !oldest) {
+          return null;
+        }
         const {
           info: { timezone },
           interval,
@@ -173,7 +190,9 @@ export function navigation(options: NavigationOptions = {}): ChartModule<'naviga
           update(changes) {
             const { controls, place } = settings;
             settings = withOptions(settings.options, changes);
-            if (settings.controls !== controls || settings.place !== place) placePicker();
+            if (settings.controls !== controls || settings.place !== place) {
+              placePicker();
+            }
             redraw();
           },
         },

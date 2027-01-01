@@ -49,7 +49,9 @@ export function askAbout({ source, symbolId, again, isAnyLink, clock, life, repo
   const complain = (message: string, cause?: unknown) => {
     const error = cause === undefined ? new Error(message) : because(message, cause);
     // It is asked every few minutes, and mostly says the same.
-    if (reported.has(error.message)) return;
+    if (reported.has(error.message)) {
+      return;
+    }
     reported.add(error.message);
     report(error);
   };
@@ -81,8 +83,11 @@ export function askAbout({ source, symbolId, again, isAnyLink, clock, life, repo
   const askIn = (wait: number) => {
     cancelNext();
     cancelNext = clock.after(wait, () => {
-      if (life.hidden) isDue = true;
-      else ask();
+      if (life.hidden) {
+        isDue = true;
+      } else {
+        ask();
+      }
     });
   };
 
@@ -94,16 +99,24 @@ export function askAbout({ source, symbolId, again, isAnyLink, clock, life, repo
     controller.abort();
     const { signal } = (controller = new AbortController());
     const settle = (next: ReadInfo | null, raw?: unknown) => {
-      if (own !== question || isEnded || signal.aborted) return;
+      if (own !== question || isEnded || signal.aborted) {
+        return;
+      }
       cancelLimit();
       if (next) {
         given = next;
-        for (const [name, { question }] of told) if (question < own && names(raw, next, name)) told.delete(name);
+        for (const [name, { question }] of told) {
+          if (question < own && names(raw, next, name)) {
+            told.delete(name);
+          }
+        }
         merge();
         answer = 'here';
         answered = clock.now();
         isStale = isSlow = false;
-        if (again) askIn(again);
+        if (again) {
+          askIn(again);
+        }
       } else {
         answer = given ? 'old' : 'failed';
         askIn(LIMIT);
@@ -111,7 +124,9 @@ export function askAbout({ source, symbolId, again, isAnyLink, clock, life, repo
       changed();
     };
     const fail = (cause: unknown) => {
-      if (own !== question || isEnded || signal.aborted) return;
+      if (own !== question || isEnded || signal.aborted) {
+        return;
+      }
       complain(`"info" of the source failed for "${symbolId}"`, cause);
       settle(null);
     };
@@ -131,34 +146,50 @@ export function askAbout({ source, symbolId, again, isAnyLink, clock, life, repo
     const end = endWatch;
     endWatch = () => {};
     end();
-    if (!source.watch) return;
+    if (!source.watch) {
+      return;
+    }
     try {
       const stop = source.watch(
         symbolId,
         (raw) => {
-          if (isOver()) return;
+          if (isOver()) {
+            return;
+          }
           const changes = read(raw, 'tell');
-          if (!changes) return;
-          for (const [name, value] of Object.entries(changes)) told.set(name, { value, question });
+          if (!changes) {
+            return;
+          }
+          for (const [name, value] of Object.entries(changes)) {
+            told.set(name, { value, question });
+          }
           merge();
-          if ('status' in changes) isLost = isStale = false;
+          if ('status' in changes) {
+            isLost = isStale = false;
+          }
           changed();
         },
         () => {
-          if (isOver()) return;
+          if (isOver()) {
+            return;
+          }
           isLost = true;
           changed();
         },
       );
       endWatch = () => {
         try {
-          if (typeof stop === 'function') stop();
+          if (typeof stop === 'function') {
+            stop();
+          }
         } catch (cause) {
           complain(`the end of "watch" of the source threw for "${symbolId}"`, cause);
         }
       };
       // It has ended in the middle of that call, when nobody knew yet how.
-      if (isEnded) endWatch();
+      if (isEnded) {
+        endWatch();
+      }
     } catch (cause) {
       isLost = true;
       complain(`"watch" of the source threw for "${symbolId}"`, cause);
@@ -169,10 +200,14 @@ export function askAbout({ source, symbolId, again, isAnyLink, clock, life, repo
     isLost = false;
     isStale = true;
     begun = ++question;
-    if (answer === 'failed') answer = 'waiting';
+    if (answer === 'failed') {
+      answer = 'waiting';
+    }
     listen();
     // `watch` can tell something at once, and whoever hears it can end this.
-    if (isEnded) return;
+    if (isEnded) {
+      return;
+    }
     ask();
     changed();
   };
@@ -184,11 +219,16 @@ export function askAbout({ source, symbolId, again, isAnyLink, clock, life, repo
     }
     const slept = hiddenSince === null ? 0 : clock.now() - hiddenSince;
     hiddenSince = null;
-    if (woke || slept > ASLEEP) restart();
-    else if (isDue) ask();
+    if (woke || slept > ASLEEP) {
+      restart();
+    } else if (isDue) {
+      ask();
+    }
   });
   const cancelSlow = clock.after(SLOW, () => {
-    if (answer !== 'waiting') return;
+    if (answer !== 'waiting') {
+      return;
+    }
     isSlow = true;
     changed();
   });
@@ -222,7 +262,9 @@ export function askAbout({ source, symbolId, again, isAnyLink, clock, life, repo
     end() {
       isEnded = true;
       controller.abort();
-      for (const cancel of [endLife, cancelSlow, cancelNext, cancelLimit, endWatch]) cancel();
+      for (const cancel of [endLife, cancelSlow, cancelNext, cancelLimit, endWatch]) {
+        cancel();
+      }
     },
   };
 }

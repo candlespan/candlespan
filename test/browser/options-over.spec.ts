@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import type { ModuleChart, ModuleEntry, OptionsOver } from '../../src/module-types.ts';
 import type { Theme } from '../../src/types.ts';
 import { colored, mount, nextFrame, open, recordTexts } from './chart-setup.ts';
-import { errors, rows } from './modules-setup.ts';
+import { errors, picture, rows } from './modules-setup.ts';
 import type { MountOptions } from './page.ts';
 
 declare global {
@@ -36,9 +36,6 @@ async function setOver(page: Page, over: OptionsOver | null): Promise<void> {
   await nextFrame(page);
 }
 
-const picture = (page: Page) =>
-  page.evaluate(() => (['base', 'overlay'] as const).map((layer) => window.chart.canvas(layer).toDataURL()));
-
 const spokenNotes = (page: Page, word: string) =>
   rows(page).then((texts) => texts.filter((text) => text === word).length);
 
@@ -64,7 +61,9 @@ test('a grid that is off stays off through update', async ({ page }) => {
   await setOver(page, { grid: false });
   expect(await colored(page, GRID)).toBe(0);
   await page.evaluate(() => {
-    for (let i = 0; i < 20; i++) window.chart.chart.update({ grid: { vertical: true, horizontal: false } });
+    for (let i = 0; i < 20; i++) {
+      window.chart.chart.update({ grid: { vertical: true, horizontal: false } });
+    }
   });
   await nextFrame(page);
   expect(await colored(page, GRID)).toBe(0);
@@ -140,8 +139,9 @@ test('a theme that changes: no state and no frame has the pair of the other one'
         await new Promise(requestAnimationFrame);
         const base = window.chart.canvas('base');
         const ups = ['#0050aa', '#00c8ff', light.up, dark.up].filter((color) => count(base, color) > 50);
-        if (ups.length)
+        if (ups.length) {
           frames.add(`${window.chart.box.querySelector<HTMLElement>('[role=group]')!.style.backgroundColor} ${ups}`);
+        }
       }
     };
     await wait(30);
@@ -206,8 +206,12 @@ test('a listener that destroys the chart, or gives it another symbol', async ({ 
   const symbol = await page.evaluate(() => {
     let calls = 0;
     window.over.watchOptions(() => {
-      if (++calls === 2) window.over.update({ interval: '1h' });
-      if (calls === 3) window.chart.chart.destroy();
+      if (++calls === 2) {
+        window.over.update({ interval: '1h' });
+      }
+      if (calls === 3) {
+        window.chart.chart.destroy();
+      }
     });
     window.chart.chart.update({ grid: false });
     const { interval } = window.chart.chart.state;

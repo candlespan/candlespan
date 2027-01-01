@@ -123,6 +123,37 @@ test('a name that is missing or taken is not stored, and "Back" leads out of the
   await expect(page.getByRole('menuitemradio')).toHaveCount(1);
 });
 
+test('earlier versions that come late do not open over another layout or a field', async ({ page }) => {
+  await visit(page);
+  await setHeight(page, 0.4);
+  await named(page, 'New layout from this one', 'Scalping');
+  await page.evaluate(() => {
+    const { layoutStore } = window;
+    const earlier = layoutStore.earlier.bind(layoutStore);
+    layoutStore.earlier = (id) =>
+      new Promise((resolve) => Object.assign(window, { answer: () => resolve(earlier(id)) }));
+  });
+  const answer = async () => {
+    await page.evaluate(() => (window as unknown as { answer(): void }).answer());
+    await nextFrame(page);
+  };
+  await pick(page, 'Earlier versions');
+  await pick(page, 'My layout');
+  await answer();
+  await expect(page.getByRole('menu')).toHaveCount(0);
+
+  await pick(page, 'Earlier versions');
+  await pick(page, 'Rename');
+  await answer();
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(page.getByRole('dialog').getByRole('textbox')).toBeFocused();
+  await page.keyboard.press('Escape');
+
+  await pick(page, 'Earlier versions');
+  await answer();
+  await expect(page.getByRole('menu')).toContainText('There is none yet');
+});
+
 test('two tabs: a new layout is in the list of the other one, and changes of both stay', async ({ page, context }) => {
   await visit(page);
   await setHeight(page, 0.4);
@@ -151,6 +182,24 @@ test('two tabs: a new layout is in the list of the other one, and changes of bot
   await page.keyboard.press('Escape');
   await setHeight(page, 0.4);
   await expect(opener(page)).toHaveAccessibleName('Layouts: My layout');
+});
+
+test('two new tabs: the change of the second one goes into the first layout, which the other one has made', async ({
+  page,
+  context,
+}) => {
+  const other = await context.newPage();
+  await visit(page);
+  await visit(other);
+  await setHeight(page, 0.4);
+  const names = (tab: Page) => tab.evaluate(() => window.layoutStore.state.layouts.map(({ name }) => name));
+  await expect.poll(() => names(other)).toEqual([null]);
+  await setHeight(other, 0.2);
+  await expect.poll(() => height(page)).toBe(0.2);
+  for (const each of [page, other]) {
+    expect(await names(each)).toEqual([null]);
+    await expect(opener(each)).toHaveAccessibleName('Layouts: My layout');
+  }
 });
 
 test('two linked charts: one symbol for both, and each one its own settings', async ({ page }) => {
@@ -183,6 +232,35 @@ test('after a reload a chart that does not share its symbol has its own, and "Al
     await visit(page, ['one', 'two']);
     expect(await page.evaluate(() => window.charts.map(({ chart }) => chart.state.symbol))).toEqual(['GOLD', 'ZETA']);
   }
+});
+
+test('a newer version of the page has stored the open layout: a change says that it is not saved, and the layout stays', async ({
+  page,
+  context,
+}) => {
+  await visit(page);
+  await setHeight(page, 0.4);
+  const other = await context.newPage();
+  await open(other);
+  const [key, text] = await other.evaluate(() => {
+    const key = Object.keys(localStorage).find((key) => /layouts.row.(?!person)/.test(key))!;
+    const text = JSON.stringify({ value: { version: 2, name: 'Next', charts: [] }, at: 1 });
+    localStorage.setItem(key, text);
+    return [key, text] as const;
+  });
+  const button = page.getByRole('button', { name: 'Layouts: Next' });
+  await expect(button).toHaveAccessibleName('Layouts: Next');
+  await setHeight(page, 0.2);
+  await expect(button).toHaveAccessibleName('Layouts: Next. Not saved. Needs a newer version of this page');
+  expect(await height(page)).toBe(0.2);
+  await button.click();
+  const menu = page.getByRole('menu');
+  await expect(menu).toContainText('Not saved. Needs a newer version of this page');
+  for (const name of ['Rename', 'Delete']) {
+    await expect(menu.getByText(name, { exact: true })).toHaveCount(0);
+  }
+  await page.keyboard.press('Escape');
+  expect(await other.evaluate((key) => localStorage.getItem(key), key)).toBe(text);
 });
 
 test('on a server: what one device changes arrives on the other, also what was changed without a connection', async ({

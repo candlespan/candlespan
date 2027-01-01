@@ -35,8 +35,12 @@ function weightOf(previous: number, time: number): number {
     const a = new Date(previous);
     const b = new Date(time);
     const year = b.getUTCFullYear();
-    if (a.getUTCFullYear() !== year) return YEAR + ROUND.filter((each) => year % each === 0).length;
-    if (a.getUTCMonth() !== b.getUTCMonth()) return MONTH;
+    if (a.getUTCFullYear() !== year) {
+      return YEAR + ROUND.filter((each) => year % each === 0).length;
+    }
+    if (a.getUTCMonth() !== b.getUTCMonth()) {
+      return MONTH;
+    }
   }
   // 1970-01-01 was a Thursday: three days more make the weeks start on Monday.
   // Where a period does not begin, no longer one does, so most bars need only a step or two.
@@ -44,8 +48,9 @@ function weightOf(previous: number, time: number): number {
   while (
     weight < PERIODS.length &&
     Math.floor((time + 3 * D) / PERIODS[weight]!) !== Math.floor((previous + 3 * D) / PERIODS[weight]!)
-  )
+  ) {
     weight++;
+  }
   return weight;
 }
 
@@ -95,7 +100,9 @@ export function timeTicks(
   let weights = new Uint8Array(0);
   const isCut = (i: number) => {
     for (let j = Math.max(0, i - gap + 1); j < Math.min(count, i + gap); j++) {
-      if (j !== i && weights[j]! >= weights[i]!) return false;
+      if (j !== i && weights[j]! >= weights[i]!) {
+        return false;
+      }
     }
     return true;
   };
@@ -108,22 +115,34 @@ export function timeTicks(
     let previous = first > 0 ? toZoned(bars.at(first - 1)!.time, zone) : undefined;
     for (let i = 0; i < count; i++) {
       const time = (times[i] = toZoned(bars.at(first + i)!.time, zone));
-      weights[i] = previous === undefined ? base : Math.max(base, weightOf(previous, time));
+      // The first bar of all begins its year if it is a January.
+      const begins = previous ?? (base === MONTH && new Date(time).getUTCMonth() === 0 ? time - 1 : undefined);
+      weights[i] = begins === undefined ? base : Math.max(base, weightOf(begins, time));
       previous = time;
     }
     let cutBefore = first === 0;
-    for (let i = from - 1 - first; !cutBefore && i >= gap - 1; i--) cutBefore = isCut(i);
+    for (let i = from - 1 - first; !cutBefore && i >= gap - 1; i--) {
+      cutBefore = isCut(i);
+    }
     let cutAfter = last === bars.length - 1;
-    for (let i = to - first; !cutAfter && i <= count - gap; i++) cutAfter = isCut(i);
-    if (cutBefore && cutAfter) break;
+    for (let i = to - first; !cutAfter && i <= count - gap; i++) {
+      cutAfter = isCut(i);
+    }
+    if (cutBefore && cutAfter) {
+      break;
+    }
   }
 
   const blocked = new Uint8Array(count);
   const placed = new Uint8Array(count);
   const ofWeight = Array.from({ length: YEAR + ROUND.length + 1 }, (): number[] => []);
-  for (let i = 0; i < count; i++) ofWeight[weights[i]!]!.push(i);
+  for (let i = 0; i < count; i++) {
+    ofWeight[weights[i]!]!.push(i);
+  }
   for (const i of ofWeight.reverse().flat()) {
-    if (blocked[i]) continue;
+    if (blocked[i]) {
+      continue;
+    }
     blocked.fill(1, Math.max(0, i - gap + 1), i + gap);
     placed[i] = 1;
   }
@@ -138,10 +157,18 @@ export function timeTicks(
   for (let i = 0; i < count; i++) {
     const weight = weights[i]!;
     let unit = Math.min(weight, weight < MONTH ? DAY : YEAR); // a week begins like any other day
-    if (placed[i] && missing === DAY) unit = Math.max(unit, DAY);
-    if (unit < missing) continue;
-    if (unit >= DAY) missing = placed[i] ? 0 : unit;
-    if (!placed[i] || first + i < from || first + i > to) continue;
+    if (placed[i] && missing === DAY) {
+      unit = Math.max(unit, DAY);
+    }
+    if (unit < missing) {
+      continue;
+    }
+    if (unit >= DAY) {
+      missing = placed[i] ? 0 : unit;
+    }
+    if (!placed[i] || first + i < from || first + i > to) {
+      continue;
+    }
     const time = times[i]!;
     const label =
       unit === YEAR
@@ -164,10 +191,14 @@ export function formatTime(
   locale: string | undefined,
   length: 'full' | 'short' | 'needed' = 'full',
 ): string {
-  const yearOf = (at: number) => new Date(toZoned(at, timezone)).getUTCFullYear();
-  const date = length !== 'needed' ? length : yearOf(time) === yearOf(Date.now()) ? 'short' : 'full';
-  if (isCalendarInterval(interval)) return formatDate(time, date, locale);
-  const zoned = toZoned(time, timezone);
+  const isCalendar = isCalendarInterval(interval);
+  const zoned = isCalendar ? time : toZoned(time, timezone); // a day is midnight UTC already
+  const yearOf = (at: number) => new Date(at).getUTCFullYear();
+  const isThisYear = () => yearOf(zoned) === yearOf(toZoned(Date.now(), timezone));
+  const date = length !== 'needed' ? length : isThisYear() ? 'short' : 'full';
+  if (isCalendar) {
+    return formatDate(time, date, locale);
+  }
   const seconds = parseInterval(interval).unit === 's';
   return `${formatDate(zoned, date, locale)}, ${formatClock(zoned, seconds)}`;
 }
@@ -190,7 +221,9 @@ export const formatBar = (time: number, interval: Interval, timezone: string, lo
 
 /** The name of the zone at that time, such as `UTC` or `EST`. '' for bars of a day or longer, which have a date alone. */
 export function zoneName(time: number, interval: Interval, timezone: string, locale: string | undefined): string {
-  if (isCalendarInterval(interval)) return '';
+  if (isCalendarInterval(interval)) {
+    return '';
+  }
   const format = keptFormat(
     `${locale} ${timezone}`,
     () => new Intl.DateTimeFormat(locale, { timeZone: timezone, timeZoneName: 'short' }),

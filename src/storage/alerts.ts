@@ -12,10 +12,13 @@ const EMPTY: Row = { rev: 0, alerts: [] };
 
 /** Nothing is written over a row that nobody can read. */
 function rowOf(raw: unknown): Row {
-  if (raw === undefined) return EMPTY;
+  if (raw === undefined) {
+    return EMPTY;
+  }
   const { rev, alerts } = (isObject(raw) ? raw : {}) as Row;
-  if (!Number.isSafeInteger(rev) || !Array.isArray(alerts))
+  if (!Number.isSafeInteger(rev) || !Array.isArray(alerts)) {
     throw new TypeError('the alerts in this browser cannot be read');
+  }
   return { rev, alerts };
 }
 
@@ -28,7 +31,12 @@ const isSameWait = (a: Alert, b: Alert) =>
   a.bar?.open === b.bar?.open;
 
 /** One row for each feed, and one transaction for each change: of two tabs that see the same price only one lets an alert fire. */
-export function alertsIn(user: string, feed: string, table: LocalTable = tableOf(user)): AlertsHere {
+export function alertsIn(
+  user: string,
+  feed: string,
+  table: LocalTable = tableOf(user),
+  now: () => number = Date.now,
+): AlertsHere {
   const key: RowKey = [KIND, feed];
   // A tab does not hear itself.
   const own = new Set<() => void>();
@@ -40,19 +48,25 @@ export function alertsIn(user: string, feed: string, table: LocalTable = tableOf
   ): Promise<AlertList | null> => {
     const answer = await table.change(async (rows) => {
       const row = rowOf(await rows.get(key));
+      // Not from 1 on: when somebody has cleared the data, the open tabs still know the number of before, and a lower one is old for them.
+      const rev = Math.max(row.rev + 1, now());
       const next = change(
         row.alerts.find((each) => each.id === id),
-        row.rev + 1,
+        rev,
       );
-      if (next === undefined) return null;
+      if (next === undefined) {
+        return null;
+      }
       const others = row.alerts.filter((each) => each.id !== id);
-      const written: Row = { rev: row.rev + 1, alerts: next ? [...others, next] : others };
+      const written: Row = { rev, alerts: next ? [...others, next] : others };
       rows.put(key, written);
       return written;
     });
     if (answer) {
       table.tell(KIND);
-      for (const changed of [...own]) changed();
+      for (const changed of [...own]) {
+        changed();
+      }
     }
     return answer;
   };
@@ -60,9 +74,15 @@ export function alertsIn(user: string, feed: string, table: LocalTable = tableOf
   const nextOf =
     (change: AlertChange) =>
     (now: Alert | undefined, rev: number): Alert | null | undefined => {
-      if (change.kind === 'create') return now ? undefined : { ...change.value, id: change.id, rev, fired: null };
-      if (!now || now.rev !== change.basedOn) return undefined;
-      if (change.kind === 'remove') return null;
+      if (change.kind === 'create') {
+        return now ? undefined : { ...change.value, id: change.id, rev, fired: null };
+      }
+      if (!now || now.rev !== change.basedOn) {
+        return undefined;
+      }
+      if (change.kind === 'remove') {
+        return null;
+      }
       return now.fired ? undefined : { ...now, ...change.value, rev };
     };
 

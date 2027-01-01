@@ -38,7 +38,9 @@ test('an indicator and a module that fail while the chart is in use are said onc
   await page.evaluate(() => {
     const { mount, study, indicators, defineIndicator, sma } = window.harness;
     const check = (bars: readonly { close: number }[], limit: number) => {
-      if (bars.at(-1)!.close > limit) throw new Error('boom');
+      if (bars.at(-1)!.close > limit) {
+        throw new Error('boom');
+      }
     };
     const shaky = defineIndicator({
       ...sma,
@@ -103,6 +105,8 @@ test('`onHeld` of a row without buttons: once when the mouse comes, once when it
     Object.assign(window, { held });
   });
   const { x, y } = (await page.getByText('mine', { exact: true }).boundingBox())!;
-  for (const by of [5, 7, 300]) await page.mouse.move(x + by, y + 5);
+  for (const by of [5, 7, 300]) {
+    await page.mouse.move(x + by, y + 5);
+  }
   expect(await page.evaluate(() => (window as unknown as { held: boolean[] }).held)).toEqual([true, false]);
 });

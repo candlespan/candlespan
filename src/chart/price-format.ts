@@ -21,7 +21,9 @@ export function priceFormat(
 ): (price: number) => string {
   const format = priceAxis && priceAxis.format;
   const usual = (price: number) => formatPrice(price, tickSize, locale);
-  if (!format) return usual;
+  if (!format) {
+    return usual;
+  }
   const decimals = tickSize === undefined ? undefined : decimalsOf(tickSize);
   return (price) => {
     try {

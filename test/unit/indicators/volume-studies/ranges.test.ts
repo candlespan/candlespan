@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import { Picked, type Place } from '../../../../src/indicators/volume-studies/picked.ts';
 import { Days, type Data } from '../../../../src/indicators/volume-studies/ranges.ts';
-import type { Interval } from '../../../../src/types.ts';
+import type { Interval, TradingHours } from '../../../../src/types.ts';
 import { at } from '../../../helpers/studies-chart.ts';
 
 const m = 60_000;
@@ -16,7 +16,7 @@ const dataOf = (
     complete = true,
     id = 'ACME',
     ...symbol
-  }: { complete?: boolean; id?: string; timezone?: string; hours?: string } = {},
+  }: { complete?: boolean; id?: string; timezone?: string; hours?: TradingHours } = {},
 ) =>
   ({
     bars: times.map((time) => at(time, 10, 10, 1)),
@@ -41,6 +41,17 @@ describe('the bars that a trader has picked', () => {
     });
     // Of the interval of now, if nobody has written down another one.
     expect(find(dataOf('1h', every(h, 10)), { from: 3 * h, to: 4 * h })).toEqual({ ranges: [{ from: 3, to: 4 }] });
+  });
+
+  test('a week that begins on Sunday has five days of trading on days, and not the Sunday after it', () => {
+    const open = ['10:00-15:00'];
+    const hours: TradingHours = { week: { sun: open, mon: open, tue: open, wed: open, thu: open } };
+    // Day 3 was the first Sunday of 1970. Friday and Saturday are closed.
+    const times = every(day, 21, 3 * day).filter((_, i) => i % 7 < 5);
+    const second = { from: 10 * day, to: 10 * day, interval: '1W' } as const;
+    expect(find(dataOf('1D', times, { hours }), second)).toEqual({ ranges: [{ from: 5, to: 9 }] });
+    // Without hours it could be a week of futures, which ends with the Sunday after it.
+    expect(find(dataOf('1D', times), second)).toEqual({ ranges: [{ from: 5, to: 10 }] });
   });
 
   test('before anything is loaded there is nothing, and nothing is wrong', () => {

@@ -72,7 +72,9 @@ export class Hands {
   }
 
   gripOf(item: ActiveItem): Omit<Hit, 'distance' | 'drag'> | null {
-    if (!this.host.canChange() || this.picking.draft) return null;
+    if (!this.host.canChange() || this.picking.draft) {
+      return null;
+    }
     const { key, entry, indicator } = item;
     const { from, interval } = entry as { from?: number; interval?: Interval };
     return {
@@ -104,7 +106,9 @@ export class Hands {
 
   /** Those that have gone are not selected. */
   follow(): void {
-    if (this.selected !== null && !this.studies.items.some(({ key }) => key === this.selected)) this.unselect();
+    if (this.selected !== null && !this.studies.items.some(({ key }) => key === this.selected)) {
+      this.unselect();
+    }
   }
 
   private select(key: string): void {
@@ -118,17 +122,25 @@ export class Hands {
   }
 
   private unselect(): void {
-    if (this.selected === null) return;
+    if (this.selected === null) {
+      return;
+    }
     this.selected = null;
     this.letGo();
   }
 
   private pressed(event: KeyboardEvent): boolean {
-    if (this.picking.pressed(event)) return true;
+    if (this.picking.pressed(event)) {
+      return true;
+    }
     const { selected } = this;
-    if (selected === null || !this.host.canChange() || event.altKey || event.ctrlKey || event.metaKey) return false;
+    if (selected === null || !this.host.canChange() || event.altKey || event.ctrlKey || event.metaKey) {
+      return false;
+    }
     // A Mac has no Delete key on most keyboards.
-    if (!['Delete', 'Backspace'].includes(event.key)) return false;
+    if (!['Delete', 'Backspace'].includes(event.key)) {
+      return false;
+    }
     this.host.remove(selected);
     return true;
   }

@@ -101,7 +101,9 @@ const dots = defineChartType({
   name: 'Dots',
   layer: ({ color, lineWidth }: TypeSettings) => ({
     draw(painter, { bars, from, to, x, y, theme }) {
-      for (let i = from; i <= to; i++) painter.rect(x(i), y(bars[i]!.close), lineWidth, lineWidth, color ?? theme.text);
+      for (let i = from; i <= to; i++) {
+        painter.rect(x(i), y(bars[i]!.close), lineWidth, lineWidth, color ?? theme.text);
+      }
     },
   }),
 });

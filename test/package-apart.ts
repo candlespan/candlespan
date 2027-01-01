@@ -42,8 +42,9 @@ const npmInstall = ['install', '--offline', '--no-audit', '--no-fund', '--loglev
 function emptyApp(name: string, files: Record<string, string>): string {
   const app = join(folder, name);
   mkdirSync(app);
-  for (const [path, text] of Object.entries({ 'package.json': '{ "type": "module" }', ...files }))
+  for (const [path, text] of Object.entries({ 'package.json': '{ "type": "module" }', ...files })) {
     writeFileSync(join(app, path), text);
+  }
   return app;
 }
 
@@ -61,7 +62,9 @@ const installedFiles = (app: string, kinds: string) =>
 function checkOneCopy(app: string): void {
   const places = new Map<string, string[]>();
   for (const file of installedFiles(app, 'js.map').map((path) => path.slice(0, -'.map'.length))) {
-    for (const source of sourcesOf(file)) places.set(source, [...(places.get(source) ?? []), file]);
+    for (const source of sourcesOf(file)) {
+      places.set(source, [...(places.get(source) ?? []), file]);
+    }
   }
   assert.ok(places.has('src/controls/button.ts'), 'the source maps name no source');
   assert.deepEqual(
@@ -153,7 +156,9 @@ async function open(browser: Browser, app: string, look: (page: Page) => Promise
     const path = request.url === '/' ? '/index.html' : request.url!;
     const file = join(app, path);
     try {
-      if (!file.startsWith(app + sep)) throw new Error(`${path} is outside of the app`);
+      if (!file.startsWith(app + sep)) {
+        throw new Error(`${path} is outside of the app`);
+      }
       response.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'text/plain' }).end(readFileSync(file));
     } catch {
       response.writeHead(path === '/favicon.ico' ? 204 : 404).end();
@@ -167,8 +172,11 @@ async function open(browser: Browser, app: string, look: (page: Page) => Promise
     page.on('pageerror', (error) => errors.push(String(error)));
     page.on('response', (response) => {
       const { pathname } = new URL(response.url());
-      if (response.status() >= 400) errors.push(`${response.status()} ${pathname}`);
-      else if (pathname.startsWith('/node_modules/')) loaded.push(join(app, pathname));
+      if (response.status() >= 400) {
+        errors.push(`${response.status()} ${pathname}`);
+      } else if (pathname.startsWith('/node_modules/')) {
+        loaded.push(join(app, pathname));
+      }
     });
     await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/`);
     await expect(page.locator('[aria-roledescription=chart]'), errors.join('\n')).toHaveAttribute(
@@ -266,8 +274,9 @@ async function checkWithEverything(browser: Browser): Promise<void> {
     'index.html': htmlWith(EVERYTHING_MAP),
   });
   const loaded = await open(browser, app, async (page) => {
-    for (const name of ['Indicators', 'Alerts'])
+    for (const name of ['Indicators', 'Alerts']) {
       await expect(page.getByRole('button', { name, exact: true }).first()).toBeVisible();
+    }
   });
   checkLoaded(loaded);
   console.log(

@@ -40,7 +40,9 @@ export function placeAxisLabels(
   lastTag: { readonly top: number; readonly bottom: number } | null,
   covered = 0,
 ): readonly PlacedAxisLabel[] {
-  if (pane.height < TAG_HEIGHT) return [];
+  if (pane.height < TAG_HEIGHT) {
+    return [];
+  }
   const placed = labels.flatMap((label) => {
     const wanted = pane.y(label.value);
     const y = tagMiddle(wanted, pane.height);

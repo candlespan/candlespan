@@ -47,7 +47,9 @@ export interface LayoutStoreOptions {
 
 /** The layouts of one trader: `layoutStore({ here: localLayouts(user.id) })`. One for all charts of the page. */
 export function layoutStore({ here, onError, storage }: LayoutStoreOptions): LayoutStore {
-  if (!here) throw new TypeError('layoutStore: "here" has to be what this browser keeps, for example localLayouts(…)');
+  if (!here) {
+    throw new TypeError('layoutStore: "here" has to be what this browser keeps, for example localLayouts(…)');
+  }
   return new Layouts(
     here,
     pageErrors('layouts', () => onError),
@@ -75,12 +77,18 @@ export interface LayoutsApi extends Surface {
 function withOptions(current: Partial<LayoutsOptions>, changes: Partial<LayoutsOptions>) {
   const options = withChanges<LayoutsOptions>('layouts', ['store', 'chart', 'controls', 'place'], current, changes);
   const { store, chart: name, controls = true, place = 'end' } = options;
-  if (typeof (store as Partial<LayoutStore> | undefined)?.join !== 'function')
+  if (typeof (store as Partial<LayoutStore> | undefined)?.join !== 'function') {
     throw new TypeError('layouts: "store" has to be a layoutStore(…)');
-  if (typeof name !== 'string' || !name) throw new TypeError('layouts: "chart" has to be a text that is not empty');
-  if (typeof controls !== 'boolean')
+  }
+  if (typeof name !== 'string' || !name) {
+    throw new TypeError('layouts: "chart" has to be a text that is not empty');
+  }
+  if (typeof controls !== 'boolean') {
     throw new TypeError(`layouts: "controls" must be a boolean, got ${typeof controls}`);
-  if (!isPlace(place)) throw new TypeError(`layouts: ${noPlace(place)}`);
+  }
+  if (!isPlace(place)) {
+    throw new TypeError(`layouts: ${noPlace(place)}`);
+  }
   return { options, store: store!, name, controls, place };
 }
 
@@ -125,7 +133,9 @@ export function layouts(options: LayoutsOptions): ChartModule<'layouts', Layouts
           row.show();
         });
         menu.show(state);
-        if (settings.controls) takeOff = chart.addElement(settings.place, menu.element);
+        if (settings.controls) {
+          takeOff = chart.addElement(settings.place, menu.element);
+        }
       };
       const listening: (() => void)[] = [];
       const row = showUndoRow(
@@ -147,7 +157,9 @@ export function layouts(options: LayoutsOptions): ChartModule<'layouts', Layouts
       });
       const unwatch = store.watch(() => {
         menu?.show(state);
-        for (const tell of listening) tell();
+        for (const tell of listening) {
+          tell();
+        }
       });
       placeMenu();
       return {
@@ -160,10 +172,13 @@ export function layouts(options: LayoutsOptions): ChartModule<'layouts', Layouts
           update(changes) {
             const before = settings;
             const next = withOptions(before.options, changes);
-            if (next.store !== store || next.name !== name)
+            if (next.store !== store || next.name !== name) {
               throw new TypeError('layouts: "store" and "chart" cannot be updated. Give the chart another module');
+            }
             settings = next;
-            if (next.controls !== before.controls || next.place !== before.place) placeMenu();
+            if (next.controls !== before.controls || next.place !== before.place) {
+              placeMenu();
+            }
             row.show();
           },
         },

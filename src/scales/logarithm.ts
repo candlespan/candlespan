@@ -16,17 +16,27 @@ function growingTicks({ min, max }: Range, k: number, step: number, offset: numb
   for (let n = Math.floor(Math.log10((min + offset) * k)) - 1; ; n++) {
     for (const m of [1, 2, 5]) {
       const own = Math.max(1, Math.ceil((m * 10 ** n) / step - 1e-9)) * step;
-      if (own <= before) continue;
+      if (own <= before) {
+        continue;
+      }
       // Beyond this i++ changes nothing, and the loop would never end.
-      if (!(Math.max(-min, max) / own < Number.MAX_SAFE_INTEGER)) return ticks;
+      if (!(Math.max(-min, max) / own < Number.MAX_SAFE_INTEGER)) {
+        return ticks;
+      }
       const to = own / k / NEARLY;
       for (let i = Math.max(Math.ceil(min / own - 1e-9), Math.floor((from - offset) / own) + 1); ; i++) {
         const tick = multiple(i, own);
-        if (tick + offset > to) break;
+        if (tick + offset > to) {
+          break;
+        }
         // Where two steps meet. Also for a tick out of view, or the one before it would come and go while the axis is moved.
         const last = ticks.at(-1);
-        if (last !== undefined && tick - last < (last + offset) * k * NEARLY) ticks.pop();
-        if (tick > max + own * 1e-9) return ticks;
+        if (last !== undefined && tick - last < (last + offset) * k * NEARLY) {
+          ticks.pop();
+        }
+        if (tick > max + own * 1e-9) {
+          return ticks;
+        }
         ticks.push(tick);
       }
       before = own;
@@ -53,7 +63,9 @@ function repeatedTicks({ min, max }: Range, decade: number, step: number, spacin
       const place = m * 10 ** n;
       const tick = multiple(Math.round((place - offset) / step), step);
       const round = Math.abs(tick + offset - place) <= 10 ** n / 1e6;
-      if (round && place >= (min + offset) * NEARLY && place * NEARLY <= max + offset) ticks.push(tick);
+      if (round && place >= (min + offset) * NEARLY && place * NEARLY <= max + offset) {
+        ticks.push(tick);
+      }
     }
   }
   return ticks;
@@ -65,7 +77,9 @@ export function logTicks(range: Range, height: number, step: number, spacing: nu
   const span = Math.log((range.max + offset) / min);
   // It depends only on the zoom, never on where the range is.
   const k = Math.expm1((spacing * span) / height);
-  if (!(min > 0 && height > 0 && k > 0)) return [];
+  if (!(min > 0 && height > 0 && k > 0)) {
+    return [];
+  }
   return k > 0.5
     ? repeatedTicks(range, (height * Math.LN10) / span, step, spacing, offset)
     : growingTicks(range, k, step, offset);

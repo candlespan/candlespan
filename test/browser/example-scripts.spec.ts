@@ -22,8 +22,9 @@ async function add(page: Page, name: string): Promise<void> {
 test('two averages with live prices, and nothing is asked for outside of the page', async ({ page }) => {
   const outside: string[] = [];
   page.on('request', (request) => {
-    if (new URL(request.url()).protocol.startsWith('http') && new URL(request.url()).hostname !== 'localhost')
+    if (new URL(request.url()).protocol.startsWith('http') && new URL(request.url()).hostname !== 'localhost') {
       outside.push(request.url());
+    }
   });
   const errors = await open(page);
   const averages = row(page, 'Two averages');

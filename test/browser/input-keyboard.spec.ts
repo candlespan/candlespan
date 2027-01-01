@@ -11,7 +11,9 @@ async function focused(page: Page, theme?: 'dark' | 'light'): Promise<void> {
     // A real theme, so without the pure candle colors the other tests wait for.
     await mount(page, { theme });
     await expect(page.locator('[data-part=legend]')).toContainText('C');
-  } else await ready(page);
+  } else {
+    await ready(page);
+  }
   await page.evaluate(() => {
     for (const [place, name] of [
       ['prepend', 'before'],
@@ -58,9 +60,13 @@ test('only its own keys are prevented, and none with ctrl, meta or alt', async (
       return event.defaultPrevented;
     }, init as object);
   for (const modifier of ['ctrlKey', 'metaKey', 'altKey'] as const) {
-    for (const key of ['+', '-', 'ArrowLeft', 'End']) expect(await prevented({ key, [modifier]: true })).toBe(false);
+    for (const key of ['+', '-', 'ArrowLeft', 'End']) {
+      expect(await prevented({ key, [modifier]: true })).toBe(false);
+    }
   }
-  for (const key of ['Tab', 'Enter', ' ', 'ArrowUp', 'ArrowDown', 'a']) expect(await prevented({ key })).toBe(false);
+  for (const key of ['Tab', 'Enter', ' ', 'ArrowUp', 'ArrowDown', 'a']) {
+    expect(await prevented({ key })).toBe(false);
+  }
   const view = await shown(page);
   expect([view.barWidth, view.rightOffset]).toEqual([8, 5]);
   expect(await prevented({ key: 'ArrowLeft' })).toBe(true);
@@ -207,7 +213,9 @@ test('keys zoom around the last bar, or around the middle once it is out of sigh
   expect(lastX(await shown(page))).toBeCloseTo(before, 6);
 
   await page.keyboard.press('End');
-  for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowLeft');
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press('ArrowLeft');
+  }
   const away = await shown(page);
   expect(lastX(away)).toBeGreaterThan(PLOT.width);
   await page.keyboard.press('-');

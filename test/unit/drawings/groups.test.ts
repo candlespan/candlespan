@@ -33,12 +33,12 @@ test('each of our tools is in a group', () => {
       .map(([name, ids]) => `${name}: ${ids!.split(' ').sort().join(' ')}`)
       .sort(),
   ).toEqual([
-    'Fibonacci: fibonacci fibonacci-extension pitchfork',
-    'Lines: arrow channel horizontal-line horizontal-ray ray regression-channel trend-line vertical-line',
-    'Notes: callout text',
+    'Fibonacci: fibonacci fibonacci-channel fibonacci-extension fibonacci-fan fibonacci-time-zones pitchfork',
+    'Lines: arrow channel cyclic-lines horizontal-line horizontal-ray ray regression-channel trend-line vertical-line',
+    'Notes: arrow-down arrow-up callout price-label text',
     'Patterns: elliott-correction elliott-impulse head-and-shoulders xabcd',
     'Positions and measure: long-position measure short-position',
-    'Shapes: rectangle triangle',
+    'Shapes: brush curve ellipse path rectangle time-range triangle',
   ]);
   expect(tools).toContain(text);
 });

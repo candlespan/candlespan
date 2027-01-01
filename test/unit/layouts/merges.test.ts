@@ -124,7 +124,9 @@ test('the drawings of before there were layouts come to those that the server ha
     });
     const page = device(server, browser);
     // With `ready` there is no chart yet when the answer comes.
-    if (isReady) await page.store.ready();
+    if (isReady) {
+      await page.store.ready();
+    }
     const main = page.chart('main');
     await page.after(1000);
     expect(keys(main.own.saved)).toEqual(['gone', 'old', 'theirs']);
@@ -201,7 +203,9 @@ test('a new device opens the layout that was stored last, with the symbol of its
     at,
     value: { ...layout(id), charts: { main: { opens: { symbol: id, interval: '1D' }, settings: {} } } },
   });
-  for (const each of [row('a', 1), row('b', 5), row('c', 3)]) server.rows.set(each.id, each);
+  for (const each of [row('a', 1), row('b', 5), row('c', 3)]) {
+    server.rows.set(each.id, each);
+  }
   const desk = device(server);
   await desk.store.ready();
   expect([desk.store.state.open, desk.store.last('main')]).toEqual(['b', { symbol: 'b', interval: '1D' }]);
@@ -354,7 +358,8 @@ test('the rule of a server: the same once more is no new change, and one without
 
 test('two ways back in one moment: no two earlier versions have the same time, by which a trader picks one', () => {
   const user = { rows: new Map<string, LayoutRow>(), earlier: new Map() };
-  for (const [basedOn, name] of ['A', 'B', 'C', 'D'].entries())
+  for (const [basedOn, name] of ['A', 'B', 'C', 'D'].entries()) {
     applyLayouts(user, [{ id: 'a', basedOn, value: layout(name), keep: true }], 5);
+  }
   expect(user.earlier.get('a')).toEqual([{ at: 5, value: layout('C') }]);
 });

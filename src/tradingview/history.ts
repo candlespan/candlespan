@@ -5,6 +5,7 @@ import { foreignBar } from '../building/foreign-bar.ts';
 import { foreignCall } from './foreign-call.ts';
 import type { ForeignDatafeed, ForeignHistoryMeta, ForeignPeriod, ForeignSymbol } from './foreign-types.ts';
 import { toResolution } from './resolution.ts';
+import { parseSession } from './session.ts';
 
 const DAY = 86_400_000;
 const RETRIES = 8;
@@ -40,11 +41,19 @@ export async function fetchHistory(
   let end = to; // nothing has traded between it and the end of the first window
   let lag = 0; // how far bars have proven the clock of the device to be behind
 
+  const calendar = isCalendarInterval(interval)
+    ? null
+    : // Stryker disable next-line StringLiteral: every text that is no session gives the same null as the empty one
+      parseSession(symbol.session ?? '', symbol.corrections, symbol.timezone);
+  // A bar outside of every session, as one from 9:00 on for a session from 9:30, is not of the session before the break.
+  const hasNewSession = (last: number, until: number) => !!calendar?.find(last) && calendar.startsBetween(last, until);
+
   /**
    * A server may cut a long answer at its end, and nothing in the answer says so. So when it ends early, the rest is
    * asked for until there is none. A bar that has started since `asked` is not missing: the first live bar tells of it.
    * A newest page also ends early when the clock is further behind than the window reached. A bar from the future proves
    * a slow clock, so the window moves on from that bar, until the bars get ahead no faster than time does.
+   * The last bar of a session can be shorter than `step`, so after a break another one may have begun sooner.
    * When the next day, week or month begins cannot be told from `step`: they differ in length, and a trading day can
    * begin on the day before. So a newest page of these ends only where an answer has no newer bar, or right after the last date.
    */
@@ -57,25 +66,38 @@ export async function fetchHistory(
       if (before === undefined && lead >= lag + Math.min(step, DAY)) {
         lag = lead;
         end = last + step + Math.min(2000 * step, LONGEST_CLOSE);
-      } else isNear = last + step >= Math.min(end, before ?? asked + 1); // one may have started right then
-      if (isNear && (before !== undefined || !isCalendarInterval(interval) || asked < last + EARLIEST)) return bars;
-      if (!isNear && requests >= MAX_RESTS)
+      } else {
+        const until = Math.min(end, before ?? asked + 1); // one may have started right then
+        isNear = last + step >= until && !hasNewSession(last, until);
+      }
+      if (isNear && (before !== undefined || !isCalendarInterval(interval) || asked < last + EARLIEST)) {
+        return bars;
+      }
+      if (!isNear && requests >= MAX_RESTS) {
         throw new Error(`The answer is still cut at its end after ${MAX_RESTS} more requests`);
+      }
       const [rest] = await ask({
         // From the last bar itself on: some datafeeds report an error for a window without bars. Nor is a month always
         // as long as `step`.
         from: Math.floor(last / 1000),
         to: Math.ceil(end / 1000),
-        countBack: Math.min(limit, Math.ceil((end - last) / step)),
+        // The window begins with the last bar itself, and one of a new session can come sooner than after `step`.
+        countBack: Math.max(2, Math.min(limit, Math.ceil((end - last) / step))),
         firstDataRequest: false,
       });
-      if (!Array.isArray(rest)) return rest;
+      if (!Array.isArray(rest)) {
+        return rest;
+      }
       // With the last bar itself: it may have closed since the answer that ended with it.
       const newer = rest.filter((bar) => isOlder(bar) && !(bar?.time < last)).map(foreignBar);
-      if (checkBars(newer) !== null) return newer;
+      if (checkBars(newer) !== null) {
+        return newer;
+      }
       // A server that sends only the newest bars of a window may have left some out right after `last`.
       bars = lag && newer.length && newer[0]!.time > last ? newer : mergeBars(bars, newer);
-      if (bars.at(-1)!.time === last) return bars;
+      if (bars.at(-1)!.time === last) {
+        return bars;
+      }
     }
     return bars; // a bad one, which the loader reports
   };
@@ -92,24 +114,33 @@ export async function fetchHistory(
     };
     const [bars, meta] = await ask(period);
     // Not an array: the loader reports it.
-    if (!Array.isArray(bars)) return bars;
+    if (!Array.isArray(bars)) {
+      return bars;
+    }
     // Only a real number is cut: anything else must reach the loader's check.
     const older = bars.filter(isOlder);
-    if (older.length) return withRest(older.map(foreignBar));
+    if (older.length) {
+      return withRest(older.map(foreignBar));
+    }
 
     // Nothing older than 0 can be asked for.
-    if (period.from === 0) break;
+    if (period.from === 0) {
+      break;
+    }
     // nextTime wins over noData. Some datafeeds send it in seconds. One that would lie years ahead then is in milliseconds.
     const nextTime = meta?.nextTime;
     const short = range < LONGEST_CLOSE;
     // Datafeeds send noData for any empty window, also one that only covers a closed night.
-    if (!nextTime && meta?.noData && !short) break;
+    if (!nextTime && meta?.noData && !short) {
+      break;
+    }
     // One second past nextTime, because `to` is exclusive.
     const next = nextTime
       ? (nextTime * 1000 > Math.max(to, asked) + 366 * DAY ? nextTime : nextTime * 1000) + 1000
       : NaN;
-    if (next < to) end = to = next;
-    else {
+    if (next < to) {
+      end = to = next;
+    } else {
       end = period.from * 1000;
       range *= short ? 4 : 2;
     }

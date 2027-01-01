@@ -27,7 +27,9 @@ export function alertColors(theme: Theme, color: string | undefined, read?: (css
 /** All lines first, and then all labels: a layer that takes turns makes the chart slow. */
 export function paintLine(painter: Painter, { y }: Pick<Placed, 'y'>, width: number, { mark }: AlertColors): void {
   const top = Math.round(y) - 0.75;
-  for (let x = 0; x < width; x += STEP) painter.rect(x, top, DOT, 1.5, mark);
+  for (let x = 0; x < width; x += STEP) {
+    painter.rect(x, top, DOT, 1.5, mark);
+  }
 }
 
 /** Drawn in a square of 24, around its middle. */
@@ -38,12 +40,13 @@ const CLAPPER = [-1.8, 8, 0, 8.8, 1.8, 8];
 
 function bell(painter: Painter, x: number, y: number, color: string): void {
   const scale = BELL / 18;
-  for (const shape of [BODY, CLAPPER])
+  for (const shape of [BODY, CLAPPER]) {
     painter.line(
       shape.map((at, i) => (i % 2 ? y - 0.5 + at * scale : x + at * scale)),
       1.4,
       color,
     );
+  }
 }
 
 export interface Painted {

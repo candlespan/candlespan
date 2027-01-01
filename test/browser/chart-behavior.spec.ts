@@ -120,14 +120,20 @@ test('a repair that replaces the bars under a scrolled-back view shows bars that
     const inside = chart as unknown as Inside;
     const all = window.harness.generateBars(2200, { step: 86_400_000 });
     const frames = async (count: number) => {
-      for (let i = 0; i < count; i++) await new Promise(requestAnimationFrame);
+      for (let i = 0; i < count; i++) {
+        await new Promise(requestAnimationFrame);
+      }
     };
     // Older pages come one after the other, until the view has some to spare.
-    for (let length = 0; length !== inside.loader.bars.length; await frames(5)) length = inside.loader.bars.length;
+    for (let length = 0; length !== inside.loader.bars.length; await frames(5)) {
+      length = inside.loader.bars.length;
+    }
     const { bars } = inside.loader;
     // The same bars and the same view in a new chart.
     const other = window.harness.mount({ pages: [all.slice(-bars.length)] });
-    while (!other.box.textContent!.includes('Close\u00a0')) await frames(1);
+    while (!other.box.textContent!.includes('Close\u00a0')) {
+      await frames(1);
+    }
     await frames(5);
     const fresh = other.chart as unknown as Inside;
     fresh.viewState.shown = { ...inside.viewState.shown };
@@ -225,7 +231,9 @@ test('follows a devicePixelRatio change without a size change', async ({ page })
     page.evaluate((ratio) => {
       Object.defineProperty(window, 'devicePixelRatio', { value: ratio, configurable: true });
       const { listeners } = window as unknown as { listeners: Map<EventListener, string> };
-      for (const listener of [...listeners.keys()]) listener(new Event('change'));
+      for (const listener of [...listeners.keys()]) {
+        listener(new Event('change'));
+      }
     }, ratio);
   const queries = () =>
     page.evaluate(() => [...(window as unknown as { listeners: Map<unknown, string> }).listeners.values()]);
@@ -291,7 +299,9 @@ test('tags and the stale mark are readable', async ({ page }) => {
       ]),
     ];
   });
-  for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(4.5);
+  for (const ratio of ratios) {
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+  }
 
   // The stale tag has white text in both themes: a dark background color on gray is unreadable.
   await mount(page, { theme: 'dark' });

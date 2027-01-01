@@ -67,7 +67,9 @@ test('a market without any bar yet starts with its first live bar', async () => 
   const t = await setup().chart([]);
   t.source.onDisconnect();
   t.source.onReconnect();
-  for (let i = 0; i < 2; i++) expect(await t.load([])).toEqual([]);
+  for (let i = 0; i < 2; i++) {
+    expect(await t.load([])).toEqual([]);
+  }
   t.source.onBar(at(5, 12));
   expect(t.take()).toEqual([...ASKED, built(0, 12, 12, 12, 12)]);
 });
@@ -181,6 +183,63 @@ test('a page that holds the next bar already does not close the open one, and st
   expect(t.take()).toEqual([built(0, 10, 30, 10, 12), built(15, 8, 8, 8, 8)]);
 });
 
+test('live bars that come later than the history are not late, and what the page had of the next minutes comes with them', async () => {
+  const t = await setup().chart(upTo(4));
+  t.source.onBar(at(4, 11));
+  await t.load([...upTo(3), at(4, 11), at(5, 30), at(6, 9)]);
+  t.take();
+  for (const close of [12, 13, 14, 15]) {
+    t.source.onBar(at(4, close));
+  }
+  expect(t.take()).toEqual([12, 13, 14, 15].map((close) => built(0, 10, close, 10, close)));
+  t.source.onBar(at(5, 31));
+  t.source.onBar(at(7, 12));
+  expect(t.take()).toEqual([built(0, 10, 31, 10, 31), built(0, 10, 31, 9, 12)]);
+  // The same over the end of the bar.
+  await t.load([...upTo(14), at(15, 7), at(16, 30), at(17)]);
+  t.source.onBar(at(14));
+  t.take();
+  for (const close of [8, 9, 11, 12]) {
+    t.source.onBar(at(15, close));
+  }
+  expect(t.take()).toEqual([8, 9, 11, 12].map((close) => built(15, close, close, close, close)));
+  t.source.onBar(at(18, 13));
+  expect(t.take()).toEqual([built(15, 12, 30, 10, 13)]);
+});
+
+test('the next bar begins, and the one before it has what only the page had of its end', async () => {
+  const t = await setup().chart(upTo(13));
+  t.source.onBar(at(13));
+  await t.load([...upTo(13), at(14, 30)]);
+  t.source.onBar(at(13, 12));
+  t.take();
+  t.source.onBar(at(15));
+  expect(t.take()).toEqual([built(0, 10, 30, 10, 30), built(15, 10, 10, 10, 10)]);
+});
+
+test('what only the page before the last one had of the end of a bar comes with the live bars too', async () => {
+  const t = await setup().chart(upTo(13));
+  t.source.onBar(at(13));
+  await t.load([...upTo(13), at(14, 30), at(15, 40)]);
+  t.source.onBar(at(13, 12));
+  await t.load([at(15, 9), at(16)]);
+  t.take();
+  t.source.onBar(at(16));
+  expect(t.take()).toEqual([built(0, 10, 30, 10, 30), built(15, 9, 10, 9, 10)]);
+});
+
+test('of the end of a bar the last page counts: a minute that it has no more is gone, and one that changes in it later is as it was', async () => {
+  const t = await setup().chart(upTo(13));
+  t.source.onBar(at(13));
+  await t.load([...upTo(13), at(14, 99), at(15)]);
+  const page = [...upTo(12), at(13, 12), at(15), at(16)];
+  await t.load(page);
+  page.at(-1)!.high = 99;
+  t.take();
+  t.source.onBar(at(17));
+  expect(t.take()).toEqual([built(15, 10, 10, 10, 10)]);
+});
+
 test('a correction of an earlier small bar in the open bar is built in', async () => {
   const t = await setup().chart([at(-5, 99), ...upTo(4)], '30m');
   t.source.onBar(at(4));
@@ -197,7 +256,9 @@ test('the third earlier small bar in a row counts as rejected, because the price
   const t = await setup().chart(upTo(6));
   t.source.onBar(at(6));
   t.take();
-  for (const minute of [1, 2]) t.source.onBar(at(minute, 20 + minute));
+  for (const minute of [1, 2]) {
+    t.source.onBar(at(minute, 20 + minute));
+  }
   expect(t.take()).toEqual([built(0, 10, 21, 10, 10), built(0, 10, 22, 10, 10)]);
   t.source.onBar(at(3, 23));
   expect(t.take()).toEqual([{ ...at(3, 23), time: TEN - 1 }]); // older than the open bar, so the loader rejects it
@@ -234,7 +295,9 @@ test('a page from before rejected small bars does not close the hole that they l
   t.source.onBar(at(4));
   const page = deferred();
   const reload = t.load(page.promise); // of another chart with the same symbol object
-  for (let i = 0; i < 3; i++) t.source.onBar({ ...at(5), close: NaN });
+  for (let i = 0; i < 3; i++) {
+    t.source.onBar({ ...at(5), close: NaN });
+  }
   t.take();
   t.source.onBar(at(6));
   expect(t.take()).toEqual(ASKED);
@@ -427,7 +490,9 @@ test('charts on one feed do not disturb each other', async () => {
   const a = await chart([...upTo(3), at(4, 30)]);
   const b = await chart([...upTo(3), at(4, 30)]);
   const long = await chart([at(-10, 5), ...upTo(3), at(4, 30)], '4h');
-  for (const t of [a, b, long]) t.source.onBar(at(4, 30));
+  for (const t of [a, b, long]) {
+    t.source.onBar(at(4, 30));
+  }
   expect(a.take()).toEqual([built(0, 10, 30, 10, 30)]);
   expect(b.take()).toEqual([built(0, 10, 30, 10, 30)]);
   expect(long.take()).toEqual([built(-120, 5, 30, 5, 30)]);
@@ -435,7 +500,9 @@ test('charts on one feed do not disturb each other', async () => {
   a.source.onReconnect();
   const page = deferred();
   const reload = a.load(page.promise);
-  for (const t of [a, b]) t.source.onBar(at(5, 40));
+  for (const t of [a, b]) {
+    t.source.onBar(at(5, 40));
+  }
   expect(a.take()).toEqual(ASKED);
   expect(b.take()).toEqual([built(0, 10, 40, 10, 40)]);
   page.resolve(upTo(5));

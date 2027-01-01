@@ -38,7 +38,9 @@ async function prepare(page: Page): Promise<void> {
           list: {
             default: list,
             read(value: unknown) {
-              if (Array.isArray(value)) return value;
+              if (Array.isArray(value)) {
+                return value;
+              }
               throw new Error('needs a list');
             },
           },
@@ -94,7 +96,9 @@ test('a module that throws in its watch on the first change of a list: before ha
   const calls = await page.evaluate(() => {
     const module = window.sized('size', ({ settings }) => {
       settings.watch(() => {
-        if (settings.now.list.length === 1) throw new Error('boom');
+        if (settings.now.list.length === 1) {
+          throw new Error('boom');
+        }
       });
     });
     window.start([module]);
@@ -145,7 +149,9 @@ test('onSave throws: onError has save-failed, the chart goes on, and the next ca
     window.start([window.sized()], {
       onSave(now, before) {
         window.calls.push([now, before]);
-        if (window.calls.length === 1) throw new Error('quota');
+        if (window.calls.length === 1) {
+          throw new Error('quota');
+        }
       },
     });
     await Promise.resolve();
@@ -216,8 +222,12 @@ test('junk in saved: the chart is ready, and onError says what is not used', asy
         saved: saved as object,
         onError: ({ code }) => void codes.add(code),
       });
-      while (chart.state.status === 'loading') await new Promise((resolve) => setTimeout(resolve));
-      if (chart.state.status !== 'ready' || !(window.sizes.size!.settings.now.size >= 1)) return saved;
+      while (chart.state.status === 'loading') {
+        await new Promise((resolve) => setTimeout(resolve));
+      }
+      if (chart.state.status !== 'ready' || !(window.sizes.size!.settings.now.size >= 1)) {
+        return saved;
+      }
       chart.destroy();
       window.chart.box.remove();
     }

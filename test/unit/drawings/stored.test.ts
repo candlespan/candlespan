@@ -24,21 +24,35 @@ test.each([
   expect(readDrawings([{ ...GOOD, key: 'b', ...broken }, GOOD])).toEqual([GOOD]);
 });
 
+test('of the favorites those without a name are left out, and one of a tool that nobody has here stays', () => {
+  const { read, default: none } = drawings({ available: [trendLine] }).settings!.favorites;
+  expect(none).toEqual([]);
+  expect(read([{ key: 'trend-line' }, { key: 'acme/zone' }, { key: 5 }, null, 'ray', { key: '' }])).toEqual([
+    { key: 'trend-line' },
+    { key: 'acme/zone' },
+  ]);
+  expect(() => read('trend-line')).toThrow('needs a list such as [{ key: "trend-line" }]');
+});
+
 test.each([1, -1])(
   'one near the end of what a date can hold (%s) can be written on every clock, or is left out',
   (way) => {
     const points = Array.from({ length: 80 }, (_, i) => ({ ...LINE[1]!, time: way * (8.64e15 - i * 3 * 36e5) }));
     const drawn = readDrawings(points.map((point, i) => ({ ...GOOD, key: `${i}`, points: [LINE[0], point] })));
     expect(drawn.length).toBeGreaterThan(0);
-    for (const { points } of drawn)
-      for (const zone of ['Asia/Tokyo', 'America/New_York', 'Pacific/Kiritimati'])
+    for (const { points } of drawn) {
+      for (const zone of ['Asia/Tokyo', 'America/New_York', 'Pacific/Kiritimati']) {
         expect(() => timeOfPoint({ ...points[1]!, interval: '1h' }, false, zone, 'en-US')).not.toThrow();
+      }
+    }
   },
 );
 
 test('what is no list, or no object of looks, is refused as a whole', () => {
   expect(() => readDrawings({ 0: GOOD })).toThrow('have to be a list');
-  for (const value of [null, 'red', []]) expect(() => readStarts(value)).toThrow('has to be an object');
+  for (const value of [null, 'red', []]) {
+    expect(() => readStarts(value)).toThrow('has to be an object');
+  }
   expect(readStarts({ 'trend-line': { inputs: { width: 4 } }, text: { inputs: null }, channel: null })).toEqual({
     'trend-line': { inputs: { width: 4 } },
   });
@@ -49,6 +63,7 @@ test('a tool without an id or shapes, and a switch that is no boolean, throw', (
     expect(() => drawings({ available: [tool as never] })).toThrow('"available" must be a list of tools');
   }
   expect(() => drawings(null as never)).toThrow('options must be an object');
-  for (const name of ['controls', 'magnet', 'keyboard'])
+  for (const name of ['controls', 'magnet', 'keyboard']) {
     expect(() => drawings({ available: [], [name]: 'yes' })).toThrow(`"${name}" must be a boolean, got string`);
+  }
 });

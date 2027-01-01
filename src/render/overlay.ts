@@ -107,15 +107,23 @@ export function drawOverlay(context: CanvasRenderingContext2D, input: OverlayInp
   context.clearRect(0, 0, context.canvas.width, context.canvas.height);
   context.setTransform(dpr, 0, 0, dpr, 0, 0);
   const main = panes[0];
-  if (!main?.axis) return;
+  if (!main?.axis) {
+    return;
+  }
   const right = context.canvas.width / dpr;
-  for (const text of input.texts) drawText(context, text, theme);
+  for (const text of input.texts) {
+    drawText(context, text, theme);
+  }
   context.font = axisFont(theme);
   context.textBaseline = 'middle';
   context.textAlign = 'left';
 
   context.fillStyle = theme.grid;
-  for (const pane of panes.slice(1)) if (pane.height) context.fillRect(0, pane.top, right, 1);
+  for (const pane of panes.slice(1)) {
+    if (pane.height) {
+      context.fillRect(0, pane.top, right, 1);
+    }
+  }
 
   // Half of a number can be read as another one. The upper line of a tag is the first that is covered.
   const isCovered = (middle: number, lines = 1) => middle - ((lines - 1) * TAG_LINE) / 2 - HALF_DIGIT < input.covered;
@@ -130,7 +138,9 @@ export function drawOverlay(context: CanvasRenderingContext2D, input: OverlayInp
     context.beginPath();
     context.roundRect(left, top, width, height, TAG_RADIUS);
     context.fill();
-    if (border === undefined) return;
+    if (border === undefined) {
+      return;
+    }
     context.strokeStyle = border;
     context.lineWidth = 1;
     context.beginPath();
@@ -148,7 +158,11 @@ export function drawOverlay(context: CanvasRenderingContext2D, input: OverlayInp
     plate(left, middle, right - TAG_GAP - left, color, border, labels.length);
     context.fillStyle = text;
     const first = middle - ((labels.length - 1) * TAG_LINE) / 2;
-    if (fits) for (const [i, label] of labels.entries()) context.fillText(label, left + PADDING, first + i * TAG_LINE);
+    if (fits) {
+      for (const [i, label] of labels.entries()) {
+        context.fillText(label, left + PADDING, first + i * TAG_LINE);
+      }
+    }
   };
 
   /** `y` is a place in the pane, and the tag stays inside it. */
@@ -156,7 +170,9 @@ export function drawOverlay(context: CanvasRenderingContext2D, input: OverlayInp
     const lines = linesOf(pane);
     const labels = lines > 1 ? [pane.relative!.tag(value), pane.format(value)] : [pane.format(value)];
     const middle = pane.top + tagMiddle(y, pane.height, tagHeight(lines));
-    if (!isCovered(middle, lines)) box(middle, labels, color, text, border);
+    if (!isCovered(middle, lines)) {
+      box(middle, labels, color, text, border);
+    }
   };
 
   const last = bars.at(-1)!;
@@ -176,10 +192,18 @@ export function drawOverlay(context: CanvasRenderingContext2D, input: OverlayInp
     for (const value of pane.ticks) {
       const y = pane.axis!.y(value);
       // A label cut by the edge or half hidden by another one is worse than none.
-      if (y < TAG_HEIGHT / 2 || y > pane.height - TAG_HEIGHT / 2) continue;
-      if (labels.some((label) => Math.abs(y - label.y) < LABEL_SPACING)) continue;
-      if (tagHere !== null && Math.abs(y - tagHere) < lastHeight / 2 + HALF_DIGIT) continue;
-      if (isCovered(pane.top + y)) continue;
+      if (y < TAG_HEIGHT / 2 || y > pane.height - TAG_HEIGHT / 2) {
+        continue;
+      }
+      if (labels.some((label) => Math.abs(y - label.y) < LABEL_SPACING)) {
+        continue;
+      }
+      if (tagHere !== null && Math.abs(y - tagHere) < lastHeight / 2 + HALF_DIGIT) {
+        continue;
+      }
+      if (isCovered(pane.top + y)) {
+        continue;
+      }
       context.fillText((pane.relative?.tick ?? pane.format)(value), width + PADDING, pane.top + y);
     }
     for (const { label, y, legible } of labels) {
@@ -194,19 +218,26 @@ export function drawOverlay(context: CanvasRenderingContext2D, input: OverlayInp
   for (const { index, label } of timeAxis && !isCovered(timeY) ? input.timeTicks : []) {
     const x = xOfIndex(view, width, bars.length, index);
     const half = context.measureText(label).width / 2;
-    if (x >= half && x <= width - half) context.fillText(label, x, timeY);
+    if (x >= half && x <= width - half) {
+      context.fillText(label, x, timeY);
+    }
   }
   context.textAlign = 'left';
 
   if (priceAxis && lastPrice && lastPrice.label) {
     context.font = axisFont(theme, '600');
     const direction = last.close >= last.open ? theme.up : theme.down;
-    if (input.stale) tag(main, lastY, last.close, STALE_CSS, STALE_TEXT_CSS);
-    else tag(main, lastY, last.close, lastPrice.color === 'text' ? tagColor : direction, theme.background);
+    if (input.stale) {
+      tag(main, lastY, last.close, STALE_CSS, STALE_TEXT_CSS);
+    } else {
+      tag(main, lastY, last.close, lastPrice.color === 'text' ? tagColor : direction, theme.background);
+    }
     context.font = axisFont(theme);
   }
 
-  if (!crosshair || !cross) return;
+  if (!crosshair || !cross) {
+    return;
+  }
   const { index, future } = crosshair;
   const x = xOfIndex(view, width, bars.length, index);
   const pane = panes.find(({ top, height }) => crosshair.y >= top && crosshair.y < top + height);
@@ -225,15 +256,20 @@ export function drawOverlay(context: CanvasRenderingContext2D, input: OverlayInp
   context.stroke();
   context.setLineDash([]);
 
-  if (!cross.labels) return;
+  if (!cross.labels) {
+    return;
+  }
   if (priceAxis && pane?.axis) {
     const y = crosshair.y - pane.top;
     const value = pane.axis.value(y);
     // A logarithm that has just failed gives none.
-    if (!Number.isNaN(value))
+    if (!Number.isNaN(value)) {
       tag(pane, y, pane === main ? toTick(value, tickSize) : value, input.popover, theme.text, theme.crosshair);
+    }
   }
-  if (!timeAxis || isCovered(timeY)) return;
+  if (!timeAxis || isCovered(timeY)) {
+    return;
+  }
   const at = future ?? bars[index]!.time;
   const time =
     (future === undefined ? '' : GUESS) +

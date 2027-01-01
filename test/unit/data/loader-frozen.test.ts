@@ -37,7 +37,9 @@ test('nobody can change a price, whichever way the bar came', async () => {
     act();
     await flush();
     expect(t.times(), name).toEqual(times);
-    for (const each of t.loader.bars) expect(() => (each.close = 1), `${name}: ${each.time}`).toThrow(TypeError);
+    for (const each of t.loader.bars) {
+      expect(() => (each.close = 1), `${name}: ${each.time}`).toThrow(TypeError);
+    }
   }
   expect(t.loader.bars[4]).toStrictEqual(closed(7));
   expect(t.states.at(-1)).toEqual(live);

@@ -51,7 +51,9 @@ test('a listener of the page that throws', () => {
   const { chart, api, messages } = setup();
   const heard: number[] = [];
   api.watch(() => {
-    if (api.now.size > 1) throw new Error('boom');
+    if (api.now.size > 1) {
+      throw new Error('boom');
+    }
   });
   api.watch(() => heard.push(api.now.size));
   api.set({ size: 2 });
@@ -65,8 +67,12 @@ test('a listener that calls set or its own end in the middle: all others end on 
   const heard: number[] = [];
   let end = () => {};
   api.watch(() => {
-    if (api.now.size === 2) end();
-    if (api.now.size < 3) api.set({ size: 3 });
+    if (api.now.size === 2) {
+      end();
+    }
+    if (api.now.size < 3) {
+      api.set({ size: 3 });
+    }
   });
   api.set({ size: undefined });
   let ended = 0;

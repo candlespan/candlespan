@@ -73,8 +73,11 @@ export function openValueForm(
 
   const submit = () => {
     const problem = on.take(input.value);
-    if (problem === null) close();
-    else say(problem);
+    if (problem === null) {
+      close();
+    } else {
+      say(problem);
+    }
   };
   say('');
   // Whoever types wants another value, and not to add to this one.
@@ -87,7 +90,9 @@ export function openValueForm(
       // It would submit a form of the page around the chart.
       event.preventDefault();
       // The held one that has opened the form is none for its value.
-      if (!event.repeat) submit();
+      if (!event.repeat) {
+        submit();
+      }
     }
   });
 

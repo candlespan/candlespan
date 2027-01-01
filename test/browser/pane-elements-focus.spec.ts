@@ -55,18 +55,23 @@ test('a page that changes the symbol when it hears of that focus: nothing of the
       });
       const { seen } = window.pins[0]!;
       const { place } = seen;
-      if (end === 'remove') seen.remove();
-      else {
+      if (end === 'remove') {
+        seen.remove();
+      } else {
         seen.place = () => null;
         seen.chart!.redraw();
       }
-      for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+      for (let i = 0; i < 3; i++) {
+        await new Promise(requestAnimationFrame);
+      }
       seen.place = place;
       return window.pins.map(({ seen }) => seen.element!.isConnected && getComputedStyle(seen.element!).visibility);
     }, end);
     expect(visible, end).toEqual([end === 'remove' ? false : 'hidden', 'hidden', 'hidden']);
     expect(await colored(page, '#00ff00'), end).toBe(0);
-    if (end === 'remove') break;
+    if (end === 'remove') {
+      break;
+    }
     // The next symbol, for the other way to end.
     await page.evaluate(() => {
       window.chart.feed.pages = [window.harness.generateBars(120, { step: 86_400_000 })];
@@ -92,8 +97,9 @@ for (const gone of ['its module', 'the button']) {
       chart.feed.pages = [new Promise(() => {})];
       const change = () => chart.chart.update({ symbol: 'MSFT' });
       chart.box.querySelector('[aria-roledescription]')!.addEventListener('focus', change, { once: true });
-      if (gone === 'its module') chart.chart.update({ modules: pins });
-      else {
+      if (gone === 'its module') {
+        chart.chart.update({ modules: pins });
+      } else {
         actions.pop();
         study.seen.chart!.redraw();
       }
@@ -140,7 +146,9 @@ for (const when of ['update', 'draw']) {
           const own = addPane({ range: { min: 0, max: 1 } });
           own.addElement(element, () => ({ x: 50, y: 20 }));
           const add = () => {
-            if (adds) own.addLayer({ draw() {} });
+            if (adds) {
+              own.addLayer({ draw() {} });
+            }
             adds = false;
           };
           own.addLayer({ draw() {}, [when]: add });

@@ -100,7 +100,9 @@ export function eventsDialog({ chart, scene, popup, hide, retry, pick, toggled }
       isGone = true;
     }
     let members = group && index.all.filter(({ event }) => group!.has(event.id));
-    if (members && !members.length) members = group = null;
+    if (members && !members.length) {
+      members = group = null;
+    }
     const entries: readonly Entry[] = members
       ? members.map((each) => ({ placed: each, section: 'view' }))
       : entriesOf(index, now.bars, now.now);
@@ -122,29 +124,45 @@ export function eventsDialog({ chart, scene, popup, hide, retry, pick, toggled }
     switches.show(placed || members ? null : now);
 
     const problem =
-      feed.state === 'failed' ? text('Events unavailable') : feed.isLost ? text('New events do not arrive') : null;
+      feed.state === 'failed'
+        ? text('Events unavailable')
+        : feed.isLost
+          ? text('New events do not arrive')
+          : feed.isWithoutComing
+            ? text('Upcoming events unavailable')
+            : null;
     const said =
       problem ?? (feed.state === 'waiting' ? text('Loading events') : isGone ? text('This event is gone') : '');
     setText(status, said);
     setText(again, text('Retry'));
     const hadFocus = focusedIn(again) === again;
     again.style.display = problem ? 'flex' : 'none';
-    if (hadFocus && !problem) title.focus({ preventScroll: true });
+    if (hadFocus && !problem) {
+      title.focus({ preventScroll: true });
+    }
     state.style.display = said ? 'flex' : 'none';
 
     list.element.style.display = placed ? 'none' : 'flex';
     detail.element.style.display = placed ? 'block' : 'none';
     detail.speak();
-    if (placed) return detail.show(placed, now, popup());
+    if (placed) {
+      return detail.show(placed, now, popup());
+    }
     detail.clear();
     list.show(entries, members !== null, now);
   };
   const refresh = () => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const before = shown;
     draw();
-    if (!isOpen) return;
-    if (before !== shown || !card.contains(focusedIn(card))) title.focus({ preventScroll: true });
+    if (!isOpen) {
+      return;
+    }
+    if (before !== shown || !card.contains(focusedIn(card))) {
+      title.focus({ preventScroll: true });
+    }
   };
 
   const view = window.visualViewport;
@@ -152,16 +170,22 @@ export function eventsDialog({ chart, scene, popup, hide, retry, pick, toggled }
   // Such as the page that goes to another tab of its own. Nobody could see and close it, and the page would take no input.
   const watchSize = new ResizeObserver(() => dialog.getClientRects().length || end());
   const end = () => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     isOpen = false;
     shown = null;
     group = null;
     detail.clear();
     watchSize.disconnect();
-    for (const type of ['resize', 'scroll']) view?.removeEventListener(type, layOut);
+    for (const type of ['resize', 'scroll']) {
+      view?.removeEventListener(type, layOut);
+    }
     dialog.close();
     dialog.style.display = 'none';
-    if (!hasLeft) giveBack();
+    if (!hasLeft) {
+      giveBack();
+    }
     toggled();
   };
   const begin = (at?: HTMLElement) => {
@@ -171,16 +195,22 @@ export function eventsDialog({ chart, scene, popup, hide, retry, pick, toggled }
       giveBack = beforeOpen(chart, at);
       // Or the release after it would move something to a price that nobody sees any more.
       window.dispatchEvent(new Event(COVERED));
-      if (hasLeft) return;
+      if (hasLeft) {
+        return;
+      }
       isOpen = true;
       layOut();
       markOpen(dialog);
-      if (dialog.isConnected) dialog.showModal();
+      if (dialog.isConnected) {
+        dialog.showModal();
+      }
       if (!dialog.getClientRects().length) {
         chart.reportError(new Error('events: the list cannot open, because the chart is hidden'));
         return end();
       }
-      for (const type of ['resize', 'scroll']) view?.addEventListener(type, layOut);
+      for (const type of ['resize', 'scroll']) {
+        view?.addEventListener(type, layOut);
+      }
       watchSize.observe(dialog);
       // A second tap was for the sign or the button.
       guard.opened(false);
@@ -188,7 +218,9 @@ export function eventsDialog({ chart, scene, popup, hide, retry, pick, toggled }
     }
     draw();
     // What the page shows can have closed it.
-    if (isOpen) title.focus({ preventScroll: true });
+    if (isOpen) {
+      title.focus({ preventScroll: true });
+    }
   };
 
   const press = (element: HTMLElement, run: () => void) =>
@@ -200,10 +232,14 @@ export function eventsDialog({ chart, scene, popup, hide, retry, pick, toggled }
     const id = shown!;
     shown = null;
     draw();
-    if (!list.focus(id)) title.focus({ preventScroll: true });
+    if (!list.focus(id)) {
+      title.focus({ preventScroll: true });
+    }
   });
   dialog.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || isOfInputMethod(event) || event.defaultPrevented) return;
+    if (event.key !== 'Escape' || isOfInputMethod(event) || event.defaultPrevented) {
+      return;
+    }
     // Not for the page: the same Escape could close the dialog that the chart is in.
     event.preventDefault();
     event.stopPropagation();
@@ -211,7 +247,9 @@ export function eventsDialog({ chart, scene, popup, hide, retry, pick, toggled }
   });
   // The Back of Android, for example.
   dialog.addEventListener('cancel', (event) => {
-    if (event.target !== dialog) return;
+    if (event.target !== dialog) {
+      return;
+    }
     event.preventDefault();
     end();
   });
@@ -234,10 +272,14 @@ export function eventsDialog({ chart, scene, popup, hide, retry, pick, toggled }
     openEvent(id) {
       isFromList = isOpen && shown === null;
       shown = id;
-      if (!isOpen) return begin();
+      if (!isOpen) {
+        return begin();
+      }
       isGone = false;
       draw();
-      if (isOpen) title.focus({ preventScroll: true });
+      if (isOpen) {
+        title.focus({ preventScroll: true });
+      }
     },
     close: end,
     refresh,

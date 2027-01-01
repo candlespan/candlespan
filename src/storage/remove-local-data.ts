@@ -20,11 +20,17 @@ export async function removeFrom(
     try {
       const storage = open();
       const keys = Array.from({ length: storage.length }, (_, i) => storage.key(i));
-      for (const key of keys) if (key?.startsWith(own)) storage.removeItem(key);
+      for (const key of keys) {
+        if (key?.startsWith(own)) {
+          storage.removeItem(key);
+        }
+      }
     } catch (cause) {
       failures.push(cause);
     }
   }
   await remove(databaseOf(user)).catch((cause) => failures.push(cause));
-  if (failures.length) throw failures[0];
+  if (failures.length) {
+    throw failures[0];
+  }
 }

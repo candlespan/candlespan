@@ -38,7 +38,9 @@ test('the part of the Worker begins with the strict mode and ses, and ends with 
 test('the license texts of all packages in it, in one comment at the end', () => {
   const [, comment] = /<!--([^]*)-->\n$/.exec(file)!;
   const names = ['LICENSE', ...['aura', 'caja', 'corejs', 'v8'].map((name) => `LICENSE-${name}`)];
-  for (const name of names) expect(comment).toContain(readFileSync(`node_modules/ses/${name}`, 'utf8'));
+  for (const name of names) {
+    expect(comment).toContain(readFileSync(`node_modules/ses/${name}`, 'utf8'));
+  }
   expect(
     readdirSync('node_modules/ses')
       .filter((name) => /licen[cs]e|notice/i.test(name))
@@ -62,6 +64,8 @@ test('what would end its script or its comment throws', () => {
     expect(() => fileOf('', text, '', '')).toThrow('cannot stand');
     expect(() => fileOf('', '', text, '')).toThrow('cannot stand');
   }
-  for (const text of ['a-->', 'a--!>']) expect(() => fileOf('', '', '', text)).toThrow('license');
+  for (const text of ['a-->', 'a--!>']) {
+    expect(() => fileOf('', '', '', text)).toThrow('license');
+  }
   expect(fileOf('a', 'b', 'c', 'd', false)).not.toContain('Policy');
 });

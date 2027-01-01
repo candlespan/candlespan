@@ -5,6 +5,7 @@ import { goToDrawing } from '../../../src/drawings/go-to.ts';
 import { plain } from '../../../src/json.ts';
 import { language } from '../../../src/i18n.ts';
 import { pl } from '../../../src/i18n/pl.ts';
+import type { TradingHours } from '../../../src/types.ts';
 import { pickable } from '../../helpers/pickable.ts';
 import { DrawingChart } from '../../helpers/drawings/drawn.ts';
 import { at, LINE, sceneOf, TIMES } from '../../helpers/drawings/frames.ts';
@@ -95,7 +96,9 @@ test('a line that goes between the press and the drag, or in the middle of it, s
     const { chart, key } = withLine();
     chart.click(495, 164);
     chart.press(495, 164);
-    if (isHeld) chart.drag([505, 150]);
+    if (isHeld) {
+      chart.drag([505, 150]);
+    }
     chart.api.remove(key);
     chart.drag([525, 100]);
     chart.release(525, 100);
@@ -255,6 +258,40 @@ test('a point of the first day that is set stays the start while drawing on hour
   expect(chart.api.now).toMatchObject({ points: 1, drawings: [] });
   chart.click(first + 30, y);
   expect(pointsOf(chart).map(({ time }) => time)).toEqual([at('2026-12-21T00:00'), OPENED[3]]);
+});
+
+test('a line from a Sunday stands on the week that begins with it, also while it is drawn', () => {
+  const day = ['10:00-15:00'];
+  const weeks = [6, 13, 20].map((date) => at(`2026-12-${String(date).padStart(2, '0')}T00:00`));
+  const xOfSunday = (hours?: TradingHours) => {
+    const chart = new DrawingChart();
+    chart.hours = hours;
+    chart.api.add({
+      tool: 'trend-line',
+      points: [
+        { time: weeks[1]!, price: 45, interval: '1D' },
+        { time: weeks[2]!, price: 55, interval: '1W' },
+      ],
+    });
+    chart.paint({ interval: '1W', times: weeks });
+    return Math.round(chart.lines[0]!.points[0]!);
+  };
+  // 10 px per bar.
+  expect(xOfSunday({ week: { sun: day, mon: day } }) - xOfSunday()).toBe(10);
+  expect(xOfSunday('24/7')).toBe(xOfSunday());
+
+  const chart = new DrawingChart();
+  chart.hours = { week: { sun: day, mon: day } };
+  chart.state.set({ ...chart.state.current, interval: '1D' });
+  const days = [13, 14, 15].map((date) => at(`2026-12-${date}T00:00`));
+  chart.paint({ interval: '1D', times: days });
+  chart.pick('trend-line');
+  chart.click(sceneOf({ interval: '1D', times: days }).frame.x(0), 150);
+  chart.state.set({ ...chart.state.current, interval: '1W' });
+  chart.paint({ interval: '1W', times: weeks });
+  // The same bar again is the second click of a double click, and no line.
+  chart.click(sceneOf({ interval: '1W', times: weeks }).frame.x(1), 150);
+  expect(chart.api.now).toMatchObject({ points: 1, drawings: [] });
 });
 
 test('a tool that fails costs its own drawings, and is told once', () => {

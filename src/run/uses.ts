@@ -24,6 +24,10 @@ const BEGINS = { day: 'newDay', week: 'newWeek', month: 'newMonth' } as const;
 
 /** The first bar from `from` on that begins such a unit and has a bar before it, -1 for none. */
 export function beginsAt(bars: readonly ScriptBar[], from: number, unit: Unit): number {
-  for (let i = Math.max(1, from); i < bars.length; i++) if (bars[i]![BEGINS[unit]]) return i;
+  for (let i = Math.max(1, from); i < bars.length; i++) {
+    if (bars[i]![BEGINS[unit]]) {
+      return i;
+    }
+  }
   return -1;
 }

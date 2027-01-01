@@ -94,7 +94,9 @@ test('a theme or language that its module changes afterwards stays as it was, an
   language.texts.Retry = 'nope';
   expect(host.theme).toEqual(themeOf('a'));
   expect(host.language).toEqual({ locale: 'pl', texts: { Retry: 'Ponów' } });
-  for (const each of [host.theme, host.language, host.language!.texts]) expect(Object.isFrozen(each)).toBe(true);
+  for (const each of [host.theme, host.language, host.language!.texts]) {
+    expect(Object.isFrozen(each)).toBe(true);
+  }
   expect(own.charts[0]!.text('Retry')).toBe('Ponów');
 });
 

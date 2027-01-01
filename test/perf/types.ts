@@ -30,21 +30,24 @@ async function each(id: string, scale: 'linear' | 'logarithmic') {
   const { jsP95, fps } = await measure([chart], () => void chart.controls.panBy(steps++ % 60 < 30 ? 4 : -4, 0));
   checkVisibleBars(chart, VISIBLE);
   const { chartType: type, scale: shown } = chart.state;
-  if (type !== id || shown !== scale)
+  if (type !== id || shown !== scale) {
     throw new Error(`the chart shows ${type} on a ${shown} scale and not ${id} on a ${scale} one`);
+  }
   chart.destroy();
   document.body.replaceChildren();
   return { type, scale, jsP95, fps };
 }
 
 /** As in compared.ts: without the painting, which takes most of a frame where there is no graphics card. */
-if (new URLSearchParams(location.search).get('paint') === 'no')
+if (new URLSearchParams(location.search).get('paint') === 'no') {
   WebGL2RenderingContext.prototype.drawArraysInstanced = () => {};
+}
 
 async function runAll() {
   const results = [];
-  for (const type of ['candles', 'bars', 'line', 'area', 'hollow-candles', 'heikin-ashi', 'baseline'])
+  for (const type of ['candles', 'bars', 'line', 'area', 'hollow-candles', 'heikin-ashi', 'baseline']) {
     results.push(await each(type, 'linear'));
+  }
   results.push(await each('candles', 'logarithmic'));
   return { results };
 }

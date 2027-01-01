@@ -90,7 +90,9 @@ export class LaterSource implements ValueSource {
 
   private tell(): void {
     const { unfit } = this.values;
-    if (unfit === this.told) return;
+    if (unfit === this.told) {
+      return;
+    }
     this.told = unfit;
     this.around.problem(unfit);
   }

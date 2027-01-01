@@ -22,7 +22,9 @@ export function showTable({ bars, answer }: MadeUpServer, inChart: readonly Bar[
     const row = document.createElement('tr');
     for (const [i, text] of [clock(time), truth, closeAt(answer?.bars ?? [], time), inWords].entries()) {
       const cell = document.createElement(i ? 'td' : 'th');
-      if (!i) cell.setAttribute('scope', 'row');
+      if (!i) {
+        cell.setAttribute('scope', 'row');
+      }
       cell.textContent = String(text ?? '–');
       row.append(cell);
     }

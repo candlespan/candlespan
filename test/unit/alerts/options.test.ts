@@ -30,12 +30,15 @@ test('a wrong option throws before anything changes', () => {
   expect(wrong({ color: 7 })).toThrow('alerts: "color" must be a color');
   expect(wrong({ onFire: 'beep' })).toThrow('alerts: "onFire" must be a function');
   expect(wrong({ form: {} })).toThrow('alerts: "form" must be a function');
-  for (const name of ['controls', 'plus'])
+  for (const name of ['controls', 'plus']) {
     expect(wrong({ [name]: 1 })).toThrow(`alerts: "${name}" must be true or false`);
-  for (const available of ['up', ['up', 'up'], ['up', 'over']])
+  }
+  for (const available of ['up', ['up', 'up'], ['up', 'over']]) {
     expect(wrong({ available })).toThrow(`alerts: "available" must be a list of 'reaches', 'up', 'down'`);
-  for (const channels of [['push'], { push: 7 }])
+  }
+  for (const channels of [['push'], { push: 7 }]) {
     expect(wrong({ channels })).toThrow('alerts: "channels" must be an object with a text for each name');
+  }
 });
 
 test('the names of the channels are kept as they were given', () => {

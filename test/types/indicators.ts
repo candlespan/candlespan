@@ -114,7 +114,9 @@ api.change(added, { inputs: { length: 5 } });
 api.change(api.add({ id: 'sma' }), { inputs: { length: '5' } });
 for (const item of api.active) {
   item.id satisfies 'sma' | 'macd' | 'my-average';
-  if (item.id === 'my-average') api.change(item, { inputs: { factor: item.inputs.factor * 2 } });
+  if (item.id === 'my-average') {
+    api.change(item, { inputs: { factor: item.inputs.factor * 2 } });
+  }
   // @ts-expect-error only one of the three has it
   item.inputs.fast;
   // @ts-expect-error none of them has it
@@ -122,7 +124,9 @@ for (const item of api.active) {
   api.remove(item);
 }
 api.reset();
-if (api.canUndo === 'removed') api.undo();
+if (api.canUndo === 'removed') {
+  api.undo();
+}
 // @ts-expect-error a key is a text
 api.change({ ...added, key: 5 }, { inputs: { fast: 5 } });
 // @ts-expect-error an id could stand for several of them
@@ -452,8 +456,12 @@ const byPrice = createChart(box, {
 const profile = byPrice.modules.volumeStudies?.add({ id: 'visible', inputs: { rows: 20 } });
 profile satisfies ActiveStudy | undefined;
 const values = profile && byPrice.modules.volumeStudies?.valuesOf(profile);
-if (values?.id === 'visible') values.profiles[0]?.point?.volume satisfies number | undefined;
-if (values?.id === 'anchoredVwap') values.value satisfies number | null;
+if (values?.id === 'visible') {
+  values.profiles[0]?.point?.volume satisfies number | undefined;
+}
+if (values?.id === 'anchoredVwap') {
+  values.value satisfies number | null;
+}
 volumeStudies({ initial: [{ id: 'anchoredVwap', from: 1, inputs: { lineWidth: 1 } }] });
 volumeStudies({ initial: [{ id: 'fixed', from: 1, to: 2, inputs: { rows: 5 } }] });
 // @ts-expect-error it ends somewhere
@@ -468,7 +476,9 @@ volumeStudies({ defaults: { side: 'up' } });
 byPrice.modules.volumeStudies?.add({ id: 'visible', inputs: { length: 5 } });
 const byVolume = byPrice.modules.volumeStudies!;
 const [someStudy] = byVolume.active;
-if (someStudy) byVolume.change(someStudy, { hidden: true, from: 5 });
+if (someStudy) {
+  byVolume.change(someStudy, { hidden: true, from: 5 });
+}
 byVolume.change(byVolume.add({ id: 'fixed', from: 1, to: 2 }), { to: 3, inputs: { rows: 5 } });
 const line = byVolume.add({ id: 'anchoredVwap', from: 1 });
 byVolume.change(line, { from: 2, inputs: { lineWidth: 2 } });

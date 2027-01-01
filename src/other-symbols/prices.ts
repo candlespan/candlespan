@@ -12,8 +12,9 @@ export function pricesAt(
   about: { readonly interval: Interval; readonly timezone: string },
 ): (index: number) => number | null {
   // Untyped code gets here too, and `Intl` takes a missing one for that of the computer.
-  if (typeof about?.interval !== 'string' || typeof about.timezone !== 'string')
+  if (typeof about?.interval !== 'string' || typeof about.timezone !== 'string') {
     throw new TypeError('pricesAt needs an interval and a timezone');
+  }
   const match = matchBars(bars, other, about);
   return (index) => {
     const source = match.at(index);

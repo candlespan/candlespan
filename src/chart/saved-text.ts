@@ -10,8 +10,12 @@ const isPlain = (value: unknown): value is Readonly<Record<string, unknown>> =>
 const MAX_TEXT = 40;
 
 function kindOf(value: unknown): string {
-  if (Array.isArray(value)) return 'a list';
-  if (typeof value !== 'string') return String(value);
+  if (Array.isArray(value)) {
+    return 'a list';
+  }
+  if (typeof value !== 'string') {
+    return String(value);
+  }
   return `the text ${JSON.stringify(value.length > MAX_TEXT ? `${value.slice(0, MAX_TEXT)}…` : value)}`;
 }
 
@@ -21,7 +25,9 @@ function kindOf(value: unknown): string {
  */
 export function readSaved(saved: unknown, report: (error: ChartError) => void): Saved {
   // Null is what JSON makes of an empty localStorage.
-  if (saved === undefined || saved === null) return Object.freeze({});
+  if (saved === undefined || saved === null) {
+    return Object.freeze({});
+  }
   let text: unknown;
   try {
     text = plain(saved);
@@ -30,14 +36,22 @@ export function readSaved(saved: unknown, report: (error: ChartError) => void): 
     return Object.freeze({});
   }
   const fits = (name: string, value: unknown) => {
-    if (isPlain(value)) return true;
+    if (isPlain(value)) {
+      return true;
+    }
     report(new ChartError('invalid-data', `"${name}" is not used: it has to be an object, got ${kindOf(value)}`));
     return false;
   };
-  if (!fits('saved', text)) return Object.freeze({});
+  if (!fits('saved', text)) {
+    return Object.freeze({});
+  }
   for (const [home, modules] of Object.entries(text as object)) {
-    if ((home !== 'layout' && home !== 'person') || !fits(`saved.${home}`, modules)) continue;
-    for (const [module, values] of Object.entries(modules as object)) fits(`saved.${home}.${module}`, values);
+    if ((home !== 'layout' && home !== 'person') || !fits(`saved.${home}`, modules)) {
+      continue;
+    }
+    for (const [module, values] of Object.entries(modules as object)) {
+      fits(`saved.${home}.${module}`, values);
+    }
   }
   return text as Saved;
 }

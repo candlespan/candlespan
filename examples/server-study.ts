@@ -64,7 +64,9 @@ function createPage() {
 }
 let page = createPage();
 
-for (const id of ['theme', 'language']) element(id).addEventListener('change', () => page.showLook());
+for (const id of ['theme', 'language']) {
+  element(id).addEventListener('change', () => page.showLook());
+}
 element('symbol').addEventListener('change', () => page.chart.update({ symbol: chosen('symbol') }));
 // What is on a chart keeps its study, so another way to ask takes another chart.
 element('runs').addEventListener('change', () => {
@@ -75,8 +77,11 @@ element('stop').addEventListener('click', ({ currentTarget }) => {
   const button = currentTarget as HTMLElement;
   const isStopped = button.getAttribute('aria-pressed') !== 'true';
   button.setAttribute('aria-pressed', String(isStopped));
-  if (isStopped) market.stop();
-  else market.go();
+  if (isStopped) {
+    market.stop();
+  } else {
+    market.go();
+  }
 });
 // A reload may restore what was chosen in the controls.
 page.showLook();

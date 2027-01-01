@@ -104,15 +104,22 @@ export class SwitchingLoader implements ReloadingLoader {
   }
 
   private start(datafeed: Datafeed, behind: boolean, known?: SymbolInfo): void {
-    if (this.destroyed) return;
+    if (this.destroyed) {
+      return;
+    }
     this.stopWaiting();
     this.datafeed = datafeed;
     const loader = (this.newest = this.open());
     // Said before the subscription closes: an old price must not look live.
-    if (behind) this.report({ kind: 'ready', live: false });
-    else this.state = { kind: 'loading' };
+    if (behind) {
+      this.report({ kind: 'ready', live: false });
+    } else {
+      this.state = { kind: 'loading' };
+    }
     this.closeUnwanted();
-    if (!this.wanted(loader)) return;
+    if (!this.wanted(loader)) {
+      return;
+    }
     if (!behind) {
       this.shown = loader;
       this.source = datafeed;
@@ -124,15 +131,21 @@ export class SwitchingLoader implements ReloadingLoader {
   private open(): BarLoader {
     const loader = this.create(this.datafeed, {
       onBars: (appended, from, before) => {
-        if (loader === this.shown) this.events.onBars(appended, from, before);
+        if (loader === this.shown) {
+          this.events.onBars(appended, from, before);
+        }
         // The bars of a reload come all at once, with onReplace.
-        else this.advance(loader);
+        else {
+          this.advance(loader);
+        }
       },
       onState: (state) => this.onState(loader, state),
       onError: (error) => {
         // The bars first, as in a loader: a host that answers every error with a reload would never get them.
         this.advance(loader);
-        if (this.wanted(loader)) this.events.onError(error);
+        if (this.wanted(loader)) {
+          this.events.onError(error);
+        }
       },
     });
     this.running.add(loader);
@@ -142,7 +155,9 @@ export class SwitchingLoader implements ReloadingLoader {
   /** Not only the last one: a call from inside a report finds the loaders its caller has yet to close. */
   private closeUnwanted(): void {
     for (const loader of this.running) {
-      if (this.wanted(loader)) continue;
+      if (this.wanted(loader)) {
+        continue;
+      }
       // First, because an abort listener may call back in and must still find it.
       loader.destroy();
       this.running.delete(loader);
@@ -150,11 +165,16 @@ export class SwitchingLoader implements ReloadingLoader {
   }
 
   private onState(loader: BarLoader, state: LoaderState): void {
-    if (!this.wanted(loader)) return;
-    if (loader === this.shown) return this.report(state);
-    // Good bars stay for a call that may work the next time. At another datafeed the name can be another symbol.
-    if (state.kind === 'loading' || (state.kind === 'failed' && loader.retries && this.source === this.datafeed))
+    if (!this.wanted(loader)) {
       return;
+    }
+    if (loader === this.shown) {
+      return this.report(state);
+    }
+    // Good bars stay for a call that may work the next time. At another datafeed the name can be another symbol.
+    if (state.kind === 'loading' || (state.kind === 'failed' && loader.retries && this.source === this.datafeed)) {
+      return;
+    }
     this.deadline ??= performance.now() + MAX_WAIT;
     this.waiting ??= {
       state,
@@ -169,17 +189,23 @@ export class SwitchingLoader implements ReloadingLoader {
   /** Shows the bars of a reload, or asks for older ones if the chart shows some that are missing. */
   private advance(loader: BarLoader): void {
     const { waiting } = this;
-    if (!waiting || !this.wanted(loader)) return;
+    if (!waiting || !this.wanted(loader)) {
+      return;
+    }
     const oldest = loader.bars[0]?.time;
-    if (oldest !== waiting.oldest) waiting.olderPages++;
+    if (oldest !== waiting.oldest) {
+      waiting.olderPages++;
+    }
     waiting.oldest = oldest;
     const needed = this.events.oldestNeeded();
     const covered = oldest === undefined || oldest <= needed;
     // Not only the timer: a host that reloads after every error clears it each time.
     const late = performance.now() >= this.deadline!;
-    if (covered || late || loader.complete || loader.olderFailed || waiting.olderPages >= MAX_OLDER_PAGES)
+    if (covered || late || loader.complete || loader.olderFailed || waiting.olderPages >= MAX_OLDER_PAGES) {
       this.replace();
-    else loader.needOlder();
+    } else {
+      loader.needOlder();
+    }
   }
 
   private replace(): void {
@@ -192,7 +218,9 @@ export class SwitchingLoader implements ReloadingLoader {
     this.source = this.datafeed;
     this.state = state;
     this.events.onReplace(before);
-    if (this.wanted(loader)) this.report(state);
+    if (this.wanted(loader)) {
+      this.report(state);
+    }
   }
 
   private stopWaiting(): void {

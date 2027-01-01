@@ -7,7 +7,9 @@ import { walk, type RunnableProgram, type Walked } from '../../../src/run/walk.t
 import { CALENDAR, compile, market, run, scriptBars, scriptOf } from '../../helpers/scripts/program.ts';
 
 const valuesOf = (walked: Walked): Record<string, number[]> => {
-  if ('problem' in walked) throw new Error(JSON.stringify(walked.problem));
+  if ('problem' in walked) {
+    throw new Error(JSON.stringify(walked.problem));
+  }
   return Object.fromEntries(Object.entries(walked.values).map(([name, list]) => [name, [...(list as Float64Array)]]));
 };
 
@@ -239,7 +241,9 @@ test('all functions in one script: a run that ends at any bar gives the values o
     `{ ${everything.map(({ name }) => `${name}: { type: 'line' }`).join(', ')} }`,
   );
   const full = valuesOf(run(program, scriptBars(60)));
-  for (const list of Object.values(full)) expect(list.some(Number.isFinite)).toBe(true);
+  for (const list of Object.values(full)) {
+    expect(list.some(Number.isFinite)).toBe(true);
+  }
   for (let count = 1; count < 60; count++) {
     const part = valuesOf(run(program, scriptBars(60).slice(0, count)));
     expect(part).toEqual(Object.fromEntries(Object.entries(full).map(([name, list]) => [name, list.slice(0, count)])));
@@ -253,8 +257,9 @@ describe('a rule between inputs', () => {
   test('a text is the reason, and nothing else is one', () => {
     const problem = { text: '{problem}', values: { problem: 'length 5 is too short' }, line: null, ofInputs: true };
     expect(validated('return `length ${inputs.length} is too short`')).toEqual({ problem });
-    for (const other of ['return null', 'return true', 'return 5', "return ''", ''])
+    for (const other of ['return null', 'return true', 'return 5', "return ''", '']) {
       expect(validated(other)).toHaveProperty('values');
+    }
   });
 
   test('it changes no input, and its mistakes have a line', () => {

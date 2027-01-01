@@ -40,7 +40,9 @@ export interface PageOfStream extends Pick<PageLife, 'watch'> {
  * look or report, up to a second after waking. Ask the wall clock in every frame when that is too long.
  */
 export function browserPageLife(clock: Clock, wall: () => number = Date.now): PageLife & PageOfStream {
-  if (typeof document === 'undefined') return { hidden: false, asleepSince: null, watch: () => () => {}, ran() {} };
+  if (typeof document === 'undefined') {
+    return { hidden: false, asleepSince: null, watch: () => () => {}, ran() {} };
+  }
 
   const listeners = new Set<(woke?: boolean) => void>();
   /** What the listeners know. */
@@ -56,7 +58,9 @@ export function browserPageLife(clock: Clock, wall: () => number = Date.now): Pa
     const woke = slept && !hidden;
     told = hidden;
     slept &&= hidden;
-    for (const listener of listeners) listener(woke);
+    for (const listener of listeners) {
+      listener(woke);
+    }
   };
   const note = () => {
     seen = wall();
@@ -66,9 +70,13 @@ export function browserPageLife(clock: Clock, wall: () => number = Date.now): Pa
     const isAfterSleep = wall() - seen > longest;
     slept ||= isAfterSleep;
     // Who hears of this can still ask since when.
-    if (!told && (document.hidden || isAfterSleep)) tell(true);
+    if (!told && (document.hidden || isAfterSleep)) {
+      tell(true);
+    }
     note();
-    if (told && !document.hidden) tell(false);
+    if (told && !document.hidden) {
+      tell(false);
+    }
   };
   const tick = () => {
     cancel = clock.after(LOOK, tick);
@@ -77,7 +85,9 @@ export function browserPageLife(clock: Clock, wall: () => number = Date.now): Pa
   const onChange = () => look(ASLEEP);
   // Out of the cache for pages that one can go back to. When an event has told of it, that was a look just now.
   const onShow = ({ persisted }: PageTransitionEvent) => {
-    if (persisted) look(LOOK);
+    if (persisted) {
+      look(LOOK);
+    }
   };
 
   return {
@@ -98,7 +108,9 @@ export function browserPageLife(clock: Clock, wall: () => number = Date.now): Pa
       listeners.add(listener);
       return () => {
         listeners.delete(listener);
-        if (listeners.size) return;
+        if (listeners.size) {
+          return;
+        }
         told = slept = false;
         cancel();
         document.removeEventListener('visibilitychange', onChange);
@@ -106,7 +118,9 @@ export function browserPageLife(clock: Clock, wall: () => number = Date.now): Pa
       };
     },
     ran() {
-      if (listeners.size) look(ASLEEP);
+      if (listeners.size) {
+        look(ASLEEP);
+      }
     },
   };
 }

@@ -27,7 +27,9 @@ export class AllSymbols implements OtherSymbols {
       joins: () => this.join(symbol),
     });
     this.join(symbol);
-    if (this.mayAsk) symbol.load(main.interval);
+    if (this.mayAsk) {
+      symbol.load(main.interval);
+    }
     return symbol;
   }
 
@@ -43,17 +45,26 @@ export class AllSymbols implements OtherSymbols {
     this.mayAsk = false;
     this.layers.period.stop();
     const { interval } = this.chart.main();
-    for (const symbol of [...this.symbols.keys()]) if (symbol.interval && symbol.interval !== interval) symbol.clear();
+    for (const symbol of [...this.symbols.keys()]) {
+      if (symbol.interval && symbol.interval !== interval) {
+        symbol.clear();
+      }
+    }
     this.follow();
   }
 
   follow(): void {
     for (const symbol of [...this.symbols.keys()]) {
       const datafeed = this.datafeedOf(symbol);
-      if (datafeed === symbol.datafeed) continue;
+      if (datafeed === symbol.datafeed) {
+        continue;
+      }
       // The bars that it shows can be of another company, and could be seen once the chart goes back.
-      if (this.hasMoved(this.chart.main())) symbol.startOver(datafeed);
-      else symbol.reloadFrom(datafeed);
+      if (this.hasMoved(this.chart.main())) {
+        symbol.startOver(datafeed);
+      } else {
+        symbol.reloadFrom(datafeed);
+      }
     }
   }
 
@@ -66,15 +77,20 @@ export class AllSymbols implements OtherSymbols {
       : [];
     const stay = moved.filter(({ datafeed }) => datafeed !== main.datafeed);
     // The chart can also have come back to the datafeed that one has stayed with.
-    for (const symbol of [...this.symbols.keys()])
+    for (const symbol of [...this.symbols.keys()]) {
       symbol.isBehind = stay.includes(symbol) || (symbol.isBehind && symbol.datafeed !== main.datafeed);
+    }
     if (loaded) {
       this.settled = { symbol: main.symbol, datafeed: main.datafeed };
-      for (const each of this.symbols.keys()) this.symbols.set(each, each.datafeed);
+      for (const each of this.symbols.keys()) {
+        this.symbols.set(each, each.datafeed);
+      }
     }
     for (const symbol of [...this.symbols.keys()]) {
       // A datafeed may have changed the chart meanwhile.
-      if (symbol.waits && this.mayAsk) symbol.load(main.interval);
+      if (symbol.waits && this.mayAsk) {
+        symbol.load(main.interval);
+      }
     }
     for (const owner of new Set(stay.map((symbol) => symbol.owner))) {
       const names = stay.flatMap((symbol) => (symbol.owner === owner ? symbol.name : [])).join(', ');
@@ -87,7 +103,9 @@ export class AllSymbols implements OtherSymbols {
   }
 
   reload(): void {
-    for (const symbol of [...this.symbols.keys()]) symbol.reloadFrom(this.datafeedOf(symbol));
+    for (const symbol of [...this.symbols.keys()]) {
+      symbol.reloadFrom(this.datafeedOf(symbol));
+    }
   }
 
   drawn(layout: Parameters<OtherSymbols['drawn']>[0], bars: readonly Bar[]): void {
@@ -97,26 +115,36 @@ export class AllSymbols implements OtherSymbols {
       // One by one: what is no number in one must not hide what another one needs.
       const history = symbol.owner.layers().reduce((most, { history = 0 }) => (history > most ? history : most), 0);
       const times = neededTimes(layout, bars, base, history);
-      if (times) symbol.need(times.view, times.ask, bars[0]!.time);
+      if (times) {
+        symbol.need(times.view, times.ask, bars[0]!.time);
+      }
     }
   }
 
   during(frame: () => void): void {
-    if (this.isHeld) return frame();
+    if (this.isHeld) {
+      return frame();
+    }
     this.layers.period.check();
     const held = [...this.symbols.keys()];
     this.isHeld = true;
-    for (const symbol of held) symbol.hold();
+    for (const symbol of held) {
+      symbol.hold();
+    }
     try {
       return frame();
     } finally {
       this.isHeld = false;
-      for (const symbol of held) symbol.letGo();
+      for (const symbol of held) {
+        symbol.letGo();
+      }
     }
   }
 
   destroy(): void {
-    for (const symbol of [...this.symbols.keys()]) symbol.destroy();
+    for (const symbol of [...this.symbols.keys()]) {
+      symbol.destroy();
+    }
     this.symbols.clear();
     this.layers.period.stop();
   }
@@ -137,7 +165,9 @@ export class AllSymbols implements OtherSymbols {
   }
 
   private datafeedOf(symbol: LoadedSymbol): Datafeed {
-    if (!symbol.follows || symbol.isBehind) return symbol.datafeed;
+    if (!symbol.follows || symbol.isBehind) {
+      return symbol.datafeed;
+    }
     const main = this.chart.main();
     return (this.hasMoved(main) && this.symbols.get(symbol)) || main.datafeed;
   }

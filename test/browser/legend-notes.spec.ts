@@ -163,9 +163,13 @@ test('a chart 72 px high: every note can be read, in front of the prices', async
           const note = partOf(seen, label)!;
           expect(note.top).toBeGreaterThanOrEqual(0);
           expect(note.bottom).toBeLessThanOrEqual(Math.min(height, seen.end));
-          if (prices) expect(note.bottom).toBeLessThanOrEqual(prices.top);
+          if (prices) {
+            expect(note.bottom).toBeLessThanOrEqual(prices.top);
+          }
         }
-        if (!prices) continue;
+        if (!prices) {
+          continue;
+        }
         both++;
         // Whole lines.
         expect((Math.min(prices.bottom, seen.end) - prices.top) % LINE).toBe(0);
@@ -264,8 +268,9 @@ test('spoken once, and again when it is another text', async ({ page }) => {
   const about = { width: 390, height: 300 };
   await show(page, { ...about, rows: [LOG] });
   expect(await spoken()).toEqual(['Log']);
-  for (let i = 0; i < 20; i++)
+  for (let i = 0; i < 20; i++) {
     await show(page, { ...about, rows: [LOG], prices: PRICES.replace('101.24', `101.${10 + i}`) });
+  }
   // Also not on the way to the front.
   await show(page, { ...about, height: 60, rows: [LOG] });
   expect(await spoken()).toEqual(['Log']);

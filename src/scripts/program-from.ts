@@ -12,13 +12,17 @@ export function programFrom(
   { id, version, code }: { readonly id: ScriptId; readonly version: number; readonly code: string },
 ): { readonly program: Program; readonly name: string } | { readonly flaw: ShownText } {
   const said = (problem: string) => ({ flaw: { text: '{problem}', values: { problem } } });
-  if (text.length > MOST_DEFINITION) return { flaw: { text: texts.unreadable } };
+  if (text.length > MOST_DEFINITION) {
+    return { flaw: { text: texts.unreadable } };
+  }
   try {
     const { name: given, ...own } = JSON.parse(text) as { name: string };
     // As a list will show it.
     const name = typeof given === 'string' ? cut(given) : given;
     const { program, unfinished } = checkedProgram({ format: 1, version, code, definition: { pane: 'main', ...own } });
-    if (!program || unfinished) return { flaw: unfinished ?? { text: texts.unreadable } };
+    if (!program || unfinished) {
+      return { flaw: unfinished ?? { text: texts.unreadable } };
+    }
     const flaw = flawOfDefinition({ ...program.definition, id, name });
     return flaw === null ? { program, name } : said(flaw);
   } catch (cause) {

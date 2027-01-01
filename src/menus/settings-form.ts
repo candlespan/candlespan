@@ -61,28 +61,34 @@ export function settingsSection(
     let isTyping = false;
     let reason: string | null = null;
 
-    const take = (value: Field['default'] | undefined) => {
-      reason = value === undefined ? null : reasonInForm(field, value, text);
+    const take = (value: Field['default'] | undefined, doubt: string | null = null) => {
+      reason = doubt ?? (value === undefined ? null : reasonInForm(field, value, text));
       isTyping = reason !== null;
       try {
-        if (reason === null) settings.set({ [key]: value });
+        if (reason === null) {
+          settings.set({ [key]: value });
+        }
       } catch (error) {
         reportError(error);
       }
       show();
     };
     const line = settingsField(place, `${id}-${key}`, key, field, () => {
-      if (!isTyped) return take(line.read());
+      if (!isTyped) {
+        return take(line.read());
+      }
       isTyping = true;
       reason = null;
       show();
     });
     if (isTyped) {
-      const done = () => isTyping && take(line.read());
+      const done = () => isTyping && take(line.read(), line.doubt(text, locale()));
       line.control.addEventListener('change', done);
       line.control.addEventListener('keydown', (event) => {
         const pressed = event as KeyboardEvent;
-        if (pressed.key !== 'Enter' || isOfInputMethod(pressed)) return;
+        if (pressed.key !== 'Enter' || isOfInputMethod(pressed)) {
+          return;
+        }
         // It would submit a form of the page around the chart.
         event.preventDefault();
         done();
@@ -106,9 +112,13 @@ export function settingsSection(
     const show = () => {
       const isShown = !settings.fixed.includes(key) && (part.shown?.(key) ?? true);
       row.style.display = isShown ? 'grid' : 'none';
-      if (!isShown) return isShown;
+      if (!isShown) {
+        return isShown;
+      }
       line.speak(text);
-      if (!isTyping) line.show(settings.now[key] as Field['default'], locale());
+      if (!isTyping) {
+        line.show(settings.now[key] as Field['default'], locale());
+      }
       line.explain(reason ?? undefined);
       setText(note, part.note?.(key) ?? '');
       setText(reset, text('Default'));
@@ -162,7 +172,9 @@ export function settingsPanel(close: () => void): SettingsPanel {
   Object.assign(cross.style, { position: 'absolute', top: '8px', right: '8px' });
   cross.addEventListener('click', close);
   element.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || isOfInputMethod(event)) return;
+    if (event.key !== 'Escape' || isOfInputMethod(event)) {
+      return;
+    }
     // Not for the page: the same Escape could close the dialog that the chart is in.
     event.preventDefault();
     event.stopPropagation();

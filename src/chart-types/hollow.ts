@@ -30,14 +30,18 @@ function drawHollow(painter: Painter, frame: Frame, index: number, prices: Price
   // Each wick goes through its edge. Outside of it, one that is shorter than a pixel would still get a pixel of its own.
   const wick = (upper: number, lower: number) =>
     painter.rect(x - wickWidth / 2, upper, wickWidth, lower - upper, color);
-  if (wickWidth) wick(drawnY(frame, prices.high), from);
+  if (wickWidth) {
+    wick(drawnY(frame, prices.high), from);
+  }
   for (const edge of [top, to]) {
     painter.rect(left, edge, half, thick, color);
     painter.rect(right - half, edge, half, thick, color);
   }
   painter.rect(left, from, thick, to - from, color);
   painter.rect(right - thick, from, thick, to - from, color);
-  if (wickWidth) wick(to, drawnY(frame, prices.low));
+  if (wickWidth) {
+    wick(to, drawnY(frame, prices.low));
+  }
 }
 
 /** The color tells the close against the close before, the hole that it is above its own open. */

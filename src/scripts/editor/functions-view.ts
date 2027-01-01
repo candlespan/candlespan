@@ -48,7 +48,9 @@ export function functionsView(text: ModuleChart['text'], events: FunctionsEvents
       setText(heading, label);
       list.setAttribute('aria-label', label);
       // They never change.
-      if (list.childElementCount) return;
+      if (list.childElementCount) {
+        return;
+      }
       for (const item of items) {
         const part = shielded(
           element(list, 'li', { display: 'block', margin: '0', padding: '0' }),
@@ -94,7 +96,9 @@ export function functionsView(text: ModuleChart['text'], events: FunctionsEvents
     element: view,
     show(help) {
       view.style.display = help ? 'flex' : 'none';
-      if (!help) return;
+      if (!help) {
+        return;
+      }
       showFunctions(text('Functions'), help.functions);
       showBar(text('What a bar has'), help.ofABar);
       setText(copy, text('Copy for an AI'));

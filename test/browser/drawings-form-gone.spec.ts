@@ -21,7 +21,7 @@ for (const [how, takeAway] of [
     },
   ],
   ['"remove all" of the page', (page) => byPage(page, 'removeAll')],
-] as const satisfies readonly (readonly [string, (page: Page) => Promise<void>])[])
+] as const satisfies readonly (readonly [string, (page: Page) => Promise<void>])[]) {
   test(`${how} takes a drawing away and closes its form, and the drawings go on`, async ({ page }) => {
     const thrown: Error[] = [];
     page.on('pageerror', (error) => thrown.push(error));
@@ -33,9 +33,12 @@ for (const [how, takeAway] of [
     await takeAway(page);
     await expect(form(page)).toBeHidden();
     await expect(bar(page)).toBeHidden();
-    if (how !== 'Delete in its bar') await expect(page.locator('[aria-roledescription=chart]')).toBeFocused();
+    if (how !== 'Delete in its bar') {
+      await expect(page.locator('[aria-roledescription=chart]')).toBeFocused();
+    }
     expect([await lines(page), await errors(page), thrown]).toEqual([[], [], []]);
     await button(page).click();
     await drag(page, [300, 300], [500, 200]);
     expect(await lines(page)).toHaveLength(1);
   });
+}

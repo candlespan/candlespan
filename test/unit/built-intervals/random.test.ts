@@ -62,14 +62,16 @@ function naiveDays({ name }: Market, minutes: readonly Minute[], source: readonl
   for (const { time, open, high, low, close, volume } of source) {
     const day = dayOf.get(time)!;
     const last = days.at(-1);
-    if (last?.time !== day) days.push({ time: day, open, high, low, close, volume });
-    else
+    if (last?.time !== day) {
+      days.push({ time: day, open, high, low, close, volume });
+    } else {
       Object.assign(last, {
         high: Math.max(last.high, high),
         low: Math.min(last.low, low),
         close,
         volume: last.volume! + volume!,
       });
+    }
   }
   return days;
 }
@@ -135,10 +137,15 @@ async function run(market: Market, seed: number) {
   const feed = new SimulatedDatafeed(all.slice(0, -LIVE_BARS), infoOf(market), ({ answer, fail }) => {
     const early = chance(0.5);
     const done = () => (chance(0.15) ? fail() : answer(early));
-    if (chance(0.3)) done();
-    else setTimeout(done, random() * 20_000);
+    if (chance(0.3)) {
+      done();
+    } else {
+      setTimeout(done, random() * 20_000);
+    }
   });
-  if (chance(0.7)) feed.cap = 400;
+  if (chance(0.7)) {
+    feed.cap = 400;
+  }
   const datafeed = builtIntervals(feed, FROM);
   const charts = [0, 1].map(() => openChart(datafeed, INTERVALS[Math.floor(random() * INTERVALS.length)]!));
   const difference = ({ loader, interval }: (typeof charts)[number]) => {
@@ -150,37 +157,57 @@ async function run(market: Market, seed: number) {
     const heard = Math.max(...[...feed.listeners].map(({ heardFrom }) => heardFrom));
     const about = feed.past.filter(({ time }) => time >= heard && time < last.time && time > last.time - 40 * MINUTE);
     const old = about[Math.floor(random() * about.length)];
-    if (!old) return false;
+    if (!old) {
+      return false;
+    }
     const price = 50 + random() * 100;
     feed.tick({ time: old.time, open: price, high: price + 1, low: price - 1, close: price, volume: 7 });
     return true;
   };
   const seen = { checks: 0, corrections: 0 };
   for (const bar of live) {
-    if (bar.time > Date.now()) await vi.advanceTimersByTimeAsync(bar.time - Date.now());
+    if (bar.time > Date.now()) {
+      await vi.advanceTimersByTimeAsync(bar.time - Date.now());
+    }
     for (const state of states(bar)) {
       feed.tick(state);
-      if (chance(0.05) && feed.listeners.size === charts.length && correct(state)) seen.corrections++;
+      if (chance(0.05) && feed.listeners.size === charts.length && correct(state)) {
+        seen.corrections++;
+      }
       for (const listener of [...feed.listeners]) {
-        if (listener.losing) feed.recover(listener);
-        else if (chance(0.01)) feed.lose(listener, Math.ceil(random() * (chance(0.2) ? 200 : 20)));
+        if (listener.losing) {
+          feed.recover(listener);
+        } else if (chance(0.01)) {
+          feed.lose(listener, Math.ceil(random() * (chance(0.2) ? 200 : 20)));
+        }
       }
       for (const { loader, interval } of charts) {
-        if (chance(0.002)) loader.load('X', interval);
-        if (chance(0.01)) loader.needOlder();
-        if (chance(0.01)) loader.retry();
+        if (chance(0.002)) {
+          loader.load('X', interval);
+        }
+        if (chance(0.01)) {
+          loader.needOlder();
+        }
+        if (chance(0.01)) {
+          loader.retry();
+        }
       }
       await tick(random() * 25);
-      if (!chance(0.1) || [...feed.listeners].some(({ losing, heardFrom }) => losing || heardFrom === Infinity))
+      if (!chance(0.1) || [...feed.listeners].some(({ losing, heardFrom }) => losing || heardFrom === Infinity)) {
         continue;
+      }
       for (const chart of charts) {
-        if (!chart.live()) continue;
+        if (!chart.live()) {
+          continue;
+        }
         seen.checks++;
         expect(difference(chart), `seed ${seed}, ${chart.interval}`).toBeNull();
       }
     }
   }
-  for (const { loader } of charts) loader.destroy();
+  for (const { loader } of charts) {
+    loader.destroy();
+  }
   expect(feed.listeners.size).toBe(0);
   return seen;
 }

@@ -8,8 +8,12 @@ export function pickFile(take: (file: ScriptFile | null, name: string) => void, 
   const input = Object.assign(document.createElement('input'), { type: 'file', accept: '.ts,.json' });
   input.addEventListener('change', () => {
     const file = input.files?.[0];
-    if (!file) return;
-    if (file.size > LARGEST) return take(null, file.name);
+    if (!file) {
+      return;
+    }
+    if (file.size > LARGEST) {
+      return take(null, file.name);
+    }
     file.text().then((text) => take({ name: file.name, text }, file.name), fail);
   });
   input.click();

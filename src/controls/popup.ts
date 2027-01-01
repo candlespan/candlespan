@@ -46,10 +46,13 @@ export function popup(
   markOpen(created);
   leaveCapsule(created);
   drawState(created, solid ? { border: 'border', fill: 'popover' } : { border: 'surface-edge', fill: 'surface' });
-  if (solid) return created;
+  if (solid) {
+    return created;
+  }
   const { style: own } = created;
-  for (const name of ['backdrop-filter', '-webkit-backdrop-filter'])
+  for (const name of ['backdrop-filter', '-webkit-backdrop-filter']) {
     own.setProperty(name, 'var(--candlespan-surface-filter)');
+  }
   // For all that stands on it.
   own.setProperty('--candlespan-muted-foreground', 'var(--candlespan-surface-muted)');
   own.setProperty('--candlespan-field', 'var(--candlespan-surface-field)');
@@ -74,7 +77,9 @@ export const fromRow = (width: number, left: string): Partial<CSSStyleDeclaratio
 export function fromButton(width: number, opener: HTMLElement): Partial<CSSStyleDeclaration> {
   const row = opener.offsetParent as HTMLElement | null;
   // The button can have gone into the list of `more` meanwhile. What opens has its place from the dock then.
-  if (!row) return fromRow(width, '0px');
+  if (!row) {
+    return fromRow(width, '0px');
+  }
   // Not `offsetLeft`: the dock can be pushed sideways.
   const [of, own] = [row.getBoundingClientRect(), opener.getBoundingClientRect()];
   // The page may show the chart larger or smaller than it is.
@@ -83,7 +88,9 @@ export function fromButton(width: number, opener: HTMLElement): Partial<CSSStyle
 
 /** Not when it closes: then it has to be gone at once. */
 export function fadeIn(popup: HTMLElement): void {
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) popup.animate({ opacity: [0, 1] }, 100);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    popup.animate({ opacity: [0, 1] }, 100);
+  }
 }
 
 /** Of an item in a list. */

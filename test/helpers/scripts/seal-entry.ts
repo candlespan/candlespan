@@ -14,10 +14,15 @@ delete global.without;
 
 global.candlespan = (program: Program) => {
   delete global.candlespan;
-  if (!without) seal(global);
-  else if (without !== 'all') {
+  if (!without) {
+    seal(global);
+  } else if (without !== 'all') {
     const realm = realmOf(global);
-    for (const [name, step] of STEPS) if (!without.includes(name)) step(realm);
+    for (const [name, step] of STEPS) {
+      if (!without.includes(name)) {
+        step(realm);
+      }
+    }
   }
   return (closes: readonly number[]) => {
     const exports: Exports = {};

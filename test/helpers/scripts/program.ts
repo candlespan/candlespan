@@ -42,7 +42,9 @@ export function scriptBars(count: number): ScriptBar[] {
 /** The values of the plot "value", which is a line. */
 export function lineOf(answer: { readonly values: Lists }): Float64Array {
   const { value } = answer.values;
-  if (value instanceof Float64Array) return value;
+  if (value instanceof Float64Array) {
+    return value;
+  }
   throw new Error('no line');
 }
 

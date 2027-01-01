@@ -9,7 +9,9 @@ export function createServer(isConnected: () => boolean) {
   /** A way over the network: nothing on the one side is the same object as on the other. */
   async function travel<T>(value: T): Promise<T> {
     await new Promise((resolve) => setTimeout(resolve, 300));
-    if (!isConnected()) throw new Error('No connection');
+    if (!isConnected()) {
+      throw new Error('No connection');
+    }
     return JSON.parse(JSON.stringify(value));
   }
 
@@ -18,7 +20,9 @@ export function createServer(isConnected: () => boolean) {
     async save(changes) {
       // This one call is the whole rule. Yours runs it in a transaction.
       const answers = applyLayouts({ rows }, await travel(changes));
-      for (const tell of devices) tell();
+      for (const tell of devices) {
+        tell();
+      }
       return travel(answers);
     },
     // As a message on your socket would.

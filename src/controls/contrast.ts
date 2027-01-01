@@ -41,7 +41,9 @@ export function clearColor(
 ): string {
   const own = flatten(read(css), background);
   const isClear = (rgba: number) => grounds.every((ground) => contrast(rgba, ground) >= least);
-  if (isClear(own)) return css;
+  if (isClear(own)) {
+    return css;
+  }
   const mixed = [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1].map((share) => mix(own, text, share));
   return cssColor(mixed.find(isClear) ?? text, 1);
 }

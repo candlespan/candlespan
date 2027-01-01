@@ -120,7 +120,9 @@ test('one bar has no area and a dot', () => {
   expect(lines).toEqual([[[50, 80, 50, 80], 2, TEXT]]);
   const list = new DrawList();
   const painter = createPainter(list, { top: 0, width: 100, height: 100, dpr: 1 }, () => 1);
-  for (const fill of fills) painter.fill(...fill);
+  for (const fill of fills) {
+    painter.fill(...fill);
+  }
   expect(drawnStrips(list)).toEqual([]);
 });
 

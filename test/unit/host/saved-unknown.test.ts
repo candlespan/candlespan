@@ -17,7 +17,9 @@ const TABLES = {
     active: {
       default: [],
       read(value: unknown) {
-        if (!isKeyed(value)) throw new Error('needs a list with keys');
+        if (!isKeyed(value)) {
+          throw new Error('needs a list with keys');
+        }
         return value.filter((entry) => ((entry as { inputs?: { fast?: number } }).inputs?.fast ?? 0) < 3);
       },
     },
@@ -37,7 +39,9 @@ function open(saved: unknown, tables: object = TABLES) {
 function unknownIn(text: object): unknown {
   return Object.fromEntries(
     Object.entries(text).map(([home, modules]: [string, unknown]) => {
-      if (home !== 'layout' && home !== 'person') return [home, modules];
+      if (home !== 'layout' && home !== 'person') {
+        return [home, modules];
+      }
       const others = Object.entries(modules as object).flatMap(([name, values]: [string, object]) => {
         const left =
           name === 'volume'
@@ -65,13 +69,17 @@ test('2,000 random texts, ten changes each, then together with another tab: what
     const { kept, volume, indicators } = open(start);
     for (let change = 0; change < 10; change++) {
       const home = next(0, 1) ? 'layout' : 'person';
-      if (next(0, 1)) volume.set({ height: next(0, 3) ? next(1, 2) : undefined }, home);
-      else indicators.set({ active: (indicators.store.current.now.active as unknown[]).slice(next(0, 1)) });
+      if (next(0, 1)) {
+        volume.set({ height: next(0, 3) ? next(1, 2) : undefined }, home);
+      } else {
+        indicators.set({ active: (indicators.store.current.now.active as unknown[]).slice(next(0, 1)) });
+      }
     }
     expect(sameJson(unknownIn(kept.saved), unknownIn(start))).toBe(true);
     // An entry that cannot be shown stays with all that it has, wherever its list went.
-    for (const entry of unread(start as Saved))
+    for (const entry of unread(start as Saved)) {
       expect(unread(kept.saved).some((each) => sameJson(each, entry))).toBe(true);
+    }
     const other = open(start);
     other.volume.set({ height: 2 }, 'layout');
     const both = together(start, kept.saved, other.kept.saved);

@@ -20,7 +20,9 @@ export interface LedgerOptions {
 export function ledger(shell: HTMLElement, { datafeed, symbol, interval = '1h', search, since }: LedgerOptions) {
   const part = (name: string): HTMLElement => {
     const found = shell.querySelector<HTMLElement>(`.ledger-${name}`);
-    if (!found) throw new Error(`ledger.html has no element with the class "ledger-${name}"`);
+    if (!found) {
+      throw new Error(`ledger.html has no element with the class "ledger-${name}"`);
+    }
     return found;
   };
 

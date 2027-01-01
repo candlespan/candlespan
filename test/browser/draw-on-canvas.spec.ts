@@ -32,7 +32,9 @@ for (const dpr of [1, 1.5, 2]) {
         painter.line([210, 60, 270, 60], 1e-300, 'cyan'); // 0 as a float32
         painter.line(wave(110, 30), 6, '#f0f');
         // One line that is wider in every other piece.
-        for (let i = 0; i < 8; i++) painter.line([20 + i * 20, 140, 40 + i * 20, 140], i % 2 ? 14 : 8, 'white', 0.5);
+        for (let i = 0; i < 8; i++) {
+          painter.line([20 + i * 20, 140, 40 + i * 20, 140], i % 2 ? 14 : 8, 'white', 0.5);
+        }
         return show(renderer);
       };
       const [expected, found] = [read(createWebGlRenderer()), read(onCanvas)];
@@ -44,9 +46,13 @@ for (const dpr of [1, 1.5, 2]) {
           const pixel = expected(x, y);
           const isOff = (other: number[], by: number) => other.some((value, i) => Math.abs(value - pixel[i]!) > by);
           // A fade changes by less from row to row. An edge that changes less can only be off by less.
-          if (near.some(([dx, dy]) => isOff(expected(x + dx, y + dy), STEP))) continue;
+          if (near.some(([dx, dy]) => isOff(expected(x + dx, y + dy), STEP))) {
+            continue;
+          }
           compared++;
-          if (isOff(found(x, y), STEP)) wrong.push(`${x}, ${y}: ${found(x, y)} and not ${pixel}`);
+          if (isOff(found(x, y), STEP)) {
+            wrong.push(`${x}, ${y}: ${found(x, y)} and not ${pixel}`);
+          }
         }
       }
       return { wrong: wrong.slice(0, 10), share: compared / (width * height) };
@@ -96,7 +102,13 @@ test('whatever a module passes, nothing throws or leaves the pane, and the next 
     }
     const at = show(onCanvas);
     let outside = 0;
-    for (let y = 50; y < 100; y++) for (let x = 0; x < 200; x++) if (at(x, y).join() !== '0,0,0,255') outside++;
+    for (let y = 50; y < 100; y++) {
+      for (let x = 0; x < 200; x++) {
+        if (at(x, y).join() !== '0,0,0,255') {
+          outside++;
+        }
+      }
+    }
     return { outside, same: good() === before };
   });
   expect(result).toEqual({ outside: 0, same: true });
@@ -117,7 +129,9 @@ test('a draw that fails leaves no clip behind', async ({ page }) => {
     let calls = 0;
     // The background is the first one.
     target.fillRect = (...args) => {
-      if (++calls === 2) throw new Error('boom');
+      if (++calls === 2) {
+        throw new Error('boom');
+      }
       fillRect.apply(target, args);
     };
     try {
@@ -161,7 +175,9 @@ for (const moment of ['tells its size', 'is copied'] as const) {
       if (moment === 'tells its size') {
         Object.defineProperty(gl, 'drawingBufferWidth', {
           get() {
-            if (!gl.isContextLost()) extension.loseContext();
+            if (!gl.isContextLost()) {
+              extension.loseContext();
+            }
             return Reflect.get(WebGL2RenderingContext.prototype, 'drawingBufferWidth', gl);
           },
         });

@@ -11,7 +11,9 @@ export function serveSandbox(files: Readonly<Record<string, FileChanges>>): Plug
       middlewares.use((request, response, next) => {
         const path = request.url!.split('?')[0]!;
         const changes = Object.hasOwn(files, path) ? files[path] : undefined;
-        if (!changes) return next();
+        if (!changes) {
+          return next();
+        }
         const file = made.get(path) ?? sandboxFile(changes);
         made.set(path, file);
         file.then(

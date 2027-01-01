@@ -16,10 +16,16 @@ export class MarkTexts {
 
   /** NaN for an empty one: there would be nothing to read. Null for one too many. */
   numberOf(text: string): number | null {
-    if (!text) return NaN;
+    if (!text) {
+      return NaN;
+    }
     const known = this.numbers.get(text);
-    if (known !== undefined) return known;
-    if (this.numbers.size >= MOST_TEXTS) return null;
+    if (known !== undefined) {
+      return known;
+    }
+    if (this.numbers.size >= MOST_TEXTS) {
+      return null;
+    }
     this.numbers.set(text, this.next);
     this.texts.set(this.next, text);
     return this.next++;
@@ -32,11 +38,19 @@ export class MarkTexts {
 
   /** `lists`: all values that are still there. Once half of the room is taken, the texts of no value go. */
   tidy(lists: readonly Float64Array[]): void {
-    if (this.numbers.size <= MOST_TEXTS / 2) return;
+    if (this.numbers.size <= MOST_TEXTS / 2) {
+      return;
+    }
     const used = new Set<number>();
-    for (const list of lists) for (const number of list) used.add(number);
+    for (const list of lists) {
+      for (const number of list) {
+        used.add(number);
+      }
+    }
     for (const [number, text] of this.texts) {
-      if (used.has(number)) continue;
+      if (used.has(number)) {
+        continue;
+      }
       this.texts.delete(number);
       this.numbers.delete(text);
     }

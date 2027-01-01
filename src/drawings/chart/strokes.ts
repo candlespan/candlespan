@@ -5,7 +5,7 @@ import { edgesOf, inside } from './geometry.ts';
 
 /**
  * A line as it is on the screen. `skipped`: CSS pixels between the start of the line and the first one that is drawn,
- * negative on an extension beyond the start.
+ * negative on an extension beyond the start. Of a line that goes on from the one before it, they count from the start of that.
  */
 export interface Stroke {
   readonly line: Segment;
@@ -27,24 +27,41 @@ export function strokesOf(
   shapes: readonly Shape[],
   size: { readonly width: number; readonly height: number },
 ): readonly Stroke[] {
+  let before: (Pick<Stroke, 'color' | 'width' | 'dashed'> & { readonly end: Px; readonly length: number }) | undefined;
   return shapes.flatMap(linesOf).flatMap(({ line: [[x0, y0], [x1, y1]], extend, color, width = 1, dashed = false }) => {
     // Dashes of a negative one would never reach the end of the line.
-    if (!(width > 0 && width < Infinity))
+    if (!(width > 0 && width < Infinity)) {
       throw new RangeError(`the width of a line has to be a number above 0, got ${width}`);
+    }
     const [dx, dy] = [x1 - x0, y1 - y0];
+    const isNext =
+      !extend &&
+      before?.end[0] === x0 &&
+      before.end[1] === y0 &&
+      before.color === color &&
+      before.width === width &&
+      before.dashed === dashed;
+    const gone = isNext ? before!.length : 0;
+    const length = Math.hypot(dx, dy);
     // An end without a place, as a price of 0 on a logarithm.
-    if (!Number.isFinite(Math.hypot(dx, dy))) return [];
+    const isThere = Number.isFinite(length);
+    before = extend || !isThere ? undefined : { end: [x1, y1], color, width, dashed, length: gone + length };
+    if (!isThere) {
+      return [];
+    }
     // The side is one of the screen. The points can have been set from right to left.
     const goesOn = (side: 'left' | 'right') => dx !== 0 && (extend === 'both' || extend === side);
-    const [before, after] = dx > 0 ? [goesOn('left'), goesOn('right')] : [goesOn('right'), goesOn('left')];
+    const [toStart, toEnd] = dx > 0 ? [goesOn('left'), goesOn('right')] : [goesOn('right'), goesOn('left')];
     // Larger than the pane, so that no round end can be seen.
     const box = { left: -width, top: -width, right: size.width + width, bottom: size.height + width };
-    const part = inside([x0, y0, x1, y1], box, before ? -Infinity : 0, after ? Infinity : 1);
-    if (!part) return [];
+    const part = inside([x0, y0, x1, y1], box, toStart ? -Infinity : 0, toEnd ? Infinity : 1);
+    if (!part) {
+      return [];
+    }
     const [from, to] = part;
     return {
       line: [x0 + from * dx, y0 + from * dy, x0 + to * dx, y0 + to * dy],
-      skipped: from * Math.hypot(dx, dy),
+      skipped: gone + from * length,
       color,
       width,
       dashed,
@@ -58,7 +75,9 @@ export function paintStroke(
   color: string,
   dotted: boolean,
 ): void {
-  if (!dotted && !dashed) return painter.line(line, width, color);
+  if (!dotted && !dashed) {
+    return painter.line(line, width, color);
+  }
   const [x0, y0, x1, y1] = line;
   const length = Math.hypot(x1 - x0, y1 - y0);
   // A dot is a line without a length and with round ends.
@@ -82,14 +101,16 @@ export function paintFill(painter: Painter, { fill, opacity = 0.15 }: FillShape,
   painter.fill(upper, lower, color, opacity);
 }
 
-/** `finger`: 24 px wide in place of 9. */
+/** How wide a handle is for a finger, in CSS pixels. */
+export const FINGER = 24;
+
 export function paintHandles(
   painter: Painter,
   points: readonly Px[],
   colors: { readonly line: string; readonly background: string },
   finger: boolean,
 ): void {
-  const width = finger ? 24 : 9;
+  const width = finger ? FINGER : 9;
   for (const [x, y] of points) {
     // The border is 1.5 px wide.
     painter.line([x, y, x, y], width + 1.5, colors.line);
@@ -107,9 +128,13 @@ export function grabbed(
   handles.forEach(([left, top], handle) => {
     const distance = Math.hypot(x - left, y - top);
     // Of two at the same place the last one lies on top.
-    if (distance <= (found?.distance ?? reach)) found = { distance, handle };
+    if (distance <= (found?.distance ?? reach)) {
+      found = { distance, handle };
+    }
   });
-  if (found) return found;
+  if (found) {
+    return found;
+  }
   const distance = Math.min(...strokes.map(({ line }) => distanceTo(line, x, y)));
   return distance <= reach ? { distance, handle: null } : null;
 }

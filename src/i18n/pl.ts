@@ -55,6 +55,21 @@ const polish = Object.freeze({
     'Horizontal ray': 'Półprosta pozioma',
     Arrow: 'Strzałka',
     Triangle: 'Trójkąt',
+    Ellipse: 'Elipsa',
+    Path: 'Ścieżka',
+    Brush: 'Pędzel',
+    'Time range': 'Zakres czasu',
+    'Fibonacci time zones': 'Strefy czasowe Fibonacciego',
+    'Fibonacci channel': 'Kanał Fibonacciego',
+    'Fibonacci fan': 'Wachlarz Fibonacciego',
+    Curve: 'Krzywa',
+    'Cyclic lines': 'Linie cykliczne',
+    'Price label': 'Etykieta ceny',
+    'Arrow up': 'Strzałka w górę',
+    'Arrow down': 'Strzałka w dół',
+    'Middle line': 'Linia środkowa',
+    None: 'Brak',
+    Finish: 'Zakończ',
     Callout: 'Objaśnienie',
     'Fibonacci extension': 'Rozszerzenie Fibonacciego',
     Pitchfork: 'Widły',
@@ -80,9 +95,11 @@ const polish = Object.freeze({
     'Risk/reward 1:{ratio}': 'Ryzyko/zysk 1:{ratio}',
     Size: 'Rozmiar',
     'Bars: {count}': 'Słupki: {count}',
-    'Show on': 'Pokaż na',
-    'All intervals': 'Wszystkie interwały',
-    'Up to {interval}': 'Do {interval}',
+    'Show from': 'Pokaż od',
+    'Show up to': 'Pokaż do',
+    'No limit': 'Bez limitu',
+    'Only from {interval}': 'Tylko od {interval}',
+    'Only from {from} to {to}': 'Tylko od {from} do {to}',
     'Only up to {interval}': 'Tylko do {interval}',
     'Use as default': 'Ustaw jako domyślne',
     'Default for new ones': 'Domyślne dla nowych',
@@ -99,6 +116,7 @@ const polish = Object.freeze({
     '{tool} added, {price}': 'Dodano: {tool}, {price}',
     '{tool} removed': 'Usunięto: {tool}',
     'Point {number} of {count}: {time}, {price}': 'Punkt {number} z {count}: {time}, {price}',
+    'Point {number}: {time}, {price}': 'Punkt {number}: {time}, {price}',
     'Prices have changed': 'Ceny się zmieniły',
     'Keep it as it is': 'Zostaw tak, jak jest',
     'Drawings that start earlier: {count}': 'Rysunki, które zaczynają się wcześniej: {count}',
@@ -109,6 +127,7 @@ const polish = Object.freeze({
     'No drawings': 'Brak rysunków',
     'Starts before the bars that are loaded': 'Zaczyna się przed wczytanymi świecami',
     'Hide all': 'Ukryj wszystkie',
+    'Lock all': 'Zablokuj wszystkie',
     'Hide all drawings': 'Ukryj wszystkie rysunki',
     'Delete all': 'Usuń wszystkie',
     'Delete all drawings of this symbol? Locked ones stay.':
@@ -363,10 +382,16 @@ export function checkTexts(texts: Readonly<Record<string, string>>, own: readonl
   const known = new Set(Object.keys(polish.texts));
   const seen = new Set<unknown>();
   const read = (value: unknown): void => {
-    if (typeof value === 'string') known.add(value);
-    if (typeof value !== 'object' || value === null || seen.has(value)) return;
+    if (typeof value === 'string') {
+      known.add(value);
+    }
+    if (typeof value !== 'object' || value === null || seen.has(value)) {
+      return;
+    }
     seen.add(value);
-    if ('texts' in value) Object.keys(value.texts ?? {}).forEach(read);
+    if ('texts' in value) {
+      Object.keys(value.texts ?? {}).forEach(read);
+    }
     Object.values(value).forEach(read);
   };
   read(own);

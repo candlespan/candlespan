@@ -26,7 +26,9 @@ export async function changesWith({
   const source: AlertSource = {
     async getAlerts() {
       server.reads++;
-      if (server.isDown) throw new Error('down');
+      if (server.isDown) {
+        throw new Error('down');
+      }
       const answer = { alerts: server.alerts, rev: server.rev };
       await server.slow;
       return answer;
@@ -70,7 +72,9 @@ export async function changesWith({
     const slow = new Promise<void>((resolve) => (go = resolve));
     server.slow = slow;
     return async () => {
-      if (server.slow === slow) server.slow = null;
+      if (server.slow === slow) {
+        server.slow = null;
+      }
       go();
       await settle();
     };

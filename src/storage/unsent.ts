@@ -22,8 +22,11 @@ export function unsentIn<Entry>(user: string, local: () => PlainStorage = ofWind
       return Object.fromEntries(keys.map((key) => [key.slice(start.length), entryOf(storage.getItem(key)!) as Entry]));
     },
     write(key, entry) {
-      if (entry === null) local().removeItem(start + key);
-      else local().setItem(start + key, JSON.stringify(entry));
+      if (entry === null) {
+        local().removeItem(start + key);
+      } else {
+        local().setItem(start + key, JSON.stringify(entry));
+      }
     },
   };
 }

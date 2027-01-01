@@ -62,7 +62,9 @@ describe('ActiveList', () => {
 
   test('change keeps the place and the inputs that are not named, and refuses bad ones', () => {
     const list = newList();
-    for (const id of ['sma', 'ema']) list.add(id);
+    for (const id of ['sma', 'ema']) {
+      list.add(id);
+    }
     const { key } = list.items[0]!;
     list.change(key, { color: '#112233' });
     list.change(key, { length: 50 });
@@ -167,7 +169,9 @@ describe('onChange', () => {
     const onChange = (active: readonly ActiveIndicator[]) => {
       const ids = active.map(({ id }) => id).join();
       calls.push(`begin ${ids}`);
-      if (active.length > 2) list.remove(list.items.at(-1)!.key);
+      if (active.length > 2) {
+        list.remove(list.items.at(-1)!.key);
+      }
       stored.push(ids);
       calls.push(`end ${ids}`);
     };
@@ -183,7 +187,9 @@ describe('onChange', () => {
     const lengths: unknown[] = [];
     const { chart, list, key } = changing(([first]) => {
       lengths.push(first!.inputs!.length);
-      if (first!.inputs!.length === 100) return;
+      if (first!.inputs!.length === 100) {
+        return;
+      }
       list.change(key, { length: 100 });
       throw new Error('boom');
     });
@@ -197,7 +203,9 @@ describe('onChange', () => {
   test('one that never stops changing them is stopped with an error, and the next change is told again', () => {
     let isEndless = true;
     const onChange = vi.fn(([first]: readonly ActiveIndicator[]) => {
-      if (isEndless) list.change(key, { length: 1 + (Number(first!.inputs!.length) % 500) });
+      if (isEndless) {
+        list.change(key, { length: 1 + (Number(first!.inputs!.length) % 500) });
+      }
     });
     const { chart, list, key } = changing(onChange);
     list.change(key, { length: 5 });
@@ -298,7 +306,9 @@ describe('initial', () => {
       ...sma,
       id: 'picky',
       validate: ({ length }) => {
-        if (length === 7) throw new Error('seven');
+        if (length === 7) {
+          throw new Error('seven');
+        }
         return null;
       },
     });

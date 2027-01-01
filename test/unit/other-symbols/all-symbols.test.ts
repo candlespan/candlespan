@@ -152,7 +152,9 @@ test.each([
   all.load(t.idx.owner, 'DAX');
   all.load(abc.owner, 'NDX');
   await flush();
-  for (const step of steps) step(t);
+  for (const step of steps) {
+    step(t);
+  }
   await flush();
   expect(errors).toEqual([]);
   all.begin(true);
@@ -331,7 +333,9 @@ test('100 times load and remove', async () => {
   all.begin(true);
   for (let i = 0; i < 100; i++) {
     const symbol = all.load(owner('a'), 'SPX', feed);
-    if (i % 2) await flush();
+    if (i % 2) {
+      await flush();
+    }
     symbol.remove();
   }
   await flush();

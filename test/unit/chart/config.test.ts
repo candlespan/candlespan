@@ -34,7 +34,9 @@ test('one value of a group leaves the others at their default; undefined and a m
   for (const group of groups) {
     const names = Object.keys(STAGE_1[group]);
     const nothing = Object.fromEntries(names.map((name) => [name, undefined]));
-    for (const given of [undefined, {}, nothing]) expect(resolve({ [group]: given })).toEqual(STAGE_1);
+    for (const given of [undefined, {}, nothing]) {
+      expect(resolve({ [group]: given })).toEqual(STAGE_1);
+    }
   }
 });
 
@@ -57,8 +59,11 @@ test('every value that is given counts', () => {
 
 test('false for a part that can be off, and for no other', () => {
   for (const group of groups) {
-    if (canBeOff.includes(group)) expect(resolve({ [group]: false })).toEqual({ ...STAGE_1, [group]: false });
-    else expect(() => resolve({ [group]: false })).toThrow(`"${group}"`);
+    if (canBeOff.includes(group)) {
+      expect(resolve({ [group]: false })).toEqual({ ...STAGE_1, [group]: false });
+    } else {
+      expect(() => resolve({ [group]: false })).toThrow(`"${group}"`);
+    }
   }
 });
 
@@ -141,7 +146,9 @@ describe('bad values throw and name the option', () => {
     expect(() => resolve({ grid: { vertcal: false } })).toThrow(new TypeError('Unknown option "grid.vertcal"'));
     // Also one that every object has.
     expect(() => resolve({ grid: { toString: false } })).toThrow('"grid.toString"');
-    for (const group of groups) expect(() => resolve({ [group]: { color: 'red' } })).toThrow(`"${group}.color"`);
+    for (const group of groups) {
+      expect(() => resolve({ [group]: { color: 'red' } })).toThrow(`"${group}.color"`);
+    }
   });
 
   test('bar widths that contradict each other', () => {
@@ -169,7 +176,9 @@ test('values that an object has from a class or from its prototype count too', (
 });
 
 test('a limit alone does not change the bar width that was asked for, or it would look like a new one', () => {
-  for (const view of [{ maxBarWidth: 5 }, { minBarWidth: 20 }]) expect(resolve({ view }).view.barWidth).toBe(8);
+  for (const view of [{ maxBarWidth: 5 }, { minBarWidth: 20 }]) {
+    expect(resolve({ view }).view.barWidth).toBe(8);
+  }
 });
 
 test('the legend leaves the whole axis free, and before the first frame the least that it can have', () => {

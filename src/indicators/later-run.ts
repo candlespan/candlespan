@@ -44,7 +44,9 @@ export function startRun(
   const controller = new AbortController();
   let over = false;
   const finish = (end: RunEnd): void => {
-    if (over) return;
+    if (over) {
+      return;
+    }
     over = true;
     stopTimer();
     done(end);

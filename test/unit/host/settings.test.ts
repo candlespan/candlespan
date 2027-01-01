@@ -51,7 +51,9 @@ test('it comes back with narrower limits, and then with the old ones', () => {
   const { host, own, create, messages } = setup();
   const seen = [20, 10, 20].map((max) => {
     host.set([create({ size: size(max) })]);
-    if (max === 20 && !messages().length) own.settings.set({ size: 12 });
+    if (max === 20 && !messages().length) {
+      own.settings.set({ size: 12 });
+    }
     return own.settings.now.size;
   });
   expect(seen).toEqual([12, 1, 12]);
@@ -61,8 +63,12 @@ test('it comes back with narrower limits, and then with the old ones', () => {
 test('a module that loads later, or has failed in attach after a set, finds its value when it is there', async () => {
   let fails = true;
   const { host, own, create, messages } = setup(undefined, ({ settings }) => {
-    if (fails) settings.set({ size: 5 });
-    if (fails) throw new Error('boom');
+    if (fails) {
+      settings.set({ size: 5 });
+    }
+    if (fails) {
+      throw new Error('boom');
+    }
   });
   host.set([create()]);
   expect(messages()).toEqual(['module-failed: Module "a" failed: boom']);
@@ -88,7 +94,9 @@ test('a listener that calls set: every listener ends on the last value', () => {
   const { host, own, create } = setup(undefined, ({ settings }) => {
     settings.watch(() => {
       heard[0]!.push(settings.now.size);
-      if (settings.now.size < 3) settings.set({ size: 3 });
+      if (settings.now.size < 3) {
+        settings.set({ size: 3 });
+      }
     });
     settings.watch(() => heard[1]!.push(settings.now.size));
   });
@@ -101,7 +109,9 @@ test('a listener that throws: module-failed, the chart and the others go on, the
   let fails = true;
   const { host, own, create, messages } = setup(undefined, ({ settings }) => {
     settings.watch(() => {
-      if (fails && settings.now.size === 5) throw new Error('boom');
+      if (fails && settings.now.size === 5) {
+        throw new Error('boom');
+      }
     });
   });
   const other = create({ size: size() }, 'b');
@@ -177,7 +187,9 @@ test('the cleanup can still set, afterwards nothing does', () => {
 
 test('one that leaves while it is attached: its cleanup can still set, and the name is free', () => {
   const { host, own, create, messages } = setup(undefined, ({ settings }) => {
-    if (settings.now.size === 1) host.set([]);
+    if (settings.now.size === 1) {
+      host.set([]);
+    }
     return () => settings.set({ size: 4 });
   });
   host.set([create()]);

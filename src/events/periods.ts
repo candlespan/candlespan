@@ -57,9 +57,13 @@ export function placeIn(
     const start = begins(i);
     const next = i < last ? begins(i + 1) : Infinity;
     // Only the exchange knows over which weekend it has counted several days, so such a bar ends when the next one begins.
-    if (unit === 'D' && count > 1 && i < last) return next;
+    if (unit === 'D' && count > 1 && i < last) {
+      return next;
+    }
     const end = Math.min(next, unit === 'M' ? endOf(bars[i]!.time, interval) : start + length);
-    if (isDated || !sessions) return end;
+    if (isDated || !sessions) {
+      return end;
+    }
     const closes = around(sessions, start)
       .filter((each) => each.start < end && each.end > start)
       .map((each) => each.end);
@@ -68,18 +72,32 @@ export function placeIn(
 
   const within = (time: number): Place => {
     const index = countFirst(bars.length, (i) => begins(i) <= time) - 1;
-    if (index < 0) return 'older';
-    if (time < ends(index)) return { index, by: 'period' };
+    if (index < 0) {
+      return 'older';
+    }
+    if (time < ends(index)) {
+      return { index, by: 'period' };
+    }
     return index < last ? { index: index + 1, by: 'gap' } : 'later';
   };
 
   return ({ time, isDay }) => {
-    if (last < 0) return 'later';
-    if (isDated) return within(isDay ? time : dayOf(time));
-    if (!isDay) return within(time);
+    if (last < 0) {
+      return 'later';
+    }
+    if (isDated) {
+      return within(isDay ? time : dayOf(time));
+    }
+    if (!isDay) {
+      return within(time);
+    }
     const index = countFirst(bars.length, (i) => dayOf(bars[i]!.time) < time);
-    if (index > last) return 'later';
-    if (dayOf(bars[index]!.time) === time) return { index, by: index || complete ? 'period' : 'first' };
+    if (index > last) {
+      return 'later';
+    }
+    if (dayOf(bars[index]!.time) === time) {
+      return { index, by: index || complete ? 'period' : 'first' };
+    }
     return index ? { index, by: 'gap' } : 'older';
   };
 }

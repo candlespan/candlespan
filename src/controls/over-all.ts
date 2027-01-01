@@ -16,17 +16,22 @@ export function overAll(popup: HTMLElement, field: HTMLElement, close: () => voi
   const { left, top } = field.getBoundingClientRect();
   const follow = () => {
     const now = field.getBoundingClientRect();
-    if (now.left !== left || now.top !== top) close();
+    if (now.left !== left || now.top !== top) {
+      close();
+    }
   };
-  for (const type of ['scroll', 'resize']) addEventListener(type, follow, { capture: true, signal });
+  for (const type of ['scroll', 'resize']) {
+    addEventListener(type, follow, { capture: true, signal });
+  }
 }
 
 function layOut(popup: HTMLElement, field: HTMLElement): void {
   const { left, top, bottom, width } = field.getBoundingClientRect();
   const { style } = popup;
   style.minWidth = `${width}px`;
-  if (style.position !== 'fixed')
+  if (style.position !== 'fixed') {
     return void Object.assign(style, { top: 'calc(100% + 4px)', right: '0', maxHeight: '240px' });
+  }
   style.maxWidth = `${innerWidth - 2 * GAP}px`;
   const [above, below] = [top - 4 - GAP, innerHeight - bottom - 4 - GAP];
   const isBelow = popup.offsetHeight <= below || below >= above;

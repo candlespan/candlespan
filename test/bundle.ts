@@ -64,8 +64,9 @@ async function bundle(input: string): Promise<{ first: Chunk[]; later: Chunk[] }
   const chunks = (result as Rolldown.RolldownOutput).output.filter((each) => each.type === 'chunk');
   const names = new Set(chunks.filter(({ isEntry }) => isEntry).map(({ fileName }) => fileName));
   // A set also visits what is added on the way.
-  for (const name of names)
+  for (const name of names) {
     chunks.find(({ fileName }) => fileName === name)!.imports.forEach((each) => names.add(each));
+  }
   return {
     first: chunks.filter((each) => names.has(each.fileName)),
     later: chunks.filter((each) => !names.has(each.fileName)),
@@ -220,8 +221,9 @@ async function checkOneIndicator(): Promise<void> {
 
 try {
   for (const { name, folder } of packages) {
-    for (const part of ['dist', 'package.json'])
+    for (const part of ['dist', 'package.json']) {
       cpSync(join(folder, part), join(app, 'node_modules', name, part), { recursive: true });
+    }
   }
   cpSync('test/bundle', app, { recursive: true });
   await checkLazy();

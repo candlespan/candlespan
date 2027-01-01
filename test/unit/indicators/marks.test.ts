@@ -129,7 +129,9 @@ test('the row has the text at its bar and nothing at another, and no older bars 
   const chart = new IndicatorChart(indicators({ available: [turns({})], initial: [{ id: 'turns' }] }));
   const at = (at: number) => chart.frame({ bars: barsOf([1, 2, 3, 4, 5, 6]), at })[0]!.layers[0]!;
   expect(at(3).row).toMatchObject({ label: 'Turns', values: [{ text: 'High', color: '#ff0000' }], note: undefined });
-  for (const none of [2, 4]) expect(at(none).texts).toEqual([]);
+  for (const none of [2, 4]) {
+    expect(at(none).texts).toEqual([]);
+  }
   expect([at(3).history, at(3).range, at(3).fills]).toEqual([
     2,
     { min: 1, max: 6 },

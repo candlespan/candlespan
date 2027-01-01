@@ -25,8 +25,9 @@ test('a sign that hides what runs: each of them, with its line', () => {
       problem(HIDDEN, 3),
     ]);
   }
-  for (const name of ['a\u200bb', 'a\u200c', '\u200db', '$\u2060', '\ufeff_'])
+  for (const name of ['a\u200bb', 'a\u200c', '\u200db', '$\u2060', '\ufeff_']) {
     expect(compiled(`let ${name} = 1`)).toEqual(problem(HIDDEN, 1));
+  }
 });
 
 test('a letter without a width in a name, in every place where a name can stand', () => {
@@ -41,16 +42,18 @@ test('a letter without a width in a name, in every place where a name can stand'
   }
   expect(compiled('let да\u200d = 1')).toEqual(problem(HIDDEN, 1));
   // One alone is a whole name.
-  for (const sign of ['\u3164', '\uffa0', '\u115f', '\u1160'])
+  for (const sign of ['\u3164', '\uffa0', '\u115f', '\u1160']) {
     expect(compiled(`const { up, ${sign} } = shift`)).toEqual(problem(HIDDEN, 1));
+  }
 });
 
 test('three operators that begin a comment in a script of the browser', () => {
   const text = 'a comment begins here, write a space after "<"';
   expect(compiled('const lot = 100\n<!--risk ? 1 : 0')).toEqual(problem(text, 2));
   // Also not where the types have stood between them.
-  for (const source of ['const a = b < !--c', 'const a = b < <number>!--c', 'const a = b </**/<number>!--c'])
+  for (const source of ['const a = b < !--c', 'const a = b < <number>!--c', 'const a = b </**/<number>!--c']) {
     expect((compiled(source) as { code: string }).code).not.toContain('<!--');
+  }
   // The other sign for a comment does not get through the compiler at the beginning of a line.
   for (const source of [
     'a\n-->b',
@@ -58,8 +61,9 @@ test('three operators that begin a comment in a script of the browser', () => {
     'let y = f<\nnumber>-->0',
     'let y = x as\nnumber-->0',
     'let y = x!\n-->0',
-  ])
+  ]) {
     expect(compiled(source)).toHaveProperty('problem');
+  }
 });
 
 test('a few kB that become a program of many MB never leave the sandbox', () => {
@@ -78,6 +82,7 @@ test('texts in every language, and emojis, are no hidden signs', () => {
     '日本語',
     '1\ufe0f\u20e3 ❤\ufe0f',
     '葛\u{e0100}',
-  ])
+  ]) {
     expect(compiled(`// ${text}\nconst a = '${text}'`)).toHaveProperty('code');
+  }
 });

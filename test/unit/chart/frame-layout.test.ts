@@ -85,7 +85,9 @@ describe('the axis has room before a price gets one more digit', () => {
     bars[99] = bar(bars[99]!.time, 95);
     const wide = widthOf(bars);
     expect(wide).toBeLessThan(before);
-    for (let i = 100; i < 300; i++) bars.push(bar(start + i * 60_000, 80));
+    for (let i = 100; i < 300; i++) {
+      bars.push(bar(start + i * 60_000, 80));
+    }
     expect(widthOf(bars)).toBe(wide);
   });
 });
@@ -289,7 +291,9 @@ describe('extra panes', () => {
       bars: [],
       panes: [{ layers: [] }, { layers: [layer(0, 1)], range: { min: 0, max: 1 } }],
     });
-    for (const pane of panes) expect(pane).toMatchObject({ range: null, ticks: [] });
+    for (const pane of panes) {
+      expect(pane).toMatchObject({ range: null, ticks: [] });
+    }
   });
 });
 
@@ -384,7 +388,9 @@ describe('the configuration', () => {
           const to = Math.min(before.visible!.to, after.visible!.to);
           const middle = ({ timeTicks }: typeof after) =>
             timeTicks.filter(({ index }) => index > from && index < to).map(({ index }) => index);
-          if (middle(before).join() !== middle(after).join()) moved++;
+          if (middle(before).join() !== middle(after).join()) {
+            moved++;
+          }
           before = after;
         }
         return moved;
@@ -520,8 +526,9 @@ describe('dates right of the last bar', () => {
     expect(visible!.to).toBe(119);
     const after = timeTicks.filter(({ index }) => index > 119);
     expect(after.length).toBeGreaterThan(3);
-    for (const { index, label } of after)
+    for (const { index, label } of after) {
       expect(label).toBe(`≈ ${new Date(future(index)).toISOString().slice(11, 16)}`);
+    }
     expect(timeTicks.some(({ index, label }) => index <= 119 && label.includes('≈'))).toBe(false);
     expect(layout(free).timeTicks.every(({ index }) => index <= 119)).toBe(true);
   });

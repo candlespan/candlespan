@@ -1,5 +1,4 @@
-import { isObject } from '../tell-page.ts';
-import type { ShownText } from '../text.ts';
+import { isShownText, type ShownText } from '../text.ts';
 import type { Bar } from '../types.ts';
 import {
   flawOfDefinition,
@@ -77,17 +76,17 @@ export type LaterAnswer =
 
 const MOST_LAG = 1000;
 
-export function isShownText(text: ShownText): boolean {
-  if (!isObject(text) || typeof text.text !== 'string') return false;
-  const { values = {} } = text;
-  return isObject(values) && Object.values(values).every((value) => ['string', 'number'].includes(typeof value));
-}
-
 function flawOf(study: LaterIndicator): string | null {
   const { runs = 'close', lag = 0, credit } = study;
-  if (typeof study.run !== 'function') return 'needs the function run';
-  if (runs !== 'close' && runs !== 'price') return `can have runs "close" or "price", not "${runs}"`;
-  if (typeof lag !== 'number' || !(lag >= 0 && lag <= MOST_LAG)) return `cannot have a lag of ${lag}`;
+  if (typeof study.run !== 'function') {
+    return 'needs the function run';
+  }
+  if (runs !== 'close' && runs !== 'price') {
+    return `can have runs "close" or "price", not "${runs}"`;
+  }
+  if (typeof lag !== 'number' || !(lag >= 0 && lag <= MOST_LAG)) {
+    return `cannot have a lag of ${lag}`;
+  }
   return credit === undefined || isShownText(credit) ? null : 'has a credit without a text';
 }
 
@@ -99,9 +98,13 @@ const copies = new WeakMap<LaterIndicator, LaterIndicator>();
  */
 export function checkedLater(study: LaterIndicator): LaterIndicator {
   const known = copies.get(study);
-  if (known) return known;
+  if (known) {
+    return known;
+  }
   const flaw = flawOfFields(study) ?? flawOfDefinition(study) ?? flawOf(study);
-  if (flaw) throw new RangeError(`Indicator "${study.id}": ${flaw}`);
+  if (flaw) {
+    throw new RangeError(`Indicator "${study.id}": ${flaw}`);
+  }
   const { credit, runs, lag } = study;
   const copy = Object.freeze({
     ...copyOfDefinition(study),

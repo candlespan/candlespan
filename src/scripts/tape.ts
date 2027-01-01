@@ -13,12 +13,16 @@ export class Tape {
   next(series: string, bars: readonly Bar[], now: number): { readonly from: number; readonly gone: readonly string[] } {
     const before = this.sent.get(series)?.bars ?? [];
     let from = 0;
-    while (from < bars.length && isSameAt(bars, from, before, from)) from++;
+    while (from < bars.length && isSameAt(bars, from, before, from)) {
+      from++;
+    }
     this.sent.delete(series);
     const gone = [...this.sent]
       .filter(([, { at }], i, others) => now - at > FORGOTTEN_AFTER || others.length - i >= MOST_SERIES)
       .map(([name]) => name);
-    for (const name of gone) this.sent.delete(name);
+    for (const name of gone) {
+      this.sent.delete(name);
+    }
     this.sent.set(series, { bars, at: now });
     return { from, gone };
   }

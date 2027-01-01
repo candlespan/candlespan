@@ -40,13 +40,19 @@ export function detailView(chart: ModuleChart, close: () => void): DetailView {
   let name = '';
   const scrolls = () => {
     if (element.scrollHeight > element.clientHeight) {
-      for (const [key, value] of Object.entries({ tabindex: '0', role: 'region', 'aria-label': name }))
+      for (const [key, value] of Object.entries({ tabindex: '0', role: 'region', 'aria-label': name })) {
         element.setAttribute(key, value);
-    } else if (focusedIn(element) !== element)
-      for (const key of ['tabindex', 'role', 'aria-label']) element.removeAttribute(key);
+      }
+    } else if (focusedIn(element) !== element) {
+      for (const key of ['tabindex', 'role', 'aria-label']) {
+        element.removeAttribute(key);
+      }
+    }
   };
   const watchSize = new ResizeObserver(scrolls);
-  for (const each of [element, about, body, own.element]) watchSize.observe(each);
+  for (const each of [element, about, body, own.element]) {
+    watchSize.observe(each);
+  }
   drawState(element, {});
   let written = '';
   let filled: { readonly by: AnyOptions['popup']; readonly event: string } | null = null;
@@ -70,21 +76,28 @@ export function detailView(chart: ModuleChart, close: () => void): DetailView {
         ...(note === null || !Number.isFinite(placed.time) ? [] : [note]),
       ];
       name = looks.words(event) ?? titleOf(event, words);
-      if (element.hasAttribute('aria-label')) element.setAttribute('aria-label', name);
+      if (element.hasAttribute('aria-label')) {
+        element.setAttribute('aria-label', name);
+      }
       own.element.style.display = popup ? 'block' : 'none';
       body.style.display = popup ? 'none' : 'block';
       const says = JSON.stringify(event);
-      if (!popup) clear();
-      else if (filled?.by !== popup || filled.event !== says) {
+      if (!popup) {
+        clear();
+      } else if (filled?.by !== popup || filled.event !== says) {
         // Before it: the page can close all of it in there.
         filled = { by: popup, event: says };
         own.fill(popupContent(popup, event));
       }
       const key = JSON.stringify([lines, facts, detail]);
-      if (key === written) return;
+      if (key === written) {
+        return;
+      }
       written = key;
       about.replaceChildren();
-      for (const line of lines) shielded(about, 'div', { display: 'block' }).textContent = line;
+      for (const line of lines) {
+        shielded(about, 'div', { display: 'block' }).textContent = line;
+      }
       body.replaceChildren();
       if (facts.length) {
         const list = shielded(body, 'dl', { display: 'block', margin: '12px 0 0', fontVariantNumeric: 'tabular-nums' });
@@ -99,8 +112,9 @@ export function detailView(chart: ModuleChart, close: () => void): DetailView {
           shielded(row, 'dd', { display: 'block', margin: '0', textAlign: 'right' }).textContent = value;
         }
       }
-      if (detail)
+      if (detail) {
         shielded(body, 'div', { display: 'block', marginTop: '12px', whiteSpace: 'pre-line' }).textContent = detail;
+      }
     },
   };
 }

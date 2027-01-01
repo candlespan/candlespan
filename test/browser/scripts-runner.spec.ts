@@ -36,14 +36,18 @@ async function start(page: Page, options: Setup = {}): Promise<void> {
   const { headers, status, quick, limit = 5000 } = options;
   if (headers || status) {
     await page.route('**/sandbox.html', async (route) => {
-      if (status) return route.fulfill({ status, body: 'not here' });
+      if (status) {
+        return route.fulfill({ status, body: 'not here' });
+      }
       const response = await route.fetch();
       return route.fulfill({ response, headers: { ...response.headers(), ...headers } });
     });
   }
   // For what takes our own patience: the test moves the time on.
   // In the year of the page: it sets a later one back, and then its time is not the one of this clock.
-  if (quick) await page.clock.install({ time: Date.UTC(2026, 11, 28) });
+  if (quick) {
+    await page.clock.install({ time: Date.UTC(2026, 11, 28) });
+  }
   await open(page);
   await page.evaluate((limit) => {
     window.sandboxRuns = window.harness.createRuns('/sandbox.html', { limit });
@@ -81,7 +85,9 @@ test('two averages over 1,000 bars equal those of our indicators, and so do 20 m
     let worst = 0;
     for (let price = 0; price <= 20; price++) {
       const answer = await window.sandboxRuns.ask('averages', code, bars, { inputs: { length: 5 } });
-      if (typeof answer === 'string' || answer.type !== 'values') throw new Error(JSON.stringify(answer));
+      if (typeof answer === 'string' || answer.type !== 'values') {
+        throw new Error(JSON.stringify(answer));
+      }
       const inputs = { color: '', width: 1 };
       const own = {
         quick: Array.from(
@@ -95,10 +101,13 @@ test('two averages over 1,000 bars equal those of our indicators, and so do 20 m
       };
       for (const name of ['quick', 'calm'] as const) {
         const list = answer.values[name] as number[];
-        if (list.length !== bars.length) throw new Error(`${list.length} values`);
+        if (list.length !== bars.length) {
+          throw new Error(`${list.length} values`);
+        }
         own[name].forEach((value, i) => {
-          if (Number.isNaN(value) !== Number.isNaN(list[i]!))
+          if (Number.isNaN(value) !== Number.isNaN(list[i]!)) {
             throw new Error(`${name} at ${i}: ${list[i]} and not ${value}`);
+          }
           worst = Math.max(worst, Number.isNaN(value) ? 0 : Math.abs(value - list[i]!));
         });
       }

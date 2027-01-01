@@ -40,6 +40,7 @@ see [A press on the chart](#a-press-on-the-chart).
 - **Without `to`** the range goes to the newest bar and follows new ones, with as many empty places as [`view.rightBars`](options.md#look-and-input) says, or `rightBars` here.
 - **Older bars** are loaded for it, up to 50 pages, as `goTo` of [`navigation`](navigation.md) does it, with the same texts on the chart.
 - The promise is true once the range is seen. It is false if not all of it is there: the bars begin later, or the zoom does not go so far. Then the chart shows as much as it can. It is false too if somebody moves the chart meanwhile, and then the chart stays with them.
+- While the `status` of the chart is `failed` the promise is false at once. The chart tries again by itself after most failures, and shows the range once it has prices.
 - A few bars take the middle of the plot and not all of it, where `view.maxBarWidth` is reached.
 
 These are the times of one chart. To show the time under the pointer in others too, [link crosshairs across timeframes](https://candlespan.com/examples/several-charts/).

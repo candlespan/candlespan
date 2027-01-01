@@ -9,8 +9,12 @@ const isExpanded = (part: Element) => part.isConnected && part.matches('[aria-ex
 /** Whether a field in there has the focus, also one inside of open shadow roots. */
 function hasField(part: HTMLElement): boolean {
   let focused = (part.getRootNode() as Document | ShadowRoot).activeElement;
-  if (!part.contains(focused)) return false;
-  while (focused?.shadowRoot?.activeElement) focused = focused.shadowRoot.activeElement;
+  if (!part.contains(focused)) {
+    return false;
+  }
+  while (focused?.shadowRoot?.activeElement) {
+    focused = focused.shadowRoot.activeElement;
+  }
   return Boolean(focused?.matches('input, textarea, select') || (focused as HTMLElement | null)?.isContentEditable);
 }
 
@@ -27,8 +31,12 @@ export class Around {
     this.chart = chart;
     this.beside = chart.beside();
     const { signal } = this.gone;
-    for (const part of [chart.root, ...this.beside]) charts.set(part, this);
-    for (const part of this.beside) part.addEventListener('keydown', (event) => this.back(event), { signal });
+    for (const part of [chart.root, ...this.beside]) {
+      charts.set(part, this);
+    }
+    for (const part of this.beside) {
+      part.addEventListener('keydown', (event) => this.back(event), { signal });
+    }
     // Before any menu hears of it that opens from now on, and closes.
     addEventListener('pointerdown', () => this.note(), { capture: true, signal });
     // One that is open already hears of it first. Not at once: the menu whose item has started the input closes with that click.
@@ -45,21 +53,31 @@ export class Around {
   /** Whether the press that goes down now has closed a menu or left a field. Then the chart has the focus, and the next one counts. */
   spent(): boolean {
     const isSpent = this.wasInField || !this.open.every(isExpanded);
-    if (isSpent) this.chart.root.focus({ preventScroll: true });
+    if (isSpent) {
+      this.chart.root.focus({ preventScroll: true });
+    }
     return isSpent;
   }
 
   end(): void {
     this.gone.abort();
-    for (const part of [this.chart.root, ...this.beside]) if (charts.get(part) === this) charts.delete(part);
+    for (const part of [this.chart.root, ...this.beside]) {
+      if (charts.get(part) === this) {
+        charts.delete(part);
+      }
+    }
   }
 
   /** An Escape that nobody there has used. */
   private back(event: KeyboardEvent): void {
-    if (event.key !== 'Escape' || event.defaultPrevented || isOfInputMethod(event)) return;
+    if (event.key !== 'Escape' || event.defaultPrevented || isOfInputMethod(event)) {
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
-    if (!event.repeat) this.chart.escape();
+    if (!event.repeat) {
+      this.chart.escape();
+    }
   }
 
   private note(): void {

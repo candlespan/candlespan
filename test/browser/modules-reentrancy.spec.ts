@@ -31,7 +31,9 @@ test('nothing of a module is told to the page before createChart has returned', 
       onError: ({ message }) => report(message),
       onChange: ({ symbol, status }) => report(`${symbol} ${status}`),
     });
-    while (log.length < 3) await new Promise(requestAnimationFrame);
+    while (log.length < 3) {
+      await new Promise(requestAnimationFrame);
+    }
     chooser.seen.states.forEach(({ symbol, status }) => log.push(`module: ${symbol} ${status}`));
     return { log, calls: feed.calls };
   });
@@ -96,7 +98,9 @@ test('a page that answers every failure with a new module that fails keeps its c
       await new Promise(requestAnimationFrame);
       const count = (hex: string) => harness.count(chart.canvas('base'), hex);
       const frame = [texts.at(-1)!.text, count('#00ff00') > 0, count('#ff00ff'), failures - before];
-      if (`${frame}` !== `${[close.toFixed(2), true, 0, 4]}`) wrong.push(frame);
+      if (`${frame}` !== `${[close.toFixed(2), true, 0, 4]}`) {
+        wrong.push(frame);
+      }
     }
     // The page has had enough, and the next module is a good one.
     chart.chart.update({ modules: [harness.study('good')], onError: undefined });
@@ -177,7 +181,9 @@ test('a new list from onChange, during update({ symbol, modules }), wins over th
     const [second, third] = [harness.study('second'), harness.study('third')];
     window.studies = [...studies, second, third];
     const onChange = ({ status }: ChartState) => {
-      if (status === 'loading') chart.chart.update({ modules: [third] });
+      if (status === 'loading') {
+        chart.chart.update({ modules: [third] });
+      }
     };
     chart.feed.pages = [harness.generateBars(60, { step: 86_400_000 })];
     chart.chart.update({ symbol: 'MSFT', modules: [second], onChange });
@@ -221,13 +227,25 @@ async function callFrom(page: Page, caller: keyof typeof callers, call: keyof ty
       const higher = plain.map(({ time }) => ({ time, open: 999, high: 1001, low: 998, close: 1000 }));
       let done = false;
       const act = (from: string) => {
-        if (from !== caller || done) return;
+        if (from !== caller || done) {
+          return;
+        }
         done = true;
-        if (call === 'symbol' || call === 'reload') feed.pages = [higher];
-        if (call === 'symbol') api.update({ symbol: 'NEW' });
-        if (call === 'modules') api.update({ modules: [harness.study('new'), studies[0]!] });
-        if (call === 'reload') api.reload();
-        if (call === 'destroy') api.destroy();
+        if (call === 'symbol' || call === 'reload') {
+          feed.pages = [higher];
+        }
+        if (call === 'symbol') {
+          api.update({ symbol: 'NEW' });
+        }
+        if (call === 'modules') {
+          api.update({ modules: [harness.study('new'), studies[0]!] });
+        }
+        if (call === 'reload') {
+          api.reload();
+        }
+        if (call === 'destroy') {
+          api.destroy();
+        }
       };
       const actor: ChartModule = {
         name: 'actor',
@@ -241,7 +259,9 @@ async function callFrom(page: Page, caller: keyof typeof callers, call: keyof ty
               return { label: 'actor', values: [], actions: [{ icon: 'remove', label: 'Run', run: () => act('run') }] };
             }),
           });
-          if (caller === 'onError') setTimeout(() => reportError(new Error('told')));
+          if (caller === 'onError') {
+            setTimeout(() => reportError(new Error('told')));
+          }
           return () => act('cleanup');
         },
       };
@@ -261,8 +281,12 @@ async function callFrom(page: Page, caller: keyof typeof callers, call: keyof ty
   }
   await page.evaluate((caller) => {
     const { chart, studies } = window;
-    if (caller === 'watch' || caller === 'onChange') chart.feed.disconnect();
-    if (caller === 'cleanup') chart.chart.update({ modules: [studies[0]!] });
+    if (caller === 'watch' || caller === 'onChange') {
+      chart.feed.disconnect();
+    }
+    if (caller === 'cleanup') {
+      chart.chart.update({ modules: [studies[0]!] });
+    }
   }, caller);
 }
 
@@ -358,7 +382,9 @@ test('a change of the page when a focused button goes away with the symbol: no r
     const { chart, harness, studies } = window;
     const actions = [{ icon: 'remove' as const, label: 'Remove', run() {} }];
     chart.chart.update({ modules: [...studies, harness.study('row', { own: true, actions })] });
-    for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+    for (let i = 0; i < 2; i++) {
+      await new Promise(requestAnimationFrame);
+    }
     chart.box.querySelector<HTMLElement>('button[data-part=legend-action]')!.focus();
     const root = chart.box.querySelector<HTMLElement>('[role=group]')!;
     root.addEventListener('focus', () => chart.setLook({ theme: 'light' }), { once: true });
@@ -383,15 +409,21 @@ for (const call of ['reload()', 'a new datafeed', 'a disconnect'] as const) {
       const { box, feed, chart: api } = chart;
       const row = harness.study('row', { own: true, actions: [{ icon: 'remove', label: 'Remove', run() {} }] });
       api.update({ modules: [row] });
-      for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+      for (let i = 0; i < 2; i++) {
+        await new Promise(requestAnimationFrame);
+      }
       box.querySelector<HTMLElement>('button[data-part=legend-action]')!.focus();
       const next = call === 'a new datafeed' ? new harness.FakeDatafeed() : feed;
       box.addEventListener(
         'focusin',
         () => {
-          if (call === 'reload()') api.reload();
-          else if (call === 'a disconnect') feed.disconnect();
-          else api.update({ datafeed: next });
+          if (call === 'reload()') {
+            api.reload();
+          } else if (call === 'a disconnect') {
+            feed.disconnect();
+          } else {
+            api.update({ datafeed: next });
+          }
         },
         { once: true },
       );
@@ -423,7 +455,9 @@ test('reload() when a focused button goes away with the interval: the symbol is 
     api.update({
       modules: [harness.study('row', { own: true, actions: [{ icon: 'remove', label: 'Remove', run() {} }] })],
     });
-    for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+    for (let i = 0; i < 2; i++) {
+      await new Promise(requestAnimationFrame);
+    }
     box.querySelector<HTMLElement>('button[data-part=legend-action]')!.focus();
     box.addEventListener(
       'focusin',
@@ -435,7 +469,9 @@ test('reload() when a focused button goes away with the interval: the symbol is 
     );
     feed.calls = [];
     api.update({ interval: '1h' });
-    for (let i = 0; i < 100 && !api.state.info; i++) await new Promise((resolve) => setTimeout(resolve, 20));
+    for (let i = 0; i < 100 && !api.state.info; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
     return [api.state.info?.tickSize, feed.calls.filter((call) => call.startsWith('resolve'))];
   });
   expect(seen).toEqual([0.5, ['resolve AAPL']]);
@@ -449,7 +485,9 @@ test('a page that changes the symbol when a focused button goes away gets no row
   const seen = await page.evaluate(async () => {
     const { chart, harness } = window;
     const frames = async () => {
-      for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+      for (let i = 0; i < 2; i++) {
+        await new Promise(requestAnimationFrame);
+      }
     };
     const actions = [{ icon: 'remove' as const, label: 'Remove', run() {} }];
     const [first, second] = ['first', 'second'].map((name) => harness.study(name, { own: true, actions }));
@@ -480,7 +518,9 @@ for (const place of ['update', 'draw', 'legend'] as const) {
       const { chart, harness, studies } = window;
       const last = harness.generateBars(120, { step: 86_400_000 }).at(-1)!;
       const send = () => {
-        if (!sender.seen.cleaned++) chart.feed.emit({ ...last, close: 123.45 });
+        if (!sender.seen.cleaned++) {
+          chart.feed.emit({ ...last, close: 123.45 });
+        }
         return null;
       };
       const actions = [{ icon: 'remove' as const, label: 'Remove', run() {} }];

@@ -13,14 +13,18 @@ const view: LegendViewRules = { [OURS]: 'legend-rows', create: (parts) => new Ro
  * is wrong with it is a failure of the module.
  */
 export function legendRows(row: (index: number) => LegendRow | null | undefined): LegendRows {
-  if (typeof row !== 'function') throw new TypeError('legendRows needs a function');
+  if (typeof row !== 'function') {
+    throw new TypeError('legendRows needs a function');
+  }
   const rows: RowsWithView = Object.assign((index: number) => readRow(row(index)), { view });
   return rows;
 }
 
 /** The whole of it, because it can have getters: later it would be the chart that fails. */
 function readRow(row: LegendRow | null | undefined): LegendRow | null {
-  if (!row) return null;
+  if (!row) {
+    return null;
+  }
   const text = String(row.note?.text ?? '');
   return {
     key: row.key === undefined ? undefined : String(row.key),

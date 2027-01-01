@@ -34,11 +34,15 @@ async function watchFrames(page: Page, place: (typeof places)[number]): Promise<
     const prices: number[] = [];
     Object.assign(window, { prices, seen: [], act: null });
     CanvasRenderingContext2D.prototype.clearRect = function (...args) {
-      if (this.canvas.dataset.layer === 'overlay') prices.length = 0;
+      if (this.canvas.dataset.layer === 'overlay') {
+        prices.length = 0;
+      }
       clearRect.apply(this, args);
     };
     CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
-      if (/^[\d,]+\.\d+$/.test(text)) prices.push(Number(text.replaceAll(',', '')));
+      if (/^[\d,]+\.\d+$/.test(text)) {
+        prices.push(Number(text.replaceAll(',', '')));
+      }
       fillText.call(this, text, ...args);
     };
   });
@@ -46,7 +50,9 @@ async function watchFrames(page: Page, place: (typeof places)[number]): Promise<
   await page.evaluate((place) => {
     const { chart, harness } = window;
     const act = (here: string) => {
-      if (here !== place) return;
+      if (here !== place) {
+        return;
+      }
       const call = window.act;
       window.act = null;
       call?.();
@@ -77,7 +83,9 @@ async function watchFrames(page: Page, place: (typeof places)[number]): Promise<
     const draw = picture.draw.bind(picture);
     picture.draw = () => {
       draw();
-      if (!chart.box.children.length) return; // destroyed
+      if (!chart.box.children.length) {
+        return; // destroyed
+      }
       const row =
         chart.box.querySelector('[data-part=legend-row]')?.lastElementChild!.previousElementSibling!.textContent;
       window.seen.push({
@@ -93,9 +101,13 @@ async function watchFrames(page: Page, place: (typeof places)[number]): Promise<
 
 /** Draws once more, after which window.act was called. */
 async function redraw(page: Page, place: (typeof places)[number]): Promise<void> {
-  if (['format under the crosshair', 'legend'].includes(place)) await control(page, 'setCrosshair', { x: 300, y: 100 });
-  else if (place === 'update') await confirmLive(page).then(() => nextFrame(page));
-  else await control(page, 'zoomBy', 300, 1.1);
+  if (['format under the crosshair', 'legend'].includes(place)) {
+    await control(page, 'setCrosshair', { x: 300, y: 100 });
+  } else if (place === 'update') {
+    await confirmLive(page).then(() => nextFrame(page));
+  } else {
+    await control(page, 'zoomBy', 300, 1.1);
+  }
   expect(await page.evaluate(() => window.act)).toBeNull();
 }
 
@@ -157,7 +169,9 @@ for (const place of places) {
           if (change === 'reload()') {
             chart.feed.pages = pages;
             chart.chart.reload();
-          } else chart.chart.update({ datafeed: Object.assign(new harness.FakeDatafeed(), { pages }) });
+          } else {
+            chart.chart.update({ datafeed: Object.assign(new harness.FakeDatafeed(), { pages }) });
+          }
         };
       }, change);
       await redraw(page, place);
@@ -170,7 +184,9 @@ for (const place of places) {
       }
       await page.evaluate(() => (window as unknown as { answer(): void }).answer());
       await expect(page.locator('[data-part=legend]')).toContainText('Close\u00a01');
-      for (const { prices } of await page.evaluate(() => window.seen)) expect(Math.min(...prices)).toBeGreaterThan(900);
+      for (const { prices } of await page.evaluate(() => window.seen)) {
+        expect(Math.min(...prices)).toBeGreaterThan(900);
+      }
       expect(await page.evaluate(() => window.chart.errors.map(String))).toEqual([]);
     });
   }
@@ -217,7 +233,9 @@ test('panes that change while they are laid out: the frame ends with the old one
     };
     // A legend that takes other room draws the same frame twice.
     chart.chart.update({ legend: false, modules: [module] });
-    for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
+    for (let i = 0; i < 4; i++) {
+      await new Promise(requestAnimationFrame);
+    }
     return { layouts, drawn, errors: chart.errors.map(String) };
   });
   // The pane that was taken back is empty: its layers are not called any more.

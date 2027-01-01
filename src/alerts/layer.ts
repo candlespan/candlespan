@@ -52,8 +52,9 @@ export class AlertLayer implements Layer {
   draw(painter: Painter, frame: Frame): void {
     const { seat, active, saving, words, savingWords, color, measure, hasFinger, read } = this.parts;
     const { theme, width, height } = frame;
-    if (this.kept?.theme !== theme || this.kept.color !== color())
+    if (this.kept?.theme !== theme || this.kept.color !== color()) {
       this.kept = { theme, color: color(), of: alertColors(theme, color(), read) };
+    }
     const colors = this.kept.of;
     const held = this.parts.held();
     const placed = placedIn(
@@ -67,7 +68,9 @@ export class AlertLayer implements Layer {
       ...saving().map((price) => inPlot(price, savingWords(price))),
       ...(held ? [inPlot(held.price, words([held.alert], held.price))] : []),
     ].filter(({ y }) => y >= 0 && y <= height);
-    for (const each of [...placed, ...own]) paintLine(painter, each, width, colors);
+    for (const each of [...placed, ...own]) {
+      paintLine(painter, each, width, colors);
+    }
     const font = `${SIZE}px ${theme.fontFamily}`;
     this.painted = labelsOf(placed, frame, hasFinger() ? TARGET : TIGHT).map((label) => {
       const text = words(
@@ -76,10 +79,13 @@ export class AlertLayer implements Layer {
       );
       return paintLabel(painter, label, { text, width: measure(text, font) }, colors, false);
     });
-    for (const { words: text, y } of own)
+    for (const { words: text, y } of own) {
       paintLabel(painter, { placed: [], x: width / 2, y }, { text, width: measure(text, font) }, colors, held !== null);
+    }
     this.frame = frame;
-    if (held) held.drawn = held.price;
+    if (held) {
+      held.drawn = held.price;
+    }
     seat.drawn();
   }
 

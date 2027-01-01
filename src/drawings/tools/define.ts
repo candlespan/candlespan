@@ -16,8 +16,8 @@ export interface LineShape {
 
 /** Below the candles, with an outline that can be grabbed above them. A press inside only selects. */
 export interface FillShape {
-  /** Its corners in their order, bulging nowhere inwards. */
-  readonly fill: readonly [Px, Px, Px] | readonly [Px, Px, Px, Px];
+  /** Its corners in their order, three or more, bulging nowhere inwards. */
+  readonly fill: readonly [Px, Px, Px, ...Px[]];
   readonly color: string;
   /** 0 to 1, default 0.15. */
   readonly opacity?: number | undefined;
@@ -42,6 +42,11 @@ export type Several<N extends number, T, L extends readonly T[] = readonly []> =
   : L['length'] extends N
     ? L
     : Several<N, T, readonly [...L, T]>;
+
+/** One thing for each point of a tool: N of them, or at least so many if it has `maxPoints`, which is M. */
+export type ForPoints<N extends number, M extends number | undefined, T> = [M] extends [number]
+  ? readonly [...Several<N, T>, ...T[]]
+  : Several<N, T>;
 
 export type DrawingInput =
   | {
@@ -87,12 +92,12 @@ type ValueOf<I extends DrawingInput> = I extends { type: 'integer' }
     : string;
 export type DrawingInputValuesOf<D extends DrawingInputs> = { readonly [Name in keyof D]: ValueOf<D[Name]> };
 
-export interface ToDraw<D extends DrawingInputs, N extends number> {
+export interface ToDraw<D extends DrawingInputs, N extends number, M extends number | undefined = undefined> {
   /** One that is older than the loaded bars stands far left of the pane, if `time` of the tool allows it. */
-  readonly points: Several<N, Px>;
-  readonly prices: Several<N, number>;
+  readonly points: ForPoints<N, M, Px>;
+  readonly prices: ForPoints<N, M, number>;
   /** The number of the bar that each one stands at, to count them. It changes when older bars load. Null: older than those. */
-  readonly bars: Several<N, number | null>;
+  readonly bars: ForPoints<N, M, number | null>;
   /** The bar with such a number. Undefined right of the last one. The same function until one of the bars changes, so what you have counted can be kept for it, in a `WeakMap`. */
   barAt(
     number: number,
@@ -108,6 +113,8 @@ export interface ToDraw<D extends DrawingInputs, N extends number> {
   text(english: string, values?: Record<string, string | number>): string;
   /** '+4.50%' for 4.5, in the language of the chart. */
   percent(change: number): string;
+  /** A number that is no price, such as a ratio: '1,618' for 1.618 in German. `decimals`: always so many. */
+  number(value: number, decimals?: number): string;
 }
 
 /** The number of the point whose time it moves, and of the one whose price. */
@@ -118,6 +125,7 @@ export interface DrawingTool<
   Id extends string = string,
   D extends DrawingInputs = DrawingInputs,
   N extends number = number,
+  M extends number | undefined = undefined,
 > {
   /** Stored, so it must never change. */
   readonly id: Id;
@@ -130,6 +138,13 @@ export interface DrawingTool<
   /** With Alt, as in `KeyboardEvent.code`: 'KeyT', or 'Shift+KeyR'. */
   readonly key?: string | undefined;
   readonly points: N;
+  /** Then `points` is the least number, and the trader says when it is done: with a press at the last point, a second Enter or our button "Finish". */
+  readonly maxPoints?: M | undefined;
+  /**
+   * It is drawn with one drag, as with a pen, and not point by point. Its points stand between bars too, without the magnet and
+   * without ticks, at most `maxPoints` of them. Afterwards only all of it can be moved.
+   */
+  readonly freehand?: boolean | undefined;
   /**
    * What the times of its points decide. 'slope': how steep a line is, so it is not drawn while one of them is not loaded.
    * Default from two points on. 'ends': only where something begins and ends, as for a box. Default for one point. 'none':
@@ -150,17 +165,22 @@ export interface DrawingTool<
   readonly handles?: readonly Handle[] | undefined;
   readonly inputs: D;
   /** Where its points are seen and dragged, in their order. For one whose prices say nothing, and that stands at others. Default: where they were set. */
-  pointsAt?(drawing: ToDraw<D, N>): Several<N, Px>;
+  pointsAt?(drawing: ToDraw<D, N, M>): ForPoints<N, M, Px>;
   /** Called in every frame, so no work that takes time. Shapes may lie outside of the pane. */
-  shapes(drawing: ToDraw<D, N>): readonly Shape[];
+  shapes(drawing: ToDraw<D, N, M>): readonly Shape[];
 }
 // Each tool takes its own points and inputs, so nothing narrower fits all of them.
-export type AnyTool = DrawingTool<any, any, any>;
+export type AnyTool = DrawingTool<any, any, any, any>;
 
 export const timeOf = ({ time, points }: AnyTool): 'slope' | 'ends' | 'none' => time ?? (points > 1 ? 'slope' : 'ends');
 
-export const handlesOf = ({ handles, points }: AnyTool): readonly Handle[] =>
-  handles ?? Array.from({ length: points }, (_, i) => [i, i]);
+/** Whether a drawing of this tool can have so many points. */
+export const takes = ({ points, maxPoints = points }: AnyTool, count: number): boolean =>
+  count >= points && count <= maxPoints;
+
+/** `count`: of the points that the drawing has. */
+export const handlesOf = ({ handles, freehand }: AnyTool, count: number): readonly Handle[] =>
+  freehand ? [] : (handles ?? Array.from({ length: count }, (_, i) => [i, i]));
 
 /** One thing for each point, without those of points that take the time of another one. */
 export const ofOwnTimes = <T>(each: readonly T[], { timeFrom }: AnyTool): readonly T[] =>
@@ -204,7 +224,8 @@ export function defineDrawing<
   const Id extends string,
   const D extends DrawingInputs,
   const N extends 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10,
->(tool: DrawingTool<Id, D, N>): DrawingTool<Id, D, N> {
+  const M extends number | undefined = undefined,
+>(tool: DrawingTool<Id, D, N, M>): DrawingTool<Id, D, N, M> {
   Object.values(tool.inputs).forEach(Object.freeze);
   Object.freeze(tool.inputs);
   return Object.freeze(tool);
@@ -235,8 +256,9 @@ function wantedBy(input: DrawingInput, value: unknown): string | null {
       ? null
       : `a whole number from ${min} to ${max}`;
   }
-  if (input.type === 'color')
+  if (input.type === 'color') {
     return typeof value === 'string' && /^#[\da-f]{6}$/i.test(value) ? null : `a color like ${input.default}`;
+  }
   return input.options.includes(value as string) ? null : `one of ${input.options.join(', ')}`;
 }
 
@@ -244,7 +266,9 @@ function wantedBy(input: DrawingInput, value: unknown): string | null {
 export function checkInputs(tool: AnyTool, given: Readonly<Record<string, unknown>>): DrawingInputValues {
   const inputs: DrawingInputs = tool.inputs;
   const unknown = Object.keys(given).find((name) => !Object.hasOwn(inputs, name));
-  if (unknown !== undefined) throw new RangeError(`${tool.id}: there is no input "${unknown}"`);
+  if (unknown !== undefined) {
+    throw new RangeError(`${tool.id}: there is no input "${unknown}"`);
+  }
   return Object.freeze(
     Object.fromEntries(
       Object.entries(inputs).map(([name, input]) => {
@@ -252,7 +276,9 @@ export function checkInputs(tool: AnyTool, given: Readonly<Record<string, unknow
         const wanted = wantedBy(input, value);
         // A text has its quotes, or `got 2` would not say that it is no number.
         const got = typeof value === 'string' ? JSON.stringify(value) : String(value);
-        if (wanted) throw new RangeError(`${tool.id}: "${name}" has to be ${wanted}, got ${got}`);
+        if (wanted) {
+          throw new RangeError(`${tool.id}: "${name}" has to be ${wanted}, got ${got}`);
+        }
         return [name, value as number | string];
       }),
     ),

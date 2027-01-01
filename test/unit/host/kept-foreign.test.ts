@@ -18,7 +18,9 @@ function setup(saved: unknown, max?: number) {
 test('a stored value beyond the limits: the default counts, it stays, and is reported once', () => {
   const { kept, settings, reports, now } = setup({ layout: { a: { size: 12 } } });
   expect(now().size).toBe(1);
-  for (let width = 3; width < 8; width++) settings.set({ width });
+  for (let width = 3; width < 8; width++) {
+    settings.set({ width });
+  }
   expect(reports).toEqual(['The stored "size" is not used: At most 10']);
   expect(setup(JSON.parse(JSON.stringify(kept.saved)), 20).now()).toEqual({ size: 12, width: 7 });
   settings.set({ size: undefined });
@@ -42,8 +44,12 @@ test('unknown modules, settings and names come out byte by byte', () => {
   const names = ['b', 'zeta', '__proto__', 'constructor', 'size', 'neu ü', 'a.b', '7'];
   const value = (depth: number): string => {
     const kind = pick(0, depth ? 6 : 4);
-    if (kind === 5) return `[${Array.from({ length: pick(0, 3) }, () => value(depth - 1)).join()}]`;
-    if (kind === 6) return record(depth - 1);
+    if (kind === 5) {
+      return `[${Array.from({ length: pick(0, 3) }, () => value(depth - 1)).join()}]`;
+    }
+    if (kind === 6) {
+      return record(depth - 1);
+    }
     return ['null', 'true', String(pick(-99, 99) / 4), '"tex\\"t"', '""'][kind]!;
   };
   const record = (depth: number, first: string[] = []) => {

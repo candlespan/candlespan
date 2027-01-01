@@ -28,13 +28,19 @@ const SPECK = 0.5;
 
 export function timesOf(drawn: InsideChart['picture']['drawn']): ShownTimes | null {
   const frame = drawn?.frames[0];
-  if (!frame) return null;
+  if (!frame) {
+    return null;
+  }
   const { bars, width, barWidth } = frame;
   const { view } = drawn!.layout;
   let { from, to } = visibleRange(view, width, bars.length)!;
   const x = (index: number) => xOfIndex(view, width, bars.length, index);
-  if (from < to && x(from) + barWidth / 2 < SPECK) from++;
-  if (from < to && width - x(to) + barWidth / 2 < SPECK) to--;
+  if (from < to && x(from) + barWidth / 2 < SPECK) {
+    from++;
+  }
+  if (from < to && width - x(to) + barWidth / 2 < SPECK) {
+    to--;
+  }
   return Object.freeze({
     from: bars[from]!.time,
     to: bars[to]!.time,
@@ -48,9 +54,16 @@ export const areSameTimes = (one: ShownTimes, other: ShownTimes) =>
 export function showTimes(travel: TimeTravel, wanted: WantedTimes): Promise<boolean> {
   const { from, to, rightBars } = withChanges<WantedTimes>('view.times', ['from', 'to', 'rightBars'], {}, wanted);
   checkTime('view.times: "from"', from as DayOrTime);
-  if (to !== undefined) checkTime('view.times: "to"', to);
-  if (rightBars !== undefined && !(Number.isFinite(rightBars) && rightBars >= 0))
+  if (to !== undefined) {
+    checkTime('view.times: "to"', to);
+  }
+  // A day is neither before nor after a time here, as `'2026-03-12' > 5` is false: only the symbol tells when it begins.
+  if (from! > to!) {
+    throw new RangeError(`view.times: "from" must not be after "to", got ${from} and ${to}`);
+  }
+  if (rightBars !== undefined && !(Number.isFinite(rightBars) && rightBars >= 0)) {
     throw new RangeError(`view.times: "rightBars" must be 0 or more, got ${String(rightBars)}`);
+  }
   return travel.go(from!, (state) => ({
     to: to === undefined ? undefined : barTimeOf(to, state, true),
     fills: true,

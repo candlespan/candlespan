@@ -24,7 +24,9 @@ export function tellInOrder<T>(
 ): (value: T) => void {
   const waiting: T[] = [];
   return (value) => {
-    if (waiting.push(value) > 1) return;
+    if (waiting.push(value) > 1) {
+      return;
+    }
     for (let calls = 0; waiting.length && calls < MAX_CALLS; calls++) {
       try {
         onChange(waiting[0]!);
@@ -34,7 +36,9 @@ export function tellInOrder<T>(
       }
       waiting.shift();
     }
-    if (!waiting.splice(0).length) return;
+    if (!waiting.splice(0).length) {
+      return;
+    }
     report(new Error(`"onChange" keeps changing ${what}, and is not called for the last change`));
   };
 }

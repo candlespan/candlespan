@@ -8,7 +8,9 @@ export function notesOf(changelog: string, version: string): string {
     ?.slice(version.length)
     .trim()
     .replace(/\n +(?! |- )/g, ' ');
-  if (!notes) throw new Error(`CHANGELOG.md has nothing about ${version}`);
+  if (!notes) {
+    throw new Error(`CHANGELOG.md has nothing about ${version}`);
+  }
   return notes;
 }
 

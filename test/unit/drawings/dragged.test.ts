@@ -142,6 +142,18 @@ test('a month is shorter, and a Thursday stays one on weeks', () => {
   });
 });
 
+test('a week that begins on Sunday and lacks its first days: a Thursday stays in it', () => {
+  // The second bar is a Wednesday, 16 December 2026.
+  const weeks = {
+    interval: '1W',
+    timezone: 'Asia/Jerusalem',
+    times: days('2026-12-06', '2026-12-16', '2026-12-20'),
+    fromSunday: true,
+  } as const;
+  const moved = (day: string) => move({ time: at(`${day}T00:00`), price: 50, interval: '1D' }, 1, weeks)!.time;
+  expect([moved('2026-12-07'), moved('2026-12-10')]).toEqual([at('2026-12-17T00:00'), at('2026-12-19T00:00')]);
+});
+
 test('hours keep the minutes within them, and a longer interval is set anew', () => {
   const five = { time: TIMES[10]! + 5 * 60_000, price: 50, interval: '5m' as const };
   expect(move(five, 3, {})).toEqual({ ...five, time: TIMES[13]! + 5 * 60_000 });

@@ -18,6 +18,8 @@ export const put = (storage: PlainStorage, key: string, text: string | null) =>
  * computer would share their work.
  */
 export function keysOf(user: string): string {
-  if (typeof user !== 'string' || !user) throw new TypeError('The id of the user has to be a text that is not empty');
+  if (typeof user !== 'string' || !user) {
+    throw new TypeError('The id of the user has to be a text that is not empty');
+  }
   return `candlespan/${encodeURIComponent(user)}/`;
 }

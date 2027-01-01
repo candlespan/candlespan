@@ -59,10 +59,14 @@ export async function panning(onError: OnError, withModules = false) {
   const { measured, ...result } = await measure([chart], () => {
     // To older bars and back, counted in frames: by time, a slow first half would end to the right of the newest bar.
     const direction = steps++ % 120 < 60 ? 1 : -1;
-    if (!chart.controls.panBy(direction * 4, 0)) throw new Error('the chart did not move');
+    if (!chart.controls.panBy(direction * 4, 0)) {
+      throw new Error('the chart did not move');
+    }
   });
   const visibleBars = checkVisibleBars(chart, VISIBLE);
-  if (withModules) checkLayers(chart, LAYERS);
+  if (withModules) {
+    checkLayers(chart, LAYERS);
+  }
   close(chart);
   return { dpr: devicePixelRatio, visibleBars, ...result };
 }
@@ -79,7 +83,9 @@ export async function eightLiveCharts(onError: OnError) {
   await until(() => charts.every((chart) => chart.picture.layout?.visible));
   // Nothing but drawing is timed here: the bars arrive on the datafeed's own timers.
   const { jsP95: drawJsP95, measured, ...result } = await measure(charts, () => {});
-  if (charts.some((chart) => checkLive(chart, 1000) < 1)) throw new Error('a chart got no new bar');
+  if (charts.some((chart) => checkLive(chart, 1000) < 1)) {
+    throw new Error('a chart got no new bar');
+  }
   close(...charts);
   return { ...result, drawJsP95 };
 }
@@ -98,15 +104,23 @@ export async function liveTick(onError: OnError, opensBar: boolean, isOwn = fals
   });
   let ticks = 0;
   const { jsP95, measured } = await measure([chart], () => {
-    if (!ticks) calculated = 0; // what was calculated before is not for a tick
+    if (!ticks) {
+      calculated = 0; // what was calculated before is not for a tick
+    }
     tick(opensBar);
     ticks++;
   });
-  if (measured !== ticks) throw new Error(`only ${measured} of ${ticks} ticks were drawn`);
+  if (measured !== ticks) {
+    throw new Error(`only ${measured} of ${ticks} ticks were drawn`);
+  }
   // Without this most of the work could be missing, and the number would only look better.
-  if (calculated !== ticks * INDICATORS.length) throw new Error(`${ticks} ticks calculated ${calculated} indicators`);
+  if (calculated !== ticks * INDICATORS.length) {
+    throw new Error(`${ticks} ticks calculated ${calculated} indicators`);
+  }
   const opened = checkLive(chart, LOADED);
-  if (opened !== (opensBar ? ticks : 0)) throw new Error(`${ticks} ticks opened ${opened} bars`);
+  if (opened !== (opensBar ? ticks : 0)) {
+    throw new Error(`${ticks} ticks opened ${opened} bars`);
+  }
   const visibleBars = checkVisibleBars(chart, VISIBLE);
   checkLayers(chart, LAYERS);
   close(chart);
@@ -153,13 +167,17 @@ async function livePrices(onError: OnError, rows: readonly number[]) {
   chart.picture.draw = () => {
     const before = performance.now();
     draw();
-    if (spent) prices.push(spent + performance.now() - before);
+    if (spent) {
+      prices.push(spent + performance.now() - before);
+    }
     spent = 0;
   };
   answers = 0;
   let last = -Infinity;
   const { jsP95 } = await measure([chart], (time) => {
-    if (time - last < PRICE_EVERY) return;
+    if (time - last < PRICE_EVERY) {
+      return;
+    }
     last = time;
     const before = performance.now();
     tick(false);
@@ -170,7 +188,9 @@ async function livePrices(onError: OnError, rows: readonly number[]) {
   const numbers = chart.host.panes[0]!.layers.filter((layer) =>
     /\d/.test(layer.legend?.(LOADED - 1)?.values[0]?.text ?? ''),
   );
-  if (numbers.length !== rows.length) throw new Error(`only ${numbers.length} of ${rows.length} rows have a number`);
+  if (numbers.length !== rows.length) {
+    throw new Error(`only ${numbers.length} of ${rows.length} rows have a number`);
+  }
   checkLayers(chart, Object.fromEntries(rows.map((length) => [`Flow ${length}`, 1])));
   close(chart);
   const median = prices.sort((a, b) => a - b)[prices.length >> 1]!;
@@ -182,8 +202,9 @@ export async function laterStudies(onError: OnError): Promise<Record<string, num
   const candles = await livePrices(onError, []);
   const studies = await livePrices(onError, ROWS);
   const { answersPerRowAndSecond } = studies;
-  if (!(answersPerRowAndSecond >= 5))
+  if (!(answersPerRowAndSecond >= 5)) {
     throw new Error(`only ${answersPerRowAndSecond} answers a second came for each row`);
+  }
   return {
     pricePerRow: (studies.price - candles.price) / ROWS.length,
     price: studies.price,

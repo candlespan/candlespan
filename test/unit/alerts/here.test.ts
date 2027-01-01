@@ -124,6 +124,35 @@ test('two charts of one browser with the same alert tell of it once', async () =
   expect(onFire).toHaveBeenCalledTimes(1);
 });
 
+test('after the data were cleared a new alert counts at once, in the tab that adds it and in the other one', async () => {
+  const table = memoryTable();
+  let time = NOW;
+  const onFire = vi.fn<() => void>();
+  const [one, two] = [
+    await chartWith({ source: alertsIn('ann', 'demo', table, () => time), onFire }),
+    await chartWith({ source: alertsIn('ann', 'demo', table, () => time), onFire }),
+  ];
+  for (const price of [150, 151, 152]) {
+    await one.api.add({ symbolId: 'AAPL', price });
+  }
+  two.api.reload();
+  await two.pass(0);
+  expect(two.api.now.all).toHaveLength(3);
+  time += MINUTE;
+  await table.change(async (rows) => rows.remove(['alerts', 'demo']));
+  void one.api.add({ symbolId: 'AAPL', price: 100 });
+  await settle();
+  two.api.reload();
+  for (const each of [one, two]) {
+    await each.pass(0);
+    await each.pass(0);
+    expect(each.api.now).toMatchObject({ all: [{ rule: { price: 100 } }], pending: [] });
+    expect(each.errors).toEqual([]);
+  }
+  await one.send(bar(0, 101));
+  expect(onFire).toHaveBeenCalledTimes(1);
+});
+
 test('a price that was reached while another symbol was shown fires nothing', async () => {
   const onFire = vi.fn<() => void>();
   const chart = await chartWith({ source: alertsIn('ann', 'demo', memoryTable()), onFire });
@@ -224,7 +253,9 @@ test('while the record cannot be stored the chart says that the price was reache
   const { chart, onFire, setBroken } = await watching();
   setBroken(true);
   await chart.send(bar(0, 101));
-  for (const milliseconds of [1000, 2000]) await chart.pass(milliseconds);
+  for (const milliseconds of [1000, 2000]) {
+    await chart.pass(milliseconds);
+  }
   expect(chart.notice).toBe('AAPL reached 100.00, but this cannot be saved. Trying again');
   await chart.show('MSFT');
   await chart.pass(4000);
@@ -484,6 +515,33 @@ test('one that another tab has changed is read again, tells nothing, and fires a
   expect(told).toMatchObject([{ id: 'at-100', rule: { price: 105 }, fired: { price: 106 } }]);
 });
 
+test('one that was moved while its record could not be stored waits for its new price at once', async () => {
+  for (const failures of [1, 3]) {
+    const { show, send, store, list, clock, reasons, told } = watcher(row(100));
+    await show();
+    store.mockRejectedValue(new Error('full'));
+    await send(bar(0, 101));
+    for (let i = 1; i < failures; i++) {
+      clock.advance(1000 * 2 ** (i - 1));
+      await settle();
+    }
+    expect(reasons()).toEqual([failures < 3 ? null : 'unsaved']);
+    store.mockReset();
+    store.mockImplementation(async (item, fired) => {
+      const [now] = list.alerts;
+      return item.rule.price === now!.rule.price ? { alerts: [{ ...now!, fired }] } : null;
+    });
+    list.alerts = [readAlert(row(102, { id: 'at-100', rev: 2 }))];
+    await show({ bars: [bar(-2, 99), bar(-1, 99), bar(0, 101)] });
+    expect(reasons()).toEqual([null]);
+    await send(bar(0, 103));
+    expect(told).toMatchObject([{ rule: { price: 102 }, fired: { price: 103 } }]);
+    clock.advance(60_000);
+    await settle();
+    expect([told.length, clock.waiting]).toEqual([1, 1]);
+  }
+});
+
 test('a record that cannot be stored is tried again after 1, 2, 4 and 8 seconds, and then every 15', async () => {
   const { show, send, store, clock, here, reasons, errors, changed } = watcher(row(100));
   await show();
@@ -496,7 +554,9 @@ test('a record that cannot be stored is tried again after 1, 2, 4 and 8 seconds,
     const before = store.mock.calls.length;
     clock.advance(1000);
     await settle();
-    if (store.mock.calls.length === before) continue;
+    if (store.mock.calls.length === before) {
+      continue;
+    }
     tries.push(second);
     stored.push(!here.notStored);
   }

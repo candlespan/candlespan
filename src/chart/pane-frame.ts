@@ -37,7 +37,9 @@ export function paneFrames(
     legendHeight(pane: number): number;
   },
 ): readonly Frame[] {
-  if (!visible) return [];
+  if (!visible) {
+    return [];
+  }
   const { bars, theme, bodyWidth, wickWidth, legendHeight } = look;
   return panes.map(({ height, axis }, i) => {
     const frame = {

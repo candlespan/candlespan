@@ -22,7 +22,9 @@ test('ten years: 522 Mondays, 370 at first and 100,000 at last', () => {
   expect([bars[0]!.close, bars.at(-1)!.close]).toEqual([370, 100_000]);
   expect(bars[11]!.close).toBe(590.9); // the top of the first of twelve waves
   for (const [i, { open, high, low, close }] of bars.entries()) {
-    if (i > 0) expect(open).toBe(bars[i - 1]!.close);
+    if (i > 0) {
+      expect(open).toBe(bars[i - 1]!.close);
+    }
     expect([high, low]).toEqual([cents(Math.max(open, close) * 1.02), cents(Math.min(open, close) * 0.98)]);
   }
 });

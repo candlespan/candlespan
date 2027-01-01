@@ -53,7 +53,9 @@ class Market implements Datafeed {
   async getBars({ before = Infinity, limit = 0 }: { before?: number; limit?: number }): Promise<Bar[]> {
     const { pick, trouble } = this;
     await new Promise((resolve) => setTimeout(resolve, pick(0, 1) * pick(0, 3000)));
-    if (pick(1, 10) <= trouble) throw new Error('down');
+    if (pick(1, 10) <= trouble) {
+      throw new Error('down');
+    }
     const known = this.past.filter(({ time }) => time < before);
     const end = before === Infinity && pick(1, 10) <= trouble ? known.length - pick(1, 4) : known.length;
     return known.slice(Math.max(0, end - Math.min(limit, pick(40, 150))), end);
@@ -65,7 +67,11 @@ class Market implements Datafeed {
   }
 
   tell(act: (handlers: LiveHandlers) => void): void {
-    if (!this.isSilent) for (const each of [...this.handlers]) act(each);
+    if (!this.isSilent) {
+      for (const each of [...this.handlers]) {
+        act(each);
+      }
+    }
   }
 
   /** Another price of the bar that is `back` before the newest one. */
@@ -82,14 +88,20 @@ class Market implements Datafeed {
       ...(closed && { closed }),
     };
     const changed = this.past[at];
-    if (isTold) this.tell(({ onBar }) => onBar(changed));
+    if (isTold) {
+      this.tell(({ onBar }) => onBar(changed));
+    }
   }
 
   next(isTold: boolean): void {
     const bar = this.coming.shift();
-    if (!bar) return;
+    if (!bar) {
+      return;
+    }
     this.past.push(bar);
-    if (isTold) this.tell(({ onBar }) => onBar(bar));
+    if (isTold) {
+      this.tell(({ onBar }) => onBar(bar));
+    }
   }
 }
 
@@ -114,12 +126,20 @@ function watched(indicator: Indicator, pick: Pick, isBroken: () => boolean) {
         changedFrom >= 0 &&
         changedFrom <= Math.min(before.length, bars.length) &&
         before.slice(0, changedFrom).every((bar, i) => bar === bars[i]);
-      if (!isTrue) seen.wrong ??= `${changedFrom} is no true index, with ${before.length} and then ${bars.length} bars`;
+      if (!isTrue) {
+        seen.wrong ??= `${changedFrom} is no true index, with ${before.length} and then ${bars.length} bars`;
+      }
       before = bars;
       seen.updates++;
-      if (changedFrom) seen.hints++;
-      if (isBroken()) throw new FormatFailure(new Error('no such currency'), '1');
-      for (const each of [live, full]) each.update(data);
+      if (changedFrom) {
+        seen.hints++;
+      }
+      if (isBroken()) {
+        throw new FormatFailure(new Error('no such currency'), '1');
+      }
+      for (const each of [live, full]) {
+        each.update(data);
+      }
     },
     draw() {},
   };
@@ -146,16 +166,24 @@ async function run(seed: number, studied: readonly Indicator[], steps: number) {
   const takeOff = new Map<(typeof layers)[number], () => void>();
   const toggle = (each: (typeof layers)[number]) => {
     const end = takeOff.get(each);
-    if (end) end();
+    if (end) {
+      end();
+    }
     takeOff[end ? 'delete' : 'set'](each, end ?? pane.addLayer(each.layer));
   };
   // One that takes another one off and puts it on again while they hear of the bars.
   const restless: Layer = {
     update() {
       const some = others[pick(0, others.length - 1)]!;
-      if (pick(0, 9) === 0) toggle(some);
-      if (pick(0, 9) === 0) queueMicrotask(() => toggle(some));
-      if (pick(0, 19) === 0) market.price(0, true);
+      if (pick(0, 9) === 0) {
+        toggle(some);
+      }
+      if (pick(0, 9) === 0) {
+        queueMicrotask(() => toggle(some));
+      }
+      if (pick(0, 19) === 0) {
+        market.price(0, true);
+      }
     },
     draw() {},
   };
@@ -163,7 +191,9 @@ async function run(seed: number, studied: readonly Indicator[], steps: number) {
     fakeModule('studies', ({ main }) => {
       pane = main;
       main.addLayer(restless);
-      for (const each of layers) toggle(each);
+      for (const each of layers) {
+        toggle(each);
+      }
     }),
   ]);
 
@@ -176,16 +206,19 @@ async function run(seed: number, studied: readonly Indicator[], steps: number) {
         bars.length ? { bars, symbol: symbol!, complete, interval, changedFrom: snapshot.changedFrom } : null,
       );
     } catch (error) {
-      if (!(error instanceof FormatFailure)) throw error;
+      if (!(error instanceof FormatFailure)) {
+        throw error;
+      }
       return layerData.retry();
     }
     // Only those that the chart would draw now.
     for (const each of bars.length ? takeOff.keys() : []) {
       const difference = each.seen.wrong ?? (pick(0, 3) ? each.check() : null);
-      if (difference)
+      if (difference) {
         expect.fail(
           `seed ${seed}, ${each.indicator.id}, ${bars.length} bars, after ${past.slice(-8).join(', ')}: ${difference}`,
         );
+      }
     }
   };
   const load = () => {
@@ -197,11 +230,15 @@ async function run(seed: number, studied: readonly Indicator[], steps: number) {
     'an old bar is closed': () => market.price(pick(1, 3), true, true),
     'a correction that nobody tells of': () => market.price(pick(1, 60), false),
     'bars that are not told': () => {
-      for (let i = pick(1, 40); i > 0; i--) market.next(false);
+      for (let i = pick(1, 40); i > 0; i--) {
+        market.next(false);
+      }
     },
     'no bar': () =>
       market.tell(({ onBar }) => {
-        for (let i = pick(1, 4); i > 0; i--) onBar({ time: NaN } as Bar);
+        for (let i = pick(1, 4); i > 0; i--) {
+          onBar({ time: NaN } as Bar);
+        }
       }),
     disconnect: () => market.tell(({ onDisconnect }) => onDisconnect()),
     reconnect: () => market.tell(({ onReconnect }) => onReconnect()),
@@ -209,11 +246,15 @@ async function run(seed: number, studied: readonly Indicator[], steps: number) {
     silence: () => void (market.isSilent = !market.isSilent),
     'older bars': () => loader.needOlder(),
     'the oldest go': () => {
-      if (loader.bars.length > 30) loader.dropOldest(pick(1, loader.bars.length - 20));
+      if (loader.bars.length > 30) {
+        loader.dropOldest(pick(1, loader.bars.length - 20));
+      }
     },
     'one comes and the oldest goes': () => {
       market.next(true);
-      if (loader.bars.length > 30) loader.dropOldest(1);
+      if (loader.bars.length > 30) {
+        loader.dropOldest(1);
+      }
     },
     reload: () => loader.reload(),
     'another datafeed': () => loader.reload((market = new Market(seed + pick(0, 1), pick))),
@@ -237,13 +278,22 @@ async function run(seed: number, studied: readonly Indicator[], steps: number) {
     const roll = pick(0, 19);
     const name = roll < 9 ? 'price' : roll < 15 ? 'next' : roll < 16 ? 'closes' : names[pick(0, names.length - 1)]!;
     past.push(name);
-    if (name === 'price') market.price(0, true);
-    else if (name === 'next') market.next(true);
-    else if (name === 'closes') market.price(0, true, true);
-    else rare[name]!();
+    if (name === 'price') {
+      market.price(0, true);
+    } else if (name === 'next') {
+      market.next(true);
+    } else if (name === 'closes') {
+      market.price(0, true, true);
+    } else {
+      rare[name]!();
+    }
     // Several changes in one frame, or a frame with none.
-    if (pick(0, 2)) frame();
-    if (pick(0, 3) === 0) await vi.advanceTimersByTimeAsync(pick(0, 3) ? pick(0, 900) : pick(1000, 70_000));
+    if (pick(0, 2)) {
+      frame();
+    }
+    if (pick(0, 3) === 0) {
+      await vi.advanceTimersByTimeAsync(pick(0, 3) ? pick(0, 900) : pick(1000, 70_000));
+    }
   }
   loader.destroy();
   return first!.seen;

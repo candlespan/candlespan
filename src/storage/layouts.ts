@@ -8,7 +8,9 @@ export type HearsTabs = (changed: (key: string | null) => void) => () => void;
 
 const ofPage: HearsTabs = (changed) => {
   const hears = ({ key, storageArea }: StorageEvent) => {
-    if (storageArea === window.localStorage) changed(key);
+    if (storageArea === window.localStorage) {
+      changed(key);
+    }
   };
   window.addEventListener('storage', hears);
   return () => window.removeEventListener('storage', hears);
@@ -21,7 +23,9 @@ export function layoutsIn(user: string, browser: BrowserStorage = ofWindow, hear
   const tab: TextsHere = {
     read: (name) => browser.session().getItem(here + name) ?? browser.local().getItem(here + name),
     write(name, text) {
-      for (const storage of [browser.session(), browser.local()]) put(storage, here + name, text);
+      for (const storage of [browser.session(), browser.local()]) {
+        put(storage, here + name, text);
+      }
     },
   };
   return {

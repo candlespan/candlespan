@@ -25,7 +25,9 @@ const NEAR = 6;
 
 /** How much is left of texts at `boxes` with this crosshair. `covers`: whether there is a candle under one of them. */
 export function opacityAt(boxes: readonly Box[], covers: (box: Box) => boolean, crosshair: Crosshair | null): number {
-  if (!crosshair || !boxes.some(covers)) return 1;
+  if (!crosshair || !boxes.some(covers)) {
+    return 1;
+  }
   const { x, y, byKey } = crosshair;
   const isOn = ({ left, right, top, bottom }: Box) =>
     x >= left - NEAR && x <= right + NEAR && y >= top - NEAR && y <= bottom + NEAR;
@@ -49,20 +51,27 @@ export class LegendFade {
     const opacity = crosshair ? opacityAt(this.boxes(around), covers, crosshair) : 1;
     const text = opacity === 1 ? '' : String(opacity);
     const { legend } = this.dom;
-    if (legend.style.opacity === text) return;
+    if (legend.style.opacity === text) {
+      return;
+    }
     const { matchMedia } = this.dom.view;
     const is = (query: string) => matchMedia(query).matches;
     const stays = is('(prefers-contrast: more)') || is('(forced-colors: active)');
     const transition = is('(prefers-reduced-motion: reduce)') ? '' : 'opacity 150ms';
-    for (const part of [legend, this.line()])
-      if (part) Object.assign(part.style, { transition, opacity: stays ? '' : text });
+    for (const part of [legend, this.line()]) {
+      if (part) {
+        Object.assign(part.style, { transition, opacity: stays ? '' : text });
+      }
+    }
   }
 
   /** Of the text as it is drawn. Measured only after a change: digits are all equally wide. */
   private boxes(around: string): readonly Box[] {
     const { root, header, legend } = this.dom;
     const key = [around, root.style.fontFamily, header.textContent!.replace(/\d/g, '0')].join('\n');
-    if (key === this.measured.key) return this.measured.boxes;
+    if (key === this.measured.key) {
+      return this.measured.boxes;
+    }
     const origin = root.getBoundingClientRect();
     // A page can show the chart larger or smaller than it is.
     const scale = root.offsetWidth / origin.width || 1;

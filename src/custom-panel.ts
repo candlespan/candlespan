@@ -41,7 +41,9 @@ function withOptions(name: string, current: Partial<Options>, changes: Partial<O
   const wrong = (reason: string) => new TypeError(`customPanel "${name}": ${reason}`);
   const { options, settings } = contentSettings(wrong, { usualWidth: 280, more: ['place'] }, current, changes);
   const { place = 'side' } = options;
-  if (place !== 'side' && !isElement(place)) throw wrong('"place" must be "side" or an element of the page');
+  if (place !== 'side' && !isElement(place)) {
+    throw wrong('"place" must be "side" or an element of the page');
+  }
   return { options, settings: { ...settings, place } };
 }
 
@@ -51,9 +53,13 @@ export function customPanel<const Name extends string>({
   open: isOpenAtFirst = false,
   ...first
 }: CustomPanelOptions<Name>): ChartModule<Name, CustomPanelApi> {
-  if (typeof name !== 'string' || !name) throw new TypeError('customPanel: "name" must be a text');
+  if (typeof name !== 'string' || !name) {
+    throw new TypeError('customPanel: "name" must be a text');
+  }
   const initial = withOptions(name, {}, first);
-  if (typeof isOpenAtFirst !== 'boolean') throw new TypeError(`customPanel "${name}": "open" must be true or false`);
+  if (typeof isOpenAtFirst !== 'boolean') {
+    throw new TypeError(`customPanel "${name}": "open" must be true or false`);
+  }
   return {
     name,
     attach(chart) {
@@ -104,7 +110,9 @@ export function customPanel<const Name extends string>({
       Object.assign(cross.style, { position: 'absolute', top: '8px', right: '8px' });
       cross.addEventListener('click', () => close());
       panel.addEventListener('keydown', (event) => {
-        if (!isOwnEscape(panel, event)) return;
+        if (!isOwnEscape(panel, event)) {
+          return;
+        }
         // Not for the page: the same Escape could close the dialog that the chart is in.
         event.preventDefault();
         event.stopPropagation();
@@ -131,34 +139,51 @@ export function customPanel<const Name extends string>({
       };
       // It can have been closed again, by `onOpenChange` for example.
       const fill = () => {
-        if (isOpen() && !box.isFilled) box.fill(settings.content);
+        if (isOpen() && !box.isFilled) {
+          box.fill(settings.content);
+        }
       };
       const open = () => {
-        if (takeOff) return;
+        if (takeOff) {
+          return;
+        }
         markOpen(panel);
         takeOff = addElement(settings.place, panel);
         tell();
         // One that is open from the start comes into the page only after this. Content that measures itself needs that.
-        if (panel.isConnected) fill();
-        else queueMicrotask(fill);
+        if (panel.isConnected) {
+          fill();
+        } else {
+          queueMicrotask(fill);
+        }
       };
       const close = () => {
-        if (!takeOff) return;
+        if (!takeOff) {
+          return;
+        }
         const off = takeOff;
         takeOff = undefined;
         // Before the panel goes: then the chart would have it.
-        if (settings.button && panel.contains(focusedIn(panel))) button.element.focus({ preventScroll: true });
+        if (settings.button && panel.contains(focusedIn(panel))) {
+          button.element.focus({ preventScroll: true });
+        }
         off();
-        if (!settings.keep) box.clear();
+        if (!settings.keep) {
+          box.clear();
+        }
         tell();
       };
 
       watch((state) => {
-        if (state.language === language) return;
+        if (state.language === language) {
+          return;
+        }
         ({ language } = state);
         show();
       });
-      if (isOpenAtFirst) open();
+      if (isOpenAtFirst) {
+        open();
+      }
       return {
         api: {
           get isOpen() {
@@ -174,8 +199,11 @@ export function customPanel<const Name extends string>({
               takeOff = addElement(settings.place, panel);
             }
             show();
-            if (box.isFilled && settings.content !== before.content) box.fill(settings.content);
-            else if (!isOpen() && !settings.keep) box.clear();
+            if (box.isFilled && settings.content !== before.content) {
+              box.fill(settings.content);
+            } else if (!isOpen() && !settings.keep) {
+              box.clear();
+            }
           },
         },
         cleanup() {

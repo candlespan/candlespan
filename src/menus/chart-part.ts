@@ -23,7 +23,6 @@ export function chartPart(
   page: () => { readonly scheme: Scheme; readonly theme: Theme },
   text: ModuleChart['text'],
 ): Part {
-  const { timezone } = settings.now;
   const isOnlyHere = () => COLORS.some((key) => settings.from[key] === 'layout');
   const colors = () => PAIRS[page().scheme];
   const { grid, legend, ...pairs } = fields;
@@ -38,7 +37,10 @@ export function chartPart(
         type: 'choice',
         label: 'Time zone',
         default: 'exchange',
-        options: zonesWith(timezone),
+        // The one of now can be another spelling than in the list of the browser: Asia/Kolkata and Asia/Calcutta.
+        get options() {
+          return zonesWith(settings.now.timezone);
+        },
         labels: { exchange: 'Exchange', local: 'This computer' },
       },
     },
@@ -49,7 +51,9 @@ export function chartPart(
     note(key) {
       const pair = colors();
       const at = (pair as readonly string[]).indexOf(key);
-      if (at < 0) return null;
+      if (at < 0) {
+        return null;
+      }
       const [own, other] = [settings.now[pair[at]!], settings.now[pair[1 - at]!]];
       return isHardToSee(own, other, page().theme) ? text('Hard to see') : null;
     },
@@ -64,7 +68,9 @@ export function chartPart(
         return settings.fixed;
       },
       set({ [ONLY_HERE]: only, ...changes }) {
-        if (only === undefined) return settings.set(changes as Partial<ChartLook>);
+        if (only === undefined) {
+          return settings.set(changes as Partial<ChartLook>);
+        }
         // Both pairs: with another theme this chart must not go back to the colors of all the others.
         settings.set(Object.fromEntries(COLORS.map((key) => [key, only ? settings.now[key] : undefined])), 'layout');
       },

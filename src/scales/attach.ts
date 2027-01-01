@@ -84,12 +84,16 @@ export function priceScale(
         }
         showButton();
         // The page may have picked another one meanwhile. Then this is called again.
-        if (isSame(choice, told) || !isSame(choice, wanted())) return;
+        if (isSame(choice, told) || !isSame(choice, wanted())) {
+          return;
+        }
         told = choice;
         tell({ ...choice });
       };
 
-      if (settings.from.now === 'page') flaws.forEach(chart.reportError);
+      if (settings.from.now === 'page') {
+        flaws.forEach(chart.reportError);
+      }
       show();
       settings.watch(follow);
       chart.watch(({ scale, priceLabels, language }) => {
@@ -110,7 +114,9 @@ export function priceScale(
         use(changes) {
           const next = changesOf(changes, current.available);
           // Over the choice as it is stored: a newer version may have more fields in it.
-          if (Object.keys(next).length) settings.set({ now: { ...settings.now.now, ...next } });
+          if (Object.keys(next).length) {
+            settings.set({ now: { ...settings.now.now, ...next } });
+          }
         },
         update(changes) {
           current = withOptions(current, changes);

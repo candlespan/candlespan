@@ -36,16 +36,20 @@ export function offeredFeeds(
         `candlespan: cannot read the session or corrections of "${id}": no intervals below a day are built, and weeks start on Monday`,
       );
     }
-    if (calendar || isCalendarInterval(interval)) feeds.set(interval, buildFeed(served, source, calendar, warn));
+    if (calendar || isCalendarInterval(interval)) {
+      feeds.set(interval, buildFeed(served, source, calendar, warn));
+    }
   }
-  if (left.length)
+  if (left.length) {
     warn(
       `candlespan: "${id}" lists ${left.join(', ')} and does not serve them. They are not offered, unless "builtIntervals: true" builds them from smaller bars`,
     );
+  }
   const lost = new Set(resolutions.map(toInterval).filter((interval) => interval && !sources.has(interval)));
-  if (lost.size)
+  if (lost.size) {
     warn(
       `candlespan: "${id}" lists ${[...lost].join(', ')} and does not serve them. They are not offered, and cannot be built from the bars it serves`,
     );
+  }
   return feeds;
 }

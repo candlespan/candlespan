@@ -41,6 +41,8 @@ export function layoutsMenu(
   const openerOf = pageOpener(chart);
   let state!: ChartState;
   let next: { close(): void } | undefined; // what an item of the list has opened
+  let asked: object | null = null; // the last question for earlier versions, until the trader does something else
+  const isOpen = () => button.isOpen || next !== undefined;
   const nameOf = ({ name }: Pick<LayoutInList, 'name'>) => name ?? text('My layout');
   const openOne = () => store.state.layouts.find(({ id }) => id === store.state.open);
   const written = (time: number, isLong = false) => {
@@ -55,19 +57,29 @@ export function layoutsMenu(
   /** Where the layouts of the trader are, if there is something to say. */
   const status = (): string | null => {
     const { savedAt, onlyOnThisPage, saving, loading, problem, onlyHere } = store.state;
-    if (onlyOnThisPage) return text('Only on this page');
-    if (saving === 'waiting')
+    if (onlyOnThisPage) {
+      return text('Only on this page');
+    }
+    if (saving === 'waiting') {
       return problem
         ? text('Not saved. {problem}', { problem: text(problem.text, problem.values) })
         : text('Not saved. Trying again');
-    if (loading === 'not-loaded')
+    }
+    if (loading === 'not-loaded') {
       return savedAt === null
         ? text('Layouts are not loaded. Nothing was deleted. Trying again')
         : text('Layouts may be old. Trying again');
-    if (saving === 'saving') return text('Saving');
+    }
+    if (saving === 'saving') {
+      return text('Saving');
+    }
     // It is still on the screen, and the next change stores it again.
-    if (store.state.open !== null && !openOne()) return text('Deleted on another device');
-    if (savedAt === null) return null;
+    if (store.state.open !== null && !openOne()) {
+      return text('Deleted on another device');
+    }
+    if (savedAt === null) {
+      return null;
+    }
     const time = { time: written(savedAt) };
     return onlyHere ? text('Saved {time}, only in this browser', time) : text('Saved {time}', time);
   };
@@ -100,7 +112,7 @@ export function layoutsMenu(
         })),
         action('copy', text('New layout from this one'), { icon: PLUS, line: layouts.length > 0 }),
         action('empty', text('New empty layout'), { icon: ICON }),
-        ...(open
+        ...(open && !open.isNewer
           ? [
               action('rename', text('Rename'), { icon: RENAME, line: true, heading: text('This layout') }),
               action('earlier', text('Earlier versions'), { icon: CLOCK, leads: true }),
@@ -131,15 +143,20 @@ export function layoutsMenu(
       {
         take(typed) {
           const name = typed.trim();
-          if (!name) return text('A layout needs a name');
-          if (name !== start && store.state.layouts.some((each) => nameOf(each) === name))
+          if (!name) {
+            return text('A layout needs a name');
+          }
+          if (name !== start && store.state.layouts.some((each) => nameOf(each) === name)) {
             return text('There is a layout with this name');
+          }
           take(name);
           return null;
         },
         close(hadFocus) {
           next = undefined;
-          if (hadFocus) focus();
+          if (hadFocus) {
+            focus();
+          }
         },
       },
     );
@@ -159,30 +176,45 @@ export function layoutsMenu(
     };
     next = openMenu(at.host, { ...at.place(WIDTH), zIndex: '2' }, list, {
       pick(key) {
-        if (key === 'back') return button.open(at);
+        if (key === 'back') {
+          return button.open(at);
+        }
         store.goBack(id, Number(key));
         removed();
       },
       close(hadFocus) {
         next = undefined;
-        if (hadFocus) at.focus();
+        if (hadFocus) {
+          at.focus();
+        }
       },
     });
   };
 
   const run = (action: Action, at: MenuOpener) => {
     const open = openOne();
-    if (action === 'undo') store.undo();
-    else if (action === 'copy')
+    asked = null;
+    if (action === 'undo') {
+      store.undo();
+    } else if (action === 'copy') {
       askName(at, text('New layout from this one'), text('Create'), '', (name) => store.create(name));
-    else if (action === 'empty')
+    } else if (action === 'empty') {
       askName(at, text('New empty layout'), text('Create'), '', (name) => store.create(name, 'page'));
-    else if (!open) return;
-    else if (action === 'rename')
+    } else if (!open) {
+      return;
+    } else if (action === 'rename') {
       askName(at, text('Rename'), text('Save'), nameOf(open), (name) => store.rename(open.id, name));
-    else if (action === 'always') store.setAlways(open.id, open.always === null ? state.symbol : null);
-    else if (action === 'earlier') store.earlier(open.id).then((all) => showEarlier(open.id, all, at), reportError);
-    else {
+    } else if (action === 'always') {
+      store.setAlways(open.id, open.always === null ? state.symbol : null);
+    } else if (action === 'earlier') {
+      const mine = (asked = {});
+      store.earlier(open.id).then((all) => {
+        // A server can take its time, and the trader can have gone on meanwhile.
+        if (mine === asked && !isOpen() && openOne()?.id === open.id) {
+          showEarlier(open.id, all, at);
+        }
+      }, reportError);
+    } else {
       store.remove(open.id);
       removed();
     }
@@ -194,8 +226,11 @@ export function layoutsMenu(
       phone: true,
       kind: 'word',
       pick(key, at) {
-        if (key.startsWith(LAYOUT)) store.open(key.slice(LAYOUT.length));
-        else run(key as Action, at);
+        if (key.startsWith(LAYOUT)) {
+          store.open(key.slice(LAYOUT.length));
+        } else {
+          run(key as Action, at);
+        }
       },
     },
     { name: '', caption: '', items: [] },
@@ -203,13 +238,14 @@ export function layoutsMenu(
   return {
     element: button.element,
     get isOpen() {
-      return button.isOpen || next !== undefined;
+      return isOpen();
     },
     open(at) {
       next?.close();
       button.open(openerOf(at, button.opener));
     },
     close() {
+      asked = null;
       button.close();
       next?.close();
     },
@@ -218,6 +254,7 @@ export function layoutsMenu(
       button.show(content());
     },
     destroy() {
+      asked = null;
       button.destroy();
       next?.close();
     },

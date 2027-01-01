@@ -70,7 +70,9 @@ export function openPanel(
 
   let isOpen = true;
   const close = () => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     isOpen = false;
     const hadFocus = root.contains(focusedIn(root));
     takeOff();
@@ -78,7 +80,9 @@ export function openPanel(
   };
   cross.addEventListener('click', close);
   dialog.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || isOfInputMethod(event)) return;
+    if (event.key !== 'Escape' || isOfInputMethod(event)) {
+      return;
+    }
     // Not for the page: the same Escape could close the dialog that the chart is in.
     event.preventDefault();
     event.stopPropagation();
@@ -101,13 +105,17 @@ export function openPanel(
       const target = first && !hasTouch() ? first : dialog;
       // The chart gives it a place with the next frame, and what is hidden takes no focus. But somebody can type before that.
       root.style.visibility = 'visible';
-      if (!root.contains(focusedIn(root))) target.focus({ preventScroll: true });
+      if (!root.contains(focusedIn(root))) {
+        target.focus({ preventScroll: true });
+      }
       requestAnimationFrame(() => {
         root.style.visibility = 'inherit';
         const focused = focusedIn(root);
         // A button that was hidden a moment ago can still have it, and loses it after this frame.
         const isInside = focused && root.contains(focused) && focused.getClientRects().length > 0;
-        if (isOpen && !isInside) target.focus({ preventScroll: true });
+        if (isOpen && !isInside) {
+          target.focus({ preventScroll: true });
+        }
       });
     },
   };

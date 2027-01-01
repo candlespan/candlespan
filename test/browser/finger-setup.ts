@@ -11,7 +11,9 @@ export async function resize(page: Page, width: number, height: number): Promise
 
 /** Playwright gives Firefox and WebKit a finger, but their media queries do not know of it. */
 export async function giveFinger(page: Page, browserName: string): Promise<void> {
-  if (browserName === 'chromium') return;
+  if (browserName === 'chromium') {
+    return;
+  }
   await page.addInitScript(() => {
     const real = window.matchMedia.bind(window);
     window.matchMedia = (query) => real(query === '(any-pointer: coarse)' ? 'all' : query);

@@ -37,12 +37,16 @@ export function pointInPane(
   touch: boolean,
 ): PointInPane | null {
   const frame = frames[pane];
-  if (!frame || !layout.panes[pane]!.axis) return null;
+  if (!frame || !layout.panes[pane]!.axis) {
+    return null;
+  }
   const { width, height } = frame;
   const own = y - layout.panes[pane]!.top;
   // A price or a bar that nobody can see must not come out of a drag.
   const value = frame.value(Math.min(height, Math.max(0, own)));
-  if (Number.isNaN(value)) return null;
+  if (Number.isNaN(value)) {
+    return null;
+  }
   return Object.freeze({
     x,
     y: own,
@@ -67,11 +71,15 @@ const byDistance = (a: Found, b: Found) => a.hit.distance - b.hit.distance;
  * which may change the chart in any way.
  */
 export function hitsAt(drawn: Drawn | null, point: Point, touch: boolean): readonly Found[] {
-  if (!drawn || point.x < 0 || point.x >= drawn.layout.width) return [];
+  if (!drawn || point.x < 0 || point.x >= drawn.layout.width) {
+    return [];
+  }
   const { layout, layers, frames } = drawn;
   const pane = layout.panes.findIndex(({ top, height }) => point.y >= top && point.y < top + height);
   const at = pointInPane(drawn, pane, point, touch);
-  if (!at) return [];
+  if (!at) {
+    return [];
+  }
   const axis = layout.panes[pane]!.axis!;
   const found = [...layers[pane]!].reverse().flatMap((layer) =>
     [layer.hit?.(at, frames[pane]!)]
@@ -79,7 +87,9 @@ export function hitsAt(drawn: Drawn | null, point: Point, touch: boolean): reado
       // False for NaN too.
       .flatMap((hit) => (hit && hit.distance >= 0 && hit.distance <= at.reach ? { layer, hit, at, axis } : [])),
   );
-  if (!touch || found.some((each) => each.hit.guarded && !hasOnlyMenu(each))) return found;
+  if (!touch || found.some((each) => each.hit.guarded && !hasOnlyMenu(each))) {
+    return found;
+  }
   return found.filter(
     (each) =>
       each.hit.distance <= REACH.tap || each.hit.drag || each.hit.guarded || (each.hit.menu && hasOnlyMenu(each)),

@@ -126,11 +126,14 @@ export interface LayoutsState {
   readonly open: string | null;
   /** When something was stored the last time. Null: never. */
   readonly savedAt: number | null;
-  /** 'waiting': your server did not take it, and the store tries again. Until then it is in this browser. */
+  /**
+   * 'waiting': your server did not take it, and the store tries again. Until then it is in this browser. Also when a newer version of this page
+   * has stored the open layout: then what is changed here is only on this page, and `problem` says so.
+   */
   readonly saving: 'saved' | 'saving' | 'waiting';
   /** 'not-loaded': your server did not give them, and the store tries again. Those of this browser are there. */
   readonly loading: 'loaded' | 'loading' | 'not-loaded';
-  /** The text of your server for the trader. */
+  /** Why, for the trader: the text of your server, or that it needs a newer version of this page. */
   readonly problem: ShownText | null;
   /** There is no server: nobody has them on another device. */
   readonly onlyHere: boolean;

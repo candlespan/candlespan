@@ -47,7 +47,9 @@ export interface CurrentOptions {
 
 /** `current` with `changes`. Throws before anything is taken over, because a typo that does nothing is hard to find. */
 export function withOptions(current: Partial<CurrentOptions>, changes: Partial<ChartTypeLiveOptions>): CurrentOptions {
-  if (!isObject(changes)) throw new TypeError('chartType: options must be an object');
+  if (!isObject(changes)) {
+    throw new TypeError('chartType: options must be an object');
+  }
   // Missing stays, `undefined` is the default. Not a spread, which would lose what an instance has from its class.
   const or = <Name extends keyof CurrentOptions>(name: Name) => (name in changes ? undefined : current[name]);
   const {
@@ -64,18 +66,29 @@ export function withOptions(current: Partial<CurrentOptions>, changes: Partial<C
   if (unknown === 'initial') {
     throw new TypeError('chartType: "initial" is what a chart starts with, and cannot be updated. Use use()');
   }
-  if (unknown !== undefined) throw new TypeError(`chartType: unknown option "${unknown}"`);
-  if (!Array.isArray(available)) throw new TypeError('chartType: "available" must be a list of chart types');
-  if (!available.length) throw new RangeError('chartType: "available" is empty');
+  if (unknown !== undefined) {
+    throw new TypeError(`chartType: unknown option "${unknown}"`);
+  }
+  if (!Array.isArray(available)) {
+    throw new TypeError('chartType: "available" must be a list of chart types');
+  }
+  if (!available.length) {
+    throw new RangeError('chartType: "available" is empty');
+  }
   // Such as an import that does not exist, or an id.
   const gap = available.findIndex((each) => !isObject(each));
-  if (gap >= 0) throw new TypeError(`chartType: "available" has no chart type at place ${gap}`);
+  if (gap >= 0) {
+    throw new TypeError(`chartType: "available" has no chart type at place ${gap}`);
+  }
   if (onChange !== undefined && typeof onChange !== 'function') {
     throw new TypeError(`chartType: "onChange" must be a function, got ${typeof onChange}`);
   }
-  if (typeof controls !== 'boolean')
+  if (typeof controls !== 'boolean') {
     throw new TypeError(`chartType: "controls" must be a boolean, got ${typeof controls}`);
-  if (!isPlace(place)) throw new TypeError(`chartType: ${noPlace(place)}`);
+  }
+  if (!isPlace(place)) {
+    throw new TypeError(`chartType: ${noPlace(place)}`);
+  }
   if (color !== undefined && (!color || typeof color !== 'string')) {
     throw new TypeError(
       `chartType: "color" must be a CSS color as a text, got ${color === '' ? 'an empty one' : typeof color}`,
@@ -90,7 +103,9 @@ export function withOptions(current: Partial<CurrentOptions>, changes: Partial<C
     ? available.map((each) => defineChartType(each))
     : available;
   const twice = known.find(({ id }, i) => known.findIndex((each) => each.id === id) < i);
-  if (twice) throw new RangeError(`Chart type "${twice.id}" is in "available" twice`);
+  if (twice) {
+    throw new RangeError(`Chart type "${twice.id}" is in "available" twice`);
+  }
   return { available: known, onChange, controls, place, color, lineWidth };
 }
 
@@ -99,8 +114,9 @@ export function withOptions(current: Partial<CurrentOptions>, changes: Partial<C
  * does not ask what is available: that can change, and the choice stays.
  */
 export function readChoice(value: unknown): TypeChoice {
-  if (!isObject(value) || typeof (value as Partial<TypeChoice>).id !== 'string')
+  if (!isObject(value) || typeof (value as Partial<TypeChoice>).id !== 'string') {
     throw new TypeError('needs the id of a chart type');
+  }
   return value as TypeChoice;
 }
 
@@ -111,14 +127,18 @@ export function startingChoice(
 ): { readonly choice: TypeChoice; readonly flaw: Error | null } {
   const first = { id: available[0]!.id };
   try {
-    if (initial === undefined) return { choice: first, flaw: null };
+    if (initial === undefined) {
+      return { choice: first, flaw: null };
+    }
     const { id, level }: TypeChoice = typeof initial === 'string' ? { id: initial } : readChoice(initial);
     const type = available.find((each) => each.id === id);
     // It stays the choice: the chart shows it as soon as a list has it.
     const missing = () => new RangeError(`chartType: "${id}" is not available, so the chart starts with "${first.id}"`);
     const flaw = type ? null : missing();
     // A type can stop needing a price.
-    if (level === undefined || (type && !type.level)) return { choice: { id }, flaw };
+    if (level === undefined || (type && !type.level)) {
+      return { choice: { id }, flaw };
+    }
     try {
       return { choice: { id, level: readLevel(level) }, flaw };
     } catch (cause) {

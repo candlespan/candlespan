@@ -65,7 +65,9 @@ export function plainField(
   let count = 0;
   const number = () => {
     const now = element.value.split('\n').length;
-    if (now !== count) numbers.textContent = Array.from({ length: (count = now) }, (_, line) => line + 1).join('\n');
+    if (now !== count) {
+      numbers.textContent = Array.from({ length: (count = now) }, (_, line) => line + 1).join('\n');
+    }
   };
   const tell = () => {
     number();
@@ -74,21 +76,30 @@ export function plainField(
   element.addEventListener('input', tell);
   element.addEventListener('scroll', () => (beside.style.transform = `translateY(${-element.scrollTop}px)`));
   element.addEventListener('beforeinput', (event) => {
-    if (event.inputType !== 'insertLineBreak') return;
+    if (event.inputType !== 'insertLineBreak') {
+      return;
+    }
     const before = element.value.slice(0, element.selectionStart);
     const [indent] = /^[ \t]*/.exec(before.slice(before.lastIndexOf('\n') + 1))!;
     // A phone has no Tab.
-    if (document.execCommand('insertText', false, `\n${indent}${/[({[]\s*$/.test(before) ? '  ' : ''}`))
+    if (document.execCommand('insertText', false, `\n${indent}${/[({[]\s*$/.test(before) ? '  ' : ''}`)) {
       event.preventDefault();
+    }
   });
   element.addEventListener('keydown', (event) => {
-    if (letterOf(event) !== 's' || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+    if (letterOf(event) !== 's' || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) {
+      return;
+    }
     event.preventDefault();
-    if (!event.repeat) save(textId, element.value);
+    if (!event.repeat) {
+      save(textId, element.value);
+    }
   });
   /** Takes the place of what is selected. This is the one way to write into the field that its undo knows of. */
   const write = (text: string) => {
-    if (document.execCommand('insertText', false, text)) return;
+    if (document.execCommand('insertText', false, text)) {
+      return;
+    }
     element.setRangeText(text, element.selectionStart, element.selectionEnd, 'end');
     tell();
   };
@@ -105,7 +116,7 @@ export function plainField(
     },
     mark(marks) {
       bands.replaceChildren();
-      for (const line of new Set(marks.map((each) => each.line)))
+      for (const line of new Set(marks.map((each) => each.line))) {
         shielded(bands, 'div', {
           display: 'block',
           position: 'absolute',
@@ -116,6 +127,7 @@ export function plainField(
           background: 'var(--candlespan-destructive)',
           opacity: '0.2',
         });
+      }
     },
     goTo(line, column) {
       const lines = element.value.split('\n');

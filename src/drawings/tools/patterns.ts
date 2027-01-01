@@ -16,10 +16,16 @@ function joined(
 ): Shape[] {
   const shapes: Shape[] = [];
   points.forEach(([x, y], i) => {
-    if (!isSet(points, i)) return;
-    if (i > 0) shapes.push({ line: [points[i - 1]!, points[i]!], color, width, dashed: style === 'dashed' });
+    if (!isSet(points, i)) {
+      return;
+    }
+    if (i > 0) {
+      shapes.push({ line: [points[i - 1]!, points[i]!], color, width, dashed: style === 'dashed' });
+    }
     const text = labels[i];
-    if (!text) return;
+    if (!text) {
+      return;
+    }
     // Stand on the side away from the average height of the neighbors.
     const before = points[i - 1]?.[1] ?? y;
     const after = points[i + 1]?.[1] ?? y;
@@ -36,25 +42,32 @@ export const xabcd = /* @__PURE__ */ defineDrawing({
   icon: 'M2 19L7 4L12 14L17 7L22 20L12 14L2 19',
   points: 5,
   inputs: INPUTS,
-  shapes({ points, prices, inputs }) {
+  shapes({ points, prices, inputs, number }) {
     const { color } = inputs;
     const [x, a, b, c, d] = points;
     const [px, pa, pb, pc, pd] = prices;
     const shapes = joined(points, inputs, ['X', 'A', 'B', 'C', 'D']);
-    if (isSet(points, 2)) shapes.push({ fill: [x, a, b], color, opacity: 0.1, outline: false });
-    if (isSet(points, 4)) shapes.push({ fill: [b, c, d], color, opacity: 0.1, outline: false });
+    if (isSet(points, 2)) {
+      shapes.push({ fill: [x, a, b], color, opacity: 0.1, outline: false });
+    }
+    if (isSet(points, 4)) {
+      shapes.push({ fill: [b, c, d], color, opacity: 0.1, outline: false });
+    }
     function ratio(from: Px, end: number, move: number, base: number) {
-      if (!isSet(points, end)) return;
+      if (!isSet(points, end)) {
+        return;
+      }
       const to = points[end]!;
       shapes.push({ line: [from, to], color, width: 1, dashed: true });
       const value = Math.abs(move / base);
-      if (Number.isFinite(value))
+      if (Number.isFinite(value)) {
         shapes.push({
-          text: value.toFixed(3),
+          text: number(value, 3),
           at: [from[0] / 2 + to[0] / 2, from[1] / 2 + to[1] / 2],
           color,
           align: 'center',
         });
+      }
     }
     ratio(x, 2, pb - pa, pa - px);
     ratio(a, 3, pc - pb, pb - pa);
@@ -79,7 +92,9 @@ export const headAndShoulders = /* @__PURE__ */ defineDrawing({
       const slope = (top - y) / (other - x);
       const at = (left: number): Px => [left, y + (left - x) * slope];
       const line = [at(points[0][0]), at(points[6][0])] as const;
-      if (line.every((point) => Number.isFinite(point[1]))) shapes.push({ line, color: inputs.color, dashed: true });
+      if (line.every((point) => Number.isFinite(point[1]))) {
+        shapes.push({ line, color: inputs.color, dashed: true });
+      }
     }
     return shapes;
   },

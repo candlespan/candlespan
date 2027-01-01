@@ -24,16 +24,22 @@ test('hello, ready, and two averages over 50 bars', async ({ page }) => {
   const { values, closes } = await page.evaluate(async (code) => {
     const { start, run, bars } = window.sandboxHost;
     const started = await start(code);
-    if (!('ready' in started)) throw new Error(JSON.stringify(started));
+    if (!('ready' in started)) {
+      throw new Error(JSON.stringify(started));
+    }
     const fifty = bars(50);
     const ran = await run(started.worker, fifty, { inputs: { length: 5 } });
-    if (!('values' in ran)) throw new Error(JSON.stringify(ran));
+    if (!('values' in ran)) {
+      throw new Error(JSON.stringify(ran));
+    }
     return { values: ran.values, closes: fifty.map(({ close }) => close) };
   }, AVERAGES);
   expect([values.quick!.length, values.calm!.length]).toEqual([50, 50]);
   expect(values.quick!.slice(0, 4)).toEqual([null, null, null, null]);
   const mean = (list: number[]) => list.reduce((sum, value) => sum + value) / list.length;
-  for (const i of [4, 20, 49]) expect(values.quick![i]).toBeCloseTo(mean(closes.slice(i - 4, i + 1)), 9);
+  for (const i of [4, 20, 49]) {
+    expect(values.quick![i]).toBeCloseTo(mean(closes.slice(i - 4, i + 1)), 9);
+  }
 });
 
 test('the first answer over 50,000 bars, then 20 prices with one bar each: as one run over all of them', async ({
@@ -45,11 +51,15 @@ test('the first answer over 50,000 bars, then 20 prices with one bar each: as on
     const all = bars(50_000);
     const valuesOf = async (worker: number, options: object) => {
       const ran = await run(worker, all, { inputs: { length: 20 }, ...options });
-      if (!('values' in ran)) throw new Error(JSON.stringify(ran));
+      if (!('values' in ran)) {
+        throw new Error(JSON.stringify(ran));
+      }
       return ran.values;
     };
     const [one, fresh] = [await start(code), await start(code)];
-    if (!('ready' in one) || !('ready' in fresh)) throw new Error('not ready');
+    if (!('ready' in one) || !('ready' in fresh)) {
+      throw new Error('not ready');
+    }
     const first = await valuesOf(one.worker, {});
     let last: Record<string, (number | null)[]> = {};
     for (let i = 1; i <= 20; i++) {
@@ -78,7 +88,9 @@ test('every function of the library gives the stored answers, bit by bit', async
       },
       { code, bars },
     );
-    if (!('values' in ran)) throw new Error(JSON.stringify(ran));
+    if (!('values' in ran)) {
+      throw new Error(JSON.stringify(ran));
+    }
     expect(firstOther(values, ran.values)).toBeNull();
   }
 });
@@ -116,10 +128,14 @@ exports.default = script({
       },
       { code, bars },
     );
-    if (!('values' in ran)) throw new Error(JSON.stringify(ran));
+    if (!('values' in ran)) {
+      throw new Error(JSON.stringify(ran));
+    }
     const calendar = calendarOf('America/New_York', '1m');
     const right = bars.map(({ time }, i) => calendar(time, bars[i - 1]?.time ?? NaN));
-    for (const name of names) expect(ran.values[name]).toEqual(right.map((each) => Number(each[name])));
+    for (const name of names) {
+      expect(ran.values[name]).toEqual(right.map((each) => Number(each[name])));
+    }
     expect(ran.values.date).toEqual(right.map(({ date }) => Number(date.replaceAll('-', ''))));
     expect(ran.values.hour!.slice(3, 17)).toEqual([23, 0, 0, 0, 0, 1, 1, 1, 1, 3, 3, 3, 3, 4]);
     expect(new Set(ran.values.names)).toEqual(new Set([0]));
@@ -169,10 +185,14 @@ test('a loop is ended, and the console of Chrome stays empty', async ({ page, br
     const { start, run, bars } = window.sandboxHost;
     await start('let a = [');
     const started = await start('exports.default = { plots: { a: {} }, start() { for (;;) {} } }');
-    if (!('ready' in started)) throw new Error('not ready');
+    if (!('ready' in started)) {
+      throw new Error('not ready');
+    }
     return [started.worker, await run(started.worker, bars(5), { limit: 300 })];
   });
   expect(ran[1]).toEqual({ ended: ran[0] });
   // Firefox tells of each text that did not become code, and WebKit of each program that it cannot read.
-  if (browserName === 'chromium') expect(lines.filter((line) => !line.includes('[vite]'))).toEqual([]);
+  if (browserName === 'chromium') {
+    expect(lines.filter((line) => !line.includes('[vite]'))).toEqual([]);
+  }
 });

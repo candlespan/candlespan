@@ -52,7 +52,9 @@ export function showSymbols(
   let theme!: Theme;
   let colors = new Map<string, string>(); // as they can be seen on the background, by those that were given
   chart.watch((state) => {
-    if (state.theme === theme) return;
+    if (state.theme === theme) {
+      return;
+    }
     ({ theme } = state);
     colors = new Map();
   });
@@ -72,7 +74,9 @@ export function showSymbols(
   const feedOf = ({ datafeed }: ComparedItem) => (datafeed === undefined ? undefined : settings().datafeeds[datafeed]);
 
   const actionsOf = ({ item, symbol }: Shown): LegendRow['actions'] => {
-    if (!hasMenu()) return undefined;
+    if (!hasMenu()) {
+      return undefined;
+    }
     const name = { symbol: nameOf(item) };
     const again = { icon: 'again', label: text('Try again: {symbol}', name), run: () => symbol?.reload() } as const;
     const off = { icon: 'remove', label: text('Remove {symbol}', name), run: () => remove(item) } as const;
@@ -132,7 +136,9 @@ export function showSymbols(
       },
       renew() {
         const next = feedOf(item);
-        if (!symbol || !next || next === feed) return;
+        if (!symbol || !next || next === feed) {
+          return;
+        }
         feed = next;
         symbol.reload(next);
       },
@@ -144,21 +150,31 @@ export function showSymbols(
     const { items } = list;
     const left = shown.filter((own) => items.some((item) => isSame(own.item, item)));
     const gone = shown.filter((own) => !left.includes(own));
-    for (const own of gone) own.takeOff();
+    for (const own of gone) {
+      own.takeOff();
+    }
     const next = items.map((item) => left.find((own) => isSame(own.item, item)) ?? make(item));
     // Since when the percentages count can depend on the order, so what stands behind a change is put on again.
     const first = next.findIndex(
       (own, i) => own !== left[i] || own.item.pane !== items[i]!.pane || own.item.hidden !== items[i]!.hidden,
     );
     const behind = first < 0 ? next.length : first;
-    for (const own of left.slice(behind)) own.takeOff();
+    for (const own of left.slice(behind)) {
+      own.takeOff();
+    }
     shown = next;
     next.forEach((own, i) => void (own.item = items[i]!));
-    for (const own of next.slice(behind)) own.putOn();
+    for (const own of next.slice(behind)) {
+      own.putOn();
+    }
     chart.redraw();
     // Last: it runs code of the datafeeds.
-    for (const { symbol } of gone) symbol?.remove();
-    for (const own of next) own.renew();
+    for (const { symbol } of gone) {
+      symbol?.remove();
+    }
+    for (const own of next) {
+      own.renew();
+    }
   };
 
   let isShowing = false;
@@ -168,7 +184,9 @@ export function showSymbols(
     /** A datafeed that hears of an end may change the list again: that is shown after this one, or the older list would win. */
     follow() {
       isStale = true;
-      if (isShowing) return;
+      if (isShowing) {
+        return;
+      }
       isShowing = true;
       try {
         while (isStale) {

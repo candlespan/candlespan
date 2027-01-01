@@ -52,7 +52,9 @@ describe('each cause: the error, one report for 20 runs, the answer, the status'
     const before = Array.from({ length: 10 }, (_, i) => run({ id: `script:${i % 2}` }));
     fail(setup);
     const after = Array.from({ length: 10 }, () => run());
-    for (const { answer } of [...before, ...after]) expect(await answer()).toEqual(NOT_AVAILABLE);
+    for (const { answer } of [...before, ...after]) {
+      expect(await answer()).toEqual(NOT_AVAILABLE);
+    }
     expect(errors()).toEqual([error]);
     expect([runs.status, statuses.at(-1), frames.opened.length, clock.waiting]).toEqual([
       'unavailable',
@@ -211,8 +213,11 @@ describe('too slow, and the row had given up before', () => {
     clock.advance(500);
     abort.abort(new Error('No answer within 60 s'));
     clock.advance(500);
-    if (confirms) frame().confirm(1);
-    else clock.advance(2000);
+    if (confirms) {
+      frame().confirm(1);
+    } else {
+      clock.advance(2000);
+    }
     return setup;
   }
 
@@ -344,10 +349,14 @@ test('garbage from the iframe: nothing changes', async () => {
     { is: 'ended', worker: 7 },
     { is: 'unreadable', worker: 7 },
   ];
-  for (const each of garbage) frame().say(each);
+  for (const each of garbage) {
+    frame().say(each);
+  }
   expect(runs.status).toBe('starting');
   frame().hello();
-  for (const each of garbage) frame().say(each);
+  for (const each of garbage) {
+    frame().say(each);
+  }
   expect([runs.status, await answer(), frames.opened.length, errors()]).toEqual(['ready', NEVER, 1, []]);
   frame().say({ is: 'unreadable', worker: 1, problem: 'a text' });
   expect(await answer()).toMatchObject({ type: 'problem', line: null });

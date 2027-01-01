@@ -63,7 +63,9 @@ test('when the datafeed does not have the bars of then, it stays unknown', async
 test('a question that failed is asked again after 15 seconds', async () => {
   let isDown = true;
   const { since, asked, clock } = setup(102, 25, async () => {
-    if (isDown) throw new Error('down');
+    if (isDown) {
+      throw new Error('down');
+    }
     return [19, 20, 21].map((day) => bar(day * DAY, 102));
   });
   since();

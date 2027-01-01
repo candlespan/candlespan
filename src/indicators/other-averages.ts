@@ -105,9 +105,13 @@ export const alma = /* @__PURE__ */ defineLive(
       const all = weights.reduce((sum, weight) => sum + weight, 0);
       return {
         value: bars.map((_, i) => {
-          if (i < length - 1) return NaN;
+          if (i < length - 1) {
+            return NaN;
+          }
           let sum = 0;
-          for (let place = 0; place < length; place++) sum += weights[place]! * bars[i - length + 1 + place]!.close;
+          for (let place = 0; place < length; place++) {
+            sum += weights[place]! * bars[i - length + 1 + place]!.close;
+          }
           return sum / all;
         }),
       };
@@ -118,9 +122,15 @@ export const alma = /* @__PURE__ */ defineLive(
 
 /** What a form offers as a source, from the prices of a bar. */
 function priceOf({ open, high, low, close }: Bar, source: PriceName): number {
-  if (source === 'median') return (high + low) / 2;
-  if (source === 'typical') return (high + low + close) / 3;
-  if (source === 'mean') return (open + high + low + close) / 4;
+  if (source === 'median') {
+    return (high + low) / 2;
+  }
+  if (source === 'typical') {
+    return (high + low + close) / 3;
+  }
+  if (source === 'mean') {
+    return (open + high + low + close) / 4;
+  }
   return { open, high, low, close }[source];
 }
 

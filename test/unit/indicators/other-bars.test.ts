@@ -266,7 +266,9 @@ describe('a value is over when no bar can change it any more', () => {
     for (const name of ['a', 'b']) {
       api.watchValues(api.active[0]!, ({ closed }) => {
         heard.push(`${name} ${chart.fake.state.current.symbol}`);
-        if (closed) chart.fake.state.set({ ...chart.fake.state.current, symbol: 'MSFT' });
+        if (closed) {
+          chart.fake.state.set({ ...chart.fake.state.current, symbol: 'MSFT' });
+        }
       });
     }
     give(minutes(1, 2, 3));
@@ -385,7 +387,9 @@ describe('what stays loaded', () => {
       calculate(bars, _, { barsOf }) {
         const { close } = bars.at(-1)!;
         barsOf!(otherSymbols, `S${close}`);
-        if (close > 1) throw new Error('bad calculation');
+        if (close > 1) {
+          throw new Error('bad calculation');
+        }
         return { value: bars.map((each) => each.close) };
       },
     });
@@ -409,7 +413,9 @@ describe('what stays loaded', () => {
     draw();
     await vi.advanceTimersByTimeAsync(0);
     const [x, y] = chart.fake.loaded;
-    for (const { symbol } of [x!, y!]) Object.assign(symbol, { bars, status: 'ready' });
+    for (const { symbol } of [x!, y!]) {
+      Object.assign(symbol, { bars, status: 'ready' });
+    }
     chart.data.tellAgain(x!.owner.layers());
     draw();
     calculate.mockClear();

@@ -12,9 +12,17 @@ function placesOf(values: Values, length: number, isBeyond: (value: number, othe
     // Only once it has left the window all of it is looked at again.
     if (at < first) {
       at = Math.max(first, 0);
-      for (let each = at + 1; each <= i; each++) if (!isBeyond(values[at]!, values[each]!)) at = each;
-    } else if (!isBeyond(values[at]!, values[i]!)) at = i;
-    if (first >= 0) result[i] = at;
+      for (let each = at + 1; each <= i; each++) {
+        if (!isBeyond(values[at]!, values[each]!)) {
+          at = each;
+        }
+      }
+    } else if (!isBeyond(values[at]!, values[i]!)) {
+      at = i;
+    }
+    if (first >= 0) {
+      result[i] = at;
+    }
   }
   return result;
 }
@@ -43,9 +51,13 @@ export function middleOf(bars: readonly Bar[], length: number): number[] {
 /** The standard deviation of the whole window, and not an estimate for more than it: divided by `length`. `means` are its averages. */
 export function deviation(values: Values, length: number, means: Values): number[] {
   return means.map((mean, i) => {
-    if (Number.isNaN(mean)) return NaN;
+    if (Number.isNaN(mean)) {
+      return NaN;
+    }
     let sum = 0;
-    for (let each = i - length + 1; each <= i; each++) sum += (values[each]! - mean) ** 2;
+    for (let each = i - length + 1; each <= i; each++) {
+      sum += (values[each]! - mean) ** 2;
+    }
     return Math.sqrt(sum / length);
   });
 }
@@ -54,9 +66,13 @@ export function deviation(values: Values, length: number, means: Values): number
 export function weightedAverage(values: Values, length: number): number[] {
   const weights = (length * (length + 1)) / 2;
   return values.map((_, i) => {
-    if (i < length - 1) return NaN;
+    if (i < length - 1) {
+      return NaN;
+    }
     let sum = 0;
-    for (let weight = 1; weight <= length; weight++) sum += weight * values[i - length + weight]!;
+    for (let weight = 1; weight <= length; weight++) {
+      sum += weight * values[i - length + weight]!;
+    }
     return sum / weights;
   });
 }

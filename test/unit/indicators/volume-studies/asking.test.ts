@@ -141,7 +141,9 @@ test('what has no room at all stays an estimate, and is not asked for again and 
   const { want, pass, known, asked } = detailsOf(answers(bars));
   want(bars);
   await pass(150);
-  for (let i = 0; i < 30; i++) await pass(9000);
+  for (let i = 0; i < 30; i++) {
+    await pass(9000);
+  }
   expect([known(bars), asked().length]).toEqual([400, 1]);
 });
 
@@ -149,8 +151,12 @@ test('a source that fails, works and fails again is told twice, and a late answe
   let turn = 0;
   const bars = barsOf(3);
   const { want, pass, reports } = detailsOf((request) => {
-    if (++turn === 1) return new Promise(() => {});
-    if (turn === 3) throw new Error('away');
+    if (++turn === 1) {
+      return new Promise(() => {});
+    }
+    if (turn === 3) {
+      throw new Error('away');
+    }
     return answers(bars)(request);
   });
   want(bars, [{ from: 0, to: 0 }]);

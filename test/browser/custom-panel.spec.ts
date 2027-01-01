@@ -105,7 +105,9 @@ test('fail: an error that comes later, or while it is made, ends the content in 
         window.told.push('made');
         chart.onCleanup(() => window.told.push('cleaned'));
         Object.assign(window, { later: () => chart.fail(new Error('late')) });
-        if (window.fails) chart.fail(new Error('at once'));
+        if (window.fails) {
+          chart.fail(new Error('at once'));
+        }
         element.append('fine');
       },
     });
@@ -207,7 +209,9 @@ test('Escape in a dialog or a popover of the content closes that alone, and the 
     await page.evaluate((kind) => {
       const inner = window.current.element.appendChild(document.createElement(kind === 'dialog' ? 'dialog' : 'div'));
       inner.append(Object.assign(document.createElement('input'), { id: kind }));
-      if (inner instanceof HTMLDialogElement) return inner.showModal();
+      if (inner instanceof HTMLDialogElement) {
+        return inner.showModal();
+      }
       inner.popover = 'auto';
       inner.showPopover();
     }, kind);

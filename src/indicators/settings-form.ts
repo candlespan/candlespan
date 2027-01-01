@@ -100,7 +100,9 @@ export function openSettings(
       const checked = checkInputs(indicator, values, reasonOf);
       return 'errors' in checked ? checked.errors : {};
     } catch (cause) {
-      if (!isBroken) on.report(cause);
+      if (!isBroken) {
+        on.report(cause);
+      }
       isBroken = true;
       return { '': text('{module}: error', { module: text(indicator.name) }) };
     }
@@ -112,11 +114,25 @@ export function openSettings(
    */
   const read = (): { next: InputValues; reasons: Record<string, string> } => {
     const values = { ...before };
-    for (const field of fields) if (typed.has(field.name)) values[field.name] = field.read();
+    for (const field of fields) {
+      if (typed.has(field.name)) {
+        values[field.name] = field.read();
+      }
+    }
     let { '': rule, ...reasons } = check(values);
-    for (const name of Object.keys(reasons)) values[name] = before[name]!;
+    for (const field of fields) {
+      const doubt = typed.has(field.name) ? field.doubt(text, locale) : null;
+      if (doubt !== null) {
+        reasons[field.name] = doubt;
+      }
+    }
+    for (const name of Object.keys(reasons)) {
+      values[name] = before[name]!;
+    }
     // It is only asked when every value fits on its own.
-    if (Object.keys(reasons).length) rule = check(values)[''];
+    if (Object.keys(reasons).length) {
+      rule = check(values)[''];
+    }
     if (rule === undefined) {
       isBroken = false;
       return { next: values, reasons };
@@ -124,7 +140,11 @@ export function openSettings(
     // A rule that is broken holds back what was typed earlier, and what was typed now only if it does not fit without that.
     const alone = { ...before, [last]: values[last]! };
     const next = '' in check(alone) ? before : alone;
-    for (const name of typed) if (values[name] !== next[name]) reasons[name] = rule;
+    for (const name of typed) {
+      if (values[name] !== next[name]) {
+        reasons[name] = rule;
+      }
+    }
     return { next, reasons };
   };
 
@@ -134,10 +154,14 @@ export function openSettings(
     if (problem !== null && !Object.keys(reasons).length) {
       const numbers = fields.filter(({ input }) => input.type !== 'color');
       const at = numbers.find(({ name }) => name === last) ?? numbers[0] ?? fields[0];
-      if (at) reasons[at.name] = problem;
+      if (at) {
+        reasons[at.name] = problem;
+      }
     }
     for (const field of fields) {
-      if (!typed.has(field.name)) field.show(current[field.name]!, locale);
+      if (!typed.has(field.name)) {
+        field.show(current[field.name]!, locale);
+      }
       field.explain(ownValue(reasons, field.name) as string | undefined);
     }
   };
@@ -147,7 +171,11 @@ export function openSettings(
     // The page limited what was just sent: a text that is refused later still goes back to what was there before it.
     const began = sent && { ...current, [last]: before[last]! };
     before = began && !Object.keys(check(began)).length ? began : current;
-    for (const { name, control } of fields) if (!(name in kept) && focusedIn(control) !== control) typed.delete(name);
+    for (const { name, control } of fields) {
+      if (!(name in kept) && focusedIn(control) !== control) {
+        typed.delete(name);
+      }
+    }
     refresh();
   };
 
@@ -167,7 +195,9 @@ export function openSettings(
   };
 
   const close = () => {
-    if (isClosed) return;
+    if (isClosed) {
+      return;
+    }
     isClosed = true;
     on.close(dialog.contains(focusedIn(dialog)));
     dialog.remove();
@@ -177,7 +207,9 @@ export function openSettings(
     // On a touch screen a field would open the keyboard, over the chart.
     const first = touch ? undefined : fields[0]?.control;
     (first ?? dialog).focus();
-    if (first instanceof HTMLInputElement) first.select();
+    if (first instanceof HTMLInputElement) {
+      first.select();
+    }
     // In Safari `select` stops the page on its way to the field.
     dialog.scrollIntoView({ block: 'nearest' });
   };
@@ -189,8 +221,12 @@ export function openSettings(
   dialog.addEventListener('keydown', (event) => {
     const { key, repeat, target } = event;
     // It would submit a form of the page around the chart, and a held one would press one button after the other.
-    if (key === 'Enter' && (repeat || (target as HTMLElement).matches('input[type=text]'))) event.preventDefault();
-    if (key !== 'Escape' || isOfInputMethod(event)) return;
+    if (key === 'Enter' && (repeat || (target as HTMLElement).matches('input[type=text]'))) {
+      event.preventDefault();
+    }
+    if (key !== 'Escape' || isOfInputMethod(event)) {
+      return;
+    }
     // Not for the page: the same Escape could close the dialog that the chart is in.
     event.preventDefault();
     event.stopPropagation();
@@ -202,16 +238,22 @@ export function openSettings(
     speak(language) {
       ({ locale } = language);
       setText(title, text(indicator.name));
-      for (const field of fields) field.speak(text);
+      for (const field of fields) {
+        field.speak(text);
+      }
       setText(resetButton, text('Reset'));
       nameButton(closeButton, text('Close'));
       refresh();
     },
     setInputs(inputs) {
-      if (inputs === current) return;
+      if (inputs === current) {
+        return;
+      }
       current = inputs;
       // Somebody else changed it: what is held back here was typed for other values.
-      if (fields.some(({ name }) => inputs[name] !== sent?.[name])) settle({});
+      if (fields.some(({ name }) => inputs[name] !== sent?.[name])) {
+        settle({});
+      }
     },
     say(next) {
       problem = next;

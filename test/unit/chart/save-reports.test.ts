@@ -44,7 +44,9 @@ async function setup({
     does: (next: OnSave | undefined) => void (run = next),
     /** What the keeper does for a `set`. */
     set(text: SavedChart, counted?: object) {
-      if (counted) saves.changing('layout', 'indicators', { active: counted });
+      if (counted) {
+        saves.changing('layout', 'indicators', { active: counted });
+      }
       chart.text = text;
       saves.changed();
     },

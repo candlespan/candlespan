@@ -148,13 +148,16 @@ export function openEditor(
   view.addCommand(KeyMod.CtrlCmd | KeyCode.KeyS, () => tell({ type: 'save', textId, text: textOf() }));
   // Tab indents, so somebody without a mouse needs another way out: Escape, and then Tab.
   view.onKeyDown(({ keyCode }) => {
-    if (keyCode !== KeyCode.Tab && keyCode !== KeyCode.Shift)
+    if (keyCode !== KeyCode.Tab && keyCode !== KeyCode.Shift) {
       view.updateOptions({ tabFocusMode: keyCode === KeyCode.Escape });
+    }
   });
   view.onDidBlurEditorText(() => view.updateOptions({ tabFocusMode: false }));
   editor.onDidChangeMarkers((changed) => {
     const model = view.getModel();
-    if (!model || !changed.some((uri) => String(uri) === String(model.uri))) return;
+    if (!model || !changed.some((uri) => String(uri) === String(model.uri))) {
+      return;
+    }
     const found = editor
       .getModelMarkers({ resource: model.uri })
       .filter(({ owner, severity }) => owner !== RUN && severity === MarkerSeverity.Error);
@@ -166,14 +169,18 @@ export function openEditor(
     }));
     // Our own marks of a run come through here too.
     const now = JSON.stringify(marks);
-    if (now === checked) return;
+    if (now === checked) {
+      return;
+    }
     checked = now;
     tell({ type: 'checked', textId, marks });
   });
 
   const mark = (marks: readonly Mark[]) => {
     const model = view.getModel();
-    if (!model) return;
+    if (!model) {
+      return;
+    }
     const lines = model.getLineCount();
     editor.setModelMarkers(
       model,
@@ -193,7 +200,9 @@ export function openEditor(
 
   /** The page has given it to the frame. By now the trader can have opened a menu, which would close if the text took it back. */
   const focus = () => {
-    if (document.hasFocus()) view.focus();
+    if (document.hasFocus()) {
+      view.focus();
+    }
   };
 
   return (message) => {
@@ -222,7 +231,9 @@ export function openEditor(
       }
       case 'insert': {
         const [model, selection] = [view.getModel(), view.getSelection()];
-        if (!model || !selection) return;
+        if (!model || !selection) {
+          return;
+        }
         const { also } = message;
         const place = also && model.getPositionAt(also.at);
         view.pushUndoStop();

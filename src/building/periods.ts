@@ -24,7 +24,9 @@ export function periodStart(time: number, target: Interval, calendar: SessionCal
     return Date.UTC(date.getUTCFullYear(), date.getUTCMonth() - (month % count));
   }
   const session = calendar?.find(time);
-  if (session && unit === 'D') return session.day;
+  if (session && unit === 'D') {
+    return session.day;
+  }
   return session ? clockStart(time, intervalMs(target), session.clock, calendar!.timezone) : null;
 }
 
@@ -37,7 +39,9 @@ function clockStart(time: number, step: number, sessionClock: number, timezone: 
   const clock = toZoned(time, timezone);
   const boundary = sessionClock + Math.floor((clock - sessionClock) / step) * step;
   const start = time - (clock - boundary);
-  if (toZoned(start, timezone) === boundary) return start;
+  if (toZoned(start, timezone) === boundary) {
+    return start;
+  }
   // The clock changed after the start. Go back by quarters to a time that shows it, or to the jump that skipped it.
   const quarter = Math.floor(time / QUARTER) * QUARTER;
   return boundary > toZoned(quarter - 1, timezone) ? quarter : clockStart(quarter - 1, step, sessionClock, timezone);

@@ -62,7 +62,9 @@ const withLine = (count: number, y: number, left = 0) => {
 
 test('a layer that paints columns or a line for every bar passes', () => {
   const columns = layerOf('Volume', (painter) => {
-    for (let i = 0; i < 100; i++) painter.rect(i, 40, 1, 10, 'red');
+    for (let i = 0; i < 100; i++) {
+      painter.rect(i, 40, 1, 10, 'red');
+    }
   });
   expect(() => checkLayers(chartWith([columns, withLine(96, 10)]), { Volume: 1, 'SMA 20': 1 })).not.toThrow();
 });
@@ -83,7 +85,9 @@ test.each([
 test('a layer does not pass without one of its plots', () => {
   const macd = (...heights: number[]) =>
     layerOf('MACD', (painter) => {
-      for (const y of heights) painter.line(Array.from({ length: 100 }, (_, i) => [i, y]).flat(), 1, 'red');
+      for (const y of heights) {
+        painter.line(Array.from({ length: 100 }, (_, i) => [i, y]).flat(), 1, 'red');
+      }
     });
   expect(() => checkLayers(chartWith([macd(10, 20, 30)]), { MACD: 3 })).not.toThrow();
   expect(() => checkLayers(chartWith([macd(10, 20)]), { MACD: 3 })).toThrow('MACD painted 200 of 300 values');

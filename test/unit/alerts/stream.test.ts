@@ -57,8 +57,12 @@ async function setup({
       async getBars(request, signal) {
         signals.push(signal);
         feed.asked.push({ ...request, symbol: request.symbol === found });
-        if (feed.isDown) throw new Error('down');
-        if (feed.isSilent) return new Promise<never>(() => {});
+        if (feed.isDown) {
+          throw new Error('down');
+        }
+        if (feed.isSilent) {
+          return new Promise<never>(() => {});
+        }
         return feed.history;
       },
       subscribeBars(request, handlers) {
@@ -84,7 +88,9 @@ async function setup({
   const pass = async (milliseconds: number) => (clock.advance(milliseconds), settle());
   await pass(0);
   const send = async (...bars: Bar[]) => {
-    for (const each of bars) feed.handlers.at(-1)!.onBar(each);
+    for (const each of bars) {
+      feed.handlers.at(-1)!.onBar(each);
+    }
     await settle();
   };
   const sleep = (milliseconds: number) => void (ahead += milliseconds);
@@ -350,7 +356,9 @@ test('a subscription that has failed says nothing about the next one, whatever i
   let isBroken = true;
   const { feed, pass, send, prices } = await setup({
     subscribed() {
-      if (isBroken) throw new Error('the socket is not open yet');
+      if (isBroken) {
+        throw new Error('the socket is not open yet');
+      }
     },
   });
   isBroken = false;

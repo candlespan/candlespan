@@ -63,14 +63,20 @@ test('held: a price, a reload and remove change nothing before letGo', async () 
     const { feed, symbol } = await loaded(range(1, 2));
     const { bars } = symbol;
     symbol.hold();
-    if (act === 'price') feed.emit(bar(3));
-    else symbol[act]();
+    if (act === 'price') {
+      feed.emit(bar(3));
+    } else {
+      symbol[act]();
+    }
     expect(symbol).toMatchObject({ status: 'ready', live: true, missing: null });
     expect(symbol.bars).toBe(bars);
     expect(symbol.reaches(1)).toBe(true);
     symbol.letGo();
-    if (act === 'price') expect(symbol.bars).toHaveLength(3);
-    else expect(symbol.live).toBe(false);
+    if (act === 'price') {
+      expect(symbol.bars).toHaveLength(3);
+    } else {
+      expect(symbol.live).toBe(false);
+    }
   }
 });
 

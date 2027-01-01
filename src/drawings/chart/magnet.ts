@@ -23,7 +23,9 @@ export const aimOf = ({ x, y, shift, ctrl, touch }: PointerAt, isOn: boolean): A
 /** The open, high, low or close of this bar that is nearest to `y`. Null: none is near, or there is no bar. */
 export function heldPrice(index: number, { y, magnet }: Pick<Aim, 'y' | 'magnet'>, frame: Frame): number | null {
   const bar = frame.bars[index];
-  if (!bar || !magnet) return null;
+  if (!bar || !magnet) {
+    return null;
+  }
   const away = (price: number) => Math.abs(frame.y(price) - y);
   const [nearest] = [bar.close, bar.open, bar.high, bar.low].sort((a, b) => away(a) - away(b));
   return away(nearest!) <= magnet ? nearest! : null;

@@ -37,7 +37,9 @@ const find = (t: Loaded, minute: number) => t.loader.bars.find(({ time }) => tim
 
 test('a correction during an outage stays after another reconnect, when the page does not go back to it', async () => {
   const t = await loaded(range(1, 10));
-  for (let i = 10; i <= 200; i++) t.feed.emit(at(i));
+  for (let i = 10; i <= 200; i++) {
+    t.feed.emit(at(i));
+  }
   t.feed.getBars = down;
   t.feed.reconnect();
   t.feed.emit(at(201));
@@ -55,7 +57,9 @@ test('a corrected bar that no page has yet stays corrected after another reconne
   const t = await loaded(range(1, 10));
   t.feed.getBars = down;
   t.feed.reconnect();
-  for (const each of [at(11), at(12)]) t.feed.emit(each);
+  for (const each of [at(11), at(12)]) {
+    t.feed.emit(each);
+  }
   await tick(3);
   t.feed.emit(at(11, 999, true));
   t.feed.disconnect();
@@ -69,10 +73,14 @@ test('a corrected bar that no page has yet stays corrected after another reconne
 /** The history is down, and meanwhile the bar of minute 11 is corrected. */
 async function correctedWhileDown(): Promise<Loaded> {
   const t = await loaded(range(1, 10));
-  for (const minute of [10, 11, 12]) t.feed.emit(at(minute));
+  for (const minute of [10, 11, 12]) {
+    t.feed.emit(at(minute));
+  }
   t.feed.getBars = down;
   t.feed.reconnect();
-  for (const each of [at(10), at(12), at(11, 500)]) t.feed.emit(each);
+  for (const each of [at(10), at(12), at(11, 500)]) {
+    t.feed.emit(each);
+  }
   await tick(0);
   return t;
 }
@@ -99,7 +107,9 @@ test('a page from after a silent pause wins over a correction from before it', a
 
 test('a repeated bar does not undo what a page has corrected, however long ago it came', async () => {
   const t = await loaded(range(1, 10));
-  for (let i = 10; i <= 500; i++) t.feed.emit(at(i));
+  for (let i = 10; i <= 500; i++) {
+    t.feed.emit(at(i));
+  }
   t.feed.getBars = async () => [...range(1, 9), at(10, 999, true), ...range(11, 500)];
   t.feed.reconnect();
   await tick(0);
@@ -132,7 +142,9 @@ test('a hole that was let go counts again when the bars before it come back', as
   t.feed.getBars = history(() => known);
   t.feed.emit(at(114));
   await tick(7);
-  for (let i = 115; i <= 1113; i++) t.feed.emit(at(i));
+  for (let i = 115; i <= 1113; i++) {
+    t.feed.emit(at(i));
+  }
   t.loader.dropOldest(110);
   t.loader.needOlder();
   await tick(0);
@@ -152,7 +164,9 @@ test('a bar that the last page lacked is right after the next one, however many 
   t.feed.reconnect();
   t.feed.emit(at(12));
   await tick(7);
-  for (let i = 13; i <= 300; i++) t.feed.emit(at(i));
+  for (let i = 13; i <= 300; i++) {
+    t.feed.emit(at(i));
+  }
   known = [...range(1, 10), at(11, 999), ...range(12, 300)]; // its last prices were lost
   t.feed.reconnect();
   await tick(0);
@@ -175,7 +189,9 @@ test('the news that a bar is closed stays when a page has the same prices withou
 test('a correction for an older page that is on its way', async () => {
   const t = await loaded(range(1, 10));
   t.feed.emit(at(10));
-  for (let i = 11; i <= 20; i++) t.feed.emit(at(i));
+  for (let i = 11; i <= 20; i++) {
+    t.feed.emit(at(i));
+  }
   t.loader.dropOldest(15);
   t.feed.pages = [range(1, 15)];
   t.loader.needOlder();
@@ -192,7 +208,9 @@ test('a view that is scrolled back stays at its time when a gap before it is fil
   );
   t.feed.getBars = down;
   t.feed.reconnect();
-  for (let i = 121; i <= 200; i++) t.feed.emit(at(i));
+  for (let i = 121; i <= 200; i++) {
+    t.feed.emit(at(i));
+  }
   await tick(3);
   view.place({ barWidth: 10, rightOffset: -10 });
   const seen = () => {
@@ -226,7 +244,9 @@ async function repeated(page: Bar, isAfter: boolean, repeat = saidLast): Promise
   t.feed.disconnect();
   t.feed.getBars = async () => [...range(1, 9), page];
   t.feed.reconnect();
-  if (isAfter) await tick(0);
+  if (isAfter) {
+    await tick(0);
+  }
   t.feed.emit(repeat);
   await tick(0);
   return t;
@@ -273,7 +293,9 @@ test('a new state since the reconnect wins over the page, also when it is said t
   t.feed.pages = [[...range(1, 9), corrected]];
   t.feed.reconnect();
   const news = ten(100, 105, 105);
-  for (const each of [saidLast, news, news]) t.feed.emit(each);
+  for (const each of [saidLast, news, news]) {
+    t.feed.emit(each);
+  }
   await tick(0);
   expect([t.loader.bars.at(-1), t.states.at(-1)]).toEqual([news, live]);
 });
@@ -291,7 +313,9 @@ test('a repeated bar before a newer one does not win over the page that ends wit
 
 test('a repeated bar after three bad ones makes the chart live again, and brings no old price back', async () => {
   const t = await repeated(corrected, true);
-  for (let i = 0; i < 3; i++) t.feed.emit({ ...saidLast, low: NaN });
+  for (let i = 0; i < 3; i++) {
+    t.feed.emit({ ...saidLast, low: NaN });
+  }
   expect(t.states.at(-1)).toEqual(stale);
   t.feed.emit(saidLast);
   expect(t.loader.bars.at(-1)).toEqual(corrected);

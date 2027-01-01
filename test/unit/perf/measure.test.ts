@@ -10,7 +10,9 @@ beforeEach(() => {
   frames = [];
   vi.spyOn(performance, 'now').mockImplementation(() => clock);
   vi.stubGlobal('requestAnimationFrame', (run: (time: number) => void) => {
-    if (frames.push(run) > 1) return;
+    if (frames.push(run) > 1) {
+      return;
+    }
     setImmediate(() => {
       clock = Math.floor(clock / 20 + 1) * 20;
       const time = clock;
@@ -45,7 +47,9 @@ test('counts the step together with the frame that shows it', async () => {
 test('the frame of several charts is one frame, and one without a drawing does not count', async () => {
   const charts = [drawing(3), drawing(4)];
   const result = await measure(charts, (time) => {
-    if (time % 100 === 0) charts.forEach((chart) => chart.request());
+    if (time % 100 === 0) {
+      charts.forEach((chart) => chart.request());
+    }
   });
   expect(result).toEqual({ fps: 50, drawsPerChartPerSecond: 10, jsP95: 7, measured: 40 });
 });

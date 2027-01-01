@@ -4,6 +4,7 @@ import type { ChartLook, ChartSettingsApi } from '../../src/menus/chart-settings
 import type { ModuleEntry } from '../../src/module-types.ts';
 import type { ChartOptions, Theme } from '../../src/types.ts';
 import { colored, nextFrame, open } from './chart-setup.ts';
+import { choiceIn } from './choose.ts';
 import { errors, rows } from './modules-setup.ts';
 
 declare global {
@@ -133,6 +134,17 @@ test.describe('on a computer in Tokyo', () => {
   });
 });
 
+test('the form shows a zone that the browser spells in another way, also if it was open before', async ({ page }) => {
+  await mountLook(page);
+  const button = page.getByRole('button', { name: 'Settings' });
+  for (const timezone of ['UTC', 'Asia/Kolkata', 'Asia/Calcutta']) {
+    await set(page, { timezone });
+    await button.click();
+    await expect(choiceIn(page, 'Time zone')).toContainText(timezone);
+    await button.click();
+  }
+});
+
 test('exchange over a page with UTC', async ({ page }) => {
   await mountLook(page, { zone: 'America/New_York', timezone: 'UTC' });
   expect(await rows(page)).not.toContain('New York');
@@ -192,7 +204,9 @@ test('loaded later: the chart is as the page has it, before and after', async ({
       chart: { grid: { vertical: true, horizontal: false }, modules: [theme(colors), late] },
     });
     const wait = async () => {
-      for (let i = 0; i < 30; i++) await new Promise(requestAnimationFrame);
+      for (let i = 0; i < 30; i++) {
+        await new Promise(requestAnimationFrame);
+      }
       return window.chart.canvas('base').toDataURL();
     };
     const before = await wait();

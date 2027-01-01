@@ -86,8 +86,12 @@ test('nothing for a range that a logarithm cannot have', () => {
     [10, NaN],
     [10, Infinity],
   ] as const;
-  for (const [min, max] of ranges) expect(ticksOf({ min, max, height: 500, step: 0.01 })).toEqual([]);
-  for (const height of [0, -500, NaN, Infinity]) expect(ticksOf({ min: 1, max: 2, height, step: 0.01 })).toEqual([]);
+  for (const [min, max] of ranges) {
+    expect(ticksOf({ min, max, height: 500, step: 0.01 })).toEqual([]);
+  }
+  for (const height of [0, -500, NaN, Infinity]) {
+    expect(ticksOf({ min: 1, max: 2, height, step: 0.01 })).toEqual([]);
+  }
 });
 
 test('gives up on numbers too large to count in, instead of never ending', () => {
@@ -107,8 +111,9 @@ describe('20,000 random ranges', () => {
     const offset = step === 0.01 && random() < 0.5 ? 100 : 0; // percent
     const min = between(5, 5e6) * step;
     const max = min * between(1.004, 1.5e5);
-    if (max - min >= 5 * step)
+    if (max - min >= 5 * step) {
       views.push({ min: min - offset, max: max - offset, height: 150 + 900 * random(), step, offset });
+    }
   }
   /** The first ones that break a rule, with their ticks. */
   const broken = (rule: (ticks: number[], view: Required<View>) => boolean) =>

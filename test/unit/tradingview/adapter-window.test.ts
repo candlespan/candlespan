@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { fromTradingViewDatafeed } from '../../../src/tradingview.ts';
 import type { Bar, Interval } from '../../../src/types.ts';
 import { answerOldestFirst, at, DAY, holes, M, market, openChart, START, symbol } from '../../helpers/adapter-chart.ts';
 import { bar } from '../../helpers/bars.ts';
@@ -70,6 +71,73 @@ test('an answer that is cut although it has all the bars that were asked for', a
   loader.needOlder();
   await tick(1);
   expect(holes(minutes())).toEqual(['1999 -> 4500']);
+});
+
+const HOUR = 60 * M;
+
+/** Bars of 4h or 8h that begin anew with each session, by the hour of START. The server sends at most `cap` of a window. */
+function split([session, corrections]: readonly string[], now: number, opens: readonly number[], cap: number) {
+  vi.setSystemTime(START + now * HOUR);
+  const past = opens.map((hour) => bar(START + hour * HOUR, 100 + hour));
+  const supported_resolutions = ['240', '480'];
+  const intraday_multipliers = supported_resolutions;
+  const own = { ...symbol, session, corrections, supported_resolutions, intraday_multipliers };
+  const feed = new SimulatedForeignDatafeed(past, own);
+  const periods = answerOldestFirst(feed, cap);
+  const { getBars } = feed;
+  // Nor does it send more than it is asked for.
+  feed.getBars = (info, resolution, period, onResult, onError) =>
+    getBars(info, resolution, period, (bars, meta) => onResult(bars.slice(0, period.countBack), meta), onError);
+  return { feed, past, periods };
+}
+
+test.each<[string, Interval, string[], number, number[]]>([
+  ['a break at noon', '4h', ['0900-1130,1230-1530'], 12.75, [-15, -11.5, 9, 12.5]],
+  ['a break that ends right now', '4h', ['0900-1130,1230-1530'], 12.5, [-15, -11.5, 9, 12.5]],
+  ['a night of its own and a break', '4h', ['2100F1-2300F1,0900-1130,1230-1530'], 12.75, [-3, 9, 12.5]],
+  ['a break, when the afternoon is over too', '8h', ['0900-1130,1230-1530'], 15.75, [-15, -11.5, 9, 12.5]],
+  ['a break of this day alone', '4h', ['0900-1530', '0900-1130,1200-1530:20260601'], 12.25, [-15, -11, 9, 12]],
+  ['a day whose evening counts for the next one', '8h', ['1500F1-2300F1,0900-1400'], 15.25, [-9, 9, 15]],
+  [
+    'an evening before a holiday, when the night after it counts for the day after the holiday',
+    '4h',
+    ['0900-1130', '1900-2330:20260601;0030F6-0230F6,0900-1130:20260608'],
+    24.75,
+    [-15, 19, 23, 24.5],
+  ],
+])(
+  'the newest bar is there after %s, when a server stops right before it',
+  async (_name, interval, hours, now, opens) => {
+    const { feed, past, periods } = split(hours, now, opens, opens.length - 1);
+    const { loader, errors } = await openChart(feed, interval);
+    expect([loader.bars, errors]).toEqual([past, []]);
+    expect(periods).toHaveLength(2);
+  },
+);
+
+test.each<[string, string, number, number[]]>([
+  ['the bar of the afternoon is there', '0900-1130,1230-1530', 12.75, [9, 12.5]],
+  ['the afternoon has not begun', '0900-1130,1230-1530', 12.25, [9]],
+  ['the session has no break', '0930-1600', 12, [9.5]],
+  ['the bars are counted on the clock', '0930-1600', 10, [8]],
+  ['the session cannot be read', 'no session', 12, [9]],
+])('no more request where %s', async (_name, session, now, opens) => {
+  const { feed, periods } = split([session], now, opens, Infinity);
+  await openChart(feed, '4h');
+  expect(periods).toHaveLength(1);
+});
+
+test('an older page has the session between two others too, when a server stops before it', async () => {
+  const { feed, past, periods } = split(['0900-1000,1030-1130,1330-1500'], 14, [-10.5, 9, 10.5, 13.5], 2);
+  const datafeed = fromTradingViewDatafeed(feed);
+  const { signal } = new AbortController();
+  const info = await datafeed.resolveSymbol('X', signal);
+  const page = { symbol: info, interval: '8h', limit: 4, before: past[3]!.time } as const;
+  expect(await datafeed.getBars(page, signal)).toEqual(past.slice(0, 3));
+  expect(periods).toHaveLength(2);
+  // The session right after it is the one that the chart has.
+  expect(await datafeed.getBars({ ...page, before: past[2]!.time }, signal)).toEqual(past.slice(0, 2));
+  expect(periods).toHaveLength(3);
 });
 
 // Its bars from before the window say nothing about the end.

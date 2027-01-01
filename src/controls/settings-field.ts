@@ -5,6 +5,7 @@ import { colorField } from './color-field.ts';
 import { setText, shielded } from './element.ts';
 import { field, forFingers } from './field.ts';
 import { inPercent, PRICES, type Field } from './inputs.ts';
+import { plainSigns, readPrice, type PriceReason } from './price-text.ts';
 import { setState } from './state.ts';
 import { toggle } from './toggle.ts';
 import { writeNumber } from './write-number.ts';
@@ -15,6 +16,8 @@ type InputValue = Field['default'];
 interface Control {
   readonly element: HTMLInputElement | HTMLButtonElement;
   read(): InputValue;
+  /** Both numbers that the text can be, where nobody knows which one is meant. */
+  doubt?(locale: string | undefined): PriceReason | undefined;
   show(value: InputValue, locale: string | undefined): void;
   speak?(text: ModuleChart['text']): void;
 }
@@ -25,6 +28,8 @@ export interface SettingsField<Input extends Field = Field> {
   readonly input: Input;
   readonly control: Control['element'];
   read(): InputValue; // NaN for a text that is no number
+  /** Why `read` may be another number than the trader means, such as 1.5 for "1,500", or null. Not to be taken then. */
+  doubt(text: ModuleChart['text'], locale: string | undefined): string | null;
   show(value: InputValue, locale: string | undefined): void;
   speak(text: ModuleChart['text']): void;
   explain(reason: string | undefined): void;
@@ -34,7 +39,9 @@ type Kind<T extends Field['type']> = Extract<Field, { type: T }>;
 
 const inputModeOf = ({ type, min }: Kind<'number' | 'integer' | 'percent'>) => {
   // The number pad of an iPhone has no minus.
-  if (!(min! >= 0)) return 'text';
+  if (!(min! >= 0)) {
+    return 'text';
+  }
   return type === 'integer' ? 'numeric' : 'decimal';
 };
 
@@ -62,11 +69,19 @@ function numberField(
   return {
     element,
     read() {
-      const value = isShare ? element.value.replaceAll('%', '') : element.value;
+      const typed = plainSigns(element.value);
+      const value = isShare ? typed.replaceAll('%', '') : typed;
       // 1,000 would be taken for 1. This is no whole number, which is the reason to show.
-      if (input.type === 'integer' && /[.,]/.test(value)) return 0.5;
+      if (input.type === 'integer' && /[.,]/.test(value)) {
+        return 0.5;
+      }
       // NaN for what is no number. The keyboard of a phone may have a comma and no point.
       return value.trim() ? Number(value.replace(',', '.')) / (isShare ? 100 : 1) : NaN;
+    },
+    doubt(locale) {
+      // A whole number has a reason of its own.
+      const found = input.type !== 'integer' && readPrice(plainSigns(element.value).replace(/[%+]/g, ''), locale);
+      return found && 'reason' in found && found.reason.values ? found.reason : undefined;
     },
     show: (value, locale) =>
       void (element.value = isShare
@@ -84,7 +99,7 @@ function choiceField(
   place: HTMLElement,
   attributes: Record<string, string>,
   name: string,
-  labels: Readonly<Record<string, string>>,
+  labels: () => Readonly<Record<string, string>>,
   changed: () => void,
 ): Control {
   const own = choice(place, attributes, (value) => {
@@ -98,7 +113,7 @@ function choiceField(
     speak: (text) =>
       own.show({
         name: text(name),
-        options: Object.entries(labels).map(([key, label]) => ({ key, label: text(label) })),
+        options: Object.entries(labels()).map(([key, label]) => ({ key, label: text(label) })),
         search: { label: text('Search'), nothing: text('Nothing found') },
       }),
   };
@@ -112,8 +127,12 @@ function controlOf(place: HTMLElement, attributes: Record<string, string>, input
     const own = toggle(place, attributes, changed);
     return { element: own.control, read: () => own.isOn, show: (value) => void (own.isOn = value === true) };
   }
-  if (input.type === 'choice') return choiceField(place, attributes, input.label, labelsOf(input), changed);
-  if (input.type === 'source') return choiceField(place, attributes, input.label, PRICES, changed);
+  if (input.type === 'choice') {
+    return choiceField(place, attributes, input.label, () => labelsOf(input), changed);
+  }
+  if (input.type === 'source') {
+    return choiceField(place, attributes, input.label, () => PRICES, changed);
+  }
   const made =
     input.type === 'color'
       ? colorControl(place, attributes, input.label)
@@ -151,7 +170,7 @@ export function settingsField<Input extends Field>(
   });
   const caption = shielded(line, 'span', { overflowWrap: 'anywhere' });
   const place = shielded(line, 'span', { display: 'block', position: 'relative' });
-  const { element, read, show, speak } = controlOf(place, { 'aria-describedby': id }, input, changed);
+  const { element, read, doubt, show, speak } = controlOf(place, { 'aria-describedby': id }, input, changed);
   // Always there: a live region that appears together with its text is not announced.
   const reason = shielded(
     box,
@@ -170,6 +189,10 @@ export function settingsField<Input extends Field>(
     input,
     control: element,
     read,
+    doubt(text, locale) {
+      const reason = doubt?.(locale);
+      return reason ? text(reason.text, reason.values) : null;
+    },
     show,
     speak(text) {
       setText(caption, text(input.label));

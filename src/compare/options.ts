@@ -106,7 +106,9 @@ const isDatafeed = (value: unknown) =>
 
 /** `current` with `changes`. Throws before anything is taken over, because a typo that does nothing is hard to find. */
 export function withOptions(current: Partial<Settings>, changes: CompareLiveOptions): Settings {
-  if (!isObject(changes)) throw new TypeError('compare: options must be an object');
+  if (!isObject(changes)) {
+    throw new TypeError('compare: options must be an object');
+  }
   // Missing stays, `undefined` is the default. Not a spread, which would lose what an instance has from its class.
   const or = <Name extends keyof Settings>(name: Name) => (name in changes ? undefined : current[name]);
   const {
@@ -126,22 +128,31 @@ export function withOptions(current: Partial<Settings>, changes: CompareLiveOpti
       'compare: "initial" is what a chart starts with, and cannot be updated. Use add, change and remove',
     );
   }
-  if (unknown !== undefined) throw new TypeError(`compare: unknown option "${unknown}"`);
-  for (const [name, value] of Object.entries({ search, onChange })) {
-    if (value !== undefined && typeof value !== 'function')
-      throw new TypeError(`compare: "${name}" must be a function, got ${typeof value}`);
+  if (unknown !== undefined) {
+    throw new TypeError(`compare: unknown option "${unknown}"`);
   }
-  if (!isObject(datafeeds))
+  for (const [name, value] of Object.entries({ search, onChange })) {
+    if (value !== undefined && typeof value !== 'function') {
+      throw new TypeError(`compare: "${name}" must be a function, got ${typeof value}`);
+    }
+  }
+  if (!isObject(datafeeds)) {
     throw new TypeError('compare: "datafeeds" must be an object with a datafeed under each name');
+  }
   const wrong = Object.entries(datafeeds).find(([, each]) => !isDatafeed(each));
-  if (wrong) throw new TypeError(`compare: "datafeeds" has no datafeed under the name "${wrong[0]}"`);
-  if (!Number.isInteger(max) || max < 1 || max > 20)
+  if (wrong) {
+    throw new TypeError(`compare: "datafeeds" has no datafeed under the name "${wrong[0]}"`);
+  }
+  if (!Number.isInteger(max) || max < 1 || max > 20) {
     throw new RangeError(`compare: "max" must be a whole number from 1 to 20, got ${max}`);
+  }
   if (!Array.isArray(colors) || !colors.length || !colors.every((each) => typeof each === 'string')) {
     throw new TypeError('compare: "colors" must be a list of CSS colors, with at least one');
   }
   for (const [name, value] of Object.entries({ controls, legend })) {
-    if (typeof value !== 'boolean') throw new TypeError(`compare: "${name}" must be a boolean, got ${typeof value}`);
+    if (typeof value !== 'boolean') {
+      throw new TypeError(`compare: "${name}" must be a boolean, got ${typeof value}`);
+    }
   }
   return { search, datafeeds: { ...datafeeds }, max, colors: [...colors], onChange, controls, legend };
 }

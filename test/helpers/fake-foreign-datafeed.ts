@@ -34,8 +34,11 @@ export class FakeForeignDatafeed implements ForeignDatafeed {
     this.calls.push('bars');
     this.requests.push({ symbol, resolution, period });
     const answer = this.answers.shift() ?? [[]];
-    if (typeof answer === 'function') answer(onResult, onError);
-    else onResult(...answer);
+    if (typeof answer === 'function') {
+      answer(onResult, onError);
+    } else {
+      onResult(...answer);
+    }
   }
 
   subscribeBars(

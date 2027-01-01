@@ -23,7 +23,9 @@ export function kindSwitches(changed: (hidden: readonly string[]) => void): {
     show(scene) {
       const isShown = scene !== null && !scene.isFixed && scene.available.length > 0;
       element.style.display = isShown ? 'grid' : 'none';
-      if (!isShown) return;
+      if (!isShown) {
+        return;
+      }
       const { available, hidden, looks, words } = scene;
       element.setAttribute('aria-label', words.text('Kinds'));
       const next = JSON.stringify(available.map((kind) => [kind, looks.label(kind), looks.mark(kind)]));
@@ -50,7 +52,11 @@ export function kindSwitches(changed: (hidden: readonly string[]) => void): {
           }),
         );
       }
-      for (const [kind, each] of toggles) if (each.isOn === hidden.includes(kind)) each.isOn = !hidden.includes(kind);
+      for (const [kind, each] of toggles) {
+        if (each.isOn === hidden.includes(kind)) {
+          each.isOn = !hidden.includes(kind);
+        }
+      }
     },
   };
 }

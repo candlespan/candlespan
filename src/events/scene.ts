@@ -13,7 +13,7 @@ export interface Scene {
   readonly hidden: readonly string[];
   /** The page has taken the choice from the trader. */
   readonly isFixed: boolean;
-  readonly feed: Pick<FeedState, 'state' | 'isLost'>;
+  readonly feed: Pick<FeedState, 'state' | 'isLost' | 'isWithoutComing'>;
   /** The short name of the symbol. */
   readonly symbol: string;
   readonly now: number;

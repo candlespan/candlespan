@@ -5,9 +5,13 @@ import type { Bar } from '../types.ts';
  * Everything else is left for the loader to check.
  */
 export function foreignBar(bar: Bar): Bar {
-  if (typeof bar !== 'object' || bar === null) return bar;
+  if (typeof bar !== 'object' || bar === null) {
+    return bar;
+  }
   const { time, open, high, low, close, volume } = bar;
   const own: Bar = { time, open, high, low, close };
-  if (Number.isFinite(volume)) own.volume = volume;
+  if (Number.isFinite(volume)) {
+    own.volume = volume;
+  }
   return own;
 }

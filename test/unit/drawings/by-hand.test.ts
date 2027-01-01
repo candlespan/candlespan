@@ -34,7 +34,9 @@ test('Enter sets the point where the mouse is, and a mouse that clicks counts wh
 test('the keys move the crosshair to the edge of the plot and not out of it', () => {
   const chart = withTool('horizontal-line');
   chart.over(445, 7);
-  for (let i = 0; i < 3; i++) chart.key('ArrowUp', { shiftKey: true });
+  for (let i = 0; i < 3; i++) {
+    chart.key('ArrowUp', { shiftKey: true });
+  }
   chart.key('ArrowUp');
   chart.key('Enter');
   const [[index, price] = []] = pointsOf(chart);
@@ -130,4 +132,17 @@ test('nor does one that is picked when the same ticker has turned out to be anot
   press('ArrowUp');
   press('Enter');
   expect(chart.api.now).toMatchObject({ tool: 'horizontal-line', drawings: [] });
+});
+
+test('with the keys a line goes to the next bar also where bars are narrow, and Enter twice at one place is still one point', () => {
+  const chart = new DrawingChart({ available: [trendLine] });
+  chart.paint({ barWidth: 3 });
+  chart.pick('trend-line');
+  chart.key('ArrowLeft');
+  chart.key('Enter');
+  chart.key('Enter');
+  expect(chart.api.now).toMatchObject({ tool: 'trend-line', points: 1 });
+  chart.key('ArrowLeft');
+  chart.key('Enter');
+  expect(chart.api.now.drawings[0]!.drawing.points.map(({ time }) => TIMES.indexOf(time))).toEqual([98, 97]);
 });

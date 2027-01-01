@@ -53,9 +53,12 @@ export function indicatorSets<const Presets extends readonly PresetSet[] = reado
 ): IndicatorSets<Presets> {
   const { available = [], onError, user, storage } = options;
   const unknown = Object.keys(options).find((name) => !['available', 'onError', 'user', 'storage'].includes(name));
-  if (unknown !== undefined) throw new TypeError(`indicatorSets: unknown option "${unknown}"`);
-  if ((user === undefined) === (storage === undefined))
+  if (unknown !== undefined) {
+    throw new TypeError(`indicatorSets: unknown option "${unknown}"`);
+  }
+  if ((user === undefined) === (storage === undefined)) {
     throw new TypeError('indicatorSets: needs either "user" or "storage", or "storage: null" if nobody can save');
+  }
   const items = presetsOf(available);
   const kept = storage === undefined ? setsIn(user) : storage;
   const store =

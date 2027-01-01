@@ -115,7 +115,9 @@ export function createScaleMenu(
     } = now!;
     const close = (hadFocus: boolean) => {
       form = undefined;
-      if (hadFocus) focus();
+      if (hadFocus) {
+        focus();
+      }
     };
     const pickDay = () => {
       const today = Temporal.Now.plainDateISO(timezone).toString();
@@ -133,7 +135,9 @@ export function createScaleMenu(
         { title, take: text('Set'), start: since ?? '', attributes },
         {
           take(day) {
-            if (!isDay(day)) return text('Not a date');
+            if (!isDay(day)) {
+              return text('Not a date');
+            }
             set({ since: day });
             return null;
           },
@@ -173,8 +177,9 @@ export function createScaleMenu(
       if (
         form &&
         (!form.host.isConnected || form.title !== text('From the start of a day') || form.locale !== scale?.locale)
-      )
+      ) {
         form.close();
+      }
     },
     get isOpen() {
       return menu.isOpen || form !== undefined;

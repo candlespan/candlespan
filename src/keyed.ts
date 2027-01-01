@@ -9,10 +9,21 @@ export interface Keyed {
  * a list too.
  */
 export function isKeyed(value: unknown): value is readonly Keyed[] {
-  if (!Array.isArray(value)) return false;
+  if (!Array.isArray(value)) {
+    return false;
+  }
   const keys = new Set(value.map((entry: unknown) => (isObject(entry) ? (entry as Partial<Keyed>).key : undefined)));
   return keys.size === value.length && [...keys].every((key) => typeof key === 'string');
 }
+
+/** With an entry for `key`, or without the one that is there: a press on a star. */
+export const switched = <Key extends string>(
+  all: readonly { readonly key: Key }[],
+  key: Key,
+): readonly { readonly key: Key }[] => {
+  const others = all.filter((each) => each.key !== key);
+  return others.length < all.length ? others : [...all, { key }];
+};
 
 export interface WithId {
   readonly id: string;
@@ -38,10 +49,16 @@ export function keyed<Entry extends { readonly key?: string | undefined }>(
   const used = new Set<string>();
   return entries.flatMap((entry, at) => {
     const own = textIn(entry, name);
-    if (!own) return [];
+    if (!own) {
+      return [];
+    }
     let { key } = entry as Entry;
-    if (typeof key !== 'string' || used.has(key)) key = `${own}~${at}`;
-    while (used.has(key)) key += '~';
+    if (typeof key !== 'string' || used.has(key)) {
+      key = `${own}~${at}`;
+    }
+    while (used.has(key)) {
+      key += '~';
+    }
     used.add(key);
     return (key === (entry as Entry).key ? entry : Object.freeze({ ...(entry as Entry), key })) as Entry & Keyed;
   });

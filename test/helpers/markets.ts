@@ -100,7 +100,9 @@ export function marketHistory(market: Market, minutes: readonly Minute[], seed: 
   const random = randomSource(seed);
   let closedUntil = 0;
   const open = minutes.filter(({ time, weekday, minute, date }, i) => {
-    if (random() < 1 / 5000) closedUntil = i + Math.round(random() * 3000);
+    if (random() < 1 / 5000) {
+      closedUntil = i + Math.round(random() * 3000);
+    }
     return i >= closedUntil && random() > 0.15 && traded(time) && market.minuteOf(weekday, minute, date) !== null;
   });
   return generateBars(open.length, { seed }).map((bar, i) => ({ ...bar, time: open[i]!.time }));
@@ -117,11 +119,16 @@ export function naiveBars(market: Market, minutes: readonly Minute[], source: re
     if (now !== null) {
       // The clock shows a boundary, or has jumped over one.
       const jumped = before !== null && now > before + 1 && Math.floor(now / step) > Math.floor(before / step);
-      if (before === null || now % step === 0 || jumped) start = time;
+      if (before === null || now % step === 0 || jumped) {
+        start = time;
+      }
       const bar = byTime.get(time);
       const group = groups.get(start);
-      if (bar && group) group.push(bar);
-      else if (bar) groups.set(start, [bar]);
+      if (bar && group) {
+        group.push(bar);
+      } else if (bar) {
+        groups.set(start, [bar]);
+      }
     }
     before = now;
   }
@@ -139,7 +146,9 @@ export function naiveBars(market: Market, minutes: readonly Minute[], source: re
 export function firstDifference(actual: readonly Bar[], expected: readonly Bar[]): unknown {
   for (let i = 0; i < Math.max(actual.length, expected.length); i++) {
     const [a, b] = [JSON.stringify(actual[i]), JSON.stringify(expected[i])];
-    if (a !== b) return { i, time: new Date((expected[i] ?? actual[i])!.time).toISOString(), actual: a, expected: b };
+    if (a !== b) {
+      return { i, time: new Date((expected[i] ?? actual[i])!.time).toISOString(), actual: a, expected: b };
+    }
   }
   return null;
 }

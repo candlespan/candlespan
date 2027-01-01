@@ -6,7 +6,9 @@ const bars = generateBars(150);
 /** An answer over the newest `count` bars, whose values are 100 but for some of its bars. */
 const answered = (count: number, other: Record<number, number> = {}, warmup = 0) => {
   const value = new Float64Array(count).fill(100);
-  for (const [i, one] of Object.entries(other)) value[Number(i)] = one;
+  for (const [i, one] of Object.entries(other)) {
+    value[Number(i)] = one;
+  }
   return { bars: bars.slice(-count), complete: false, warmup, values: { value } };
 };
 

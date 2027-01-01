@@ -15,6 +15,8 @@ export function stubPage() {
     },
   };
   Object.assign(globals.document, { addEventListener() {}, hidden: false });
-  for (const [name, value] of Object.entries({ ...globals, ...outside })) vi.stubGlobal(name, value);
+  for (const [name, value] of Object.entries({ ...globals, ...outside })) {
+    vi.stubGlobal(name, value);
+  }
   return globals.document;
 }

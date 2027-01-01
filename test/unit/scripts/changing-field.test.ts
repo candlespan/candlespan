@@ -32,7 +32,9 @@ function setup({ fails = false } = {}) {
         return paneOf('plain', log);
       },
       large(events) {
-        if (fails) throw new Error('another origin');
+        if (fails) {
+          throw new Error('another origin');
+        }
         large = events;
         return paneOf('large', log);
       },

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import type { EventsApi } from '../../src/events.ts';
 import { dividend, news, trade } from '../helpers/some-events.ts';
 import { nextFrame } from './chart-setup.ts';
 import { api, closeOf, DAY, FIRST, mountEvents, placeOf, settled } from './events-setup.ts';
@@ -108,6 +109,44 @@ test('"Events" lists what is in sight, what waits for a bar, what comes and what
   await expect(button(page)).toBeFocused();
 });
 
+test('a server without the days that come shows those in sight, and the list says it and has "Retry"', async ({
+  page,
+}) => {
+  await mountEvents(page, {});
+  const shown = news(dayAt(70), { title: 'Long ago' });
+  await page.evaluate(
+    ({ shown, end }) => {
+      const it = { isWhole: false };
+      Object.assign(window, { it });
+      (window.chart.chart.modules as unknown as { events: EventsApi }).events.update({
+        source: {
+          getEvents({ to }) {
+            if (to > end && !it.isWhole) {
+              throw new Error('No calendar');
+            }
+            return [shown];
+          },
+        },
+      });
+    },
+    { shown, end: timeAt(-5) },
+  );
+  for (let i = 0; i < 6; i++) {
+    await page.mouse.move(...(await at(page, 100, 150)));
+    await page.mouse.down();
+    await page.mouse.move(...(await at(page, 600, 150)), { steps: 3 });
+    await page.mouse.up();
+  }
+  await button(page).click();
+  await expect(dialog(page)).toContainText('Upcoming events unavailable');
+  await expect(page.locator('span', { hasText: 'Events unavailable' })).toHaveCount(0);
+  await page.evaluate(() => void Object.assign((window as unknown as { it: object }).it, { isWhole: true }));
+  await settled(page);
+  await dialog(page).getByRole('button', { name: 'Retry' }).click();
+  await expect(dialog(page)).not.toContainText('Upcoming events unavailable');
+  await expect(dialog(page).getByRole('button', { name: 'Retry' })).toBeHidden();
+});
+
 test('a kind that is switched off is gone from the chart and the list, and its switch brings it back', async ({
   page,
 }) => {
@@ -165,7 +204,9 @@ test('10,000 executions of one bar are 200 pages', async ({ page }) => {
   await expect(dialog(page)).toContainText('1–50 of 10,000');
   const next = dialog(page).getByRole('button', { name: 'Next' });
   await next.focus();
-  for (let i = 0; i < 199; i++) await next.press('Enter');
+  for (let i = 0; i < 199; i++) {
+    await next.press('Enter');
+  }
   await expect(dialog(page)).toContainText('9,951–10,000 of 10,000');
   await expect(rows(page).last()).toContainText('Bought 10,000 shares');
   await next.press('Enter');
@@ -314,13 +355,26 @@ test('all of it in Polish', async ({ page }) => {
   await expect(dialog(page).getByRole('list', { name: 'Na ekranie' })).toContainText('Kupno: 3 akcje po 102,50');
 });
 
-test('`controls: false` takes away only the button, and the page opens the list', async ({ page }) => {
+test('`controls: false` takes away the button and the item in the context menu, and the page opens the list', async ({
+  page,
+}) => {
+  const inMenu = async () => {
+    await click(page, { x: 300, y: 40 }, { button: 'right' });
+    await expect(page.getByRole('menuitem', { name: /^Copy price/ })).toBeVisible();
+    const count = await page.getByRole('menuitem', { name: 'Events', exact: true }).count();
+    await page.keyboard.press('Escape');
+    return count;
+  };
   await mountEvents(page, { source: [news(dayAt(2))], controls: false });
   await expect(button(page)).toHaveCount(0);
+  expect(await inMenu()).toBe(0);
   await api(page, (events) => events.open());
   await expect(rows(page)).toHaveCount(1);
   await api(page, (events) => events.close());
   await expect(dialog(page)).toBeHidden();
   await api(page, (events) => events.update({ controls: true }));
   await expect(button(page)).toBeVisible();
+  expect(await inMenu()).toBe(1);
+  await api(page, (events) => events.update({ controls: false }));
+  expect(await inMenu()).toBe(0);
 });

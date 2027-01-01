@@ -146,8 +146,12 @@ test('onChange may call update or destroy', async ({ page }) => {
       chart: {
         onChange: (state) => {
           window.states.push(state);
-          if (state.symbol === 'MSFT') window.chart.chart.update({ symbol: 'TSLA' });
-          if (state.symbol === 'GONE') window.chart.chart.destroy();
+          if (state.symbol === 'MSFT') {
+            window.chart.chart.update({ symbol: 'TSLA' });
+          }
+          if (state.symbol === 'GONE') {
+            window.chart.chart.destroy();
+          }
         },
       },
     });
@@ -278,10 +282,15 @@ async function mountUpdatingOnUnsubscribe(page: Page, symbol?: string): Promise<
     window.chart = window.harness.mount({ chart: { onChange: (state) => window.states.push(state) } });
     let pending = true;
     window.chart.feed.subscribeBars = () => () => {
-      if (!pending) return;
+      if (!pending) {
+        return;
+      }
       pending = false;
-      if (symbol) window.chart.chart.update({ symbol });
-      else window.chart.setLook({ theme: 'light' });
+      if (symbol) {
+        window.chart.chart.update({ symbol });
+      } else {
+        window.chart.setLook({ theme: 'light' });
+      }
     };
   }, symbol);
   await answerBySymbol(page);

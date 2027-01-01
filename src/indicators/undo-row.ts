@@ -24,8 +24,12 @@ export function showIndicatorsUndo(
   let language!: Language;
   chart.watch((state) => ({ language } = state));
   const labelOf = (last: NonNullable<(typeof undo)['last']>) => {
-    if (last.is === 'reset') return text('Indicators are the default ones');
-    if (last.is === 'set') return text('Indicators of {name}', { name: last.name });
+    if (last.is === 'reset') {
+      return text('Indicators are the default ones');
+    }
+    if (last.is === 'set') {
+      return text('Indicators of {name}', { name: last.name });
+    }
     const { item } = last;
     const name = !isWaiting(item)
       ? titleOf(item, text, language.locale)

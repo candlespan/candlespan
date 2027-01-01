@@ -25,7 +25,9 @@ const changeDensity = (page: Page, ratio: number) =>
   page.evaluate((ratio) => {
     Object.defineProperty(window, 'devicePixelRatio', { value: ratio, configurable: true });
     const { listeners } = window as unknown as { listeners: Set<EventListener> };
-    for (const listener of [...listeners]) listener(new Event('change'));
+    for (const listener of [...listeners]) {
+      listener(new Event('change'));
+    }
   }, ratio);
 
 // Device emulation changes devicePixelRatio, but Chromium and Firefox keep reporting the device-pixel box at the
@@ -47,7 +49,7 @@ for (const ratio of [1, 2]) {
   test.describe(`in a page with zoom at density ${ratio}`, () => {
     test.use({ deviceScaleFactor: ratio });
 
-    for (const zoom of [0.5, 1.5])
+    for (const zoom of [0.5, 1.5]) {
       test(`the canvas has the pixels of the screen at zoom ${zoom}`, async ({ page }) => {
         await open(page);
         await page.evaluate((zoom) => {
@@ -58,6 +60,7 @@ for (const ratio of [1, 2]) {
         const scale = ratio * zoom;
         await expect.poll(() => buffers(page)).toEqual(Array(2).fill([800 * scale, 500 * scale]));
       });
+    }
 
     test('a browser that does not tell the zoom: that of a shadow tree around a slot counts too', async ({ page }) => {
       await open(page);
@@ -152,7 +155,9 @@ test('reads the size again when the density changes', async ({ page }) => {
     window.ResizeObserver = function (callback: ResizeObserverCallback) {
       let asked = false;
       const real = new Real((entries, self) => {
-        if (asked) callback(entries, self);
+        if (asked) {
+          callback(entries, self);
+        }
         asked = false;
       });
       return {

@@ -43,7 +43,7 @@ export function attachEvents(
   let state!: ChartState;
   let hasLeft = false;
   const model = new EventModel();
-  const feeds: Feeds = new Feeds({ chart, clock, changed: () => show() });
+  const feeds: Feeds = new Feeds({ chart, clock, today, changed: () => show() });
   const visible = visibility(chart.settings, options.available);
   const looks = createLooks(chart, () => options.looks, canPaint);
 
@@ -55,20 +55,22 @@ export function attachEvents(
   });
   const canHide = () => !visible.fixed.includes('hidden');
   const hide = (hidden: readonly string[]) => {
-    if (canHide()) visible.set({ hidden });
+    if (canHide()) {
+      visible.set({ hidden });
+    }
   };
   const hasNoRoom = ({ event }: Placed) => layer.drawn.some(({ sign }) => sign.hasNoRoom && sign.first.event === event);
 
   const scene = (): Scene => {
     const { index } = layer.follow();
-    const { state: known, isLost } = feeds.now;
+    const { state: known, isLost, isWithoutComing } = feeds.now;
     return {
       index,
       bars: layer.bars,
       available: options.available,
       hidden: visible.now.hidden,
       isFixed: !canHide(),
-      feed: { state: state.status === 'loading' ? 'waiting' : known, isLost },
+      feed: { state: state.status === 'loading' ? 'waiting' : known, isLost, isWithoutComing },
       symbol: state.info?.name ?? state.symbol,
       now: today(),
       words: words(),
@@ -96,10 +98,16 @@ export function attachEvents(
       dialog.close();
       const isTaken = askPage(options.onPress, event, reportError);
       // It can have closed the chart, or have given other events.
-      if (isTaken || hasLeft || !find(id)) return;
-      if (isOpen) dialog.openList(group ?? undefined);
+      if (isTaken || hasLeft || !find(id)) {
+        return;
+      }
+      if (isOpen) {
+        dialog.openList(group ?? undefined);
+      }
     }
-    if (event) dialog.openEvent(id);
+    if (event) {
+      dialog.openEvent(id);
+    }
   };
   const button = pageButton(chart, () => dialog.openList(undefined, button.element));
   const drawButton = () => {
@@ -111,8 +119,11 @@ export function attachEvents(
     counts.total > 1 ? countTitle(counts, words(), looks) : (looks.words(first.event) ?? titleOf(first.event, words()));
   const openSign = ({ sign }: Drawn) => {
     const ids = membersOf(sign, model.index).map(({ event }) => event.id);
-    if (ids.length > 1) dialog.openList(ids);
-    else if (ids.length) choose(ids[0]!);
+    if (ids.length > 1) {
+      dialog.openList(ids);
+    } else if (ids.length) {
+      choose(ids[0]!);
+    }
     // The click of this tap would go to what now is under the finger, and take the focus.
     endPress();
   };
@@ -171,7 +182,9 @@ export function attachEvents(
   chart.watch((next) => {
     const isOther = state && state.symbol !== next.symbol;
     state = next;
-    if (isOther) dialog.close();
+    if (isOther) {
+      dialog.close();
+    }
     feeds.setState(next);
     drawButton();
     show();
@@ -184,7 +197,7 @@ export function attachEvents(
   main.addLayer(layer);
   chart.addMenu({
     items: ({ area }) =>
-      area === 'plot'
+      area === 'plot' && options.controls
         ? { about: 'view', items: [{ key: 'events', label: text('Events'), icon: FLAG, run: () => dialog.openList() }] }
         : null,
   });
@@ -210,7 +223,9 @@ export function attachEvents(
       ({ given, options } = next);
       visible.setAvailable(options.available);
       model.setKinds(options.available, visible.now.hidden);
-      if ('hidden' in changes) visible.setDefaults({ hidden: options.hidden });
+      if ('hidden' in changes) {
+        visible.setDefaults({ hidden: options.hidden });
+      }
       drawButton();
       setSource('source' in changes);
     },

@@ -60,7 +60,9 @@ function smooth(length: number, factor: number): Next {
   let average = 0;
   let count = 0;
   return skipMissing((value) => {
-    if (count === 0) base = average = value;
+    if (count === 0) {
+      base = average = value;
+    }
     average += count < length ? (value - base) / length : factor * (value - average);
     return ++count < length ? NaN : average;
   });

@@ -34,8 +34,9 @@ export function scriptTable(file = ':memory:') {
       const { count } = db.prepare('select count(*) as count from scripts where owner = ?').get(owner) as {
         count: number;
       };
-      if (basedOn === null && count >= MOST_SCRIPTS)
+      if (basedOn === null && count >= MOST_SCRIPTS) {
         return { refused: { text: 'You have too many scripts. Delete one first' } };
+      }
       // Comparing and writing are one statement. With a question first and a write after it, one of two tabs would lose its text.
       const { changes } =
         basedOn === null
@@ -45,7 +46,9 @@ export function scriptTable(file = ':memory:') {
           : db
               .prepare('update scripts set version_id = ?, script = ? where owner = ? and id = ? and version_id = ?')
               .run(versionId, JSON.stringify(script), owner, id, basedOn);
-      if (changes === 0) return { newer: there(owner, id) };
+      if (changes === 0) {
+        return { newer: there(owner, id) };
+      }
       // "Undo" of a delete stores the same version again.
       db.prepare('insert or replace into texts values (?, ?, ?, ?, ?)').run(owner, id, version, Date.now(), source);
       db.prepare('delete from texts where owner = ? and id = ? and version <= ?').run(owner, id, version - KEPT_TEXTS);
@@ -56,6 +59,12 @@ export function scriptTable(file = ':memory:') {
       const { changes } = db
         .prepare('delete from scripts where owner = ? and id = ? and version_id = ?')
         .run(owner, id, versionId);
+      // Texts of scripts that were deleted before this one. Its own stay, for "Undo".
+      if (changes) {
+        db.prepare(
+          'delete from texts where owner = ? and id <> ? and id not in (select id from scripts where owner = ?)',
+        ).run(owner, id, owner);
+      }
       const left = changes === 0 ? there(owner, id) : null;
       return left ? { newer: left } : 'done';
     },
@@ -73,7 +82,9 @@ async function bodyOf(request: IncomingMessage): Promise<string | null> {
   let size = 0;
   for await (const part of request as AsyncIterable<Buffer>) {
     size += part.length;
-    if (size > LARGEST) return null;
+    if (size > LARGEST) {
+      return null;
+    }
     parts.push(part);
   }
   return Buffer.concat(parts).toString();
@@ -103,17 +114,33 @@ export function scriptServer(
   const answerTo = async (request: IncomingMessage): Promise<number | object | 'done'> => {
     const { pathname, searchParams } = new URL(request.url ?? '/', 'http://localhost');
     const [, users, owner, scripts, id, history, ...more] = pathname.split('/').map(decodeURIComponent);
-    if (users !== 'users' || !owner || scripts !== 'scripts' || more.length) return 404;
+    if (users !== 'users' || !owner || scripts !== 'scripts' || more.length) {
+      return 404;
+    }
     // Another one can have signed in since the page was opened: then nothing of it goes to the wrong account.
-    if (userOf(request) !== owner) return 403;
+    if (userOf(request) !== owner) {
+      return 403;
+    }
     const what = `${request.method} ${id === undefined ? 'list' : (history ?? 'one')}`;
-    if (what === 'GET list') return table.load(owner);
-    if (id === undefined) return 404;
-    if (what === 'GET history') return table.history(owner, id);
-    if (what === 'DELETE one') return table.remove(owner, id, searchParams.get('version'));
-    if (what !== 'PUT one') return 404;
+    if (what === 'GET list') {
+      return table.load(owner);
+    }
+    if (id === undefined) {
+      return 404;
+    }
+    if (what === 'GET history') {
+      return table.history(owner, id);
+    }
+    if (what === 'DELETE one') {
+      return table.remove(owner, id, searchParams.get('version'));
+    }
+    if (what !== 'PUT one') {
+      return 404;
+    }
     const body = await bodyOf(request);
-    if (body === null) return 413;
+    if (body === null) {
+      return 413;
+    }
     const script = JSON.parse(body) as Partial<StoredScript> | null;
     return isScript(script, id) ? table.save(owner, script) : 400;
   };
@@ -121,8 +148,12 @@ export function scriptServer(
     void answerTo(request)
       .catch((cause: unknown) => {
         // An address or a body that nobody can read is not a fault of the server.
-        if (cause instanceof SyntaxError || cause instanceof URIError) return 400;
-        if ((cause as NodeJS.ErrnoException).code === 'ERR_INVALID_URL') return 400;
+        if (cause instanceof SyntaxError || cause instanceof URIError) {
+          return 400;
+        }
+        if ((cause as NodeJS.ErrnoException).code === 'ERR_INVALID_URL') {
+          return 400;
+        }
         console.error(cause);
         return 500;
       })

@@ -68,7 +68,9 @@ test('a listener that takes a module out: the others hear only of the newest lis
   chart.host.set([first, form]);
   let before = 0;
   first.charts[0]!.whole.settings.watchTables(({ length }) => {
-    if (length > before) chart.host.set([first, form]);
+    if (length > before) {
+      chart.host.set([first, form]);
+    }
     before = length;
   });
   chart.host.set([first, form, levels('a')]);

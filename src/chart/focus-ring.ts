@@ -32,7 +32,9 @@ export function attachFocusRing(root: HTMLElement): () => void {
         hide();
       },
       focus: () => {
-        if (!pressing && root.matches(':focus-visible')) ring.style.display = '';
+        if (!pressing && root.matches(':focus-visible')) {
+          ring.style.display = '';
+        }
       },
       // A right press may get no release, a menu takes it.
       blur: () => {

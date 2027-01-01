@@ -38,7 +38,9 @@ export interface CheckedList {
 
 /** Its message has the name of the member. */
 function need(fits: boolean, member: string, what: string): asserts fits {
-  if (!fits) throw new TypeError(`"${member}" has to ${what}`);
+  if (!fits) {
+    throw new TypeError(`"${member}" has to ${what}`);
+  }
 }
 
 const isText = (value: unknown): value is string => typeof value === 'string' && value !== '';
@@ -65,11 +67,15 @@ function copyOf(data: object) {
   let left = MOST_DATA;
   const count = (size: number) => {
     left -= size;
-    if (left < 0) throw new RangeError('it is too large');
+    if (left < 0) {
+      throw new RangeError('it is too large');
+    }
   };
   const copy = (value: unknown, key?: string): unknown => {
     count(typeof value === 'string' ? value.length : 1);
-    if (key === 'label' && isText(value)) return cut(value);
+    if (key === 'label' && isText(value)) {
+      return cut(value);
+    }
     if (Array.isArray(value) && !BY_NAME.includes(key!)) {
       count(value.length);
       return Object.freeze(Array.from(value, (each) => copy(each) ?? null));
@@ -80,7 +86,9 @@ function copyOf(data: object) {
       );
       return Object.freeze(Object.fromEntries(entries.filter(([, each]) => each !== undefined)));
     }
-    if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+    if (typeof value === 'number') {
+      return Number.isFinite(value) ? value : null;
+    }
     return value === null || typeof value === 'string' || typeof value === 'boolean' ? value : undefined;
   };
   return copy(data) as Record<string, any>;
@@ -114,12 +122,16 @@ const knownOf = ({
 
 /** Throws for what cannot be one. `unfinished`: this page cannot run it. */
 export function checkedProgram(value: unknown): { program: Program | null; unfinished: ShownText | null } {
-  if (value === null) return { program: null, unfinished: { text: texts.hasError } };
+  if (value === null) {
+    return { program: null, unfinished: { text: texts.hasError } };
+  }
   need(isObject(value), 'program', 'be an object or null');
   const { format, version, code } = value as Record<keyof Program, unknown>;
   need(Number.isInteger(format), 'program.format', 'be a whole number');
   // Nothing is known of one of another format, so its definition is not read.
-  if (!FORMATS.includes(format as number)) return { program: null, unfinished: { text: texts.newerPage } };
+  if (!FORMATS.includes(format as number)) {
+    return { program: null, unfinished: { text: texts.newerPage } };
+  }
   need(isCount(version), 'program.version', 'be a whole number from 1 on');
   need(
     typeof code === 'string' && code.length <= MOST_CODE,
@@ -135,8 +147,9 @@ export function checkedProgram(value: unknown): { program: Program | null; unfin
   const description = isText(about) ? cut(about, MOST_ABOUT) : about;
   const definition = Object.freeze({ description, inputs, pane, range, levels, decimals, plots, fills, history });
   const program = Object.freeze({ format, version, code, definition }) as Program;
-  if (hasNewerKind(inputs, INPUT_TYPES) || hasNewerKind(plots, PLOTS))
+  if (hasNewerKind(inputs, INPUT_TYPES) || hasNewerKind(plots, PLOTS)) {
     return { program, unfinished: { text: texts.newerPage } };
+  }
   need(Object.keys(inputs).length <= MOST_INPUTS, 'inputs', `have at most ${MOST_INPUTS}`);
   need(Object.keys(plots).length <= MOST_PLOTS, 'plots', `have at most ${MOST_PLOTS}`);
   need((levels?.length ?? 0) <= MOST_LEVELS, 'levels', `have at most ${MOST_LEVELS}`);
@@ -149,7 +162,9 @@ export function checkedProgram(value: unknown): { program: Program | null; unfin
  * this page cannot run it, for the trader. Then its definition is not looked at any further. `id` of a flaw is what stood there.
  */
 export function checkedScript(value: unknown): Checked | { readonly flaw: string; readonly id?: unknown } {
-  if (!isObject(value)) return { flaw: 'a script has to be an object' };
+  if (!isObject(value)) {
+    return { flaw: 'a script has to be an object' };
+  }
   let id: unknown;
   let which = 'a script';
   try {
@@ -165,7 +180,9 @@ export function checkedScript(value: unknown): Checked | { readonly flaw: string
       runningSource,
     } = value as Record<keyof StoredScript, unknown>;
     const name = isText(shown) ? cut(shown) : shown;
-    if (isText(id) && isText(versionId)) which = `"${id}" (${versionId})`;
+    if (isText(id) && isText(versionId)) {
+      which = `"${id}" (${versionId})`;
+    }
     need(isText(id) && id.startsWith('script:'), 'id', 'begin with "script:"');
     need(isCount(version), 'version', 'be a whole number from 1 on');
     need(isText(versionId), 'versionId', 'be a text');
@@ -204,11 +221,16 @@ function checkedScripts(scripts: readonly unknown[]): { checked: Checked[]; flaw
     const found = checkedScript(each);
     const id = 'flaw' in found ? found.id : found.script.id;
     times.set(id, (times.get(id) ?? 0) + 1);
-    if ('flaw' in found) flaws.push(found.flaw);
-    else usable.push(found);
+    if ('flaw' in found) {
+      flaws.push(found.flaw);
+    } else {
+      usable.push(found);
+    }
   }
   const checked = usable.filter(({ script: { id, versionId } }) => {
-    if (times.get(id) === 1) return true;
+    if (times.get(id) === 1) {
+      return true;
+    }
     // Nobody knows which one is the right one, so none of them draws a line.
     flaws.push(`"${id}" (${versionId}): its id is there twice`);
     return false;
@@ -224,7 +246,9 @@ export function checkedList(answer: unknown): CheckedList {
   }
   const { refused, scripts } = Object(answer) as Record<string, unknown>;
   const { text, values } = isObject(refused) ? copyOf(refused) : {};
-  if (!isText(text) || !Array.isArray(scripts ?? [])) throw new TypeError('it gave no list of scripts');
+  if (!isText(text) || !Array.isArray(scripts ?? [])) {
+    throw new TypeError('it gave no list of scripts');
+  }
   // The indicators refuse a whole state for one text that they cannot show, with every script in it.
   const shown = (value: unknown) => typeof value === 'string' || typeof value === 'number';
   const problem = {

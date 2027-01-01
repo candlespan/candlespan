@@ -29,8 +29,9 @@ export async function show(container: HTMLElement, datafeed: Datafeed) {
 
 - **Older bars** are loaded for it, up to 50 pages, and "Loading back to Mar 12, 2024" stands on the chart meanwhile. Where the prices do not reach back so far the chart says so. If the prices begin later, it shows the first bar.
 - **A trader who moves the chart meanwhile** keeps the place, and so does one who chooses another symbol or interval. The promise is false then.
+- While the `status` of the chart is `failed` the promise is false at once. The chart still goes to the day once it has prices.
 - A day without a bar, such as a Sunday, goes to the next one. A line marks it for three seconds.
-- The zoom stays as it is.
+- The zoom stays as it is, unless the day is so far after the latest bar that the two do not fit: then the bars get narrower.
 
 For a range from one date to another, and to hear what is in sight, there is
 [`view`](view.md). A module of your own does the same with [`show`](modules.md).

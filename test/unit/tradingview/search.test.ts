@@ -33,7 +33,9 @@ test('ticker, else full name, else symbol', async () => {
 
 test('the method is called on its datafeed, and may answer later', async () => {
   const feed = feedWith(function (this: unknown, _text, _exchange, _type, onResult) {
-    if (this === feed) setTimeout(() => onResult([{ symbol: 'MSFT' }]));
+    if (this === feed) {
+      setTimeout(() => onResult([{ symbol: 'MSFT' }]));
+    }
   });
   expect(await searchFromTradingViewDatafeed(feed)('ms', signal)).toEqual([{ symbol: 'MSFT', name: 'MSFT' }]);
 });
@@ -86,5 +88,7 @@ test('an item that is none and an answer that is no list are left to the symbol 
       feedWith((_text, _exchange, _type, onResult) => onResult(answer as ForeignSearchItem[])),
     )('a', signal);
   expect(await answered([{ symbol: 'A', ticker: 'X:A' }, null])).toEqual([{ symbol: 'X:A', name: 'A' }, {}]);
-  for (const answer of [null, undefined, { items: [] }]) expect(await answered(answer)).toBe(answer);
+  for (const answer of [null, undefined, { items: [] }]) {
+    expect(await answered(answer)).toBe(answer);
+  }
 });

@@ -55,9 +55,12 @@ for (const sample of samples.filter((each) => guide.includes(each) || isWhole(ea
     const thrown: string[] = [];
     page.on('pageerror', (error) => thrown.push(String(error)));
     page.on('console', (message) => message.type() === 'error' && thrown.push(message.text()));
-    for (const url of ['**/my/alerts', '**/my/markets/*', '**/market/volume'])
+    for (const url of ['**/my/alerts', '**/my/markets/*', '**/market/volume']) {
       await page.route(url, (route) => route.fulfill({ json: [] }));
-    if (sample.code.includes('createDatafeed(window)')) await fakeBinance(page);
+    }
+    if (sample.code.includes('createDatafeed(window)')) {
+      await fakeBinance(page);
+    }
     await open(page);
     const url = await serve(page, sample);
     // What the page gives beside the element and the prices: a list or a button of its own, a function that finds symbols, a user, a storage, a second datafeed, a price, trading hours or a language.
@@ -90,18 +93,27 @@ for (const sample of samples.filter((each) => guide.includes(each) || isWhole(ea
         const { harness } = window;
         const feed = new harness.FakeDatafeed();
         feed.pages = [harness.generateBars(300)];
-        if (withHours) feed.info = { ...feed.info, hours: '24/7' };
+        if (withHours) {
+          feed.info = { ...feed.info, hours: '24/7' };
+        }
         const box = document.body.appendChild(document.createElement('div'));
         Object.assign(box, { id: 'chart' }).style.height = '500px';
-        if (withShell) box.innerHTML = '<div class="header"></div><div class="plot"></div>';
-        if (withShell) (box.lastElementChild as HTMLElement).style.height = '400px';
+        if (withShell) {
+          box.innerHTML = '<div class="header"></div><div class="plot"></div>';
+        }
+        if (withShell) {
+          (box.lastElementChild as HTMLElement).style.height = '400px';
+        }
         const [[name, value] = []] = Object.entries<any>(await import(url));
-        if (!name) return; // the quick start is no function, it has made its chart
+        if (!name) {
+          return; // the quick start is no function, it has made its chart
+        }
         if (name.startsWith('show')) {
           const other = Object.assign(async () => [], { id: 'ann', read: () => ({}), write() {} });
           // Several charts, and the row above them.
-          if (withHeader)
+          if (withHeader) {
             return void value([box], box.parentElement!.insertBefore(document.createElement('div'), box), feed);
+          }
           return void (await value(
             withBoxes ? [box] : box,
             feed,
@@ -120,8 +132,12 @@ for (const sample of samples.filter((each) => guide.includes(each) || isWhole(ea
                         : other,
           ));
         }
-        if (name === 'pair') return void value(box, box.parentElement!.appendChild(box.cloneNode()), feed);
-        if (name === 'PriceView') return new value(box, feed).setLook('light');
+        if (name === 'pair') {
+          return void value(box, box.parentElement!.appendChild(box.cloneNode()), feed);
+        }
+        if (name === 'PriceView') {
+          return new value(box, feed).setLook('light');
+        }
         const made =
           typeof value === 'function'
             ? withPlace
@@ -397,7 +413,9 @@ test('movable-level: what the page gets is on a tick', async ({ page }) => {
     await nextFrame(page);
   }
   expect(moved).toHaveLength(3);
-  for (const price of moved) expect(price).toMatch(/^10\d(\.\d\d?)?$/);
+  for (const price of moved) {
+    expect(price).toMatch(/^10\d(\.\d\d?)?$/);
+  }
 });
 
 test('movable-level: a drag beyond the scale ends at the last tick on it', async ({ page }) => {
@@ -452,7 +470,9 @@ test('interval-menu with the keyboard', async ({ page }) => {
   await expect(menu(page)).not.toBeFocused();
   // A held Enter opens it and picks nothing.
   await menu(page).focus();
-  for (let i = 0; i < 4; i++) await page.keyboard.down('Enter');
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.down('Enter');
+  }
   await page.keyboard.up('Enter');
   await expect(item(page, '1h')).toBeFocused();
   expect(await errors(page)).toEqual([]);

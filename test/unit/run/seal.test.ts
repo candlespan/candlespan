@@ -13,7 +13,9 @@ const part = await bundlePart(`${root}test/helpers/scripts/seal-entry.ts`);
 
 function start(code: string, options?: RealmOptions) {
   const started = realm(part, code, options);
-  if ('unreadable' in started) throw new Error(started.unreadable);
+  if ('unreadable' in started) {
+    throw new Error(started.unreadable);
+  }
   return started;
 }
 const tryAll = (tries: readonly string[], options?: RealmOptions) =>
@@ -41,8 +43,9 @@ describe('ways out', () => {
   });
 
   test.each(waysOut)('$name: no value', ({ code, tries, ends }) => {
-    if (ends === 'unreadable')
+    if (ends === 'unreadable') {
       return expect(realm(part, code)).toEqual({ unreadable: expect.stringContaining('SyntaxError') });
+    }
     const nothing = Array(tries).fill(0);
     // The sealing alone: here text would become code.
     expect(start(code, { textAsCode: true }).run(nothing).open).toEqual(nothing);

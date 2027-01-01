@@ -68,7 +68,9 @@ export function compare(
           },
           remove(key) {
             const item = list.items.find((item) => item.key === key);
-            if (item) list.remove(item);
+            if (item) {
+              list.remove(item);
+            }
           },
           put: (symbols, home) => list.put(symbols, home),
           watch: (listener) => list.watch(listener),
@@ -109,12 +111,16 @@ export function compare(
         },
         remove(key) {
           const item = find(key);
-          if (item) remove(item);
+          if (item) {
+            remove(item);
+          }
         },
       });
       const showField = () => {
         const { search, max } = current;
-        if (!search || !canChange()) return field.show(null);
+        if (!search || !canChange()) {
+          return field.show(null);
+        }
         const isFull = list.items.filter(({ canLoad: available }) => available).length >= max;
         const full = max === 1 ? text('At most 1 symbol') : text('At most {max} symbols', { max });
         const entries = () =>
@@ -141,7 +147,9 @@ export function compare(
       let isReady = false;
       list.watch((isNews) => {
         follow();
-        if (isNews && isReady) tell(list.saved());
+        if (isNews && isReady) {
+          tell(list.saved());
+        }
       });
       const undoRow = showUndoRow(
         chart,
@@ -162,7 +170,9 @@ export function compare(
       settings.watch(() => {
         list.show();
         showField();
-        if (!hasMenu()) menu.close();
+        if (!hasMenu()) {
+          menu.close();
+        }
         undoRow.show();
       });
       chart.watch(() => {
@@ -170,7 +180,9 @@ export function compare(
         list.show();
         showField();
       });
-      for (const flaw of start.flaws) reportError(flaw);
+      for (const flaw of start.flaws) {
+        reportError(flaw);
+      }
 
       const api: CompareApi = {
         get isOpen() {
@@ -189,7 +201,9 @@ export function compare(
           current = withOptions(current, changes);
           list.configure(current);
           follow();
-          if (!hasMenu()) menu.close();
+          if (!hasMenu()) {
+            menu.close();
+          }
           undoRow.show();
         },
       };

@@ -4,7 +4,7 @@ import type { AnyTool, FillShape, DrawingInputValues, Px, Shape, TextShape } fro
 import { handlesOf, timeOf } from '../tools/define.ts';
 import type { StoredDrawing } from '../types.ts';
 import type { Scene } from './dragged.ts';
-import { withTimes } from './points.ts';
+import { standsAt, withTimes } from './points.ts';
 import { strokesOf, type Stroke } from './strokes.ts';
 import type { Words } from './words.ts';
 
@@ -35,14 +35,16 @@ function barAtOf(bars: Frame['bars']): BarAt {
 export function placed(
   { points: given, inputs }: Pick<StoredDrawing, 'points' | 'inputs'>,
   tool: AnyTool,
-  { frame, places }: Scene,
+  { frame, places, series }: Scene,
   words: Words,
 ): Placed | null {
   const points = withTimes(given, tool);
   const { width, height, y } = frame;
   const time = timeOf(tool);
-  const found = points.map((point) => places.indexOf(point.time, point.interval));
-  if (time === 'slope' && found.includes(null)) return null;
+  const found = points.map((point) => standsAt(point, places, series));
+  if (time === 'slope' && found.includes(null)) {
+    return null;
+  }
   const pixels = points.map(({ price }, i): Px => {
     const place = found[i];
     // Left of the picture, also while its first bar is in view.
@@ -51,13 +53,15 @@ export function placed(
     const top = tool.price === 'none' && !(y(price) >= 0 && y(price) < height) ? height / 2 : y(price);
     return [time === 'none' && (x < 0 || x >= width) ? width / 2 : x, top];
   });
-  if (!pixels.flat().every(Number.isFinite)) return null;
-  const isWhole = points.length === tool.points;
-  const each = Array.from({ length: tool.points }, (_, i) => Math.min(i, points.length - 1));
+  if (!pixels.flat().every(Number.isFinite)) {
+    return null;
+  }
+  const isWhole = points.length >= tool.points;
+  const each = Array.from({ length: Math.max(tool.points, points.length) }, (_, i) => Math.min(i, points.length - 1));
   const drawing = {
     points: each.map((i) => pixels[i]!),
     prices: each.map((i) => points[i]?.price as number),
-    bars: each.map((i) => found[i]?.index ?? null),
+    bars: each.map((i) => (found[i] ? Math.floor(found[i].index) : null)),
     inputs,
     width,
     height,
@@ -68,14 +72,16 @@ export function placed(
   const drawn: readonly Shape[] = isWhole || points.length > 1 ? tool.shapes(drawing) : [];
   const wanted: readonly Px[] = isWhole && tool.pointsAt ? tool.pointsAt(drawing) : pixels;
   // One without a place, as a price below 0 on a logarithm, could not be dragged. Untyped code can give too few.
-  const seen = wanted.length === tool.points && wanted.flat().every(Number.isFinite) ? wanted : pixels;
+  const seen = wanted.length === pixels.length && wanted.flat().every(Number.isFinite) ? wanted : pixels;
   return {
     strokes: strokesOf(drawn, frame),
     fills: drawn.filter((shape) => 'fill' in shape),
     // One without a place, as a level below 0 on a logarithm, would be under every pointer.
     texts: drawn.flatMap((shape) => ('text' in shape && shape.at.every(Number.isFinite) ? [shape] : [])),
     points: seen,
-    handles: isWhole ? handlesOf(tool).map(([time, price]): Px => [seen[time]![0], seen[price]![1]]) : [],
+    handles: isWhole
+      ? handlesOf(tool, points.length).map(([time, price]): Px => [seen[time]![0], seen[price]![1]])
+      : [],
     approximate: time !== 'none' && found.some((place) => place?.approximate),
   };
 }
@@ -92,7 +98,9 @@ export function needsOlder(
   tool: AnyTool,
   { places }: Scene,
 ): boolean {
-  if (timeOf(tool) !== 'slope') return false;
+  if (timeOf(tool) !== 'slope') {
+    return false;
+  }
   const isMissing = withTimes(points, tool).map(({ time, interval }) => places.indexOf(time, interval) === null);
   return isMissing.includes(true) && (isMissing.includes(false) || goesOn(inputs, tool));
 }
@@ -103,7 +111,9 @@ export function startsBefore(
   { points: given, inputs }: Pick<StoredDrawing, 'points' | 'inputs'>,
   tool: AnyTool,
 ): boolean {
-  if (timeOf(tool) !== 'slope') return false;
+  if (timeOf(tool) !== 'slope') {
+    return false;
+  }
   const points = withTimes(given, tool);
   const mayLose = points.some((point) => point.time - intervalMs(point.interval) < time);
   return mayLose && (goesOn(inputs, tool) || points.some((point) => point.time + intervalMs(point.interval) > time));

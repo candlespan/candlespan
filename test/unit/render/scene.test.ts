@@ -60,8 +60,9 @@ describe('candle widths', () => {
     expect(wick!.w).toBe(wickWidth);
     expect(body!.w).toBe(bodyWidth);
     expect(wick!.x - body!.x).toBe(body!.x + body!.w - (wick!.x + wick!.w));
-    for (const value of [wick!.x, wick!.y, wick!.h, body!.x, body!.y, body!.h])
+    for (const value of [wick!.x, wick!.y, wick!.h, body!.x, body!.y, body!.h]) {
       expect(Number.isInteger(value)).toBe(true);
+    }
   });
 
   test.each([1, 1.5, 2, 3])('dpr %d: the body is never narrower than the wick', (dpr) => {
@@ -116,12 +117,16 @@ describe.each([1, 1.5, 2])('dpr %d: a price at the edge of the pane', (dpr) => {
       const edge = ({ y, h }: { y: number; h: number }) => (bottom ? y + h : y);
       expect([wick!.h, body!.h, edge(wick!), edge(body!)]).toEqual([1, 1, bottom, bottom]);
       expect(line).toHaveLength(1);
-      for (const dash of line) expect([dash.h, edge(dash)]).toEqual([Math.floor(dpr), bottom]);
+      for (const dash of line) {
+        expect([dash.h, edge(dash)]).toEqual([Math.floor(dpr), bottom]);
+      }
     }
   });
 
   test('is not drawn beyond it, and a candle that is cut by it stays in place', () => {
-    for (const price of [19.9, 0, 82, 500]) expect(flat(price)).toEqual([]);
+    for (const price of [19.9, 0, 82, 500]) {
+      expect(flat(price)).toEqual([]);
+    }
     const [wick, body] = scene({ dpr, bars: [candle(10, 60, 5, 40)], range, config: configOf({ lastPrice: false }) });
     expect([wick, body].map((rect) => [rect!.y, rect!.y + rect!.h])).toEqual([
       [Math.round((100 / 3) * dpr), height],
@@ -137,7 +142,9 @@ describe('on a logarithm', () => {
     const [wick, body, ...line] = scene({ bars: [candle(10, 10, -5, 0)], range, logarithm });
     // Of a last price at or below 0 nothing is in the pane, as of one below any range.
     expect(line).toEqual([]);
-    for (const { y, h } of [wick!, body!]) expect([y, y + h]).toEqual([50, 100]);
+    for (const { y, h } of [wick!, body!]) {
+      expect([y, y + h]).toEqual([50, 100]);
+    }
     // As docs/modules.md tells the author of a module.
     const list = new DrawList();
     const { height, y } = { height: 100, y: (price: number) => new PriceAxis(range, 100, logarithm).y(price) };
@@ -250,7 +257,9 @@ describe('panes', () => {
     const fail: DrawLayers = (pane, order) => {
       list.rect(0, 0, 5, 5, LAYER);
       list.clip(0, 0, 1, 1);
-      if (pane === 1 && order === 'above') throw new Error('broken');
+      if (pane === 1 && order === 'above') {
+        throw new Error('broken');
+      }
     };
     expect(() => build(list, { extra }, fail)).toThrow('broken');
     expect(build(list, { extra }, () => {})).toEqual(expected);
@@ -316,7 +325,9 @@ test('a rectangle of the painter from frame values covers exactly the body of it
         // Of a thin candle only the wick is drawn, which is as wide as its body would be.
         const thin = barWidth * dpr < 3;
         build(list, { dpr, bars, view, range, config, width: 101 }, (_, order) => {
-          if (order !== 'above') return;
+          if (order !== 'above') {
+            return;
+          }
           const painter = createPainter(list, { top: 0, width: 101, height: 100, dpr }, () => 9);
           const bodyWidth = candleWidths(barWidth, dpr, share).body / dpr;
           // As a module does it, from what a frame has.
@@ -334,7 +345,9 @@ test('a rectangle of the painter from frame values covers exactly the body of it
         const own = shapes(9);
         compared += own.length;
         const missing = own.filter((shape) => !candles.includes(shape));
-        if (missing.length) wrong.push(`dpr ${dpr} barWidth ${barWidth} offset ${view.rightOffset}: ${missing[0]}`);
+        if (missing.length) {
+          wrong.push(`dpr ${dpr} barWidth ${barWidth} offset ${view.rightOffset}: ${missing[0]}`);
+        }
       }
     }
   }
@@ -359,13 +372,21 @@ test('from 3 device pixels per bar on a body as wide as its wick is drawn too, a
 test('candles drawn from frame values are ours to the pixel, with their wicks', () => {
   const random = randomSource(7);
   const bars = Array.from({ length: 200 }, (_, i) => {
-    if (i === 199) return candle(9, 9, 9, 9); // the lowest one, at the edge of the pane
+    if (i === 199) {
+      return candle(9, 9, 9, 9); // the lowest one, at the edge of the pane
+    }
     // For the range that cuts bars: a body and a wick that begin in the last half pixel above the edge, and some cut at both ends.
-    if (i === 198) return candle(30, 50, 10, 15);
-    if (i === 197) return candle(20, 30, 12, 14);
+    if (i === 198) {
+      return candle(30, 50, 10, 15);
+    }
+    if (i === 197) {
+      return candle(20, 30, 12, 14);
+    }
     const [open, close] =
       i % 5 === 2 ? [20 + 9 * random(), 71 + 9 * random()] : [20 + 60 * random(), 20 + 60 * random()];
-    if (i % 5 === 0) return candle(open, open, open, open);
+    if (i % 5 === 0) {
+      return candle(open, open, open, open);
+    }
     return candle(
       open,
       Math.max(open, close) + 10 * random(),
@@ -402,13 +423,19 @@ test('candles drawn from frame values are ours to the pixel, with their wicks', 
             const color = String(close >= open ? colors.up : colors.down);
             // As docs/modules.md tells the author of a module.
             const shape = (size: number, from: number, to: number) => {
-              if (y(from) > height) return;
+              if (y(from) > height) {
+                return;
+              }
               const top = Math.min(y(from), height - 2e-9);
               const end = top > height / 2 ? Math.min(y(to), height) : y(to);
               painter.rect(xOfIndex(view, width, 200, i) - size / 2, top, size, end - top || 1e-9, color);
             };
-            if (wickWidth) shape(wickWidth, high, low);
-            if (bodyWidth > wickWidth) shape(bodyWidth, Math.max(open, close), Math.min(open, close));
+            if (wickWidth) {
+              shape(wickWidth, high, low);
+            }
+            if (bodyWidth > wickWidth) {
+              shape(bodyWidth, Math.max(open, close), Math.min(open, close));
+            }
           }
           const own = drawnRects(list);
           const ours = scene({ dpr, bars, visible, view, range, config, width });
@@ -416,7 +443,9 @@ test('candles drawn from frame values are ours to the pixel, with their wicks', 
           const both = wicks && body === wick && barWidth * dpr >= 3;
           const wanted = ours.filter(({ x, y, h }, i) => {
             const before = ours[i - 1];
-            if (!both || before?.x !== x) return true;
+            if (!both || before?.x !== x) {
+              return true;
+            }
             const end = before.y + before.h;
             return !(y + h <= end || (y === end && h === 1));
           });
@@ -472,6 +501,8 @@ describe('the configuration', () => {
     expect(grid({})).toMatchObject([GRID[0]]);
     expect(grid({ vertical: false })).toMatchObject([GRID[0]]);
     expect(grid({ vertical: true, horizontal: false })).toMatchObject([GRID[1]]);
-    for (const none of [false, { horizontal: false }] as const) expect(grid(none)).toEqual([]);
+    for (const none of [false, { horizontal: false }] as const) {
+      expect(grid(none)).toEqual([]);
+    }
   });
 });

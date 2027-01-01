@@ -67,7 +67,9 @@ test('find, in each state', () => {
     expect(errors, title).toEqual([]);
   }
   const { catalog } = catalogOf(sma, new FakeSource());
-  for (const id of ['acme:a', 'sma', '']) expect(catalog.find(id)).toEqual({ is: 'unknown' });
+  for (const id of ['acme:a', 'sma', '']) {
+    expect(catalog.find(id)).toEqual({ is: 'unknown' });
+  }
 });
 
 test('each source is asked for its own ids, and the groups stand in the order of `available`', () => {
@@ -345,8 +347,11 @@ for (const [title, change, good, error] of broken) {
     const { catalog, errors } = catalogOf(source, other);
     for (let i = 0; i < 10; i++) {
       // Another state with the same content, if it has any.
-      if (!Object.getOwnPropertyDescriptor(source, 'state')!.get && source.state) source.set({});
-      else source.tell();
+      if (!Object.getOwnPropertyDescriptor(source, 'state')!.get && source.state) {
+        source.set({});
+      } else {
+        source.tell();
+      }
       catalog.set([source, other]);
     }
     expect(errors).toEqual([expect.stringContaining(error)]);
@@ -401,7 +406,9 @@ test('a state that cannot be read any more takes the list away, and the next one
 test('reload: of the source with this id, and what it throws is reported', () => {
   const [mine, broker] = [new FakeSource(), new FakeSource('acme:')];
   const { catalog, errors } = catalogOf(sma, mine, broker);
-  for (const id of ['acme:a', 'acme:', 'sma', 'nobody:a']) catalog.reload(id);
+  for (const id of ['acme:a', 'acme:', 'sma', 'nobody:a']) {
+    catalog.reload(id);
+  }
   expect([mine.reloads, broker.reloads]).toEqual([0, 2]);
   mine.reload = boom;
   catalog.reload('list:a');
@@ -425,7 +432,9 @@ function catalogThatAnswers(answer: (catalog: Catalog) => void) {
     () => heard.push(catalog.find('list:a').is),
     (cause) => {
       errors.push(String(cause));
-      if (errors.length < 10) answer(catalog);
+      if (errors.length < 10) {
+        answer(catalog);
+      }
     },
   );
   return { catalog, heard, errors };

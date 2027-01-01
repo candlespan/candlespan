@@ -26,7 +26,7 @@ npm run build                  # writes dist/ and packages/*/dist/
 npx playwright install         # once, for the commands below
 npm run test:browser           # Chromium, Firefox, WebKit. Compares pictures on macOS only
 npm run test:container         # the same with Docker, with pictures too: equal on every machine
-npm run size                   # of every entry point, fails when the core is above 65 kB gzip
+npm run size                   # of every entry point, fails when the core is above 65 kB gzip, or a size in README.md is off by more than 1 kB
 npm run bundle                 # what an app loads: fails when code of a module comes too early, twice or unused
 npm run package                # after a build: installs the packages in empty apps and checks types and imports
 npm run api                    # builds and writes api/, the types that pages use
@@ -72,7 +72,7 @@ Tests check many of these.
   this repository gets, the pure helpers, `src/controls/` and its own files.
 - What touches the outside world, such as a datafeed, a clock, `fetch` or WebGL, comes in
   through the constructor or a parameter.
-- `npm run format` writes the format, with semicolons. There is no other rule of style, and nothing to talk about in a review.
+- `npm run format` writes the format, with semicolons, and `npx oxlint --fix` the braces of each `if` and loop. There is no other rule of style, and nothing to talk about in a review.
 - One reason to change per file, tests included.
 - TypeScript in strict mode, ES modules, `.ts` in relative imports, no runtime dependency.
 - No `eval`, no injected `<style>` or `<script>`. Importing a module touches neither

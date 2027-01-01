@@ -11,12 +11,16 @@ export function searchFromTradingViewDatafeed(
     await whenReady(feed, signal);
     const items = await foreignCall<ForeignSearchItem[]>(signal, (resolve) => {
       // For plain JavaScript.
-      if (!feed.searchSymbols) throw new Error('The datafeed has no method "searchSymbols"');
+      if (!feed.searchSymbols) {
+        throw new Error('The datafeed has no method "searchSymbols"');
+      }
       // Empty: on any exchange, and of any type.
       return feed.searchSymbols(text, '', '', resolve);
     });
     // The symbol search tells what is wrong with an answer.
-    if (!Array.isArray(items)) return items;
+    if (!Array.isArray(items)) {
+      return items;
+    }
     return items.map((item?: ForeignSearchItem) => ({
       // The short name alone can be another instrument on another exchange.
       symbol: (item?.ticker || item?.full_name || item?.symbol) as string,

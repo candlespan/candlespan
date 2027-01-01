@@ -2,7 +2,9 @@ import type { Frame, Hit, Hold, Painter, PointerAt } from '../module-types.ts';
 
 /** The frame of a pane for a layer whose prices, times the factor, are those of the axis. */
 export function frameIn(frame: Frame, factor: number): Frame {
-  if (factor === 1) return frame;
+  if (factor === 1) {
+    return frame;
+  }
   // Not a copy: that would measure the legend, which only a module that asks for it needs.
   const own = {
     ...Object.getOwnPropertyDescriptors(frame),
@@ -13,7 +15,9 @@ export function frameIn(frame: Frame, factor: number): Frame {
 }
 
 export function painterIn(painter: Painter, factor: number): Painter {
-  if (factor === 1) return painter;
+  if (factor === 1) {
+    return painter;
+  }
   return { ...painter, axisLabel: (value, text, color) => painter.axisLabel(value * factor, text, color) };
 }
 
@@ -29,7 +33,9 @@ function turned<T extends object>(
   return new Proxy({} as T, {
     get(_, name) {
       const member: unknown = Reflect.get(given, name);
-      if (typeof member !== 'function') return member;
+      if (typeof member !== 'function') {
+        return member;
+      }
       return (at: PointerAt, ...more: unknown[]) =>
         result(member.call(given, names.includes(name) ? turn(at) : at, ...more));
     },

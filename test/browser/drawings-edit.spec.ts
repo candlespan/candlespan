@@ -60,7 +60,9 @@ test('color, width, style and extension of the selected line, and all of it back
   await control(page, /^Extend/).focus();
   await page.keyboard.press('Control+z');
   expect(await inputs(page)).toMatchObject({ color: before!.color!, extend: 'right' });
-  for (let i = 0; i < 3; i++) await page.keyboard.press('Control+z');
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.press('Control+z');
+  }
   expect(await inputs(page)).toEqual(before);
   await page.keyboard.press('Control+Shift+z');
   expect(await inputs(page)).toEqual({ ...before, width: 4 });
@@ -74,7 +76,9 @@ test('an arrow that is held on a slider of the colors is one step of the undo, a
   const colorOf = async () => (await inputs(page))!.color;
   const colors = [await colorOf()];
   const hold = async (key: string) => {
-    for (let i = 0; i < 6; i++) await page.keyboard.down(key);
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.down(key);
+    }
     expect(colors).not.toContain(await colorOf());
     colors.push(await colorOf());
   };
@@ -86,7 +90,9 @@ test('an arrow that is held on a slider of the colors is one step of the undo, a
   // Nothing tells that the first one went up, as on a Mac with Cmd.
   await page.getByRole('slider', { name: 'Hue' }).evaluate((slider) => {
     const down = { key: 'ArrowUp', bubbles: true, cancelable: true };
-    for (const repeat of [false, true]) slider.dispatchEvent(new KeyboardEvent('keydown', { ...down, repeat }));
+    for (const repeat of [false, true]) {
+      slider.dispatchEvent(new KeyboardEvent('keydown', { ...down, repeat }));
+    }
   });
   colors.push(await colorOf());
   await page.keyboard.up('ArrowLeft');

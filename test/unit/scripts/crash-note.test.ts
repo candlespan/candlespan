@@ -35,8 +35,12 @@ test('50 prices write nothing, twice the bars writes once', () => {
   const page = pageWith(place);
   page.begins('v3', 1000)(true);
   place.write.mockClear();
-  for (let price = 0; price < 50; price++) page.begins('v3', 1000)(true);
-  for (let bars = 1001; bars < 2000; bars++) page.begins('v3', bars)(true);
+  for (let price = 0; price < 50; price++) {
+    page.begins('v3', 1000)(true);
+  }
+  for (let bars = 1001; bars < 2000; bars++) {
+    page.begins('v3', bars)(true);
+  }
   // A second row with fewer bars.
   page.begins('v3', 300)(true);
   page.begins('v3', 1999)(true);

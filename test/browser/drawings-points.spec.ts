@@ -71,8 +71,9 @@ test('of a pattern with seven points the list shows where it begins and where it
     [390, 280],
     [440, 200],
     [500, 320],
-  ] as const)
+  ] as const) {
     await click(page, x, y);
+  }
   expect((await lines(page))[0]!.ends).toHaveLength(7);
   expect(await inList(page)).toEqual({ prices: 2, times: 2 });
   await fromMenu(page, 'Settings');

@@ -9,6 +9,7 @@ import { axisFont, drawOverlay } from '../render/overlay.ts';
 import { cssColor } from '../render/rgba.ts';
 import { LINEAR } from '../scale/scale-in-use.ts';
 import { barAt } from '../scale/view.ts';
+import { weekFromSunday } from '../time/hours.ts';
 import { ChartError } from '../types.ts';
 import { AccessibleName } from './accessible-name.ts';
 import { BaseLayer } from './base-layer.ts';
@@ -73,7 +74,9 @@ export class ChartPicture implements Drawable {
     // Only the name has the newest price at once: the legend says what is drawn.
     // A failed draw took the price out of the name, and it stays out until a frame is drawn again.
     this.accessibleName = new AccessibleName(dom.root, () => {
-      if (this.drawFailure !== null) return;
+      if (this.drawFailure !== null) {
+        return;
+      }
       try {
         this.accessibleName.show(this.quotes().name);
       } catch (error) {
@@ -106,7 +109,9 @@ export class ChartPicture implements Drawable {
 
   /** The base layer stays as it is. */
   repaint(): void {
-    if (!this.destroyed) this.chart.frames.request(this);
+    if (!this.destroyed) {
+      this.chart.frames.request(this);
+    }
   }
 
   /** For what must not wait for a frame, which would come after the next paint. */
@@ -145,7 +150,9 @@ export class ChartPicture implements Drawable {
 
   /** Outside of a frame. The next frame most likely fails for the same reason, and one report is enough. */
   formatFailed(failure: FormatFailure): void {
-    if (this.drawFailure !== null || this.formatReported) return;
+    if (this.drawFailure !== null || this.formatReported) {
+      return;
+    }
     this.formatReported = true;
     this.report(failure.cause);
   }
@@ -172,8 +179,10 @@ export class ChartPicture implements Drawable {
     const { root } = this.chart.dom;
     const parts = [this.elements.container, this.rows.main];
     // Before that, or it would be nowhere.
-    if (inert && parts.some((part) => part.contains(focusedIn(root)))) root.focus({ preventScroll: true });
-    this.elements.container.inert = inert;
+    if (inert && parts.some((part) => part.contains(focusedIn(root)))) {
+      root.focus({ preventScroll: true });
+    }
+    this.elements.setInert(inert);
     this.rows.setInert(inert);
   }
 
@@ -187,14 +196,21 @@ export class ChartPicture implements Drawable {
   showState(): void {
     const scenery = this.chart.scenery();
     showState(this.chart.dom, scenery, this.drawFailure);
-    if (!isLive(scenery.state)) this.readouts.stop();
+    if (!isLive(scenery.state)) {
+      this.readouts.stop();
+    }
   }
 
   draw(): void {
     const { now } = this.chart.others;
-    if (now) now.during(() => this.drawAll());
-    else this.drawAll();
-    for (const tell of [...this.watchers]) tell();
+    if (now) {
+      now.during(() => this.drawAll());
+    } else {
+      this.drawAll();
+    }
+    for (const tell of [...this.watchers]) {
+      tell();
+    }
   }
 
   private drawAll(): void {
@@ -204,13 +220,21 @@ export class ChartPicture implements Drawable {
     for (let failures = 0; !this.destroyed; failures++) {
       const withoutModules = failures > most;
       try {
-        if (this.render(withoutModules) === 'again') continue;
-        if (withoutModules) this.invalidate();
+        if (this.render(withoutModules) === 'again') {
+          continue;
+        }
+        if (withoutModules) {
+          this.invalidate();
+        }
         return this.chart.rendered(this.own);
       } catch (error) {
         // A layer may have destroyed the chart first, and after that nothing is reported.
-        if (this.destroyed) return;
-        if (!isThrown(error, ModuleFailure)) return this.fail(error);
+        if (this.destroyed) {
+          return;
+        }
+        if (!isThrown(error, ModuleFailure)) {
+          return this.fail(error);
+        }
         this.chart.remove(error);
       }
     }
@@ -236,7 +260,9 @@ export class ChartPicture implements Drawable {
       this.showRows([]);
       this.readouts.show(null);
       // Nobody could see it. But a new chart gets its size only after the first frame.
-      if (this.sized) this.chart.places()?.end();
+      if (this.sized) {
+        this.chart.places()?.end();
+      }
       if (!this.sized && size.width && loader.bars.length) {
         this.sized = true;
         const cause = 'Give its element a `height`, a `min-height` alone is not enough';
@@ -261,7 +287,9 @@ export class ChartPicture implements Drawable {
     this.digits = digits;
     // Before the layers run: one may ask for another frame.
     this.baseChanged = false;
-    if (this.drawFailure !== null) this.layerData.retry();
+    if (this.drawFailure !== null) {
+      this.layerData.retry();
+    }
     this.layerData.update(
       panes,
       bars.length ? { bars, symbol: symbol!, complete, interval, changedFrom: this.snapshot.changedFrom } : null,
@@ -269,6 +297,7 @@ export class ChartPicture implements Drawable {
 
     const chosen = withoutModules ? LINEAR : this.chart.others.scale(scenery.scale, panes);
     const exchange = symbol?.timezone ?? 'UTC';
+    const fromSunday = weekFromSunday(symbol?.hours);
     const look = {
       bars,
       interval,
@@ -277,7 +306,13 @@ export class ChartPicture implements Drawable {
       tickSize: symbol?.tickSize ?? 1,
       symbolName: symbol?.name ?? options.symbol,
       chosen,
-      picked: this.older.pick(chosen, { bars, complete, interval, timezone: exchange }),
+      picked: this.older.pick(chosen, {
+        bars,
+        complete,
+        interval,
+        timezone: exchange,
+        fromSunday,
+      }),
       timezone: options.timezone ?? exchange,
       stale: state.kind === 'ready' && !state.live,
       config: options,
@@ -363,40 +398,64 @@ export class ChartPicture implements Drawable {
     const { messages } = this.chart.scenery();
     this.showRows(rows, notes);
     // A row that gives the focus away runs code of the page, and that may have changed the symbol.
-    if (this.destroyed || loader.bars !== list) return;
+    if (this.destroyed || loader.bars !== list) {
+      return;
+    }
     if (!settled && this.takeRoom(layout, rows, index === null)) {
       this.baseChanged = true;
       return this.render(withoutModules, true);
     }
     this.rows.fade(crosshair, (box) => hasCandle(layout, bars, box));
     this.elements.show(places, size.dpr);
-    if (this.rows.covered !== covered) this.repaint();
+    if (this.rows.covered !== covered) {
+      this.repaint();
+    }
     const isOther = this.legendHeights.some((height, pane) => height !== (this.rows.heights[pane] ?? 0));
     this.baseLayer.axisHold.drawn(size.width - layout.width, isOther);
-    if (isOther) this.invalidate();
+    if (isOther) {
+      this.invalidate();
+    }
     const before = this.shown;
-    if (!layout.visible) this.shown = null;
-    else if (isShown()) this.shown = shownWith(type, layout.scale);
+    if (!layout.visible) {
+      this.shown = null;
+    } else if (isShown()) {
+      this.shown = shownWith(type, layout.scale);
+    }
     const isNew = !same(this.shown, before);
     const wanted = this.chart.places();
     const wantsOlder =
-      !!bars.length && !!wanted?.settle(layout, { bars, interval, complete, tickSize: look.tickSize, future: ahead });
-    if (!bars.length && state.kind !== 'loading') wanted?.end();
+      !!bars.length &&
+      !!wanted?.settle(layout, { bars, interval, complete, tickSize: look.tickSize, future: ahead, fromSunday });
+    if (!bars.length && state.kind !== 'loading') {
+      wanted?.end();
+    }
     // Last: they run code of the datafeed and of the page, which may change the chart.
-    if (needsOlder || wantsOlder) loader.needOlder();
-    if (loader.bars === list) this.chart.others.now?.drawn(layout, bars);
-    if (isNew) this.chart.shownChanged();
+    if (needsOlder || wantsOlder) {
+      loader.needOlder();
+    }
+    if (loader.bars === list) {
+      this.chart.others.now?.drawn(layout, bars);
+    }
+    if (isNew) {
+      this.chart.shownChanged();
+    }
     // One of them can have changed the symbol.
-    if (this.destroyed || loader.bars !== list) return;
+    if (this.destroyed || loader.bars !== list) {
+      return;
+    }
     const own = [...messageRows(messages, language), ...notes].map(({ label }) => label);
     const read = all.flatMap((pane) => pane.rows)[0]?.view.read(all, language);
     this.readouts.show(
       quotes.read && { ...quotes.read, rows: read?.rows ?? [], notices: [...own, ...(read?.notices ?? [])] },
     );
-    if (needsOlder || wantsOlder || held !== undefined || this.chart.viewState.held || loader.bars !== list) return;
+    if (needsOlder || wantsOlder || held !== undefined || this.chart.viewState.held || loader.bars !== list) {
+      return;
+    }
     const spare = this.older.spare(layout, bars, panes, options.view.maxBars);
     // A layer that was asked can have changed the symbol.
-    if (spare && !this.destroyed && loader.bars === list) loader.dropOldest(spare);
+    if (spare && !this.destroyed && loader.bars === list) {
+      loader.dropOldest(spare);
+    }
   }
 
   /**
@@ -407,7 +466,9 @@ export class ChartPicture implements Drawable {
     const { width, height } = this.chart.dom.size;
     const { options } = this.chart.scenery();
     const key = [options, width, height, ...rows.map((pane) => pane.rows.length)];
-    if (!isLatest && same(key, this.legendRoom.key, 1)) return false;
+    if (!isLatest && same(key, this.legendRoom.key, 1)) {
+      return false;
+    }
     const { share } = this.legendRoom;
     this.legendRoom = { key, share: legendShare(options, height, panes[0]!.height, this.rows.room) };
     return share !== this.legendRoom.share;
@@ -423,7 +484,9 @@ export class ChartPicture implements Drawable {
     this.empty();
     this.drawFailure = reasonOf(cause);
     this.showState();
-    if (!reported) this.report(cause);
+    if (!reported) {
+      this.report(cause);
+    }
     this.readouts.show(null);
     this.chart.places()?.end();
     this.chart.shownChanged();
@@ -470,7 +533,9 @@ export class ChartPicture implements Drawable {
 
   private showQuotes({ legend, name }: Quotes): void {
     // The format works again, and whatever makes it fail after this is news.
-    if (name.price !== undefined) this.formatReported = false;
+    if (name.price !== undefined) {
+      this.formatReported = false;
+    }
     showQuote(this.chart.dom.legend, legend, this.chart.scenery().palette.theme);
     this.accessibleName.show(name);
   }

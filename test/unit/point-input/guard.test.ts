@@ -26,7 +26,9 @@ for (const [name, changes] of Object.entries(FUNCTIONS)) {
     for (let i = 0; i < 2; i++) {
       inputs.gesture?.over(DOWN);
       pointer.press();
-      if (name !== 'press') pointer.drag();
+      if (name !== 'press') {
+        pointer.drag();
+      }
       pointer.move(DOWN);
       pointer.release();
       pointer.click();

@@ -22,8 +22,9 @@ test('several changes are one patch, and an option that is missing has its defau
 test('a list counts by its entries and their order', () => {
   const last = { ...base, modules: [one, two] };
   expect(changesBetween(last, { ...base, modules: [one, two] })).toEqual({});
-  for (const modules of [[two, one], [one], [one, { ...two }]])
+  for (const modules of [[two, one], [one], [one, { ...two }]]) {
     expect(changesBetween(last, { ...base, modules })).toEqual({ modules });
+  }
 });
 
 test('a config group counts by identity here, and the chart compares its content', () => {

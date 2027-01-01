@@ -33,7 +33,9 @@ export class Others {
   }
 
   layer(layer: Layer, prices: OtherPrices, owner: LayerOwner): Layer {
-    if (!this.now) throw new TypeError('A layer with `other` needs loadSymbol');
+    if (!this.now) {
+      throw new TypeError('A layer with `other` needs loadSymbol');
+    }
     return this.now.layer(layer, prices, owner);
   }
 
@@ -44,6 +46,8 @@ export class Others {
   /** The main symbol has another state. `before`: null for none. */
   stateChanged(before: LoaderState | null, { kind }: LoaderState, replaced = false): void {
     // Right after a reload it still has its old bars and nothing of a new datafeed yet.
-    if (kind !== 'loading' && (before?.kind !== 'ready' || replaced)) this.now?.begin(kind !== 'failed');
+    if (kind !== 'loading' && (before?.kind !== 'ready' || replaced)) {
+      this.now?.begin(kind !== 'failed');
+    }
   }
 }

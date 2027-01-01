@@ -71,7 +71,11 @@ export function overOf(
 
 /** 'exchange', 'local' or a name that `Intl` knows. Throws for all else. */
 export function readZone(value: unknown): string {
-  if (typeof value !== 'string') throw new TypeError('needs the name of a time zone');
-  if (value !== 'exchange' && value !== 'local') new Intl.DateTimeFormat('en-US', { timeZone: value });
+  if (typeof value !== 'string') {
+    throw new TypeError('needs the name of a time zone');
+  }
+  if (value !== 'exchange' && value !== 'local') {
+    new Intl.DateTimeFormat('en-US', { timeZone: value });
+  }
   return value;
 }

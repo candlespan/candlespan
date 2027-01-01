@@ -10,14 +10,28 @@ const UNIT_MS: Record<IntervalUnit, number> = {
   M: 30 * DAY,
 };
 
-export function parseInterval(interval: string): { count: number; unit: IntervalUnit } {
+interface Parsed {
+  readonly count: number;
+  readonly unit: IntervalUnit;
+}
+
+/** A picture asks many times for each point of a drawing, always for the same few. */
+const parsed = /* @__PURE__ */ new Map<string, Parsed>();
+
+export function parseInterval(interval: string): Parsed {
+  const known = parsed.get(interval);
+  if (known) {
+    return known;
+  }
   const match = /^([1-9]\d*)([smhDWM])$/.exec(interval);
   if (!match) {
     throw new RangeError(
       `Invalid interval: "${interval}". It has to be a whole number and s, m, h, D, W or M, such as "1h" or "1D"`,
     );
   }
-  return { count: Number(match[1]), unit: match[2] as IntervalUnit };
+  const found: Parsed = { count: Number(match[1]), unit: match[2] as IntervalUnit };
+  parsed.set(interval, found);
+  return found;
 }
 
 /** Of what somebody has given or stored. A list with one interval in it is none, although it reads like a text. */

@@ -88,9 +88,14 @@ test.each(['destroy', 'load'] as const)('%s() in the failed state handler silenc
   const loader: Loader = new Loader(feed, {
     onBars: () => {},
     onState: (state: LoaderState) => {
-      if (state.kind !== 'failed' || calls++) return;
-      if (action === 'destroy') loader.destroy();
-      else loader.load('MSFT', '1m');
+      if (state.kind !== 'failed' || calls++) {
+        return;
+      }
+      if (action === 'destroy') {
+        loader.destroy();
+      } else {
+        loader.load('MSFT', '1m');
+      }
     },
     onError,
   });
@@ -195,7 +200,9 @@ test.each(['first page', 'repair'])(
   async (request) => {
     const page = deferred();
     const t = await loaded(...(request === 'repair' ? [range(1, 3)] : []), page.promise, range(7, 8));
-    if (request === 'repair') t.feed.reconnect();
+    if (request === 'repair') {
+      t.feed.reconnect();
+    }
     t.loader.load('MSFT', '1m');
     const requests = t.count('bars latest');
     page.reject(new Error('late'));

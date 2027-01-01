@@ -19,12 +19,16 @@ export function visibility(settings: Settings, first: readonly string[]): Visibi
   let now: EventSettings<string> = { hidden: [] };
   const look = () => {
     const hidden = settings.now.hidden.filter((kind) => available.includes(kind));
-    if (hidden.join('\n') === now.hidden.join('\n')) return false;
+    if (hidden.join('\n') === now.hidden.join('\n')) {
+      return false;
+    }
     now = Object.freeze({ hidden: Object.freeze(hidden) });
     return true;
   };
   const tell = () => {
-    for (const listener of listeners) listener();
+    for (const listener of listeners) {
+      listener();
+    }
   };
   settings.watch(() => {
     look();
@@ -48,7 +52,9 @@ export function visibility(settings: Settings, first: readonly string[]): Visibi
       listener();
     },
     set(changes, home) {
-      if (changes.hidden === undefined) return settings.set(changes, home);
+      if (changes.hidden === undefined) {
+        return settings.set(changes, home);
+      }
       const wanted = readNames(changes.hidden, 'hidden');
       const others = settings.now.hidden.filter((kind) => !available.includes(kind) && !wanted.includes(kind));
       settings.set({ hidden: [...wanted, ...others] }, home);
@@ -56,7 +62,9 @@ export function visibility(settings: Settings, first: readonly string[]): Visibi
     setDefaults: (changes) => settings.setDefaults(changes),
     setAvailable(kinds) {
       available = kinds;
-      if (look()) tell();
+      if (look()) {
+        tell();
+      }
     },
   };
 }

@@ -26,14 +26,18 @@ test('a throw is told once, and then every answer is NaN or empty', () => {
   const boom = new Error('boom');
   let asked = 0;
   const fails = () => {
-    if (++asked >= 3) throw boom;
+    if (++asked >= 3) {
+      throw boom;
+    }
     return 1;
   };
   const { fail, own } = guarded({ to: fails, from: () => ++asked, ticks: () => (asked++, [1]) });
   expect([own.to(1), own.to(2)]).toEqual([1, 1]);
   expect(fail).not.toHaveBeenCalled();
   expect(own.to(3)).toBeNaN();
-  for (let i = 0; i < 1000; i++) expect([own.to(1), own.from(1), own.ticks(...TICKS)]).toEqual([NaN, NaN, []]);
+  for (let i = 0; i < 1000; i++) {
+    expect([own.to(1), own.from(1), own.ticks(...TICKS)]).toEqual([NaN, NaN, []]);
+  }
   expect(asked).toBe(3);
   expect(fail.mock.calls).toEqual([[boom]]);
 });

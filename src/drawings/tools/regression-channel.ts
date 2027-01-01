@@ -24,11 +24,15 @@ function lineThrough(barAt: Drawing['barAt'], from: number, to: number): Line | 
   for (let i = from; i <= to; i++) {
     const bar = barAt(i);
     // Nothing comes after it, and the end can be a million bars away.
-    if (!bar) break;
+    if (!bar) {
+      break;
+    }
     closes.push(bar.close);
   }
   const [first = 0, { length }] = [closes[0], closes];
-  if (length < 2) return null;
+  if (length < 2) {
+    return null;
+  }
   const middle = (length - 1) / 2;
   // Counted from the first close: next to a large price the sums would lose what is small.
   const level = closes.reduce((sum, close) => sum + (close - first), 0) / length;
@@ -61,7 +65,9 @@ const partsOf = (
   isStraight: (from: number, to: number) => boolean,
   cuts = 7,
 ): readonly Part[] => {
-  if (!cuts || isStraight(from, to)) return [[from, to]];
+  if (!cuts || isStraight(from, to)) {
+    return [[from, to]];
+  }
   const middle = (from + to) / 2;
   return [...partsOf(from, middle, isStraight, cuts - 1), ...partsOf(middle, to, isStraight, cuts - 1)];
 };
@@ -77,7 +83,9 @@ export const regressionChannel = /* @__PURE__ */ defineDrawing({
   inputs: INPUTS,
   pointsAt(drawing): readonly [Px, Px] {
     const found = regressionOf(drawing);
-    if (!found) return drawing.points;
+    if (!found) {
+      return drawing.points;
+    }
     const { at, end, left, step } = found;
     const [first, last] = [0, end].map((place): Px => [left + place * step, drawing.y(at(place))]) as [Px, Px];
     return drawing.bars[0]! <= drawing.bars[1]! ? [first, last] : [last, first];
@@ -93,7 +101,7 @@ export const regressionChannel = /* @__PURE__ */ defineDrawing({
     const look = { color, width: thick, dashed: style === 'dashed' };
     const found = regressionOf(drawing);
     // Only the two bars, so that it can be seen and moved.
-    if (!found)
+    if (!found) {
       return points.map(([x]) => ({
         line: [
           [x, 0],
@@ -101,6 +109,7 @@ export const regressionChannel = /* @__PURE__ */ defineDrawing({
         ],
         ...look,
       }));
+    }
     const { at, deviation, step, left } = found;
     const away = numbersIn(deviations)![0]! * deviation;
     const right = (width - left) / step;
@@ -117,7 +126,9 @@ export const regressionChannel = /* @__PURE__ */ defineDrawing({
     const isPlain = isStraight(heightOf)(0, end);
     // A line that is straight in prices is bent on a logarithm. Only what can be seen of it is cut.
     const [start, stop] = isPlain ? [0, end] : [Math.max(0, -left / step), Math.min(end, right)];
-    if (start >= stop) return [];
+    if (start >= stop) {
+      return [];
+    }
     const top = isPlain ? heightOf : nearPane;
     const eighth = (stop - start) / 8;
     const parts = isPlain

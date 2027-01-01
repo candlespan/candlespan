@@ -56,13 +56,17 @@ export function tableOf(user: string): LocalTable {
   // One for telling and hearing: a tab does not hear itself.
   let channel: BroadcastChannel | undefined;
   const opened = () => {
-    if (channel) return channel;
+    if (channel) {
+      return channel;
+    }
     channel = new BroadcastChannel(name);
     channel.onmessage = ({ data }) => [...heard].forEach((hears) => hears(data));
     return channel;
   };
   const rest = () => {
-    if (heard.size) return;
+    if (heard.size) {
+      return;
+    }
     channel?.close();
     channel = undefined;
   };
@@ -100,7 +104,9 @@ export function tableOf(user: string): LocalTable {
     },
     hear(kind, changed) {
       const hears = (told: unknown) => {
-        if (told === kind) changed();
+        if (told === kind) {
+          changed();
+        }
       };
       heard.add(hears);
       opened();

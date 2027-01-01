@@ -14,8 +14,10 @@ export const fibonacci = /* @__PURE__ */ defineDrawing({
     extend: EXTEND,
     levels: { type: 'numbers', label: 'Levels', default: '0 0.236 0.382 0.5 0.618 0.786 1' },
   },
-  shapes({ points: [start, end], prices: [from, to], inputs: { color, extend, levels }, y, format }) {
-    const [left, right] = [Math.min(start[0], end[0]), Math.max(start[0], end[0])];
+  shapes({ points: [start, end], prices: [from, to], inputs: { color, extend, levels }, y, format, number }) {
+    const left = Math.min(start[0], end[0]);
+    // Both can stand at one place, as two that are older than the loaded bars. A line without a length would not go on.
+    const right = Math.max(start[0], end[0], extend === 'none' ? left : left + 1);
     // Not for levels that have left the picture at the left. At the right the labels go along.
     const isSeen = extend !== 'none' || right >= 0;
     return [
@@ -35,7 +37,7 @@ export const fibonacci = /* @__PURE__ */ defineDrawing({
           ...(isSeen
             ? [
                 {
-                  text: `${level} (${format(price)})`,
+                  text: `${number(level)} (${format(price)})`,
                   at: [extend === 'both' ? 4 : Math.max(4, left + 4), height - 9],
                   color,
                 } as const,

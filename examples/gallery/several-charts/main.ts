@@ -43,11 +43,14 @@ let charts: Chart[] = [];
 let shown = PLACES[0]!;
 
 function show(): void {
-  for (const chart of charts) chart.destroy();
+  for (const chart of charts) {
+    chart.destroy();
+  }
   box.replaceChildren();
   charts = (isPhone.matches ? [shown] : PLACES).map(open);
-  for (const button of pages.children)
+  for (const button of pages.children) {
     button.setAttribute('aria-pressed', String(button.textContent === shown.interval));
+  }
 }
 
 for (const place of PLACES) {
@@ -63,14 +66,16 @@ isPhone.addEventListener('change', show);
 show();
 
 // Your watchlist changes all charts that share the symbol, in one step.
-for (const button of watchlist.querySelectorAll('button'))
+for (const button of watchlist.querySelectorAll('button')) {
   button.onclick = () => link.set({ symbol: button.textContent! });
+}
 
 // The header of your page follows the chart in use. By the time you hear of a new symbol, all linked charts have it.
 link.watch(() => {
   inUse.textContent = link.activeChart ? `Chart in use: ${link.activeChart.symbol}` : '';
-  for (const button of watchlist.querySelectorAll('button'))
+  for (const button of watchlist.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.textContent === link.activeChart?.symbol));
+  }
 });
 
 startExercise(link, () => charts);

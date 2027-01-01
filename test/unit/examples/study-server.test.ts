@@ -5,6 +5,7 @@ import { transform } from 'sucrase';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { madeUpBars, madeUpServerScript } from '../../../examples/made-up-server-script.ts';
 import { studyServer, type AroundScripts } from '../../../examples/study-server.ts';
+import { checkUnit } from '../../../src/data/bars.ts';
 import { checkedLater, type LaterIndicator, type LaterRequest } from '../../../src/indicators/later.ts';
 import { runWithoutSandbox } from '../../../src/script/run.ts';
 import type { Bar } from '../../../src/types.ts';
@@ -49,6 +50,10 @@ const asked = (bars: readonly Bar[], changes: Partial<LaterRequest> = {}): Later
   interval: '1m',
   complete: false,
   ...changes,
+});
+
+test('the chart takes the bars of the made-up market: their times are milliseconds', () => {
+  expect(checkUnit(market.bars, '1m')).toBeNull();
 });
 
 test('the page gets a study without its code, and each value belongs to its bar, whatever part of the history it has', async () => {
@@ -113,6 +118,12 @@ test('a mistake of the script comes with its words, and colors with their bars',
     type: 'problem',
     problem: { text: 'x is not defined' },
     again: 'bars',
+  });
+  runApart.mockResolvedValueOnce({ type: 'problem', problem: { text: 'Too short' }, line: null, ofInputs: true });
+  expect(await study!.run(request, signal)).toEqual({
+    type: 'problem',
+    problem: { text: 'Too short' },
+    again: 'change',
   });
   const list = <T>(value: T) => market.bars.slice(0, 50).map(() => value);
   runApart.mockResolvedValueOnce({

@@ -17,6 +17,13 @@ function signsOf(locale: string | undefined): { decimal: '.' | ','; group: strin
   return { decimal: sign('decimal') === ',' ? ',' : '.', group: sign('group') };
 }
 
+/**
+ * A typed number with the usual signs: a Japanese keyboard writes wide ones, and a language can have a minus of its own.
+ * Not all of NFKC, which would also make 52 of "5²".
+ */
+export const plainSigns = (typed: string): string =>
+  typed.replace(/[０-９．，－％]/g, (sign) => sign.normalize('NFKC')).replaceAll('−', '-');
+
 /** How a price stands in a field: without groups, so that `readPrice` can always read it again. */
 export const typedPrice = (price: number, decimals: number, locale: string | undefined): string =>
   price.toFixed(decimals).replace('.', signsOf(locale).decimal);
@@ -29,11 +36,15 @@ export function readPrice(
   text: string,
   locale: string | undefined,
 ): { readonly price: number } | { readonly reason: PriceReason } {
-  const typed = text.trim().replace('−', '-');
+  const typed = plainSigns(text).trim();
   const price = Number(typed.replace(',', '.'));
-  if (!/^-?(\d+[.,]?\d*|[.,]\d+)$/.test(typed) || !Number.isFinite(price)) return { reason: { text: texts.notNumber } };
+  if (!/^-?(\d+[.,]?\d*|[.,]\d+)$/.test(typed) || !Number.isFinite(price)) {
+    return { reason: { text: texts.notNumber } };
+  }
   const { decimal, group } = signsOf(locale);
   const [, sign] = /^-?[1-9]\d{0,2}([.,])\d{3}$/.exec(typed) ?? [];
-  if (sign === undefined || sign !== group) return { price: price + 0 }; // no -0
+  if (sign === undefined || sign !== group) {
+    return { price: price + 0 }; // no -0
+  }
   return { reason: { text: texts.twoReadings, values: { one: typed.replace(sign, decimal), other: typed } } };
 }

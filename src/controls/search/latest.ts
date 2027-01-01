@@ -25,7 +25,9 @@ export class Latest<T> {
     clearTimeout(this.timer);
     before?.abort();
     // Whoever heard of that has asked for something newer.
-    if (signal.aborted) return;
+    if (signal.aborted) {
+      return;
+    }
     this.timer = setTimeout(() => void this.send(text, signal), this.delay);
   }
 
@@ -40,9 +42,13 @@ export class Latest<T> {
     try {
       value = await this.run(text, signal);
     } catch (error) {
-      if (!signal.aborted) this.on.error(text, error);
+      if (!signal.aborted) {
+        this.on.error(text, error);
+      }
       return;
     }
-    if (!signal.aborted) this.on.result(text, value);
+    if (!signal.aborted) {
+      this.on.result(text, value);
+    }
   }
 }

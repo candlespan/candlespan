@@ -94,6 +94,7 @@ export function createBar(
   { main, text }: Pick<ModuleChart, 'main' | 'text'>,
   drawings: ChartDrawings,
   panels: Pick<Panels, 'edit'>,
+  here: Pick<ReturnType<typeof createPressGuard>, 'meant'>,
 ): { show(shown: ShownDrawing, tool: AnyTool, inputs: DrawingInputValues, warning: string): void; hide(): void } {
   const element = shielded(
     null,
@@ -113,6 +114,8 @@ export function createBar(
   );
   beCapsule(element);
   element.addEventListener('wheel', (event) => event.stopPropagation());
+  // The second click of a double click on the button that was here before, "Finish". For the menus too.
+  element.addEventListener('click', (event) => here.meant(event) || event.stopPropagation(), { capture: true });
   const name = shielded(element, 'span', {
     display: 'block',
     padding: '0 4px 0 11px',
@@ -175,7 +178,9 @@ export function createBar(
   const keep = button(old, {}, { border: 'input', fill: 'field' });
   Object.assign(keep.style, { flex: 'none', fontSize: '12px' });
   keep.addEventListener('click', (event) => {
-    if (!meant(event)) return;
+    if (!meant(event)) {
+      return;
+    }
     // It goes away with the focus in it.
     more.element.querySelector('button')?.focus({ preventScroll: true });
     drawings.keepPrices(key);
@@ -193,7 +198,9 @@ export function createBar(
     const inputs: Readonly<Record<string, DrawingInput>> = tool.inputs;
     controls = Object.entries(inputs).flatMap(([name, input]) => {
       // Only in the form.
-      if (input.type === 'text' || input.type === 'numbers') return [];
+      if (input.type === 'text' || input.type === 'numbers') {
+        return [];
+      }
       const change: Change = (value, gesture) => drawings.change(key, { inputs: { [name]: value } }, gesture);
       return [
         [
@@ -211,8 +218,12 @@ export function createBar(
   return {
     show({ drawing, prices }, tool, inputs, warning) {
       ({ key } = drawing);
-      if (tool !== of) createControls(tool);
-      for (const [name, { show }] of controls) show(inputs[name]!);
+      if (tool !== of) {
+        createControls(tool);
+      }
+      for (const [name, { show }] of controls) {
+        show(inputs[name]!);
+      }
       setText(name, text(tool.name));
       more.show(contentOfMore());
       nameButton(lock, text('Lock'));

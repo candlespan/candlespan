@@ -99,7 +99,9 @@ test('a text that begins while another tab looks for what others have left stays
     const { page, begin, texts } = browser();
     const open = await page();
     const next = begin();
-    for (let i = 0; i < moments; i++) await null;
+    for (let i = 0; i < moments; i++) {
+      await null;
+    }
     open.writing.create('of the other tab');
     await settled();
     expect([moments, next.writing.unsaved, texts().length]).toEqual([moments, {}, 1]);
@@ -117,11 +119,27 @@ test('an example that nobody has changed is not kept, and a changed one is', asy
   expect([texts(), tabs.held.size, writing.unsaved[id]?.source]).toEqual([[], 0, 'example']);
 });
 
+test('once it is saved, the text of the example is a change like another', async () => {
+  const { page, texts } = browser();
+  const { writing } = await page();
+  const id = writing.create('let a', true);
+  writing.write(id, 'let b');
+  const saved = writing.save(id, trial);
+  writing.write(id, 'let a'); // while it is saved
+  expect(await saved).toMatchObject({ type: 'saved' });
+  expect(texts()).toMatchObject([{ source: 'let a' }]);
+  writing.write(id, 'let c');
+  writing.write(id, 'let a');
+  expect(texts()).toMatchObject([{ source: 'let a' }]);
+});
+
 test('two tabs had a text of one script: the second one is a script of its own', async () => {
   const { page, texts } = browser({ list: [one] });
   const tabs = [await page(), await page(), await page()];
   tabs.forEach(({ writing }, i) => writing.write(one.id, ['mine', 'other', 'mine'][i]!));
-  for (const { crash } of tabs) crash();
+  for (const { crash } of tabs) {
+    crash();
+  }
   const { writing } = await page();
   expect(Object.values(writing.unsaved)).toEqual([
     { source: 'mine', basedOn: one.versionId },
@@ -210,7 +228,9 @@ test.each([
   async (_, left) => {
     const { page, local, unsent, texts } = browser();
     const text = { source: 'x'.repeat(300), basedOn: null };
-    for (const tab of left) unsent.write(`${tab}/script:a`, text);
+    for (const tab of left) {
+      unsent.write(`${tab}/script:a`, text);
+    }
     local.room = 400 * left.length;
     const full = await page();
     full.clock.advance(1000);
@@ -235,7 +255,9 @@ test.each(['removed', 'changed'])(
   async (what) => {
     const { page, local, unsent, texts } = browser();
     const sources = ['x', 'y'].map((letter) => letter.repeat(300));
-    for (const [i, source] of sources.entries()) unsent.write(`gone${i}/script:a`, { source, basedOn: null });
+    for (const [i, source] of sources.entries()) {
+      unsent.write(`gone${i}/script:a`, { source, basedOn: null });
+    }
     local.room = 800;
     const full = await page();
     full.clock.advance(1000);
@@ -243,10 +265,15 @@ test.each(['removed', 'changed'])(
     const ids = Object.keys(full.writing.unsaved) as ScriptId[];
     // Each one once, also after the second look, and nothing is gone from the browser.
     expect([ids.length, texts().length]).toEqual([2, 2]);
-    if (what === 'changed') local.room = Infinity;
+    if (what === 'changed') {
+      local.room = Infinity;
+    }
     for (const id of ids) {
-      if (what === 'removed') await full.writing.remove(id);
-      else full.writing.write(id, `of ${full.writing.unsaved[id]!.source[0]}`);
+      if (what === 'removed') {
+        await full.writing.remove(id);
+      } else {
+        full.writing.write(id, `of ${full.writing.unsaved[id]!.source[0]}`);
+      }
     }
     full.crash();
     const left = Object.values((await page()).writing.unsaved).map(({ source }) => source);

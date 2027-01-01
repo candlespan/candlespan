@@ -66,6 +66,17 @@ test('a horizontal line whose bar is not loaded: no guess, no older bars, and it
   expect(chart.lines[0]!.points).toEqual([0, 150, 600, 150]);
 });
 
+test('levels that go on from before the loaded bars are moved up and down, and keep their times', () => {
+  const chart = chartWith();
+  const points = LINE.map((point) => ({ ...point, time: point.time - 1e12 }));
+  const { key } = chart.api.add({ tool: 'fibonacci', points, inputs: { extend: 'right' } });
+  chart.api.select(key);
+  chart.paint();
+  // The level 0 is at 50.80, which is at 138. To the side there is nothing to count.
+  chart.pull([300, 138], [250, 168]);
+  expect(pointsOf(chart)).toEqual(points.map((point) => ({ ...point, price: expect.closeTo(point.price - 2, 5) })));
+});
+
 test('a rectangle: its edge can be grabbed, a press inside only selects, and a drag there moves the chart', () => {
   const chart = chartWith();
   chart.pick('rectangle');

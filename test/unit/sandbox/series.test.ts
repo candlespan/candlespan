@@ -37,7 +37,9 @@ test('another value at a closed bar is seen, at the newest one it may be another
 
 test('from: 3 compares below 3 only, also for an answer from two orders before. from: 0 forgets the answers', () => {
   const [near, far, all] = [filled(), filled(), filled()];
-  for (const each of [near, far, all]) each.same('a', values(1, 2, 3, 4, 5));
+  for (const each of [near, far, all]) {
+    each.same('a', values(1, 2, 3, 4, 5));
+  }
   near.take(order(3));
   expect(near.same('a', values(1, 2, 3, 0, 0))).toBe(true);
   far.take(order(3));
@@ -49,7 +51,9 @@ test('from: 3 compares below 3 only, also for an answer from two orders before. 
 
 test('the fifth set: the first one goes, and one that is used again stays', () => {
   const series = filled();
-  for (const key of ['a', 'b', 'c', 'd', 'a', 'e']) series.same(key, values(1, 1, 1, 1, 1));
+  for (const key of ['a', 'b', 'c', 'd', 'a', 'e']) {
+    series.same(key, values(1, 1, 1, 1, 1));
+  }
   const other = values(2, 2, 2, 2, 2);
   expect(['c', 'a'].map((key) => series.same(key, other))).toEqual([false, false]);
   expect(series.same('b', other)).toBe(true);

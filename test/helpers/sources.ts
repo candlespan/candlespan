@@ -35,7 +35,9 @@ export const moduleOf = (path: string, names = modules) =>
 
 /** The package that a file of src/ is for: 'indicators', 'layouts', or '' for the core. It is that of the entry point whose module the file belongs to. */
 export function packageOf(path: string): string {
-  if (/^src\/(run|sandbox)\//.test(path)) return 'scripts'; // Built into the file for the scripts, and no entry points.
+  if (/^src\/(run|sandbox)\//.test(path)) {
+    return 'scripts'; // Built into the file for the scripts, and no entry points.
+  }
   const module = /^src\/([\w-]+)/.exec(path)?.[1];
   const entry = entryOf(path) ?? entries.find(({ source }) => /^src\/([\w-]+)/.exec(source)![1] === module);
   return entry?.owner.folder.replace('packages/', '') ?? '';

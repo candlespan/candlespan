@@ -34,7 +34,9 @@ export function slowSmma(values: Series, n: number): Series {
 /** The line of least squares y = a + b x through the last n values, at the last x. */
 export const slowLsma = (values: Series, n: number) =>
   windows(values, n, (last) => {
-    if (n === 1) return last[0]!;
+    if (n === 1) {
+      return last[0]!;
+    }
     const xs = last.map((_, x) => x);
     const slope =
       (n * sum(last.map((y, x) => x * y)) - sum(xs) * sum(last)) / (n * sum(xs.map((x) => x * x)) - sum(xs) ** 2);
@@ -43,7 +45,9 @@ export const slowLsma = (values: Series, n: number) =>
 
 export const slowVwma = (bars: readonly Bar[], n: number) =>
   bars.map((_, at) => {
-    if (at < n - 1) return NaN;
+    if (at < n - 1) {
+      return NaN;
+    }
     const last = bars.slice(at - n + 1, at + 1);
     return sum(last.map((bar) => bar.close * bar.volume!)) / sum(last.map((bar) => bar.volume!));
   });
@@ -51,10 +55,16 @@ export const slowVwma = (bars: readonly Bar[], n: number) =>
 export function slowKama(values: Series, n: number, fast: number, slow: number): Series {
   let now = NaN;
   return values.map((value, at) => {
-    if (at === n - 1) now = value;
-    if (at < n) return NaN;
+    if (at === n - 1) {
+      now = value;
+    }
+    if (at < n) {
+      return NaN;
+    }
     let way = 0;
-    for (let i = at - n + 1; i <= at; i++) way += Math.abs(values[i]! - values[i - 1]!);
+    for (let i = at - n + 1; i <= at; i++) {
+      way += Math.abs(values[i]! - values[i - 1]!);
+    }
     const efficiency = way === 0 ? 0 : Math.abs(value - values[at - n]!) / way;
     const smoothing = (efficiency * (2 / (fast + 1) - 2 / (slow + 1)) + 2 / (slow + 1)) ** 2;
     now = now + smoothing * (value - now);
@@ -136,7 +146,9 @@ export function slowConnors(values: Series, n: number, streakLength: number, ran
   const [prices, streaks] = [slowRsi(values, n), slowRsi(streak, streakLength)];
   const rates = slowRoc(values, 1);
   return values.map((_, at) => {
-    if (at < rank + 1) return NaN;
+    if (at < rank + 1) {
+      return NaN;
+    }
     const lower = rates.slice(at - rank, at).filter((rate) => rate < rates[at]!).length;
     return (prices[at]! + streaks[at]! + (lower / rank) * 100) / 3;
   });
@@ -167,8 +179,12 @@ export function slowFisher(bars: readonly Bar[], n: number): Lines {
   const fisher = windows(medians(bars), n, (window) => {
     const [top, bottom] = [Math.max(...window), Math.min(...window)];
     value = 0.33 * 2 * ((top === bottom ? 0.5 : (window.at(-1)! - bottom) / (top - bottom)) - 0.5) + 0.67 * value;
-    if (value > 0.999) value = 0.999;
-    if (value < -0.999) value = -0.999;
+    if (value > 0.999) {
+      value = 0.999;
+    }
+    if (value < -0.999) {
+      value = -0.999;
+    }
     last = 0.5 * Math.log((1 + value) / (1 - value)) + 0.5 * last;
     return last;
   });

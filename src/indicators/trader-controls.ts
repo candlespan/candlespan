@@ -69,7 +69,9 @@ export function createTraderControls(
   setKind(root, 'word');
   const news = spokenText(root, { 'aria-live': 'polite' });
   const sayAdded = (item: ListItem) => {
-    if (isWaiting(item)) return;
+    if (isWaiting(item)) {
+      return;
+    }
     const indicator = titleOf(item, text, language.locale);
     // Empty until the next frame, or the same one again would not be announced.
     setText(news, '');
@@ -78,9 +80,13 @@ export function createTraderControls(
   const menu = createMenu(text, {
     pick(id) {
       const host = guest?.();
-      if (host?.entries.some((entry) => entry.id === id)) host.pick(id);
-      else if (own) own.pick(id);
-      else sayAdded(list.add(id));
+      if (host?.entries.some((entry) => entry.id === id)) {
+        host.pick(id);
+      } else if (own) {
+        own.pick(id);
+      } else {
+        sayAdded(list.add(id));
+      }
     },
     named: own,
     reload: ({ prefix }) => reload(prefix),
@@ -100,7 +106,9 @@ export function createTraderControls(
   const [menuAt, settingsAt] = [pageOpener(chart), pageOpener(chart)];
 
   const sayProblem = () => {
-    if (!settings) return;
+    if (!settings) {
+      return;
+    }
     const { item, form } = settings;
     const problem = problems.get(item.key);
     form.say(problem?.indicator === item.indicator ? shownText(text, problem.why) : null);
@@ -122,9 +130,13 @@ export function createTraderControls(
   /** To the button that opened the settings, or to the chart if that cannot take it any more. */
   const returnFocus = (item: ActiveItem, opener: HTMLElement) => {
     // The button of an indicator that was removed goes with the next frame.
-    if (nowOf(item)) opener.focus({ preventScroll: true });
+    if (nowOf(item)) {
+      opener.focus({ preventScroll: true });
+    }
     // A low chart hides the rows that do not fit, and then the page stays where it is.
-    if (focusedIn(opener) !== opener) return chart.focus();
+    if (focusedIn(opener) !== opener) {
+      return chart.focus();
+    }
     // The page may have scrolled up to the form.
     opener.scrollIntoView({ block: 'nearest' });
   };
@@ -137,7 +149,9 @@ export function createTraderControls(
       close(hadFocus) {
         settings = undefined;
         toggled?.(false);
-        if (hadFocus) focus();
+        if (hadFocus) {
+          focus();
+        }
       },
       report: chart.reportError,
     });
@@ -150,8 +164,12 @@ export function createTraderControls(
   const place = () => fromRow(WIDTH, '40%');
   const open = (key: string, opener: HTMLElement) => {
     const item = itemOf(key);
-    if (!item) return;
-    if (settings?.item.key === key) return settings.form.focus();
+    if (!item) {
+      return;
+    }
+    if (settings?.item.key === key) {
+      return settings.form.focus();
+    }
     openAt(item, { host: root, place, focus: () => returnFocus(item, opener) }, (isOpen) =>
       setState(opener, 'aria-expanded', isOpen),
     );
@@ -159,16 +177,27 @@ export function createTraderControls(
 
   list.watch(() => {
     menu.showTexts();
-    for (const key of [...problems.keys()]) if (!itemOf(key)) problems.delete(key);
-    if (!settings) return;
+    for (const key of [...problems.keys()]) {
+      if (!itemOf(key)) {
+        problems.delete(key);
+      }
+    }
+    if (!settings) {
+      return;
+    }
     const item = nowOf(settings.item);
-    if (item) settings.form.setInputs(item.inputs);
-    else settings.form.close();
+    if (item) {
+      settings.form.setInputs(item.inputs);
+    } else {
+      settings.form.close();
+    }
   });
 
   const hide = () => {
     // First, or the focus would be nowhere, and a dialog of the page that keeps it would take it.
-    if (root.contains(focusedIn(root))) chart.focus();
+    if (root.contains(focusedIn(root))) {
+      chart.focus();
+    }
     menu.close();
     settings?.form.close();
     takeOff?.();
@@ -178,7 +207,9 @@ export function createTraderControls(
   const openForPage = (key: string, at?: HTMLElement) => {
     const item = itemOf(key);
     // One without inputs has nothing to set.
-    if (!item || !Object.keys(item.indicator.inputs).length) return;
+    if (!item || !Object.keys(item.indicator.inputs).length) {
+      return;
+    }
     let forget = () => {};
     openAt(item, settingsAt(at, { host: root, place, focus: () => {} }), (isOpen) => !isOpen && forget());
     forget = leavesWithOthers(() => settings?.form.close());
@@ -187,10 +218,16 @@ export function createTraderControls(
   return {
     show(groups, place) {
       menu.setGroups(groups);
-      if (at !== undefined && place !== at) hide();
+      if (at !== undefined && place !== at) {
+        hide();
+      }
       at = place;
-      if (takeOff) return;
-      if (place) root.append(news);
+      if (takeOff) {
+        return;
+      }
+      if (place) {
+        root.append(news);
+      }
       // Without a button what a screen reader hears still has to be in the page.
       takeOff = place ? chart.addElement(place, root) : chart.addElement('over', news);
     },
@@ -210,15 +247,22 @@ export function createTraderControls(
       close: () => settings?.form.close(),
     },
     problemOf({ key, indicator }, why) {
-      if (why) problems.set(key, { indicator, why });
-      else problems.delete(key);
-      if (settings?.item.key === key) sayProblem();
+      if (why) {
+        problems.set(key, { indicator, why });
+      } else {
+        problems.delete(key);
+      }
+      if (settings?.item.key === key) {
+        sayProblem();
+      }
     },
     sayAdded,
     undo() {
       const { last } = undo;
       undo.undo();
-      if (last?.is === 'removed') sayAdded(last.item);
+      if (last?.is === 'removed') {
+        sayAdded(last.item);
+      }
     },
     actions({ key, indicator, entry }, title) {
       const labels = { indicator: title };

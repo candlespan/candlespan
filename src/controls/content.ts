@@ -60,7 +60,11 @@ export function contentBox(chart: ModuleChart, close: () => void): ContentBox {
     }
   };
   const tell = <T>(listeners: ReadonlySet<(value: T) => void>, value: T, isCurrent: () => boolean) => {
-    for (const listener of [...listeners]) if (isCurrent() && listeners.has(listener)) guarded(() => listener(value));
+    for (const listener of [...listeners]) {
+      if (isCurrent() && listeners.has(listener)) {
+        guarded(() => listener(value));
+      }
+    }
   };
   chart.watch((next) => {
     state = next;
@@ -79,7 +83,9 @@ export function contentBox(chart: ModuleChart, close: () => void): ContentBox {
     retry.addEventListener('click', () => {
       const hadFocus = box.contains(focusedIn(box));
       fill(content);
-      if (!hadFocus || box.contains(focusedIn(box))) return;
+      if (!hadFocus || box.contains(focusedIn(box))) {
+        return;
+      }
       // The button is gone. Only now: a dialog that opens would give the focus to it and not to a field.
       box.tabIndex = -1;
       box.style.outline = 'none';
@@ -108,19 +114,28 @@ export function contentBox(chart: ModuleChart, close: () => void): ContentBox {
     const { signal } = life;
     const cleanups: (() => void)[] = [];
     const endThis = () => {
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        return;
+      }
       life.abort();
       // The last one first: it can need what came before it.
-      while (cleanups.length) guarded(cleanups.pop()!);
+      while (cleanups.length) {
+        guarded(cleanups.pop()!);
+      }
     };
     end = endThis;
     const onCleanup = (cleanup: () => void) => {
       // It has closed itself while it was made.
-      if (signal.aborted) guarded(cleanup);
-      else cleanups.push(cleanup);
+      if (signal.aborted) {
+        guarded(cleanup);
+      } else {
+        cleanups.push(cleanup);
+      }
     };
     const listen = <T>(listeners: Set<(value: T) => void>, listener: (value: T) => void, value: () => T) => {
-      if (signal.aborted) return () => {};
+      if (signal.aborted) {
+        return () => {};
+      }
       const own = (next: T) => listener(next);
       listeners.add(own);
       const stop = () => void listeners.delete(own);
@@ -150,20 +165,29 @@ export function contentBox(chart: ModuleChart, close: () => void): ContentBox {
         signal,
         close: () => void (signal.aborted || close()),
         fail(error) {
-          if (signal.aborted) return;
+          if (signal.aborted) {
+            return;
+          }
           endThis();
           chart.reportError(error);
           showFailure(content);
         },
       });
-      if (typeof cleanup === 'function') onCleanup(cleanup);
+      if (typeof cleanup === 'function') {
+        onCleanup(cleanup);
+      }
       // It has closed itself or failed, and what it has added after that would stay.
-      if (!end) box.replaceChildren();
-      else if (signal.aborted && end === endThis) showFailure(content);
+      if (!end) {
+        box.replaceChildren();
+      } else if (signal.aborted && end === endThis) {
+        showFailure(content);
+      }
     } catch (error) {
       endThis();
       chart.reportError(error);
-      if (end === endThis) showFailure(content);
+      if (end === endThis) {
+        showFailure(content);
+      }
     }
   };
 

@@ -63,7 +63,9 @@ export function chartType(options: ChartTypeOptions): ChartModule<'chartType', C
       const list = createTypeMenu(chart, (id, opener) => {
         const type = current.available.find((each) => each.id === id);
         // Nothing changes yet: nobody should see it at a price that was not chosen.
-        if (!type?.level || !levels.ask(type, opener)) api.use(id);
+        if (!type?.level || !levels.ask(type, opener)) {
+          api.use(id);
+        }
       });
       /** For the trader, in the language of the chart. */
       const showTexts = () => {
@@ -80,13 +82,19 @@ export function chartType(options: ChartTypeOptions): ChartModule<'chartType', C
       const show = () => {
         const { color, lineWidth } = current;
         const type = chosen;
-        if (failed.has(type.id)) return;
+        if (failed.has(type.id)) {
+          return;
+        }
         const now = { type, color, lineWidth, menu: type.level === true && current.controls };
-        if (shown && Object.entries(now).every(([name, value]) => shown![name as keyof typeof now] === value)) return;
+        if (shown && Object.entries(now).every(([name, value]) => shown![name as keyof typeof now] === value)) {
+          return;
+        }
         shown = now;
         const fail = (error: Error) => {
           // One that was replaced can fail later, as a promise of its `draw`.
-          if (shown !== now) return;
+          if (shown !== now) {
+            return;
+          }
           shown = undefined;
           failed.add(type.id);
           chart.setType(null);
@@ -97,7 +105,9 @@ export function chartType(options: ChartTypeOptions): ChartModule<'chartType', C
         const layer =
           type.layer && guardType(levels.layer(type, now.menu), { color, lineWidth, level: null }, chart.text, fail);
         // It has failed in there, or its code has picked another one.
-        if (shown !== now) return;
+        if (shown !== now) {
+          return;
+        }
         const { id, name, derived } = type;
         chart.setType(layer && { id, name, derived, layer });
       };
@@ -106,21 +116,29 @@ export function chartType(options: ChartTypeOptions): ChartModule<'chartType', C
       const follow = () => {
         const type = wanted();
         // Another one gets a new try.
-        if (type !== chosen) failed.delete(type.id);
+        if (type !== chosen) {
+          failed.delete(type.id);
+        }
         chosen = type;
         const next = levels.read(type, settings.now.now);
-        if (next !== level) chart.redraw();
+        if (next !== level) {
+          chart.redraw();
+        }
         level = next;
         show();
         showTexts();
         // The page may have picked another one meanwhile. Then this is called again.
         const now = JSON.stringify(choice());
-        if (now === told || chosen !== wanted()) return;
+        if (now === told || chosen !== wanted()) {
+          return;
+        }
         told = now;
         tell(choice());
       };
 
-      if (flaw && settings.from.now === 'page') chart.reportError(flaw);
+      if (flaw && settings.from.now === 'page') {
+        chart.reportError(flaw);
+      }
       show();
       // Before `settings`, whose first call needs it. The texts are in its language.
       chart.watch((next) => {
@@ -143,9 +161,12 @@ export function chartType(options: ChartTypeOptions): ChartModule<'chartType', C
           const { available } = current;
           const found = available.find((each) => each.id === id);
           if (found) {
-            if (price !== undefined && !found.level) throw new TypeError(`chartType: "${id}" takes no level`);
-            if (price !== undefined && !Number.isFinite(price))
+            if (price !== undefined && !found.level) {
+              throw new TypeError(`chartType: "${id}" takes no level`);
+            }
+            if (price !== undefined && !Number.isFinite(price)) {
               throw new RangeError(`chartType: "level" must be a price, got ${price}`);
+            }
             const isRetry = failed.delete(id);
             const next = !found.level
               ? undefined
@@ -155,7 +176,9 @@ export function chartType(options: ChartTypeOptions): ChartModule<'chartType', C
             // Other fields belong to the type that was picked before.
             settings.set({ now: { id, ...(next && { level: next }) } });
             // Nobody else calls it for a choice that is stored already.
-            if (isRetry) follow();
+            if (isRetry) {
+              follow();
+            }
             return;
           }
           const ids = available.map((each) => each.id).join(', ');

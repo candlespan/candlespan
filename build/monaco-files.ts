@@ -40,6 +40,7 @@ if (import.meta.main) {
     await mkdir(dirname(join(folder, path)), { recursive: true });
     await writeFile(join(folder, path), content);
   }
-  for (const name of ['LICENSE', 'ThirdPartyNotices.txt'])
+  for (const name of ['LICENSE', 'ThirdPartyNotices.txt']) {
     await cp(installed('monaco-editor', name), join(folder, name));
+  }
 }

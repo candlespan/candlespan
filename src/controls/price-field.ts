@@ -37,7 +37,9 @@ export class PriceField {
     const touch = hasTouch();
     const stepper = (icon: string, steps: number) => {
       const button = iconButton(null, icon, '', 24);
-      if (touch) Object.assign(button.style, { width: '44px', height: '44px' });
+      if (touch) {
+        Object.assign(button.style, { width: '44px', height: '44px' });
+      }
       button.addEventListener('click', (event) => press.meant(event) && step(steps));
       return button;
     };
@@ -64,13 +66,19 @@ export class PriceField {
     input.addEventListener('keydown', (event) => {
       const { key, repeat } = event;
       const steps = KEYS[key];
-      if (isOfInputMethod(event) || (steps === undefined && key !== 'Enter')) return;
+      if (isOfInputMethod(event) || (steps === undefined && key !== 'Enter')) {
+        return;
+      }
       // Enter would submit a form of the page around the chart, and the arrows would move the cursor.
       event.preventDefault();
       event.stopPropagation();
-      if (steps !== undefined) step(steps);
+      if (steps !== undefined) {
+        step(steps);
+      }
       // The held one that has opened the field is none for its price.
-      else if (!repeat) confirm();
+      else if (!repeat) {
+        confirm();
+      }
     });
     this.elements = [this.buttons[0], input, this.buttons[1]];
   }
@@ -78,11 +86,15 @@ export class PriceField {
   show({ name, lower, higher, text, isWrong }: PriceFieldContent): void {
     const [, input] = this.elements;
     // The same text again would move the cursor.
-    if (input.value !== text) input.value = text;
+    if (input.value !== text) {
+      input.value = text;
+    }
     input.setAttribute('aria-label', name);
     nameButton(this.buttons[0], lower);
     nameButton(this.buttons[1], higher);
-    if (input.getAttribute('aria-invalid') !== String(isWrong)) setState(input, 'aria-invalid', isWrong);
+    if (input.getAttribute('aria-invalid') !== String(isWrong)) {
+      setState(input, 'aria-invalid', isWrong);
+    }
   }
 
   /** Whatever is typed then takes the place of the price. */

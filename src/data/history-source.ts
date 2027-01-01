@@ -38,15 +38,21 @@ export function historySource(datafeed: Datafeed, symbol: SymbolInfo, interval: 
         const request = before === undefined ? { symbol, interval, limit } : { symbol, interval, limit, before };
         page = await inTime(datafeed, (own) => datafeed.getBars(request, own), signal);
       } catch (cause) {
-        // From the adapter for TradingView datafeeds, which checks the bars it builds from.
-        throw cause instanceof StalePage ? cause : datafeedError(cause);
+        // From intervals built from smaller ones, which check the bars they are built from.
+        throw cause instanceof StalePage || cause instanceof NewerPage ? cause : datafeedError(cause);
       }
       const reason = checkBars(page) ?? checkUnit(page, interval);
-      if (reason) throw new ChartError('invalid-data', reason);
+      if (reason) {
+        throw new ChartError('invalid-data', reason);
+      }
       const copies = page.map((bar) => Object.freeze(copyBar(bar)));
-      if (before === undefined) return copies;
+      if (before === undefined) {
+        return copies;
+      }
       const older = copies.filter((bar) => bar.time < before);
-      if (!older.length && copies.some((bar) => bar.time > before)) throw new NewerPage();
+      if (!older.length && copies.some((bar) => bar.time > before)) {
+        throw new NewerPage();
+      }
       return older;
     },
   };

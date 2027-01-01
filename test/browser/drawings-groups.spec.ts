@@ -23,7 +23,15 @@ test('a pick in the list turns the tool on, and then the button of the group is 
   await expect(tool(page, 'Triangle')).toHaveCount(0);
   await tool(page, 'Shapes').click();
   await expect(tool(page, 'Shapes')).toHaveAttribute('aria-expanded', 'true');
-  await expect(list(page).getByRole('menuitemradio')).toHaveText(['Rectangle', 'Triangle']);
+  await expect(list(page).getByRole('menuitemradio')).toHaveText([
+    'Rectangle',
+    'Triangle',
+    'Ellipse',
+    'Time range',
+    'Path',
+    'Curve',
+    'Brush',
+  ]);
   await item(page, 'Triangle').click();
   await expect(list(page)).toHaveCount(0);
   expect((await state(page)).tool).toBe('triangle');
@@ -56,8 +64,13 @@ test('a tool that is picked with a key, or from code, is on the button of its gr
     page.evaluate((what) => {
       const { drawings } = window.chart.chart.modules as unknown as { drawings: DrawingsApi };
       const { drawingTools } = window.harness;
-      if (what === 'use') drawings.use('arrow');
-      else drawings.update({ available: drawingTools.filter(({ id }) => !['arrow', 'rectangle'].includes(id)) });
+      if (what === 'use') {
+        drawings.use('arrow');
+      } else {
+        drawings.update({
+          available: drawingTools.filter(({ id, group }) => id !== 'arrow' && (id === 'text' || group !== 'Notes')),
+        });
+      }
     }, what);
   await change('use');
   await expect(tool(page, 'Arrow')).toHaveAttribute('aria-pressed', 'true');
@@ -65,8 +78,8 @@ test('a tool that is picked with a key, or from code, is on the button of its gr
   await change('update');
   await expect(tool(page, 'Trend line')).toBeVisible();
   await expect(tool(page, 'Arrow')).toHaveCount(0);
-  await expect(tool(page, 'Triangle')).toBeVisible();
-  await expect(tool(page, 'Shapes')).toHaveCount(0);
+  await expect(tool(page, 'Text')).toBeVisible();
+  await expect(tool(page, 'Notes')).toHaveCount(0);
   expect(await errors(page)).toEqual([]);
 });
 
@@ -90,6 +103,81 @@ test('with the keys: down the buttons, to the right into a list, and Escape back
   expect(await errors(page)).toEqual([]);
 });
 
+const star = (page: Page, name: string) =>
+  list(page).getByRole('menuitemcheckbox', { name: `Favorite, ${name}`, exact: true });
+const names = (page: Page) =>
+  bar(page)
+    .getByRole('button')
+    .evaluateAll((all) => all.map((each) => each.getAttribute('aria-label')));
+
+test('a tool with a star has a button of its own at the top, once the list is closed', async ({ page }) => {
+  await mount(page);
+  const before = await names(page);
+  expect(before.slice(0, 2)).toEqual(['Trend line', 'Lines']);
+  await tool(page, 'Lines').click();
+  await star(page, 'Trend line').click();
+  await star(page, 'Vertical line').click();
+  await expect(star(page, 'Vertical line')).toHaveAttribute('aria-checked', 'true');
+  // Nothing has moved below the pointer.
+  expect(await names(page)).toEqual(before);
+  await page.keyboard.press('Escape');
+  await expect(list(page)).toHaveCount(0);
+  // The button of the group is another one now, so no tool is there twice.
+  await expect
+    .poll(async () => (await names(page)).slice(0, 4))
+    .toEqual(['Trend line', 'Vertical line', 'Horizontal line', 'Lines']);
+  await tool(page, 'Vertical line').click();
+  expect((await state(page)).tool).toBe('vertical-line');
+  await expect(tool(page, 'Vertical line')).toHaveAttribute('aria-pressed', 'true');
+  await expect(tool(page, 'Horizontal line')).toHaveAttribute('aria-pressed', 'false');
+  // It goes as it came.
+  await tool(page, 'Lines').click();
+  await star(page, 'Trend line').click();
+  await star(page, 'Vertical line').click();
+  await page.keyboard.press('Escape');
+  await expect.poll(async () => (await names(page)).length).toBe(before.length);
+  expect(await errors(page)).toEqual([]);
+});
+
+test('after a star the next press in the bar meets its button, also when the list closes with it', async ({ page }) => {
+  await mount(page);
+  const keep = tool(page, 'Keep the tool on');
+  await tool(page, 'Lines').click();
+  await star(page, 'Ray').click();
+  const { left, top } = await boxOf(keep);
+  await page.mouse.move(left + 10, top + 10);
+  await page.mouse.down();
+  await page.evaluate(() => new Promise(requestAnimationFrame));
+  await page.mouse.up();
+  await expect(keep).toHaveAttribute('aria-pressed', 'true');
+  await expect(list(page)).toHaveCount(0);
+  await expect.poll(async () => (await names(page))[0]).toBe('Ray');
+  // A click without a press, as of a screen reader: never two lists at once.
+  await tool(page, 'Lines').dispatchEvent('click');
+  await tool(page, 'Shapes').dispatchEvent('click');
+  await expect(list(page)).toHaveCount(1);
+  await expect(tool(page, 'Lines')).toHaveAttribute('aria-expanded', 'false');
+  expect(await errors(page)).toEqual([]);
+});
+
+test('in the menu of a narrow chart those with a star stand at the top, from the next time on', async ({ page }) => {
+  await mount(page);
+  await page.evaluate(() => (window.chart.box.style.width = '500px'));
+  const draw = page.getByRole('button', { name: 'Draw', exact: true });
+  await draw.click();
+  await star(page, 'Brush').click();
+  await star(page, 'Measure').click();
+  await expect(list(page).getByRole('group', { name: 'Favorites' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await draw.click();
+  const favorites = list(page).getByRole('group', { name: 'Favorites' });
+  await expect(favorites.getByRole('menuitemradio')).toHaveText(['Brush', 'Measure']);
+  await expect(item(page, 'Brush')).toHaveCount(1);
+  await item(page, 'Brush').click();
+  expect((await state(page)).tool).toBe('brush');
+  expect(await errors(page)).toEqual([]);
+});
+
 test('what closes a list: its arrow, another button, another arrow, the chart, and the fold', async ({ page }) => {
   await mount(page);
   const lines = tool(page, 'Lines');
@@ -103,7 +191,13 @@ test('what closes a list: its arrow, another button, another arrow, the chart, a
   await expect(list(page)).toHaveCount(0);
   await lines.click();
   await tool(page, 'Notes').click();
-  await expect(list(page).getByRole('menuitemradio')).toHaveText(['Text', 'Callout']);
+  await expect(list(page).getByRole('menuitemradio')).toHaveText([
+    'Text',
+    'Callout',
+    'Price label',
+    'Arrow up',
+    'Arrow down',
+  ]);
   await page.mouse.click(...(await at(page, 400, 200)));
   await expect(list(page)).toHaveCount(0);
   await lines.click();
@@ -135,7 +229,7 @@ test('each list lies in the chart, over the plot, also on a low one whose bar ha
       const items = list(page).getByRole('menuitemradio');
       await items.last().click();
       await expect(list(page)).toHaveCount(0);
-      expect((await state(page)).tool).toBe(name === 'Lines' ? 'regression-channel' : 'callout');
+      expect((await state(page)).tool).toBe(name === 'Lines' ? 'cyclic-lines' : 'arrow-down');
     }
   }
   expect(await errors(page)).toEqual([]);
@@ -157,7 +251,7 @@ test('an open list stays in the chart when that gets lower, and when the list ge
     window.chart.box.style.height = '300px';
     drawings.update({ available: [...drawingTools, ...more] });
   });
-  await expect(list(page).getByRole('menuitemradio')).toHaveCount(5);
+  await expect(list(page).getByRole('menuitemradio')).toHaveCount(8);
   await expect.poll(async () => (await boxOf(chart)).height).toBeGreaterThan(290);
   await expect.poll(beyond).toBeLessThanOrEqual(0);
   expect(await errors(page)).toEqual([]);

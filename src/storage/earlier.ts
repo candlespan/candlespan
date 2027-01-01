@@ -10,7 +10,9 @@ const NEAR = 11;
  * one that is there again later, so to restore a text pushes out no other one, then an older one of a day that has a later one, then the oldest.
  */
 export function textToDrop(texts: readonly EarlierText[]): EarlierText | undefined {
-  if (texts.length <= MOST) return undefined;
+  if (texts.length <= MOST) {
+    return undefined;
+  }
   const isThereAgain = ({ source }: EarlierText, i: number) =>
     texts.some((other, at) => at > i && other.source === source);
   const dayOf = ({ at: time }: EarlierText) => new Date(time).toDateString();

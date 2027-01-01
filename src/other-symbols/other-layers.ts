@@ -90,12 +90,18 @@ class OtherLayer implements Layer, OtherPrices {
 
   range(from: number, to: number): { min: number; max: number } | null {
     const factor = this.all.factorOf(this);
-    if (factor === undefined) return null;
+    if (factor === undefined) {
+      return null;
+    }
     let { min, max } = this.layer.range?.(from, to) ?? { min: NaN, max: NaN };
-    if (!Number.isFinite(min) || !Number.isFinite(max)) [min, max] = [Infinity, -Infinity];
+    if (!Number.isFinite(min) || !Number.isFinite(max)) {
+      [min, max] = [Infinity, -Infinity];
+    }
     for (let i = from; i <= to; i++) {
       const price = this.price(i);
-      if (price === null) continue;
+      if (price === null) {
+        continue;
+      }
       min = Math.min(min, price);
       max = Math.max(max, price);
     }
@@ -104,7 +110,9 @@ class OtherLayer implements Layer, OtherPrices {
 
   draw(painter: Painter, frame: Frame): void {
     const factor = this.all.factorOf(this);
-    if (factor === undefined) return;
+    if (factor === undefined) {
+      return;
+    }
     this.drawTag(painter, frame);
     return this.layer.draw(painterIn(painter, factor), frameIn(frame, factor));
   }
@@ -120,14 +128,19 @@ class OtherLayer implements Layer, OtherPrices {
 
   private drawTag(painter: Painter, frame: Frame): void {
     const tag = this.all.hasTags && this.tagAt();
-    if (!tag) return;
+    if (!tag) {
+      return;
+    }
     const text = this.all.percentOf(this, tag.value) ?? this.symbol.format(tag.price);
     const place = this.all.placeOf(this, tag.value, frame);
     const { background, text: color } = frame.theme;
-    // As the tag, which stays inside of the pane.
-    const y = Math.max(HALF, Math.min(frame.height - HALF, frame.y(place)));
+    const wanted = frame.y(place);
+    // As the tag, which stays inside of the pane, and is not there for a value outside of it.
+    const y = Math.max(HALF, Math.min(frame.height - HALF, wanted));
     const name = this.all.nameFor(this);
-    if (name) painter.text(frame.width - NAME_GAP, y, name, { color, align: 'right', background });
+    if (name && wanted >= 0 && wanted <= frame.height) {
+      painter.text(frame.width - NAME_GAP, y, name, { color, align: 'right', background });
+    }
     painter.axisLabel(place, text, this.symbol.live ? this.prices.color! : this.all.chart.staleColor);
   }
 
@@ -138,7 +151,9 @@ class OtherLayer implements Layer, OtherPrices {
 
   private row(index: number, own: LegendRow | null): LegendRow | null {
     const { data, symbol, all } = this;
-    if (!data) return own;
+    if (!data) {
+      return own;
+    }
     const factor = all.factorOf(this);
     const quote = this.quoteAt(index);
     const about = all.about(data);
@@ -166,7 +181,9 @@ class OtherLayer implements Layer, OtherPrices {
 
   hit(at: PointerAt, frame: Frame): ReturnType<NonNullable<Layer['hit']>> {
     const factor = this.all.factorOf(this);
-    if (factor === undefined) return null;
+    if (factor === undefined) {
+      return null;
+    }
     const turn = (at: PointerAt) => Object.freeze({ ...at, value: at.value / (this.all.factorOf(this) ?? factor) });
     const given = this.layer.hit?.(turn(at), frameIn(frame, factor)) ?? null;
     return [given].flat().flatMap((hit) => (hit ? hitIn(hit, turn) : []));
@@ -203,15 +220,18 @@ export class OtherLayers {
   constructor(chart: OwnChart) {
     this.chart = chart;
     this.period = new PeriodEnd(() => {
-      for (const owner of new Set(this.all.map(({ owner }) => owner))) chart.changed(owner);
+      for (const owner of new Set(this.all.map(({ owner }) => owner))) {
+        chart.changed(owner);
+      }
     });
   }
 
   /** `layer.other` is read here, and never again. */
   wrap(layer: Layer, prices: OtherPrices, owner: LayerOwner): Layer {
     const { symbol } = prices;
-    if (!(symbol instanceof LoadedSymbol) || symbol.owner !== owner)
+    if (!(symbol instanceof LoadedSymbol) || symbol.owner !== owner) {
       throw new TypeError('other.symbol has to come from loadSymbol');
+    }
     return new OtherLayer(layer, prices, symbol, owner, this);
   }
 
@@ -231,7 +251,9 @@ export class OtherLayers {
 
   /** Beside its tag. In a pane of its own the row says it. */
   nameFor(layer: OtherLayer): string {
-    if (!this.main.includes(layer)) return '';
+    if (!this.main.includes(layer)) {
+      return '';
+    }
     const { info, name } = layer.symbol;
     const shown = info?.name ?? name;
     return shown.length > LONGEST_NAME ? `${shown.slice(0, LONGEST_NAME - 1)}…` : shown;
@@ -239,8 +261,12 @@ export class OtherLayers {
 
   /** The value at which its tag stands: beside the tags of the others and of the last price, so that all can be read. */
   placeOf(layer: OtherLayer, value: number, frame: Frame): number {
-    if (!this.main.includes(layer)) return value;
-    if (this.places.frame !== frame) this.places = { frame, moved: this.movedIn(frame) };
+    if (!this.main.includes(layer)) {
+      return value;
+    }
+    if (this.places.frame !== frame) {
+      this.places = { frame, moved: this.movedIn(frame) };
+    }
     return this.places.moved.get(layer) ?? value;
   }
 
@@ -280,14 +306,22 @@ export class OtherLayers {
     const [placed = [], ...below] = panes.map(placedIn);
     const main = placed.map(({ own }) => own);
     this.all = [...main, ...below.flat().map(({ own }) => own)];
-    for (const layer of this.all) layer.forget();
-    if (!this.all.length) this.period.stop();
+    for (const layer of this.all) {
+      layer.forget();
+    }
+    if (!this.all.length) {
+      this.period.stop();
+    }
     const isSame = main.length === this.main.length && main.every((layer, i) => layer === this.main[i]);
     this.main = main;
     // During a drag the price under the pointer stays, so then a new one waits.
-    if (main.every((layer) => this.fitted.includes(layer)) || this.chart.fitPrices()) this.fitted = main;
+    if (main.every((layer) => this.fitted.includes(layer)) || this.chart.fitPrices()) {
+      this.fitted = main;
+    }
     // The same object as long as nothing changes: a frame compares it with the one before.
-    if (!isSame || this.scaled?.chosen !== chosen) this.scaled = { chosen, scale: this.scaleOf(chosen, placed) };
+    if (!isSame || this.scaled?.chosen !== chosen) {
+      this.scaled = { chosen, scale: this.scaleOf(chosen, placed) };
+    }
     return this.scaled.scale;
   }
 
@@ -301,7 +335,9 @@ export class OtherLayers {
   }
 
   private scaleOf(chosen: ChosenScale, placed: readonly Placed[]): ChosenScale {
-    if (!placed.length) return chosen;
+    if (!placed.length) {
+      return chosen;
+    }
     const others = placed.map(({ guarded, own }): Other => {
       const { owner, symbol } = own;
       const reaches = () => symbol.reaches(this.first);
@@ -320,7 +356,9 @@ export class OtherLayers {
     const scale = scaleWith(chosen, others);
     const labels = scale.labels!;
     const count: typeof labels.count = (input) => {
-      if (input.visible) this.first = input.bars[input.visible.from]!.time;
+      if (input.visible) {
+        this.first = input.bars[input.visible.from]!.time;
+      }
       const counted = labels.count(input);
       this.factors = counted.factors;
       this.since = counted.base?.time ?? this.first;

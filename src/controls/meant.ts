@@ -27,13 +27,17 @@ export function createPressGuard(): {
       const isOther = button !== pressed.button || button.title !== pressed.name;
       const isNear = began - pressed.time < DOUBLE_TAP && Math.hypot(x - pressed.x, y - pressed.y) < FINGER;
       // A key has no detail and no place.
-      if (began < (detail ? openedAt + OPENED : keysFrom) || (detail > 0 && isOther && isNear)) return false;
+      if (began < (detail ? openedAt + OPENED : keysFrom) || (detail > 0 && isOther && isNear)) {
+        return false;
+      }
       pressed = { button, name: button.title, time, x, y };
       return true;
     },
     opened(keys = true) {
       openedAt = performance.now();
-      if (keys) keysFrom = openedAt + OPENED;
+      if (keys) {
+        keysFrom = openedAt + OPENED;
+      }
     },
   };
 }
@@ -48,10 +52,14 @@ export function endPress(): void {
   const isOver = new AbortController();
   const { signal } = isOver;
   const stop = (event: MouseEvent) => {
-    if (event.type === 'click' && event.detail === 0) return;
+    if (event.type === 'click' && event.detail === 0) {
+      return;
+    }
     event.preventDefault();
     event.stopImmediatePropagation();
   };
-  for (const type of REST) addEventListener(type, stop, { capture: true, signal });
+  for (const type of REST) {
+    addEventListener(type, stop, { capture: true, signal });
+  }
   addEventListener('pointerdown', () => isOver.abort(), { capture: true, signal });
 }

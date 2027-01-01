@@ -366,13 +366,18 @@ test('pagehide in the middle of a first run: the next page asks nothing. A crash
     await first.begun();
     first.run(first.study('script:a'));
     expect(note).toBe('["a3"]');
-    if (!isCrash) first.page.leave();
+    if (!isCrash) {
+      first.page.leave();
+    }
     const next = setup({ crashNote });
     await next.begun();
     const asks = { type: 'problem', problem: { text: '{script} was running when the page closed. Start it again?' } };
     const end = await next.run(next.study('script:a'))();
-    if (isCrash) expect(end).toMatchObject(asks);
-    else expect(end).toBe(NEVER);
+    if (isCrash) {
+      expect(end).toMatchObject(asks);
+    } else {
+      expect(end).toBe(NEVER);
+    }
   }
 });
 
@@ -401,8 +406,9 @@ test('destroy: no timer, no iframe, no listener, the signal of load has aborted,
     page.isWatched,
     load.mock.calls.at(-1)![0].aborted,
   ]).toEqual(['scripts: stopped', 0, false, false, true]);
-  for (const call of [() => scripts.reload(), () => scripts.update({}), () => scripts.watch(heard)])
+  for (const call of [() => scripts.reload(), () => scripts.update({}), () => scripts.watch(heard)]) {
     expect(call).toThrow('scripts: used after destroy()');
+  }
   expect(await run(old)()).toBe('scripts: used after destroy()');
   expect(scripts.state).toBe(state);
 });
@@ -540,7 +546,9 @@ test('deleted: its rows say so, and "Undo" gives them the same study again', asy
   expect(scripts.state.groups.flatMap(({ unfinished = [] }) => unfinished)).toEqual([
     { id: a.id, name: a.name, note: { text: 'no longer in your scripts' } },
   ]);
-  if (removed.type === 'removed') await removed.undo();
+  if (removed.type === 'removed') {
+    await removed.undo();
+  }
   expect(studies().find(({ id }) => id === a.id)).toBe(before);
   expect(scripts.state.groups.flatMap(({ unfinished = [] }) => unfinished)).toEqual([]);
 });
@@ -572,6 +580,11 @@ test('scripts that wait for a server: the state says which and why, and a functi
   const { scripts, begun, onError } = setup({ storage, unsent: null });
   await begun();
   expect(scripts.state.waiting).toEqual({ ids: [a.id], problem: null });
+  waiting.mockReturnValue({ ids: [b.id], problem: 'Sign in' as never });
+  scripts.reload();
+  await vi.waitFor(() =>
+    expect(scripts.state.waiting).toEqual({ ids: [b.id], problem: { text: 'The server did not answer' } }),
+  );
   waiting.mockReturnValue({ ids: [], problem: null });
   scripts.reload();
   await settled();

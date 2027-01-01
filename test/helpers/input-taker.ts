@@ -20,14 +20,20 @@ export function inputTaker({ name = 'taker', points = Infinity, atOnce, fails, .
       start = () => {
         let left = points;
         const isLast = () => {
-          if (fails) throw new Error('press fails');
-          if (!--left) taken!.end();
+          if (fails) {
+            throw new Error('press fails');
+          }
+          if (!--left) {
+            taken!.end();
+          }
         };
         const input = takenInput({ ...options, onPress: isLast, onRelease: isLast });
         input.heard.push = (...told) => heard.push(...told);
         taken = takeInput(pointInput(input));
       };
-      if (atOnce) start();
+      if (atOnce) {
+        start();
+      }
     },
   };
   return Object.assign(module, {

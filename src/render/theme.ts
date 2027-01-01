@@ -25,7 +25,9 @@ const colorFields = ['background', 'grid', 'text', 'up', 'down', 'crosshair'] as
 
 /** A canvas silently keeps its old font for what it cannot read, such as var(--font). A new one has 10px. */
 function isFont(family: unknown): boolean {
-  if (typeof family !== 'string') return false;
+  if (typeof family !== 'string') {
+    return false;
+  }
   const context = document.createElement('canvas').getContext('2d')!;
   const old = context.font;
   context.font = `12px ${family}`;
@@ -34,10 +36,14 @@ function isFont(family: unknown): boolean {
 
 /** Throws a `TypeError` for a theme that cannot be painted. */
 export function resolveTheme(theme: Theme): Palette {
-  if (!isFont(theme.fontFamily)) throw new TypeError(`Invalid theme fontFamily: ${String(theme.fontFamily)}`);
+  if (!isFont(theme.fontFamily)) {
+    throw new TypeError(`Invalid theme fontFamily: ${String(theme.fontFamily)}`);
+  }
   const color = cssColors();
   const read = (field: (typeof colorFields)[number]) => readThemeColor(color, field, theme[field]);
-  for (const field of colorFields) read(field);
+  for (const field of colorFields) {
+    read(field);
+  }
 
   // Grid, candles and tags stay opaque, so a translucent color is mixed with what is under it.
   const background = flatten(read('background'), 0);

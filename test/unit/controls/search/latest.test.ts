@@ -123,7 +123,9 @@ test('a function that throws is a failed request, one that answers at once is no
     error: (text: string, error: unknown) => void heard.push([text, String(error)]),
   };
   const run = (text: string) => {
-    if (text === 'bad') throw new Error('boom');
+    if (text === 'bad') {
+      throw new Error('boom');
+    }
     return text.toUpperCase() as unknown as Promise<string>;
   };
   const latest = new Latest<string>(0, run, on);

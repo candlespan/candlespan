@@ -17,9 +17,14 @@ function serverWith(...scripts: StoredScript[]) {
   const log: string[] = [];
   const write = (id: string, basedOn: string | null, next: StoredScript | null): StoreAnswer => {
     const now = rows.get(id) ?? null;
-    if ((now?.versionId ?? null) !== basedOn) return { newer: now };
-    if (next) rows.set(id, next);
-    else rows.delete(id);
+    if ((now?.versionId ?? null) !== basedOn) {
+      return { newer: now };
+    }
+    if (next) {
+      rows.set(id, next);
+    } else {
+      rows.delete(id);
+    }
     return 'done';
   };
   const storage = {
@@ -40,7 +45,9 @@ function serverWith(...scripts: StoredScript[]) {
 async function browserWith(...scripts: StoredScript[]) {
   const table = memoryTable();
   const here = scriptsIn('ann', table, { local: memoryStorage, session: memoryStorage });
-  for (const each of scripts) expect(await here.storage.save(each)).toBe('done');
+  for (const each of scripts) {
+    expect(await here.storage.save(each)).toBe('done');
+  }
   const own = async () => namesOf(await here.storage.load(new AbortController().signal));
   /** A page, or a tab. */
   const page = (there: ScriptStorage, clock = new FakeClock()) => {

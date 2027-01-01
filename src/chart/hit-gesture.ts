@@ -88,7 +88,9 @@ export class HitGesture implements Gesture {
     this.cancel('pointer'); // the release of the one before got lost
     const reached = this.reachedAt(point, touch);
     // Who was cancelled or asked may have destroyed the chart: then nobody would end this press.
-    if (!reached || cancels !== this.cancels) return;
+    if (!reached || cancels !== this.cancels) {
+      return;
+    }
     const press: Press = (this.current = {
       reached,
       touch,
@@ -98,7 +100,9 @@ export class HitGesture implements Gesture {
       moves: false,
       ended: null,
     });
-    if (!reached.drag) return;
+    if (!reached.drag) {
+      return;
+    }
     const { layer, axis } = reached.drag;
     this.chart.hold({ layer, axis });
     press.unwatch = this.chart.watch((reason) => this.cancel(reason));
@@ -107,8 +111,12 @@ export class HitGesture implements Gesture {
   /** The press became a drag. False: it is one of the chart. */
   drag(): boolean {
     const press = this.current;
-    if (!press) return false;
-    if (this.takes()) return true;
+    if (!press) {
+      return false;
+    }
+    if (this.takes()) {
+      return true;
+    }
     const { drag } = press.reached;
     if (!drag) {
       this.current = null;
@@ -117,23 +125,32 @@ export class HitGesture implements Gesture {
     press.dragged = true;
     this.chart.dragged();
     const hold = drag.hit.drag!(drag.at);
-    if (press.ended) hold.cancel(press.ended);
-    else press.hold = hold;
+    if (press.ended) {
+      hold.cancel(press.ended);
+    } else {
+      press.hold = hold;
+    }
     return true;
   }
 
   move(point: Point): void {
     const press = this.current;
-    if (!press?.hold) return;
+    if (!press?.hold) {
+      return;
+    }
     const here = pointIn(this.chart.drawn(), press.reached.drag!.layer, point, press.touch);
-    if (!here) return this.cancel('picture');
+    if (!here) {
+      return this.cancel('picture');
+    }
     const { hold } = press;
     press.edge = here.edge;
     press.moves = true;
     hold.move(here);
     press.moves = false;
     // The scale has failed in there. Only now: the module may have written what it got from it, and has to put that back.
-    if (press.ended === 'picture') hold.cancel('picture');
+    if (press.ended === 'picture') {
+      hold.cancel('picture');
+    }
   }
 
   /**
@@ -142,29 +159,44 @@ export class HitGesture implements Gesture {
    */
   release(point: Point, rested = false): boolean {
     const press = this.current;
-    if (!press) return rested && this.menu(point);
+    if (!press) {
+      return rested && this.menu(point);
+    }
     this.current = null;
-    if (press.ended) return true;
+    if (press.ended) {
+      return true;
+    }
     const { reached, touch, dragged, edge } = press;
     const { layer } = dragged ? reached.drag! : (reached.press ?? inReach(reached));
     const here = pointIn(this.chart.drawn(), layer, point, touch);
     const hold = this.end(press, 'pointer');
     const { cancels } = this;
-    if (!here) hold?.cancel('picture');
+    if (!here) {
+      hold?.cancel('picture');
+    }
     // The value of the last move counts. If that was cut at the end of the scale, it must not pass for a chosen one.
-    else if (dragged) hold?.release({ ...here, edge: edge || here.edge });
-    else if (reached.list.length) this.chart.choose(reached.asks!, reached.list, rested ? 'menu' : 'press');
+    else if (dragged) {
+      hold?.release({ ...here, edge: edge || here.edge });
+    } else if (reached.list.length) {
+      this.chart.choose(reached.asks!, reached.list, rested ? 'menu' : 'press');
+    }
     // Also when the one that was asked has chosen another symbol, or has destroyed the chart.
-    else if (rested && (this.offer(point, reached.menu) || cancels !== this.cancels)) return true;
-    else if (reached.press) reached.press.hit.press!(reached.press.at);
-    else return false;
+    else if (rested && (this.offer(point, reached.menu) || cancels !== this.cancels)) {
+      return true;
+    } else if (reached.press) {
+      reached.press.hit.press!(reached.press.at);
+    } else {
+      return false;
+    }
     return true;
   }
 
   /** The right button. Whether a hit has taken it, or a menu or the list has opened. */
   menu(point: Point): boolean {
     const reached = this.reachedAt(point, false);
-    if (!reached?.list.length) return this.offer(point, reached?.menu ?? []);
+    if (!reached?.list.length) {
+      return this.offer(point, reached?.menu ?? []);
+    }
     this.chart.choose(reached.asks!, reached.list, 'menu');
     return true;
   }
@@ -181,16 +213,22 @@ export class HitGesture implements Gesture {
   cancel(reason: HitEnd): void {
     this.cancels++;
     const press = this.current;
-    if (GONE.includes(reason)) this.current = null;
+    if (GONE.includes(reason)) {
+      this.current = null;
+    }
     const hold = press && this.end(press, reason);
     // `move` tells it of a scale that has failed in there, once it has returned.
-    if (!press?.moves || reason !== 'picture') hold?.cancel(reason);
+    if (!press?.moves || reason !== 'picture') {
+      hold?.cancel(reason);
+    }
   }
 
   /** Null if nothing is there, or if one that was asked has changed the picture. */
   private reachedAt(point: Point, touch: boolean): Reached | null {
     const found = hitsAt(this.chart.drawn(), point, touch);
-    if (!found.length) return null;
+    if (!found.length) {
+      return null;
+    }
     const reached = whoGets(found);
     return pointIn(this.chart.drawn(), inReach(reached).layer, point, touch) && reached;
   }
@@ -203,7 +241,9 @@ export class HitGesture implements Gesture {
 
   /** Returns the hold that has to hear of it. It is told last, and never of a second end. */
   private end(press: Press, reason: HitEnd): Hold | null {
-    if (press.ended) return null;
+    if (press.ended) {
+      return null;
+    }
     const { hold, unwatch } = press;
     press.ended = reason;
     press.hold = null;

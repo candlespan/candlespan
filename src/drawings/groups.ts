@@ -11,7 +11,9 @@ export function groupsOf(tools: readonly AnyTool[]): readonly ToolGroup[] {
   return tools.flatMap((tool, i): readonly ToolGroup[] => {
     const { group } = tool;
     const all = group === undefined ? [tool] : tools.filter((each) => each.group === group);
-    if (all.length === 1) return [{ name: null, tools: all }];
+    if (all.length === 1) {
+      return [{ name: null, tools: all }];
+    }
     return tools.findIndex((each) => each.group === group) === i ? [{ name: group!, tools: all }] : [];
   });
 }

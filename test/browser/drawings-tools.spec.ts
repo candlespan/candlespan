@@ -34,15 +34,15 @@ test('the menu has the groups as headings', async ({ page }) => {
   const groups = await menu
     .getByRole('group')
     .evaluateAll((all) =>
-      all.map((group) => [group.firstElementChild!.textContent, group.querySelectorAll('button').length]),
+      all.map((group) => [group.firstElementChild!.textContent, group.querySelectorAll('[role=menuitemradio]').length]),
     );
   expect(groups).toEqual([
-    ['Lines', 8],
-    ['Fibonacci', 3],
-    ['Shapes', 2],
+    ['Lines', 9],
+    ['Fibonacci', 6],
+    ['Shapes', 7],
     ['Patterns', 4],
     ['Positions and measure', 3],
-    ['Notes', 2],
+    ['Notes', 5],
   ]);
   // Tools without a group get a line and no name.
   await page.keyboard.press('Escape');
@@ -206,6 +206,21 @@ test('positions, patterns and the other tools with several points, how they look
       [560, 305],
     ]);
     draw('horizontal-ray', [[590, 365]], { text: 'Level' });
+    draw('ellipse', [
+      [450, 90],
+      [545, 180],
+    ]);
+    draw(
+      'path',
+      [
+        [600, 400],
+        [625, 380],
+        [650, 400],
+        [670, 380],
+        [725, 395],
+      ],
+      { width: 3, style: 'dashed' },
+    );
     drawings.select(null);
   });
   await move(page, 700, 445);

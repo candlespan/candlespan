@@ -144,10 +144,12 @@ test('a copy of what has no price stands at another bar, also where one bar is w
   expect(pointsOf(chart)).toEqual([[93, 50]]);
 });
 
-test('a copy of a line that lies before all bars has its points: nobody can tell what is beside them', () => {
+test('a copy of a line that lies before all bars is only lower: nobody can tell which bar is beside it', () => {
   const { api } = withLevels().chart;
   const points = LINE.map((point) => ({ ...point, time: point.time - 1e12 }));
-  expect(api.copy(api.add({ tool: 'trend-line', points })).points).toEqual(points);
+  const copied = api.copy(api.add({ tool: 'trend-line', points })).points;
+  // 12 px are 0.8.
+  expect(copied).toEqual(points.map((point) => ({ ...point, price: expect.closeTo(point.price - 0.8, 5) })));
 });
 
 test('arrows that would take a point out of what is loaded move nothing, and with Ctrl they are not for a drawing', () => {
@@ -186,14 +188,17 @@ test('a tool that is taken out: what needs it throws, and a change of other opti
   expect(api.now.tool).toBe('trend-line');
   api.update({ available: [trendLine, measure] });
   expect(api.now.tool).toBe('trend-line');
-  for (const run of [() => api.copy(low), () => api.useAsDefault(low), () => api.edit(low)])
+  for (const run of [() => api.copy(low), () => api.useAsDefault(low), () => api.edit(low)]) {
     expect(run).toThrow('There are: trend-line, measure');
+  }
 });
 
 test('another interval may ask for five pages of its own', () => {
   const { chart, api } = withLevels();
   api.add({ tool: 'trend-line', points: [{ ...LINE[0], time: TIMES[0]! - 1e12 }, LINE[1]] });
-  for (let older = 0; older <= 500; older += 100) chart.paint({ older });
+  for (let older = 0; older <= 500; older += 100) {
+    chart.paint({ older });
+  }
   expect(chart.history).toBe(0);
   chart.paint({ interval: '15m' });
   expect(chart.history).toBeGreaterThan(0);

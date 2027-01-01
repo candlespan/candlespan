@@ -32,7 +32,9 @@ const lookOf = (match: ShownMatch) => partsOf(match).join('\n');
 export function twinsIn(matches: readonly ShownMatch[]): (match: ShownMatch) => boolean {
   const once = new Set<string>();
   const twice = new Set<string>();
-  for (const look of matches.map(lookOf)) (once.has(look) ? twice : once).add(look);
+  for (const look of matches.map(lookOf)) {
+    (once.has(look) ? twice : once).add(look);
+  }
   return (match) => twice.has(lookOf(match));
 }
 
@@ -55,7 +57,9 @@ export function readMatches(
   answer: unknown,
   flawOf?: (symbol: string, datafeed: string | undefined) => string | null,
 ): Found {
-  if (!Array.isArray(answer)) throw new TypeError('The answer of "search" is no list');
+  if (!Array.isArray(answer)) {
+    throw new TypeError('The answer of "search" is no list');
+  }
   let nameless = 0;
   const flaws: string[] = [];
   // By symbol and datafeed, and by look, so that an exact repeat is shown once.
@@ -82,15 +86,26 @@ export function readMatches(
   const matches: ShownMatch[] = [];
   const doubtful: string[] = [];
   for (const same of all.values()) {
-    if (same.size > 1) doubtful.push(`"${[...same.values()][0]!.symbol}"`);
-    else matches.push(...same.values());
+    if (same.size > 1) {
+      doubtful.push(`"${[...same.values()][0]!.symbol}"`);
+    } else {
+      matches.push(...same.values());
+    }
   }
   const problems: string[] = [];
-  if (nameless) problems.push(`${nameless} of ${answer.length} matches have no "symbol"`);
-  if (doubtful.length) problems.push(`different matches have the same "symbol": ${some(doubtful)}`);
-  if (flaws.length) problems.push(some(flaws));
+  if (nameless) {
+    problems.push(`${nameless} of ${answer.length} matches have no "symbol"`);
+  }
+  if (doubtful.length) {
+    problems.push(`different matches have the same "symbol": ${some(doubtful)}`);
+  }
+  if (flaws.length) {
+    problems.push(some(flaws));
+  }
   const problem = problems.join('; ');
   // "No symbols found" would not be true.
-  if (answer.length && !matches.length) throw new TypeError(problem);
+  if (answer.length && !matches.length) {
+    throw new TypeError(problem);
+  }
   return { matches, problem };
 }

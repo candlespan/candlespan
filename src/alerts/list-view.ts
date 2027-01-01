@@ -101,15 +101,18 @@ export function listView(
       for (const [type, mark] of [
         ['pointerenter', 'hovered'],
         ['pointerleave', 'none'],
-      ] as const)
+      ] as const) {
         main.addEventListener(
           type,
           ({ pointerType }) => pointerType !== 'touch' && focusedIn(main) !== main && markItem(main, mark),
         );
+      }
       main.addEventListener('focus', () => main.matches(':focus-visible') && markItem(main, 'next'));
       main.addEventListener('blur', () => markItem(main, 'none'));
     }
-    if (!canWrite) return;
+    if (!canWrite) {
+      return;
+    }
     // While it is saved they stay, and so does the focus.
     const act = (part: HTMLElement, run: () => void) => {
       setState(part, 'aria-disabled', isSaving);
@@ -141,7 +144,9 @@ export function listView(
     Object.assign(bin.style, side);
     keep(bin, id, 'remove');
     act(bin, () => {
-      if (!fired) return remove(alert);
+      if (!fired) {
+        return remove(alert);
+      }
       confirming = id;
       show(last);
     });
@@ -165,7 +170,9 @@ export function listView(
       confirming,
       board.channels,
     ]);
-    if (key === written) return;
+    if (key === written) {
+      return;
+    }
     written = key;
     const active = focusedIn(element);
     const focused = active && element.contains(active) ? active.getAttribute('data-focus') : null;
@@ -174,7 +181,9 @@ export function listView(
     element.replaceChildren();
     for (const section of ['active', 'paused', 'fired'] as const) {
       const alerts = sections[section];
-      if (!alerts.length) continue;
+      if (!alerts.length) {
+        continue;
+      }
       shielded(
         element,
         'div',
@@ -189,15 +198,22 @@ export function listView(
         { role: 'heading', 'aria-level': '3' },
       ).textContent = names[section];
       const list = shielded(element, 'div', { display: 'block' }, { role: 'list', 'aria-label': names[section] });
-      for (const alert of alerts) rowOf(list, alert, board);
+      for (const alert of alerts) {
+        rowOf(list, alert, board);
+      }
     }
-    if (!now.all.length && now.status === 'ready')
+    if (!now.all.length && now.status === 'ready') {
       shielded(element, 'div', { display: 'block', padding: '6px 10px', color: MUTED }).textContent =
         text('No alerts yet');
-    if (!focused) return;
+    }
+    if (!focused) {
+      return;
+    }
     const same = found(focused);
     const next = same ?? besides(focused, keys) ?? element.querySelector<HTMLElement>('[data-focus]');
-    if (next && !same) scrollTo(next);
+    if (next && !same) {
+      scrollTo(next);
+    }
     next?.focus({ preventScroll: true });
   };
   return {

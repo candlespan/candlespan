@@ -113,8 +113,9 @@ test('as the clock of the chart says it, in many zones and years', () => {
         local.getUTCMinutes(),
         local.getUTCDay() || 7,
       ];
-      if (`${[date, hour, minute, weekday]}` !== `${right}`)
+      if (`${[date, hour, minute, weekday]}` !== `${right}`) {
         expect([zone, time, date, hour, minute, weekday]).toEqual([zone, time, ...right]);
+      }
       before = time;
     }
   }

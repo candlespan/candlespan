@@ -34,9 +34,13 @@ export function changingField(parts: FieldParts, events: TextPaneEvents): TextPa
 
   const own: TextPaneEvents = {
     changed(textId, text) {
-      if (textId === source.textId) source = { ...source, text };
+      if (textId === source.textId) {
+        source = { ...source, text };
+      }
       typedAt = clock.now();
-      if (waitsForQuiet) waitForQuiet();
+      if (waitsForQuiet) {
+        waitForQuiet();
+      }
       events.changed(textId, text);
     },
     checked: events.checked,
@@ -57,7 +61,9 @@ export function changingField(parts: FieldParts, events: TextPaneEvents): TextPa
     begin(large!);
     large!.element.style.visibility = 'inherit';
     plain.element.style.display = 'none';
-    if (focused) large!.focus();
+    if (focused) {
+      large!.focus();
+    }
     parts.switched(true);
   };
   const waitForQuiet = () => {
@@ -71,7 +77,9 @@ export function changingField(parts: FieldParts, events: TextPaneEvents): TextPa
     report(new Error(`scriptEditor: the plain field stays, because ${reason}`));
     large?.close();
     large = undefined;
-    if (!isLarge) return;
+    if (!isLarge) {
+      return;
+    }
     isLarge = false;
     plain.element.style.display = 'flex';
     begin(plain);

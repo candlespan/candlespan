@@ -83,8 +83,12 @@ export async function mountScales(page: Page, setup: Setup = {}): Promise<void> 
         BTC: { bars: tenYears(), interval: '1W', tickSize: 0.01 },
       });
       const half: Datafeed['getBars'] = async ({ before }) => {
-        if (before === undefined) return acme().slice(60);
-        if (before < acme()[60]!.time) return [];
+        if (before === undefined) {
+          return acme().slice(60);
+        }
+        if (before < acme()[60]!.time) {
+          return [];
+        }
         return new Promise((resolve) => (window.arrive = () => resolve(acme().slice(0, 60))));
       };
       window.chart = harness.mount({
@@ -113,7 +117,9 @@ export async function mountScales(page: Page, setup: Setup = {}): Promise<void> 
 /** For the calendar, before the page opens. The clock of Playwright does not reach it. */
 export const setToday = (page: Page, day: string) =>
   page.addInitScript((day) => {
-    if (typeof Temporal === 'object') Temporal.Now.plainDateISO = () => Temporal.PlainDate.from(day);
+    if (typeof Temporal === 'object') {
+      Temporal.Now.plainDateISO = () => Temporal.PlainDate.from(day);
+    }
   }, day);
 
 export const saved = (page: Page) => page.evaluate(() => window.savedScales);

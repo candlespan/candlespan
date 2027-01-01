@@ -13,6 +13,8 @@ export interface DrawnData {
   readonly interval: Interval;
   readonly complete: boolean;
   readonly tickSize: number;
+  /** Its weeks begin on Sunday. */
+  readonly fromSunday?: boolean;
   /** When the places after the last bar begin, if a layer knows. */
   readonly future: ((index: number) => number) | null;
 }

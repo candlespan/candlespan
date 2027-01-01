@@ -8,7 +8,9 @@ const onScreen = (page: Page) =>
     const legend = window.chart.box.querySelector('[data-part=legend]')!;
     const walker = document.createTreeWalker(legend, NodeFilter.SHOW_TEXT);
     const texts: Text[] = [];
-    while (walker.nextNode()) texts.push(walker.currentNode as Text);
+    while (walker.nextNode()) {
+      texts.push(walker.currentNode as Text);
+    }
     const range = document.createRange();
     const glyphs = texts
       .flatMap((text) => [...text.data].map((glyph, i) => ({ text, glyph, i })))

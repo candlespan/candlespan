@@ -14,8 +14,9 @@ const NOTHING: Hold = { move() {}, release() {}, cancel() {} };
 export function pointInput(input: PointInput): InputRules {
   const { cursor, move, press, drag, cancel } = input ?? {};
   const isGiven = (each: unknown) => each === undefined || typeof each === 'function';
-  if (!press || !cancel || ![press, cancel, move, drag].every(isGiven))
+  if (!press || !cancel || ![press, cancel, move, drag].every(isGiven)) {
     throw new TypeError('pointInput needs press and cancel');
+  }
   return (chart) =>
     new PointGesture(
       {
@@ -31,7 +32,9 @@ export function pointInput(input: PointInput): InputRules {
               isNone = given == null;
               return given ?? NOTHING;
             });
-            if (!isNone) return hold;
+            if (!isNone) {
+              return hold;
+            }
             hold.cancel('none');
             return null;
           }),

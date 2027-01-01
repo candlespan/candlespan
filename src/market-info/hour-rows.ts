@@ -32,7 +32,9 @@ export function hourRows(
 ): HourRow[] | null {
   const { text } = words;
   const main = times.next(now, 'main');
-  if (main && main.start <= now && main.end - now > LONGEST) return null;
+  if (main && main.start <= now && main.end - now > LONGEST) {
+    return null;
+  }
 
   const today = dayIn(now, zone);
   const nameOf = (day: number) => (day === today ? text('Today') : dateOf(day, words));
@@ -56,7 +58,9 @@ export function hourRows(
   const push = (row: Partial<HourRow> & Pick<HourRow, 'label'>) =>
     rows.push({ value: '', detail: '', isOn: false, certain: true, ...row });
   const finish = () => {
-    if (!last) return;
+    if (!last) {
+      return;
+    }
     const { span, certain } = last;
     const day = dayIn(span.start, zone);
     push({ label: nameOf(day), value: range(span, day), isOn: isOn(span), certain });
@@ -70,15 +74,18 @@ export function hourRows(
     const mains = sessions.filter(({ phase }) => phase === 'main');
     const detail = name ? text(name) : isUsual || !sessions.length ? '' : text('Other hours than usual');
     if (!mains.length && !(day === featured && sessions.length)) {
-      if (isUsual && !name) continue;
+      if (isUsual && !name) {
+        continue;
+      }
       finish();
       push({ label: nameOf(day.day), value: text('Closed'), detail, certain });
     } else if (day === featured && (sessions.length > 1 || !mains.length)) {
       finish();
       push({ label: nameOf(day.day), detail, certain });
       const label = ({ phase }: MarketSession) => phaseName(phase, words);
-      for (const session of sessions)
+      for (const session of sessions) {
         push({ label: label(session), value: range(session, day.day), isOn: isOn(session), certain });
+      }
     } else if (mains.length > 1 || detail) {
       finish();
       const first = dayIn(mains[0]!.start, zone);
@@ -111,7 +118,9 @@ function beganAt(times: MarketTimes, day: number, start: number): number {
       .on(before)
       .sessions.filter(({ phase }) => phase === 'main')
       .at(-1);
-    if (main?.end !== start) break;
+    if (main?.end !== start) {
+      break;
+    }
     start = main.start;
   }
   return start;

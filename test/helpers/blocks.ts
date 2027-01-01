@@ -29,8 +29,9 @@ export function blocks({
       const { bars, from, to, bodyWidth, theme, x, y } = frame;
       for (let i = from; i <= to; i++) {
         const { open, close } = bars[i]!;
-        if (like === 'candles') drawCandle(painter, frame, i, bars[i]!, close >= open ? theme.up : theme.down);
-        else {
+        if (like === 'candles') {
+          drawCandle(painter, frame, i, bars[i]!, close >= open ? theme.up : theme.down);
+        } else {
           const top = y(Math.max(open, close));
           painter.rect(x(i) - bodyWidth / 2, top, bodyWidth, Math.max(0.01, y(Math.min(open, close)) - top), '#00ffff');
         }

@@ -66,8 +66,11 @@ export function sign(
     color: MUTED,
   };
   const part = shielded(parent, 'span', { ...column, ...style }, { 'aria-hidden': 'true' });
-  if (path) icon(part, path, {}, box);
-  else part.textContent = [...name][0] ?? '';
+  if (path) {
+    icon(part, path, {}, box);
+  } else {
+    part.textContent = [...name][0] ?? '';
+  }
 }
 
 /** `all` are the items of the list. They have the same columns, so that their texts begin at one place. */
@@ -78,8 +81,11 @@ function drawItem(
 ): void {
   const isOff = off !== undefined;
   element.setAttribute('role', !choice ? 'menuitem' : choice.is === 'one' ? 'menuitemradio' : 'menuitemcheckbox');
-  if (choice) element.setAttribute('aria-checked', String(choice.on));
-  else element.removeAttribute('aria-checked');
+  if (choice) {
+    element.setAttribute('aria-checked', String(choice.on));
+  } else {
+    element.removeAttribute('aria-checked');
+  }
   // Not `disabled`, which nobody can reach.
   element.setAttribute('aria-disabled', String(isOff));
   element.replaceChildren();
@@ -90,13 +96,21 @@ function drawItem(
   if (all.some((each) => each.choice) && !(share && path)) {
     sign(element, choice?.on ? CHECK : '', '', { opacity, color: 'inherit' }, 16);
   }
-  if (hasIcons && (path || !share)) sign(element, path, label, { opacity }, box);
+  if (hasIcons && (path || !share)) {
+    sign(element, path, label, { opacity }, box);
+  }
   const texts = shielded(element, 'span', { display: 'block', minWidth: '0', pointerEvents: 'none' });
   const block = { display: 'block', overflowWrap: 'anywhere' };
   shielded(texts, 'span', { ...block, opacity }).textContent = label;
   const small = { fontSize: '12px', lineHeight: '16px', fontWeight: '400', color: MUTED };
-  for (const line of [note, locked]) if (line) shielded(texts, 'span', { ...block, ...small }).textContent = line;
-  if (leads || locked) sign(element, leads ? RIGHT : LOCK, '', { marginLeft: 'auto' });
+  for (const line of [note, locked]) {
+    if (line) {
+      shielded(texts, 'span', { ...block, ...small }).textContent = line;
+    }
+  }
+  if (leads || locked) {
+    sign(element, leads ? RIGHT : LOCK, '', { marginLeft: 'auto' });
+  }
 }
 
 function drawStar(element: HTMLButtonElement, { on, label }: NonNullable<MenuItem['star']>): void {
@@ -114,12 +128,16 @@ function grouped(
   headings: (HTMLElement | undefined)[],
 ): HTMLElement[] {
   const starts = items.flatMap(({ line }, i) => (i && (line || headings[i]) ? [i] : []));
-  if (!starts.length && !headings[0]) return elements;
+  if (!starts.length && !headings[0]) {
+    return elements;
+  }
   return [0, ...starts].flatMap((start, i) => {
     const heading = headings[start];
     const name = heading && { 'aria-labelledby': heading.id };
     const group = shielded(null, 'div', { display: 'block', flex: 'none' }, { role: 'group', ...name });
-    if (heading) group.append(heading);
+    if (heading) {
+      group.append(heading);
+    }
     group.append(...elements.slice(start, starts[i]));
     // A border, because forced colors leave out every background.
     const line = { display: 'block', flex: 'none', margin: '4px', borderTop: '1px solid var(--candlespan-border)' };
@@ -153,8 +171,9 @@ export function openMenu(
   for (const [name, value] of [
     ['role', 'menu'],
     ['tabindex', '-1'],
-  ] as const)
+  ] as const) {
     element.setAttribute(name, value);
+  }
   let whole = content;
   const showFound = () => {
     const items = matching(whole.items, search?.words ?? '');
@@ -167,7 +186,9 @@ export function openMenu(
       typed: showFound,
       pick() {
         const first = matching(whole.items, search!.words).find(({ off }) => off === undefined);
-        if (!first) return;
+        if (!first) {
+          return;
+        }
         list.close();
         on.pick(first.key);
       },
@@ -186,7 +207,9 @@ export function openMenu(
         const stars = items.map(({ key, star }) => star && create(key, () => on.star?.(key)));
         const rows = buttons.map((button, i) => {
           const star = stars[i];
-          if (!star) return button;
+          if (!star) {
+            return button;
+          }
           const row = shielded(null, 'div', { display: 'flex', flex: 'none' }, { role: 'none' });
           row.append(button, star);
           Object.assign(button.style, { flex: '1', width: 'auto', minWidth: '0' });
@@ -210,8 +233,12 @@ export function openMenu(
       draw: ({ items, itemStyle }, buttons, stars) =>
         items.forEach((item, i) => {
           drawItem(buttons[i]!, item, items);
-          if (item.star) drawStar(stars[i]!, item.star);
-          if (item.heading) headings[i]!.textContent = item.heading;
+          if (item.star) {
+            drawStar(stars[i]!, item.star);
+          }
+          if (item.heading) {
+            headings[i]!.textContent = item.heading;
+          }
           Object.assign(buttons[i]!.style, itemStyle);
         }),
     },
@@ -228,8 +255,11 @@ export function openMenu(
   // By then the caller has the list, and can change or close it when the page hears of the focus.
   queueMicrotask(() => {
     // With a finger the keyboard of the screen would cover the list.
-    if (search && !hasTouch()) search.focus();
-    else list.focus(({ choice }) => !content.fromTop && choice?.is === 'one' && choice.on);
+    if (search && !hasTouch()) {
+      search.focus();
+    } else {
+      list.focus(({ choice }) => !content.fromTop && choice?.is === 'one' && choice.on);
+    }
   });
   const setContent = (next: MenuContent) => {
     whole = next;

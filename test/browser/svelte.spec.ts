@@ -52,7 +52,9 @@ async function mountOwn(page: Page, { html = '', missing = false } = {}): Promis
       const { svelte, harness } = window;
       const box = document.body.appendChild(document.createElement('div'));
       box.innerHTML = html;
-      for (const each of box.querySelectorAll('div')) each.dataset.server = '';
+      for (const each of box.querySelectorAll('div')) {
+        each.dataset.server = '';
+      }
       const datafeed = svelte.feed();
       const getBars = datafeed.getBars.bind(datafeed);
       // For every symbol, and nothing older.
@@ -110,8 +112,9 @@ test('getOptions runs only for what it has read: not for other state, a price, a
   expect(await calls(page)).toEqual(requests);
   await page.evaluate(() => {
     const last = window.harness.generateBars(120, { step: 86_400_000 }).at(-1)!;
-    for (let i = 1; i <= 1000; i++)
+    for (let i = 1; i <= 1000; i++) {
       window.app.feed.emit({ ...last, close: last.close + i / 100, high: last.high + i / 100 });
+    }
   });
   await nextFrame(page);
   const { frames: _, ...counts } = before;
@@ -242,7 +245,9 @@ test('a subscriber that throws at the first chart: no chart and no subscription 
       props: { datafeed, modules: [], style: 'height: 400px' },
     }) as unknown as Pick<AttachedChart, 'chart'>;
     own.chart.subscribe((chart) => {
-      if (chart) throw new Error('a subscriber');
+      if (chart) {
+        throw new Error('a subscriber');
+      }
     });
     let said = '';
     try {

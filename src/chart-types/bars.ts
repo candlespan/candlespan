@@ -19,7 +19,9 @@ function drawBar(painter: Painter, frame: Frame, x: number, { open, high, low, c
   painter.rect(left, top, thick, place(low) - top + thick, color);
   const arm = (bodyWidth - thick) / 2;
   // The 1 px without wicks can be a broken number of device pixels, and in less room the stem could hide a tick.
-  if (wickWidth ? arm <= 0 : arm < 1) return;
+  if (wickWidth ? arm <= 0 : arm < 1) {
+    return;
+  }
   painter.rect(left - arm, place(open), arm, thick, color);
   painter.rect(left + thick, place(close), arm, thick, color);
 }
@@ -31,7 +33,9 @@ export const bars: ChartTypeDefinition<'bars'> = /* @__PURE__ */ defineChartType
   icon: 'M8 4v16M4 8h4M8 16h4M17 3v14M13 14h4M17 6h4',
   layer: () => ({
     draw(painter, frame) {
-      for (let i = frame.from; i <= frame.to; i++) drawBar(painter, frame, frame.x(i), frame.bars[i]!);
+      for (let i = frame.from; i <= frame.to; i++) {
+        drawBar(painter, frame, frame.x(i), frame.bars[i]!);
+      }
     },
   }),
 });

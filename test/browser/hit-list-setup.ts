@@ -47,8 +47,9 @@ export async function mountBoth(
           : [pickable(each, { order: 'front' }), pickable(window.things.line)];
         window.picks = modules;
         const heard: string[] = [];
-        for (const { seen } of modules)
+        for (const { seen } of modules) {
           seen.push = (...told) => heard.push(...told.filter((text) => !text.startsWith('key')));
+        }
         window.heardInList = () => heard.splice(0);
         window.chart.chart.update({ modules });
       },

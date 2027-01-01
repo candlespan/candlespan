@@ -118,18 +118,28 @@ export function alertsDialog(parts: DialogParts): AlertsDialog {
   const browser = switchOf(notify.setBrowser);
   const add = button(foot, {}, { main: true, fill: 'primary', color: 'primary-foreground' });
   const takeBack = button(foot);
-  if (hasTouch()) for (const each of [add, takeBack, again]) each.style.minHeight = '44px';
+  if (hasTouch()) {
+    for (const each of [add, takeBack, again]) {
+      each.style.minHeight = '44px';
+    }
+  }
 
   const done = () => {
     const id = draft?.item?.id;
-    if (!isFromList) return end();
+    if (!isFromList) {
+      return end();
+    }
     leaveForm();
     draw();
-    if (!id || !list.focus(id)) title.focus({ preventScroll: true });
+    if (!id || !list.focus(id)) {
+      title.focus({ preventScroll: true });
+    }
   };
   const saveOurs = (draft: Draft, fields: AlertFields) =>
     save(draft, fields).catch((cause: unknown) => {
-      if (!(cause instanceof TypeError)) throw cause;
+      if (!(cause instanceof TypeError)) {
+        throw cause;
+      }
       // That sentence is for whoever writes the page.
       chart.reportError(cause);
       throw new Error(texts.notSaved);
@@ -157,9 +167,13 @@ export function alertsDialog(parts: DialogParts): AlertsDialog {
   }
   /** Somebody else has changed it, or the chart shows another symbol: what stands in the form is about nothing any more. */
   const isGone = (now: Board) => {
-    if (!draft) return false;
+    if (!draft) {
+      return false;
+    }
     const { item, symbolId } = draft;
-    if (now.symbol?.id !== symbolId || now.now.status === 'off') return true;
+    if (now.symbol?.id !== symbolId || now.now.status === 'off') {
+      return true;
+    }
     return !!item && !now.now.pending.includes(item.id) && !now.now.all.some((each) => sameAlert(each, item));
   };
 
@@ -176,8 +190,12 @@ export function alertsDialog(parts: DialogParts): AlertsDialog {
     back.style.display = draft && isFromList ? 'flex' : 'none';
     page.style.display = draft ? 'none' : 'flex';
     ours.element.style.display = draft && !isTheirs ? 'flex' : 'none';
-    if (theirs) theirs.element.style.display = isTheirs ? 'block' : 'none';
-    if (draft) return void (isTheirs || ours.refresh(now));
+    if (theirs) {
+      theirs.element.style.display = isTheirs ? 'block' : 'none';
+    }
+    if (draft) {
+      return void (isTheirs || ours.refresh(now));
+    }
 
     setText(coverage, isHere ? coverageText(words) : '');
     coverage.style.display = isHere ? 'block' : 'none';
@@ -198,8 +216,12 @@ export function alertsDialog(parts: DialogParts): AlertsDialog {
     switches.setAttribute('aria-label', text('When an alert fires'));
     setText(sound.name, text('Sound'));
     setText(browser.name, text('Browser notifications'));
-    if (sound.own.isOn !== notify.sound) sound.own.isOn = notify.sound;
-    if (browser.own.isOn !== notify.browser) browser.own.isOn = notify.browser;
+    if (sound.own.isOn !== notify.sound) {
+      sound.own.isOn = notify.sound;
+    }
+    if (browser.own.isOn !== notify.browser) {
+      browser.own.isOn = notify.browser;
+    }
     browser.row.style.display = notify.hasBrowser ? 'flex' : 'none';
     switches.style.display = is === 'off' ? 'none' : 'grid';
     setText(add, text('New alert'));
@@ -208,16 +230,22 @@ export function alertsDialog(parts: DialogParts): AlertsDialog {
     takeBack.style.display = canUndo && all ? 'flex' : 'none';
   };
   const refresh = () => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const had = card.contains(focusedIn(card));
     if (isGone(board())) {
-      if (!isFromList) return end();
+      if (!isFromList) {
+        return end();
+      }
       leaveForm();
     }
     draw();
     // What had the focus can be gone, or hidden.
     const now = focusedIn(card) as HTMLElement | null;
-    if (had && (!now || !card.contains(now) || !now.getClientRects().length)) title.focus({ preventScroll: true });
+    if (had && (!now || !card.contains(now) || !now.getClientRects().length)) {
+      title.focus({ preventScroll: true });
+    }
   };
 
   const view = window.visualViewport;
@@ -225,35 +253,51 @@ export function alertsDialog(parts: DialogParts): AlertsDialog {
   // Such as the page that goes to another tab of its own. Nobody could see and close it, and the page would take no input.
   const watchSize = new ResizeObserver(() => dialog.getClientRects().length || end());
   function end(): void {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     isOpen = false;
     leaveForm();
     list.clear();
-    for (const each of [title, status]) setText(each, '');
+    for (const each of [title, status]) {
+      setText(each, '');
+    }
     dialog.removeAttribute('aria-label');
     watchSize.disconnect();
-    for (const type of ['resize', 'scroll']) view?.removeEventListener(type, layOut);
+    for (const type of ['resize', 'scroll']) {
+      view?.removeEventListener(type, layOut);
+    }
     dialog.close();
     dialog.style.display = 'none';
-    if (!hasLeft) giveBack();
+    if (!hasLeft) {
+      giveBack();
+    }
     toggled();
   }
   const begin = (at?: HTMLElement) => {
-    if (isOpen) return true;
+    if (isOpen) {
+      return true;
+    }
     giveBack = beforeOpen(chart, at);
     // Or the release after it would move something to a price that nobody sees any more.
     window.dispatchEvent(new Event(COVERED));
-    if (hasLeft) return false;
+    if (hasLeft) {
+      return false;
+    }
     isOpen = true;
     layOut();
     markOpen(dialog);
-    if (dialog.isConnected) dialog.showModal();
+    if (dialog.isConnected) {
+      dialog.showModal();
+    }
     if (!dialog.getClientRects().length) {
       chart.reportError(new Error('alerts: the list cannot open, because the chart is hidden'));
       end();
       return false;
     }
-    for (const type of ['resize', 'scroll']) view?.addEventListener(type, layOut);
+    for (const type of ['resize', 'scroll']) {
+      view?.addEventListener(type, layOut);
+    }
     watchSize.observe(dialog);
     // A second tap was for the bell or the button.
     guard.opened(false);
@@ -277,7 +321,9 @@ export function alertsDialog(parts: DialogParts): AlertsDialog {
         tickSize: tickOf(own.item ?? own, board())!,
         save: async (fields) => {
           // It can be another person by now.
-          if (signal.aborted) throw new Error(texts.formClosed);
+          if (signal.aborted) {
+            throw new Error(texts.formClosed);
+          }
           return save(own, fields);
         },
         close: () => void (signal.aborted || done()),
@@ -286,12 +332,16 @@ export function alertsDialog(parts: DialogParts): AlertsDialog {
   };
   function openForm(next: Draft): void {
     const wasOpen = isOpen;
-    if (!begin()) return;
+    if (!begin()) {
+      return;
+    }
     leaveForm();
     isFromList = wasOpen;
     draft = next;
     const own = form();
-    if (own) return fillTheirs(own, next);
+    if (own) {
+      return fillTheirs(own, next);
+    }
     ours.begin(next, board());
     draw();
     ours.focus();
@@ -306,7 +356,7 @@ export function alertsDialog(parts: DialogParts): AlertsDialog {
   press(takeBack, undo);
   press(add, () => {
     const { symbol, last, available } = board();
-    if (symbol)
+    if (symbol) {
       openForm({
         item: null,
         symbolId: symbol.id,
@@ -317,9 +367,12 @@ export function alertsDialog(parts: DialogParts): AlertsDialog {
           channels: [],
         },
       });
+    }
   });
   dialog.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || isOfInputMethod(event) || event.defaultPrevented) return;
+    if (event.key !== 'Escape' || isOfInputMethod(event) || event.defaultPrevented) {
+      return;
+    }
     // Not for the page: the same Escape could close the dialog that the chart is in.
     event.preventDefault();
     event.stopPropagation();
@@ -327,10 +380,15 @@ export function alertsDialog(parts: DialogParts): AlertsDialog {
   });
   // The Back of Android, for example.
   dialog.addEventListener('cancel', (event) => {
-    if (event.target !== dialog) return;
+    if (event.target !== dialog) {
+      return;
+    }
     event.preventDefault();
-    if (draft) done();
-    else end();
+    if (draft) {
+      done();
+    } else {
+      end();
+    }
   });
   // The browser has closed it by itself.
   dialog.addEventListener('close', ({ target }) => target === dialog && !dialog.open && end());
@@ -341,7 +399,9 @@ export function alertsDialog(parts: DialogParts): AlertsDialog {
       return isOpen;
     },
     openList(at) {
-      if (!begin(at)) return;
+      if (!begin(at)) {
+        return;
+      }
       leaveForm();
       draw();
       title.focus({ preventScroll: true });

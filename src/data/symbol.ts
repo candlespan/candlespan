@@ -3,17 +3,25 @@ import { ChartError, type Interval, type SymbolInfo, type TradingHours } from '.
 
 /** Returns null for usable symbol info, otherwise the reason. */
 export function checkSymbol(info: SymbolInfo): string | null {
-  if (typeof info !== 'object' || info === null) return 'symbol info must be an object';
+  if (typeof info !== 'object' || info === null) {
+    return 'symbol info must be an object';
+  }
   if (typeof info.id !== 'string' || !info.id) {
     return `id must be a string that is not empty, got ${typeof info.id} ${String(info.id)}`;
   }
-  if (typeof info.name !== 'string') return `name must be a string, got ${typeof info.name}`;
+  if (typeof info.name !== 'string') {
+    return `name must be a string, got ${typeof info.name}`;
+  }
   if (!Number.isFinite(info.tickSize) || info.tickSize <= 0) {
     return `tickSize must be a number above 0, got ${typeof info.tickSize} ${info.tickSize}`;
   }
-  if (!Array.isArray(info.intervals)) return 'intervals must be an array';
+  if (!Array.isArray(info.intervals)) {
+    return 'intervals must be an array';
+  }
   // Intl takes undefined to mean the local timezone.
-  if (typeof info.timezone !== 'string') return 'timezone must be a string';
+  if (typeof info.timezone !== 'string') {
+    return 'timezone must be a string';
+  }
   try {
     new Intl.DateTimeFormat('en-US', { timeZone: info.timezone });
   } catch {
@@ -29,9 +37,13 @@ export const notOffered = ({ id, intervals }: SymbolInfo, interval: Interval) =>
 export function copySymbol({ id, name, tickSize, timezone, intervals, currency, hours }: SymbolInfo): SymbolInfo {
   const copy: SymbolInfo = { id, name, tickSize, timezone, intervals: Object.freeze([...intervals]) };
   // Only a word in a row, so a wrong one is no reason to show no prices.
-  if (typeof currency === 'string' && currency !== '') copy.currency = currency;
+  if (typeof currency === 'string' && currency !== '') {
+    copy.currency = currency;
+  }
   const copied = copyHours(hours);
-  if (copied) copy.hours = copied;
+  if (copied) {
+    copy.hours = copied;
+  }
   return Object.freeze(copy);
 }
 

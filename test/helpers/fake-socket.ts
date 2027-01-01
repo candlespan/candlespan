@@ -44,10 +44,15 @@ export const kline = (change: object = {}) => ({
 /** What Binance answers to a request on a connection with these streams. Compared with the real server on 2026-12-24. */
 export function binanceAnswer(streams: Set<string>, request: string): string {
   const { method, params, id } = JSON.parse(request) as { method: string; params?: string[]; id: number };
-  if (method === 'LIST_SUBSCRIPTIONS') return JSON.stringify({ result: [...streams], id });
+  if (method === 'LIST_SUBSCRIPTIONS') {
+    return JSON.stringify({ result: [...streams], id });
+  }
   for (const stream of params!) {
-    if (method === 'SUBSCRIBE') streams.add(stream);
-    else streams.delete(stream);
+    if (method === 'SUBSCRIBE') {
+      streams.add(stream);
+    } else {
+      streams.delete(stream);
+    }
   }
   return JSON.stringify({ result: null, id });
 }

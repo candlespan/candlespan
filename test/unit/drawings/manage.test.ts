@@ -1,6 +1,6 @@
 // Lock, hide, copy and delete all.
 import { expect, test, vi } from 'vitest';
-import { horizontalLine, trendLine } from '../../../src/drawings.ts';
+import { drawings, horizontalLine, trendLine, type StoredDrawing } from '../../../src/drawings.ts';
 import { DrawingChart } from '../../helpers/drawings/drawn.ts';
 import { LINE, TIMES } from '../../helpers/drawings/frames.ts';
 import { readColor } from '../../helpers/read-color.ts';
@@ -53,8 +53,8 @@ test('one that is hidden is seen only while it is selected, and the undo knows i
   expect(chart.saved).toMatchObject({ person: { drawings: { all: [{ key }] } } });
 });
 
-test('all hidden: only in this chart, and a new drawing ends it', () => {
-  const { chart } = withLine();
+test('all hidden: only in this chart, and it stays on when a new one is drawn', () => {
+  const { chart, key } = withLine();
   chart.api.hideAll(true);
   chart.paint();
   expect([chart.lines.length, chart.api.now.allHidden, JSON.stringify(chart.saved).includes('idden')]).toEqual([
@@ -62,9 +62,76 @@ test('all hidden: only in this chart, and a new drawing ends it', () => {
     true,
     false,
   ]);
+  const seen = () => (chart.paint(), chart.lines.length);
+  const added = chart.api.add({ tool: 'horizontal-line', points: [{ time: TIMES[90]!, price: 44 }] });
+  expect([seen(), chart.api.now.allHidden]).toEqual([1, true]);
+  // One from before is seen while it is selected, as any that is hidden.
+  chart.api.select(key);
+  expect(chart.lines.length).toBeLessThan(seen());
+  chart.api.select(null);
+  expect(seen()).toBe(1);
+  // It can be hidden by itself, and by the next "Hide all".
+  chart.api.change(added, { hidden: true });
+  expect(seen()).toBe(0);
+  chart.api.change(added, { hidden: false });
+  chart.api.hideAll(true);
+  expect(seen()).toBe(0);
+  chart.api.hideAll(false);
+  expect(seen()).toBe(2);
+});
+
+test('the undo of "Lock all" is refused once another chart has changed one that it has locked', () => {
+  const module = drawings({ available: [trendLine, horizontalLine], controls: false });
+  const [one, two] = [new DrawingChart({}, module), new DrawingChart({}, module)];
+  const [a, b] = [0, 1].map(() => one.api.add({ tool: 'trend-line', points: LINE })) as [StoredDrawing, StoredDrawing];
+  one.api.change(a, { locked: true });
+  one.api.lockAll(true);
+  two.api.change(b, { inputs: { width: 5 } });
+  one.api.undo();
+  expect(one.api.now).toMatchObject({ canRedo: false, selected: null });
+  expect(two.api.now.drawings.map(({ drawing }) => drawing.locked)).toEqual([true, true]);
+});
+
+test('a drawing whose tool is missing is not locked: nobody sees it', () => {
+  const { chart, key } = withLine();
   chart.api.add({ tool: 'horizontal-line', points: [{ time: TIMES[90]!, price: 44 }] });
-  chart.paint();
-  expect([chart.lines.length, chart.api.now.allHidden]).toEqual([2, false]);
+  chart.api.update({ available: [horizontalLine] });
+  chart.api.lockAll(true);
+  chart.api.update({ available: [trendLine, horizontalLine] });
+  const locked = chart.api.now.drawings.filter(({ drawing }) => drawing.locked);
+  expect(locked.map(({ drawing }) => drawing.key)).not.toContain(key);
+  expect(locked).toHaveLength(1);
+});
+
+test('all locked, and all unlocked, each in one step of the undo', () => {
+  const { chart, key } = withLine();
+  const other = chart.api.add({ tool: 'horizontal-line', points: [{ time: TIMES[90]!, price: 44 }] });
+  const locked = () => chart.api.now.drawings.map(({ drawing }) => drawing.locked);
+  chart.api.change(key, { locked: true });
+  chart.api.lockAll(true);
+  expect(locked()).toEqual([true, true]);
+  chart.api.undo();
+  expect(locked()).toEqual([undefined, true]);
+  chart.api.redo();
+  chart.api.lockAll(false);
+  expect(locked()).toEqual([undefined, undefined]);
+  chart.api.undo();
+  expect(locked()).toEqual([true, true]);
+  chart.api.removeAll();
+  expect(chart.api.now.drawings).toHaveLength(2);
+  // One that is as it should be is no part of the step.
+  chart.api.change(other, { inputs: { width: 5 } });
+  chart.api.lockAll(true);
+  chart.api.undo();
+  expect(chart.api.now.drawings.find(({ drawing }) => drawing.key === other.key)!.drawing.inputs.width).toBe(2);
+  // What is new is not locked, and the lock of all says nothing to an empty symbol.
+  chart.api.copy(other);
+  expect(locked()).toEqual([undefined, true, true]);
+  chart.api.lockAll(false);
+  chart.api.removeAll();
+  chart.api.lockAll(true);
+  chart.api.undo();
+  expect(chart.api.now.drawings).toHaveLength(3);
 });
 
 test('what `add` and `copy` return is a drawing that all functions take, also after it has changed', async () => {
@@ -146,6 +213,50 @@ test('"up to 1h" is away on a longer interval, but for the one that is selected,
   chart.api.change(key, { upTo: null });
   expect('upTo' in stored(chart, 1)).toBe(false);
   expect(() => chart.api.change(key, { upTo: 'soon' as never })).toThrow('Invalid interval: "soon"');
+});
+
+test('"from 1h" is away on a shorter interval, and the two limits must leave one', () => {
+  const { chart, key } = withLine();
+  const seenOn = (interval: '1h' | '5m' | '4h' | '1D') => {
+    chart.state.set({ ...chart.state.current, interval });
+    chart.paint();
+    return chart.lines.length > 0;
+  };
+  chart.api.change(key, { from: '1h', upTo: '4h' });
+  expect((['5m', '1h', '4h', '1D'] as const).map(seenOn)).toEqual([false, true, true, false]);
+  expect(() => chart.api.change(key, { from: '1D' })).toThrow('"from" is longer than "upTo"');
+  expect(() => chart.api.change(key, { upTo: '5m' })).toThrow('"from" is longer than "upTo"');
+  expect(() => chart.api.change(key, { from: 'soon' as never })).toThrow('Invalid interval: "soon"');
+  chart.api.change(key, { from: '1D', upTo: null });
+  expect((['4h', '1D'] as const).map(seenOn)).toEqual([false, true]);
+  chart.api.useAsDefault(key);
+  expect(chart.saved).toMatchObject({ person: { drawings: { starts: { 'trend-line': { from: '1D' } } } } });
+  const draw = () => {
+    chart.pick('trend-line');
+    chart.pull([200, 200], [300, 100]);
+    return stored(chart).from;
+  };
+  expect(draw()).toBe('1D');
+  // It would vanish at once.
+  seenOn('1h');
+  expect(draw()).toBeUndefined();
+  chart.api.change(key, { from: null });
+  expect(chart.api.now.drawings.find(({ drawing }) => drawing.key === key)!.drawing).not.toHaveProperty('from');
+});
+
+test('stored limits that leave no interval are none, and stay stored', () => {
+  const { chart, key } = withLine();
+  // As a version stores them that does not know `from`.
+  const line = { ...stored(chart), from: '1D', upTo: '1h' };
+  const saved = { person: { drawings: { all: [line] } } };
+  chart.host.kept.replace(saved as never)();
+  for (const interval of ['5m', '4h', '1W'] as const) {
+    chart.state.set({ ...chart.state.current, interval });
+    chart.paint();
+    expect(chart.lines.length).toBeGreaterThan(0);
+  }
+  chart.api.change(key, { locked: true });
+  expect(stored(chart)).toMatchObject({ from: '1D', upTo: '1h' });
 });
 
 test('as default: new ones begin with the look and the limit of a drawing, and without its words', () => {

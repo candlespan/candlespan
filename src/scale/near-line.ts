@@ -20,7 +20,9 @@ export function nearLine(
   for (let i = index(at.x - at.reach) - 1; i < last; i++) {
     const distance = distanceTo([x(i), yAt(i), x(i + 1), yAt(i + 1)], at.x, at.y);
     // Not Math.min, because of the gaps.
-    if (distance < nearest) nearest = distance;
+    if (distance < nearest) {
+      nearest = distance;
+    }
   }
   return nearest;
 }

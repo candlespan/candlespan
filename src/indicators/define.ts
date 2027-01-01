@@ -103,11 +103,17 @@ export function defineIndicator<const Id extends string, const D extends InputDe
 ): Defined<Id, D>;
 export function defineIndicator(definition: Indicator | LaterIndicator): Indicator | LaterIndicator {
   const { calculate, run } = definition as Partial<Indicator & LaterIndicator>;
-  if (!calculate === !run) throw new RangeError(`Indicator "${definition.id}": needs either calculate or run`);
-  if (run) return checkedLater(definition as LaterIndicator);
+  if (!calculate === !run) {
+    throw new RangeError(`Indicator "${definition.id}": needs either calculate or run`);
+  }
+  if (run) {
+    return checkedLater(definition as LaterIndicator);
+  }
   const indicator = definition as Indicator;
   const flaw = flawOf(indicator);
-  if (flaw) throw new RangeError(`Indicator "${indicator.id}": ${flaw}`);
+  if (flaw) {
+    throw new RangeError(`Indicator "${indicator.id}": ${flaw}`);
+  }
   const bound = indicator.calculate.bind(indicator);
   setFormula(bound, formulaOf(indicator.calculate));
   return Object.freeze({ ...copyOfDefinition(indicator), warmup: indicator.warmup.bind(indicator), calculate: bound });

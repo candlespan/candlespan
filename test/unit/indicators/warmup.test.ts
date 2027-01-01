@@ -88,7 +88,9 @@ function flawsOf(indicator: Indicator, inputs: InputValues, whole: readonly Bar[
     const known = right.filter((value) => !Number.isNaN(value));
     const most = (Math.max(...known) - Math.min(...known)) * (indicator.id === 'kama' ? 1e-3 : 1e-5) + 1e-12;
     const at = values.findIndex((value, i) => {
-      if (i < warmup || (Number.isNaN(value) && (Number.isNaN(right[i]) || WAITS.includes(indicator.id)))) return false;
+      if (i < warmup || (Number.isNaN(value) && (Number.isNaN(right[i]) || WAITS.includes(indicator.id)))) {
+        return false;
+      }
       return !(Math.abs(value - right[i]!) <= most);
     });
     return at < 0 ? [] : [`${plot} at bar ${at} of ${JSON.stringify(inputs)}: ${values[at]} and not ${right[at]}`];

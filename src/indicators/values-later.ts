@@ -94,7 +94,9 @@ export class ValuesLater {
 
   get history(): number {
     const { outcome, data } = this;
-    if (outcome?.type !== 'more') return this.warmup;
+    if (outcome?.type !== 'more') {
+      return this.warmup;
+    }
     return outcome.bars > MOST_BARS || !data || this.isNews() ? 0 : data.bars.length;
   }
 
@@ -109,12 +111,18 @@ export class ValuesLater {
     const old = this.data && !isSameAbout(this.data, data) ? this.forget() : null;
     this.data = data;
     this.sent = barsFor(study, data.bars);
-    if (data.waited >= NO_FRAMES) this.lateness.restart();
+    if (data.waited >= NO_FRAMES) {
+      this.lateness.restart();
+    }
     const now = around.clock.now();
     const sinceOf = (bars: Asked['bars'], since: number | null) =>
       this.sent.length && isBehind(bars, this.sent) ? (since ?? now - data.waited) : null;
-    if (this.run) this.run.since = sinceOf(this.run.bars, this.run.since);
-    if (this.kept) this.lateness.behind((this.since = sinceOf(this.kept.bars, this.since)), now, false);
+    if (this.run) {
+      this.run.since = sinceOf(this.run.bars, this.run.since);
+    }
+    if (this.kept) {
+      this.lateness.behind((this.since = sinceOf(this.kept.bars, this.since)), now, false);
+    }
     this.askSoon();
     this.changed();
     old?.stop();
@@ -123,7 +131,9 @@ export class ValuesLater {
   setInputs(inputs: InputValues): void {
     const isSame = runInputs(this.study).every((name) => inputs[name] === this.inputs[name]);
     this.inputs = inputs;
-    if (isSame) return;
+    if (isSame) {
+      return;
+    }
     const old = this.forget();
     this.askSoon();
     old?.stop();
@@ -141,7 +151,9 @@ export class ValuesLater {
   }
 
   press(): void {
-    if (this.run?.pressed || !this.sent.length) return;
+    if (this.run?.pressed || !this.sent.length) {
+      return;
+    }
     const { press } = this.read();
     this.succeeded();
     this.start(press ?? 'try');
@@ -153,7 +165,9 @@ export class ValuesLater {
   /** The same object until something has changed. */
   read(): LaterReading {
     // On a busy page a frame can come before the timer.
-    if (this.around.clock.now() >= this.lookAt) this.reading = null;
+    if (this.around.clock.now() >= this.lookAt) {
+      this.reading = null;
+    }
     return (this.reading ??= this.newReading());
   }
 
@@ -173,14 +187,20 @@ export class ValuesLater {
       press,
       changed: this.hasChanged,
     } as const;
-    if (!kept || !data) return nothing;
+    if (!kept || !data) {
+      return nothing;
+    }
     const look = this.lateness.look(this.around.clock.now());
     const isShown = look === 'full' || look === 'late';
     // Not `data.bars`: with runs: 'close' the open bar never has a value, also when it has the time of a closed one of before.
     const fit = fitOf(kept.bars, this.sent);
     const values = carry(kept, fit, { bars: data.bars.length, complete: data.complete }, isShown);
     const lists = Object.values(values);
-    if (!isShown && this.study.runs === 'price' && fit.newest >= 0) for (const list of lists) list[fit.newest] = NaN;
+    if (!isShown && this.study.runs === 'price' && fit.newest >= 0) {
+      for (const list of lists) {
+        list[fit.newest] = NaN;
+      }
+    }
     const isEmpty = lists.every((list) => list.every(Number.isNaN));
     return {
       ...nothing,
@@ -193,18 +213,32 @@ export class ValuesLater {
 
   private pressOf(): LaterReading['press'] {
     const { outcome } = this;
-    if (outcome?.type === 'failed') return 'try';
+    if (outcome?.type === 'failed') {
+      return 'try';
+    }
     return outcome?.type === 'problem' && outcome.again === 'press' ? 'start' : null;
   }
 
   private says(): Says {
     const { outcome, kept, askedAt } = this;
-    if (this.run?.pressed) return { is: 'calculating' };
-    if (outcome?.type === 'failed') return { is: 'failed' };
-    if (outcome?.type === 'problem') return { is: 'problem', text: outcome.problem };
-    if (outcome?.type === 'more') return { is: outcome.bars > MOST_BARS ? 'too much' : 'loading older' };
-    if (kept && !kept.complete && kept.warmup >= kept.bars.length) return { is: 'loading older' };
-    if (kept?.note) return { is: 'note', text: kept.note };
+    if (this.run?.pressed) {
+      return { is: 'calculating' };
+    }
+    if (outcome?.type === 'failed') {
+      return { is: 'failed' };
+    }
+    if (outcome?.type === 'problem') {
+      return { is: 'problem', text: outcome.problem };
+    }
+    if (outcome?.type === 'more') {
+      return { is: outcome.bars > MOST_BARS ? 'too much' : 'loading older' };
+    }
+    if (kept && !kept.complete && kept.warmup >= kept.bars.length) {
+      return { is: 'loading older' };
+    }
+    if (kept?.note) {
+      return { is: 'note', text: kept.note };
+    }
     const isLong = !outcome && askedAt !== null && this.around.clock.now() - askedAt >= PATIENCE;
     return { is: isLong ? 'calculating' : 'nothing' };
   }
@@ -216,11 +250,15 @@ export class ValuesLater {
 
   /** Not at once: this can be inside of a frame, and the price is painted first. */
   private askSoon(): void {
-    if (this.run || this.stopStart || !this.isNews()) return;
+    if (this.run || this.stopStart || !this.isNews()) {
+      return;
+    }
     this.stopStart = this.around.clock.after(0, () => {
       this.stopStart = null;
       // The price can be back where it was.
-      if (!this.run && this.isNews()) this.start(null);
+      if (!this.run && this.isNews()) {
+        this.start(null);
+      }
       this.changed();
     });
   }
@@ -236,12 +274,16 @@ export class ValuesLater {
     this.run = this.asked = run;
     this.askedAt ??= around.clock.now();
     before?.stop();
-    if (this.run !== run) return;
+    if (this.run !== run) {
+      return;
+    }
     const own = Object.freeze(Object.fromEntries(runInputs(study).map((name) => [name, inputs[name]!])));
     const request = { ...about, bars, inputs: own, ...(known && { known }), ...(pressed && { pressed: true }) };
     run.stop = startRun(study, request, around.clock, (end) => this.ended(run, end), this.texts);
     // The study may have ended its own call while it was called.
-    if (this.run !== run) run.stop();
+    if (this.run !== run) {
+      run.stop();
+    }
   }
 
   private ended(run: Run, end: RunEnd): void {
@@ -254,14 +296,19 @@ export class ValuesLater {
     if ('failure' in end) {
       isNew = !this.reported;
       this.reported = true;
-      if (end.refused) this.cancelRetry();
-      else this.retryLater();
+      if (end.refused) {
+        this.cancelRetry();
+      } else {
+        this.retryLater();
+      }
     } else {
       this.succeeded();
       if (end.answer.type === 'values') {
         const { values, warmup } = this.keep(run, end.answer, kept);
         const flaw = flawOfNothing(this.study.plots, values, warmup);
-        if (!this.saidNothing) nothing = flaw;
+        if (!this.saidNothing) {
+          nothing = flaw;
+        }
         this.saidNothing = flaw !== null;
       }
     }
@@ -271,8 +318,12 @@ export class ValuesLater {
     // Last, because all of this can run code of the page. The signal too: the study may have requests open.
     run.stop();
     around.redraw();
-    if ('failure' in end && isNew) around.report(end.failure);
-    if (nothing) around.nothing?.(nothing);
+    if ('failure' in end && isNew) {
+      around.report(end.failure);
+    }
+    if (nothing) {
+      around.nothing?.(nothing);
+    }
   }
 
   private keep(
@@ -299,12 +350,16 @@ export class ValuesLater {
   }
 
   private retryLater(): void {
-    if (this.stopRetry || this.retries >= RETRIES.length) return;
+    if (this.stopRetry || this.retries >= RETRIES.length) {
+      return;
+    }
     const { clock, random } = this.around;
     // Not all charts of a broker at once.
     this.stopRetry = clock.after(RETRIES[this.retries++]! * (0.8 + 0.4 * random()), () => {
       this.stopRetry = null;
-      if (!this.run && this.sent.length) this.start(null);
+      if (!this.run && this.sent.length) {
+        this.start(null);
+      }
       this.changed();
     });
   }
@@ -356,7 +411,9 @@ export class ValuesLater {
       this.stopLook = clock.after(next, () => this.changed());
     }
     // What is painted is too old, whoever has noticed it first.
-    if (isOverdue) redraw();
+    if (isOverdue) {
+      redraw();
+    }
   }
 }
 

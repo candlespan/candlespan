@@ -41,7 +41,9 @@ const REMEMBERED = 5;
 export function asSent(all: readonly unknown[]): Pick<Row, 'sent' | 'sentBefore'> {
   const each = all.filter((value, i) => !all.slice(i + 1).some((later) => sameJson(value, later)));
   const sentBefore = each.slice(0, -1);
-  if (each.length > REMEMBERED) sentBefore.splice(1, each.length - REMEMBERED);
+  if (each.length > REMEMBERED) {
+    sentBefore.splice(1, each.length - REMEMBERED);
+  }
   return { ...(each.length && { sent: each.at(-1) }), ...(sentBefore.length && { sentBefore }) };
 }
 

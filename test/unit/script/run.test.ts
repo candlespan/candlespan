@@ -101,6 +101,18 @@ test('a mistake has its line in the source, and our words in English', () => {
   });
 });
 
+test('inputs that the script refuses are said to be the reason, so that nobody asks again before they change', () => {
+  const picky = works.replace('start(', "validate: ({ length }) => length < 9 || 'Shorter, please',\n  start(");
+  expect(runWithoutSandbox(programOf(picky), { ...request, inputs: { length: 9 } })).toEqual({
+    type: 'problem',
+    problem: { text: 'Shorter, please' },
+    line: null,
+    ofInputs: true,
+  });
+  expect(runWithoutSandbox(programOf(picky), request)).toMatchObject({ type: 'values' });
+  expect(runWithoutSandbox(programOf(average('nothing')), request)).not.toHaveProperty('ofInputs');
+});
+
 test('a definition that a chart would refuse is a problem here too', () => {
   const wrong = average('({ average: average(bar.close) })', "{ average: { type: 'line', color: 'none' } }");
   expect(runWithoutSandbox(programOf(wrong), request)).toMatchObject({

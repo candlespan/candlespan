@@ -26,7 +26,9 @@ function open(question: HitQuestion): OpenHitList | null {
     items: hits.flatMap(({ title, icon }, i) => (title ? { key: String(i), label: title, icon } : [])),
   });
   const first = content();
-  if (!first.items.length) return null;
+  if (!first.items.length) {
+    return null;
+  }
   // `data-scrolls`: a press or the wheel in it is none on the chart.
   const host = shielded(
     null,
@@ -64,7 +66,9 @@ function open(question: HitQuestion): OpenHitList | null {
           const button = buttons[i]!;
           button.setAttribute('role', 'menuitem');
           button.replaceChildren();
-          if (path) icon(button, path, { pointerEvents: 'none' });
+          if (path) {
+            icon(button, path, { pointerEvents: 'none' });
+          }
           shielded(button, 'span', { minWidth: '0', overflowWrap: 'anywhere', pointerEvents: 'none' }).textContent =
             label;
         });
@@ -92,7 +96,9 @@ function open(question: HitQuestion): OpenHitList | null {
         maxWidth: `${Math.min(WIDEST, width - 2 * EDGES)}px`,
         maxHeight: `${height - 2 * EDGES}px`,
       });
-      if (state === 'new') state = 'placed';
+      if (state === 'new') {
+        state = 'placed';
+      }
       const { x, y } = at;
       const { offsetWidth, offsetHeight } = element;
       const isRight = x + BESIDE + offsetWidth <= width - EDGES;
@@ -103,15 +109,21 @@ function open(question: HitQuestion): OpenHitList | null {
     },
     refresh() {
       const newest = content();
-      if (!isOpen) return; // by a module that was asked for its title
-      if (!newest.items.length) return list.close();
+      if (!isOpen) {
+        return; // by a module that was asked for its title
+      }
+      if (!newest.items.length) {
+        return list.close();
+      }
       const next = JSON.stringify(newest);
       if (next !== written) {
         written = next;
         list.setContent(newest);
       }
       // Only now it can be seen, and take the focus.
-      if (state !== 'placed') return;
+      if (state !== 'placed') {
+        return;
+      }
       state = 'focused';
       list.focus();
     },

@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { Loader, type LoaderState } from '../../../src/data/loader.ts';
+import { builtIntervals } from '../../../src/built-intervals.ts';
 import { fromTradingViewDatafeed } from '../../../src/tradingview.ts';
 import { buildBars } from '../../../src/building/build-bars.ts';
 import { parseSession } from '../../../src/tradingview/session.ts';
 import type { Bar, ChartError, Datafeed, Interval, SymbolInfo } from '../../../src/types.ts';
 import { bar } from '../../helpers/bars.ts';
+import { FakeDatafeed } from '../../helpers/fake-datafeed.ts';
 import { flush, live, stale, tick } from '../../helpers/loader-setup.ts';
 import { SimulatedForeignDatafeed, type Reply } from '../../helpers/simulated-foreign-datafeed.ts';
 
@@ -136,7 +138,9 @@ test('a hanging request of another chart with the same symbol object does not st
   const second = await chart();
   trade(at(101, 120));
   expect(first.last()).toEqual(truth());
-  for (const minute of [102, 103, 104]) trade(at(minute));
+  for (const minute of [102, 103, 104]) {
+    trade(at(minute));
+  }
   trade(at(105, 80)); // the next bar
   expect(first.last()).toEqual(truth());
   expect(first.state()).toEqual(live);
@@ -243,11 +247,30 @@ test('a subscription that works only at the second try closes the gap, also when
   await tick(1); // subscribes and asks for the newest page
   trade(at(101, 90));
   feed.reply = ({ answer }) => answer();
-  for (const { answer } of replies) answer(true);
+  for (const { answer } of replies) {
+    answer(true);
+  }
   await flush();
   trade(at(101, 95));
   expect(last()).toEqual(truth());
   expect(state()).toEqual(live);
   loader.destroy();
   expect(feed.listeners.size).toBe(0);
+});
+
+test('a datafeed that ignores before reaches onError as invalid data, and no incomplete bar is shown', async () => {
+  const feed = new FakeDatafeed();
+  feed.info = { ...feed.info, intervals: ['1m'], hours: '24/7' };
+  feed.getBars = async () => [at(1, 100), at(2, 110)]; // it has minute 0 too
+  const errors: ChartError[] = [];
+  const loader = new Loader(builtIntervals(feed, { '5m': '1m' }), {
+    onBars: () => {},
+    onState: () => {},
+    onError: (error) => errors.push(error),
+  });
+  loader.load('X', '5m');
+  await flush();
+  expect(loader.bars).toEqual([]);
+  expect(errors).toMatchObject([{ code: 'invalid-data', message: expect.stringContaining('newer than `before`') }]);
+  loader.destroy();
 });

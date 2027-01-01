@@ -14,6 +14,8 @@ export interface Draft {
    * that stands still. A point is one that the keys or a finger have aimed at.
    */
   readonly next: Aim | DrawingPoint | null;
+  /** Where a pen has been that is still down. */
+  readonly pen?: readonly DrawingPoint[];
 }
 
 export const EMPTY: Draft = { set: [], next: null };
@@ -35,9 +37,12 @@ export const pointOf = (at: Aim | DrawingPoint, level: DrawingPoint | undefined,
 
 /** The points of the picture: those that are set, and the one below the pointer. `handles`: how many of them are marked, the last one while the magnet holds it. */
 export function pointsOf(
-  { set, next }: Draft,
+  { set, next, pen }: Draft,
   scene: Scene,
 ): { readonly points: readonly DrawingPoint[]; readonly handles: number } {
+  if (pen) {
+    return { points: pen, handles: 0 };
+  }
   const { point, held } = !next
     ? { point: null, held: false }
     : isPoint(next)
@@ -47,10 +52,17 @@ export function pointsOf(
   return { points, handles: held ? points.length : set.length };
 }
 
-export function isSamePlace(one: DrawingPoint, other: DrawingPoint, { frame, places }: Scene): boolean {
-  const [a, b] = [one, other].map(({ time, interval, price }) => {
-    const place = places.indexOf(time, interval);
-    return place && { x: frame.x(place.index), y: frame.y(price) };
-  });
-  return Boolean(a && b && Math.hypot(a.x - b.x, a.y - b.y) < SAME_PLACE);
+/** How far a point is from a place on the screen, in CSS pixels. */
+export function farFrom(
+  { time, interval, price }: DrawingPoint,
+  { x, y }: { readonly x: number; readonly y: number },
+  { frame, places }: Scene,
+): number {
+  const place = places.indexOf(time, interval);
+  return place ? Math.hypot(frame.x(place.index) - x, frame.y(price) - y) : Infinity;
+}
+
+export function isSamePlace(one: DrawingPoint, { time, interval, price }: DrawingPoint, scene: Scene): boolean {
+  const place = scene.places.indexOf(time, interval);
+  return place !== null && farFrom(one, { x: scene.frame.x(place.index), y: scene.frame.y(price) }, scene) < SAME_PLACE;
 }

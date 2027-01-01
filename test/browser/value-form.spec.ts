@@ -90,7 +90,9 @@ test('typed digit by digit: nothing is taken', async ({ page, browserName }) => 
   for (const part of ['03', '03', '2026']) {
     await page.keyboard.type(part);
     // The others go on by themselves. After the year it would leave the form.
-    if (browserName === 'webkit' && part !== '2026') await page.keyboard.press('Tab');
+    if (browserName === 'webkit' && part !== '2026') {
+      await page.keyboard.press('Tab');
+    }
   }
   await expect(day(page)).toHaveValue('2026-03-03');
   await day(page).focus();
@@ -108,11 +110,15 @@ test('a held Enter counts once, also the one that has opened the form', async ({
   await page.keyboard.down('Enter');
   expect(await told(page)).toEqual([[], []]);
   await page.keyboard.up('Enter');
-  for (let i = 0; i < 3; i++) await page.keyboard.down('Enter');
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.down('Enter');
+  }
   expect(await told(page)).toEqual([[''], []]);
   await page.keyboard.up('Enter');
   await take(page).focus();
-  for (let i = 0; i < 3; i++) await page.keyboard.down('Enter');
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.down('Enter');
+  }
   expect(await told(page)).toEqual([['', ''], []]);
 });
 
@@ -215,7 +221,9 @@ test.describe('with a finger', () => {
     await opener(page).tap();
     await expect(dialog(page)).toBeFocused();
     expect(await css(day(page), 'font-size')).toEqual(['16px']);
-    for (const part of [day(page), take(page)]) expect((await part.boundingBox())!.height).toBe(44);
+    for (const part of [day(page), take(page)]) {
+      expect((await part.boundingBox())!.height).toBe(44);
+    }
     // Whole, and on one line.
     const [field, button, box] = await Promise.all(
       [day(page), take(page), dialog(page)].map(async (part) => (await part.boundingBox())!),

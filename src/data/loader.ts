@@ -103,7 +103,9 @@ export class Loader implements BarLoader {
     const { controller: previous } = this;
     this.stop();
     // Destroyed before, or by code of the datafeed that stop() runs. That may also have started a newer load.
-    if (this.destroyed || this.controller !== previous) return;
+    if (this.destroyed || this.controller !== previous) {
+      return;
+    }
     this.name = symbol;
     this.interval = interval;
     this.info = known ?? null;
@@ -123,23 +125,31 @@ export class Loader implements BarLoader {
 
   /** `isNew`: the oldest bar came live, and no page has ended right before it. */
   private askOlder(isNew = false): void {
-    if (this.destroyed || this.older || this.repair || this.historyEnded || !this.list.length) return;
+    if (this.destroyed || this.older || this.repair || this.historyEnded || !this.list.length) {
+      return;
+    }
     const older = (this.older = new AbortController());
     void this.loadOlder(older.signal, isNew);
   }
 
   dropOldest(count: number): void {
-    if (this.destroyed || this.older || this.repair || this.historyEnded || count >= this.list.length) return;
+    if (this.destroyed || this.older || this.repair || this.historyEnded || count >= this.list.length) {
+      return;
+    }
     this.dropped = Math.min(this.dropped, this.list[0]!.time);
     this.all.dropOldest(count);
     this.list = this.all.bars;
-    if (this.hole < this.list[0]!.time) this.hole = Infinity; // a repair would go back to it
+    if (this.hole < this.list[0]!.time) {
+      this.hole = Infinity; // a repair would go back to it
+    }
     this.events.onBars(0);
   }
 
   retry(): void {
     // Nothing is loaded, and a first-page request in flight may never settle: start over.
-    if (this.state?.kind === 'failed') this.load(this.name, this.interval);
+    if (this.state?.kind === 'failed') {
+      this.load(this.name, this.interval);
+    }
   }
 
   destroy(): void {
@@ -159,23 +169,33 @@ export class Loader implements BarLoader {
   }
 
   private async resolve(signal: AbortSignal, known?: SymbolInfo): Promise<void> {
-    if (signal.aborted) return;
+    if (signal.aborted) {
+      return;
+    }
     let info: SymbolInfo;
     try {
       info = await (known ?? inTime(this.datafeed, (own) => this.datafeed.resolveSymbol(this.name, own), signal));
     } catch (cause) {
       await null; // it may have thrown at once, and onError must not run before createChart has returned
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        return;
+      }
       this.timers.schedule('history', () => void this.resolve(signal));
       return this.fail(datafeedError(cause));
     }
-    if (signal.aborted) return;
+    if (signal.aborted) {
+      return;
+    }
     this.timers.reset('history');
     const reason = checkSymbol(info);
-    if (reason) return this.fail(new ChartError('invalid-data', reason));
+    if (reason) {
+      return this.fail(new ChartError('invalid-data', reason));
+    }
     this.info = info;
     this.copy = copySymbol(info);
-    if (!info.intervals.includes(this.interval)) return this.fail(notOffered(info, this.interval));
+    if (!info.intervals.includes(this.interval)) {
+      return this.fail(notOffered(info, this.interval));
+    }
     this.history = historySource(this.datafeed, info, this.interval);
     await this.loadHistory(signal);
   }
@@ -183,7 +203,9 @@ export class Loader implements BarLoader {
   private fail(error: ChartError): void {
     const { signal } = this.controller;
     this.setState({ kind: 'failed', message: textFor(error) });
-    if (!signal.aborted) this.events.onError(error);
+    if (!signal.aborted) {
+      this.events.onError(error);
+    }
   }
 
   private async loadHistory(signal: AbortSignal): Promise<void> {
@@ -191,14 +213,20 @@ export class Loader implements BarLoader {
     try {
       page = await this.history!.page(signal);
     } catch (error) {
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        return;
+      }
       this.timers.schedule('history', () => void this.loadHistory(signal));
       return this.fail(error as ChartError);
     }
-    if (signal.aborted) return;
+    if (signal.aborted) {
+      return;
+    }
     this.list = this.all.bars = page;
     this.historyEnded = !page.length;
-    if (page.length) this.events.onBars(page.length);
+    if (page.length) {
+      this.events.onBars(page.length);
+    }
     this.subscribe(signal);
   }
 
@@ -209,27 +237,37 @@ export class Loader implements BarLoader {
     try {
       page = await this.history!.page(signal, this.list[0]!.time);
     } catch (error) {
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        return;
+      }
       this.timers.schedule('older', () => void this.loadOlder(signal, isNew));
       this.events.onError(error as ChartError);
       return;
     }
-    if (signal.aborted) return;
+    if (signal.aborted) {
+      return;
+    }
     this.timers.reset('older');
     this.older = null;
     const first = this.list[0]!.time;
-    if (!page.length) this.historyEnded = true;
-    else this.all.prepend(page);
+    if (!page.length) {
+      this.historyEnded = true;
+    } else {
+      this.all.prepend(page);
+    }
     const hole = isNew && page.length ? this.all.lacks(page.at(-1)!.time, first) : null;
     this.list = this.all.bars;
     this.events.onBars(0);
     // The history may be some seconds late. Without a connection the next repair goes back to the hole.
-    if (hole && !load.aborted && !this.disconnected && this.rejected < MAX_REJECTED)
+    if (hole && !load.aborted && !this.disconnected && this.rejected < MAX_REJECTED) {
       this.startRepair(false, barUpTo(this.all.bars, first), false, page.at(-1)!.time);
+    }
   }
 
   private subscribe(signal: AbortSignal): void {
-    if (signal.aborted) return;
+    if (signal.aborted) {
+      return;
+    }
     const late = this.timers.failed('subscribe');
     this.checkGap = true;
     this.jumped = jumpCheck(intervalMs(this.interval));
@@ -242,7 +280,9 @@ export class Loader implements BarLoader {
       const handlers: LiveHandlers = {
         onBar: (bar) => {
           this.page.ran(); // after a sleep this starts the repair, and the bar waits for it
-          if (!signal.aborted) this.onBar(bar);
+          if (!signal.aborted) {
+            this.onBar(bar);
+          }
         },
         onDisconnect: () => {
           this.disconnected = true;
@@ -255,38 +295,54 @@ export class Loader implements BarLoader {
       };
       unsubscribe = openSubscription(this.datafeed, { symbol: this.info!, interval: this.interval }, handlers, signal);
     } catch (cause) {
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        return;
+      }
       this.timers.schedule('subscribe', () => this.subscribe(signal));
       this.update();
-      if (!signal.aborted) this.events.onError(datafeedError(cause));
+      if (!signal.aborted) {
+        this.events.onError(datafeedError(cause));
+      }
       return;
     }
-    if (signal.aborted) return unsubscribe();
+    if (signal.aborted) {
+      return unsubscribe();
+    }
     const leave = this.page.watch((woke) => {
-      if (woke) this.repairUnannounced();
+      if (woke) {
+        this.repairUnannounced();
+      }
     });
     this.unsubscribe = () => {
       leave();
       unsubscribe();
     };
     // Bars may have been missed while there was no subscription.
-    if (late) return this.startRepair();
+    if (late) {
+      return this.startRepair();
+    }
     // What traded between the page and the subscription shows with the first live bar. In a quiet market none may come
     // for days. The datafeed may have asked for a repair already.
-    if (!this.repair) this.timers.schedule('repair', () => this.heard || this.repairUnannounced());
+    if (!this.repair) {
+      this.timers.schedule('repair', () => this.heard || this.repairUnannounced());
+    }
     this.update();
   }
 
   /** For a gap that the datafeed does not tell of. What it told of keeps the chart not live already. */
   private repairUnannounced(): void {
-    if (this.disconnected || this.rejected >= MAX_REJECTED) return;
+    if (this.disconnected || this.rejected >= MAX_REJECTED) {
+      return;
+    }
     this.heard = false;
     this.startRepair();
   }
 
   private onBar(incoming: Bar): void {
     const reason = checkBar(incoming);
-    if (reason) return this.reject(reason, () => this.events.onError(new ChartError('invalid-data', reason)));
+    if (reason) {
+      return this.reject(reason, () => this.events.onError(new ChartError('invalid-data', reason)));
+    }
     const { signal } = this.controller;
     const bar = Object.freeze(copyBar(incoming));
     const before = this.all.hear(bar);
@@ -294,10 +350,14 @@ export class Loader implements BarLoader {
     const last = all.bars.at(-1);
     // The first one after a gap says nothing: the request for it knows that bars are missing.
     const jumped = this.jumped(bar, repair && repair.reach === undefined ? undefined : last);
-    if (last && bar.time < last.time) return this.takeLate(bar, last, before);
+    if (last && bar.time < last.time) {
+      return this.takeLate(bar, last, before);
+    }
     const newer = last !== undefined && bar.time > last.time;
     // Appending while disconnected would hide the gap from the next repair.
-    if (this.disconnected && (newer || !last)) return;
+    if (this.disconnected && (newer || !last)) {
+      return;
+    }
 
     const recovers = this.rejected >= MAX_REJECTED && !this.disconnected;
     this.rejected = 0;
@@ -311,26 +371,42 @@ export class Loader implements BarLoader {
         repair.outdated = true;
         all.broken();
       }
-      // The bars from before a break prove nothing about it.
-      if (recovers || jumped || isFirst) repair.reach = bar.time;
+      // The bars from before a break prove nothing about it. Nor does the last one from before it, which many servers send once more.
+      if (recovers || jumped || isFirst || repair.reach === repair.known) {
+        repair.reach = bar.time;
+      }
       this.put(bar);
-      if (!signal.aborted && this.list === all.bars) this.update();
+      if (!signal.aborted && this.list === all.bars) {
+        this.update();
+      }
       return;
     }
     // Live data is back, and the rejected bars may have left a hole.
-    if (recovers) return this.startRepair(true, bar);
+    if (recovers) {
+      return this.startRepair(true, bar);
+    }
     this.reported &&= this.disconnected;
     // One or two rejected bars are not worth a repair, now or at the next reconnect.
-    if (!this.disconnected) this.hole = Infinity;
+    if (!this.disconnected) {
+      this.hole = Infinity;
+    }
     // In a quiet market nearly every bar looks like one after a gap, and some histories never have the open one.
-    if (newer && (this.checkGap || jumped)) return this.startRepair(false, bar, this.lagging && !justOpened(bar));
+    if (newer && (this.checkGap || jumped)) {
+      return this.startRepair(false, bar, this.lagging && !justOpened(bar));
+    }
     this.checkGap = false;
     // The first page was empty, but this need not be the first bar of all: others may have traded since.
-    if (!last) this.historyEnded = false;
+    if (!last) {
+      this.historyEnded = false;
+    }
     this.put(bar);
     // During subscribeBars there is no subscription yet; subscribe() reports the state afterwards.
-    if (!signal.aborted && this.unsubscribe !== null) this.update();
-    if (last || signal.aborted) return;
+    if (!signal.aborted && this.unsubscribe !== null) {
+      this.update();
+    }
+    if (last || signal.aborted) {
+      return;
+    }
     // After the call of the datafeed, which may still be in `subscribeBars`, or go on with a reconnect.
     void Promise.resolve().then(() => signal.aborted || this.askOlder(true));
   }
@@ -340,7 +416,9 @@ export class Loader implements BarLoader {
     const { all } = this;
     const from = Math.max(0, all.bars.length - 1);
     const change = all.put(bar);
-    if (this.list === all.bars) this.events.onBars(change === 'appended' ? 1 : 0, from);
+    if (this.list === all.bars) {
+      this.events.onBars(change === 'appended' ? 1 : 0, from);
+    }
   }
 
   /**
@@ -350,38 +428,54 @@ export class Loader implements BarLoader {
   private takeLate(bar: Bar, last: Bar, before: Bar | undefined): void {
     const { signal } = this.controller;
     this.rejectOld(bar, last, before !== undefined && sameBar(before, bar));
-    if (signal.aborted || bar.time < this.heardFrom) return;
+    if (signal.aborted || bar.time < this.heardFrom) {
+      return;
+    }
     const { all } = this;
     const isShown = this.list === all.bars;
     if (samePricesAndVolume(bar, before)) {
       // A page may have corrected these prices since they first came, so only that the bar is closed can be news.
       const loaded = barUpTo(all.bars, bar.time);
-      if (!loaded || loaded.closed || !onlyCloses(loaded, bar)) return;
+      if (!loaded || loaded.closed || !onlyCloses(loaded, bar)) {
+        return;
+      }
       all.close(bar);
-      if (isShown) this.events.onBars(0);
+      if (isShown) {
+        this.events.onBars(0);
+      }
       return;
     }
     const old = isShown && barUpTo(all.bars, bar.time)?.time !== bar.time ? [...all.bars] : [];
-    if (all.correct(bar) && isShown) this.events.onBars(1, 0, old);
-    else if (isShown && bar.time >= all.bars[0]!.time) this.events.onBars(0);
+    if (all.correct(bar) && isShown) {
+      this.events.onBars(1, 0, old);
+    } else if (isShown && bar.time >= all.bars[0]!.time) {
+      this.events.onBars(0);
+    }
   }
 
   private rejectOld(bar: Bar, last: Bar, repeated: boolean): void {
     const [time, lastTime] = [bar, last].map((each) => new Date(each.time).toISOString());
     const reason = `time ${time} is before the last bar at ${lastTime}, check the unit and the timezone`;
     const warn = () => {
-      if (!this.warned)
+      if (!this.warned) {
         console.warn(
           `candlespan: got a live bar older than the last bar: ${reason}. If it corrects a closed bar, nothing is wrong`,
         );
+      }
       this.warned = true;
     };
     const loaded = barUpTo(this.all.bars, bar.time);
     // Only the news that it is closed, which may well come after the next bar has opened.
-    if (loaded && onlyCloses(loaded, bar)) return;
+    if (loaded && onlyCloses(loaded, bar)) {
+      return;
+    }
     // Some datafeeds send their last bars again with every update. Nothing is lost then.
-    if (repeated || (loaded && sameBar(loaded, bar))) return warn();
-    if (loaded && loaded.time < bar.time) this.hole = Math.min(this.hole, loaded.time);
+    if (repeated || (loaded && sameBar(loaded, bar))) {
+      return warn();
+    }
+    if (loaded && loaded.time < bar.time) {
+      this.hole = Math.min(this.hole, loaded.time);
+    }
     this.reject(reason, warn);
   }
 
@@ -389,9 +483,15 @@ export class Loader implements BarLoader {
   private reject(reason: string, report: () => void): void {
     const { signal } = this.controller;
     this.rejected++;
-    if (this.rejected === MAX_REJECTED) this.update();
-    if (signal.aborted || this.reported) return;
-    if (this.rejected < MAX_REJECTED) return report();
+    if (this.rejected === MAX_REJECTED) {
+      this.update();
+    }
+    if (signal.aborted || this.reported) {
+      return;
+    }
+    if (this.rejected < MAX_REJECTED) {
+      return report();
+    }
     this.reported = true;
     const message = `${MAX_REJECTED} live bars in a row were rejected, so the price stands still and the chart is not live.`;
     this.events.onError(new ChartError('invalid-data', `${message} The last one: ${reason}`));
@@ -420,35 +520,50 @@ export class Loader implements BarLoader {
       failed: running?.failed ?? 0,
     };
     this.repair = repair;
-    if (!running) all.detach();
+    if (!running) {
+      all.detach();
+    }
     all.broken();
-    if (arrived) all.put(arrived);
+    if (arrived) {
+      all.put(arrived);
+    }
     // One history request at a time; the chart asks for the older page again after the repair.
     this.older = null;
     this.timers.reset('older');
     this.timers.reset('repair');
     this.timers.reset('behind');
     // Only streams that turn bad again soon wait longer each time.
-    if (!recovery || Date.now() - this.repairedAt > 10_000) this.timers.reset('recovery');
+    if (!recovery || Date.now() - this.repairedAt > 10_000) {
+      this.timers.reset('recovery');
+    }
     this.checkGap = false;
     this.rejected = 0;
     // Only now, with the new one in place: the datafeed may listen to these signals, and call in here again.
     running?.controller.abort();
     older?.abort();
-    if (controller.signal.aborted) return;
+    if (controller.signal.aborted) {
+      return;
+    }
     this.update();
     const run = () => void this.runRepair(repair);
-    if (recovery) this.timers.schedule('recovery', run);
-    else run();
+    if (recovery) {
+      this.timers.schedule('recovery', run);
+    } else {
+      run();
+    }
   }
 
   private async runRepair(repair: Repair): Promise<void> {
     const { all } = this;
     const { known } = repair;
     const { signal } = repair.controller;
-    if (signal.aborted) return;
+    if (signal.aborted) {
+      return;
+    }
     repair.outdated = false;
-    if (this.disconnected) all.broken(); // what the stream has said until then is older than this page
+    if (this.disconnected) {
+      all.broken(); // what the stream has said until then is older than this page
+    }
     // Without the live bars since the gap: a history that lacks those is not too old.
     const loaded = known === undefined ? [] : all.bars.filter(({ time }) => time <= known);
     const from = known === undefined ? undefined : Math.min(known, this.hole, all.unsure);
@@ -458,15 +573,23 @@ export class Loader implements BarLoader {
     try {
       gap = await fetchGap(this.history!, known, signal, from, repair.small, least);
     } catch (error) {
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        return;
+      }
       repair.small = false; // a datafeed may fail for a small page only
       this.timers.schedule('repair', () => void this.runRepair(repair));
       // A price that stands still is worse than a hole in a chart that says it is not live.
-      if (!(error instanceof StalePage) && ++repair.failed >= MAX_FAILED && this.list !== all.bars) this.show();
-      if (!signal.aborted) this.events.onError(error as ChartError);
+      if (!(error instanceof StalePage) && ++repair.failed >= MAX_FAILED && this.list !== all.bars) {
+        this.show();
+      }
+      if (!signal.aborted) {
+        this.events.onError(error as ChartError);
+      }
       return;
     }
-    if (signal.aborted) return;
+    if (signal.aborted) {
+      return;
+    }
     this.repairedAt = Date.now();
     if (repair.outdated) {
       repair.small = true;
@@ -479,33 +602,45 @@ export class Loader implements BarLoader {
     const short = known !== undefined && end < known; // it lacks the last loaded bar
     // An empty page is the start of a new listing.
     this.lagging = gap.bars.length > 0 && end < (repair.reach ?? -Infinity);
-    if (short) repair.small = false;
+    if (short) {
+      repair.small = false;
+    }
     if ((short || (this.lagging && !repair.atOnce)) && repair.behind++ < MAX_BEHIND) {
       return this.timers.schedule('behind', () => void this.runRepair(repair));
     }
     this.repair = null;
-    if (repair.reach !== undefined && this.rejected < MAX_REJECTED) this.reported = false;
+    if (repair.reach !== undefined && this.rejected < MAX_REJECTED) {
+      this.reported = false;
+    }
     this.hole = Infinity;
     this.shortEnd = short ? end : Infinity;
-    // Without a live bar since the gap nothing has told yet whether the page is too old. The next one does.
-    this.checkGap = !this.heard;
+    // Without a live bar since the gap nothing has told yet whether the page is too old. The next one does. Nor has the last one from
+    // before the gap once more, if the page goes on after it.
+    this.checkGap = !this.heard || (repair.reach === known && end > repair.reach!);
     all.take(gap, known);
     const hole = this.lagging ? all.lacks(Math.max(end, known ?? end), repair.reach!) : null;
     // "No older history" was about the old oldest bar. The bars that waited for an empty page are not history.
-    if (gap.bars.length && all.bars[0]!.time !== loaded[0]?.time) this.historyEnded = false;
+    if (gap.bars.length && all.bars[0]!.time !== loaded[0]?.time) {
+      this.historyEnded = false;
+    }
     // The market may have closed at another price meanwhile, and then no live bar corrects this one.
     this.unproven = !this.heard && (all.bars.at(-1)?.time ?? -Infinity) > end;
     const load = this.controller.signal;
-    if (all.bars.length) this.show();
-    else {
+    if (all.bars.length) {
+      this.show();
+    } else {
       this.list = all.bars;
       this.update();
     }
     // A page that is taken at once is one of a history that lacks each open bar, which was told when it did so first.
     const news = repair.atOnce ? null : hole;
-    if ((short || news) && !load.aborted) this.events.onError(tooEarly(short, news));
+    if ((short || news) && !load.aborted) {
+      this.events.onError(tooEarly(short, news));
+    }
     // Before the first live bar others may have traded, as in `onBar`.
-    if (load.aborted || known !== undefined || gap.bars.length || !all.bars.length) return;
+    if (load.aborted || known !== undefined || gap.bars.length || !all.bars.length) {
+      return;
+    }
     this.historyEnded = false;
     this.askOlder(true);
   }
@@ -519,9 +654,14 @@ export class Loader implements BarLoader {
     const appended = countAfter(bars, before.at(-1)?.time);
     // Of those from the first one on that is there now.
     const isFilled = bars.length - appended > countAfter(before, bars[0] && bars[0].time - 1);
-    if (isFilled && before.length) this.events.onBars(appended, 0, before);
-    else this.events.onBars(appended);
-    if (!signal.aborted) this.update();
+    if (isFilled && before.length) {
+      this.events.onBars(appended, 0, before);
+    } else {
+      this.events.onBars(appended);
+    }
+    if (!signal.aborted) {
+      this.update();
+    }
   }
 
   private update(): void {
@@ -532,7 +672,9 @@ export class Loader implements BarLoader {
 
   private setState(state: LoaderState): void {
     // States are small literals built in one key order.
-    if (JSON.stringify(state) === JSON.stringify(this.state)) return;
+    if (JSON.stringify(state) === JSON.stringify(this.state)) {
+      return;
+    }
     this.state = state;
     this.events.onState(state);
   }

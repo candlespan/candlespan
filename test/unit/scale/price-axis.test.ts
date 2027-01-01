@@ -62,7 +62,9 @@ describe('price axis', () => {
         for (const own of price > 0 ? [null, logarithm] : [null]) {
           const axis = new PriceAxis(autoRange([bar(0, price)], 0, 0, 1e-8, 0.1, other, own), 472, own);
           expect(axis.y(price)).toBeCloseTo(236, 0);
-          if (!own) expect(axis.ticks(1e-8, 40).length).toBeGreaterThan(5);
+          if (!own) {
+            expect(axis.ticks(1e-8, 40).length).toBeGreaterThan(5);
+          }
         }
       }
     }
@@ -112,9 +114,13 @@ it('scaled keeps a hand-scaled range drawable', () => {
   const scaled = (range: PriceRange, factor: number) =>
     new PriceAxis(range, 200).scaled(factor, { auto, tickSize: 0.01 });
   let range = auto;
-  for (let i = 0; i < 2000; i++) range = scaled(range, 0.5);
+  for (let i = 0; i < 2000; i++) {
+    range = scaled(range, 0.5);
+  }
   expect(span(range)).toBeCloseTo(0.05);
-  for (let i = 0; i < 2000; i++) range = scaled(range, 2);
+  for (let i = 0; i < 2000; i++) {
+    range = scaled(range, 2);
+  }
   expect(span(range)).toBeCloseTo(20_000);
   // A flat price can be zoomed out to 100 times itself, and one near zero to 1000 ticks.
   const wide = (price: number) => {
@@ -134,7 +140,9 @@ describe.each([
   const zoomed = (low: number, high: number, tickSize: number, ...factors: number[]) => {
     const auto = autoRange([{ ...bar(0), low, high }], 0, 0, tickSize, 0.1, null, own);
     let axis = new PriceAxis(auto, 472, own);
-    for (const factor of factors) axis = axis.with({ range: axis.scaled(factor, { auto, tickSize }) });
+    for (const factor of factors) {
+      axis = axis.with({ range: axis.scaled(factor, { auto, tickSize }) });
+    }
     return axis;
   };
 
@@ -202,7 +210,9 @@ it('gives the same bits as the formulas before it', () => {
     return { min: range.min + shift, max: range.max + shift };
   };
   const limitRange = (range: PriceRange, now: PriceRange, auto: PriceRange, tickSize: number): PriceRange => {
-    if (!Number.isFinite(range.min) || !Number.isFinite(range.max)) return auto;
+    if (!Number.isFinite(range.min) || !Number.isFinite(range.max)) {
+      return auto;
+    }
     const center = (range.min + range.max) / 2;
     const min = Math.max(Math.min(5 * tickSize, auto.max - auto.min, now.max - now.min), Math.abs(center) * 1e-12);
     const max = Math.max(1000 * (auto.max - auto.min), 100 * Math.abs(center), 1000 * tickSize);
@@ -230,8 +240,9 @@ it('gives the same bits as the formulas before it', () => {
       [scaled.max, limited.max],
     ];
     pairs.forEach(([now, before], i) => {
-      if (!Object.is(now, before))
+      if (!Object.is(now, before)) {
         wrong.push(`${i} of ${range.min} to ${range.max}, ${height} px: ${now}, not ${before}`);
+      }
     });
   }
   expect(wrong).toEqual([]);
@@ -243,7 +254,9 @@ it('value is the opposite of y', () => {
     const axis = new PriceAxis(range, height);
     const price = range.min + share() * (range.max - range.min);
     const off = Math.abs(axis.value(axis.y(price)) - price);
-    if (!(off <= 1e-12 * Math.max(Math.abs(range.min), Math.abs(range.max)))) wrong.push(`${price} is off by ${off}`);
+    if (!(off <= 1e-12 * Math.max(Math.abs(range.min), Math.abs(range.max)))) {
+      wrong.push(`${price} is off by ${off}`);
+    }
   }
   expect(wrong).toEqual([]);
 });
@@ -255,7 +268,9 @@ describe('on a logarithm', () => {
   /** Equal but for a float error. */
   const expectRange = (range: PriceRange, min: number, max: number) => {
     const same = Math.abs(range.min / min - 1) < 1e-9 && Math.abs(range.max / max - 1) < 1e-9;
-    if (!same) expect(range).toEqual({ min, max });
+    if (!same) {
+      expect(range).toEqual({ min, max });
+    }
   };
 
   it('the same factor has the same height', () => {
@@ -279,7 +294,9 @@ describe('on a logarithm', () => {
       );
       const price = min * (any.range.max / min) ** share();
       const off = Math.abs(any.value(any.y(price)) / price - 1);
-      if (!(off <= 1e-10)) wrong.push(`${price} is off by ${off}`);
+      if (!(off <= 1e-10)) {
+        wrong.push(`${price} is off by ${off}`);
+      }
     }
     expect(wrong).toEqual([]);
   });
@@ -316,7 +333,9 @@ describe('on a logarithm', () => {
   });
 
   it('a flat price', () => {
-    for (const margin of [0, 0.1, 1]) expectRange(flat(10, margin), 10 / 1.01, 10.1);
+    for (const margin of [0, 0.1, 1]) {
+      expectRange(flat(10, margin), 10 / 1.01, 10.1);
+    }
     expectRange(flat(0.01), 0.0051, 0.11);
     // A billionth is a float error, less than half a tick is not.
     const high = (to: number) => autoRange([{ ...bar(0), low: 10, high: to }], 0, 0, 0.01, 0, null, logarithm);
@@ -404,10 +423,13 @@ describe('on a logarithm', () => {
       const scaled = own.scaled(10 ** (12 * share() - 6), { auto, tickSize });
       const moved = own.moved((20 * share() - 10) * own.height, { auto, tickSize });
       for (const [name, range] of Object.entries({ auto, start, scaled, moved })) {
-        if (!range) continue;
+        if (!range) {
+          continue;
+        }
         const lowest = Math.round(own.with({ range }).value(own.height) / tickSize);
-        if (!(lowest >= 1 && range.max > range.min))
+        if (!(lowest >= 1 && range.max > range.min)) {
           wrong.push(`${name}: ${range.min} to ${range.max}, tick ${tickSize}`);
+        }
       }
     }
     expect(wrong).toEqual([]);
@@ -440,7 +462,9 @@ it('placed: the range as it can stand on a scale', () => {
   }
   expect(on(0.001, 5)).toEqual({ min: 0.0051, max: 5 });
   const range = { min: 1, max: 5 };
-  for (const own of [logarithm, null]) expect(placed(range, own, 0.01)).toBe(range);
+  for (const own of [logarithm, null]) {
+    expect(placed(range, own, 0.01)).toBe(range);
+  }
   // One that has no places, or gives a higher price a lower one, is no logarithm.
   for (const to of [
     () => NaN,
@@ -451,8 +475,9 @@ it('placed: the range as it can stand on a scale', () => {
     for (const [min, max] of [
       [1, 5],
       [5, 1],
-    ] as const)
+    ] as const) {
       expect(on(min, max, { ...logarithm, to } as typeof logarithm)).toBeNull();
+    }
   }
 });
 

@@ -6,7 +6,9 @@ test('the first bar moves on in steps, and a script never gets more than allowed
   for (const most of [5000, 5049, 50_000]) {
     for (let count = most + 1; count < 60_000; count += 7) {
       const given = count - firstOf(count, most);
-      if (given > most || given < 0.98 * most) throw new Error(`${given} of ${count} bars with ${most}`);
+      if (given > most || given < 0.98 * most) {
+        throw new Error(`${given} of ${count} bars with ${most}`);
+      }
     }
   }
 });
@@ -31,7 +33,9 @@ test('texts, and colors beside the values, move with them', () => {
 
 test('it remembers the last eight, each for as long as there are less than twice as many bars', () => {
   const measured = new Measured();
-  for (let i = 0; i < 9; i++) measured.set(`${i}`, 5000, i);
+  for (let i = 0; i < 9; i++) {
+    measured.set(`${i}`, 5000, i);
+  }
   expect(measured.get('0', 5000)).toBeUndefined();
   expect(measured.get('1', 9999)).toBe(1);
   expect(measured.get('1', 10_000)).toBeUndefined();

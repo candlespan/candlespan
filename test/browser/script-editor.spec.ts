@@ -50,7 +50,9 @@ test('completion knows what a bar has, and a mistake stands with its line before
   await shortcut(page, 'z');
   await expect(panel(page).getByRole('button', { name: /^line / })).toHaveCount(0);
   // Monaco has only the lines that are in view, and where letters are taller that one is not.
-  for (let line = 0; line < 8; line++) await page.keyboard.press('ArrowDown');
+  for (let line = 0; line < 8; line++) {
+    await page.keyboard.press('ArrowDown');
+  }
   await word(page, 'return').click();
   await page.keyboard.press('Home');
   await page.keyboard.type('const now = Math.');
@@ -302,7 +304,9 @@ test('where nothing can be kept, the editor says so and the browser asks before 
   await page.addInitScript(() => {
     const { setItem } = Storage.prototype;
     Storage.prototype.setItem = function (key, value) {
-      if (key.includes('/unsent/')) throw new DOMException('Full', 'QuotaExceededError');
+      if (key.includes('/unsent/')) {
+        throw new DOMException('Full', 'QuotaExceededError');
+      }
       setItem.call(this, key, value);
     };
   });

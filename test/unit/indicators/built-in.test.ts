@@ -9,7 +9,9 @@ const { NaN: none } = Number;
 /** All values of an indicator, with the default of every input that is missing. */
 function valuesOf(indicator: Indicator, closes: readonly number[], inputs: InputValues = {}, complete?: boolean) {
   const checked = checkInputs(indicator, inputs, (text) => text);
-  if ('errors' in checked) throw new Error(JSON.stringify(checked));
+  if ('errors' in checked) {
+    throw new Error(JSON.stringify(checked));
+  }
   const plots = indicator.calculate(barsOf(closes), checked.values, about(complete));
   return Object.fromEntries(
     Object.entries(plots).map(([name, values]) => [name, Array.from(values as ArrayLike<number>)]),
@@ -22,8 +24,11 @@ const valueOf = (indicator: Indicator, closes: readonly number[], length: number
 function expectClose(found: readonly number[], expected: readonly number[]): void {
   expect(found).toHaveLength(expected.length);
   expected.forEach((value, i) => {
-    if (Number.isNaN(value)) expect(found[i], `bar ${i}`).toBeNaN();
-    else expect(found[i], `bar ${i}`).toBeCloseTo(value, 12);
+    if (Number.isNaN(value)) {
+      expect(found[i], `bar ${i}`).toBeNaN();
+    } else {
+      expect(found[i], `bar ${i}`).toBeCloseTo(value, 12);
+    }
   });
 }
 
@@ -137,8 +142,11 @@ describe.each(all)('%s', (_, indicator, inputs, first) => {
     const factor = indicator === rsi ? 1 : unit;
     for (const [name, values] of Object.entries(plain)) {
       values.forEach((value, i) => {
-        if (Number.isNaN(value)) expect(scaled[name]![i]).toBeNaN();
-        else expect(Math.abs(scaled[name]![i]! / factor - value)).toBeLessThan(1e-9);
+        if (Number.isNaN(value)) {
+          expect(scaled[name]![i]).toBeNaN();
+        } else {
+          expect(Math.abs(scaled[name]![i]! / factor - value)).toBeLessThan(1e-9);
+        }
       });
     }
   });
@@ -194,7 +202,9 @@ describe('RSI and the bars before the first one', () => {
       const [before, after] = [thin(100, 10_000), thin(900, 10_000 - 100 * fall)];
       const whole = valueOf(rsi, [...before, ...after], length).slice(100);
       valueOf(rsi, after, length, false).forEach((value, i) => {
-        if (Number.isNaN(value)) return;
+        if (Number.isNaN(value)) {
+          return;
+        }
         compared++;
         worst = Math.max(worst, Math.abs(value - whole[i]!));
       });
@@ -239,7 +249,9 @@ describe('RSI and the bars before the first one', () => {
         14,
       ).slice(60);
       values.forEach((value, i) => {
-        if (i >= first) expect(Math.abs(value - whole[i]!)).toBeLessThan(0.1);
+        if (i >= first) {
+          expect(Math.abs(value - whole[i]!)).toBeLessThan(0.1);
+        }
       });
     }
   });

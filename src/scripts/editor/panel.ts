@@ -127,8 +127,9 @@ export function createPanel(text: ModuleChart['text'], phone: boolean, events: P
       isOfInputMethod(event) ||
       event.defaultPrevented ||
       host.contains(event.target as Node)
-    )
+    ) {
       return;
+    }
     // Not for the page: the same Escape could close the dialog that the chart is in.
     event.preventDefault();
     event.stopPropagation();
@@ -171,8 +172,9 @@ export function createPanel(text: ModuleChart['text'], phone: boolean, events: P
     close: events.closeEarlier,
   });
   const functions = functionsView(text, events.functions);
-  for (const { element } of [files, texts, functions])
+  for (const { element } of [files, texts, functions]) {
     panel.append(Object.assign(element, { style: `${element.style.cssText};padding:12px` }));
+  }
   const nothing: MenuButtonContent = { name: '', caption: '', items: [] };
   const scripts = menuButton({ width: 260, phone: false, pick: events.pick }, nothing);
   const actions = menuButton({ width: 220, phone: false, kind: 'icon', pick: events.act }, nothing);
@@ -212,8 +214,11 @@ export function createPanel(text: ModuleChart['text'], phone: boolean, events: P
     padding: '10px 12px',
     [phone ? 'borderBottom' : 'borderTop']: BORDER,
   });
-  if (phone) host.before(below);
-  else body.append(below);
+  if (phone) {
+    host.before(below);
+  } else {
+    body.append(below);
+  }
   const keys = line(muted, below);
   const list = shielded(below, 'ul', {
     display: 'block',
@@ -254,10 +259,15 @@ export function createPanel(text: ModuleChart['text'], phone: boolean, events: P
       ? text('{script} was saved somewhere else', { script: script.name })
       : text('This script was deleted somewhere else');
   const resultOf = ({ outcome, version, isForeign, copiedFrom, locale }: Shown): string => {
-    if (!outcome && isForeign) return `${ofAnother(text)}. ${text('Press Add to chart to see it')}`;
-    if (!outcome && copiedFrom !== null && version === null)
+    if (!outcome && isForeign) {
+      return `${ofAnother(text)}. ${text('Press Add to chart to see it')}`;
+    }
+    if (!outcome && copiedFrom !== null && version === null) {
       return text('Your own copy. The script of {author} stays as it is', { author: copiedFrom });
-    if (!outcome) return version === null ? text('Press Add to chart to see it') : '';
+    }
+    if (!outcome) {
+      return version === null ? text('Press Add to chart to see it') : '';
+    }
     switch (outcome.type) {
       case 'saving':
         return text('Checking');
@@ -275,11 +285,12 @@ export function createPanel(text: ModuleChart['text'], phone: boolean, events: P
       }
       case 'saved': {
         const { problems, script, stays = [] } = outcome;
-        if (!problems.length)
+        if (!problems.length) {
           return [
             text('Saved. The chart shows this version'),
             ...stays.map((each) => sayStay(each, text, locale)),
           ].join('. ');
+        }
         return script.program
           ? text('Your text is saved. The chart still shows version {version}', { version: script.program.version })
           : text('Your text is saved. It is not on the chart yet, because of this');
@@ -298,7 +309,9 @@ export function createPanel(text: ModuleChart['text'], phone: boolean, events: P
   const showProblems = (problems: readonly (Mark | Pick<ScriptProblem, 'line' | 'column' | 'text'>)[]) => {
     const now = JSON.stringify(problems);
     // The one with the focus stays while nothing about them has changed.
-    if (now === shownProblems) return;
+    if (now === shownProblems) {
+      return;
+    }
     shownProblems = now;
     const hadFocus = list.contains(focusedIn(list));
     list.replaceChildren();
@@ -317,13 +330,17 @@ export function createPanel(text: ModuleChart['text'], phone: boolean, events: P
         const place = shielded(part, 'b', { color: RED, fontWeight: '600', whiteSpace: 'pre', pointerEvents: 'none' });
         place.textContent = text('line {line}: {problem}', { line, problem: '' });
         part.append(problem);
-      } else part.textContent = problem;
+      } else {
+        part.textContent = problem;
+      }
       if (isPlace) {
         markFocus(part);
         part.addEventListener('click', () => events.goTo(line, column));
       }
     }
-    if (hadFocus) save.focus({ preventScroll: true });
+    if (hadFocus) {
+      save.focus({ preventScroll: true });
+    }
   };
 
   return {
@@ -358,7 +375,9 @@ export function createPanel(text: ModuleChart['text'], phone: boolean, events: P
       ];
       setText(state, states.join(', '));
       setText(save, version === null ? text('Add to chart') : text('Save'));
-      if (save.getAttribute('aria-busy') !== String(isSaving)) setState(save, 'aria-busy', isSaving);
+      if (save.getAttribute('aria-busy') !== String(isSaving)) {
+        setState(save, 'aria-busy', isSaving);
+      }
       setText(result, resultOf(shown));
       result.style.color = outcome && ['failed', 'newer', 'not deleted'].includes(outcome.type) ? RED : muted.color;
       const isNewer = outcome?.type === 'newer';

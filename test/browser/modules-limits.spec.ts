@@ -19,8 +19,12 @@ test('a module cannot change the chart through what it is given', async ({ page 
       } catch {}
     };
     const writeState = (from: string, state: ChartState) => {
-      if (state.info) write(`${from} info`, state.info, { tickSize: 1, name: 'OTHER', timezone: 'Asia/Tokyo' });
-      if (state.info) write(`${from} intervals`, state.info.intervals, ['5m']);
+      if (state.info) {
+        write(`${from} info`, state.info, { tickSize: 1, name: 'OTHER', timezone: 'Asia/Tokyo' });
+      }
+      if (state.info) {
+        write(`${from} intervals`, state.info.intervals, ['5m']);
+      }
       write(`${from} theme`, state.theme, { text: '#ff00ff' });
       write(`${from} language`, state.language, { locale: 'de' });
       write(`${from} state`, state, { symbol: 'OTHER' });
@@ -43,7 +47,9 @@ test('a module cannot change the chart through what it is given', async ({ page 
     });
     chart.feed.pages = [harness.generateBars(120, { step: 86_400_000 })];
     chart.chart.reload();
-    while (states.length < 2) await new Promise(requestAnimationFrame);
+    while (states.length < 2) {
+      await new Promise(requestAnimationFrame);
+    }
     await new Promise(requestAnimationFrame);
     const { texts } = window as unknown as { texts: { text: string }[] };
     const { symbol, info, theme, language } = states.at(-1)!;
@@ -80,7 +86,9 @@ for (const outer of ['its container', 'the body', 'the host of its shadow root']
         async ({ outer, lazy }) => {
           const { box, chart } = window.chart;
           const host = document.body.appendChild(document.createElement('div'));
-          if (outer === 'the host of its shadow root') host.attachShadow({ mode: 'closed' }).append(box);
+          if (outer === 'the host of its shadow root') {
+            host.attachShadow({ mode: 'closed' }).append(box);
+          }
           const element = { 'its container': box, 'the body': document.body, 'the host of its shadow root': host }[
             outer
           ];
@@ -140,7 +148,9 @@ test('an indicator whose async update fails does not keep the value of the symbo
     const { legendRows } = window.harness;
     const averageOf = async (bars: readonly Bar[], symbol: string) => {
       await new Promise((resolve) => setTimeout(resolve, 20)); // as from a worker
-      if (symbol === 'MSFT') throw new Error('worker gone');
+      if (symbol === 'MSFT') {
+        throw new Error('worker gone');
+      }
       return bars.reduce((sum, { close }) => sum + close, 0) / bars.length;
     };
     const average: ChartModule = {
@@ -209,7 +219,9 @@ test('a module cannot move the lines of the others through its frame', async ({ 
     });
     const draw = async (modules: ChartModule[]) => {
       chart.chart.update({ modules });
-      for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+      for (let i = 0; i < 2; i++) {
+        await new Promise(requestAnimationFrame);
+      }
       return seen.at(-1);
     };
     return { alone: await draw([line]), after: await draw([snap, line]) };

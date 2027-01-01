@@ -49,7 +49,9 @@ export function anchorsOf(text: string): Set<string> {
       .replace(/[^\p{L}\p{N}\s_-]/gu, '')
       .replace(/\s/g, '-');
     let anchor = name;
-    for (let i = 1; anchors.has(anchor); i++) anchor = `${name}-${i}`;
+    for (let i = 1; anchors.has(anchor); i++) {
+      anchor = `${name}-${i}`;
+    }
     anchors.add(anchor);
   }
   return anchors;
@@ -62,11 +64,15 @@ export function deadLinks(documents: readonly Document[], exists: (path: string)
     const targets = [...links].map(([link, target]) => target ?? link);
     return targets
       .filter((target) => {
-        if (/^https:\/\//.test(target)) return false;
+        if (/^https:\/\//.test(target)) {
+          return false;
+        }
         const [file, anchor] = target.split('#') as [string, string?];
         const linked = file ? posix.join(posix.dirname(path), file) : path;
         const page = documents.find((each) => each.path === linked);
-        if (!page && !exists(linked)) return true;
+        if (!page && !exists(linked)) {
+          return true;
+        }
         return anchor !== undefined && !(page && anchorsOf(page.text).has(anchor));
       })
       .map((target) => `${path}: ${target}`);

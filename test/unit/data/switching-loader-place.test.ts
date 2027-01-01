@@ -118,7 +118,9 @@ test('after eight older pages the bars are replaced anyway', async () => {
   ]);
   const t = await scrolledBack(next);
   // Prices that are repeated or changed are no pages.
-  for (let i = 0; i < 9; i++) next.emit(bar(21, i));
+  for (let i = 0; i < 9; i++) {
+    next.emit(bar(21, i));
+  }
   expect(t.seen).toEqual([old]);
   last.resolve([bar(12)]);
   await flush();
@@ -158,16 +160,24 @@ test.each(['reload', 'load', 'destroy'] as const)(
     const t = await scrolledBack(first);
     first.emit(bar(9));
     await tick(2);
-    if (act === 'reload') t.loader.reload(last);
-    if (act === 'load') t.loader.load('MSFT', '1h', last);
-    if (act === 'destroy') t.loader.destroy();
+    if (act === 'reload') {
+      t.loader.reload(last);
+    }
+    if (act === 'load') {
+      t.loader.load('MSFT', '1h', last);
+    }
+    if (act === 'destroy') {
+      t.loader.destroy();
+    }
     expect(first.signals.every((signal) => signal.aborted)).toBe(true);
     expect(count(first, 'unsubscribe')).toBe(1);
     expect(vi.getTimerCount()).toBe(act === 'destroy' ? 0 : 1); // the time limit of the next request
     page.resolve(range(4, 6));
     first.emit(bar(9, 11));
     await flush();
-    if (act !== 'destroy') last.emit(bar(9));
+    if (act !== 'destroy') {
+      last.emit(bar(9));
+    }
     await tick(0.999); // The 3 seconds are for the old bars, however often something is loaded behind them.
     // A chart that was cleared has no view to keep.
     const next =
@@ -181,7 +191,9 @@ test.each(['reload', 'load', 'destroy'] as const)(
           : [];
     expect(t.seen).toEqual([old, ...next]);
     await tick(0.001);
-    if (act === 'reload') next.push([live, 'B', [7, 8, 9]]);
+    if (act === 'reload') {
+      next.push([live, 'B', [7, 8, 9]]);
+    }
     expect(t.seen).toEqual([old, ...next]);
     await tick(50);
     expect(t.seen).toEqual([old, ...next]);
@@ -281,7 +293,9 @@ test('a host that answers every error with a reload gets the new bars, although 
   const reload = () => t.loader.reload(feedOf('NEW', range(7, 9), new Error('no older history')));
   t.react.onError = () => {
     // Without a limit, a loader that never shows the bars would hang the test.
-    if (t.errors.length < 50) reload();
+    if (t.errors.length < 50) {
+      reload();
+    }
   };
   reload();
   await flush();
@@ -342,7 +356,9 @@ const moments: [string, (t: Host, next: FakeDatafeed, act: () => void) => void, 
     (_t, next, act) => {
       const original = next.getBars.bind(next);
       vi.spyOn(next, 'getBars').mockImplementation((request, signal) => {
-        if (request.before !== undefined) act();
+        if (request.before !== undefined) {
+          act();
+        }
         return original(request, signal);
       });
     },
@@ -365,7 +381,9 @@ const moments: [string, (t: Host, next: FakeDatafeed, act: () => void) => void, 
     (t, next, act) => {
       fails(next);
       t.react.onState = ({ kind }) => {
-        if (kind === 'ready' && t.loader.symbol?.id === 'NEW') act();
+        if (kind === 'ready' && t.loader.symbol?.id === 'NEW') {
+          act();
+        }
       };
     },
     'NEW',
@@ -381,13 +399,21 @@ test.each(moments)('reload, load and destroy inside %s win', async (_name, prepa
     const last = feedOf('LAST', range(1, 3));
     prepare(t, next, () => {
       t.react.onState = () => {};
-      if (act === 'reload') t.loader.reload(last);
-      if (act === 'load') t.loader.load('MSFT', '1h', last);
-      if (act === 'destroy') t.loader.destroy();
+      if (act === 'reload') {
+        t.loader.reload(last);
+      }
+      if (act === 'load') {
+        t.loader.load('MSFT', '1h', last);
+      }
+      if (act === 'destroy') {
+        t.loader.destroy();
+      }
     });
     t.loader.reload(next);
     await flush();
-    if (act !== 'destroy') last.emit(bar(3));
+    if (act !== 'destroy') {
+      last.emit(bar(3));
+    }
     await tick(60);
     const bars = ['NEW', [7, 8, 9]];
     const isNew = shownThen === 'NEW';

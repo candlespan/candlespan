@@ -6,7 +6,9 @@ export function reasonOf(cause: unknown): string {
   try {
     const message = (cause as { message?: unknown } | null | undefined)?.message;
     const text = String(typeof message === 'string' ? message : (cause ?? ''));
-    if (text.trim()) return text;
+    if (text.trim()) {
+      return text;
+    }
   } catch {}
   return 'unknown reason';
 }

@@ -12,7 +12,8 @@ export async function loadLogo(url: string): Promise<HTMLImageElement> {
       'If this page has a Content-Security-Policy, "img-src" has to allow the address';
     throw new Error(`picture: the logo ${url.slice(0, 200)} could not be loaded. ${why}`, { cause });
   }
-  if (!image.naturalWidth)
+  if (!image.naturalWidth) {
     throw new Error(`picture: the logo ${url.slice(0, 200)} has no size. An SVG needs "width" and "height"`);
+  }
   return image;
 }

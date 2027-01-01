@@ -88,7 +88,9 @@ stands in the row and says so.
 ## From your server
 
 A list has everything at once. For a long history give a class. It is asked for the dates in sight,
-with a screen more on both sides, and for the next 30 days:
+with a screen more on both sides, and for the next 30 days. For a trader who looks far back these are two requests at once, so
+nobody asks for the years between. The next 30 days are not asked for again while `watch` is connected. If the last bar is older
+than 30 days, as that of a symbol that is gone, what came after it is not asked for:
 
 ```ts
 import type { ChartEvent, EventChange, EventRequest, EventSource } from '@candlespan/events';
@@ -122,6 +124,8 @@ export class AccountEvents implements EventSource {
   the `id` they had, and `removed` ids. It counts over an answer that was asked for earlier.
 - An answer with a mistake in it is not shown at all: `onError` says what is wrong, the chart says "Events unavailable", and the
   list has **Retry**. The same after 30 seconds without an answer.
+- If only the second request fails, for the next 30 days, the events in sight are shown. `onError` hears of it, and the list says
+  "Upcoming events unavailable" and has **Retry**.
 - After `lost` the marks stay, and the list says that nothing new arrives. When your connection is back, call
   `chart.modules.events.reload()`. It ends `watch`, begins it again and asks again.
 
@@ -172,14 +176,14 @@ export const module = events({
 
 ## Options
 
-|                    |                                                                                                                                                                 |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source`           | A list or your class. Default: none.                                                                                                                            |
-| `available`        | The kinds, in their order.                                                                                                                                      |
-| `hidden`           | Kinds that are off until the trader switches them on.                                                                                                           |
-| `looks`            | For each kind `label`, `mark` (one letter), `color` (one, or a function of the event) and `text` (a function that gives a short text in place of ours).         |
-| `controls`         | `false`: no button of ours. Open the list with `chart.modules.events.open(button)`, [as our other lists](using-modules.md#open-our-lists-from-your-own-button). |
-| `onPress`, `popup` | See above.                                                                                                                                                      |
+|                    |                                                                                                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `source`           | A list or your class. Default: none.                                                                                                                                                             |
+| `available`        | The kinds, in their order.                                                                                                                                                                       |
+| `hidden`           | Kinds that are off until the trader switches them on.                                                                                                                                            |
+| `looks`            | For each kind `label`, `mark` (one letter), `color` (one, or a function of the event) and `text` (a function that gives a short text in place of ours).                                          |
+| `controls`         | `false`: no button of ours, and no item in the context menu. Open the list with `chart.modules.events.open(button)`, [as our other lists](using-modules.md#open-our-lists-from-your-own-button). |
+| `onPress`, `popup` | See above.                                                                                                                                                                                       |
 
 `chart.modules.events.update({ source })` changes them later. What you do not name stays.
 

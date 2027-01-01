@@ -291,7 +291,9 @@ test('ready: resolves after the last lazy one', async () => {
   await b.arrive(counter('b'));
   expect(await standing(all[0]!)).toBe('waiting');
   await a.arrive(counter('a'));
-  for (const ready of all) expect(Object.keys((await ready) as object).sort()).toEqual(['a', 'b', 'direct']);
+  for (const ready of all) {
+    expect(Object.keys((await ready) as object).sort()).toEqual(['a', 'b', 'direct']);
+  }
 });
 
 test('ready: a list that changes meanwhile counts as it is now', async () => {

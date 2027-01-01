@@ -18,5 +18,7 @@ export const formulaOf = (calculate: Indicator['calculate']): Formula | undefine
 
 /** `calculate` gives for all bars what this formula gives piece by piece. */
 export function setFormula(calculate: Indicator['calculate'], formula: Formula | undefined): void {
-  if (formula) formulas.set(calculate, formula);
+  if (formula) {
+    formulas.set(calculate, formula);
+  }
 }

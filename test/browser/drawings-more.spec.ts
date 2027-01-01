@@ -90,7 +90,7 @@ test.describe('with a finger', () => {
   });
 });
 
-test('"Show on" and "Use as default" at the end of the settings', async ({ page }) => {
+test('"Show from", "Show up to" and "Use as default" at the end of the settings', async ({ page }) => {
   await mountDrawings(page, {}, true);
   await pick(page, 'Horizontal line');
   await click(page, 300, 200);
@@ -99,14 +99,19 @@ test('"Show on" and "Use as default" at the end of the settings', async ({ page 
     .click();
   await page.getByRole('menuitemradio', { name: '4 px' }).click();
   await fromMenu(page, 'Settings');
-  await choose(choiceIn(form(page), 'Show on'), 'Up to 1h');
+  await choose(choiceIn(form(page), 'Show up to'), '1h');
+  // No interval is from 1D and up to 1h.
+  await choose(choiceIn(form(page), 'Show from'), '1D');
+  await expect(choiceIn(form(page), 'Show up to')).toContainText('1D');
+  await choose(choiceIn(form(page), 'Show up to'), '1h');
+  await expect(choiceIn(form(page), 'Show from')).toContainText('1h');
   await form(page).getByRole('button', { name: 'Use as default' }).click();
   await expect(form(page).getByRole('button', { name: 'Default for new ones' })).toBeVisible();
   // The chart is on 1D: it is seen while it is selected.
   await page.keyboard.press('Escape');
   await expect(form(page)).toHaveCount(0);
   await page.getByRole('button', { name: 'List of drawings' }).click();
-  await expect(page.locator('[data-part=drawing-list]')).toContainText('Only up to 1h');
+  await expect(page.locator('[data-part=drawing-list]')).toContainText('Only from 1h to 1h');
   await page.keyboard.press('Escape');
   await pick(page, 'Horizontal line');
   await click(page, 300, 300);
@@ -138,11 +143,11 @@ test('stored drawings with a time or a limit that nobody can read: the list and 
   const list = page.locator('[data-part=drawing-list]');
   await expect(list.getByRole('listitem')).toHaveCount(1);
   await expect(list).not.toContainText('soon');
-  await list.getByRole('button', { name: 'Lock' }).click();
+  await list.getByRole('button', { name: /^Lock: / }).click();
   expect(await all()).toMatchObject([{ key: 'a', upTo: 'soon', locked: true }, { key: 'lost' }]);
   await list.getByRole('button', { name: /^Trend line/ }).click();
   await fromMenu(page, 'Settings');
-  await expect(choiceIn(form(page), 'Show on')).toContainText('All intervals');
+  await expect(choiceIn(form(page), 'Show up to')).toContainText('No limit');
   await form(page).getByRole('button', { name: 'Close' }).click();
   await expect(form(page)).toHaveCount(0);
   expect(await errors(page)).toEqual([]);

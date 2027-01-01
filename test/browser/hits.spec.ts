@@ -131,7 +131,9 @@ test('wheel, arrows, plus, End and a double click on the axis do nothing during 
   });
   // Only a second tap makes a double click.
   const tapTwice = async () => {
-    for (const x of [200, 260]) await page.mouse.click(...(await at(page, x, 40)));
+    for (const x of [200, 260]) {
+      await page.mouse.click(...(await at(page, x, 40)));
+    }
   };
   // Scaled by hand and away from the newest bar, because only that can be reset.
   await drag(page, [PLOT.width + 20, 200], [PLOT.width + 20, 230]);
@@ -144,7 +146,9 @@ test('wheel, arrows, plus, End and a double click on the axis do nothing during 
     await page.keyboard.down('Control');
     await page.mouse.wheel(0, -20);
     await page.keyboard.up('Control');
-    for (const key of ['ArrowLeft', '+', 'End']) await page.keyboard.press(key);
+    for (const key of ['ArrowLeft', '+', 'End']) {
+      await page.keyboard.press(key);
+    }
     const [clientX, clientY] = await at(page, PLOT.width + 20, 100);
     await page.evaluate(
       (init) => {

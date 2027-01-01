@@ -60,10 +60,16 @@ export function guard(first: number): Guard {
     throw new Error(problem.text);
   };
   const barDone = () => {
-    if (broken) stop(broken);
+    if (broken) {
+      stop(broken);
+    }
     const missing = made.find(({ calls }) => calls !== 'done');
-    if (missing) stop({ text: RUN_TEXTS.once, values: { name: missing.name } }, missing.line);
-    for (const each of made) each.calls = 'none';
+    if (missing) {
+      stop({ text: RUN_TEXTS.once, values: { name: missing.name } }, missing.line);
+    }
+    for (const each of made) {
+      each.calls = 'none';
+    }
   };
 
   const counted =
@@ -72,16 +78,24 @@ export function guard(first: number): Guard {
       const { made: brackets, takes, make } = LIBRARY[name]!;
       const values = { name };
       const flaw = inStart ? MADE[brackets](lengths) : 'made';
-      if (flaw) stop({ text: RUN_TEXTS[flaw], values });
-      if (name === 'total' && !hasAll) stop({ text: RUN_TEXTS.history, values });
+      if (flaw) {
+        stop({ text: RUN_TEXTS[flaw], values });
+      }
+      if (name === 'total' && !hasAll) {
+        stop({ text: RUN_TEXTS.history, values });
+      }
       const next = make(...lengths) as (...given: unknown[]) => number | boolean;
       // As if it had been called: a call in `start` belongs to no bar.
       const it: (typeof made)[number] = { name, line: here(), calls: 'done' };
       made.push(it);
       return (...given: unknown[]) => {
-        if (it.calls !== 'none') stop({ text: RUN_TEXTS.once, values });
+        if (it.calls !== 'none') {
+          stop({ text: RUN_TEXTS.once, values });
+        }
         const wrong = TAKES[takes](given);
-        if (wrong) stop({ text: RUN_TEXTS[wrong], values });
+        if (wrong) {
+          stop({ text: RUN_TEXTS[wrong], values });
+        }
         // With a full stack `next` throws, the script can catch that, and nobody knows how far it came. So one that has only begun is broken.
         it.calls = 'begun';
         const result = next(...given);

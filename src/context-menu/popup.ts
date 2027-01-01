@@ -56,7 +56,9 @@ export function openAt(
     items.map((item, i) => ({ ...item, key: `${group} ${i}`, line: !i && group > 0, heading: i ? undefined : title })),
   );
   const guard = createPressGuard();
-  if (isAboutOrder) guard.opened();
+  if (isAboutOrder) {
+    guard.opened();
+  }
   const menu = openMenu(
     host,
     { position: 'relative', width: 'max-content', minWidth: `${NARROWEST}px` },

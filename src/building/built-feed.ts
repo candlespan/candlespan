@@ -5,12 +5,12 @@ import type { Bar, Interval, SymbolInfo } from '../types.ts';
 import type { BarFeed } from './bar-feed.ts';
 import { buildBars } from './build-bars.ts';
 import type { SessionCalendar } from './calendar.ts';
-import { LiveBuilder, newestPeriod } from './live-builder.ts';
+import { CORRECTABLE, LiveBuilder, newestPeriods } from './live-builder.ts';
 import { periodStart } from './periods.ts';
 import { wholePeriods } from './whole-periods.ts';
 
 interface Chart {
-  open: readonly Bar[]; // small bars of the newest period in the last latest page
+  newest: readonly (readonly Bar[])[]; // small bars of the newest periods in the last latest page
   live: Set<LiveBuilder>;
 }
 
@@ -27,7 +27,7 @@ export function buildFeed(
 
   const chartOf = (symbol: SymbolInfo, target: Interval) => {
     const byInterval = charts.get(symbol) ?? new Map<Interval, Chart>();
-    const chart = byInterval.get(target) ?? { open: [], live: new Set() };
+    const chart = byInterval.get(target) ?? { newest: [], live: new Set() };
     charts.set(symbol, byInterval.set(target, chart));
     return chart;
   };
@@ -36,8 +36,9 @@ export function buildFeed(
   const startsOf = (symbol: SymbolInfo, target: Interval) => {
     return (time: number) => {
       const start = periodStart(time, target, calendar);
-      if (start === null)
+      if (start === null) {
         warn(`candlespan: "${symbol.id}" has bars outside its session, they are left out of built intervals`);
+      }
       if (ofDays && time % 86_400_000 !== 0) {
         warn(
           `candlespan: daily bars of "${symbol.id}" do not open at 00:00 UTC of their trading day, so days may be in the wrong week or month`,
@@ -59,25 +60,38 @@ export function buildFeed(
       for (let behind = 0; ; behind++) {
         const reloads = latest ? [...chart.live].map((live) => ({ live, reload: live.startReload() })) : [];
         try {
-          let bars: readonly Bar[] = await wholePeriods(feed, source, request, startOf, signal, opens);
-          if (checkBars(bars) !== null) return bars as Bar[];
+          const unsure = Math.min(...reloads.map(({ live }) => live.unsure));
+          let bars: readonly Bar[] = await wholePeriods(feed, source, request, startOf, signal, opens, unsure);
+          if (checkBars(bars) !== null) {
+            return bars as Bar[];
+          }
           if (behind === MAX_BEHIND || !reloads.some(({ live, reload }) => live.isBehind(reload, bars))) {
             const short = reloads.some(({ live, reload }) => live.isShort(reload, bars));
             const end = bars.at(-1)?.time ?? -Infinity;
-            for (const { live, reload } of reloads) bars = live.finishReload(reload, bars, end);
+            for (const { live, reload } of reloads) {
+              bars = live.finishReload(reload, bars, end);
+            }
             // Only what the history has counts: the bars that one chart has put on the page prove nothing to the others.
-            for (const { live, reload } of reloads) if (end < reload.known) live.doubt();
+            for (const { live, reload } of reloads) {
+              if (end < reload.known) {
+                live.doubt();
+              }
+            }
             if (short) {
               const kept = `so the open ${target} bar has its last seen state until a later load`;
               warn(
                 `candlespan: the history of "${symbol.id}" ends before the last ${source} bar that was received, ${kept}`,
               );
             }
-            if (latest) chart.open = newestPeriod(bars, startOf);
+            if (latest) {
+              chart.newest = newestPeriods(bars, startOf, CORRECTABLE + 1);
+            }
             return buildBars(bars, target, calendar);
           }
         } finally {
-          for (const { live, reload } of reloads) live.cancelReload(reload);
+          for (const { live, reload } of reloads) {
+            live.cancelReload(reload);
+          }
         }
         await pause(1000 * 2 ** behind, signal);
       }
@@ -99,7 +113,7 @@ export function buildFeed(
             : `candlespan: "${symbol.id}" sent only ${source} bars older than the newest one, so the price of the ${target} bar stands still`,
         );
       const live = new LiveBuilder(
-        chart.open,
+        chart.newest,
         startsOf(symbol, target),
         build,
         handlers,

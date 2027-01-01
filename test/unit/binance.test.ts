@@ -86,7 +86,9 @@ describe('symbol', () => {
   // Binance sends no CORS header with HTTP 400: a page only sees that the request failed.
   const browser = (list: unknown) =>
     vi.fn(async (url: string) => {
-      if (url.includes('ticker/price') && list) return new Response(JSON.stringify(list));
+      if (url.includes('ticker/price') && list) {
+        return new Response(JSON.stringify(list));
+      }
       throw new TypeError('Failed to fetch');
     });
   const resolve = (fetch: ReturnType<typeof browser>) =>

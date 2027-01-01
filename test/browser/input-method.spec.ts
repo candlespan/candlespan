@@ -10,10 +10,11 @@ import { drag } from './input-setup.ts';
 /** As Chromium sends it, and as Safari does once the composition has ended. */
 const takeWord = (field: Locator, key: 'Enter' | 'Escape') =>
   field.evaluate((input, key) => {
-    for (const how of [{ isComposing: true }, { keyCode: 229 }])
+    for (const how of [{ isComposing: true }, { keyCode: 229 }]) {
       input.dispatchEvent(
         new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, composed: true, ...how }),
       );
+    }
   }, key);
 const message = (page: Page) => page.getByRole('textbox', { name: 'Message' });
 

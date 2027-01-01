@@ -21,7 +21,9 @@ export function setsServer(row = rowOf(0), ms = 0) {
   const storage: SetStorage = {
     async load() {
       await later();
-      if (on.failing) throw new Error('500');
+      if (on.failing) {
+        throw new Error('500');
+      }
       return copy(on.row);
     },
     // As `fetch`: an aborted request that has not arrived does nothing.
@@ -29,8 +31,12 @@ export function setsServer(row = rowOf(0), ms = 0) {
       const sent = copy(value);
       await later();
       signal.throwIfAborted();
-      if (basedOn === on.row.rev) on.row = { id: 'sets', rev: basedOn + 1, at: basedOn + 1, value: sent };
-      if (on.lost) throw new Error('offline');
+      if (basedOn === on.row.rev) {
+        on.row = { id: 'sets', rev: basedOn + 1, at: basedOn + 1, value: sent };
+      }
+      if (on.lost) {
+        throw new Error('offline');
+      }
       return copy(on.row);
     },
   };

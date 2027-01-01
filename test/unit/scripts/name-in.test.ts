@@ -10,7 +10,9 @@ test('a new name takes the place of the old one, and nothing else changes', () =
 
 test('a long text without a name takes no time', () => {
   const begin = performance.now();
-  for (const part of ["name: '", 'name:  ', 'name: `a']) nameIn(part.repeat(28_000));
+  for (const part of ["name: '", 'name:  ', 'name: `a']) {
+    nameIn(part.repeat(28_000));
+  }
   expect(performance.now() - begin).toBeLessThan(1000);
 });
 

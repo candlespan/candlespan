@@ -81,7 +81,9 @@ export async function startServers(cases: Readonly<Record<string, Record<string,
   const sockets: Socket[] = [];
   const ofCase = ({ url = '' }: IncomingMessage, response: ServerResponse): boolean => {
     const [, name = '', file = ''] = /^\/case\/([^/]+)\/([^/?]+)/.exec(url) ?? [];
-    if (!Object.hasOwn(cases, name) || !Object.hasOwn(files, file)) return false;
+    if (!Object.hasOwn(cases, name) || !Object.hasOwn(files, file)) {
+      return false;
+    }
     response
       .writeHead(200, { 'content-type': typeOf(file), 'cache-control': 'no-cache', ...cases[name] })
       .end(files[file]);
@@ -90,7 +92,9 @@ export async function startServers(cases: Readonly<Record<string, Record<string,
   const servePage: RequestListener = (request, response) =>
     void (ofCase(request, response) || response.writeHead(404).end());
   const listen: RequestListener = (request, response) => {
-    if (ofCase(request, response)) return;
+    if (ofCase(request, response)) {
+      return;
+    }
     const { url = '' } = request;
     heard.push(url);
     const type = url.endsWith('events') ? 'text/event-stream' : typeOf(url);
@@ -134,7 +138,9 @@ export async function startServers(cases: Readonly<Record<string, Record<string,
         server.closeAllConnections();
         server.close();
       }
-      for (const socket of sockets) socket.close();
+      for (const socket of sockets) {
+        socket.close();
+      }
     },
   };
 }

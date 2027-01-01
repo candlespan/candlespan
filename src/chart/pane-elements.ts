@@ -28,6 +28,7 @@ export class PaneElements {
   readonly container = shielded(null, 'div', CONTAINER, { 'data-part': 'elements' });
   private readonly boxes = new Map<PaneElement, HTMLElement>();
   private panes: readonly PaneSource[] = [];
+  private inert = false;
   private arranging = false;
   private calls = 0; // of what shows or hides
   private readonly detach: () => void;
@@ -43,7 +44,9 @@ export class PaneElements {
     this.panes = panes;
     // The focus and an element that enters or leaves the page run code, and that may change the modules. The newest list
     // wins.
-    if (this.arranging) return;
+    if (this.arranging) {
+      return;
+    }
     this.arranging = true;
     try {
       for (let done: readonly PaneSource[] | undefined; done !== this.panes;) {
@@ -64,7 +67,9 @@ export class PaneElements {
       // A pane that was changed since it was drawn is another object, with the same key.
       const drawn = i && panes.findIndex((pane) => pane.key === key);
       const frame = frames[drawn];
-      if (!frame?.height) return;
+      if (!frame?.height) {
+        return;
+      }
       const { top } = layout.panes[drawn]!;
       const y = crosshair ? crosshair.y - top : -1;
       const value = y >= 0 && y < frame.height ? frame.value(y) : NaN;
@@ -72,7 +77,9 @@ export class PaneElements {
       const at = Number.isNaN(value) ? null : Object.freeze({ y, value: i ? value : toTick(value, tick) });
       for (const each of elements) {
         const { x, y } = each.place(frame, at) ?? { x: NaN, y: NaN };
-        if (Number.isFinite(x) && Number.isFinite(y)) places.set(each, { x, y: top + y });
+        if (Number.isFinite(x) && Number.isFinite(y)) {
+          places.set(each, { x, y: top + y });
+        }
       }
     });
     return places;
@@ -87,18 +94,34 @@ export class PaneElements {
     for (const [each, box] of this.boxes) {
       const point = places.get(each);
       // Never with a transform: then the `zIndex` of an element would not count against the others.
-      if (point) Object.assign(box.style, { visibility: 'inherit', left: pixels(point.x), top: pixels(point.y) });
-      else if (box.contains(focused)) last = box;
-      else Object.assign(box.style, HIDDEN);
+      if (point) {
+        Object.assign(box.style, { visibility: 'inherit', left: pixels(point.x), top: pixels(point.y) });
+      } else if (box.contains(focused)) {
+        last = box;
+      } else {
+        Object.assign(box.style, HIDDEN);
+      }
     }
-    if (!last) return;
+    if (!last) {
+      return;
+    }
     // Before it is hidden, or the focus would be nowhere. Runs code of the page, and then it can have a place again.
     this.dom.root.focus({ preventScroll: true });
-    if (call === this.calls) Object.assign(last.style, HIDDEN);
+    if (call === this.calls) {
+      Object.assign(last.style, HIDDEN);
+    }
   }
 
   hide(): void {
     this.show(new Map(), 1);
+  }
+
+  /** `data-with-input` is for a button of the input itself, one that ends it for example. It goes on getting presses. */
+  setInert(inert: boolean): void {
+    this.inert = inert;
+    for (const [{ element }, box] of this.boxes) {
+      box.inert = inert && !element.matches('[data-with-input]');
+    }
   }
 
   destroy(): void {
@@ -110,20 +133,32 @@ export class PaneElements {
     const { boxes, container, panes } = this;
     const gone = [...boxes].filter(([each]) => !elements.includes(each));
     const focused = focusedIn(root);
-    if (gone.some(([, box]) => box.contains(focused))) root.focus({ preventScroll: true });
-    for (const [each] of gone) boxes.delete(each);
+    if (gone.some(([, box]) => box.contains(focused))) {
+      root.focus({ preventScroll: true });
+    }
+    for (const [each] of gone) {
+      boxes.delete(each);
+    }
     for (const each of elements) {
       // The page may have taken it back meanwhile, and put it somewhere else.
-      if (this.panes !== panes) return;
+      if (this.panes !== panes) {
+        return;
+      }
       const box = boxes.get(each) ?? shielded(null, 'div', BOX);
       boxes.set(each, box);
-      if (each.element.parentNode !== box) box.append(each.element);
+      if (each.element.parentNode !== box) {
+        box.append(each.element);
+      }
     }
+    this.setInert(this.inert);
     arrange(
       container,
       elements.map((each) => boxes.get(each)!),
     );
-    if (!elements.length) container.remove();
-    else if (!container.parentNode) overlay.canvas.after(container);
+    if (!elements.length) {
+      container.remove();
+    } else if (!container.parentNode) {
+      overlay.canvas.after(container);
+    }
   }
 }

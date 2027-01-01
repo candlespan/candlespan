@@ -33,7 +33,9 @@ async function look(page: Page, width: number, height: number): Promise<Seen> {
       let [top, bottom] = [-Infinity, Infinity];
       for (let each: HTMLElement | null = part; each && each !== box; each = each.parentElement) {
         const { overflowY } = getComputedStyle(each);
-        if (overflowY === 'visible') continue;
+        if (overflowY === 'visible') {
+          continue;
+        }
         const rect = each.getBoundingClientRect();
         [top, bottom] = [Math.max(top, rect.top), Math.min(bottom, rect.bottom)];
       }
@@ -73,9 +75,13 @@ async function look(page: Page, width: number, height: number): Promise<Seen> {
     const marks = parts.filter(isMark);
     // Knows what everything around them cuts off.
     const seen = await new Promise<IntersectionObserverEntry[]>((resolve) => {
-      if (!marks.length) return resolve([]);
+      if (!marks.length) {
+        return resolve([]);
+      }
       const observer = new IntersectionObserver(resolve);
-      for (const mark of marks) observer.observe(mark);
+      for (const mark of marks) {
+        observer.observe(mark);
+      }
     });
     return {
       size,
@@ -120,7 +126,9 @@ for (const [title, studies, failing] of [
       const marks = seen.marks.filter(({ visible }) => visible === 1).length;
       // Two marks below each other need 50 px, and below that is the edge of the chart. The highest one has room for prices.
       const all = marks === (failing ? 2 : 1) && (height < 200 || seen.prices > 0);
-      if (!all || seen.halves.length || seen.overlaps.length) wrong.push(seen);
+      if (!all || seen.halves.length || seen.overlaps.length) {
+        wrong.push(seen);
+      }
     }
     expect(wrong).toEqual([]);
     expect(await errors(page)).toHaveLength(failing ? 1 : 0);
@@ -147,7 +155,9 @@ test('the prices of a live chart do not make the browser lay out the page in eve
         Object.defineProperty(prototype, 'offsetHeight', {
           configurable: true,
           get(this: HTMLElement) {
-            if (box.contains(this)) reads++;
+            if (box.contains(this)) {
+              reads++;
+            }
             return original.get!.call(this);
           },
         });
@@ -161,7 +171,9 @@ test('the prices of a live chart do not make the browser lay out the page in eve
     );
   expect(await measured(400, 300)).toBe(0);
   // Above the open, below it and above it again: the sign turns.
-  for (const above of [0.1, -0.1, 0.1]) expect(await measured(400, 300, above)).toBe(0);
+  for (const above of [0.1, -0.1, 0.1]) {
+    expect(await measured(400, 300, above)).toBe(0);
+  }
   // Of a watchlist with a chart in every cell.
   expect(await measured(320, 160)).toBe(0);
   // A low one has to know whether its legend fits.
@@ -178,7 +190,9 @@ test('a live price with wider digits fits as if the chart had just been made', a
     const legend = box.querySelector<HTMLElement>('[data-part=legend]')!;
     const { time } = window.harness.generateBars(120, { step: 86_400_000 }).at(-1)!;
     const frames = async () => {
-      for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+      for (let i = 0; i < 2; i++) {
+        await new Promise(requestAnimationFrame);
+      }
     };
     const resize = async (width: number, height: number) => {
       Object.assign(box.style, { width: `${width}px`, height: `${height}px` });
@@ -203,7 +217,9 @@ test('a live price with wider digits fits as if the chart had just been made', a
       // Another size is measured anew in any case.
       await resize(width, height + 200);
       await resize(width, height);
-      if (after !== look()) wrong.push(`${width} x ${height}: ${after} instead of ${look()}`);
+      if (after !== look()) {
+        wrong.push(`${width} x ${height}: ${after} instead of ${look()}`);
+      }
     }
     return wrong;
   });
@@ -230,12 +246,18 @@ test('at no width does the sign of the bar, or the last price, wrap alone', asyn
     const wrong: string[] = [];
     for (let width = 260; width <= 700; width += 2) {
       box.style.width = `${width}px`;
-      for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+      for (let i = 0; i < 2; i++) {
+        await new Promise(requestAnimationFrame);
+      }
       const isWords = prices.textContent!.startsWith('Open');
       const text = document.createRange();
       text.selectNodeContents(prices);
-      if (linesOf(about, sign) > 1) wrong.push(`${width}: ${about.textContent}`);
-      if (isWords && linesOf(text) > 1) wrong.push(`${width}: ${prices.textContent}`);
+      if (linesOf(about, sign) > 1) {
+        wrong.push(`${width}: ${about.textContent}`);
+      }
+      if (isWords && linesOf(text) > 1) {
+        wrong.push(`${width}: ${prices.textContent}`);
+      }
     }
     return wrong;
   });

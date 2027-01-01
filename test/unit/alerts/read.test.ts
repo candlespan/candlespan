@@ -80,13 +80,15 @@ test('each wrong value is named', () => {
   expect(reason({ rule: null })).toThrow(`"rule" must be { kind: 'price', price, when: 'reaches' | 'up' | 'down' }`);
   expect(reason({ text: 5 })).toThrow('"text" must be a text');
   expect(reason({ paused: 1 })).toThrow('"paused" must be true or false');
-  for (const channels of ['ab', { 0: 'a' }, [1]])
+  for (const channels of ['ab', { 0: 'a' }, [1]]) {
     expect(reason({ channels })).toThrow('"channels" must be a list of different names');
+  }
   const bar = { time: 5, interval: '1m', open: 102 };
   for (const wrong of [
     7,
     {},
     { ...bar, time: '5' },
+    { ...bar, time: 1.79e18 },
     { ...bar, open: NaN },
     { ...bar, interval: '1x' },
     { ...bar, interval: 5 },

@@ -90,13 +90,14 @@ export class LegendRowView {
       { ...line, width: 'fit-content', maxWidth: '100%', overflowWrap: 'anywhere', fontVariantNumeric: 'tabular-nums' },
       { 'data-part': inList ? 'legend-item' : 'legend-row' },
     );
-    if (inList)
+    if (inList) {
       Object.assign(this.element.style, {
         boxSizing: 'border-box',
         width: '100%',
         minHeight: hasTouch() ? '44px' : '34px',
         padding: '0 4px 0 10px',
       });
+    }
     this.name = element(this.element, 'span', {
       color: 'var(--candlespan-muted-foreground)',
       ...(inList && { flex: '1' }),
@@ -123,7 +124,9 @@ export class LegendRowView {
 
   /** The buttons take the place of the values instead of one behind them, so a row is no wider for them and covers no other one. */
   setSwaps(swaps: boolean): void {
-    if (swaps === this.swaps) return;
+    if (swaps === this.swaps) {
+      return;
+    }
     this.swaps = swaps;
     this.element.style.position = swaps ? 'relative' : '';
     Object.assign(
@@ -137,9 +140,13 @@ export class LegendRowView {
 
   /** Without the values that are extra. */
   setShort(isShort: boolean): void {
-    if (isShort === this.isShort) return;
+    if (isShort === this.isShort) {
+      return;
+    }
     this.isShort = isShort;
-    for (const { element, extra } of this.values) element.style.display = isShort && extra ? 'none' : '';
+    for (const { element, extra } of this.values) {
+      element.style.display = isShort && extra ? 'none' : '';
+    }
   }
 
   /** The button of this action. The row has to have it: undefined while it is only in the list. */
@@ -162,7 +169,9 @@ export class LegendRowView {
     const isPlain = (color: string) => color === plain || color === 'currentColor' || !CSS.supports('color', color);
     const painted = values.flatMap(({ color, late }) => (isPlain(color) ? [] : late ? colors.late(color) : color));
     const [lead] = painted.length === 1 ? painted : [];
-    if (this.lead !== lead) Object.assign(this.name.style, dash((this.lead = lead) ?? ''));
+    if (this.lead !== lead) {
+      Object.assign(this.name.style, dash((this.lead = lead) ?? ''));
+    }
     while (this.values.length > values.length) {
       const { element, late } = this.values.pop()!;
       element.remove();
@@ -183,20 +192,27 @@ export class LegendRowView {
       if (Boolean(value.late) !== Boolean(late)) {
         value.late?.remove();
         value.late = late ? spokenText(null, {}) : null;
-        if (value.late) value.element.after(value.late);
+        if (value.late) {
+          value.element.after(value.late);
+        }
         Object.assign(value.element.style, late ? dotted() : { textDecoration: '', textUnderlineOffset: '' });
       }
-      if (value.late) setText(value.late, said);
+      if (value.late) {
+        setText(value.late, said);
+      }
       const color = lead !== undefined || isPlain(own) ? '' : late ? colors.late(own) : own;
-      if (value.color === color) return;
+      if (value.color === color) {
+        return;
+      }
       value.color = color;
       Object.assign(value.element.style, dash(color));
     });
     this.showNote(note, colors, noteLine);
     const known = this.match(row);
     this.buttons = actions.map((action, i) => Object.assign(known[i] ?? this.createButton(action), { action }));
-    for (const { element, action } of this.buttons)
+    for (const { element, action } of this.buttons) {
       (action.icon === 'undo' ? setText : nameButton)(element, action.label);
+    }
     arrange(
       this.buttonBox,
       this.buttons.map((button) => button.element),
@@ -212,7 +228,9 @@ export class LegendRowView {
       this.note = null;
       return;
     }
-    if (!this.note) this.buttonBox.before((this.note = element(null, 'span', {}, { 'data-part': 'legend-note' })));
+    if (!this.note) {
+      this.buttonBox.before((this.note = element(null, 'span', {}, { 'data-part': 'legend-note' })));
+    }
     setText(this.note, note.text);
     const isError = note.kind === 'error';
     Object.assign(this.note.style, {
@@ -223,7 +241,9 @@ export class LegendRowView {
   }
 
   hover(hovered: boolean): void {
-    if (hovered === this.hovered) return;
+    if (hovered === this.hovered) {
+      return;
+    }
     this.hovered = hovered;
     this.showButtons();
   }
@@ -231,7 +251,9 @@ export class LegendRowView {
   /** The mouse does not leave what is taken off the page, and the row may come back when it is somewhere else. */
   forgetMouse(): void {
     this.hover(false);
-    for (const { element } of this.buttons) element.dispatchEvent(new Event('pointerleave'));
+    for (const { element } of this.buttons) {
+      element.dispatchEvent(new Event('pointerleave'));
+    }
   }
 
   /** The button of each action. One with the focus must not become another one, or Enter would run what nobody chose. */
@@ -252,7 +274,9 @@ export class LegendRowView {
     button.dataset.part = 'legend-action';
     const created: Button = { element: button, action };
     button.addEventListener('click', (event) => {
-      if (this.isMeant(event)) created.action.run(button);
+      if (this.isMeant(event)) {
+        created.action.run(button);
+      }
     });
     return created;
   }
@@ -263,7 +287,9 @@ export class LegendRowView {
    */
   private showButtons(): void {
     const held = this.hovered || this.focused;
-    if (held !== this.held) this.onHeld?.((this.held = held));
+    if (held !== this.held) {
+      this.onHeld?.((this.held = held));
+    }
     const isOpen = this.buttons.some(({ element }) => element.getAttribute('aria-expanded') === 'true');
     const isAlways = this.buttons.some(({ action }) => isSeen(action));
     const visible = this.hovered || this.focused || this.showsButtons || isOpen || isAlways;
@@ -275,6 +301,10 @@ export class LegendRowView {
     const swaps = this.swaps && this.hasButtons;
     this.valueBox.style.minWidth = swaps ? `${this.buttons.length * ICON_WIDTH}px` : '';
     // Whole, because a number that has lost some digits can be read as another one. A screen reader still has them.
-    for (const part of [this.valueBox, this.note]) if (part) part.style.opacity = swaps && visible ? '0' : '';
+    for (const part of [this.valueBox, this.note]) {
+      if (part) {
+        part.style.opacity = swaps && visible ? '0' : '';
+      }
+    }
   }
 }

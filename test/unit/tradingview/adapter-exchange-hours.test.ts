@@ -19,9 +19,13 @@ const DAY = 86_400_000;
 function sessions(first: number, now: number, step: number, holidays: number[] = []): Bar[] {
   const bars: Bar[] = [];
   for (let day = first; day <= now; day += DAY) {
-    if ([0, 6].includes(new Date(day).getUTCDay()) || holidays.includes(day)) continue;
+    if ([0, 6].includes(new Date(day).getUTCDay()) || holidays.includes(day)) {
+      continue;
+    }
     const open = day + 14.5 * 3_600_000;
-    for (let time = open; time < open + 6.5 * 3_600_000 && time <= now; time += step) bars.push(bar(time));
+    for (let time = open; time < open + 6.5 * 3_600_000 && time <= now; time += step) {
+      bars.push(bar(time));
+    }
   }
   return bars;
 }

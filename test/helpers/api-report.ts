@@ -37,7 +37,9 @@ const nameOf = (node: unknown) => (node as { name: string }).name;
 
 function parse(file: string, text: string): Module {
   const { program, comments, errors } = parseSync(file, text, { lang: 'dts', astType: 'ts' });
-  if (errors.length) throw new Error(`${file}: ${errors[0]!.message}`);
+  if (errors.length) {
+    throw new Error(`${file}: ${errors[0]!.message}`);
+  }
   const [declared, imported, exported] = [
     new Map<string, Node[]>(),
     new Map<string, Place>(),
@@ -55,7 +57,9 @@ function parse(file: string, text: string): Module {
     const ids = node.type === 'VariableDeclaration' ? (node.declarations as Node[]).map(({ id }) => id) : [node.id];
     for (const name of ids.map(nameOf)) {
       declared.set(name, [...(declared.get(name) ?? []), node]);
-      if (isExported) exported.set(name, { file, name });
+      if (isExported) {
+        exported.set(name, { file, name });
+      }
     }
   };
   const body = program.body as unknown as readonly Node[];
@@ -63,22 +67,28 @@ function parse(file: string, text: string): Module {
   for (const node of body) {
     const specifiers = (node.specifiers ?? []) as Node[];
     if (node.type === 'ImportDeclaration') {
-      for (const each of specifiers)
+      for (const each of specifiers) {
         imported.set(nameOf(each.local), {
           file: targetOf(node.source),
           name: each.imported ? nameOf(each.imported) : '*',
         });
-    } else if (node.type === 'ExportAllDeclaration') stars.push(targetOf(node.source));
-    else if (node.type === 'ExportNamedDeclaration' && isNode(node.declaration)) declare(node.declaration, true);
-    else if (node.type === 'ExportNamedDeclaration') {
-      for (const each of specifiers)
+      }
+    } else if (node.type === 'ExportAllDeclaration') {
+      stars.push(targetOf(node.source));
+    } else if (node.type === 'ExportNamedDeclaration' && isNode(node.declaration)) {
+      declare(node.declaration, true);
+    } else if (node.type === 'ExportNamedDeclaration') {
+      for (const each of specifiers) {
         exported.set(nameOf(each.exported), {
           file: node.source ? targetOf(node.source) : file,
           name: nameOf(each.local),
         });
+      }
     }
     // A file without imports and exports declares what is there everywhere.
-    else declare(node, !isModule);
+    else {
+      declare(node, !isModule);
+    }
   }
   return { text, comments, declared, imported, exported, stars };
 }
@@ -90,8 +100,9 @@ function namesIn(statement: Node): Node[] {
     if (
       parent &&
       ((parent.type === 'TSTypeParameter' && field === 'name') || (parent.type === 'TSMappedType' && field === 'key'))
-    )
+    ) {
       own.add(nameOf(node));
+    }
     const isField =
       (field === 'key' && !parent!.computed) ||
       (field === 'property' && !parent!.computed) ||
@@ -104,10 +115,16 @@ function namesIn(statement: Node): Node[] {
       field === 'parameterName' ||
       field === 'argument' ||
       field === 'left';
-    if (node.type === 'Identifier' && !isField && !(isParameter && parent!.type !== 'TSQualifiedName'))
+    if (node.type === 'Identifier' && !isField && !(isParameter && parent!.type !== 'TSQualifiedName')) {
       found.push(node);
-    for (const [name, value] of Object.entries(node))
-      for (const each of [value].flat()) if (isNode(each)) visit(each, name, node);
+    }
+    for (const [name, value] of Object.entries(node)) {
+      for (const each of [value].flat()) {
+        if (isNode(each)) {
+          visit(each, name, node);
+        }
+      }
+    }
   };
   visit(statement, '', null);
   return found.filter((node) => !own.has(nameOf(node)));
@@ -125,11 +142,17 @@ export function apiReport(
   const moduleOf = (file: string) => modules.get(file) ?? modules.set(file, parse(file, read(file))).get(file)!;
   /** Where it is declared, as one text. null: in a package of somebody else, or in the language. */
   const find = ({ file, name }: Place, isOutside: boolean): string | null => {
-    if (!file.endsWith('.d.ts')) return null;
+    if (!file.endsWith('.d.ts')) {
+      return null;
+    }
     const { declared, imported, exported, stars } = moduleOf(file);
     const next = (isOutside ? exported : imported).get(name);
-    if (next) return find(next, next.file !== file);
-    if (isOutside) return stars.map((star) => find({ file: star, name }, true)).find(Boolean) ?? null;
+    if (next) {
+      return find(next, next.file !== file);
+    }
+    if (isOutside) {
+      return stars.map((star) => find({ file: star, name }, true)).find(Boolean) ?? null;
+    }
     return declared.has(name) ? `${file}#${name}` : null;
   };
   const exportsOf = (file: string): string[] => {
@@ -142,24 +165,33 @@ export function apiReport(
     for (const { name: entry, file } of core) {
       for (const name of exportsOf(file)) {
         const key = find({ file, name }, true);
-        if (key && !inCore.has(key)) inCore.set(key, { entry, name });
+        if (key && !inCore.has(key)) {
+          inCore.set(key, { entry, name });
+        }
       }
     }
   }
   const names = new Map<string, string>([...inCore].map(([key, { name }]) => [key, name]));
-  for (const { file } of entries)
+  for (const { file } of entries) {
     for (const name of exportsOf(file)) {
       const key = find({ file, name }, true);
-      if (key && !names.has(key)) names.set(key, name);
+      if (key && !names.has(key)) {
+        names.set(key, name);
+      }
     }
+  }
   const taken = new Set(names.values());
   /** The build adds a number to a name that two files have. Here it gets one only when both are in this report. */
   const nameFor = (key: string): string => {
     const known = names.get(key);
-    if (known) return known;
+    if (known) {
+      return known;
+    }
     const plain = key.slice(key.indexOf('#') + 1).replace(/\$\d+$/, '');
     let name = plain;
-    for (let i = 2; taken.has(name); i++) name = `${plain}_${i}`;
+    for (let i = 2; taken.has(name); i++) {
+      name = `${plain}_${i}`;
+    }
     taken.add(name);
     names.set(key, name);
     return name;
@@ -201,13 +233,16 @@ export function apiReport(
       );
       for (const each of namesIn(node).filter(isShown)) {
         const needed = find({ file, name: nameOf(each) }, false);
-        if (!needed) continue;
+        if (!needed) {
+          continue;
+        }
         needs.push(needed);
         changes.push({ start: each.start, end: each.start + nameOf(each).length, by: nameFor(needed) });
       }
       let [result, from] = ['', node.start];
-      for (const { start, end, by } of changes.sort((a, b) => a.start - b.start))
+      for (const { start, end, by } of changes.sort((a, b) => a.start - b.start)) {
         [result, from] = [result + text.slice(from, start) + by, end];
+      }
       const lines = (result + text.slice(from, node.end))
         .split('\n')
         .filter((line) => line.trim())
@@ -227,14 +262,15 @@ export function apiReport(
     for (const name of exports) {
       const key = find({ file, name }, true);
       const there = key ? inCore.get(key) : undefined;
-      if (!key) lines.push(`export { ${name} } // of another package`);
-      else if (there)
+      if (!key) {
+        lines.push(`export { ${name} } // of another package`);
+      } else if (there) {
         lines.push(`export { ${there.name === name ? name : `${there.name} as ${name}`} } from '${there.entry}'`);
-      else if (shown.has(key))
+      } else if (shown.has(key)) {
         lines.push(
           `export { ${names.get(key) === name ? name : `${names.get(key)} as ${name}`} }${shown.get(key) === entry ? ' // see above' : ` from '${shown.get(key)}'`}`,
         );
-      else {
+      } else {
         const { text, needs } = show(key, entry, true);
         lines.push(text);
         waiting.push(...needs);
@@ -245,12 +281,16 @@ export function apiReport(
     );
     const inner: string[] = [];
     for (const key of waiting) {
-      if (shown.has(key) || inCore.has(key) || isExportHere.has(key)) continue;
+      if (shown.has(key) || inCore.has(key) || isExportHere.has(key)) {
+        continue;
+      }
       const { text, needs } = show(key, entry, false);
       inner.push(text);
       waiting.push(...needs);
     }
-    if (inner.length) lines.push(`// Not exported by ${entry}, but part of the types above:`, ...inner.sort());
+    if (inner.length) {
+      lines.push(`// Not exported by ${entry}, but part of the types above:`, ...inner.sort());
+    }
     return lines;
   };
 

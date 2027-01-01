@@ -56,18 +56,24 @@ export class DrawList {
   /** Holds until the next call or `clear`. */
   clip(x: number, y: number, width: number, height: number): void {
     const { left, top, right, bottom } = this.#clip;
-    if (x === left && y === top && x + width === right && y + height === bottom) return;
+    if (x === left && y === top && x + width === right && y + height === bottom) {
+      return;
+    }
     this.#clip = { left: x, top: y, right: x + width, bottom: y + height };
   }
 
   rect(x: number, y: number, width: number, height: number, rgba: number): void {
-    if (!Number.isFinite(x + y + width + height)) return;
+    if (!Number.isFinite(x + y + width + height)) {
+      return;
+    }
     const { left, top, right, bottom } = this.#clip;
     const x0 = Math.max(left, x);
     const y0 = Math.max(top, y);
     const w = Math.min(right, x + width) - x0;
     const h = Math.min(bottom, y + height) - y0;
-    if (w <= 0 || h <= 0) return;
+    if (w <= 0 || h <= 0) {
+      return;
+    }
     this.#extend('rect');
     this.buffers.rect.push(x0, y0, w, h, rgba);
   }
@@ -75,7 +81,9 @@ export class DrawList {
   /** A line with round ends. */
   segment(x0: number, y0: number, x1: number, y1: number, width: number, rgba: number): void {
     // Written so that NaN fails too.
-    if (!(width > 0 && Math.abs(x0) + Math.abs(y0) + Math.abs(x1) + Math.abs(y1) < MAX_DISTANCE)) return;
+    if (!(width > 0 && Math.abs(x0) + Math.abs(y0) + Math.abs(x1) + Math.abs(y1) < MAX_DISTANCE)) {
+      return;
+    }
     const thickness = Math.min(width, MAX_LINE_WIDTH);
     // The ends are cut here and not only on the GPU, because float32 would move a line that ends far outside.
     // One pixel more than half the width keeps the new round ends out of sight.
@@ -91,7 +99,9 @@ export class DrawList {
     const from = Math.max(0, Math.min(xLeft, xRight), Math.min(yTop, yBottom));
     const to = Math.min(1, Math.max(xLeft, xRight), Math.max(yTop, yBottom));
     // NaN for a line exactly on such an edge, which cannot be seen either.
-    if (!(from <= to)) return;
+    if (!(from <= to)) {
+      return;
+    }
     this.#extend('line', rgba);
     this.buffers.line.push(x0 + dx * from, y0 + dy * from, x0 + dx * to, y0 + dy * to, thickness, rgba);
   }
@@ -114,7 +124,9 @@ export class DrawList {
     const distance =
       Math.abs(x0) + Math.abs(one0) + Math.abs(other0) + Math.abs(x1) + Math.abs(one1) + Math.abs(other1);
     // Written so that NaN fails too.
-    if (!(distance < MAX_DISTANCE) || x0 === x1) return;
+    if (!(distance < MAX_DISTANCE) || x0 === x1) {
+      return;
+    }
     const { left, top, right, bottom } = this.#clip;
     const xLeft = (left - x0) / (x1 - x0);
     const xRight = (right - x0) / (x1 - x0);
@@ -149,7 +161,10 @@ export class DrawList {
 
   #extend(shape: Batch['shape'], color?: number): void {
     const last = this.#batches.at(-1);
-    if (last?.shape === shape && last.clip === this.#clip && last.color === color) last.count++;
-    else this.#batches.push({ shape, clip: this.#clip, color, first: this.buffers[shape].count, count: 1 });
+    if (last?.shape === shape && last.clip === this.#clip && last.color === color) {
+      last.count++;
+    } else {
+      this.#batches.push({ shape, clip: this.#clip, color, first: this.buffers[shape].count, count: 1 });
+    }
   }
 }

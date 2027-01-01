@@ -31,7 +31,9 @@ export function binanceStream(Socket: typeof WebSocket): Datafeed['subscribeBars
       // Before the handler, which may unsubscribe and has to cancel this.
       retry = setTimeout(connect, delay);
       delay = Math.min(delay * 2, 30_000);
-      if (lost) return;
+      if (lost) {
+        return;
+      }
       lost = true;
       handlers.onDisconnect();
     };
@@ -39,9 +41,13 @@ export function binanceStream(Socket: typeof WebSocket): Datafeed['subscribeBars
     const read = (data: string): Bar | 'reply' | null => {
       try {
         const message = JSON.parse(data);
-        if (message.id === 1) return 'reply';
+        if (message.id === 1) {
+          return 'reply';
+        }
         const { e, k } = message;
-        if (e !== 'kline' || k.s !== symbol.id || k.i !== code) return null;
+        if (e !== 'kline' || k.s !== symbol.id || k.i !== code) {
+          return null;
+        }
         const bar = toBar(k.t, k.o, k.h, k.l, k.c, k.v);
         return Object.values(bar).every(Number.isFinite) ? bar : null;
       } catch {
@@ -53,11 +59,17 @@ export function binanceStream(Socket: typeof WebSocket): Datafeed['subscribeBars
       let silent = 0;
       socket = new Socket(url);
       ping = setInterval(() => {
-        if (++silent >= 3) return drop();
-        if (socket.readyState === 1) socket.send(PING);
+        if (++silent >= 3) {
+          return drop();
+        }
+        if (socket.readyState === 1) {
+          socket.send(PING);
+        }
       }, PING_MS);
       socket.onopen = () => {
-        if (!lost) return;
+        if (!lost) {
+          return;
+        }
         lost = false;
         handlers.onReconnect();
       };
@@ -65,7 +77,9 @@ export function binanceStream(Socket: typeof WebSocket): Datafeed['subscribeBars
       socket.onmessage = ({ data }) => {
         silent = 0;
         const bar = read(data);
-        if (bar === 'reply') return;
+        if (bar === 'reply') {
+          return;
+        }
         // Skipping it could freeze the price without a word, so the chart is told that it is not live.
         if (!bar) {
           console.warn('binance: unreadable stream message, reconnecting', data);

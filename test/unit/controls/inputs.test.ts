@@ -30,9 +30,14 @@ test.each([
   ],
   ['source', {}, ['open', 'mean'], { 'Not one of open, high, low, close, median, typical, mean': ['volume', 1] }],
 ])('%s: what fits, and the reason for what does not', (type, rest, fits, reasons) => {
-  for (const value of fits) expect(reason({ type, ...rest }, value)).toBeNull();
-  for (const [text, values] of Object.entries(reasons))
-    for (const value of values) expect(reason({ type, ...rest }, value)).toBe(text);
+  for (const value of fits) {
+    expect(reason({ type, ...rest }, value)).toBeNull();
+  }
+  for (const [text, values] of Object.entries(reasons)) {
+    for (const value of values) {
+      expect(reason({ type, ...rest }, value)).toBe(text);
+    }
+  }
 });
 
 test('a text has at most 200 characters without a limit of its own, and a type that nobody knows takes nothing', () => {

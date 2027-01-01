@@ -63,7 +63,9 @@ export function titleOf(
   locale?: string,
 ): string {
   // One of another module, which draws it. None of its numbers tells it from another one.
-  if (!Object.keys(indicator.plots).length) return text(indicator.name);
+  if (!Object.keys(indicator.plots).length) {
+    return text(indicator.name);
+  }
   const look = [
     ...Object.values(indicator.plots).map((plot) => 'width' in plot && plot.width),
     ...(indicator.fills ?? []).map(({ opacity }) => opacity),
@@ -98,8 +100,9 @@ export class IndicatorLayer implements Layer {
     this.plots = Object.entries(indicator.plots);
     this.inputs = inputs;
     this.isHidden = Boolean(entry.hidden);
-    if (indicator.fills?.length)
+    if (indicator.fills?.length) {
       this.below = { order: 'below', draw: (painter, frame) => this.drawFills(painter, frame) };
+    }
   }
 
   get history(): number {
@@ -128,7 +131,9 @@ export class IndicatorLayer implements Layer {
 
   /** Nobody draws it, and the symbols of before would stay loaded and in its title. */
   private readHidden(): void {
-    if (this.isHidden && !this.hasLeft && this.values.symbols?.length) this.values.read();
+    if (this.isHidden && !this.hasLeft && this.values.symbols?.length) {
+      this.values.read();
+    }
   }
 
   /** The chart goes to another symbol or interval. */
@@ -142,7 +147,9 @@ export class IndicatorLayer implements Layer {
     const values = this.hasLeft ? null : this.values.read();
     const at = this.values.newest - back;
     const bar = this.bars[at];
-    if (!values || !bar) return null;
+    if (!values || !bar) {
+      return null;
+    }
     const of = ([plot, { type }]: (typeof this.plots)[number]) => {
       const value = values[plot]![at]!;
       return [plot, type === 'mark' ? (this.values.textAt(value) ?? null) : Number.isNaN(value) ? null : value];
@@ -160,23 +167,31 @@ export class IndicatorLayer implements Layer {
     this.hasLeft = false;
     this.bars = data.bars;
     this.values.update(data);
-    if (hasLeft) this.readHidden();
+    if (hasLeft) {
+      this.readHidden();
+    }
     this.around.changed();
   }
 
   range(from: number, to: number): { min: number; max: number } | null {
-    if (this.isHidden) return null;
+    if (this.isHidden) {
+      return null;
+    }
     const values = this.values.read();
     let [min, max] = [Infinity, -Infinity];
     for (const [name, plot] of this.plots) {
       const { type } = plot;
-      if (type === 'mark' || ('scales' in plot && plot.scales === false)) continue;
+      if (type === 'mark' || ('scales' in plot && plot.scales === false)) {
+        continue;
+      }
       const shift = shiftOf(plot, this.inputs);
       const all = values?.[name] ?? new Float64Array();
       // Once the last bar can be seen, so can what lies right of it.
       const end = to >= all.length - 1 ? to : to - shift;
       for (const value of all.subarray(Math.max(0, from - shift), Math.max(0, end + 1))) {
-        if (Number.isNaN(value)) continue;
+        if (Number.isNaN(value)) {
+          continue;
+        }
         // Columns begin at the zero line.
         min = Math.min(min, value, type === 'columns' ? 0 : value);
         max = Math.max(max, value, type === 'columns' ? 0 : value);
@@ -184,28 +199,37 @@ export class IndicatorLayer implements Layer {
     }
     const { marks, edges } = this.marksIn(values);
     const room = rangeOfMarks(marks, from, to, edges);
-    if (room) [min, max] = [Math.min(min, room.min), Math.max(max, room.max)];
+    if (room) {
+      [min, max] = [Math.min(min, room.min), Math.max(max, room.max)];
+    }
     return min <= max ? { min, max } : null;
   }
 
   draw(painter: Painter, frame: Frame): void {
-    if (this.isHidden) return;
+    if (this.isHidden) {
+      return;
+    }
     this.from = frame.from;
     const values = this.values.read();
-    if (!values) return;
+    if (!values) {
+      return;
+    }
     for (const level of this.indicator.levels ?? []) {
       const y = frame.y(level);
-      for (let x = 0; x < frame.width; x += 2 * DASH) painter.rect(x, y, DASH, 1, frame.theme.crosshair);
+      for (let x = 0; x < frame.width; x += 2 * DASH) {
+        painter.rect(x, y, DASH, 1, frame.theme.crosshair);
+      }
     }
     const { indicator, inputs } = this;
     for (const [name, plot] of this.plots) {
-      if (plot.type !== 'mark')
+      if (plot.type !== 'mark') {
         drawPlot(painter, frame, {
           plot,
           values: values[name]!,
           inputs,
           colorAt: colorReader(indicator, name, values, inputs),
         });
+      }
     }
     const { marks, edges } = this.marksIn(values);
     drawMarks(painter, frame, marks, edges);
@@ -214,7 +238,9 @@ export class IndicatorLayer implements Layer {
   /** Its lines, points and columns. Only for a menu, so the chart is pressed and dragged through them. */
   hit(at: PointerAt, frame: Frame): Hit | null {
     const values = this.isHidden ? null : this.values.read();
-    if (!values) return null;
+    if (!values) {
+      return null;
+    }
     const distances = this.plots.map(([name, plot]) =>
       plot.type === 'mark' ? Infinity : distanceToPlot(frame, at, plot, values[name]!, shiftOf(plot, this.inputs)),
     );
@@ -225,7 +251,9 @@ export class IndicatorLayer implements Layer {
   /** `edges`: what they stand at. */
   private marksIn(values: Values | null): { readonly marks: readonly Marks[]; readonly edges: Edges } {
     const { indicator, inputs } = this;
-    if (!values) return { marks: [], edges: () => null };
+    if (!values) {
+      return { marks: [], edges: () => null };
+    }
     const { unconfirmed } = this.values;
     return {
       marks: this.plots.flatMap(([name, plot]) =>
@@ -245,15 +273,22 @@ export class IndicatorLayer implements Layer {
   }
 
   private drawFills(painter: Painter, frame: Frame): void {
-    if (this.isHidden) return;
+    if (this.isHidden) {
+      return;
+    }
     const values = this.values.read();
-    if (!values) return;
-    for (const fill of this.indicator.fills ?? [])
+    if (!values) {
+      return;
+    }
+    for (const fill of this.indicator.fills ?? []) {
       drawFill(painter, frame, this.indicator.plots, values, fill, this.inputs);
+    }
   }
 
   private row(index: number): LegendRow | null {
-    if (this.isHidden) return this.hiddenRow();
+    if (this.isHidden) {
+      return this.hiddenRow();
+    }
     // Read once: a moment later the value can be too old.
     const { format, text, state, isShown } = this.around;
     const { theme, language } = state();
@@ -263,10 +298,13 @@ export class IndicatorLayer implements Layer {
     const title = this.title();
     const row = { key: indicator.id, actions: this.actions(title, says?.press) };
     // Always said, or a trader would miss a line and not know why.
-    if (this.values.failed)
+    if (this.values.failed) {
       return { ...row, always: true, label: text('{module}: error', { module: text(indicator.name) }), values: [] };
+    }
     const note = this.noteOf(says, values);
-    if (!isShown() && !note.always) return null;
+    if (!isShown() && !note.always) {
+      return null;
+    }
     const at = says ? says.at : index;
     const credit = 'credit' in indicator && indicator.credit;
     return {
@@ -278,7 +316,9 @@ export class IndicatorLayer implements Layer {
         const value = values?.[plot]![place] ?? NaN;
         const mark = definition.type === 'mark' ? (this.values.textAt(value) ?? '') : undefined;
         // A dash would say that one is missing.
-        if (mark === '') return [];
+        if (mark === '') {
+          return [];
+        }
         const own = values && colorReader(indicator, plot, values, inputs)(place);
         const color =
           own ?? (definition.color === undefined ? (value < 0 ? theme.down : theme.up) : inputs[definition.color]);
@@ -325,7 +365,9 @@ export class IndicatorLayer implements Layer {
     const shifts = this.plots
       .map(([, plot]) => (plot.type === 'mark' ? -shiftOf(plot, this.inputs) : 0))
       .filter(Boolean);
-    if ((!shifts.length && !canGo) || says?.note?.kind === 'error') return { always: says?.always, note: says?.note };
+    if ((!shifts.length && !canGo) || says?.note?.kind === 'error') {
+      return { always: says?.always, note: says?.note };
+    }
     const notes = [...new Set(shifts)]
       .sort((one, other) => one - other)
       .map((count) => (count === 1 ? text('drawn 1 bar later') : text('drawn {count} bars later', { count })));
@@ -341,7 +383,9 @@ export class IndicatorLayer implements Layer {
   private actions(indicator: string, press: RowSays['press'] | undefined): LegendRow['actions'] {
     const { text, actions } = this.around;
     const own = actions(indicator);
-    if (!press) return own;
+    if (!press) {
+      return own;
+    }
     const label =
       press === 'try' ? text('Try again: {indicator}', { indicator }) : text('Start again: {indicator}', { indicator });
     return [{ icon: 'again', label, run: () => this.values.press?.() }, ...(own ?? [])];

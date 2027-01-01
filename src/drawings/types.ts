@@ -1,7 +1,7 @@
 import type { ControlPlace } from '../controls/place.ts';
 import type { LastBar } from '../time/adjusted.ts';
 import type { Interval } from '../types.ts';
-import type { AnyTool, DrawingTool, DrawingInputValues, Several, DrawingInputValuesOf } from './tools/define.ts';
+import type { AnyTool, DrawingTool, DrawingInputValues, ForPoints, DrawingInputValuesOf } from './tools/define.ts';
 
 export interface DrawingPoint {
   /** Of a bar of `interval`, Unix milliseconds UTC. Never a number of a bar: that changes when older bars load. */
@@ -9,6 +9,8 @@ export interface DrawingPoint {
   readonly price: number;
   /** The interval it was set on. A daily bar names a day and no moment. */
   readonly interval: Interval;
+  /** How far it is on the way to the next bar of `interval`, from 0 up to but not 1. Missing: at its bar. On a longer interval it says nothing. */
+  readonly part?: number | undefined;
 }
 
 /** As it is saved. Plain JSON. */
@@ -25,7 +27,9 @@ export interface StoredDrawing {
   readonly locked?: boolean | undefined;
   /** It is only seen while it is selected. */
   readonly hidden?: boolean | undefined;
-  /** On a longer interval it is only seen while it is selected. Missing: seen on every one. */
+  /** On a shorter interval it is only seen while it is selected. Missing: seen on each of them. */
+  readonly from?: Interval | undefined;
+  /** The same for a longer one. */
   readonly upTo?: Interval | undefined;
   /** The last bar of the chart when it was drawn. By it the chart finds out that a split has changed the prices since. */
   readonly lastBar?: LastBar | undefined;
@@ -72,17 +76,17 @@ export interface DrawingsNow<T extends AnyTool = AnyTool> {
   /** Of the last 100 changes in this symbol, until the page ends. */
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  /** This chart shows only the selected one. It is never saved, and ends with the next new drawing. */
+  /** This chart shows only the selected one, and those that were drawn in it since. It is never saved. */
   readonly allHidden: boolean;
 }
 
 /** `interval`: that of the chart if it is missing. */
 export type NewPoint = Omit<DrawingPoint, 'interval'> & Partial<Pick<DrawingPoint, 'interval'>>;
 export type NewDrawing<T extends AnyTool = AnyTool> =
-  T extends DrawingTool<infer Id, infer D, infer N>
+  T extends DrawingTool<infer Id, infer D, infer N, infer M>
     ? {
         readonly tool: Id;
-        readonly points: Several<N, NewPoint>;
+        readonly points: ForPoints<N, M, NewPoint>;
         readonly inputs?: Partial<DrawingInputValuesOf<D>> | undefined;
       }
     : never;
@@ -93,7 +97,9 @@ export interface DrawingChanges<Point = DrawingPoint> {
   readonly inputs?: DrawingInputValues | undefined;
   readonly locked?: boolean | undefined;
   readonly hidden?: boolean | undefined;
-  /** `null`: on every interval again. */
+  /** `null`: on every shorter interval again. */
+  readonly from?: Interval | null | undefined;
+  /** `null`: on every longer one again. */
   readonly upTo?: Interval | null | undefined;
 }
 
@@ -110,6 +116,8 @@ export interface DrawingsApi<T extends AnyTool = AnyTool> {
   watch(listener: () => void): () => void;
   /** Turns a tool on and gives the focus to the chart. Null turns it off. */
   use(tool: T['id'] | null): void;
+  /** Ends the one that is being drawn with the points that are set, if its tool has `maxPoints` and they are enough. */
+  finish(): void;
   select(drawing: DrawingRef | null): void;
   /**
    * Brings it into the plot, and loads older bars for that. False: they do not reach back so far, or somebody has moved the
@@ -122,7 +130,7 @@ export interface DrawingsApi<T extends AnyTool = AnyTool> {
   change(drawing: DrawingRef, changes: DrawingChanges<NewPoint>): void;
   /** The prices of now count as right for it, so `prices` is 'same' again. Throws for a drawing that is not there. */
   keepPrices(drawing: DrawingRef): void;
-  /** New ones of its tool begin with its look and its `upTo`, not with its words. Not those that `add` makes. */
+  /** New ones of its tool begin with its look, its `from` and its `upTo`, not with its words. Not those that `add` makes. */
   useAsDefault(drawing: DrawingRef): void;
   /** A little beside it, and selected. Throws for a drawing that is not there. */
   copy(drawing: DrawingRef): StoredDrawing;
@@ -134,6 +142,9 @@ export interface DrawingsApi<T extends AnyTool = AnyTool> {
   remove(drawing: DrawingRef): void;
   /** All of this symbol but those that are locked, in one step of the undo. It does not ask. */
   removeAll(): void;
+  /** All of this symbol, in one step of the undo. A new one is not locked. */
+  lockAll(isOn: boolean): void;
+  /** Those that are there now, of every symbol, in this chart. Again with `true`: also those that were drawn since. */
   hideAll(isOn: boolean): void;
   /** Selects it and opens our form with its exact prices and times. Null closes the form. Throws for a drawing that is not there. */
   edit(drawing: DrawingRef | null): void;

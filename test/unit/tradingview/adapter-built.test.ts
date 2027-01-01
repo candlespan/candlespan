@@ -35,7 +35,9 @@ test('builds nothing by default: only what the datafeed serves is offered, and t
   const log = vi.spyOn(console, 'warn').mockImplementation(() => {});
   const { feed } = setup(['1', '15', 'D', 'W'], {});
   const datafeed = fromTradingViewDatafeed(feed);
-  for (let i = 0; i < 2; i++) expect((await datafeed.resolveSymbol('AAPL', signal)).intervals).toEqual(['1m', '1D']);
+  for (let i = 0; i < 2; i++) {
+    expect((await datafeed.resolveSymbol('AAPL', signal)).intervals).toEqual(['1m', '1D']);
+  }
   expect(log.mock.calls).toEqual([
     [expect.stringMatching(/lists 15m, 1W and does not serve them.*"builtIntervals: true"/)],
   ]);
@@ -51,7 +53,9 @@ test.each([false, true])(
       intraday_multipliers: ['60'],
     });
     const datafeed = fromTradingViewDatafeed(feed, { builtIntervals });
-    for (let i = 0; i < 2; i++) expect((await datafeed.resolveSymbol('AAPL', signal)).intervals).toEqual(['1h', '1D']);
+    for (let i = 0; i < 2; i++) {
+      expect((await datafeed.resolveSymbol('AAPL', signal)).intervals).toEqual(['1h', '1D']);
+    }
     expect(vi.mocked(console.warn).mock.calls).toEqual([
       [
         'candlespan: "AAPL" lists 4h, 3D and does not serve them. They are not offered, and cannot be built from the bars it serves',

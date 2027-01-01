@@ -65,7 +65,9 @@ const dock = (page: Page) =>
   });
 async function resize(page: Page, width: number): Promise<void> {
   await page.evaluate((width) => (window.chart.box.style.width = `${width}px`), width);
-  for (let i = 0; i < 4; i++) await nextFrame(page);
+  for (let i = 0; i < 4; i++) {
+    await nextFrame(page);
+  }
 }
 
 test.describe('on a phone', () => {
@@ -127,6 +129,22 @@ test.describe('on a phone', () => {
     await expect(more(page)).toBeFocused();
   });
 
+  test('a button that is disabled while the list is open cannot be pressed in it', async ({ page }) => {
+    await mount(page);
+    const disable = (disabled: boolean) =>
+      page.evaluate((disabled) => (window.chart.chart.modules as any).help.update({ disabled }), disabled);
+    await more(page).tap();
+    await disable(true);
+    await expect(item(page, 'Help')).toBeDisabled();
+    await item(page, 'Help').tap({ force: true });
+    const pressed = () => page.evaluate(() => (window as unknown as { pressed: string[] }).pressed);
+    expect(await pressed()).toEqual([]);
+    await disable(false);
+    await item(page, 'Help').tap();
+    expect(await pressed()).toEqual(['Help']);
+    expect(await errors(page)).toEqual([]);
+  });
+
   test('a second press on "More" closes what stands in its place', async ({ page }) => {
     await mount(page);
     for (const [name, role] of [
@@ -172,6 +190,25 @@ test('a wide chart has none, and with another width the buttons go and come back
     chart.chart.update({ modules: [harness.customButton({ name: 'help', label: 'Help', onPress() {} }) as AnyModule] });
   });
   await expect(page.getByRole('button', { name: 'Help' })).toBeVisible();
+  expect(await errors(page)).toEqual([]);
+});
+
+test('what an item has opened closes when its button comes back, and the keys go to the chart', async ({ page }) => {
+  await mount(page);
+  for (const [name, role] of [
+    [/^Price scale/, 'menu'],
+    ['Go to a date', 'dialog'],
+  ] as const) {
+    await more(page).click();
+    await item(page, name).click();
+    await expect(page.getByRole(role, { name })).toBeVisible();
+    await resize(page, 800);
+    await expect(page.getByRole('button', { name })).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('[aria-roledescription=chart]')).toBeFocused();
+    await resize(page, 320);
+    await expect(more(page)).toBeVisible();
+    await expect(page.getByRole('menu').or(page.getByRole('dialog'))).toHaveCount(0);
+  }
   expect(await errors(page)).toEqual([]);
 });
 

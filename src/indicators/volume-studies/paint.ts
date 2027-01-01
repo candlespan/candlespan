@@ -31,7 +31,9 @@ export function paintProfile(
   const { rows, point, area } = profile;
   const room = right - left;
   const most = Math.max(...rows.map(({ volume }) => volume));
-  if (!(room > 0) || !most) return;
+  if (!(room > 0) || !most) {
+    return;
+  }
   if (room >= LEAST_ROOM) {
     const longest = Math.min(MOST_WIDTH, (room * look.width) / 100);
     const isIn = ({ low, high }: ProfileRow) => area !== null && low >= area.low && high <= area.high;
@@ -53,20 +55,35 @@ export function paintProfile(
       // On a logarithm half a tick below the lowest price can have no place.
       const lower = y(row.low - tickSize / 2);
       const bottom = Number.isNaN(lower) ? height + 1 : lower;
-      if (!row.volume || Number.isNaN(top) || bottom < 0 || top > height) continue;
-      if (bottom - top >= 1) paint(row, top, bottom - top - (bottom - top >= GAP_FROM ? 1 : 0));
-      else if (row.volume > (thin.get(Math.round(top))?.volume ?? 0)) thin.set(Math.round(top), row);
+      if (!row.volume || Number.isNaN(top) || bottom < 0 || top > height) {
+        continue;
+      }
+      if (bottom - top >= 1) {
+        paint(row, top, bottom - top - (bottom - top >= GAP_FROM ? 1 : 0));
+      } else if (row.volume > (thin.get(Math.round(top))?.volume ?? 0)) {
+        thin.set(Math.round(top), row);
+      }
     }
-    for (const [top, row] of thin) paint(row, top, 1);
+    for (const [top, row] of thin) {
+      paint(row, top, 1);
+    }
   }
-  if (!look.lines || !point || !area) return;
+  if (!look.lines || !point || !area) {
+    return;
+  }
   const middle = y(middleOf(point, tickSize));
   if (room >= LEAST_ROOM) {
     for (const edge of [area.high, area.low]) {
       const at = y(edge);
-      if (Number.isNaN(at) || Math.round(at) === Math.round(middle)) continue;
-      for (let x = left; x < right; x += 2 * DASH) painter.rect(x, at, Math.min(DASH, right - x), 1, look.color, LINE);
+      if (Number.isNaN(at) || Math.round(at) === Math.round(middle)) {
+        continue;
+      }
+      for (let x = left; x < right; x += 2 * DASH) {
+        painter.rect(x, at, Math.min(DASH, right - x), 1, look.color, LINE);
+      }
     }
   }
-  if (!Number.isNaN(middle)) painter.rect(left, middle - 1, room, 2, look.color, POINT);
+  if (!Number.isNaN(middle)) {
+    painter.rect(left, middle - 1, room, 2, look.color, POINT);
+  }
 }

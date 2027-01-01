@@ -19,12 +19,17 @@ export function tabsOf(locks: LockManager | undefined): Tabs {
   return {
     tab,
     hold() {
-      if (!locks || held) return;
+      if (!locks || held) {
+        return;
+      }
       const { signal } = (held = new AbortController());
       const untilAbort = () =>
         new Promise<void>((resolve) => {
-          if (signal.aborted) resolve();
-          else signal.addEventListener('abort', () => resolve());
+          if (signal.aborted) {
+            resolve();
+          } else {
+            signal.addEventListener('abort', () => resolve());
+          }
         });
       // It rejects if we let go before it was granted.
       locks.request(nameOf(tab), { signal }, untilAbort).catch(() => {});
@@ -34,7 +39,9 @@ export function tabsOf(locks: LockManager | undefined): Tabs {
       held = undefined;
     },
     async oneAtATime(before, work) {
-      if (!locks) return work(() => true, before());
+      if (!locks) {
+        return work(() => true, before());
+      }
       await locks.request('candlespan/unsent', async () => {
         const known = before();
         const { held = [], pending = [] } = await locks.query();

@@ -2,6 +2,7 @@ import { intervalMs } from '../interval.ts';
 import type { Layer, LegendRow, ModuleChart } from '../module-types.ts';
 import { isObject } from '../tell-page.ts';
 import { pricesSince, type LastBar } from '../time/adjusted.ts';
+import { isTime } from '../time/is-time.ts';
 import type { ChartTypeDefinition, TypeLayer, TypeSettings } from './define.ts';
 
 /** The price of a type with `level`. It belongs to a symbol, and to the prices of that time. */
@@ -15,13 +16,20 @@ export interface TypeLevel {
 
 /** Throws for what is none. Saved ones come from outside. */
 export function readLevel(value: unknown): TypeLevel {
-  if (!isObject(value)) throw new TypeError('"level" must be an object');
+  if (!isObject(value)) {
+    throw new TypeError('"level" must be an object');
+  }
   const { symbol, price, lastBar } = value as Partial<TypeLevel>;
-  if (typeof symbol !== 'string') throw new TypeError('"level" needs the symbol that it is for');
-  if (!Number.isFinite(price)) throw new RangeError('"level" needs a price');
+  if (typeof symbol !== 'string') {
+    throw new TypeError('"level" needs the symbol that it is for');
+  }
+  if (!Number.isFinite(price)) {
+    throw new RangeError('"level" needs a price');
+  }
   if (lastBar !== undefined) {
-    if (!isObject(lastBar) || !Number.isFinite(lastBar.time) || !Number.isFinite(lastBar.open))
+    if (!isObject(lastBar) || !isTime(lastBar.time) || !Number.isFinite(lastBar.open)) {
       throw new TypeError('"lastBar" of "level" needs a time and an open');
+    }
     intervalMs(lastBar.interval);
   }
   return { symbol, price: price!, lastBar };
@@ -47,16 +55,18 @@ export interface LevelAround {
   readonly open: ((button: HTMLElement) => void) | undefined;
 }
 
-function check(
-  level: TypeLevel | undefined,
-  { changed, isNew, symbol }: LevelAround,
-  { bars, symbol: info, interval, complete }: Data,
-) {
-  if (level?.symbol !== symbol()) return { price: null, says: 'none' } as const;
+function check(level: TypeLevel | undefined, { changed, isNew, symbol }: LevelAround, data: Data) {
+  if (level?.symbol !== symbol()) {
+    return { price: null, says: 'none' } as const;
+  }
   const { price, lastBar } = level;
-  const found = lastBar ? pricesSince(lastBar, bars, { interval, timezone: info.timezone, complete }) : 'unknown';
-  if (found !== 'unknown') changed.of = found === 'changed' ? level : undefined;
-  if (changed.of === level) return { price: null, says: 'changed' } as const;
+  const found = lastBar ? pricesSince(lastBar, data.bars, data) : 'unknown';
+  if (found !== 'unknown') {
+    changed.of = found === 'changed' ? level : undefined;
+  }
+  if (changed.of === level) {
+    return { price: null, says: 'changed' } as const;
+  }
   return { price, says: found === 'unknown' && !isNew(level) ? 'unchecked' : 'nothing' } as const;
 }
 
@@ -74,7 +84,9 @@ export function levelLayer(type: ChartTypeDefinition, settings: TypeSettings, ar
     checked = around.level();
     now = check(checked, around, next);
     data = next;
-    if (now.price === before) return layer.update?.(next);
+    if (now.price === before) {
+      return layer.update?.(next);
+    }
     layer = make(now.price);
     // It has seen none of the bars yet.
     return layer.update?.({ ...next, changedFrom: 0 });
@@ -100,7 +112,9 @@ export function levelLayer(type: ChartTypeDefinition, settings: TypeSettings, ar
     legend(index) {
       follow();
       const own = layer.legend?.(index) ?? null;
-      if (!data?.bars.length) return own;
+      if (!data?.bars.length) {
+        return own;
+      }
       const name = text(type.name);
       const row = (label: string, more: Partial<LegendRow>): LegendRow => ({
         key: 'level',
@@ -114,9 +128,12 @@ export function levelLayer(type: ChartTypeDefinition, settings: TypeSettings, ar
         ],
       });
       const { price, says } = now;
-      if (says === 'none')
+      if (says === 'none') {
         return row(text('{type}: no price for {symbol}', { type: name, symbol: data.symbol.name }), { always: true });
-      if (says === 'changed') return row(text('{type}: prices have changed', { type: name }), { always: true });
+      }
+      if (says === 'changed') {
+        return row(text('{type}: prices have changed', { type: name }), { always: true });
+      }
       const note =
         says === 'unchecked' ? { text: text('Not checked for changed prices'), kind: 'quiet' as const } : own?.note;
       return row(name, { values: [{ text: format(price), color: 'currentColor' }], note });

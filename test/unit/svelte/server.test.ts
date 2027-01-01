@@ -12,5 +12,7 @@ test('a component with a chart gives its empty element, asks for no options and 
   };
   const datafeed = { resolveSymbol: refuse, getBars: refuse, subscribeBars: refuse };
   expect(render(Own, { props: { datafeed, style: 'width: 800px; height: 500px;' } }).body).toBe(SERVER_HTML);
-  for (const each of logged) expect(each).not.toHaveBeenCalled();
+  for (const each of logged) {
+    expect(each).not.toHaveBeenCalled();
+  }
 });

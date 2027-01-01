@@ -86,7 +86,9 @@ test('640 px: the buttons are at the right end of the row. 639 px: they are in t
     const [above, chart, below] = [await place(row(page)), await place(root(page)), await place(dock(page))];
     expect([below.height, below.top, chart.top]).toEqual([66, chart.bottom, above.bottom]);
     expect(below.bottom - above.top).toBe(500);
-    for (const button of await dock(page).getByRole('button').all()) expect((await place(button)).height).toBe(44);
+    for (const button of await dock(page).getByRole('button').all()) {
+      expect((await place(button)).height).toBe(44);
+    }
   };
   await inRow();
   await resize(page, 639);

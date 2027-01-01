@@ -12,7 +12,9 @@ export function renamed(source: string, name: string): string | null {
   const found = NAME.exec(source);
   // Nothing in it can end the text or begin a sign of its own.
   const quote = [found?.[1] ?? '', "'", '"'].find((each) => each && !name.includes(each));
-  if (!found || !quote || !name || /[\\\n\r]|\$\{/.test(name)) return null;
+  if (!found || !quote || !name || /[\\\n\r]|\$\{/.test(name)) {
+    return null;
+  }
   const at = found.index + found[0].length - found[2]!.length - 2;
   return `${source.slice(0, at)}${quote}${name}${quote}${source.slice(found.index + found[0].length)}`;
 }

@@ -22,7 +22,9 @@ export class ChangeWatch {
     const now = this.now();
     this.times = [...this.times, now].slice(-LIMIT);
     const often = this.times.length === LIMIT && now - this.times[0]! < WINDOW;
-    if (often && !this.warned) this.warn();
+    if (often && !this.warned) {
+      this.warn();
+    }
     this.warned ||= often;
     return often;
   }

@@ -19,7 +19,9 @@ test('there, and before the first bar of all', () => {
 test('not loaded yet', () => {
   expect(pickedDay('2026-03-01', daily)).toBeNull();
   expect(pickedDay('2026-03-11', daily)).toBeNull();
-  for (const complete of [false, true]) expect(pickedDay('2026-03-12', { ...daily, bars: [], complete })).toBeNull();
+  for (const complete of [false, true]) {
+    expect(pickedDay('2026-03-12', { ...daily, bars: [], complete })).toBeNull();
+  }
 });
 
 test('the clock of the exchange', () => {
@@ -27,6 +29,12 @@ test('the clock of the exchange', () => {
   expect(pickedDay('2026-03-12', { ...daily, bars, interval: '5m' })).toBe(1);
   // There the day has begun at 15:00 UTC.
   expect(pickedDay('2026-03-12', { ...daily, bars, interval: '5m', timezone: 'Asia/Tokyo' })).toBeNull();
+});
+
+test('a week that begins on Sunday', () => {
+  const weekly = { ...daily, bars: at('2026-03-01', '2026-03-08'), interval: '1W' } as const;
+  expect(pickedDay('2026-03-08', { ...weekly, fromSunday: true })).toBe(0);
+  expect(pickedDay('2026-03-08', weekly)).toBeNull();
 });
 
 test('five pages for a day, and what a reload has to reach', () => {

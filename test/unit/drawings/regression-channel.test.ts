@@ -59,8 +59,9 @@ test('drawn from right to left each end still moves its own point', () => {
 });
 
 test('other deviations, also with a comma', () => {
-  for (const deviations of ['1.5', '1,5'])
+  for (const deviations of ['1.5', '1,5']) {
     expect(chartWith({ deviations }).lines()).toEqual(sidesAt(505, 545, [START, END], 1.5 * DEVIATION));
+  }
   expect(() => chartWith({ deviations: '1 2' })).toThrow('"deviations" has to be 1 to 1 numbers');
 });
 
@@ -203,7 +204,8 @@ test('a price that stands still has no slope and no deviation, also a very large
     height: 300,
   } as const;
   const inputs = { color: '#000000', width: 2, style: 'solid', extend: 'none', deviations: '2' } as const;
-  const shapes = regressionChannel.shapes({ ...input, inputs, text: String, format: String, percent: String });
+  const words = { text: String, format: String, percent: String, number: String };
+  const shapes = regressionChannel.shapes({ ...input, inputs, ...words });
   expect(shapes.flatMap((shape) => ('line' in shape ? [shape.line] : []))).toEqual(
     Array(3).fill([
       [0, price],

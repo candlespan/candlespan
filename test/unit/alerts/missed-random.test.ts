@@ -17,14 +17,16 @@ const dataOf = (bars: readonly Bar[], interval: Interval, timezone: string): Dat
 
 /** The rule once more, from the newest bar back, with the period of each one on the clock of the exchange. */
 function walk({ price, when }: PriceRule, then: LastBar, { bars, interval, symbol: { timezone } }: Data): boolean {
-  const { end } = periodOf(then.time, then.interval, timezone);
-  for (let i = bars.length - 2; i >= 0 && periodOf(bars[i]!.time, interval, timezone).start >= end; i--) {
+  const { end } = periodOf(then.time, then.interval, timezone, false);
+  for (let i = bars.length - 2; i >= 0 && periodOf(bars[i]!.time, interval, timezone, false).start >= end; i--) {
     const { open, high, low, close } = bars[i]!;
     const before = bars[i - 1]?.close ?? open;
-    if (when !== 'down' && high >= price && (before < price || open < price || (low < price && close >= price)))
+    if (when !== 'down' && high >= price && (before < price || open < price || (low < price && close >= price))) {
       return true;
-    if (when !== 'up' && low <= price && (before > price || open > price || (high > price && close <= price)))
+    }
+    if (when !== 'up' && low <= price && (before > price || open > price || (high > price && close <= price))) {
       return true;
+    }
   }
   return false;
 }
@@ -49,7 +51,9 @@ test('in 3,000 cases it is what a walk over all bars says, also when it goes on 
     const bars: Bar[] = [];
     // January, when no clock of these is changed. The last ones reach into February only.
     for (let i = 0, count = 2 + random() * 40; i < count; i++) {
-      if (random() < 0.15) continue;
+      if (random() < 0.15) {
+        continue;
+      }
       // Some open somewhere else than the one before has closed.
       const open = random() < 0.2 ? close + Math.round(random() * 6 - 3) : close;
       close = open + Math.round(random() * 4 - 2);
@@ -62,7 +66,9 @@ test('in 3,000 cases it is what a walk over all bars says, also when it goes on 
         close,
       });
     }
-    if (!bars.length) continue;
+    if (!bars.length) {
+      continue;
+    }
     const data = dataOf(bars, interval, pick(['UTC', 'America/New_York', 'Asia/Kolkata']));
     const then = { time: pick(bars).time, interval: pick(INTERVALS), open: 100 };
     const rule = {
@@ -80,6 +86,39 @@ test('in 3,000 cases it is what a walk over all bars says, also when it goes on 
     ]).toEqual([round, right]);
   }
   expect(Math.min(found.yes, found.no)).toBeGreaterThan(500);
+});
+
+test('a week that begins on Sunday has ended on Saturday: the Sunday after it is a new one', () => {
+  const at = (day: number, price: number): Bar => ({
+    time: Date.UTC(2026, 11, day),
+    open: price,
+    high: price,
+    low: price,
+    close: price,
+  });
+  const missed = (interval: Interval, days: readonly number[], trading: readonly string[]) => {
+    const data = dataOf(
+      days.map((day, i) => at(day, i === days.length - 2 ? 101 : 99)),
+      interval,
+      'Asia/Jerusalem',
+    );
+    const hours = { week: Object.fromEntries(trading.map((day) => [day, ['10:00-15:00']])) };
+    return wasMissed(
+      { kind: 'price', price: 100, when: 'up' },
+      { time: Date.UTC(2026, 11, 6), interval: '1W', open: 99 },
+      { ...data, symbol: { ...data.symbol, hours } },
+    );
+  };
+  // 6 and 13 December 2026 are Sundays. The price is reached on the bar before the last. Without a session on Sunday, a week
+  // that is stamped with one is the week from the Monday after it.
+  const fromSunday = ['sun', 'mon', 'tue', 'wed', 'thu'];
+  expect([
+    missed('1D', [6, 7, 13, 14], fromSunday),
+    missed('1D', [6, 7, 10, 13], fromSunday),
+    missed('1W', [6, 13, 20], fromSunday),
+    missed('1W', [6, 9, 13], fromSunday),
+    missed('1D', [6, 7, 13, 14], ['mon', 'tue', 'wed', 'thu', 'fri']),
+  ]).toEqual([true, false, true, false, false]);
 });
 
 test('the hour that the clock of the exchange shows twice belongs to the bar that it was', () => {

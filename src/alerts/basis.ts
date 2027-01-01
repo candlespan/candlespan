@@ -38,14 +38,16 @@ export interface BasisParts {
 }
 
 /** Whether the last bar of `then` still has its price among the bars of `now`. */
-const lastIn = (then: ChartData, { bars, interval, complete, symbol: { timezone } }: ChartData) => {
+const lastIn = (then: ChartData, now: ChartData) => {
   const last = then.bars.at(-1);
-  return last && pricesSince({ ...last, interval: then.interval }, bars, { interval, timezone, complete });
+  return last && pricesSince({ ...last, interval: then.interval }, now.bars, now);
 };
 
 /** A split can come while the page sleeps or shows another symbol. Then the bars that the chart had have other prices now. */
 function goesOn(before: ChartData, now: ChartData): boolean {
-  if (!before.bars.length || now.bars[0] === before.bars[0]) return true;
+  if (!before.bars.length || now.bars[0] === before.bars[0]) {
+    return true;
+  }
   const found = lastIn(before, now);
   // The newest minutes do not reach back to the start of the day that was there before. But that day has the last one of them.
   return found === 'same' || (found === 'unknown' && lastIn(now, before) === 'same');
@@ -71,21 +73,27 @@ export class Basis {
     past: PastBars,
     signal: AbortSignal,
   ): PricesNow | 'asking' {
-    if (!bar) return 'unknown';
+    if (!bar) {
+      return 'unknown';
+    }
     const { data: before } = this;
     // A new price changes nothing in the bars of before.
-    if (data.bars[0] !== before?.bars[0] || data.interval !== before?.interval || data.complete !== before.complete)
+    if (data.bars[0] !== before?.bars[0] || data.interval !== before?.interval || data.complete !== before.complete) {
       this.found.clear();
-    if (data.symbol.id !== before?.symbol.id || !goesOn(before, data)) this.end();
+    }
+    if (data.symbol.id !== before?.symbol.id || !goesOn(before, data)) {
+      this.end();
+    }
     this.data = data;
     const key = `${symbolId} ${bar.time} ${bar.interval} ${bar.open}`;
     let found = this.found.get(key);
     if (!found) {
-      const { bars, interval, complete, symbol } = data;
-      found = pricesSince(bar, bars, { interval, timezone: symbol.timezone, complete });
+      found = pricesSince(bar, data.bars, data);
       this.found.set(key, found);
     }
-    if (found !== 'unknown') return found;
+    if (found !== 'unknown') {
+      return found;
+    }
     let asked = this.asked.get(key);
     const isEarly = !data.bars.length;
     // The trader has looked at another symbol before the answer came. Or a split can have come before the first bars. Then the alert goes
@@ -100,7 +108,9 @@ export class Basis {
   }
 
   end(): void {
-    for (const each of this.asked.values()) each.cancel();
+    for (const each of this.asked.values()) {
+      each.cancel();
+    }
     this.asked.clear();
   }
 
@@ -115,12 +125,18 @@ export class Basis {
       await null; // this can be in the middle of a picture, and the datafeed is code of the page
       const end = bar.time + (interval === '1D' ? 2 * DAY : intervalMs(interval));
       const bars = await inTime(LIMIT, (own) => past(interval, end, 5, own), signal, clock);
-      if (isOver()) return;
-      asked.answer = pricesSince(bar, bars, { interval, timezone: symbol.timezone, complete: false });
+      if (isOver()) {
+        return;
+      }
+      asked.answer = pricesSince(bar, bars, { interval, symbol, complete: false });
       changed();
     } catch (cause) {
-      if (isOver()) return;
-      if (!this.isTold) report(because('The prices of before cannot be compared, and are asked for again', cause));
+      if (isOver()) {
+        return;
+      }
+      if (!this.isTold) {
+        report(because('The prices of before cannot be compared, and are asked for again', cause));
+      }
       this.isTold = true;
       asked.cancel = clock.after(POLL, () => void this.ask(asked, bar, data, past));
     }

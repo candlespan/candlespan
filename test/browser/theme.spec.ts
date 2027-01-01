@@ -35,7 +35,9 @@ test('theme(light) in the list: the first frame is light', async ({ page }) => {
     for (let i = 0; i < 20; i++) {
       seen.add(root.style.backgroundColor);
       const { width } = canvas('base');
-      if (width) seen.add(`rgb(${window.harness.pixel(canvas('base'), 0, 0).slice(0, 3).join(', ')})`);
+      if (width) {
+        seen.add(`rgb(${window.harness.pixel(canvas('base'), 0, 0).slice(0, 3).join(', ')})`);
+      }
       await new Promise(requestAnimationFrame);
     }
     return { colors: [...seen], candles: window.harness.count(canvas('base'), light.up) > 0 };
@@ -66,7 +68,9 @@ test('update from theme(dark) to theme(light): one frame, no request, the kept m
     picture.draw = () => (frames++, draw());
     const [calls, reports] = [chart.feed.calls.length, states.length];
     chart.chart.update({ modules: [harness.theme(harness.light), ...studies] });
-    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+    for (let i = 0; i < 3; i++) {
+      await new Promise(requestAnimationFrame);
+    }
     const { attached, cleaned } = studies[0]!.seen;
     return {
       frames,
@@ -250,7 +254,9 @@ test('that a module failed and that the prices are not live can be read in a cha
     // Knows what the elements around them cut off.
     const visible = await new Promise<number[]>((resolve) => {
       const observer = new IntersectionObserver((entries) => resolve(entries.map((entry) => entry.intersectionRatio)));
-      for (const part of [failed!, stale]) observer.observe(part);
+      for (const part of [failed!, stale]) {
+        observer.observe(part);
+      }
     });
     const shown = [failed!, good!].map((row) => getComputedStyle(row).visibility);
     return { texts: [failed!.textContent, stale.textContent], visible, shown };
@@ -271,8 +277,9 @@ test('the mark that prices are not live stands after them, and before them while
         ...window.chart.box.querySelectorAll('[data-part=legend], [data-part=stale], [data-part=legend-row]'),
       ];
       const places = parts.map((part) => ({ part, ...part.getBoundingClientRect().toJSON() }));
-      for (const { part, top } of places.sort((a, b) => a.left - b.left))
+      for (const { part, top } of places.sort((a, b) => a.left - b.left)) {
         (lines[top] ??= []).push(part.textContent!.slice(0, 5));
+      }
       return Object.values(lines);
     });
   };
@@ -325,12 +332,16 @@ test('a layer is drawn with the new theme in the frame that shows it', async ({ 
     });
     chart.update({ modules: [module] });
     // Prices that arrive later would tell the state once more.
-    while (!drawn.length || chart.state.status !== 'ready') await new Promise(requestAnimationFrame);
+    while (!drawn.length || chart.state.status !== 'ready') {
+      await new Promise(requestAnimationFrame);
+    }
     const states: ChartState[] = [];
     module.seen.chart!.watch((state) => states.push(state));
     drawn.length = 0;
     chart.update({ modules: [module, harness.theme(harness.light)] });
-    while (!drawn.length) await new Promise(requestAnimationFrame);
+    while (!drawn.length) {
+      await new Promise(requestAnimationFrame);
+    }
     const corner = harness.pixel(canvas('base'), 0, 0);
     return { drawn, corner, told: states.map(({ theme }) => theme.background) };
   });

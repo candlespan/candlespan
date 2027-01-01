@@ -206,7 +206,9 @@ test('an element that is taken back is gone once, and only this one', () => {
   const removeLast = main.addElement(element('z'), nowhere);
   chart.host.set([]);
   const after = chart.changes;
-  for (const each of [removeLater, removeLast, pane.addElement(x, nowhere), main.addElement(x, nowhere)]) each();
+  for (const each of [removeLater, removeLast, pane.addElement(x, nowhere), main.addElement(x, nowhere)]) {
+    each();
+  }
   expect(placed(chart.host)).toEqual([[]]);
   expect(chart.changes).toBe(after);
 });

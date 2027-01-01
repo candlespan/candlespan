@@ -76,7 +76,9 @@ export function openEditor(
     shown?.field.show({ textId, text: source, label: text(session.name), cursor: 0 });
   };
   const showState = () => {
-    if (!shown) return;
+    if (!shown) {
+      return;
+    }
     moved();
     const { stored, deleted, aside, isUnsaved, isForeign, copiedFrom, outcome, checked } = session;
     const { onlyHere, canRemove, hasEarlier: hasHistory, keepsUnsaved, waiting, status, problem } = scripts.state;
@@ -141,7 +143,9 @@ export function openEditor(
       showState();
     });
   const openFile = (file: ScriptFile | null, name: string) => {
-    if (!shown) return;
+    if (!shown) {
+      return;
+    }
     const found = file
       ? readScripts(file)
       : { scripts: [], left: [{ name, problem: { text: texts.tooLarge, values: { size: '20 MB' } } }] };
@@ -169,9 +173,13 @@ export function openEditor(
   };
   const undoImport = async (last: Importing) => {
     // Else its text would come back as one that is not saved.
-    if (last.has(session.id)) session.open();
+    if (last.has(session.id)) {
+      session.open();
+    }
     await last.undo();
-    if ((!last.problem && !last.kept) || last === importing || !shown) return;
+    if ((!last.problem && !last.kept) || last === importing || !shown) {
+      return;
+    }
     // It says there what is left.
     endViews();
     importing = last;
@@ -185,7 +193,9 @@ export function openEditor(
   const openFunctions = async () => {
     endViews();
     const { FUNCTIONS, OF_A_BAR } = await import('./functions.ts');
-    if (!shown || importing || earlier) return;
+    if (!shown || importing || earlier) {
+      return;
+    }
     help = { functions: FUNCTIONS, ofABar: OF_A_BAR, copied: null };
     showState();
   };
@@ -199,14 +209,20 @@ export function openEditor(
         () => true,
         () => false,
       );
-    if (!isCopied) guard(() => onExport({ name: 'candlespan-for-ai.txt', text: all }));
-    if (!help) return;
+    if (!isCopied) {
+      guard(() => onExport({ name: 'candlespan-for-ai.txt', text: all }));
+    }
+    if (!help) {
+      return;
+    }
     help = { ...help, copied: isCopied ? 'as text' : 'as file' };
     showState();
   };
   const restore = async () => {
     const source = earlier?.picked?.source;
-    if (source === undefined) return;
+    if (source === undefined) {
+      return;
+    }
     backToText();
     await session.restore(source);
   };
@@ -279,15 +295,24 @@ export function openEditor(
       close: () => hide(),
       back: () => (importing || earlier || help ? backToText() : hide()),
       pick(key) {
-        if (key === EXPORT_ALL) return exportAll();
-        if (key === RELOAD) return scripts.reload();
-        if (key === IMPORT) return pickFile(openFile, reportError);
-        if (key.startsWith(SAMPLE))
+        if (key === EXPORT_ALL) {
+          return exportAll();
+        }
+        if (key === RELOAD) {
+          return scripts.reload();
+        }
+        if (key === IMPORT) {
+          return pickFile(openFile, reportError);
+        }
+        if (key.startsWith(SAMPLE)) {
           return openScript(() => session.openText(examples[Number(key.slice(SAMPLE.length))]!));
+        }
         openScript(() => session.open(key === NEW ? undefined : (key as ScriptId)));
       },
       act(key, opener) {
-        if ((key as Action) === 'rename') return void rename(opener);
+        if ((key as Action) === 'rename') {
+          return void rename(opener);
+        }
         exported(session.id!);
       },
       create: () => openScript(),
@@ -298,7 +323,9 @@ export function openEditor(
         void session.remove().catch(reportError);
       },
       undo() {
-        if (!imported?.done && session.aside) return session.undoTheirs();
+        if (!imported?.done && session.aside) {
+          return session.undoTheirs();
+        }
         void (imported?.done ? undoImport(imported) : session.undoRemove()).catch(reportError);
       },
       import: {
@@ -345,7 +372,9 @@ export function openEditor(
     shown = { panel, takeOff, shrink, field: fieldIn(panel.host) };
   };
   const hide = () => {
-    if (!shown) return;
+    if (!shown) {
+      return;
+    }
     endViews();
     imported = exportedCount = null;
     session.close();
@@ -364,7 +393,9 @@ export function openEditor(
     const isOther = now !== language;
     language = now;
     ({ locale } = state.language);
-    if (!shown) return;
+    if (!shown) {
+      return;
+    }
     if (isOther) {
       // Monaco reads its words only when it starts.
       shown.field.close();
@@ -374,7 +405,9 @@ export function openEditor(
     showState();
     // The colors come to the elements with the next frame.
     requestAnimationFrame(() => {
-      if (!shown) return;
+      if (!shown) {
+        return;
+      }
       const { colors, dark } = lookOf(shown.panel.host);
       shown.field.color(colors, dark);
     });
@@ -383,8 +416,9 @@ export function openEditor(
   // An example that nobody has touched is no loss.
   const onLeave = (event: BeforeUnloadEvent) => {
     const { unsaved, keepsUnsaved } = scripts.state;
-    if (!keepsUnsaved && Object.values(unsaved).some(({ source }) => !session.isUntouched(source)))
+    if (!keepsUnsaved && Object.values(unsaved).some(({ source }) => !session.isUntouched(source))) {
       event.preventDefault();
+    }
   };
   window.addEventListener('beforeunload', onLeave);
 
@@ -393,7 +427,9 @@ export function openEditor(
       return session.id;
     },
     show(id) {
-      if (!shown) put();
+      if (!shown) {
+        put();
+      }
       session.open(id);
       focusText();
       moved();

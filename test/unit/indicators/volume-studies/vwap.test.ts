@@ -167,7 +167,9 @@ describe('on the chart', () => {
 
   test('after five pages it says when it starts, with a way there', () => {
     const { chart, row } = chartWith({ initial: [{ id: 'anchoredVwap', from: 1000 }] }, BARS.slice(50));
-    for (let more = 1; more <= 5; more++) chart.paint({ bars: BARS.slice(50 - more) });
+    for (let more = 1; more <= 5; more++) {
+      chart.paint({ bars: BARS.slice(50 - more) });
+    }
     expect(row()?.note?.text).toBe('starts at Jan 1, 1970, 00:00');
     row()!.actions![0]!.run(null as never);
     expect([row()!.actions![0]!.label, chart.shown]).toEqual(['Go to Jan 1, 1970, 00:00', [{ from: 1000 }]]);

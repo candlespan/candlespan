@@ -119,7 +119,9 @@ describe('the volume', () => {
       for (const values of Object.values(valuesOf(indicator, bars))) {
         const nothing = name === 'MFI' ? 50 : 0;
         expect(values.every((value) => value === nothing || Number.isNaN(value))).toBe(true);
-        if (name !== 'VWMA') expect(values.at(-1)).toBe(nothing);
+        if (name !== 'VWMA') {
+          expect(values.at(-1)).toBe(nothing);
+        }
       }
     },
   );
@@ -133,7 +135,7 @@ describe('the volume', () => {
         [4, 2],
       ]),
     ];
-    for (const volume of [undefined, -9])
+    for (const volume of [undefined, -9]) {
       expectClose(
         valuesOf(
           entry.obv,
@@ -141,6 +143,7 @@ describe('the volume', () => {
         ),
         { value: [0, 7, none, 9] },
       );
+    }
   });
 
   test('MFI 2: a window with a bar whose volume nobody knows has none, also if its price has not moved', () => {

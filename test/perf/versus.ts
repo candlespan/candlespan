@@ -73,7 +73,9 @@ async function lightweightCharts(bars: readonly Bar[], visible: number): Promise
     check() {
       const range = chart.timeScale().getVisibleLogicalRange()!;
       const count = Math.min(range.to, bars.length - 1) - range.from;
-      if (Math.abs(count - visible) > visible * 0.05) throw new Error(`${count} bars are visible and not ${visible}`);
+      if (Math.abs(count - visible) > visible * 0.05) {
+        throw new Error(`${count} bars are visible and not ${visible}`);
+      }
     },
     destroy: () => chart.remove(),
   };
@@ -96,7 +98,9 @@ const middle = (values: number[], share = 0.5) => [...values].sort((a, b) => a -
 const round = (value: number) => Math.round(value * 10) / 10;
 
 async function measure(step: (frames: number) => void) {
-  for (const start = await frame(); (await frame()) - start < WARMUP;) step(0);
+  for (const start = await frame(); (await frame()) - start < WARMUP;) {
+    step(0);
+  }
   const js: number[] = [];
   const start = await frame();
   let now = start;

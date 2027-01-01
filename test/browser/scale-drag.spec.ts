@@ -23,13 +23,17 @@ async function mountDrag(page: Page, options: MountOptions = {}): Promise<void> 
   await page.evaluate(() => {
     window.broken = new Set();
     const check = (name: string) => {
-      if (window.broken.has(name)) throw new Error('boom');
+      if (window.broken.has(name)) {
+        throw new Error('boom');
+      }
     };
     const own: Logarithm = {
       to: (price) => (check('to'), Math.log(price)),
       from: (place) => {
         check('from');
-        if (window.broken.has('from, the second time')) window.broken.add('from');
+        if (window.broken.has('from, the second time')) {
+          window.broken.add('from');
+        }
         return Math.exp(place);
       },
       ticks: ({ min, max }) => [Math.ceil(min), Math.floor(max)],
@@ -82,7 +86,9 @@ test('a drag on an axis that is linear for a price of -5: the text stays until t
         .map((bar, i) => (i === from + 1 ? { ...bar, low: -5 } : bar)),
     ];
     chart.reload();
-    while (!chart.state.live) await new Promise(requestAnimationFrame);
+    while (!chart.state.live) {
+      await new Promise(requestAnimationFrame);
+    }
     return from + 1;
   });
   await confirmLive(page);
@@ -90,7 +96,9 @@ test('a drag on an axis that is linear for a price of -5: the text stays until t
   await grab(page);
   const before = await still(page);
   expect(before).toMatchObject({ rows: [LINEAR_FOR], scale: 'linear' });
-  for (const later of [1, 2, 3, 4]) await emit(page, {}, later);
+  for (const later of [1, 2, 3, 4]) {
+    await emit(page, {}, later);
+  }
   const from = await page.evaluate(
     () => (window.chart.chart as unknown as { picture: { drawn: Drawn } }).picture.drawn.layout.visible!.from,
   );

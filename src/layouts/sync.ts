@@ -1,9 +1,11 @@
 import type { Clock } from '../clock.ts';
-import type { ShownText } from '../text.ts';
+import { isShownText, type ShownText } from '../text.ts';
 import { sameJson } from '../json.ts';
+import { isTime } from '../time/is-time.ts';
 import { isObject } from '../tell-page.ts';
 import type { LayoutBook } from './book.ts';
 import type { Row } from './row.ts';
+import { isNewer, NEWER } from './rules.ts';
 import type {
   LayoutAnswer,
   LayoutCall,
@@ -33,19 +35,28 @@ const isRow = (row: unknown): row is LayoutRow => {
     typeof id === 'string' &&
     id !== '' &&
     Number.isSafeInteger(rev) &&
-    Number.isFinite(at) &&
+    isTime(at) &&
     (value === null || isObject(value))
   );
 };
+
+/** Many servers write null for a field that they leave out. */
+const isRefusal = (answer: object): answer is LayoutsRefused => (answer as Partial<LayoutsRefused>).refused != null;
 
 /** What a page answers is as untrusted as what is stored. */
 function rowsOf(
   answer: readonly LayoutAnswer[] | LayoutsRefused,
   isAnswer: (row: unknown) => boolean,
 ): readonly LayoutAnswer[] {
-  if (isObject(answer) && 'refused' in answer) throw new Refused(answer.refused);
-  if (Array.isArray(answer) && answer.every(isAnswer)) return answer;
-  throw new TypeError('layouts: the storage has to answer with a list of { id, rev, value, at }');
+  if (isObject(answer) && 'refused' in answer && isShownText(answer.refused)) {
+    throw new Refused(answer.refused);
+  }
+  if (Array.isArray(answer) && answer.every(isAnswer)) {
+    return answer;
+  }
+  throw new TypeError(
+    'layouts: the storage has to answer with a list of { id, rev, value, at }, or { refused: { text } }',
+  );
 }
 
 /** Keeps the book of this browser and a storage outside of it the same. What is not sent yet is in the book, so nothing is lost with the page. */
@@ -74,18 +85,21 @@ export class LayoutSync {
   ) {}
 
   get state(): Pick<LayoutsState, 'saving' | 'loading' | 'problem'> {
-    const [refused] = this.refused.values();
+    const { unsent } = this.book;
+    const refused = [...this.refused.values()][0] ?? (unsent.some(({ value }) => isNewer(value)) && { shown: NEWER });
     return {
-      saving: !this.book.unsent.length ? 'saved' : this.failures || refused ? 'waiting' : 'saving',
+      saving: !unsent.length ? 'saved' : this.failures || refused ? 'waiting' : 'saving',
       loading: this.failures && this.mustLoad ? 'not-loaded' : this.hasLoaded ? 'loaded' : 'loading',
-      problem: this.problem ?? refused?.shown ?? null,
+      problem: this.problem ?? (refused ? refused.shown : null),
     };
   }
 
   /** Something has changed in the book. `soon`: milliseconds. */
   later(soon = SOON): void {
     // After a failure the next try has its time.
-    if (this.isOver || this.failures || !this.toSend().length) return;
+    if (this.isOver || this.failures || !this.toSend().length) {
+      return;
+    }
     const now = this.clock.now();
     this.waitsSince ??= now;
     this.plan(Math.min(soon, Math.max(0, this.waitsSince + LATEST - now)));
@@ -101,15 +115,21 @@ export class LayoutSync {
     this.isAgain = true;
     return (this.running ??= this.rounds().finally(() => {
       this.running = undefined;
-      if (this.isAgain && !this.failures && !this.isOver) void this.run();
+      if (this.isAgain && !this.failures && !this.isOver) {
+        void this.run();
+      }
     }));
   }
 
   /** The page may end now, so nobody waits for an answer. */
   leave(): void {
     const rows = this.isOver ? [] : this.toSend();
-    if (!rows.length) return;
-    for (const row of rows) this.book.sending(row);
+    if (!rows.length) {
+      return;
+    }
+    for (const row of rows) {
+      this.book.sending(row);
+    }
     this.mustLoad = true;
     const { signal } = new AbortController();
     new Promise((start) => start(this.storage.save(rows.map(changeOf), { signal, leaving: true }))).catch(() => {});
@@ -140,11 +160,15 @@ export class LayoutSync {
     try {
       for (let conflicts = 0; this.isAgain && !this.isOver; conflicts++) {
         this.isAgain = false;
-        if (this.mustLoad) await this.loadAll();
+        if (this.mustLoad) {
+          await this.loadAll();
+        }
         await this.saveAll();
         // Not after the load already: a storage that gives and does not take would be asked every second.
         this.failures = 0;
-        if (conflicts > 10) throw new Error('layouts: the storage answers with something else than it has stored');
+        if (conflicts > 10) {
+          throw new Error('layouts: the storage answers with something else than it has stored');
+        }
       }
     } catch (error) {
       this.failed(error);
@@ -156,7 +180,9 @@ export class LayoutSync {
     this.mustLoad = false;
     const before = this.book.rows;
     const rows = rowsOf(await this.ask((call) => this.storage.load(call)), isRow) as readonly LayoutRow[];
-    if (this.isOver) return;
+    if (this.isOver) {
+      return;
+    }
     this.book.takeAll(rows, before);
     this.refused.clear();
     this.hasLoaded = true;
@@ -166,45 +192,60 @@ export class LayoutSync {
 
   private async saveAll(): Promise<void> {
     const sent = this.toSend();
-    if (!sent.length || this.isOver) return;
+    if (!sent.length || this.isOver) {
+      return;
+    }
     const asked = sent.map((row) => this.book.sending(row));
     const answers = rowsOf(
       await this.ask((call) => this.storage.save(sent.map(changeOf), call)),
-      (each) => isRow(each) || isObject((each as { refused?: unknown } | null)?.refused),
+      (each) => isObject(each) && (isRefusal(each) ? isShownText(each.refused) : isRow(each)),
     );
-    if (this.isOver) return;
+    if (this.isOver) {
+      return;
+    }
     for (const row of asked) {
       const { id, value } = row;
       const answer = answers.find((each) => each.id === id);
-      if (!answer) throw new TypeError(`layouts: the storage has no answer for "${id}"`);
-      if ('refused' in answer) {
+      if (!answer) {
+        throw new TypeError(`layouts: the storage has no answer for "${id}"`);
+      }
+      if (isRefusal(answer)) {
         this.refused.set(id, { value, shown: answer.refused });
         this.book.refuse(row);
       } else {
         this.refused.delete(id);
-        this.book.take(answer, row);
+        if (this.book.take(answer, row)) {
+          this.refused.set(id, { value, shown: NEWER });
+        }
       }
     }
     // First: with the first row of a person the store adds what the charts had before.
     this.changed();
     // What has changed meanwhile, or was put together with something newer.
-    if (this.toSend().length) this.isAgain = true;
+    if (this.toSend().length) {
+      this.isAgain = true;
+    }
   }
 
+  /** Without those of a newer version: the page that has changed them sends them, and knows what to do with the answer. */
   private toSend(): readonly Row[] {
     return this.book.unsent.filter(
-      ({ id, value }) => !this.refused.has(id) || !sameJson(this.refused.get(id)!.value, value),
+      ({ id, value }) => !isNewer(value) && (!this.refused.has(id) || !sameJson(this.refused.get(id)!.value, value)),
     );
   }
 
   private failed(error: unknown): void {
-    if (this.isOver) return;
+    if (this.isOver) {
+      return;
+    }
     this.mustLoad = true;
     this.problem = error instanceof Refused ? error.shown : null;
     this.plan(Math.min(1000 * 2 ** this.failures++, LONGEST_WAIT));
     this.changed();
     // The first one of several in a row.
-    if (this.failures === 1 && !this.problem) this.onError(error);
+    if (this.failures === 1 && !this.problem) {
+      this.onError(error);
+    }
   }
 
   private plan(milliseconds: number): void {

@@ -9,8 +9,11 @@ export class LoadBack {
    * for another one, and after a reload, whose oldest bar is a later one.
    */
   follow(key: unknown, oldest = -Infinity): number {
-    if (key !== this.key || oldest > this.oldest) this.used = 0;
-    else if (oldest < this.oldest) this.used++;
+    if (key !== this.key || oldest > this.oldest) {
+      this.used = 0;
+    } else if (oldest < this.oldest) {
+      this.used++;
+    }
     this.key = key;
     this.oldest = oldest;
     return this.used;

@@ -34,7 +34,8 @@ export interface ViewApi {
     readonly now: ShownTimes | null;
     /**
      * Shows these times from edge to edge. It loads older bars for them. False: the bars do not reach back so far, which the chart then
-     * says, the zoom does not go so far, or somebody has moved the chart meanwhile.
+     * says, the zoom does not go so far, or somebody has moved the chart meanwhile. False at once while the "status" of the chart is
+     * 'failed'. If it loads later, it still shows them.
      */
     set(times: WantedTimes): Promise<boolean>;
     /** Calls `listener` at once, and after each frame that shows others. Returns what ends it. */
@@ -63,8 +64,9 @@ export interface ViewApi {
 
 function withOptions(current: Partial<ViewOptions>, changes: Partial<ViewOptions>): Partial<ViewOptions> {
   const options = withChanges<ViewOptions>('view', ['onPress'], current, changes);
-  if (options.onPress !== undefined && typeof options.onPress !== 'function')
+  if (options.onPress !== undefined && typeof options.onPress !== 'function') {
     throw new TypeError('view: "onPress" has to be a function');
+  }
   return options;
 }
 
@@ -101,18 +103,26 @@ export function view(options: ViewOptions = {}): ChartModule<'view', ViewApi> {
         const read = () => {
           const { drawn } = picture;
           // Such as a frame with another crosshair.
-          if (drawn === seen) return;
+          if (drawn === seen) {
+            return;
+          }
           seen = drawn;
           times.put(timesOf(drawn));
           prices.put(pricesOf(drawn, viewState));
           bars.put(barsOf(drawn, loader, state));
-          for (const each of [times, prices, bars]) each.tell();
+          for (const each of [times, prices, bars]) {
+            each.tell();
+          }
         };
         const pressed: OwnPress = (at, event) => {
-          if (!settings.onPress) return;
+          if (!settings.onPress) {
+            return;
+          }
           const press = pressOf(given, state.interval, at, event);
           try {
-            if (press) settings.onPress(press);
+            if (press) {
+              settings.onPress(press);
+            }
           } catch (cause) {
             chart.reportError(because('view: "onPress" threw', cause));
           }
@@ -137,7 +147,9 @@ export function view(options: ViewOptions = {}): ChartModule<'view', ViewApi> {
           },
           times: partOf(times, (wanted: WantedTimes) => (hasLeft ? Promise.resolve(false) : showTimes(travel, wanted))),
           prices: partOf(prices, (wanted: WantedPrices) => {
-            if (!hasLeft) setPrices(inside, wanted);
+            if (!hasLeft) {
+              setPrices(inside, wanted);
+            }
           }),
           bars: Object.freeze({
             get now() {
@@ -150,7 +162,9 @@ export function view(options: ViewOptions = {}): ChartModule<'view', ViewApi> {
         cleanup() {
           hasLeft = true;
           end();
-          for (const each of [times, prices, bars]) each.end();
+          for (const each of [times, prices, bars]) {
+            each.end();
+          }
           travel.end();
         },
       };

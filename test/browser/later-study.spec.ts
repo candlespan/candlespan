@@ -56,11 +56,17 @@ async function mountStudy(
           new Promise<LaterAnswer>((resolve, reject) => {
             window.studyCalls++;
             window.endStudy = (end) => {
-              if (end === 'error') reject(new Error('down'));
-              else if (end) resolve({ type: 'problem', problem: { text: end.problem }, again: end.again });
-              else resolve({ type: 'values', values: { value: bars.map(({ close }) => close) }, warmup: 0 });
+              if (end === 'error') {
+                reject(new Error('down'));
+              } else if (end) {
+                resolve({ type: 'problem', problem: { text: end.problem }, again: end.again });
+              } else {
+                resolve({ type: 'values', values: { value: bars.map(({ close }) => close) }, warmup: 0 });
+              }
             };
-            if (window.studyIsQuick) window.endStudy();
+            if (window.studyIsQuick) {
+              window.endStudy();
+            }
           }),
       };
       window.studyPrice = (close, isNext) => {

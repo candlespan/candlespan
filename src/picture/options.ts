@@ -30,14 +30,23 @@ const isText = (value: unknown) => value === undefined || typeof value === 'stri
 export function withOptions(current: Partial<PictureOptions>, changes: Partial<PictureOptions>): Settings {
   const options = withChanges<PictureOptions>('picture', ['controls', 'place', 'caption'], current, changes);
   const { controls = true, place = 'end', caption = false } = options;
-  if (typeof controls !== 'boolean')
+  if (typeof controls !== 'boolean') {
     throw new TypeError(`picture: "controls" must be a boolean, got ${typeof controls}`);
-  if (!isPlace(place)) throw new TypeError(`picture: ${noPlace(place)}`);
+  }
+  if (!isPlace(place)) {
+    throw new TypeError(`picture: ${noPlace(place)}`);
+  }
   const parts: unknown = typeof caption === 'boolean' ? {} : caption;
-  if (!isObject(parts)) throw new TypeError('picture: "caption" must be a boolean or an object with "text" and "logo"');
+  if (!isObject(parts)) {
+    throw new TypeError('picture: "caption" must be a boolean or an object with "text" and "logo"');
+  }
   const { text, logo, ...others } = parts as PictureCaption;
   const [unknown] = Object.keys(others);
-  if (unknown !== undefined) throw new TypeError(`picture: unknown option "caption.${unknown}"`);
-  if (!isText(text) || !isText(logo)) throw new TypeError('picture: "text" and "logo" of "caption" must be texts');
+  if (unknown !== undefined) {
+    throw new TypeError(`picture: unknown option "caption.${unknown}"`);
+  }
+  if (!isText(text) || !isText(logo)) {
+    throw new TypeError('picture: "text" and "logo" of "caption" must be texts');
+  }
   return { options, place: controls && place, caption: caption === false ? null : { text, logo } };
 }

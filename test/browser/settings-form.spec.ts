@@ -197,3 +197,24 @@ test.describe('on a phone', () => {
     expect(await form(page).evaluate((each) => each.scrollWidth - each.clientWidth)).toBe(0);
   });
 });
+
+test('`controls: false`: no button and nothing in the context menu, only the page opens the form', async ({ page }) => {
+  for (const controls of [true, false]) {
+    await open(page);
+    await page.evaluate((controls) => {
+      const { chartSettings, contextMenu, mount, navigation } = window.harness;
+      const modules = [contextMenu(), navigation(), chartSettings({ controls })] as AnyModule[];
+      window.chart = mount({ width: 900, height: 500, chart: { modules } });
+    }, controls);
+    await expect(page.locator('[data-part=legend]')).toContainText(/\d/);
+    await expect(opener(page)).toHaveCount(controls ? 1 : 0);
+    const { x, y } = (await page.locator('[aria-roledescription=chart]').boundingBox())!;
+    await page.mouse.click(x + 300, y + 250, { button: 'right' });
+    await expect(page.getByRole('menuitem', { name: /^Copy price/ })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Settings', exact: true })).toHaveCount(controls ? 1 : 0);
+  }
+  await page.evaluate(() =>
+    (window.chart.chart.modules as unknown as { chartSettings: ChartSettingsApi }).chartSettings.open(),
+  );
+  await expect(form(page)).toBeVisible();
+});

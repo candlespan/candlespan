@@ -46,7 +46,9 @@ function setup({
   const errors: string[] = [];
   const scripts = new Map(list.map((each) => [each.id, each]));
   const save = vi.fn<ScriptStorage['save']>(async () => {
-    if (answer instanceof Error) throw answer;
+    if (answer instanceof Error) {
+      throw answer;
+    }
     return answer as StoreAnswer;
   });
   const around = {
@@ -211,6 +213,12 @@ describe('not saved: the text stays', () => {
       { type: 'failed', problem: { text: 'The server did not answer' } },
       ['"save" failed: it answered neither "done" nor why not'],
     ],
+    [
+      'refused without a text',
+      { refused: 'Sign in' },
+      { type: 'failed', problem: { text: 'The server did not answer' } },
+      ['"save" failed: it answered neither "done" nor why not'],
+    ],
   ])('%s', async (_, answer, result, told) => {
     const { writing, errors, around } = setup({ answer });
     const id = writing.create(sourceOf());
@@ -255,7 +263,9 @@ test('what is discarded or written anew right after the press does not change wh
     const { writing, save } = setup({ list: [theirs] });
     writing.write(theirs.id, 'mine', null);
     const saving = writing.save(theirs.id, trial);
-    for (const source of next) writing.write(theirs.id, source);
+    for (const source of next) {
+      writing.write(theirs.id, source);
+    }
     expect(await saving).toEqual({ type: 'newer', script: theirs });
     expect(save).not.toHaveBeenCalled();
   }
@@ -310,8 +320,11 @@ describe('a list comes before the answer to a save', () => {
     const { writing, save, scripts, around } = setup({ list: [before] });
     save.mockImplementationOnce(async (script) => {
       const now = listed(script);
-      if (now) scripts.set(before.id, now);
-      else scripts.delete(before.id);
+      if (now) {
+        scripts.set(before.id, now);
+      } else {
+        scripts.delete(before.id);
+      }
       writing.listed();
       return 'done';
     });
@@ -667,6 +680,7 @@ test('older texts: the newest first, without the one of now, and only what has t
       { version: 3, at: 3, source: 'now' },
     ],
     [{ version: 1, at: Number.NaN, source: 'a' }],
+    [{ version: 1, at: 1.79e18, source: 'a' }],
     null,
   ];
   const storage = {
@@ -677,7 +691,8 @@ test('older texts: the newest first, without the one of now, and only what has t
   const { writing } = setup({ list: [one], storage });
   expect(await writing.earlier(one.id, signal)).toEqual([{ version: 1, at: 1, source: 'a' }]);
   expect((await writing.earlier(one.id, signal)).map(({ version }) => version)).toEqual([2, 1]);
-  await expect(writing.earlier(one.id, signal)).rejects.toThrow('no list of texts');
-  await expect(writing.earlier(one.id, signal)).rejects.toThrow('no list of texts');
+  for (const _ of answers.slice()) {
+    await expect(writing.earlier(one.id, signal)).rejects.toThrow('no list of texts');
+  }
   await expect(setup().writing.earlier(one.id, signal)).rejects.toThrow('"earlier"');
 });

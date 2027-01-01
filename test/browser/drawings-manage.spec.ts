@@ -3,8 +3,8 @@ import { expect, test, type Page } from '@playwright/test';
 import type { Drawn } from '../../src/chart/pane-frame.ts';
 import type { DrawingsApi } from '../../src/drawings.ts';
 import { nextFrame } from './chart-setup.ts';
-import { bar, button, fromMenu, lines, mountDrawings } from './drawings-setup.ts';
-import { drag } from './input-setup.ts';
+import { bar, button, fromMenu, inputs, lines, mountDrawings } from './drawings-setup.ts';
+import { at, drag } from './input-setup.ts';
 import { errors } from './modules-setup.ts';
 import type { MountOptions } from './page.ts';
 
@@ -105,7 +105,9 @@ test('each button of the list says which drawing it is about, also among several
       ],
       ...(text && { inputs: { text } }),
     });
-    for (const each of [line(100), line(102, 'Support')]) drawings.add(each);
+    for (const each of [line(100), line(102, 'Support')]) {
+      drawings.add(each);
+    }
     drawings.add({ tool: 'vertical-line', points: [{ time: from, price: 100 }] });
     drawings.list.open();
   });
@@ -169,6 +171,49 @@ test('the list: pick, hide, lock, copy, and delete all but the locked one', asyn
   expect(await errors(page)).toEqual([]);
 });
 
+test('"Lock all" of the list locks and unlocks, and a line that is drawn after "Hide all" stays', async ({ page }) => {
+  await drawLine(page);
+  await page.getByRole('button', { name: 'List of drawings' }).click();
+  const [lockAll, hideAll] = ['Lock all', 'Hide all'].map((name) => list(page).getByRole('button', { name }));
+  await lockAll!.click();
+  await expect(lockAll!).toHaveAttribute('aria-pressed', 'true');
+  const lock = list(page).getByRole('button', { name: /^Lock: / });
+  await expect(lock).toHaveAttribute('aria-pressed', 'true');
+  await wait(page);
+  // One that is not locked, and it is not all any more.
+  await lock.click();
+  await expect(lockAll!).toHaveAttribute('aria-pressed', 'false');
+  await wait(page);
+  await hideAll!.click();
+  await expect(hideAll!).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await button(page).click();
+  await drag(page, [300, 350], [500, 250]);
+  await expect(bar(page)).toBeVisible();
+  await page.getByRole('button', { name: 'List of drawings' }).click();
+  await expect(list(page).getByRole('listitem')).toHaveCount(2);
+  await expect(hideAll!).toHaveAttribute('aria-pressed', 'true');
+  // It is seen without being selected: a press on it selects it.
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => (window.chart.chart.modules as unknown as { drawings: DrawingsApi }).drawings.select(null));
+  await expect(bar(page)).toHaveCount(0);
+  await page.mouse.click(...(await at(page, 400, 300)));
+  await expect(bar(page)).toBeVisible();
+  expect(await errors(page)).toEqual([]);
+});
+
+test('an undo that takes the last line away leaves the focus in the list', async ({ page }) => {
+  await drawLine(page);
+  await page.getByRole('button', { name: 'List of drawings' }).click();
+  await list(page).getByRole('button', { name: 'Lock all' }).focus();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(list(page)).toContainText('No drawings');
+  await expect(list(page)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(list(page)).toHaveCount(0);
+  expect(await errors(page)).toEqual([]);
+});
+
 test('a press in the list brings a line that is out of the picture back, with its prices', async ({ page }) => {
   await drawLine(page);
   const [before] = await lines(page);
@@ -186,6 +231,19 @@ test('a press in the list brings a line that is out of the picture back, with it
   expect(after!.ends[1]![0]! - after!.ends[0]![0]!).toBe(before!.ends[1]![0]! - before!.ends[0]![0]!);
   await expect(bar(page)).toBeVisible();
   expect(await errors(page)).toEqual([]);
+});
+
+test('"Delete all" with only locked drawings: the question goes, and they stay', async ({ page }) => {
+  await drawLine(page);
+  await page.getByRole('button', { name: 'List of drawings' }).click();
+  for (const name of ['Lock all', 'Delete all', 'Delete all']) {
+    await wait(page);
+    await list(page).getByRole('button', { name }).click();
+  }
+  await expect(list(page).getByRole('alert')).toBeHidden();
+  await expect(list(page).getByRole('button', { name: 'Hide all' })).toBeVisible();
+  await expect(list(page).getByRole('listitem')).toHaveCount(1);
+  await expect(list(page)).toBeFocused();
 });
 
 test('"Delete all" was asked about one symbol, and another one comes: the question is gone, and so is nothing else', async ({
@@ -294,5 +352,25 @@ test('after a split the line stays and says that prices have changed, until "Kee
   await expect(bar(page).getByRole('button', { name: 'More' })).toBeFocused();
   await expect(listed).not.toContainText('Prices have changed');
   expect(await prices()).toEqual(before);
+  expect(await errors(page)).toEqual([]);
+});
+
+test('levels stand in the form with the comma of the language, and are stored with a point', async ({ page }) => {
+  await mountDrawings(page, {}, true);
+  await page.evaluate(() => {
+    const { drawings, drawingTools, language, generateBars } = window.harness;
+    window.chart.chart.update({ modules: [drawings({ available: drawingTools }), language({ locale: 'de' })] });
+    const { drawings: api } = window.chart.chart.modules as unknown as { drawings: DrawingsApi };
+    const bars = generateBars(120, { step: 86_400_000 });
+    const points = [100, 110].map((i) => ({ time: bars[i]!.time, price: bars[i]!.close, interval: '1D' as const }));
+    api.select(api.add({ tool: 'fibonacci', points }).key);
+  });
+  await fromMenu(page, 'Settings');
+  const levels = form(page).getByLabel('Levels');
+  await expect(levels).toHaveValue('0 0,236 0,382 0,5 0,618 0,786 1');
+  await levels.fill('0 0,5 1.618');
+  await levels.press('Enter');
+  await expect(levels).toHaveValue('0 0,5 1,618');
+  expect(await inputs(page)).toMatchObject({ levels: '0 0.5 1.618' });
   expect(await errors(page)).toEqual([]);
 });

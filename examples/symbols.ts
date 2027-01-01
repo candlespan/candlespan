@@ -7,17 +7,25 @@ const TIMEOUT = 60_000; // ms. The list has megabytes, and a request that hangs 
 function toMatch(pair: Record<string, unknown> | null): SymbolMatch[] {
   const { symbol, status, baseAsset, quoteAsset } = pair ?? {};
   // A halted pair cannot be shown, see `resolveSymbol`.
-  if (status !== 'TRADING' || typeof symbol !== 'string' || !symbol) return [];
-  if (typeof baseAsset !== 'string' || typeof quoteAsset !== 'string') return [];
+  if (status !== 'TRADING' || typeof symbol !== 'string' || !symbol) {
+    return [];
+  }
+  if (typeof baseAsset !== 'string' || typeof quoteAsset !== 'string') {
+    return [];
+  }
   return [{ symbol, description: `${baseAsset} / ${quoteAsset}`, exchange: 'Binance' }];
 }
 
 function readPairs(answer: unknown): SymbolMatch[] {
   const symbols = (answer as { symbols?: unknown } | null)?.symbols;
-  if (!Array.isArray(symbols)) throw new Error('Binance sent symbols that are no list');
+  if (!Array.isArray(symbols)) {
+    throw new Error('Binance sent symbols that are no list');
+  }
   const pairs = symbols.flatMap(toMatch);
   // Kept, it would say "No symbols found" from now on.
-  if (!pairs.length) throw new Error('Binance sent no pair that trades');
+  if (!pairs.length) {
+    throw new Error('Binance sent no pair that trades');
+  }
   return pairs;
 }
 

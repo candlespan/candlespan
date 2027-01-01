@@ -94,7 +94,9 @@ test('a listener that throws takes its module out, and the others hear of it', (
   const { chart, charts } = setup('a', 'b');
   const heard = vi.fn<() => void>();
   charts[0]!.watchOptions(({ grid }) => {
-    if (!grid) throw new Error('boom');
+    if (!grid) {
+      throw new Error('boom');
+    }
   });
   charts[1]!.watchOptions(heard);
   chart.page.set({ ...chart.page.current, grid: false });

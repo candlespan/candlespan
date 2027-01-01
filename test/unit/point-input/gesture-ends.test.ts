@@ -227,7 +227,9 @@ for (const how of ['press', 'release'] as const) {
     const end = (): void => taken.end();
     const { chart, inputs, pointer, heard, taken } = takenChart({ onPress: end, onRelease: end });
     pointer.press();
-    if (how === 'release') pointer.drag();
+    if (how === 'release') {
+      pointer.drag();
+    }
     pointer.release();
     heard.length = 0;
     expect([inputs.gesture, chart.changed, chart.timers]).toEqual([null, 2, 1]);

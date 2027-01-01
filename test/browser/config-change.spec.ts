@@ -131,12 +131,16 @@ test('while the crosshair is off, moves draw nothing and a tap is not kept for l
     const { clearRect } = CanvasRenderingContext2D.prototype;
     Object.assign(window, { draws: 0 });
     CanvasRenderingContext2D.prototype.clearRect = function (...area) {
-      if (this.canvas === overlay) (window as unknown as { draws: number }).draws++;
+      if (this.canvas === overlay) {
+        (window as unknown as { draws: number }).draws++;
+      }
       clearRect.apply(this, area);
     };
   });
   const draws = () => page.evaluate(() => (window as unknown as { draws: number }).draws);
-  for (let i = 0; i < 20; i++) await move(page, 300 + i, 200);
+  for (let i = 0; i < 20; i++) {
+    await move(page, 300 + i, 200);
+  }
   await nextFrame(page);
   expect(await draws()).toBe(0);
   await move(page, 300, 700);
@@ -185,7 +189,9 @@ test('a swipe over a chart that cannot be drawn scrolls the page', async ({ page
   expect(await colored(page, '#00ff00')).toBe(0);
   const touch = await toucher(page, browserName);
   await touch('start', [0, 300, 300]);
-  for (let y = 280; y >= 100; y -= 20) await touch('move', [0, 300, y]);
+  for (let y = 280; y >= 100; y -= 20) {
+    await touch('move', [0, 300, y]);
+  }
   await touch('end', [0, 300, 100]);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(50);
 });

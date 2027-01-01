@@ -13,7 +13,9 @@ test('one finger pans, and the browser keeps vertical swipes', async ({ page, br
   const touch = await toucher(page, browserName);
   const before = await shown(page);
   await touch('start', [0, 300, 200]);
-  for (const x of [320, 360, 400]) await touch('move', [0, x, 200]);
+  for (const x of [320, 360, 400]) {
+    await touch('move', [0, x, 200]);
+  }
   await touch('end', [0, 400, 200]);
   const after = await shown(page);
   expect(indexAt(after, 400)).toBeCloseTo(indexAt(before, 300), 1);
@@ -152,7 +154,9 @@ for (const [name, aside] of [
     const before = await places(page);
     const touch = await toucher(page, browserName);
     await touch('start', [0, 300, 380]);
-    for (let way = 3; way <= 60; way += 3) await touch('move', [0, 300 + way * aside, 380 - way]);
+    for (let way = 3; way <= 60; way += 3) {
+      await touch('move', [0, 300 + way * aside, 380 - way]);
+    }
     await touch('end', [0, 300 + 60 * aside, 320]);
     expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
     await expectPlaces(page, before);

@@ -67,7 +67,11 @@ export class DomElement {
       );
   }
   contains(other: DomElement | null): boolean {
-    for (let each = other; each; each = each.parentNode) if (each === this) return true;
+    for (let each = other; each; each = each.parentNode) {
+      if (each === this) {
+        return true;
+      }
+    }
     return false;
   }
 
@@ -77,26 +81,36 @@ export class DomElement {
     this.children.splice(before ? this.children.indexOf(before) : this.children.length, 0, child);
   }
   append(...children: DomElement[]): void {
-    for (const child of children) this.insertBefore(child, null);
+    for (const child of children) {
+      this.insertBefore(child, null);
+    }
   }
   prepend(...children: DomElement[]): void {
     const [first = null] = this.children;
-    for (const child of children) this.insertBefore(child, first);
+    for (const child of children) {
+      this.insertBefore(child, first);
+    }
   }
   appendChild(child: DomElement): DomElement {
     this.append(child);
     return child;
   }
   replaceChildren(...children: DomElement[]): void {
-    for (const child of [...this.children]) child.remove();
+    for (const child of [...this.children]) {
+      child.remove();
+    }
     this.append(...children);
   }
   remove(): void {
     const { parentNode, page } = this;
-    if (!parentNode) return;
+    if (!parentNode) {
+      return;
+    }
     parentNode.children = parentNode.children.filter((each) => each !== this);
     this.parentNode = null;
-    if (this.contains(page.activeElement)) page.activeElement = null;
+    if (this.contains(page.activeElement)) {
+      page.activeElement = null;
+    }
   }
 
   getRootNode() {
@@ -133,9 +147,17 @@ export class DomElement {
   /** From the inside out, whatever the event says of that. */
   dispatchEvent(event: { readonly type: string; readonly isStopped?: boolean; readonly isEnded?: boolean }): void {
     for (let each: DomElement | null = this; each && !event.isStopped; each = each.parentNode) {
-      if (!(event instanceof Event)) Object.assign(event, { currentTarget: each });
-      for (const listener of each.listeners.get(event.type) ?? []) if (!event.isEnded) listener(event as never);
-      if (event instanceof Event) return;
+      if (!(event instanceof Event)) {
+        Object.assign(event, { currentTarget: each });
+      }
+      for (const listener of each.listeners.get(event.type) ?? []) {
+        if (!event.isEnded) {
+          listener(event as never);
+        }
+      }
+      if (event instanceof Event) {
+        return;
+      }
     }
   }
 

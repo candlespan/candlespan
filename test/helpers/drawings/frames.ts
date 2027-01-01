@@ -24,6 +24,7 @@ export interface FrameOptions {
   barWidth?: number; // in CSS pixels, 10 if it is missing
   bars?: readonly Bar[]; // in place of all of these
   complete?: boolean; // no older bars are left
+  fromSunday?: boolean;
 }
 
 const START = Date.UTC(2026, 11, 21); // a Monday
@@ -66,10 +67,10 @@ export function drawnOf({
 export const frameOf = (options?: FrameOptions): Frame => drawnOf(options).frames[0]!;
 
 export function sceneOf(options: FrameOptions = {}): Scene {
-  const { interval = '1h', timezone = 'UTC', complete = false } = options;
+  const { interval = '1h', timezone = 'UTC', complete = false, fromSunday = false } = options;
   const frame = frameOf(options);
-  const series: Series = { interval, timezone, tickSize: 0.01, complete };
-  return { frame, series, places: placesOf(frame.bars, interval, timezone, complete) };
+  const series: Series = { interval, timezone, tickSize: 0.01, complete, fromSunday };
+  return { frame, series, places: placesOf(frame.bars, interval, timezone, series) };
 }
 
 /** The line from bar 89 at 47.30 to bar 99 at 50.80. */

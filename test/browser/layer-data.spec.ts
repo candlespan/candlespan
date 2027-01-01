@@ -39,7 +39,9 @@ const threePrices = (page: Page, how: 'no size' | 'no frames') =>
     const { box, feed } = window.chart;
     const real = window.requestAnimationFrame;
     const frames = async (count: number) => {
-      for (let i = 0; i < count; i++) await new Promise((resolve) => real.call(window, resolve));
+      for (let i = 0; i < count; i++) {
+        await new Promise((resolve) => real.call(window, resolve));
+      }
     };
     const last = window.harness.generateBars(120, { step: 86_400_000 }).at(-1)!;
     const price = (close: number) =>
@@ -49,8 +51,11 @@ const threePrices = (page: Page, how: 'no size' | 'no frames') =>
     window.waits = [];
     window.waitsAt = [];
     const held: FrameRequestCallback[] = [];
-    if (how === 'no size') box.style.display = 'none';
-    else window.requestAnimationFrame = (run) => held.push(run);
+    if (how === 'no size') {
+      box.style.display = 'none';
+    } else {
+      window.requestAnimationFrame = (run) => held.push(run);
+    }
     await frames(3);
     for (let i = 1; i <= 3; i++) {
       price(last.close + i / 100);
@@ -59,10 +64,16 @@ const threePrices = (page: Page, how: 'no size' | 'no frames') =>
     const during = window.waits.length;
     window.requestAnimationFrame = real;
     box.style.display = '';
-    for (const run of held) real.call(window, run);
-    while (!window.waits.length) await frames(1);
+    for (const run of held) {
+      real.call(window, run);
+    }
+    while (!window.waits.length) {
+      await frames(1);
+    }
     price(last.close + 0.05);
-    while (window.waits.length < 2) await frames(1);
+    while (window.waits.length < 2) {
+      await frames(1);
+    }
     return { during, waits: window.waits, between: window.waitsAt[1]! - window.waitsAt[0]! };
   }, how);
 
@@ -123,7 +134,9 @@ test('it hears from which bar on something has changed, and all before that are 
   expect(
     await after(() => {
       const bar = window.harness.generateBars(120, { step: 86_400_000 }).at(-1)!;
-      for (const days of [1, 2]) window.chart.feed.emit({ ...bar, time: bar.time + days * 86_400_000 });
+      for (const days of [1, 2]) {
+        window.chart.feed.emit({ ...bar, time: bar.time + days * 86_400_000 });
+      }
     }),
   ).toEqual([[count + 2, count - 1, true]]);
   // Other objects, although the prices are the same.

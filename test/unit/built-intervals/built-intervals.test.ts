@@ -50,7 +50,9 @@ async function allBars(past: Bar[], change: Partial<SymbolInfo>, interval: Inter
   let bars: readonly Bar[] = [];
   for (let page = bars; ; bars = [...page, ...bars]) {
     page = await datafeed.getBars({ symbol, interval, limit: 100, ...(bars[0] && { before: bars[0].time }) }, signal);
-    if (!page.length) break;
+    if (!page.length) {
+      break;
+    }
   }
   return bars.map(({ time, open, close, volume }) => [new Date(time).toISOString().slice(0, 10), open, close, volume]);
 }
@@ -111,8 +113,9 @@ test('offers what the symbol lacks and has the bars for', async () => {
 
 test('without hours only months are built, and the console says why, once', async () => {
   const datafeed = builtIntervals(new SimulatedDatafeed([], infoOf({ hours: undefined })), { '5m': '1m', '1M': '1D' });
-  for (let i = 0; i < 2; i++)
+  for (let i = 0; i < 2; i++) {
     expect((await datafeed.resolveSymbol('X', signal)).intervals).toEqual(['1m', '1h', '1D', '1M']);
+  }
   expect(warn.mock.calls).toEqual([[expect.stringMatching(/5m of "X" is not built.* Its hours: there are none$/)]]);
 });
 

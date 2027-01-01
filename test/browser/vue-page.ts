@@ -73,7 +73,9 @@ const News = defineComponent(
       throw new Error('a press');
     };
     return () => {
-      if (window.newsFails) throw new Error('no news');
+      if (window.newsFails) {
+        throw new Error('no news');
+      }
       return h('form', [
         h('output', `${state.value.symbol} for ${user!.value}`),
         h('input'),

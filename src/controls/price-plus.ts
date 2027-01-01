@@ -52,7 +52,9 @@ export function plusAtCrosshair(
     const value = held?.value ?? crosshair?.value ?? null;
     now = value;
     drawn = frame;
-    if (value === null || (!held && !parts.has(value))) return null;
+    if (value === null || (!held && !parts.has(value))) {
+      return null;
+    }
     const y = frame.y(value);
     isLow = y > frame.height / 2;
     if (held) {
@@ -61,18 +63,27 @@ export function plusAtCrosshair(
       // Also without a place, as a price below 0 on a logarithm.
       const isGone = !(-y <= above && y - frame.height <= below);
       // Not in the frame itself: closing runs code of the page.
-      if (isGone) queueMicrotask(() => held?.menu === menu && menu.close());
+      if (isGone) {
+        queueMicrotask(() => held?.menu === menu && menu.close());
+      }
     }
     return { x: frame.width - size - 4, y: y - size / 2 };
   };
   // The chart would take the press for one on the plot.
-  for (const type of ['pointerdown', 'mousedown', 'touchstart', 'click'] as const)
+  for (const type of ['pointerdown', 'mousedown', 'touchstart', 'click'] as const) {
     element.addEventListener(type, (event) => event.stopPropagation());
+  }
   plus.addEventListener('click', () => {
-    if (held) return held.menu.close();
-    if (now === null) return;
+    if (held) {
+      return held.menu.close();
+    }
+    if (now === null) {
+      return;
+    }
     const { price, text, items } = parts.at(now);
-    if (!items.length) return;
+    if (!items.length) {
+      return;
+    }
     const menu = openMenu(
       element,
       { right: '0', width: `${MENU}px`, [isLow ? 'bottom' : 'top']: `${size + 4}px`, zIndex: '2' },
@@ -91,7 +102,9 @@ export function plusAtCrosshair(
         close(hadFocus) {
           held = null;
           setState(plus, 'aria-expanded', false);
-          if (hadFocus) chart.focus();
+          if (hadFocus) {
+            chart.focus();
+          }
         },
       },
     );

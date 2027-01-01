@@ -51,8 +51,9 @@ export async function serve(page: Page, { path, line, language, code }: Sample):
     .replace('@oxc-project/runtime/helpers/decorate', '/samples/decorate.js')
     .replace(/(["'])candlespan-module-high-low\1/g, "'/examples/modules/high-low.ts'")
     .replace(/(["'])(@?candlespan(?:\/[\w/-]+)?)\1/g, (_, _quote, name: string) => `'${sourceOf(name)}'`);
-  for (const [name, body] of Object.entries(FRAMEWORKS))
+  for (const [name, body] of Object.entries(FRAMEWORKS)) {
     await page.route(`**/samples/${name}.js`, (route) => route.fulfill({ contentType: 'text/javascript', body }));
+  }
   await page.route(`**${url}`, (route) => route.fulfill({ contentType: 'text/javascript', body }));
   return url;
 }

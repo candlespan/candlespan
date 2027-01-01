@@ -12,7 +12,9 @@ function read(saved: unknown) {
 }
 
 test('nothing and null: {}, no report', () => {
-  for (const nothing of [undefined, null]) expect(read(nothing)).toMatchObject({ text: {}, errors: [] });
+  for (const nothing of [undefined, null]) {
+    expect(read(nothing)).toMatchObject({ text: {}, errors: [] });
+  }
 });
 
 test('a copy: the page can still change its own one, and nobody the one of the chart', () => {

@@ -15,15 +15,25 @@ const phaseOf = (day: Day, phase: MarketPhase) => (isList(day) ? (phase === 'mai
 
 /** What is wrong with one day that can have phases. */
 function flawOfPhases(name: string, day: unknown): string | null {
-  if (!isObject(day) || Array.isArray(day)) return flawOfDay(name, day);
-  if (!('main' in day)) return `${name} has no "main"`;
-  if ('name' in day && day.name !== undefined && typeof day.name !== 'string') return `${name}.name is no text`;
+  if (!isObject(day) || Array.isArray(day)) {
+    return flawOfDay(name, day);
+  }
+  if (!('main' in day)) {
+    return `${name} has no "main"`;
+  }
+  if ('name' in day && day.name !== undefined && typeof day.name !== 'string') {
+    return `${name}.name is no text`;
+  }
   const all: { text: string; hours: Hours }[] = [];
   for (const phase of PHASES) {
     const sessions = (day as Partial<DayPhases>)[phase];
-    if (sessions === undefined) continue;
+    if (sessions === undefined) {
+      continue;
+    }
     const flaw = flawOfDay(`${name}.${phase}`, sessions);
-    if (flaw) return flaw;
+    if (flaw) {
+      return flaw;
+    }
     readDay(sessions).forEach((hours, i) => all.push({ text: sessions[i]!, hours }));
   }
   all.sort((a, b) => a.hours.start - b.hours.start);
@@ -34,9 +44,13 @@ function flawOfPhases(name: string, day: unknown): string | null {
 /** What is wrong with the hours of a source, or null. */
 export function checkMarketHours(hours: unknown): string | null {
   const flaw = checkHours(hours, flawOfPhases);
-  if (flaw || !isObject(hours) || !('timezone' in hours) || hours.timezone === undefined) return flaw;
+  if (flaw || !isObject(hours) || !('timezone' in hours) || hours.timezone === undefined) {
+    return flaw;
+  }
   try {
-    if (typeof hours.timezone !== 'string') throw new TypeError();
+    if (typeof hours.timezone !== 'string') {
+      throw new TypeError();
+    }
     new Intl.DateTimeFormat('en', { timeZone: hours.timezone });
     return null;
   } catch {
@@ -60,7 +74,9 @@ export function marketTimes(hours: MarketHours, timezone: string, isSure: boolea
   const own = hours === '24/7' ? null : hours;
   const zone = (own && 'timezone' in own && own.timezone) || timezone;
   const schedules = PHASES.map((phase) => {
-    if (!own) return { phase, schedule: phase === 'main' ? readHours('24/7') : null };
+    if (!own) {
+      return { phase, schedule: phase === 'main' ? readHours('24/7') : null };
+    }
     const days = (all: Readonly<Record<string, Day>>) =>
       Object.fromEntries(Object.entries(all).map(([key, day]) => [key, phaseOf(day, phase)]));
     return {
@@ -97,12 +113,16 @@ export function marketTimes(hours: MarketHours, timezone: string, isSure: boolea
       .flatMap((each) => ({ phase: each.phase, session: each.sessions.next(time) }))
       .flatMap(({ phase, session }) => (session ? { phase, ...session } : []))
       .sort((a, b) => a.start - b.start)[0];
-    if (!found || found.phase !== 'main') return found ?? null;
+    if (!found || found.phase !== 'main') {
+      return found ?? null;
+    }
     const main = schedules[0]!.sessions;
     let { end } = found;
     while (end - time <= LONGEST) {
       const after = main.next(end);
-      if (after?.start !== end) break;
+      if (after?.start !== end) {
+        break;
+      }
       end = after.end;
     }
     return { ...found, end };
@@ -130,10 +150,14 @@ export function marketTimes(hours: MarketHours, timezone: string, isSure: boolea
 
 /** Whether the datafeed has bars all the time. Without hours it has not said otherwise. */
 function isOpenThrough(feed: Sessions | null, start: number, end: number): boolean {
-  if (!feed) return true;
+  if (!feed) {
+    return true;
+  }
   for (let time = start; time < end;) {
     const session = feed.next(time);
-    if (!session || session.start > time) return false;
+    if (!session || session.start > time) {
+      return false;
+    }
     time = session.end;
   }
   return true;

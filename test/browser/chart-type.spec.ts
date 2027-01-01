@@ -109,8 +109,9 @@ for (const deviceScaleFactor of [1, 1.5, 2]) {
               const { mount, blocks, count } = window.harness;
               const chart = { candles: { wicks, hollow: false }, view: { barWidth } };
               const charts = [mount({ chart }), mount({ chart: { ...chart, modules: [blocks({ like: 'candles' })] } })];
-              while (charts.some(({ canvas }) => !count(canvas('base'), '#00ff00')))
+              while (charts.some(({ canvas }) => !count(canvas('base'), '#00ff00'))) {
                 await new Promise(requestAnimationFrame);
+              }
               await new Promise(requestAnimationFrame);
               return charts.map(({ box, canvas, chart }) => {
                 const picture = canvas('base').toDataURL();
@@ -144,17 +145,18 @@ test('a type changes no number', async ({ page }) => {
     const tag = await page.evaluate(() => (window as unknown as { texts: { text: string }[] }).texts.at(-1)!.text);
     const before = { ...(await read()), tag };
     const { panes } = await layout(page);
-    const overlays = [await page.evaluate(() => window.chart.canvas('overlay').toDataURL())];
+    const overlays = [await page.evaluate(() => window.harness.pixelsOf(window.chart.canvas('overlay')))];
     await control(page, 'setCrosshair', { x: 300, y: 100 });
-    overlays.push(await page.evaluate(() => window.chart.canvas('overlay').toDataURL()));
+    overlays.push(await page.evaluate(() => window.harness.pixelsOf(window.chart.canvas('overlay'))));
     return { seen: { before, under: await read() }, panes, overlays };
   };
   const candles = await numbers(null);
   expect(candles.seen.before.legend).toContain(`Close\u00a0${candles.seen.before.tag}`);
   expect(candles.seen.before.name).toContain(candles.seen.before.tag);
   expect(candles.seen.before.rows).toHaveLength(2);
-  for (const each of ['legend', 'rows'] as const)
+  for (const each of ['legend', 'rows'] as const) {
     expect(candles.seen.under[each]).not.toEqual(candles.seen.before[each]);
+  }
 
   expect(await numbers({})).toEqual(candles);
   const wide = await numbers({ range: { min: 50, max: 200 } });
@@ -182,7 +184,9 @@ for (const first of [true, false]) {
       const layer: Layer = {
         draw(painter) {
           painter.rect(0, 0, 100, 100, '#00ffff');
-          if (fails) throw new Error('boom');
+          if (fails) {
+            throw new Error('boom');
+          }
         },
       };
       const types = blocks({ derived: true, layer });
@@ -270,7 +274,9 @@ for (const place of ['draw', 'legend'] as const) {
           window.heard = [];
           let goes = first;
           const leave = () => {
-            if (goes) window.types.seen.chart!.setType(null);
+            if (goes) {
+              window.types.seen.chart!.setType(null);
+            }
             return null;
           };
           window.types = window.harness.blocks({ derived: true, layer: { [place]: leave } });
@@ -334,7 +340,9 @@ test('the state follows the frame', async ({ page }) => {
     const whileLoading = [now(), take()];
     feed.pages = [window.harness.generateBars(120)];
     chart.update({ symbol: 'TSLA' });
-    while (chart.state.status !== 'ready') await new Promise((resolve) => setTimeout(resolve));
+    while (chart.state.status !== 'ready') {
+      await new Promise((resolve) => setTimeout(resolve));
+    }
     await new Promise(requestAnimationFrame);
     await new Promise(requestAnimationFrame);
     const loaded = [now(), take().map((each) => (each as string[])[1])];

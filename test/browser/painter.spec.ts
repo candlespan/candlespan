@@ -22,7 +22,9 @@ test('nothing leaves the pane', async ({ page }) => {
         const count = { inside: 0, outside: 0 };
         for (let y = 0; y < height; y++) {
           for (let x = 0; x < width; x++) {
-            if (at(x, y)[0]) count[x < 60 * dpr && y >= 30 * dpr && y < 60 * dpr ? 'inside' : 'outside']++;
+            if (at(x, y)[0]) {
+              count[x < 60 * dpr && y >= 30 * dpr && y < 60 * dpr ? 'inside' : 'outside']++;
+            }
           }
         }
         return count;
@@ -109,7 +111,9 @@ test('50% white over black is gray', async ({ page }) => {
     return [at(25, 25), at(50, 75)];
   });
   for (const [r, g, b, a] of pixels) {
-    for (const channel of [r!, g!, b!]) expect([127, 128]).toContain(channel);
+    for (const channel of [r!, g!, b!]) {
+      expect([127, 128]).toContain(channel);
+    }
     expect(a).toBe(255);
   }
 });
@@ -189,7 +193,9 @@ test('a line of 10,000 points draws', async ({ page }) => {
     // In every column the line is where it belongs and nowhere else.
     return Array.from({ length: 1000 }, (_, x) => x).filter((x) => {
       const middle = y(x + 0.5);
-      if (at(x, Math.floor(middle))[1] !== 255) return true;
+      if (at(x, Math.floor(middle))[1] !== 255) {
+        return true;
+      }
       return Array.from({ length: 200 }, (_, row) => row).some(
         (row) => Math.abs(row + 0.5 - middle) > 6 && at(x, row)[1],
       );
@@ -225,7 +231,9 @@ test('a color is read with its alpha, and one that cannot be painted throws', as
     });
     const many = (count: number) => {
       reads = 0;
-      for (let i = 0; i < count; i++) color(`rgb(${i % 256}, ${i >> 8}, 7)`);
+      for (let i = 0; i < count; i++) {
+        color(`rgb(${i % 256}, ${i >> 8}, 7)`);
+      }
       return reads;
     };
     // An own color for each of 5,000 bars, in two frames.
@@ -296,12 +304,21 @@ test('whatever one chart draws, the next one is right', async ({ page }) => {
     }
     const at = show(renderer);
     let outside = 0;
-    for (let y = 50; y < 100; y++)
-      for (let x = 0; x < 200; x++) if (at(x, y)[0] || at(x, y)[1] || at(x, y)[2]) outside++;
+    for (let y = 50; y < 100; y++) {
+      for (let x = 0; x < 200; x++) {
+        if (at(x, y)[0] || at(x, y)[1] || at(x, y)[2]) {
+          outside++;
+        }
+      }
+    }
     const uploaded = [list.buffers.rect, list.buffers.line].map(({ words, stride, count }) => {
       const floats = new Float32Array(words.buffer);
       let absurd = 0;
-      for (let i = 0; i < count * stride; i++) if (i % stride !== 4 && !(Math.abs(floats[i]!) < 1e5)) absurd++;
+      for (let i = 0; i < count * stride; i++) {
+        if (i % stride !== 4 && !(Math.abs(floats[i]!) < 1e5)) {
+          absurd++;
+        }
+      }
       return absurd;
     });
     const error = (window as unknown as Shared).sharedContext.getError();

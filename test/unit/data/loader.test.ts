@@ -46,7 +46,9 @@ test('the symbol is a copy that nobody can change, and the datafeed gets its own
   expect([symbol, symbol.intervals].every(Object.isFrozen)).toBe(true);
   expect(t.loader.symbol).toBe(symbol);
   expect(asked).toHaveLength(2);
-  for (const each of asked) expect(each).toBe(info);
+  for (const each of asked) {
+    expect(each).toBe(info);
+  }
   expect(Object.isFrozen(t.feed.info.intervals)).toBe(false);
 });
 
@@ -474,7 +476,9 @@ test('a load started by unsubscribe wins over the load that called it', async ()
   const t = setup([bar(1)], [bar(2)]);
   let again = true;
   t.feed.subscribeBars = () => () => {
-    if (!again) return;
+    if (!again) {
+      return;
+    }
     again = false;
     t.loader.load('ZZZ', '1m');
   };

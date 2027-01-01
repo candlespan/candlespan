@@ -7,7 +7,9 @@ class FakePort {
   isClosed = false;
 
   postMessage(data: unknown): void {
-    if (!this.isClosed) this.other?.onmessage?.({ data });
+    if (!this.isClosed) {
+      this.other?.onmessage?.({ data });
+    }
   }
 
   close(): void {

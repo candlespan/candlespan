@@ -77,7 +77,9 @@ export const rows = (page: Page) =>
     all.flatMap((row) => {
       const [name, values] = row.children;
       const note = row.querySelector('[data-part=legend-note]')?.textContent;
-      if (!values?.childElementCount && !note) return []; // a line of the chart itself
+      if (!values?.childElementCount && !note) {
+        return []; // a line of the chart itself
+      }
       return [
         name!.textContent,
         ...[...values!.children].map((value) => value.textContent),

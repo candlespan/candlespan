@@ -2,8 +2,9 @@ import { expect, test } from 'vitest';
 import { readPrice, typedPrice } from '../../../src/controls/price-text.ts';
 
 test.each(['en', 'de', 'pl'])('a point and a comma are the same sign in "%s"', (locale) => {
-  for (const text of ['48.5', '48,5', ' 48.5 ', '48.50'])
+  for (const text of ['48.5', '48,5', ' 48.5 ', '48.50']) {
     expect(readPrice(text, locale), text).toEqual({ price: 48.5 });
+  }
   expect(readPrice('49.', locale)).toEqual({ price: 49 });
   expect(readPrice(',5', locale)).toEqual({ price: 0.5 });
 });
@@ -56,3 +57,25 @@ test('what the field starts with reads as the same price, in every language', ()
   }
   expect(typedPrice(1234.5, 2, 'de')).toBe('1234,50');
 });
+
+test('the wide signs of a Japanese keyboard are read as their usual ones', () => {
+  for (const [text, price] of [
+    ['１２３', 123],
+    ['１２３．５', 123.5],
+    ['１２３，５', 123.5],
+    ['－５', -5],
+    ['　1２.５ ', 12.5],
+  ] as const) {
+    expect(readPrice(text, 'ja'), text).toEqual({ price });
+  }
+  expect(readPrice('１，２３４', 'ja')).toEqual({
+    reason: { text: 'Can be read as {one} or {other}', values: { one: '1.234', other: '1,234' } },
+  });
+});
+
+test.each(['½', '5½', '5²', '①', '⒈', '𝟏𝟐', '１ｅ５', '＋５', '５％', '１２３。５', '5−', '−−5'])(
+  '"%s" stays no number, though Unicode knows one that is like it',
+  (text) => {
+    expect(readPrice(text, 'ja')).toEqual({ reason: { text: 'Not a number' } });
+  },
+);

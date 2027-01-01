@@ -62,7 +62,9 @@ export function whereKept(
   why.addEventListener('click', () => {
     isOpen = !isOpen;
     showReason();
-    if (isOpen) events.explained();
+    if (isOpen) {
+      events.explained();
+    }
   });
   all.addEventListener('click', () => all.getAttribute('aria-disabled') === 'true' || events.exportAll());
 

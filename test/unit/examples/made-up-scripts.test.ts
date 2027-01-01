@@ -21,7 +21,10 @@ test.each(madeUpScripts.filter(({ id }) => id !== 'script:endless').map((script)
       { bars: generateBars(50), inputs: { fast: 10, slow: 30 }, complete: true, symbol, interval: '1h' },
       new AbortController().signal,
     );
-    if (script.id === 'script:mistake') expect(answer).toMatchObject({ type: 'problem', line: 8 });
-    else expect(answer).toMatchObject({ type: 'values' });
+    if (script.id === 'script:mistake') {
+      expect(answer).toMatchObject({ type: 'problem', line: 8 });
+    } else {
+      expect(answer).toMatchObject({ type: 'values' });
+    }
   },
 );

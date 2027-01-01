@@ -69,6 +69,12 @@ describe('time labels', () => {
     expect(labels(bars, '1D', 100, NY, 2)).toEqual(['5']);
   });
 
+  it('has the year at the first bar of all if bars of months begin with a January', () => {
+    const months = (first: number) => barsAt([0, 3, 6, 9, 12].map((i) => utc(2005, first + i, 1)));
+    expect(labels(months(0), '3M', 100)).toEqual(['2005', 'Apr', 'Jul', 'Oct', '2006']);
+    expect(labels(months(3), '3M', 100)).toEqual(['Apr', 'Jul', 'Oct', '2006', 'Apr']);
+  });
+
   it('places the heavier label first', () => {
     const days = [29, 30, 31].map((d) => utc(2026, 11, d));
     days.push(utc(2027, 0, 4));
@@ -122,7 +128,9 @@ describe('a label that follows another one', () => {
     ['hourly bars round the clock', hours(0, 24), '1h', 'UTC', [1, 1.5, 2.5, 3, 4, 8]],
     ['hourly bars of a stock', session, '1h', NY, [1, 2.5, 4, 8, 10, 12]],
   ])('never seems to belong to another year, month or day: %s', (_, bars, interval, timezone, widths) => {
-    for (const width of widths) expect([width, misleading(bars, interval, width, timezone)]).toEqual([width, []]);
+    for (const width of widths) {
+      expect([width, misleading(bars, interval, width, timezone)]).toEqual([width, []]);
+    }
   });
 
   it('says the day where the first bar of the day has no room', () => {
@@ -158,7 +166,9 @@ describe('a label that follows another one', () => {
       const texts = all.map(({ label }) => label);
       expect(texts.slice(texts.indexOf(expected[0]!)).slice(0, expected.length)).toEqual(expected);
       // No room for one more label anywhere.
-      for (let i = 1; i < all.length; i++) expect((all[i]!.index - all[i - 1]!.index) * 8).toBeLessThan(160);
+      for (let i = 1; i < all.length; i++) {
+        expect((all[i]!.index - all[i - 1]!.index) * 8).toBeLessThan(160);
+      }
       for (let from = 0; from + 112 < bars.length; from++) {
         const inView = all.filter(({ index }) => index >= from && index <= from + 112);
         expect(timeTicks(bars, from, from + 112, 8, interval, timezone, 'en-GB')).toEqual(inView);
@@ -186,7 +196,9 @@ describe('time labels while panning', () => {
     for (let from = 2000; from <= 2060; from++) {
       const result = timeTicks(minutes, from, from + 100, barWidth, '1m', NY, 'en-GB');
       expect(result.length).toBeGreaterThan(4);
-      for (const { label } of result) expect(label).toMatch(round);
+      for (const { label } of result) {
+        expect(label).toMatch(round);
+      }
     }
   });
 
@@ -278,6 +290,13 @@ it('names a bar in a sentence', () => {
   ]);
   expect(texts('en-GB')).toEqual(['9 Mar 2026', '9 Mar 2026', 'Mar 2026', '9 Mar 2026, 15:55', '9 Mar 2026, 15:55']);
   expect(texts('pl')).toEqual(['9 mar 2026', '9 mar 2026', 'mar 2026', '9 mar 2026, 15:55', '9 mar 2026, 15:55']);
+});
+
+it('the first of January as a daily bar has the year of its date, in every time zone', () => {
+  vi.useFakeTimers({ now: utc(2026, 5, 15) });
+  const at = (time: number) => formatTime(time, '1D', NY, 'en-US', 'needed');
+  expect([at(utc(2026, 0, 1)), at(utc(2026, 0, 2)), at(utc(2027, 0, 1))]).toEqual(['Jan 1', 'Jan 2', 'Jan 1, 2027']);
+  vi.useRealTimers();
 });
 
 it('has the year only when it is needed', () => {

@@ -155,11 +155,13 @@ test('appDatafeed: a chart lives on the messages of an app, and hears when the a
     const { datafeed, receive } = appDatafeed((message: Message) => {
       asked.push(JSON.parse(JSON.stringify(message)));
       const { type, id, symbol, before } = message;
-      if (symbol === 'NOPE') setTimeout(() => receive({ type: 'answer', id, error: 'Unknown symbol' }));
-      else if (type === 'resolveSymbol')
+      if (symbol === 'NOPE') {
+        setTimeout(() => receive({ type: 'answer', id, error: 'Unknown symbol' }));
+      } else if (type === 'resolveSymbol') {
         setTimeout(() => receive({ type: 'answer', id, result: { ...new FakeDatafeed().info, id: symbol } }));
-      else if (type === 'getBars')
+      } else if (type === 'getBars') {
         setTimeout(() => receive({ type: 'answer', id, result: before ? [] : generateBars(100) }));
+      }
     });
     const box = document.body.appendChild(document.createElement('div'));
     box.style.height = '400px';

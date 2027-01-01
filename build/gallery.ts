@@ -35,10 +35,14 @@ export async function buildGallery(folder: string, leftOut = LEFT_OUT, plugins: 
         rolldownOptions: { input: ['.', ...examples].map((name) => join(root, name, 'index.html')) },
       },
     });
-    if (examples.includes('script-editor')) await addSandbox(folder);
+    if (examples.includes('script-editor')) {
+      await addSandbox(folder);
+    }
   } finally {
     await rm(root, { recursive: true });
   }
 }
 
-if (import.meta.main) await buildGallery(at('dist-gallery'));
+if (import.meta.main) {
+  await buildGallery(at('dist-gallery'));
+}

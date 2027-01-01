@@ -39,7 +39,9 @@ export class Seat {
 
   /** A frame was drawn. Whatever order the page gives a datafeed and its source in: both are new until then. */
   drawn(): void {
-    if (!this.now) return;
+    if (!this.now) {
+      return;
+    }
     this.seen = { datafeed: this.chart.datafeed(), given: this.given };
     this.isTold = false;
   }
@@ -47,21 +49,29 @@ export class Seat {
   /** The bars that are drawn now. Null: none, those of another symbol, or of a datafeed that the source does not belong to. */
   get now(): ChartData | null {
     const { state, data } = this;
-    if (!state || !data?.bars.length || state.status !== 'ready') return null;
-    if (state.info?.id !== data.symbol.id || state.interval !== data.interval) return null;
+    if (!state || !data?.bars.length || state.status !== 'ready') {
+      return null;
+    }
+    if (state.info?.id !== data.symbol.id || state.interval !== data.interval) {
+      return null;
+    }
     return this.isOurs() ? data : null;
   }
 
   /** The same, or only the symbol and no bars where nothing is drawn: enough to watch its prices. */
   get watched(): ChartData | null {
     const { state, isUndrawn } = this;
-    if (this.now || !isUndrawn || state?.status !== 'ready' || !state.info || !this.isOurs()) return this.now;
+    if (this.now || !isUndrawn || state?.status !== 'ready' || !state.info || !this.isOurs()) {
+      return this.now;
+    }
     return { symbol: state.info, interval: state.interval, complete: false, bars: [], waited: 0 };
   }
 
   private isOurs(): boolean {
     const { seen, given } = this;
-    if (!seen || seen.datafeed === this.chart.datafeed() || seen.given !== given) return true;
+    if (!seen || seen.datafeed === this.chart.datafeed() || seen.given !== given) {
+      return true;
+    }
     if (!this.isTold) {
       this.isTold = true;
       this.chart.reportError(

@@ -20,7 +20,9 @@ export class AxisHold {
 
   /** `again`: the legend has another height than the frame was made for, so there will be one more. */
   drawn(width: number, again: boolean): void {
-    if (again && this.before !== null) this.widest = Math.max(this.widest, this.before, width);
+    if (again && this.before !== null) {
+      this.widest = Math.max(this.widest, this.before, width);
+    }
     this.before = again ? width : null;
   }
 }

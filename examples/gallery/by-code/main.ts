@@ -33,7 +33,9 @@ for (const button of document.querySelectorAll<HTMLElement>('[data-months]')) {
     from.setUTCMonth(from.getUTCMonth() - Number(button.dataset.months));
     // Without `to` it ends with the newest bar and follows the next ones. Older bars are loaded for it.
     const isShown = await modules.view.times.set({ from: dayOf(from.getTime()) });
-    if (!isShown) console.log('The prices do not reach back so far, or the trader has moved the chart meanwhile');
+    if (!isShown) {
+      console.log('The prices do not reach back so far, or the trader has moved the chart meanwhile');
+    }
   };
 }
 
@@ -42,8 +44,11 @@ element('#fit').onclick = () => modules.view.prices.set({ isAuto: true });
 
 element('#add').onclick = () => {
   const { indicators } = modules;
-  if (indicators.isOpen) indicators.close();
-  else indicators.open(element('#add'));
+  if (indicators.isOpen) {
+    indicators.close();
+  } else {
+    indicators.open(element('#add'));
+  }
 };
 
 // Or `take()`, which gives your page the PNG, for example for a server.

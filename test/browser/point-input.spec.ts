@@ -116,7 +116,9 @@ test('older bars while `cross` holds it: no frame shows another bar', async ({ p
     const shift = first!.time - older.at(-1)!.time - 86_400_000;
     window.chart.feed.pages.push(older.map((bar) => ({ ...bar, time: bar.time + shift })));
   });
-  for (let i = 0; i < 6 && (await length()) === before; i++) await drag(page, [200, 200], [600, 200]);
+  for (let i = 0; i < 6 && (await length()) === before; i++) {
+    await drag(page, [200, 200], [600, 200]);
+  }
   await expect.poll(length).toBeGreaterThan(before);
   await nextFrame(page);
   expect(new Set(await crosses(page))).toEqual(new Set([`105.00 cross ${day}`]));
@@ -219,7 +221,9 @@ test('nothing of this ends it: a reload, a new bar, a theme, a language, another
     };
     feed.pages = [window.harness.generateBars(120, { step: 86_400_000 })];
     chart.reload();
-    while (!chart.state.live) await next();
+    while (!chart.state.live) {
+      await next();
+    }
     const last = window.harness.generateBars(120, { step: 86_400_000 }).at(-1)!;
     feed.emit({ ...last, time: last.time + 86_400_000 });
     await next();

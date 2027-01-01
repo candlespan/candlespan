@@ -67,10 +67,15 @@ function checked(
 ): Required<{ [Key in keyof ChartSettingsOptions]: NonNullable<ChartSettingsOptions[Key]> }> {
   const { place = 'side', controls = true, ...rest } = options;
   const [unknown] = Object.keys(rest);
-  if (unknown !== undefined) throw new TypeError(`chartSettings: unknown option "${unknown}"`);
-  if (place !== 'side' && !isElement(place))
+  if (unknown !== undefined) {
+    throw new TypeError(`chartSettings: unknown option "${unknown}"`);
+  }
+  if (place !== 'side' && !isElement(place)) {
     throw new TypeError('chartSettings: "place" must be "side" or an element of the page');
-  if (typeof controls !== 'boolean') throw new TypeError('chartSettings: "controls" must be true or false');
+  }
+  if (typeof controls !== 'boolean') {
+    throw new TypeError('chartSettings: "controls" must be true or false');
+  }
   return { place, controls };
 }
 
@@ -98,7 +103,9 @@ export function chartSettings(
       const told = new Set<() => void>();
 
       const button = pageButton(chart, () => {
-        if (!takeOff) return show();
+        if (!takeOff) {
+          return show();
+        }
         hide();
         // In Safari the press has taken the focus from the form and has given it to nobody.
         toButton();
@@ -107,7 +114,9 @@ export function chartSettings(
       const panel = settingsPanel(() => hide());
       const sectionOf = (table: ModuleTable): Section => {
         const known = sections.get(table);
-        if (known) return known;
+        if (known) {
+          return known;
+        }
         const part = table.name === NAME ? chartPart(TABLE_FIELDS, settings, () => ({ scheme, theme }), text) : table;
         const section = settingsSection(part, chart, () => locale);
         sections.set(table, section);
@@ -117,40 +126,62 @@ export function chartSettings(
       const drawButton = () => button.show(hasButton ? LOOK : null, { open: takeOff !== undefined });
       const draw = () => {
         drawButton();
-        if (!takeOff) return;
+        if (!takeOff) {
+          return;
+        }
         panel.speak(text);
         // First what the chart itself has, wherever this module is in the list.
         const all = [...tables].sort((a, b) => Number(b.name === NAME) - Number(a.name === NAME)).map(sectionOf);
-        for (const section of all) section.show();
+        for (const section of all) {
+          section.show();
+        }
         panel.setSections(all);
       };
       const show = (focus = hasButton ? toButton : undefined) => {
-        if (takeOff) return;
+        if (takeOff) {
+          return;
+        }
         back = focus;
         markOpen(panel.element);
         takeOff = addElement(place, panel.element);
         draw();
         panel.focus();
-        for (const tell of [...told]) tell();
+        for (const tell of [...told]) {
+          tell();
+        }
       };
       const hide = () => {
-        if (!takeOff) return;
+        if (!takeOff) {
+          return;
+        }
         const off = takeOff;
         takeOff = undefined;
         // Before the form goes: then the chart would have it.
-        if (panel.hasFocus()) back?.();
+        if (panel.hasFocus()) {
+          back?.();
+        }
         off();
         drawButton();
-        for (const tell of [...told]) tell();
+        for (const tell of [...told]) {
+          tell();
+        }
       };
 
       chart.addMenu({
-        items: () => ({
-          about: 'settings',
-          items: [
-            { key: 'settings', label: text('Settings'), icon: SLIDERS, run: () => (takeOff ? panel.focus() : show()) },
-          ],
-        }),
+        items: () =>
+          hasButton
+            ? {
+                about: 'settings',
+                items: [
+                  {
+                    key: 'settings',
+                    label: text('Settings'),
+                    icon: SLIDERS,
+                    run: () => (takeOff ? panel.focus() : show()),
+                  },
+                ],
+              }
+            : null,
       });
 
       const setOver = () => setOptions(overOf(settings.now, settings.from, scheme, localZone()));

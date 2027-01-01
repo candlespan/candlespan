@@ -53,7 +53,9 @@ const percent = { labels: 'percent', day: null };
 
 test('nothing chosen, nothing compared: prices', () => {
   for (const picked of [null, 2, 'loading', 'missed'] as const) {
-    for (const chosen of [{}, { labels: undefined }]) expect(scaleInUse({ ...input, chosen, picked })).toEqual(PRICES);
+    for (const chosen of [{}, { labels: undefined }]) {
+      expect(scaleInUse({ ...input, chosen, picked })).toEqual(PRICES);
+    }
   }
 });
 

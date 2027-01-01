@@ -5,6 +5,7 @@ import { watchNarrow } from '../controls/narrow.ts';
 import { isPlace, noPlace, type ControlPlace } from '../controls/place.ts';
 import { pageOpener, type Surface } from '../controls/surface.ts';
 import { parseInterval } from '../interval.ts';
+import { switched } from '../keyed.ts';
 import { withChanges } from '../known-options.ts';
 import type { ChartModule, SettingsApi } from '../module-types.ts';
 import { settingsApi } from '../settings-api.ts';
@@ -60,11 +61,15 @@ function withOptions(current: Partial<IntervalMenuOptions>, changes: Partial<Int
     changes,
   );
   const { available, denied = {}, onDenied, favorites = FAVORITES, place = 'end', controls = true } = options;
-  if (typeof controls !== 'boolean')
+  if (typeof controls !== 'boolean') {
     throw new TypeError(`intervalMenu: "controls" must be a boolean, got ${typeof controls}`);
-  if (onDenied !== undefined && typeof onDenied !== 'function')
+  }
+  if (onDenied !== undefined && typeof onDenied !== 'function') {
     throw new TypeError(`intervalMenu: "onDenied" must be a function, got ${typeof onDenied}`);
-  if (!isPlace(place)) throw new TypeError(`intervalMenu: ${noPlace(place)}`);
+  }
+  if (!isPlace(place)) {
+    throw new TypeError(`intervalMenu: ${noPlace(place)}`);
+  }
   return {
     options,
     place: controls && place,
@@ -138,7 +143,9 @@ export function intervalMenu(
 
       const draw = () => {
         // While the list is open nothing moves, neither in it nor above it, or the next press would meet something else.
-        if (!isOpen) laidOut = settings.now.favorites;
+        if (!isOpen) {
+          laidOut = settings.now.favorites;
+        }
         const shortcuts = offered(laidOut.map(({ key }) => key));
         const here = known ? offered(known) : (current.offers ?? shortcuts);
         menu.show(content(shortcuts, here));
@@ -159,9 +166,11 @@ export function intervalMenu(
       };
 
       const pick = (key: string) => {
-        if (key === DEFAULT) settings.set({ favorites: undefined });
-        else if (!current.denied.has(key)) update({ interval: key as Interval });
-        else {
+        if (key === DEFAULT) {
+          settings.set({ favorites: undefined });
+        } else if (!current.denied.has(key)) {
+          update({ interval: key as Interval });
+        } else {
           try {
             current.options.onDenied?.(key as Interval);
           } catch (cause) {
@@ -177,13 +186,7 @@ export function intervalMenu(
           phone: true,
           stays: true,
           pick,
-          star(key) {
-            const { favorites } = settings.now;
-            const others = favorites.filter((each) => each.key !== key);
-            settings.set({
-              favorites: others.length < favorites.length ? others : [...favorites, { key: key as Interval }],
-            });
-          },
+          star: (key) => settings.set({ favorites: switched(settings.now.favorites, key as Interval) }),
           toggled(open) {
             isOpen = open;
             draw();
@@ -235,7 +238,9 @@ export function intervalMenu(
                 ? { ...changes, favorites: keys as readonly Interval[] }
                 : (changes as IntervalMenuOptions),
             );
-            if ('favorites' in changes) settings.setDefaults({ favorites: current.favorites });
+            if ('favorites' in changes) {
+              settings.setDefaults({ favorites: current.favorites });
+            }
             if (current.place !== before.place) {
               menu.close();
               takeOff();

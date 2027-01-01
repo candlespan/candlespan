@@ -67,7 +67,9 @@ function setup({
   };
   const see = (hidden: boolean, woke = false) => {
     life.hidden = hidden;
-    for (const listener of listeners) listener(woke);
+    for (const listener of listeners) {
+      listener(woke);
+    }
     return settled();
   };
   const is = () => {

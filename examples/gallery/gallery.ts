@@ -33,8 +33,9 @@ const examples = NAMES.map((name) => {
   };
 });
 
-for (const { name, title } of examples)
+for (const { name, title } of examples) {
   nav.append(Object.assign(document.createElement('a'), { href: `#${name}`, textContent: title }));
+}
 
 function showCode(path: string | undefined): void {
   const parts = path === undefined ? [] : [...pieces(files[path]!, path.endsWith('.html'))];
@@ -67,7 +68,9 @@ function addTab(text: string, path?: string): HTMLButtonElement {
 
 function show(): void {
   const example = examples.find(({ name }) => location.hash === `#${name}`) ?? examples[0]!;
-  for (const link of nav.querySelectorAll('a')) link.toggleAttribute('aria-current', link.hash === `#${example.name}`);
+  for (const link of nav.querySelectorAll('a')) {
+    link.toggleAttribute('aria-current', link.hash === `#${example.name}`);
+  }
   document.title = `${example.title} · Candlespan examples`;
   element('title').textContent = example.title;
   element('about').textContent = example.about;
@@ -76,12 +79,16 @@ function show(): void {
   frame.contentWindow!.location.replace(new URL(`./${example.name}/index.html`, location.href));
   tabs.replaceChildren();
   select(addTab('Example'));
-  for (const path of example.paths) addTab(path.split('/').at(-1)!, path);
+  for (const path of example.paths) {
+    addTab(path.split('/').at(-1)!, path);
+  }
 }
 
 tabs.addEventListener('keydown', (event) => {
   const step = { ArrowRight: 1, ArrowLeft: -1 }[(event as KeyboardEvent).key];
-  if (!step) return;
+  if (!step) {
+    return;
+  }
   const all = [...tabs.children] as HTMLButtonElement[];
   const next = all.at((all.indexOf(document.activeElement as HTMLButtonElement) + step) % all.length)!;
   next.click();

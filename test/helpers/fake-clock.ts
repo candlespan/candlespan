@@ -28,7 +28,9 @@ export class FakeClock implements Clock {
     for (;;) {
       // The sort is stable: of two at the same time the one that was set first.
       const next = this.timers.filter(({ at }) => at <= end).sort((a, b) => a.at - b.at)[0];
-      if (!next) break;
+      if (!next) {
+        break;
+      }
       this.timers = this.timers.filter((each) => each !== next);
       this.time = next.at;
       next.run();

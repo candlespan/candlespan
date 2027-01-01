@@ -33,7 +33,9 @@ describe('what a run gets, and when', () => {
       [10, 11, 12, 13],
       [undefined, undefined, undefined, true],
     ]);
-    for (const i of [0, 1, 2]) expect(request.bars[i]).toBe(bars[i]);
+    for (const i of [0, 1, 2]) {
+      expect(request.bars[i]).toBe(bars[i]);
+    }
     expect([request.bars, ...request.bars].every(Object.isFrozen)).toBe(true);
     await answer();
     for (let i = 0; i < 20; i++) {

@@ -16,11 +16,15 @@ export function lastOf<Part>(
   return (value) => {
     start = start === null ? one(value) : both(start, one(value));
     const place = block.push(value) - 1;
-    if (place < length - 1) return isFirst ? null : both(ends[place + 1]!, start);
+    if (place < length - 1) {
+      return isFirst ? null : both(ends[place + 1]!, start);
+    }
     const whole = start;
     ends = Array<Part>(length);
     let end = (ends[place] = one(value));
-    for (let i = place - 1; i > 0; i--) ends[i] = end = both(one(block[i]!), end);
+    for (let i = place - 1; i > 0; i--) {
+      ends[i] = end = both(one(block[i]!), end);
+    }
     block = [];
     start = null;
     isFirst = false;

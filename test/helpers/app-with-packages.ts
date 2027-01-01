@@ -6,8 +6,9 @@ import { nameOf, packages } from '../../build/packages.ts';
 /** Ours as they were built, without npm. */
 export function copyPackages(app: string): void {
   for (const { name, folder } of packages) {
-    for (const part of ['dist', 'package.json'])
+    for (const part of ['dist', 'package.json']) {
       cpSync(join(folder, part), join(app, 'node_modules', name, part), { recursive: true });
+    }
   }
 }
 

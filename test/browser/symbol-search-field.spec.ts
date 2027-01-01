@@ -57,7 +57,9 @@ test('a field that kept the focus: the next press selects the name again, the on
   await press();
   await page.keyboard.type('y');
   await expect(field(page)).toHaveValue('y');
-  for (const key of ['Escape', 'Escape']) await page.keyboard.press(key);
+  for (const key of ['Escape', 'Escape']) {
+    await page.keyboard.press(key);
+  }
   const selected = () => field(page).evaluate((input: HTMLInputElement) => input.selectionEnd! - input.selectionStart!);
   await press();
   expect(await selected()).toBe(4);
@@ -72,11 +74,15 @@ test('the name that the field shows can be searched: pasted, typed and composed 
   await expect.poll(() => asked(page)).toEqual(['F']);
   await answer(page, 0, [{ symbol: 'NYSE:F' }, { symbol: 'XETRA:F' }]);
   await expect(matches(page)).toHaveCount(2);
-  for (const key of ['Escape', 'Escape']) await page.keyboard.press(key);
+  for (const key of ['Escape', 'Escape']) {
+    await page.keyboard.press(key);
+  }
   // In one go, as a paste does it.
   await page.keyboard.insertText('F');
   await expect.poll(() => asked(page)).toEqual(['F-', 'F']);
-  for (const key of ['Escape', 'Escape']) await page.keyboard.press(key);
+  for (const key of ['Escape', 'Escape']) {
+    await page.keyboard.press(key);
+  }
   await field(page).evaluate((input) => {
     input.dispatchEvent(new CompositionEvent('compositionstart'));
     input.dispatchEvent(new InputEvent('input', { inputType: 'insertCompositionText', isComposing: true, data: 'F' }));
@@ -274,7 +280,9 @@ test('nothing listens to the page any more when the module has left', async ({ p
     Object.assign(window, { signals });
     const { addEventListener } = document;
     document.addEventListener = (type: string, listener: EventListener, options?: AddEventListenerOptions) => {
-      if (type === 'pointerdown' && options?.signal) signals.push(options.signal);
+      if (type === 'pointerdown' && options?.signal) {
+        signals.push(options.signal);
+      }
       addEventListener.call(document, type, listener, options);
     };
   });

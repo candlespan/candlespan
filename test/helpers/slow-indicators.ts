@@ -9,7 +9,9 @@ export function slowSma(prices: number[], n: number): number[] {
       continue;
     }
     let sum = 0;
-    for (let back = 0; back < n; back++) sum += prices[bar - back]!;
+    for (let back = 0; back < n; back++) {
+      sum += prices[bar - back]!;
+    }
     out.push(sum / n);
   }
   return out;
@@ -26,12 +28,17 @@ export function slowEma(prices: number[], n: number): number[] {
       continue;
     }
     seen.push(price);
-    if (seen.length < n) out.push(NaN);
-    else if (seen.length === n) {
+    if (seen.length < n) {
+      out.push(NaN);
+    } else if (seen.length === n) {
       let sum = 0;
-      for (const each of seen) sum += each;
+      for (const each of seen) {
+        sum += each;
+      }
       out.push(sum / n);
-    } else out.push(price * weight + out[out.length - 1]! * (1 - weight));
+    } else {
+      out.push(price * weight + out[out.length - 1]! * (1 - weight));
+    }
   }
   return out;
 }
@@ -56,10 +63,15 @@ export function slowRsi(prices: number[], n: number): number[] {
       up = (up * (n - 1) + rise) / n;
       down = (down * (n - 1) + fall) / n;
     }
-    if (bar < n) out.push(NaN);
-    else if (up === 0 && down === 0) out.push(50);
-    else if (down === 0) out.push(100);
-    else out.push(100 - 100 / (1 + up / down));
+    if (bar < n) {
+      out.push(NaN);
+    } else if (up === 0 && down === 0) {
+      out.push(50);
+    } else if (down === 0) {
+      out.push(100);
+    } else {
+      out.push(100 - 100 / (1 + up / down));
+    }
   }
   return out;
 }
@@ -68,9 +80,13 @@ export function slowMacd(prices: number[], fast: number, slow: number, signal: n
   const quick = slowEma(prices, fast);
   const lazy = slowEma(prices, slow);
   const line: number[] = [];
-  for (let bar = 0; bar < prices.length; bar++) line.push(quick[bar]! - lazy[bar]!);
+  for (let bar = 0; bar < prices.length; bar++) {
+    line.push(quick[bar]! - lazy[bar]!);
+  }
   const smooth = slowEma(line, signal);
   const columns: number[] = [];
-  for (let bar = 0; bar < prices.length; bar++) columns.push(line[bar]! - smooth[bar]!);
+  for (let bar = 0; bar < prices.length; bar++) {
+    columns.push(line[bar]! - smooth[bar]!);
+  }
   return { macd: line, signal: smooth, histogram: columns };
 }

@@ -34,7 +34,9 @@ export function browserHere(before?: LayoutsHere['before']) {
     const texts: TextsHere = {
       read: (name) => own.get(name) ?? last.get(name) ?? null,
       write(name, text) {
-        for (const map of [own, last]) put(map, name, text);
+        for (const map of [own, last]) {
+          put(map, name, text);
+        }
       },
     };
     return {
@@ -42,9 +44,15 @@ export function browserHere(before?: LayoutsHere['before']) {
         names: () => [...all.keys()],
         read: (name) => all.get(name) ?? null,
         write(name, text) {
-          if (on.isFull || !isTaken(name, text)) throw new DOMException('full', 'QuotaExceededError');
+          if (on.isFull || !isTaken(name, text)) {
+            throw new DOMException('full', 'QuotaExceededError');
+          }
           put(all, name, text);
-          for (const each of tabs) if (each !== hears) each();
+          for (const each of tabs) {
+            if (each !== hears) {
+              each();
+            }
+          }
         },
         watch(changed) {
           hears = changed;
@@ -65,7 +73,9 @@ export function pageOf(here: LayoutsHere, clock = { now: 0 }, storage?: LayoutSt
   const store = new Layouts(
     here,
     (error) => {
-      if (!storage) throw error;
+      if (!storage) {
+        throw error;
+      }
       errors.push(error);
     },
     () => clock.now,
@@ -135,7 +145,9 @@ export function layoutServer(now: () => number = () => 1) {
     async save(changes: readonly LayoutChange[]) {
       const sent = copy(changes);
       await on.wait();
-      if (on.loses === 'request') lost();
+      if (on.loses === 'request') {
+        lost();
+      }
       on.saves++;
       const answers = copy(applyLayouts({ rows, earlier }, sent, now()));
       return on.loses ? lost() : answers;
@@ -157,9 +169,10 @@ export function device(
   server: ReturnType<typeof layoutServer>,
   browser = browserHere(),
   storage: LayoutStorage = server.storage,
+  now = 1,
 ) {
   const timers = new FakeClock();
-  const page = pageOf(browser.tab(), { now: 1 }, storage, timers);
+  const page = pageOf(browser.tab(), { now }, storage, timers);
   return {
     ...page,
     /** Step by step: what is asked is answered long before its time is over. */

@@ -12,8 +12,14 @@ const BEFORE = 'before';
 const NOTHING = { version: 1, settings: {} };
 
 type ToStore = Omit<Row, 'id' | 'rev'> & { readonly id?: string; readonly rev?: number | undefined };
-/** The id is in the name already. */
-const textOf = ({ id: _, ...row }: ToStore) => JSON.stringify(row);
+/**
+ * The id is in the name already. What `settled` makes with 0 as the number has its time as `on`, and no number: so a row without one can get it in
+ * a full browser, where it finds no room if it gets longer. A change stays as a tab of an older version can read it, which would lose it otherwise.
+ */
+const textOf = ({ id: _, ...row }: ToStore) => {
+  const { at, rev, ...rest } = row;
+  return JSON.stringify(rev === 0 && !isUnsent(row) ? { ...rest, on: at } : { ...rest, at, rev });
+};
 
 function rowIn(id: string, text: string | null): Row | null {
   const stored = parsed(text) as Partial<Row> | null;
@@ -49,13 +55,35 @@ const lighterTexts = LIGHTER.map((lighter) => (name: string, text: string) => {
   return less === row ? text : textOf(less!);
 });
 
+/** As `textOf` had it. */
+const withNumber = (stored: unknown) => {
+  if (!isObject<{ on?: number }>(stored) || !('on' in stored)) {
+    return stored;
+  }
+  const { on, ...row } = stored;
+  return { ...row, at: on, rev: 0 };
+};
+
 const parsed = (text: string | null): unknown => {
   try {
-    return text === null ? null : JSON.parse(text);
+    return text === null ? null : withNumber(JSON.parse(text));
   } catch {
     return null;
   }
 };
+
+/**
+ * An old row of a full browser, when the storage has something later that finds no room. It must not count over that after a reload, so it is no
+ * change any more. One that the storage has never answered gets 0 as its number, which is before all that the storage gives.
+ */
+function settled(id: string, text: string): string {
+  const row = rowIn(id, text);
+  if (!row || !isUnsent(row)) {
+    return text;
+  }
+  const { value, at, rev = 0, isGiven } = row;
+  return textOf({ value, at, rev, isGiven });
+}
 
 /** Keeps in the page what the browser does not take, and tries it again with each write. */
 class Texts implements TextsHere {
@@ -109,6 +137,19 @@ class Texts implements TextsHere {
       if (this.store(each, this.read(each))) {
         this.missing.delete(each);
       }
+    }
+  }
+
+  /** Puts something smaller below a text that waits for room. */
+  putBelow(name: string, smaller: (stored: string) => string): void {
+    const waiting = this.missing.get(name);
+    const stored = this.stored(name);
+    if (!waiting || stored === null) {
+      return;
+    }
+    const text = smaller(stored);
+    if (text !== stored && this.takes(name, text)) {
+      this.missing.set(name, { text: waiting.text, base: text });
     }
   }
 
@@ -429,6 +470,9 @@ export class LayoutBook {
 
   private write(id: string, row: ToStore): void {
     this.texts.write(ROW + id, textOf(row));
+    if (!isUnsent(row)) {
+      this.texts.putBelow(ROW + id, (stored) => settled(id, stored));
+    }
     this.storeFirst();
   }
 

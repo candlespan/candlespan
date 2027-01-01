@@ -1,7 +1,8 @@
 # Candlespan
 
 An open source stock chart library for trading platforms: live candlestick and
-financial charts in TypeScript, drawn with WebGL, for any web page, for React, Vue, Svelte and Angular.
+financial charts in TypeScript, for any web page, for React, Vue, Svelte and Angular. They are drawn with WebGL, and
+[on a 2D canvas](#browsers) by themselves where a browser has none.
 
 **[candlespan.com](https://candlespan.com/)** · [Documentation](https://candlespan.com/docs/) · [Examples](https://candlespan.com/examples/) · [API](https://candlespan.com/api/)
 

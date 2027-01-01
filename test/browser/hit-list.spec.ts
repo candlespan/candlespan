@@ -98,7 +98,8 @@ test.describe('with a finger', () => {
     // Both taps come at once for the list, however long its frame takes. Before that frame the second one would be beside it, on the chart.
     await pressAtClock(page, await page.evaluate(() => performance.now()));
     await tap(touch, 200, y);
-    await expect(items(page).first()).toBeFocused();
+    // On its first item. Or on the list itself: when its frame is quick, the click that a browser makes of the tap comes down on its background.
+    await expect.poll(() => list(page).evaluate((menu) => menu.contains(document.activeElement))).toBe(true);
     await tap(touch, 200, y + 40);
     await nextFrame(page);
     await expect(items(page)).toHaveCount(2);

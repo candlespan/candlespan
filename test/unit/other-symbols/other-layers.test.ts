@@ -335,6 +335,20 @@ test('in the main pane the name stands beside the tag, a long one is cut', async
   expect(text.mock.calls.map(([, , name]) => name)).toEqual(['AAPL', 'EXCHANGE:SP…']);
 });
 
+test('a value outside of the pane has no name there, as it has no tag', async () => {
+  const { add, layout } = await setup();
+  const [guarded] = [add(), add()];
+  guarded!.update!(data);
+  const [frame] = layout().frames;
+  const named = (y: number) => {
+    const text = vi.fn();
+    guarded!.draw({ axisLabel() {}, text } as unknown as Painter, { ...frame!, y: () => y });
+    return text.mock.calls.map(([, at]) => at);
+  };
+  const { height } = frame!;
+  expect([-1, 0, height, height + 1].map(named)).toEqual([[], [9], [height - 9], []]);
+});
+
 test('two tags at one price stand below each other, and the next frame counts anew', async () => {
   const { add, layout } = await setup();
   const both = [add(), add()];

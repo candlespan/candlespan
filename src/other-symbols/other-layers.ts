@@ -134,10 +134,11 @@ class OtherLayer implements Layer, OtherPrices {
     const text = this.all.percentOf(this, tag.value) ?? this.symbol.format(tag.price);
     const place = this.all.placeOf(this, tag.value, frame);
     const { background, text: color } = frame.theme;
-    // As the tag, which stays inside of the pane.
-    const y = Math.max(HALF, Math.min(frame.height - HALF, frame.y(place)));
+    const wanted = frame.y(place);
+    // As the tag, which stays inside of the pane, and is not there for a value outside of it.
+    const y = Math.max(HALF, Math.min(frame.height - HALF, wanted));
     const name = this.all.nameFor(this);
-    if (name) {
+    if (name && wanted >= 0 && wanted <= frame.height) {
       painter.text(frame.width - NAME_GAP, y, name, { color, align: 'right', background });
     }
     painter.axisLabel(place, text, this.symbol.live ? this.prices.color! : this.all.chart.staleColor);

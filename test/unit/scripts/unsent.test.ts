@@ -119,6 +119,20 @@ test('an example that nobody has changed is not kept, and a changed one is', asy
   expect([texts(), tabs.held.size, writing.unsaved[id]?.source]).toEqual([[], 0, 'example']);
 });
 
+test('once it is saved, the text of the example is a change like another', async () => {
+  const { page, texts } = browser();
+  const { writing } = await page();
+  const id = writing.create('let a', true);
+  writing.write(id, 'let b');
+  const saved = writing.save(id, trial);
+  writing.write(id, 'let a'); // while it is saved
+  expect(await saved).toMatchObject({ type: 'saved' });
+  expect(texts()).toMatchObject([{ source: 'let a' }]);
+  writing.write(id, 'let c');
+  writing.write(id, 'let a');
+  expect(texts()).toMatchObject([{ source: 'let a' }]);
+});
+
 test('two tabs had a text of one script: the second one is a script of its own', async () => {
   const { page, texts } = browser({ list: [one] });
   const tabs = [await page(), await page(), await page()];

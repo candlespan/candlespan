@@ -28,6 +28,9 @@ export function show(boxes: HTMLElement[], datafeed: Datafeed, user: { id: strin
 
 `layouts` takes the place of `saved` and `onSave`: leave both out. It works with one chart too.
 
+Give the module itself, as above, and not a function that [loads it later](modules.md#load-it-later): the layout is opened
+when the module is there, and takes back what the trader has changed on the chart until then.
+
 ## What a layout has
 
 - All [settings of the modules](modules.md#settings-of-a-trader) of each chart: indicators, chart type, scale, volume, links.

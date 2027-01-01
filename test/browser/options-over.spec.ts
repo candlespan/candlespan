@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import type { ModuleChart, ModuleEntry, OptionsOver } from '../../src/module-types.ts';
 import type { Theme } from '../../src/types.ts';
 import { colored, mount, nextFrame, open, recordTexts } from './chart-setup.ts';
-import { errors, rows } from './modules-setup.ts';
+import { errors, picture, rows } from './modules-setup.ts';
 import type { MountOptions } from './page.ts';
 
 declare global {
@@ -35,9 +35,6 @@ async function setOver(page: Page, over: OptionsOver | null): Promise<void> {
   await page.evaluate((over) => window.over.setOptions(over), over);
   await nextFrame(page);
 }
-
-const picture = (page: Page) =>
-  page.evaluate(() => (['base', 'overlay'] as const).map((layer) => window.chart.canvas(layer).toDataURL()));
 
 const spokenNotes = (page: Page, word: string) =>
   rows(page).then((texts) => texts.filter((text) => text === word).length);

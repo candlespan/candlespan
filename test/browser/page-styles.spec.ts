@@ -160,7 +160,7 @@ async function look(page: Page, css: string) {
   await expectCandles(page);
   await page.evaluate(() => window.chart.feed.disconnect());
   await control(page, 'setCrosshair', { x: 100, y: 200 });
-  return page.evaluate(() => {
+  return page.evaluate(async () => {
     const { box, canvas } = window.chart;
     const origin = box.getBoundingClientRect();
     const seen = [...box.querySelectorAll('*')].filter((part) => part.getClientRects().length);
@@ -169,7 +169,7 @@ async function look(page: Page, css: string) {
       const place = [left - origin.left, top - origin.top, width, height].map(Math.round);
       return `${part.tagName} ${part.children.length ? '' : part.textContent} ${place}`;
     });
-    return { places, axes: canvas('overlay').toDataURL() };
+    return { places, axes: await window.harness.pixelsOf(canvas('overlay')) };
   });
 }
 
@@ -184,7 +184,7 @@ for (const css of [
     const styled = await look(page, css);
     expect(usual.places.length).toBeGreaterThan(20);
     expect(styled.places).toEqual(usual.places);
-    expect(styled.axes === usual.axes).toBe(true);
+    expect(styled.axes).toBe(usual.axes);
   });
 }
 

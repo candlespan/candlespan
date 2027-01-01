@@ -74,4 +74,4 @@ export const rows = (page: Page) =>
 
 /** Both canvases as one text. */
 export const picture = (page: Page) =>
-  page.evaluate(() => window.chart.canvas('base').toDataURL() + window.chart.canvas('overlay').toDataURL());
+  page.evaluate(() => window.harness.pixelsOf(window.chart.canvas('base'), window.chart.canvas('overlay')));

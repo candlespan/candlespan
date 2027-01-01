@@ -154,6 +154,17 @@ function painted(canvas: HTMLCanvasElement): number {
   return found;
 }
 
+/** The same text for the same pixels. A PNG is no measure for that: Firefox writes an id into it, which changes when it was idle for three minutes. */
+async function pixelsOf(...canvases: HTMLCanvasElement[]): Promise<string> {
+  // All of them at once, before anything is drawn again.
+  const all = canvases.map((canvas) => {
+    const { width, height } = canvas;
+    return width && height ? canvas.getContext('2d')!.getImageData(0, 0, width, height).data : new Uint8ClampedArray();
+  });
+  const digests = await Promise.all(all.map((pixels) => crypto.subtle.digest('SHA-256', pixels)));
+  return digests.map((digest, i) => `${canvases[i]!.width} ${new Uint8Array(digest).join(' ')}`).join();
+}
+
 /** How many pixels of the canvas have exactly this color. */
 function count(canvas: HTMLCanvasElement, hex: string): number {
   if (!canvas.width || !canvas.height) {
@@ -329,6 +340,7 @@ const harness = {
   pixel,
   count,
   painted,
+  pixelsOf,
   mount,
   panesModule,
   blocks,

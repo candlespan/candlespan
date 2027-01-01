@@ -41,6 +41,8 @@ export function layoutsMenu(
   const openerOf = pageOpener(chart);
   let state!: ChartState;
   let next: { close(): void } | undefined; // what an item of the list has opened
+  let asked: object | null = null; // the last question for earlier versions, until the trader does something else
+  const isOpen = () => button.isOpen || next !== undefined;
   const nameOf = ({ name }: Pick<LayoutInList, 'name'>) => name ?? text('My layout');
   const openOne = () => store.state.layouts.find(({ id }) => id === store.state.open);
   const written = (time: number, isLong = false) => {
@@ -191,6 +193,7 @@ export function layoutsMenu(
 
   const run = (action: Action, at: MenuOpener) => {
     const open = openOne();
+    asked = null;
     if (action === 'undo') {
       store.undo();
     } else if (action === 'copy') {
@@ -204,7 +207,13 @@ export function layoutsMenu(
     } else if (action === 'always') {
       store.setAlways(open.id, open.always === null ? state.symbol : null);
     } else if (action === 'earlier') {
-      store.earlier(open.id).then((all) => showEarlier(open.id, all, at), reportError);
+      const mine = (asked = {});
+      store.earlier(open.id).then((all) => {
+        // A server can take its time, and the trader can have gone on meanwhile.
+        if (mine === asked && !isOpen() && openOne()?.id === open.id) {
+          showEarlier(open.id, all, at);
+        }
+      }, reportError);
     } else {
       store.remove(open.id);
       removed();
@@ -229,13 +238,14 @@ export function layoutsMenu(
   return {
     element: button.element,
     get isOpen() {
-      return button.isOpen || next !== undefined;
+      return isOpen();
     },
     open(at) {
       next?.close();
       button.open(openerOf(at, button.opener));
     },
     close() {
+      asked = null;
       button.close();
       next?.close();
     },
@@ -244,6 +254,7 @@ export function layoutsMenu(
       button.show(content());
     },
     destroy() {
+      asked = null;
       button.destroy();
       next?.close();
     },

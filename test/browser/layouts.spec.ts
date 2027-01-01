@@ -123,6 +123,37 @@ test('a name that is missing or taken is not stored, and "Back" leads out of the
   await expect(page.getByRole('menuitemradio')).toHaveCount(1);
 });
 
+test('earlier versions that come late do not open over another layout or a field', async ({ page }) => {
+  await visit(page);
+  await setHeight(page, 0.4);
+  await named(page, 'New layout from this one', 'Scalping');
+  await page.evaluate(() => {
+    const { layoutStore } = window;
+    const earlier = layoutStore.earlier.bind(layoutStore);
+    layoutStore.earlier = (id) =>
+      new Promise((resolve) => Object.assign(window, { answer: () => resolve(earlier(id)) }));
+  });
+  const answer = async () => {
+    await page.evaluate(() => (window as unknown as { answer(): void }).answer());
+    await nextFrame(page);
+  };
+  await pick(page, 'Earlier versions');
+  await pick(page, 'My layout');
+  await answer();
+  await expect(page.getByRole('menu')).toHaveCount(0);
+
+  await pick(page, 'Earlier versions');
+  await pick(page, 'Rename');
+  await answer();
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(page.getByRole('dialog').getByRole('textbox')).toBeFocused();
+  await page.keyboard.press('Escape');
+
+  await pick(page, 'Earlier versions');
+  await answer();
+  await expect(page.getByRole('menu')).toContainText('There is none yet');
+});
+
 test('two tabs: a new layout is in the list of the other one, and changes of both stay', async ({ page, context }) => {
   await visit(page);
   await setHeight(page, 0.4);

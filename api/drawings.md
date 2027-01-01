@@ -345,6 +345,35 @@ export const channel: DrawingTool<"channel", {
     readonly default: 'none';
   };
 }, 3, undefined>;
+export const curve: DrawingTool<"curve", {
+  readonly color: {
+    readonly type: 'color';
+    readonly label: 'Color';
+    readonly default: '#8b5cf6';
+  };
+  readonly width: {
+    readonly type: 'integer';
+    readonly label: 'Line width';
+    readonly default: 2;
+    readonly min: 1;
+    readonly max: 10;
+    readonly unit: 'px';
+  };
+  readonly style: {
+    readonly type: 'choice';
+    readonly label: 'Line style';
+    readonly options: readonly ['solid', 'dashed'];
+    readonly labels: {
+      readonly solid: 'Solid';
+      readonly dashed: 'Dashed';
+    };
+    readonly icons: {
+      readonly solid: 'M3 12h18';
+      readonly dashed: 'M3 12h4M10 12h4M17 12h4';
+    };
+    readonly default: 'solid';
+  };
+}, 3, undefined>;
 export const cyclicLines: DrawingTool<"cyclic-lines", {
   readonly color: {
     readonly type: 'color';
@@ -469,6 +498,34 @@ export const fibonacci: DrawingTool<"fibonacci", {
     readonly default: "0 0.236 0.382 0.5 0.618 0.786 1";
   };
 }, 2, undefined>;
+export const fibonacciChannel: DrawingTool<"fibonacci-channel", {
+  readonly color: {
+    readonly type: 'color';
+    readonly label: 'Color';
+    readonly default: '#8b5cf6';
+  };
+  readonly extend: {
+    readonly type: 'choice';
+    readonly label: 'Extend';
+    readonly options: readonly ['none', 'right', 'both'];
+    readonly labels: {
+      readonly none: 'Not extended';
+      readonly right: 'Right';
+      readonly both: 'Both sides';
+    };
+    readonly icons: {
+      readonly none: 'M6.5 12h11M2.5 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17.5 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0';
+      readonly right: 'M6.5 12H21M17 8l4 4-4 4M2.5 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0';
+      readonly both: 'M3 12h18M17 8l4 4-4 4M7 8l-4 4 4 4';
+    };
+    readonly default: 'none';
+  };
+  readonly levels: {
+    readonly type: "numbers";
+    readonly label: "Levels";
+    readonly default: "0 0.236 0.382 0.5 0.618 0.786 1 1.618";
+  };
+}, 3, undefined>;
 export const fibonacciExtension: DrawingTool<"fibonacci-extension", {
   readonly color: {
     readonly type: 'color';
@@ -497,6 +554,18 @@ export const fibonacciExtension: DrawingTool<"fibonacci-extension", {
     readonly default: "0 0.618 1 1.272 1.618 2.618";
   };
 }, 3, undefined>;
+export const fibonacciFan: DrawingTool<"fibonacci-fan", {
+  readonly color: {
+    readonly type: 'color';
+    readonly label: 'Color';
+    readonly default: '#8b5cf6';
+  };
+  readonly levels: {
+    readonly type: "numbers";
+    readonly label: "Levels";
+    readonly default: "0.236 0.382 0.5 0.618 0.786";
+  };
+}, 2, undefined>;
 export const fibonacciTimeZones: DrawingTool<"fibonacci-time-zones", {
   readonly color: {
     readonly type: 'color';

@@ -12,12 +12,15 @@ import {
   callout,
   channel,
   cyclicLines,
+  curve,
   drawings,
   ellipse,
   elliottCorrection,
   elliottImpulse,
   fibonacci,
+  fibonacciChannel,
   fibonacciExtension,
+  fibonacciFan,
   fibonacciTimeZones,
   headAndShoulders,
   horizontalLine,
@@ -63,6 +66,8 @@ export function show(container: HTMLElement, datafeed: Datafeed) {
           cyclicLines,
           fibonacci,
           fibonacciExtension,
+          fibonacciChannel,
+          fibonacciFan,
           fibonacciTimeZones,
           pitchfork,
           rectangle,
@@ -70,6 +75,7 @@ export function show(container: HTMLElement, datafeed: Datafeed) {
           ellipse,
           timeRange,
           path,
+          curve,
           brush,
           xabcd,
           headAndShoulders,
@@ -109,9 +115,12 @@ A bar with the tools stands left of the chart. Your page loads only the tools th
 | `ellipse`            | In the box between two corners. The curve goes through the middle of each side, and it can be taken at all four corners.                                                                                                                                       |
 | `timeRange`          | All prices between two moments, such as a session or the hours around some news.                                                                                                                                                                               |
 | `path`               | A line from point to point, from 2 up to 100 of them. A double click or the button "Finish" ends it.                                                                                                                                                           |
+| `curve`              | A bent line between the first two points. The third one is its middle.                                                                                                                                                                                         |
 | `brush`              | A line by hand, in one drag, with a mouse or a finger. It stands where it was drawn, also between two bars, without the magnet.                                                                                                                                |
 | `fibonacci`          | How far a move has gone back: 0, 0.236, 0.382, 0.5, 0.618, 0.786 and 1, or levels of the trader's own, each with its price. Draw it from where the move began to where it ended.                                                                               |
 | `fibonacciExtension` | How far the next move could go. The first two points are a move, and the third one is where the way back ended: 0, 0.618, 1, 1.272, 1.618 and 2.618 of the move from there, or levels of the trader's own.                                                     |
+| `fibonacciChannel`   | Lines beside the one between the first two points, at 0, 0.236, 0.382, 0.5, 0.618, 0.786, 1 and 1.618 of the way to the third one, or at levels of the trader's own.                                                                                           |
+| `fibonacciFan`       | Lines from where a move began, through 0.236, 0.382, 0.5, 0.618 and 0.786 of its way back at the time when it ended, or through levels of the trader's own.                                                                                                    |
 | `fibonacciTimeZones` | Vertical lines at 0, 1, 2, 3, 5, 8, 13 and so on up to 144, or at numbers of the trader's own. The first point is 0, and the second one is 1.                                                                                                                  |
 | `pitchfork`          | A line from the first point through the middle between the other two, and one beside it through each of these. They go on beyond the picture.                                                                                                                  |
 | `longPosition`       | A trade that is planned: the entry, the target and the stop. It has the change in percent to both, unless the entry is 0 or less, and the reward for a risk of 1. The ratio is left out unless the target and the stop are on their own sides of the entry.    |

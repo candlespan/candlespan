@@ -27,6 +27,7 @@ function shapes(
     format,
     text,
     percent,
+    number,
   }: ToDraw<typeof PLAN.inputs, 3>,
   side: 1 | -1,
 ): readonly Shape[] {
@@ -59,7 +60,7 @@ function shapes(
     ...(reward > 0 && risk > 0
       ? [
           {
-            text: text('Risk/reward 1:{ratio}', { ratio: (reward / risk).toFixed(2) }),
+            text: text('Risk/reward 1:{ratio}', { ratio: number(reward / risk, 2) }),
             at: [middle, top],
             align: 'center',
             color: inputs.target,

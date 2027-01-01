@@ -204,7 +204,8 @@ test('a price that stands still has no slope and no deviation, also a very large
     height: 300,
   } as const;
   const inputs = { color: '#000000', width: 2, style: 'solid', extend: 'none', deviations: '2' } as const;
-  const shapes = regressionChannel.shapes({ ...input, inputs, text: String, format: String, percent: String });
+  const words = { text: String, format: String, percent: String, number: String };
+  const shapes = regressionChannel.shapes({ ...input, inputs, ...words });
   expect(shapes.flatMap((shape) => ('line' in shape ? [shape.line] : []))).toEqual(
     Array(3).fill([
       [0, price],

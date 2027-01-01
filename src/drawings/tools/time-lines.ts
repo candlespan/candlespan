@@ -18,7 +18,7 @@ export const fibonacciTimeZones = /* @__PURE__ */ defineDrawing({
   price: 'none',
   endless: true,
   inputs: { color: COLOR, levels: { type: 'numbers', label: 'Levels', default: '0 1 2 3 5 8 13 21 34 55 89 144' } },
-  shapes({ points: [[start], [end]], inputs: { color, levels }, height }) {
+  shapes({ points: [[start], [end]], inputs: { color, levels }, height, number }) {
     // Before there is a second point, or on a longer interval where both are in one bar, all of them stand there.
     if (start === end) {
       return [{ line: upright(start, height), color }];
@@ -27,7 +27,7 @@ export const fibonacciTimeZones = /* @__PURE__ */ defineDrawing({
       const x = start + level * (end - start);
       return [
         { line: upright(x, height), color },
-        { text: String(level), at: [x + 4, height - 12], color },
+        { text: number(level), at: [x + 4, height - 12], color },
       ] as const;
     });
   },

@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import type { Drawn } from '../../src/chart/pane-frame.ts';
 import type { DrawingsApi } from '../../src/drawings.ts';
 import { nextFrame } from './chart-setup.ts';
-import { bar, button, fromMenu, lines, mountDrawings } from './drawings-setup.ts';
+import { bar, button, fromMenu, inputs, lines, mountDrawings } from './drawings-setup.ts';
 import { at, drag } from './input-setup.ts';
 import { errors } from './modules-setup.ts';
 import type { MountOptions } from './page.ts';
@@ -339,5 +339,25 @@ test('after a split the line stays and says that prices have changed, until "Kee
   await expect(bar(page).getByRole('button', { name: 'More' })).toBeFocused();
   await expect(listed).not.toContainText('Prices have changed');
   expect(await prices()).toEqual(before);
+  expect(await errors(page)).toEqual([]);
+});
+
+test('levels stand in the form with the comma of the language, and are stored with a point', async ({ page }) => {
+  await mountDrawings(page, {}, true);
+  await page.evaluate(() => {
+    const { drawings, drawingTools, language, generateBars } = window.harness;
+    window.chart.chart.update({ modules: [drawings({ available: drawingTools }), language({ locale: 'de' })] });
+    const { drawings: api } = window.chart.chart.modules as unknown as { drawings: DrawingsApi };
+    const bars = generateBars(120, { step: 86_400_000 });
+    const points = [100, 110].map((i) => ({ time: bars[i]!.time, price: bars[i]!.close, interval: '1D' as const }));
+    api.select(api.add({ tool: 'fibonacci', points }).key);
+  });
+  await fromMenu(page, 'Settings');
+  const levels = form(page).getByLabel('Levels');
+  await expect(levels).toHaveValue('0 0,236 0,382 0,5 0,618 0,786 1');
+  await levels.fill('0 0,5 1.618');
+  await levels.press('Enter');
+  await expect(levels).toHaveValue('0 0,5 1,618');
+  expect(await inputs(page)).toMatchObject({ levels: '0 0.5 1.618' });
   expect(await errors(page)).toEqual([]);
 });

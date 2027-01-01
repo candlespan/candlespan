@@ -44,7 +44,7 @@ export const fibonacciChannel = /* @__PURE__ */ defineDrawing({
     extend: EXTEND,
     levels: { type: 'numbers', label: 'Levels', default: '0 0.236 0.382 0.5 0.618 0.786 1 1.618' },
   },
-  shapes({ points: [a, b, c], inputs: { color, extend: wanted, levels } }) {
+  shapes({ points: [a, b, c], inputs: { color, extend: wanted, levels }, number }) {
     const isUpright = a[0] === b[0];
     const extend = isUpright || wanted === 'none' ? undefined : wanted;
     const [dx, dy] = besideOf(a, b, c);
@@ -63,7 +63,7 @@ export const fibonacciChannel = /* @__PURE__ */ defineDrawing({
       const at: Px = isUpright ? [from[0] + 4, Math.min(a[1], b[1])] : [left, onLine(from, to, left) - 9];
       return [
         { line: [from, to], extend, color } as const,
-        ...(isSeen ? [{ text: String(level), at, color } as const] : []),
+        ...(isSeen ? [{ text: number(level), at, color } as const] : []),
       ];
     });
   },

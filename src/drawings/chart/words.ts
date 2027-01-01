@@ -9,13 +9,15 @@ export interface Words extends Pick<ModuleChart, 'text'> {
   format(price: number): string;
   /** '+4.50%' for 4.5. */
   percent(change: number): string;
+  /** '1,618' for 1.618 in German, or with so many decimals. */
+  number(value: number, decimals?: number): string;
 }
 
 /** 'Trend line, 47.30 to 50.80' */
 export function titleOf(
   { points: all }: Pick<StoredDrawing, 'points'>,
   tool: AnyTool,
-  { text, format }: Omit<Words, 'percent'>,
+  { text, format }: Pick<Words, 'text' | 'format'>,
 ): string {
   if (tool.price === 'none') {
     return text(tool.name);

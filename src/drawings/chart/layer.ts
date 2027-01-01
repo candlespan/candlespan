@@ -75,7 +75,7 @@ export class DrawingLayer implements Layer {
     this.drawings = drawings;
     this.chart = chart;
     // Without the others, because a tool gets it.
-    this.words = { text: chart.text, format: chart.format, percent: chart.percent };
+    this.words = { text: chart.text, format: chart.format, percent: chart.percent, number: chart.number };
     this.clear = clearColors(read);
   }
 

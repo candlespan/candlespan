@@ -189,12 +189,14 @@ export function formatTime(
   locale: string | undefined,
   length: 'full' | 'short' | 'needed' = 'full',
 ): string {
-  const yearOf = (at: number) => new Date(toZoned(at, timezone)).getUTCFullYear();
-  const date = length !== 'needed' ? length : yearOf(time) === yearOf(Date.now()) ? 'short' : 'full';
-  if (isCalendarInterval(interval)) {
+  const isCalendar = isCalendarInterval(interval);
+  const zoned = isCalendar ? time : toZoned(time, timezone); // a day is midnight UTC already
+  const yearOf = (at: number) => new Date(at).getUTCFullYear();
+  const isThisYear = () => yearOf(zoned) === yearOf(toZoned(Date.now(), timezone));
+  const date = length !== 'needed' ? length : isThisYear() ? 'short' : 'full';
+  if (isCalendar) {
     return formatDate(time, date, locale);
   }
-  const zoned = toZoned(time, timezone);
   const seconds = parseInterval(interval).unit === 's';
   return `${formatDate(zoned, date, locale)}, ${formatClock(zoned, seconds)}`;
 }

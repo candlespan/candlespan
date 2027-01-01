@@ -3,7 +3,7 @@ import { layoutTogether } from '../keeping/together.ts';
 import { isObject } from '../tell-page.ts';
 import { isTime } from '../time/is-time.ts';
 import { asSent, baseOf, isUnsent, LIGHTER, PERSON, rowsTogether, sentOf, type Row } from './row.ts';
-import { earlierTogether, isForgotten, isLayout, withEarlier } from './rules.ts';
+import { earlierTogether, isForgotten, isLayout, isNewer, withEarlier } from './rules.ts';
 import type { EarlierLayout, LayoutRow, LayoutsHere, TextsHere } from './types.ts';
 
 const [ROW, EARLIER] = ['row/', 'earlier/'];
@@ -167,12 +167,24 @@ export class LayoutBook {
   private readonly read = new Map<string, { readonly text: string; readonly row: Row | null }>();
   /** The first layout, as long as the browser has not taken it. Without it nothing else would have what the charts had before. */
   private waiting: string | null = null;
+  /** What was changed here and not stored, because a newer version of the page has stored it. */
+  private readonly notStored = new Set<string>();
 
   constructor(
     here: LayoutsHere['all'],
     private readonly now: () => number,
   ) {
-    this.texts = new Texts(here, textsTogether);
+    this.texts = new Texts(here, (name, base, mine, theirs) => {
+      const id = name.startsWith(ROW) ? name.slice(ROW.length) : '';
+      const [ours, there] = [mine, theirs].map((text) => id && rowIn(id, text));
+      if (!ours || !there || !(isNewer(ours.value) || isNewer(there.value))) {
+        return textsTogether(name, base, mine, theirs);
+      }
+      if (!isNewer(ours.value)) {
+        this.notStored.add(id);
+      }
+      return theirs;
+    });
   }
 
   get isLost(): boolean {
@@ -223,9 +235,37 @@ export class LayoutBook {
     return row;
   }
 
-  /** What is there now with what has changed from `before` to `mine`. */
+  /** A newer version of the page has stored it. */
+  isNewer(id: string): boolean {
+    return isNewer(this.row(id)?.value);
+  }
+
+  /** Something was changed here that is only on this page, because of that. Also when that one was removed since: the change stays on the screen. */
+  isBlocked(id: string): boolean {
+    return this.notStored.has(id) && !this.isReadable(id);
+  }
+
+  /** The page shows what is stored. What could not be stored is gone from the screen where this page can read it again. */
+  shown(): void {
+    for (const id of this.notStored) {
+      if (this.isReadable(id)) {
+        this.notStored.delete(id);
+      }
+    }
+  }
+
+  private isReadable(id: string): boolean {
+    const value = this.row(id)?.value;
+    return !!value && !isNewer(value);
+  }
+
+  /** What is there now with what has changed from `before` to `mine`. One of a newer version stays, and `mine` counts on this page. */
   change(id: string, before: unknown, mine: unknown): unknown {
     const there = this.row(id);
+    if (isNewer(there?.value)) {
+      this.notStored.add(id);
+      return mine;
+    }
     const value = layoutTogether(before, mine, there ? there.value : before);
     if (!there || !sameJson(value, there.value)) {
       this.put(id, value);
@@ -237,6 +277,7 @@ export class LayoutBook {
   put(id: string, value: unknown, keep = false): void {
     const [at, there] = [this.now(), this.row(id)];
     const earlier = withEarlier(this.earlier(id), there, at, keep);
+    this.notStored.delete(id);
     const { rev } = there ?? {};
     const base = there && baseOf(there);
     this.write(id, {
@@ -269,7 +310,7 @@ export class LayoutBook {
    */
   addBefore(value: unknown): boolean {
     const there = this.row(PERSON);
-    const isNew = there ? !!there.isGiven : this.hasLayouts;
+    const isNew = there ? !!there.isGiven && !isNewer(there.value) : this.hasLayouts;
     if (isNew) {
       this.put(PERSON, there ? layoutTogether(NOTHING, there.value, value) : value);
     }
@@ -301,25 +342,34 @@ export class LayoutBook {
 
   /**
    * What the storage has. Changes that it does not have yet stay, and are unsent. `asked`: the row when the storage was asked, with what was
-   * sent then. By now another tab can have sent something else, or have a later answer.
+   * sent then. By now another tab can have sent something else, or have a later answer. True: one of the two is of a newer version, so
+   * nobody here can put them together, and what is here stays and waits for a page that can.
    */
-  take({ id, rev, value, at }: LayoutRow, asked: Row | null): void {
+  take({ id, rev, value, at }: LayoutRow, asked: Row | null): boolean {
     const there = this.row(id);
     // A lower number counts too, as after a backup, but only if nobody has heard of the storage since. If somebody has, and has a lower one
     // than there was when this was asked, then this is of the time before the backup came back.
     const [now, then] = [there?.rev, asked?.rev];
     if (now !== then && !(there && rev > (now ?? 0) && (now ?? 0) >= (then ?? 0))) {
-      return;
+      return false;
     }
     if (!there) {
       if (value !== null) {
         this.write(id, { value, at, rev, ...(id === PERSON && { isGiven: true }) });
       }
-      return;
+      return false;
     }
     // It says nothing about what was sent after it was asked.
     if (there.rev === rev && !(asked && 'sent' in asked && sameJson(asked.sent, there.sent))) {
-      return;
+      return false;
+    }
+    if (isNewer(value) || isNewer(there.value)) {
+      const isChanged = there.value !== null && (there.rev === undefined || !sameJson(baseOf(there), there.value));
+      if (isChanged && !sameJson(there.value, value)) {
+        return true;
+      }
+      this.write(id, { value, at, rev, isGiven: there.isGiven });
+      return false;
     }
     // The oldest first: what was sent before this was asked, and then what has been since.
     const sent = [...(asked ? sentOf(asked) : []), ...sentOf(there)];
@@ -343,6 +393,7 @@ export class LayoutBook {
       isGiven: there.isGiven,
       ...(!isSame && { base: value, ...(there.keep && { keep: true }) }),
     });
+    return false;
   }
 
   /** All that the storage has. `before`: the rows when it was asked. What it once had and has no more is sent again: better a deleted layout comes back than one is lost. */

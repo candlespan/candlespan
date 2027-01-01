@@ -45,6 +45,7 @@ The first change makes the first layout, "My layout". Until then a chart has wha
 - "Earlier versions" has the state from before each break of 4 hours, the last seven. Going back can be undone too.
 - What two tabs change in one layout is put together, and each one shows it as soon as nothing is dragged and no field or list is in use. The symbol and the interval of a chart never change by that.
 - If the browser stores nothing, the menu says "Only on this page".
+- A tab that is still on an older version of your page never writes over what a newer one has stored. When a trader changes something in it, the menu says "Not saved. Needs a newer version of this page".
 
 It is stored in this browser, and nobody has it on another device. The browser can delete it
 when its data is cleared, and Safari does that also after 7 days without a click on your page.

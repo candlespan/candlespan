@@ -17,6 +17,14 @@ export const isLayout = (value: unknown): value is StoredLayout => {
 /** Whether `always` of a stored layout is one: another page or a server can have written anything there. */
 export const isSymbol = (value: unknown): value is string => typeof value === 'string' && value !== '';
 
+/** Of a layout or of what belongs to the person: a later version of this page has stored it. Nothing is written over it. */
+export const isNewer = (value: unknown) => {
+  const version = (value as { version?: unknown } | null)?.version;
+  return typeof version === 'number' && version > 1;
+};
+/** What the trader reads then. */
+export const NEWER = { text: 'Needs a newer version of this page' };
+
 /** The earlier versions after a change now, the newest first. Null: they stay as they are. `keep`: what is there goes to them in any case. */
 export function withEarlier(
   all: readonly EarlierLayout[],

@@ -8,7 +8,7 @@ import type { ChartState, Interval, LastView } from '../types.ts';
 import { isTime } from '../time/is-time.ts';
 import { LayoutBook } from './book.ts';
 import { PERSON } from './row.ts';
-import { isLayout, isSymbol } from './rules.ts';
+import { isLayout, isNewer, isSymbol, NEWER } from './rules.ts';
 import { LayoutSync } from './sync.ts';
 import type {
   ChartWithLayouts,
@@ -114,7 +114,8 @@ export class Layouts implements LayoutStore {
   async flush(): Promise<number> {
     this.useEarly();
     await this.sync?.run();
-    return this.sync ? this.book.unsent.length : 0;
+    // What is only on this page counts too, or a sign out would take it away.
+    return new Set([...(this.sync ? this.book.unsent.map(({ id }) => id) : []), ...this.blocked]).size;
   }
 
   get state(): LayoutsState {
@@ -242,7 +243,7 @@ export class Layouts implements LayoutStore {
     // What another device has changed since then stays. A removed one that somebody has gone on with is there already.
     const before = last.made ?? (this.layout(last.id) && last.value);
     this.book.change(last.id, before, last.value);
-    if (last.wasOpen) {
+    if (last.wasOpen && this.layout(last.id)) {
       this.show(last.id);
     }
     this.wrote();
@@ -380,6 +381,11 @@ export class Layouts implements LayoutStore {
     }
   }
 
+  /** What was changed here and can be stored nowhere, because a newer version of the page has stored it. */
+  private get blocked(): readonly string[] {
+    return [this.openId, PERSON].filter((id) => id !== null && this.book.isBlocked(id)) as string[];
+  }
+
   private get isLoading(): boolean {
     return this.sync?.state.loading === 'loading';
   }
@@ -420,6 +426,7 @@ export class Layouts implements LayoutStore {
 
   /** The open layout as it is stored now. One that was removed elsewhere stays on the screen, and the next change stores it again. */
   private follow(): void {
+    this.book.shown();
     const [was, next] = [this.known, this.layout(this.openId)];
     this.known = next ?? was;
     for (const [chart, to] of [...this.charts]) {
@@ -493,7 +500,8 @@ export class Layouts implements LayoutStore {
   }
 
   private edit(id: string, change: (layout: StoredLayout) => StoredLayout): void {
-    const layout = this.layout(id);
+    // One that a newer version has stored since is still on the screen.
+    const layout = this.layout(id) ?? (id === this.openId && this.book.isNewer(id) ? this.known : null);
     if (!layout) {
       return;
     }
@@ -565,7 +573,10 @@ export class Layouts implements LayoutStore {
     const person = this.book.row(PERSON)?.value as { settings?: SavedModules } | undefined;
     return {
       layout: this.known?.charts[chart]?.settings ?? before.layout,
-      person: person?.settings ?? before.person,
+      // What could not be stored stays on the screen.
+      person:
+        (this.book.isBlocked(PERSON) && this.charts.get(chart)?.settings().person) ||
+        (person?.settings ?? before.person),
     };
   }
 
@@ -599,16 +610,17 @@ export class Layouts implements LayoutStore {
       if (id === PERSON || value === null) {
         return [];
       }
-      const isNewer = Number((value as Partial<StoredLayout>).version) > 1;
+      const isOfNewer = isNewer(value);
       const { name, always } = value as Partial<StoredLayout>;
       const shown = { name: typeof name === 'string' ? name : null, always: isSymbol(always) ? always : null };
-      return isNewer || isLayout(value) ? [{ id, ...shown, isNewer }] : [];
+      return isOfNewer || isLayout(value) ? [{ id, ...shown, isNewer: isOfNewer }] : [];
     });
     return Object.freeze({
       layouts: layouts.sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '') || (a.id < b.id ? -1 : 1)),
       open: this.openId,
       savedAt: rows.length ? Math.max(...rows.map(({ at }) => at)) : null,
       ...(this.sync?.state ?? { saving: 'saved', loading: 'loaded', problem: null }),
+      ...(this.blocked.length > 0 && { saving: 'waiting', problem: NEWER }),
       onlyHere: !this.storage,
       onlyOnThisPage: this.book.isLost && (!this.sync || this.book.unsent.length > 0),
       canUndo: this.undoable && this.undoable.shown,

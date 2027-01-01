@@ -193,6 +193,25 @@ test('a wide chart has none, and with another width the buttons go and come back
   expect(await errors(page)).toEqual([]);
 });
 
+test('what an item has opened closes when its button comes back, and the keys go to the chart', async ({ page }) => {
+  await mount(page);
+  for (const [name, role] of [
+    [/^Price scale/, 'menu'],
+    ['Go to a date', 'dialog'],
+  ] as const) {
+    await more(page).click();
+    await item(page, name).click();
+    await expect(page.getByRole(role, { name })).toBeVisible();
+    await resize(page, 800);
+    await expect(page.getByRole('button', { name })).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('[aria-roledescription=chart]')).toBeFocused();
+    await resize(page, 320);
+    await expect(more(page)).toBeVisible();
+    await expect(page.getByRole('menu').or(page.getByRole('dialog'))).toHaveCount(0);
+  }
+  expect(await errors(page)).toEqual([]);
+});
+
 test('a list that is open while its button goes into "More" can still open what an item has', async ({ page }) => {
   await mount(page, { width: 800, layouts: true });
   await page.getByRole('button', { name: 'Layouts' }).click();

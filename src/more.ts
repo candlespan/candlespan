@@ -138,12 +138,18 @@ export function more(): ChartModule<'more'> {
           }
         }
         folded = taken.map((each) => each.folded);
+        // The one with the focus is in the list now, or what it opened there has lost its place.
+        const isLost = active && row.contains(active) && !active.getClientRects().length;
         const isSame = before.length === folded.length && before.every((each, i) => each === folded[i]);
         if (!isSame) {
           open?.close();
         }
-        // The one with the focus is in the list now.
-        if (active && row.contains(active) && !active.getClientRects().length) {
+        for (const each of before) {
+          if (!folded.includes(each)) {
+            each.close?.();
+          }
+        }
+        if (isLost) {
           (folded.length ? at : { focus }).focus();
         }
       };

@@ -99,7 +99,7 @@ function choiceField(
   place: HTMLElement,
   attributes: Record<string, string>,
   name: string,
-  labels: Readonly<Record<string, string>>,
+  labels: () => Readonly<Record<string, string>>,
   changed: () => void,
 ): Control {
   const own = choice(place, attributes, (value) => {
@@ -113,7 +113,7 @@ function choiceField(
     speak: (text) =>
       own.show({
         name: text(name),
-        options: Object.entries(labels).map(([key, label]) => ({ key, label: text(label) })),
+        options: Object.entries(labels()).map(([key, label]) => ({ key, label: text(label) })),
         search: { label: text('Search'), nothing: text('Nothing found') },
       }),
   };
@@ -128,10 +128,10 @@ function controlOf(place: HTMLElement, attributes: Record<string, string>, input
     return { element: own.control, read: () => own.isOn, show: (value) => void (own.isOn = value === true) };
   }
   if (input.type === 'choice') {
-    return choiceField(place, attributes, input.label, labelsOf(input), changed);
+    return choiceField(place, attributes, input.label, () => labelsOf(input), changed);
   }
   if (input.type === 'source') {
-    return choiceField(place, attributes, input.label, PRICES, changed);
+    return choiceField(place, attributes, input.label, () => PRICES, changed);
   }
   const made =
     input.type === 'color'

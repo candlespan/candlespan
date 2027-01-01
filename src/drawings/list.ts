@@ -208,6 +208,7 @@ export function openList(
     asked = null;
     panel.focus();
     drawings.removeAll();
+    show(); // if all of them are locked, nothing else changes
   });
 
   const show = () => {

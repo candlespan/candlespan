@@ -233,6 +233,19 @@ test('a press in the list brings a line that is out of the picture back, with it
   expect(await errors(page)).toEqual([]);
 });
 
+test('"Delete all" with only locked drawings: the question goes, and they stay', async ({ page }) => {
+  await drawLine(page);
+  await page.getByRole('button', { name: 'List of drawings' }).click();
+  for (const name of ['Lock all', 'Delete all', 'Delete all']) {
+    await wait(page);
+    await list(page).getByRole('button', { name }).click();
+  }
+  await expect(list(page).getByRole('alert')).toBeHidden();
+  await expect(list(page).getByRole('button', { name: 'Hide all' })).toBeVisible();
+  await expect(list(page).getByRole('listitem')).toHaveCount(1);
+  await expect(list(page)).toBeFocused();
+});
+
 test('"Delete all" was asked about one symbol, and another one comes: the question is gone, and so is nothing else', async ({
   page,
 }) => {

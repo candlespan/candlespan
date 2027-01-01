@@ -1,6 +1,6 @@
 {
   "name": "@candlespan/layouts",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Several setups of the Candlespan charts of a page, with names, and charts that share the symbol, the interval and the crosshair.",
   "keywords": [
     "candlespan",
@@ -37,6 +37,6 @@
     "dist"
   ],
   "peerDependencies": {
-    "@candlespan/core": "0.1.6"
+    "@candlespan/core": "0.1.7"
   }
 }

@@ -1,7 +1,7 @@
 {
   "name": "@candlespan/react",
   "version": "0.1.7",
-  "description": "React candlestick chart component for live financial charts and stock charts, drawn with WebGL. No price goes through React.",
+  "description": "React candlestick chart component for live financial charts and stock charts, drawn with WebGL, or on a canvas without it. No price goes through React.",
   "keywords": [
     "candlespan",
     "react",

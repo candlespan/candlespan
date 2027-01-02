@@ -5,10 +5,10 @@ Advanced Charts, which is not. Candlespan is an open source alternative that sta
 you install it from npm like the first one, and it brings indicators, drawing tools and menus for
 traders like the second one. Your page needs no logo and no link to us.
 
-There are [other open source libraries](#other-open-source-libraries) for traders too, and they have more tools.
+There are [other open source libraries](#other-open-source-libraries) for traders too, and some have more tools.
 
 We make Candlespan, so read this page with that in mind. What it says about the others comes from
-[their own pages](#where-this-comes-from), as of December 30, 2026.
+[their own pages](#where-this-comes-from), as of December 30, 2026, and for KLineChart and TradeCanvas as of January 2, 2027.
 
 ## Which one fits
 
@@ -77,20 +77,25 @@ has the times of Candlespan with indicators and many charts. We have not measure
 
 ## Other open source libraries
 
-Vela, by LuxAlgo, and TradeCanvas also bring indicators, drawing tools and menus for traders.
+KLineChart brings indicators and drawing tools, and you build the buttons and menus around it. Vela, by LuxAlgo, and TradeCanvas
+bring the menus for traders too.
 
-|                                | Candlespan 0.1                           | Vela 0.11                                             | TradeCanvas 3.16       |
-| ------------------------------ | ---------------------------------------- | ----------------------------------------------------- | ---------------------- |
-| License                        | Apache 2.0                               | Apache 2.0, and its NOTICE asks for a visible name    | MIT                    |
-| Name of the maker on your page | Not needed                               | Its logo on the chart, or its name with a link nearby | Not needed             |
-| Drawn with                     | WebGL2, and Canvas without it            | WebGL2, or Canvas without it                          | Canvas or WebGL        |
-| Indicators                     | [69](indicators.md)                      | More than 70                                          | 138                    |
-| Drawing tools for traders      | [34](drawings.md)                        | 79                                                    | 76                     |
-| Orders on the chart            | No                                       | Not said                                              | Yes                    |
-| Packages for frameworks        | React, Vue, Svelte and Angular           | Not said                                              | React, Vue and Svelte  |
-| A datafeed for TradingView     | Stays, with [an adapter](tradingview.md) | Not said                                              | Stays, with an adapter |
+|                                | Candlespan 0.1                           | KLineChart 10.1                                                                                                                       | Vela 0.11                                             | TradeCanvas 3.19       |
+| ------------------------------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ---------------------- |
+| License                        | Apache 2.0                               | Apache 2.0, with [an exception](https://github.com/klinecharts/KLineChart/blob/main/LICENSE-EXCEPTION.md) that leaves out one company | Apache 2.0, and its NOTICE asks for a visible name    | MIT                    |
+| Name of the maker on your page | Not needed                               | Not said                                                                                                                              | Its logo on the chart, or its name with a link nearby | Not needed             |
+| Drawn with                     | WebGL2, and Canvas without it            | Canvas                                                                                                                                | WebGL2, or Canvas without it                          | Canvas or WebGL        |
+| Indicators                     | [69](indicators.md)                      | 27                                                                                                                                    | More than 70                                          | 138                    |
+| Drawing tools for traders      | [34](drawings.md)                        | 16                                                                                                                                    | 79                                                    | 76                     |
+| Buttons and menus for traders  | [Modules](using-modules.md) that you add | You build them                                                                                                                        | Yes                                                   | Yes                    |
+| Orders on the chart            | No                                       | Not said                                                                                                                              | Not said                                              | Yes                    |
+| Packages for frameworks        | React, Vue, Svelte and Angular           | Not said                                                                                                                              | Not said                                              | React, Vue and Svelte  |
+| A datafeed for TradingView     | Stays, with [an adapter](tradingview.md) | Not said                                                                                                                              | Not said                                              | Stays, with an adapter |
 
-**Take one of them** when your traders need many drawing tools, or, with TradeCanvas, when they place orders on the chart.
+**Take KLineChart** when you want a small library without dependencies that has been in use for years, and the page around the
+chart is yours.
+
+**Take Vela or TradeCanvas** when your traders need many drawing tools, or, with TradeCanvas, when they place orders on the chart.
 
 **Take Candlespan** when you use Angular, when a page should load only [the modules that it imports](using-modules.md), or when
 traders must see that [a connection is lost](datafeed.md) and get the missing bars later. The others may do some of that too: we have
@@ -122,6 +127,8 @@ With Candlespan you pick modules, and you can write [your own](modules.md).
 - Advanced Charts: its [introduction](https://www.tradingview.com/charting-library-docs/latest/introduction/), its
   [questions and answers](https://www.tradingview.com/charting-library-docs/latest/getting_started/Frequently-Asked-Questions/),
   and the [table of all three products](https://www.tradingview.com/free-charting-libraries/) of TradingView.
+- KLineChart: its [README](https://github.com/klinecharts/KLineChart), its
+  [introduction](https://klinecharts.com/en-US/guide/introduction), and the indicators and drawing tools in its code.
 - Vela: its [README](https://github.com/LuxAlgo/Vela), its [NOTICE](https://github.com/LuxAlgo/Vela/blob/main/NOTICE), and its list of
   [drawing tools](https://github.com/LuxAlgo/Vela/blob/main/docs/user/drawing-tools.md).
 - TradeCanvas: its [README](https://github.com/bonguynvan/tradecanvas), and its page about
@@ -129,5 +136,5 @@ With Candlespan you pick modules, and you can write [your own](modules.md).
 
 Is something wrong or out of date? [Tell us](https://github.com/candlespan/candlespan/issues), and we correct it.
 
-TradingView, Lightweight Charts, Vela and TradeCanvas are names or trademarks of their owners. Candlespan is not affiliated with
+TradingView, Lightweight Charts, KLineChart, Vela and TradeCanvas are names or trademarks of their owners. Candlespan is not affiliated with
 them and contains none of their code.

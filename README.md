@@ -1,27 +1,30 @@
 # Candlespan
 
-An open source stock chart library for trading platforms: live candlestick and
-financial charts in TypeScript, for any web page, for React, Vue, Svelte and Angular. They are drawn with WebGL, and
-[on a 2D canvas](#browsers) by themselves where a browser has none.
+An open source stock and candlestick chart library with indicators, drawing tools, price alerts and saved layouts.
+It is written in TypeScript, for React, Vue, Svelte, Angular or any web page, and draws with WebGL, or
+[on a 2D canvas](#browsers) by itself where a browser has none.
 
 **[candlespan.com](https://candlespan.com/)** · [Documentation](https://candlespan.com/docs/) · [Examples](https://candlespan.com/examples/) · [API](https://candlespan.com/api/) · [npm](https://www.npmjs.com/package/@candlespan/core)
 
+<a href="https://candlespan.com/examples/everything/">
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/candlespan/candlespan/main/.github/chart-light.png">
   <img src="https://raw.githubusercontent.com/candlespan/candlespan/main/.github/chart-dark.png" alt="A chart with made-up prices of ACME: candles with two averages, volume and an RSI below, drawing tools at the left, and buttons above.">
 </picture>
+</a>
 
-It gives your traders a whole chart, with indicators, drawings, alerts and saved layouts, and
-it runs in your own page: no account, no server of ours, no logo of ours on the chart, under the Apache 2.0 license. When
-your datafeed says that its connection is lost, the chart says that its prices are not live,
-and it loads what it has missed when the connection is back.
+**[Try it live](https://candlespan.com/examples/everything/)**, with made-up prices.
+
+An alternative to the charting libraries of TradingView? [Candlespan, Lightweight Charts or Advanced Charts](docs/alternatives.md)
+says which library fits which page, and names other open source ones.
+
+It gives your traders a whole chart, and it runs in your own page: no account, no server of ours, no logo of ours on
+the chart, under the Apache 2.0 license. When your datafeed says that its connection is lost, the chart says that its
+prices are not live, and it loads what it has missed when the connection is back.
 
 It works with any framework or with none. [React](#react), [Vue](#vue), [Svelte](#svelte) and
 [Angular](#angular) have packages of their own, and in plain [JavaScript](docs/javascript.md) one
 HTML file without a bundler is enough.
-
-[Candlespan, Lightweight Charts or Advanced Charts](docs/alternatives.md) says which library fits which page, and names
-other open source ones.
 
 You bring the prices, for the library has none.
 **This is the first version:** all of what is here works, and it follows [semver](https://semver.org).

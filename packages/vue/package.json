@@ -1,7 +1,7 @@
 {
   "name": "@candlespan/vue",
   "version": "0.1.7",
-  "description": "Candlespan charts as a Vue composable: candlestick charts for trading and finance. No price goes through Vue.",
+  "description": "Vue 3 candlestick chart composable for live financial charts and stock charts, drawn with WebGL, or on a canvas without it. No price goes through Vue.",
   "keywords": [
     "candlespan",
     "vue",
@@ -12,7 +12,8 @@
     "financial-charts",
     "trading-chart",
     "financial-chart",
-    "stock-chart"
+    "stock-chart",
+    "typescript"
   ],
   "license": "Apache-2.0",
   "author": "Candlespan contributors",
